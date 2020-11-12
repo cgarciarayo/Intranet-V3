@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration monitorInterval="30">
+    <Properties>
+        <Property name="logDirectory">/servicioco/logs/intranet</Property>
+        <Property name="logPathBackup">/servicioco/logs/intranet/backup</Property>
+    </Properties>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{dd MMM yyyy HH:mm:ss,SSS} %-5p [%F.%M:%L] %m%n"/>
+        </Console>
+        <RollingRandomAccessFile name="RollingFileError" fileName="${logDirectory}/error.log" filePattern="${logPathBackup}/error-%d{yyyy-dd-MM-HH}-%i.log.gz"
+                                 immediateFlush="true" append="true">
+            <PatternLayout>
+                <Pattern>%d{dd MMM yyyy HH:mm:ss,SSS} %-5p [%F.%M:%L] %m%n</Pattern>
+            </PatternLayout>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="50 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingRandomAccessFile>
+        <RollingRandomAccessFile name="RollingFileIntranet" fileName="${logDirectory}/intranetInfo.log" filePattern="${logPathBackup}/intranet-%d{yyyy-dd-MM-HH}-%i.log.gz"
+                                 immediateFlush="true" append="false">
+            <PatternLayout>
+                <Pattern>%d{dd MMM yyyy HH:mm:ss,SSS} %-5p [%F.%M:%L] %m%n</Pattern>
+            </PatternLayout>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="50 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingRandomAccessFile>
+        <RollingRandomAccessFile name="RollingFileAccess" fileName="${logDirectory}/access.log" filePattern="${logPathBackup}/access-%d{yyyy-dd-MM-HH}-%i.log.gz"
+                                 immediateFlush="false" append="false">
+            <PatternLayout>
+                <Pattern>%d{dd MMM yyyy HH:mm:ss,SSS} %-5p [%F.%M:%L] %m%n</Pattern>
+            </PatternLayout>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="50 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="100"/>
+        </RollingRandomAccessFile>
+    </Appenders>
+    <Loggers>
+        <Logger name="org.hibernate.SQL" level="error" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Logger name="org.hibernate.type.descriptor.sql" level="info" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Logger name="org.springframework" level="info" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Logger name="es.futurespace.intranet" level="debug" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Logger name="error" level="all" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Logger name="access" level="info" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+</Configuration>

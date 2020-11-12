@@ -1,0 +1,154 @@
+package es.futurespace.intranet.cache.onstartup;
+
+import es.futurespace.intranet.cache.ApplicationContextHolder;
+import es.futurespace.intranet.cache.CacheObservable;
+import es.futurespace.intranet.cache.ObserverInterface;
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
+import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
+import org.apache.logging.log4j.Logger;
+
+import java.math.BigDecimal;
+import java.util.HashMap;
+import java.util.List;
+
+public class PuestosOnStartupCache implements ObserverInterface {
+
+    //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
+    private static final Object lock = new Object();
+
+    private static Logger log = FsLogManager.getLogger(PuestosOnStartupCache.class);
+    private static Logger logError = FsLogManager.getErrorLog();
+
+    //instancia única de la clase
+    private static PuestosOnStartupCache instance = null;
+
+    //estructuras donde se almacenarán los datos cacheados
+    //NOTA: varía según los requisitos de cada caché
+    private List<CtPuestos> puestosList;
+    private HashMap<Long, CtPuestos> puestosHashMapById;
+    private HashMap<String, CtPuestos> puestosHashMapByDesc;
+    private HashMap<Long, BigDecimal> puestosHashMapCosteHoraById;
+
+    //constructor oculto
+    private PuestosOnStartupCache() {
+        CacheObservable.getInstance().addObserver(this);
+        try {
+            initMaps();
+        } catch (Exception e) {
+            log.debug("Fallo al inicializar {}", PuestosOnStartupCache.class.getSimpleName());
+            logError.error(Utilities.printStackTrace(e));
+        }
+    }
+
+    //método de acceso a la caché
+    //si la instancia no existe, se crea
+    //devueve la referencia única al objeto
+    public static PuestosOnStartupCache getInstance() {
+        synchronized (lock) {
+            if (instance == null) {
+                instance = new PuestosOnStartupCache();
+            }
+        }
+        return instance;
+    }
+
+    private synchronized void initMaps(){
+        log.info("initMaps()");
+        long startTime = System.currentTimeMillis();
+
+        //se crean estructuras auxiliares que llevarán los nuevos datos
+        List<CtPuestos> puestosListAuxes = getPuestosList();
+        HashMap<Long, CtPuestos> puestosHashMapByIdAux = getAllPuestosById(puestosListAuxes);
+        HashMap<String, CtPuestos> puestosHashMapByDescAux = getAllPuestosByDesc(puestosListAuxes);
+        HashMap<Long, BigDecimal> puestosHashMapCosteHoraByIdAux = getAllCosteHoraByIdAux(puestosListAuxes);
+
+        //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
+        synchronized (lock) {
+            puestosList = puestosListAuxes;
+            puestosHashMapById = puestosHashMapByIdAux;
+            puestosHashMapByDesc = puestosHashMapByDescAux;
+            puestosHashMapCosteHoraById = puestosHashMapCosteHoraByIdAux;
+        }
+
+        long endTime = System.currentTimeMillis();
+        log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
+    }
+
+    private List<CtPuestos> getPuestosList(){
+        PuestosRepository puestosRepository = ApplicationContextHolder.getContext().getBean(PuestosRepository.class);
+        List<CtPuestos> puestosList = puestosRepository.findAll();
+        log.debug("PuestosList size = {}", puestosList.size());
+        return puestosList;
+    }
+
+    private HashMap<Long, CtPuestos> getAllPuestosById(List<CtPuestos> puestosList) {
+        HashMap<Long, CtPuestos> map = new HashMap<>();
+        puestosList.forEach(puestos -> {
+            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
+            map.put(puestos.getIdPuesto(), puestos);
+        });
+        return map;
+    }
+
+    private HashMap<String, CtPuestos> getAllPuestosByDesc(List<CtPuestos> puestosList) {
+        HashMap<String, CtPuestos> map = new HashMap<>();
+        puestosList.forEach(puestos -> {
+            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
+            map.put(puestos.getDescripcion(), puestos);
+        });
+        return map;
+    }
+
+    private HashMap<Long, BigDecimal> getAllCosteHoraByIdAux(List<CtPuestos> puestosList) {
+        HashMap<Long, BigDecimal> map = new HashMap<>();
+        puestosList.forEach(puestos -> {
+
+            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
+            map.put(puestos.getIdPuesto(), puestos.getCosteHora());
+        });
+        return map;
+    }
+
+    public CtPuestos getPuestosById(Long id){
+        synchronized (lock) {
+            return puestosHashMapById.get(id);
+        }
+    }
+    public CtPuestos getPuestosByDesc(String desc){
+        synchronized (lock) {
+            return puestosHashMapByDesc.get(desc);
+        }
+    }
+    public List<CtPuestos> getAllPuestos(){
+        synchronized (lock) {
+            return puestosList;
+        }
+    }
+
+    public BigDecimal getCosteHoraByIdAux(BigDecimal costeHora){
+        synchronized (lock) {
+            return puestosHashMapCosteHoraById.get(costeHora);
+        }
+    }
+
+    @Override
+    public void reconfigure() throws Exception {
+        log.info("Reconfiguration event for {}", PuestosOnStartupCache.class.getSimpleName());
+        initMaps();
+    }
+
+    @Override
+    public String getObserverName() {
+        return getClass().getSimpleName();
+    }
+
+    /**
+     * @return order (1..10); 1 = prioridad máxima, 10 = prioridad mínima
+     */
+    @Override
+    public int getObserverOrder() {
+        return 0;
+    }
+}
