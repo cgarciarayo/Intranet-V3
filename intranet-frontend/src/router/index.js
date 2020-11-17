@@ -1,3 +1,4 @@
+import { i18n } from '@/plugins/i18n'
 import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Login from '../layouts/Login.vue'
@@ -5,32 +6,382 @@ import Login from '../layouts/Login.vue'
 Vue.use(VueRouter)
 
 const routes = [
-    {
-        path: '/',
-        name: 'Login',
-        component: Login
-    },
+  {
+    path: '/',
+    name: 'Login',
+    component: Login
+  },
+  {
+    path: '/intranet',
+    name: 'Dashboard',
+    component: Login,
+    children: [
+      {
+        path: '/intranet/inicio',
+        name: 'inicio',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/semanal',
+        name: 'semanalIA',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consulta/empleado',
+        name: 'consultaEmpleado',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consulta/manager',
+        name: 'consultaManager',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consulta/responsableComercial',
+        name: 'consultaRC',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consulta/responsableTecnico',
+        name: 'consultaPL',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consulta/validador',
+        name: 'consultaValidador',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consulta/director',
+        name: 'consultaDirector',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consulta/administracion',
+        name: 'consultaAdmin',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/validacion',
+        name: 'validacion',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/validacionManager',
+        name: 'validacionManager',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/administracion',
+        name: 'administracion',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/largoPlazo',
+        name: 'largoPlazo',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consultaEstado',
+        name: 'consultaEstado',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/consultaEstadoValidacion',
+        name: 'consultaEstadoValidacion',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/ia/informeProductividad',
+        name: 'informeProductividad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/solicitudVacaciones',
+        name: 'solicitudVacaciones',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/consulta/consultaVacacionesAdmin',
+        name: 'consultaVacacionesAdmin',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
+        name: 'consultaVacacionesDirector',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/consulta/consultasVacacionesManager',
+        name: 'consultasVacacionesManager',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/consulta/consultasVacacionesResponsableTecnico',
+        name: 'consultasVacacionesPL_Val',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/validacionVacaciones',
+        name: 'validacionVacaciones',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/validacionVacacionesManager',
+        name: 'validacionVacacionesManager',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/validacionVacacionesRRHH',
+        name: 'validacionVacacionesRRHH',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/solicitudes/modificacionCuentaBancaria',
+        name: 'modificacionCuentaBancaria',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/proyectos',
+        name: 'proyectos',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
+        name: 'consultasProyectosAdminRentabilidad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/consulta/consultasProyectosDirectorRentabilidad',
+        name: 'consultasProyectosDirectorRentabilidad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableComercialRentabilidad',
+        name: 'consultasProyectosResponsableComercialRentabilidad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableTecnicoRentabilidad',
+        name: 'consultasProyectosResponsableTecnicoRentabilidad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/consulta/consultasProyectosPmTamRentabilidad',
+        name: 'consultasProyectosPmTamRentabilidad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
+        name: 'consultaRentabilidad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/gestionProyectos/consulta/consultasProyectosCalidad',
+        name: 'consultasProyectosCalidad',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/comunicacion/videos',
+        name: 'videos',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tVideos') }
+      },
+      {
+        path: '/intranet/comunicacion/documentos',
+        name: 'documentos',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tDocuments') }
+      },
+      {
+        path: '/intranet/mantenimiento/alarmas',
+        name: 'alarmas',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/puestos',
+        name: 'puestos',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tLogin') }
+      },
+      {
+        path: '/intranet/mantenimiento/calendario',
+        name: 'calendario',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/roles',
+        name: 'roles',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/clientes',
+        name: 'clientes',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/sectores',
+        name: 'sectores',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoSectores') }
+      },
+      {
+        path: '/intranet/mantenimiento/compromisos',
+        name: 'compromisos',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/tipoActividad',
+        name: 'tipoActividad',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoActividad') }
+      },
+      {
+        path: '/intranet/mantenimiento/contactos',
+        name: 'contactos',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/tipoCliente',
+        name: 'tipoCliente',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoCliente') }
+      },
+      {
+        path: '/intranet/mantenimiento/empleado',
+        name: 'empleado',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/tipoDesarrollo',
+        name: 'tipoDesarrollo',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoDesarrollo') }
+      },
+      {
+        path: '/intranet/mantenimiento/empleadosDeManager',
+        name: 'empleadosDeManager',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/tipoProyecto',
+        name: 'tipoProyecto',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoProyecto') }
+      },
+      {
+        path: '/intranet/mantenimiento/estadosOferta',
+        name: 'estadosOferta',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/unidadesEjecucion',
+        name: 'unidadesEjecucion',
+        component: Login,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoUnidadesEjecucion') }
+      },
+      {
+        path: '/intranet/mantenimiento/estadosProyecto',
+        name: 'estadosProyecto',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/valores',
+        name: 'valores',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/mantenimiento/probabilidadVentas',
+        name: 'probabilidadVentas',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/fichaje/fichajes',
+        name: 'fichajes',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/fichaje/horasTotales',
+        name: 'horasTotales',
+        component: Login,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/fichaje/tarjetas',
+        name: 'tarjetas',
+        component: Login,
+        meta: { requiresAuth: true }
+      }
+    ]
+  }
 ]
 
 const router = new VueRouter({
-    routes
+  routes
 })
 
 router.beforeEach((to, from, next) => {
-    if (to.matched.some((record) => record.meta.requiresAuth)) {
-        // this route requires auth, check if logged in
-        // if not, redirect to login page.
-        if (!sessionStorage.getItem('token')) {
-            next({
-                path: '/',
-                query: { redirect: to.fullPath }
-            })
-        } else {
-            next()
-        }
+  if (to.matched.some((record) => record.meta.requiresAuth)) {
+    // this route requires auth, check if logged in
+    // if not, redirect to login page.
+    if (!sessionStorage.getItem('token')) {
+      next({
+        path: '/',
+        query: { redirect: to.fullPath }
+      })
     } else {
-        next()// make sure to always call next()!
+      next()
     }
+  } else {
+    next()// make sure to always call next()!
+  }
 })
 
 export default router
+

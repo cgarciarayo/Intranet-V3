@@ -1,20 +1,35 @@
-// vue.config.js
 module.exports = {
-    // proxy all webpack dev-server requests starting with /api
-    // to our Spring Boot backend (localhost:8098) using http-proxy-middleware
-    // see https://cli.vuejs.org/config/#devserver-proxy
-    devServer: {
-        port: 8081,
-        proxy: {
-            '/api': {
-                target: 'http://localhost:8080',
-                ws: true,
-                changeOrigin: true
-            }
-        }
-    },
-    // Change build paths to make them Maven compatible
-    // see https://cli.vuejs.org/config/
-    outputDir: 'target/dist',
-    assetsDir: 'static'
+  transpileDependencies: [
+    'vuetify'
+  ],
+
+  devServer: {
+    https: false,
+    public: 'localhost',
+    host: '0.0.0.0',
+    port: 8081,
+    disableHostCheck: true,
+    proxy: {
+      '/*': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+        ws: true
+      }
+    }
+  },
+
+  // Change build paths to make them Maven compatible
+  // see https://cli.vuejs.org/config/
+  outputDir: 'target/dist',
+
+  assetsDir: 'static',
+
+  pluginOptions: {
+    i18n: {
+      locale: 'es',
+      fallbackLocale: 'es',
+      localeDir: 'lang',
+      enableInSFC: false
+    }
+  }
 }

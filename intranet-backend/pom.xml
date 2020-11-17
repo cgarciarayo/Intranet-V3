@@ -4,10 +4,10 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <artifactId>Intranet-BackEnd</artifactId>
+    <artifactId>intranet-backend</artifactId>
     <packaging>war</packaging>
 
-    <name>Intranet-BackEnd</name>
+    <name>intranet-backend</name>
     <description>Backend module for our example project</description>
 
     <parent>
@@ -46,6 +46,23 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-envers</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-ldap</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt</artifactId>
+            <version>0.7.0</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -57,7 +74,7 @@
                     <arguments>
                         <argument>--spring.profiles.active=prod</argument>
                     </arguments>
-                    <finalName>intranet-v3</finalName>
+                    <finalName>spring-vue</finalName>
                 </configuration>
             </plugin>
             <plugin>
@@ -87,7 +104,7 @@
                             <overwrite>true</overwrite>
                             <resources>
                                 <resource>
-                                    <directory>${project.parent.basedir}/Intranet-FrontEnd/target/dist</directory>
+                                    <directory>${project.parent.basedir}/intranet-frontend/target/dist</directory>
                                     <includes>
                                         <include>static/</include>
                                         <include>index.html</include>
@@ -102,5 +119,4 @@
             </plugin>
         </plugins>
     </build>
-
 </project>

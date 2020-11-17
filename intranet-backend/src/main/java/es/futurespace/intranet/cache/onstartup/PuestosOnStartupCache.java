@@ -79,7 +79,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
     private List<CtPuestos> getPuestosList(){
         PuestosRepository puestosRepository = ApplicationContextHolder.getContext().getBean(PuestosRepository.class);
         List<CtPuestos> puestosList = puestosRepository.findAll();
-        log.debug("PuestosList size = {}", puestosList.size());
+        log.info("PuestosList size = {}", puestosList.size());
         return puestosList;
     }
 

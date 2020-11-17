@@ -1,4 +1,4 @@
-import Vue from 'vue';
+import Vue from "vue";
 // Bus compartido por toda la aplicacion.
 // Se emplea para compartir datos, emitir eventos y compartir metodos comunes
 // eslint-disable-next-line

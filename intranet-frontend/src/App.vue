@@ -1,18 +1,21 @@
 <template>
-      <Login></Login>
+  <v-app>
+    <!-- <component :is="layout"> -->
+    <transition name="fade" mode="out-in">
+      <router-view/>
+    </transition>
+    <!-- </component> -->
+  </v-app>
 </template>
 
 <script>
-  import Login from './layouts/Login'
-  export default {
-    name: 'App',
-    components:{
-      Login
-    },
+// import HelloWorld from './components/HelloWorld'
 
-    data: () => ({
-      //
-    })
-  }
+export default {
+  name: 'App',
+
+  data: () => ({
+    //
+  })
+}
 </script>
-
