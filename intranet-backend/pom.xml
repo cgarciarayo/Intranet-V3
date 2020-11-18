@@ -8,7 +8,7 @@
     <packaging>war</packaging>
 
     <name>intranet-backend</name>
-    <description>Backend module for our example project</description>
+    <description>Backend module for Intranet</description>
 
     <parent>
         <artifactId>Intranet</artifactId>
@@ -84,7 +84,7 @@
                     <arguments>
                         <argument>--spring.profiles.active=prod</argument>
                     </arguments>
-                    <finalName>spring-vue</finalName>
+                    <finalName>intranetv3</finalName>
                 </configuration>
             </plugin>
             <plugin>

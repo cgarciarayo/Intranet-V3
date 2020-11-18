@@ -78,16 +78,16 @@ public final class SecurityUtils {
      *
      * @return the login of the current user
      */
-    public static Optional<String> getCurrentUserLogin() {
+    public static String getCurrentUserLogin() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-        Optional<String> userName = null;
+        String userName = null;
         if (authentication != null) {
             if (authentication.getPrincipal() instanceof UserDetails) {
                 UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
-                userName = Optional.ofNullable(springSecurityUser.getUsername());
+                userName = springSecurityUser.getUsername();
             } else if (authentication.getPrincipal() instanceof String) {
-                userName = (Optional<String>) authentication.getPrincipal();
+                userName = (String) authentication.getPrincipal();
             }
         }
         return userName;

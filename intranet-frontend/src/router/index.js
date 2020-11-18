@@ -2,6 +2,7 @@ import { i18n } from '@/plugins/i18n'
 import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Login from '../layouts/Login.vue'
+import Dashboard from "@/layouts/Dashboard";
 
 Vue.use(VueRouter)
 
@@ -14,7 +15,7 @@ const routes = [
   {
     path: '/intranet',
     name: 'Dashboard',
-    component: Login,
+    component: Dashboard,
     children: [
       {
         path: '/intranet/inicio',

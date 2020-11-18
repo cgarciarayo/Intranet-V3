@@ -104,8 +104,8 @@ public class Empleado implements Serializable {
 	private Integer numVacacionesPresentes;
 
 	@Type(type = "string")
-	@Column(name= "TX_NUM_CBANCARIA", length = 50)
-	private String nCuenta;
+	@Column(name= "numeroCuentaBancaria", length = 50)
+	private  String numeroCuentaBancaria;
 
 	@Type(type = "string")
 	@Column(name="TX_PROCEDENCIA",length = 15)
@@ -143,16 +143,16 @@ public class Empleado implements Serializable {
 		this.numVacacionesPresentes = empleado.numVacacionesPresentes;
 		this.numVacacionesPasadas = empleado.numVacacionesPasadas;
 		this.numVacacionesFuturas = empleado.numVacacionesFuturas;
-		this.nCuenta = empleado.nCuenta;
+		this.numeroCuentaBancaria = empleado.numeroCuentaBancaria;
 		this.txProcedencia=empleado.txProcedencia;
 		this.authorities = empleado.authorities;
 	}
 
 	public Empleado(Long id, Integer idEmpleadoCia, Empleado empleadoResponsable, String nombre, String primerApellido,
-                    String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
-                    CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja, String numTarjeta,
-                    int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas, String nCuenta,
-                    String txProcedencia, Set<Authority> authorities) {
+                  String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
+                  CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja, String numTarjeta,
+                  int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas, String numeroCuentaBancaria,
+                  String txProcedencia, Set<Authority> authorities) {
 		super();
 		this.id = id;
 		this.idEmpleadoCia = idEmpleadoCia;
@@ -172,16 +172,16 @@ public class Empleado implements Serializable {
 		this.numVacacionesPresentes = numVacacionesPresentes;
 		this.numVacacionesPasadas = numVacacionesPasadas;
 		this.numVacacionesFuturas = numVacacionesFuturas;
-		this.nCuenta = nCuenta;
+		this.numeroCuentaBancaria = numeroCuentaBancaria;
 		this.txProcedencia=txProcedencia;
 		this.authorities = authorities;
 	}
 
 	public Empleado(Integer idEmpleadoCia, Empleado empleadoResponsable, String nombre, String primerApellido,
-                    String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
-                    CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja,
-                    String numTarjeta, int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas,
-                    String nCuenta, String txProcedencia, Set<Authority> authorities) {
+									String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
+									CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja,
+									String numTarjeta, int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas,
+									String numeroCuentaBancaria, String txProcedencia, Set<Authority> authorities) {
 		super();
 		this.idEmpleadoCia = idEmpleadoCia;
 		this.empleadoResponsable = empleadoResponsable;
@@ -201,17 +201,17 @@ public class Empleado implements Serializable {
 		this.numVacacionesPresentes = numVacacionesPresentes;
 		this.numVacacionesPasadas = numVacacionesPasadas;
 		this.numVacacionesFuturas = numVacacionesFuturas;
-		this.nCuenta = nCuenta;
+		this.numeroCuentaBancaria = numeroCuentaBancaria;
 		this.txProcedencia=txProcedencia;
 		this.authorities = authorities;
 		}
 
 	public Empleado(Long id, Integer idEmpleadoCia, Empleado empleadoResponsable, String nombre, String primerApellido,
-                    String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
-                    CtPuestos puestos, String usuarioAlta,
-                    Date fechaModificacion, String usuarioModificacion, Date fechaBaja, String numTarjeta,
-                    Integer numVacacionesFuturas, Integer numVacacionesPasadas, Integer numVacacionesPresentes,
-                    String nCuenta, String txProcedencia, boolean excluirAlarmas, Set<Authority> authorities) {
+                  String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
+                  CtPuestos puestos, String usuarioAlta,
+                  Date fechaModificacion, String usuarioModificacion, Date fechaBaja, String numTarjeta,
+                  Integer numVacacionesFuturas, Integer numVacacionesPasadas, Integer numVacacionesPresentes,
+                  String numeroCuentaBancaria, String txProcedencia, boolean excluirAlarmas, Set<Authority> authorities) {
 		this.id = id;
 		this.idEmpleadoCia = idEmpleadoCia;
 		this.empleadoResponsable = empleadoResponsable;
@@ -231,7 +231,7 @@ public class Empleado implements Serializable {
 		this.numVacacionesFuturas = numVacacionesFuturas;
 		this.numVacacionesPasadas = numVacacionesPasadas;
 		this.numVacacionesPresentes = numVacacionesPresentes;
-		this.nCuenta = nCuenta;
+		this.numeroCuentaBancaria = numeroCuentaBancaria;
 		this.txProcedencia = txProcedencia;
 		this.excluirAlarmas = excluirAlarmas;
 		this.authorities = authorities;
@@ -403,11 +403,11 @@ public class Empleado implements Serializable {
 		this.numVacacionesPresentes = numVacacionesPresentes;
 	}
 
-	public String getnCuenta(){ return nCuenta;}
+	public String getNumeroCuentaBancaria(){ return numeroCuentaBancaria;}
 
-	public void setnCuenta(String nCuenta){this.nCuenta = nCuenta;}
+	public void setNumeroCuentaBancaria(String numeroCuentaBancaria){this.numeroCuentaBancaria = numeroCuentaBancaria;}
 
-	public String getTxProcedencia (){	return this.txProcedencia;}
+	public  String getTxProcedencia (){	return this.txProcedencia;}
 
 	public void setTxProcedencia(String txProcedencia){this.txProcedencia=txProcedencia;}
 
@@ -455,7 +455,7 @@ public class Empleado implements Serializable {
 				", numVacacionesFuturas='" + numVacacionesFuturas + '\'' +
 				", numVacacionesPasadas='" + numVacacionesPasadas + '\'' +
 				", numVacacionesPresentes='" + numVacacionesPresentes + '\'' +
-				", nCuenta='" + nCuenta + '\'' +
+				", numeroCuentaBancaria='" + numeroCuentaBancaria + '\'' +
 				", txProcedencia='" + txProcedencia + '\'' +
 				", excluirAlarmas=" + excluirAlarmas +
 				", authorities=" + authorities +
@@ -494,7 +494,7 @@ public class Empleado implements Serializable {
 		result = prime * result + ((numVacacionesFuturas == null) ? 0 : numVacacionesFuturas.hashCode());
 		result = prime * result + ((numVacacionesPasadas == null) ? 0 : numVacacionesPasadas.hashCode());
 		result = prime * result + ((numVacacionesPresentes == null) ? 0 : numVacacionesPresentes.hashCode());
-		result = prime * result + ((nCuenta == null) ? 0 : nCuenta.hashCode());
+		result = prime * result + ((numeroCuentaBancaria == null) ? 0 : numeroCuentaBancaria.hashCode());
 		result = prime * result + ((txProcedencia == null) ? 0 : txProcedencia.hashCode());
 		result = prime * result + ((authorities == null) ? 0 : authorities.hashCode());
 		return result;
@@ -609,10 +609,10 @@ public class Empleado implements Serializable {
 				return false;
 		} else if (!numTarjeta.equals(other.numTarjeta))
 			return false;
-		if (nCuenta == null) {
-			if (other.nCuenta != null)
+		if (numeroCuentaBancaria == null) {
+			if (other.numeroCuentaBancaria != null)
 				return false;
-		} else if (!nCuenta.equals(other.nCuenta))
+		} else if (!numeroCuentaBancaria.equals(other.numeroCuentaBancaria))
 			return false;
 
 		if (txProcedencia == null) {
