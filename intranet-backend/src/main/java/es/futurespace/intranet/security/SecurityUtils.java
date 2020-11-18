@@ -1,0 +1,261 @@
+package es.futurespace.intranet.security;
+
+import es.futurespace.intranet.entity.Empleado;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.GeneralSecurityException;
+import java.security.Security;
+import java.util.Base64;
+import java.util.Collection;
+import java.util.Optional;
+
+/**
+ * Utility class for Spring Security.
+ */
+public final class SecurityUtils {
+    /**
+     * Instance of logger
+     */
+    private final static Logger log = LoggerFactory.getLogger(SecurityUtils.class);
+    /**
+     * Bytes of the key
+     */
+    private final static byte[] KEY_BYTES = new byte[]{0x00, 0x01, 0x02, 0x03,
+            0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e,
+            0x0f};
+    /**
+     * The instance of the secret key specification
+     */
+    private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, "AES");
+
+    private SecurityUtils() {
+    }
+
+    /**
+     * Get the current first error.
+     *
+     * @return the current user
+     */
+    public static String getCurrentFirtError() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        String error = "0";
+        if (authentication != null) {
+            error = ((CurrentUser) authentication.getPrincipal()).getError();
+        }
+        return error;
+    }
+
+
+    /**
+     * Get the current user.
+     *
+     * @return the current user
+     */
+    public static Empleado getCurrentUser() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        Empleado currentUser = null;
+        if (authentication != null) {
+            currentUser = ((CurrentUser) authentication.getPrincipal()).getEmpleado();
+        }
+        return currentUser;
+    }
+
+    /**
+     * Get the login of the current user.
+     *
+     * @return the login of the current user
+     */
+    public static Optional<String> getCurrentUserLogin() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        Optional<String> userName = null;
+        if (authentication != null) {
+            if (authentication.getPrincipal() instanceof UserDetails) {
+                UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
+                userName = Optional.ofNullable(springSecurityUser.getUsername());
+            } else if (authentication.getPrincipal() instanceof String) {
+                userName = (Optional<String>) authentication.getPrincipal();
+            }
+        }
+        return userName;
+    }
+
+    public static Integer getCurrentUserUidCia() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        Integer uidCia =  null;
+        if (authentication != null) {
+            if (authentication.getPrincipal() instanceof CurrentUser) {
+                CurrentUser springSecurityUser = (CurrentUser) authentication.getPrincipal();
+                uidCia = springSecurityUser.getUidEmpleadoCIA();
+            } else if (authentication.getPrincipal() instanceof Integer) {
+                uidCia = (Integer) authentication.getPrincipal();
+            }
+        }
+        return uidCia;
+    }
+
+
+
+    /**
+     * Check if a user is authenticated.
+     *
+     * @return true if the user is authenticated, false otherwise
+     */
+    public static boolean isAuthenticated() {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Collection<? extends GrantedAuthority> authorities = securityContext.getAuthentication().getAuthorities();
+        if (authorities != null) {
+            for (GrantedAuthority authority : authorities) {
+                if (authority.getAuthority().equals(AuthoritiesConstants.ANONYMOUS)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * If the current user has a specific authority (security role).
+     *
+     * <p>The name of this method comes from the isUserInRole() method in the Servlet API</p>
+     *
+     * @param authority the authorithy to check
+     * @return true if the current user has the authority, false otherwise
+     */
+    public static boolean isCurrentUserInRole(String authority) {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        Authentication authentication = securityContext.getAuthentication();
+        if (authentication != null) {
+            if (authentication.getPrincipal() instanceof UserDetails) {
+                UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
+                return springSecurityUser.getAuthorities().contains(new SimpleGrantedAuthority(authority));
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Checks if the token is expired
+     *
+     * @param authToken the token to be checked
+     * @return <code>true</code> if the token is valid, <code>false</code> if not, <code>null</code> if token is not
+     * given
+     */
+    public static boolean tokenExpired(String authToken) {
+        // if the token is null, return true
+        if (null == authToken) return true;
+        // decrypt the auth token
+        String decrypted = decrypt(authToken);
+        // split the token in parts
+        String[] parts = decrypted.split(":");
+        // get the timestamp
+        long expires = Long.parseLong(parts[1]);
+        // check if it's expired or not
+        return expires < System.currentTimeMillis();
+    }
+
+    /**
+     * Decrypts the given string
+     *
+     * @param str the string to be decrypted
+     * @return the decrypted string, or an empty string if the decryption cannot be executed
+     */
+    public static String decrypt(String str) {
+        try {
+            // initialize the cipher
+            Cipher cipher = getCipher();
+            // initialize the cypher
+            cipher.init(Cipher.DECRYPT_MODE, key);
+            // execute the decryption and decode it from base64
+            return new String(cipher.doFinal(SecurityUtils.decodeBase64(str)));
+        } catch (GeneralSecurityException e) {
+            log.error(e.getMessage());
+            return "";
+        }
+    }
+
+    /**
+     * Encodes the given byte array into a base64 string
+     *
+     * @param bytes the bytes to be encoded
+     * @return the base64 encoded string
+     */
+    private static String encodeBase64(byte[] bytes) {
+        return Base64.getEncoder().encodeToString(bytes);
+    }
+
+    /**
+     * Decodes the given base64 string into a byte array
+     *
+     * @param str the base64 string to be decoded
+     * @return the decoded byte array
+     */
+    private static byte[] decodeBase64(String str) {
+        return Base64.getDecoder().decode(str);
+    }
+
+    /**
+     * Returns the instance of the cipher
+     *
+     * @return the instance of the cipher
+     */
+    private static Cipher getCipher() throws GeneralSecurityException {
+        // add the bouncy castle provider
+        Security.addProvider(new BouncyCastleProvider());
+        // initialize the cipher
+        return Cipher.getInstance("AES/ECB/PKCS7Padding", "BC");
+    }
+
+    /**
+     * Returns the login from the given token
+     *
+     * @param authToken the token to extract the login
+     * @return the login from the given token, <code>null</code> if token is not given
+     */
+    public static String getUsernameFromToken(String authToken) {
+        // if the token is null, return null
+        if (null == authToken) return null;
+        // decrypt the auth token
+        String decrypted = decrypt(authToken);
+        // split the token
+        String[] parts = decrypted.split(":");
+        // return the login
+        return parts[0];
+    }
+
+
+
+    /**
+     * Encrypts the given string
+     *
+     * @param str the string to be encrypted
+     * @return the encrypted string, or an empty string if the encryption cannot be executed
+     */
+    public static String encrypt(String str) {
+        try {
+            // initialize the cipher
+            Cipher cipher = getCipher();
+            // initialize the cypher
+            cipher.init(Cipher.ENCRYPT_MODE, key);
+            // execute the encryption and encode it to base64
+            return SecurityUtils.encodeBase64(cipher.doFinal(str.getBytes()));
+        } catch (GeneralSecurityException e) {
+            log.error("Error encrypting string. Reason: ", e);
+            return "";
+        }
+    }
+}
