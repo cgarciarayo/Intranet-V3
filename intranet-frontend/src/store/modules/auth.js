@@ -94,7 +94,7 @@ const mutations = {
   },
   // updates the token state
   [AUTH_SUCCESS]: (state, data) => {
-    state.token = data.token
+    state.token = sessionStorage.getItem('token')
     state.username = data.username
   },
   // refreshes the token with a new one
