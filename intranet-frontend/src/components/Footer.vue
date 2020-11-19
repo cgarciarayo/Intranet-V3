@@ -5,6 +5,7 @@
       cols="12"
     >
       {{ new Date().getFullYear() }} — <strong>{{ $t('tIntranet') }}</strong>
+      {{this.version}}
       <v-btn
         v-scroll="onScroll" small
         v-show="fab"
@@ -22,6 +23,7 @@
 </template>
 
 <script>
+import { menuService } from '@/services/menu.service'
 
 export default {
   name: 'footer',
@@ -30,6 +32,14 @@ export default {
       version: String,
       fab: false
     }
+  },
+  created () {
+    menuService.versionIntranet()
+      .then((response) => {
+        this.version = response.data
+      })
+      .catch(() => {
+      })
   },
   methods: {
     onScroll (e) {
