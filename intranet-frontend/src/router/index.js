@@ -2,6 +2,7 @@ import { i18n } from '@/plugins/i18n'
 import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Login from '../layouts/Login.vue'
+import Puestos from '@/views/mantenimiento/Puestos'
 import Dashboard from "@/layouts/Dashboard";
 
 Vue.use(VueRouter)
@@ -20,7 +21,7 @@ const routes = [
       {
         path: '/intranet/inicio',
         name: 'inicio',
-        component: Login,
+        component: Puestos,
         meta: { requiresAuth: true }
       },
       {
@@ -236,8 +237,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/puestos',
         name: 'puestos',
-        component: Login,
-        meta: { requiresAuth: true, title: i18n.t('tLogin') }
+        component: Puestos,
+        meta: { requiresAuth: true }
       },
       {
         path: '/intranet/mantenimiento/calendario',

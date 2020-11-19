@@ -10,7 +10,7 @@ import java.util.Date;
 
 @Entity
 @Table(name = "CT_PUESTOS")
-public class CtPuestos implements Serializable {
+public class Puestos implements Serializable {
 	
 	@Id
 	@Type(type = "long")
@@ -49,16 +49,16 @@ public class CtPuestos implements Serializable {
 	private BigDecimal costeHora;
 
 
-	public CtPuestos()
+	public Puestos()
 	{}
 
-	public CtPuestos(Long idPuesto, String descripcion) {
+	public Puestos(Long idPuesto, String descripcion) {
 		this.idPuesto = idPuesto;
 		this.descripcion = descripcion;
 	}
 
-	public CtPuestos(String descripcion, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi,
-					 Date fechaBaja) {
+	public Puestos(String descripcion, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi,
+								 Date fechaBaja) {
 		this.descripcion = descripcion;
 		this.fechaAlta = fechaAlta;
 		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
@@ -67,8 +67,8 @@ public class CtPuestos implements Serializable {
 		this.fechaBaja = fechaBaja;
 	}
 
-	public CtPuestos(String descripcion, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi,
-					 Date fechaBaja) {
+	public Puestos(String descripcion, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi,
+								 Date fechaBaja) {
 		this.descripcion = descripcion;
 		this.abreviatura = abreviatura;
 		this.fechaAlta = fechaAlta;
@@ -78,7 +78,7 @@ public class CtPuestos implements Serializable {
 		this.fechaBaja = fechaBaja;
 	}
 
-	public CtPuestos(CtPuestos puestos) {
+	public Puestos(Puestos puestos) {
 		this.idPuesto = puestos.idPuesto;
 		this.descripcion = puestos.descripcion;
 		this.fechaAlta = puestos.fechaAlta;
@@ -88,7 +88,7 @@ public class CtPuestos implements Serializable {
 		this.fechaBaja = puestos.fechaBaja;
 	}
 
-	public CtPuestos(Long idPuesto, String descripcion, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, BigDecimal costeHora) {
+	public Puestos(Long idPuesto, String descripcion, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, BigDecimal costeHora) {
 		this.idPuesto = idPuesto;
 		this.descripcion = descripcion;
 		this.abreviatura = abreviatura;
@@ -188,7 +188,7 @@ public class CtPuestos implements Serializable {
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		CtPuestos other = (CtPuestos) obj;
+		Puestos other = (Puestos) obj;
 		if (abreviatura == null) {
 			if (other.abreviatura != null)
 				return false;
@@ -243,7 +243,7 @@ public class CtPuestos implements Serializable {
 
 	@Override
 	public String toString() {
-		return "CtPuestos{" +
+		return "Puestos{" +
 				"id=" + idPuesto +
 				", descripcion='" + descripcion + '\'' +
 				", abreviatura='" + abreviatura + '\'' +

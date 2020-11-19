@@ -3,7 +3,7 @@ package es.futurespace.intranet.cache.onstartup;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
-import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
+import es.futurespace.intranet.entity.mantenimiento.Puestos;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -26,9 +26,9 @@ public class PuestosOnStartupCache implements ObserverInterface {
 
     //estructuras donde se almacenarán los datos cacheados
     //NOTA: varía según los requisitos de cada caché
-    private List<CtPuestos> puestosList;
-    private HashMap<Long, CtPuestos> puestosHashMapById;
-    private HashMap<String, CtPuestos> puestosHashMapByDesc;
+    private List<Puestos> puestosList;
+    private HashMap<Long, Puestos> puestosHashMapById;
+    private HashMap<String, Puestos> puestosHashMapByDesc;
     private HashMap<Long, BigDecimal> puestosHashMapCosteHoraById;
 
     //constructor oculto
@@ -59,9 +59,9 @@ public class PuestosOnStartupCache implements ObserverInterface {
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
-        List<CtPuestos> puestosListAuxes = getPuestosList();
-        HashMap<Long, CtPuestos> puestosHashMapByIdAux = getAllPuestosById(puestosListAuxes);
-        HashMap<String, CtPuestos> puestosHashMapByDescAux = getAllPuestosByDesc(puestosListAuxes);
+        List<Puestos> puestosListAuxes = getPuestosList();
+        HashMap<Long, Puestos> puestosHashMapByIdAux = getAllPuestosById(puestosListAuxes);
+        HashMap<String, Puestos> puestosHashMapByDescAux = getAllPuestosByDesc(puestosListAuxes);
         HashMap<Long, BigDecimal> puestosHashMapCosteHoraByIdAux = getAllCosteHoraByIdAux(puestosListAuxes);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
@@ -76,15 +76,15 @@ public class PuestosOnStartupCache implements ObserverInterface {
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private List<CtPuestos> getPuestosList(){
+    private List<Puestos> getPuestosList(){
         PuestosRepository puestosRepository = ApplicationContextHolder.getContext().getBean(PuestosRepository.class);
-        List<CtPuestos> puestosList = puestosRepository.findAll();
+        List<Puestos> puestosList = puestosRepository.findAll();
         log.info("PuestosList size = {}", puestosList.size());
         return puestosList;
     }
 
-    private HashMap<Long, CtPuestos> getAllPuestosById(List<CtPuestos> puestosList) {
-        HashMap<Long, CtPuestos> map = new HashMap<>();
+    private HashMap<Long, Puestos> getAllPuestosById(List<Puestos> puestosList) {
+        HashMap<Long, Puestos> map = new HashMap<>();
         puestosList.forEach(puestos -> {
             log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
             map.put(puestos.getIdPuesto(), puestos);
@@ -92,8 +92,8 @@ public class PuestosOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    private HashMap<String, CtPuestos> getAllPuestosByDesc(List<CtPuestos> puestosList) {
-        HashMap<String, CtPuestos> map = new HashMap<>();
+    private HashMap<String, Puestos> getAllPuestosByDesc(List<Puestos> puestosList) {
+        HashMap<String, Puestos> map = new HashMap<>();
         puestosList.forEach(puestos -> {
             log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
             map.put(puestos.getDescripcion(), puestos);
@@ -101,7 +101,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    private HashMap<Long, BigDecimal> getAllCosteHoraByIdAux(List<CtPuestos> puestosList) {
+    private HashMap<Long, BigDecimal> getAllCosteHoraByIdAux(List<Puestos> puestosList) {
         HashMap<Long, BigDecimal> map = new HashMap<>();
         puestosList.forEach(puestos -> {
 
@@ -111,17 +111,17 @@ public class PuestosOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public CtPuestos getPuestosById(Long id){
+    public Puestos getPuestosById(Long id){
         synchronized (lock) {
             return puestosHashMapById.get(id);
         }
     }
-    public CtPuestos getPuestosByDesc(String desc){
+    public Puestos getPuestosByDesc(String desc){
         synchronized (lock) {
             return puestosHashMapByDesc.get(desc);
         }
     }
-    public List<CtPuestos> getAllPuestos(){
+    public List<Puestos> getAllPuestos(){
         synchronized (lock) {
             return puestosList;
         }
