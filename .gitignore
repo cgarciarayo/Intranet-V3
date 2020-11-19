@@ -20,10 +20,13 @@ pnpm-debug.log*
 .idea
 .vscode
 *.suo
-*.ntvs*
+*.ntvs*git add
 *.njsproj
 *.sln
 *.sw?
+*.iml
 
-target
-node
+intranet-backend/target
+intranet-backend/src/main/resources/public/
+intranet-backend/intranet-backend.iml
+intranet-frontend/intranet-frontend.iml
