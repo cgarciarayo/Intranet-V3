@@ -1,6 +1,6 @@
-package es.futurespace.intranet.repository;
+package es.futurespace.intranet.repository.mantenimiento;
 
-import es.futurespace.intranet.entity.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

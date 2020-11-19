@@ -1,7 +1,7 @@
-package es.futurespace.intranet.entity;
+package es.futurespace.intranet.entity.mantenimiento;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import es.futurespace.intranet.entity.mantenimiento.Puestos;
+import es.futurespace.intranet.entity.Authority;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;

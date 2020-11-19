@@ -1,7 +1,8 @@
-package es.futurespace.intranet.controller;
+package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.*;
-import es.futurespace.intranet.repository.EmpleadoRepository;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.repository.UserRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;

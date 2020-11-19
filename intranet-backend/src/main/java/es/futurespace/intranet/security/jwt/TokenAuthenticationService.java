@@ -1,7 +1,7 @@
 package es.futurespace.intranet.security.jwt;
 
-import es.futurespace.intranet.entity.Empleado;
-import es.futurespace.intranet.repository.EmpleadoRepository;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.security.CurrentUser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;

@@ -1,9 +1,9 @@
 package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.repository.AuthorityRepository;
-import es.futurespace.intranet.repository.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.repository.UserRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;

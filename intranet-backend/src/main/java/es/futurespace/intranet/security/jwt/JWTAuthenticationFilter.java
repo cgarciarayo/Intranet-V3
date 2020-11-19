@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security.jwt;
 
-import es.futurespace.intranet.repository.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.GenericFilterBean;

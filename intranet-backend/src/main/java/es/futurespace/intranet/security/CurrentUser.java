@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security;
 
-import es.futurespace.intranet.entity.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 

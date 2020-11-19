@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security;
 
-import es.futurespace.intranet.entity.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
@@ -18,7 +18,6 @@ import java.security.GeneralSecurityException;
 import java.security.Security;
 import java.util.Base64;
 import java.util.Collection;
-import java.util.Optional;
 
 /**
  * Utility class for Spring Security.

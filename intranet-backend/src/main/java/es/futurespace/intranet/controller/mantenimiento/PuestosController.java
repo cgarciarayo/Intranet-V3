@@ -1,4 +1,4 @@
-package es.futurespace.intranet.controller;
+package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.Puestos;
 import es.futurespace.intranet.exception.IntranetException;
