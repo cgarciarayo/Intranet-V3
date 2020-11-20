@@ -23,13 +23,13 @@
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-          <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn>
+            <v-btn
+              right
+              hide-details
+              color="primary"
+              @click="addItem()"
+            >{{ $t('bAdd') }}
+            </v-btn>
         </v-card-title>
 
         <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
@@ -44,49 +44,60 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="500px">
-              <v-form ref="form">
-                <v-card tile>
-                  <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                  <v-card-text>
-                    <v-container>
+              <v-dialog v-model="dialogSave" persistent max-width="500px">
+                <v-form ref="form">
+                  <v-card tile>
+                    <v-card-title>
+                      <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                    <v-card-text>
+                      <v-container>
                       <v-row justify="space-between">
-                        <v-col
-                          cols="12"
-                          md="8"
-                        >
-                          <v-text-field
-                            v-model.trim="editedItem.descripcion"
-                            :rules="[rules.required,rules.notEmptyText]"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            :label="$t('lPosition')"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col
-                          cols="12"
-                          md="3"
-                        >
-                          <v-text-field
-                            v-model.number="editedItem.costeHora"
-                            :label="$t('lCostpHour')"
-                            reverse
-                            type="number"
-                          ></v-text-field>
-                        </v-col>
+                          <v-col
+                            cols="12"
+                            md="12"
+                          >
+                            <v-text-field
+                              v-model.trim="editedItem.descripcion"
+                              :rules="[rules.required,rules.notEmptyText]"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :label="$t('lPosition')"
+                            ></v-text-field>
+                          </v-col>
                       </v-row>
-                    </v-container>
-                  </v-card-text>
+                      <v-row justify="space-between">
+                          <v-col
+                            cols="12"
+                            md="6"
+                          >
+                            <v-text-field
+                              v-model.trim="editedItem.abreviatura"
+                              :label="$t('lAbbreviature')"
+                            ></v-text-field>
+                          </v-col>
+                          <v-col
+                            cols="12"
+                            md="6"
+                          >
+                            <v-text-field
+                              v-model.number="editedItem.costeHora"
+                              :label="$t('lCostpHour')"
+                              reverse
+                              type="number"
+                            ></v-text-field>
+                          </v-col>
+                      </v-row>
+                      </v-container>
+                    </v-card-text>
 
-                  <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
-                  </v-card-actions>
-                </v-card>
-              </v-form>
-            </v-dialog>
+                    <v-card-actions>
+                      <v-spacer></v-spacer>
+                        <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                        <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                      <v-spacer></v-spacer>
+                    </v-card-actions>
+                  </v-card>
+                </v-form>
+              </v-dialog>
           </template>
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
@@ -158,8 +169,9 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'descripcion', align: 'start', width: '30%' },
+        { text: this.$t('lAbbreviature'), value: 'abreviatura', align: 'center', sortable: false, filterable: false, width: '20%' },
         { text: this.$t('lCostpHour'), value: 'costeHora', align: 'center', sortable: false, filterable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
       ],
       defaultPosition: {
         abreviatura: '',
@@ -231,39 +243,29 @@ export default {
       }
     },
     getPositions (filterActive) {
+      console.log('Filtro Activo? sí o no')
       this.elements = []
       if (filterActive) {
         console.log('Filtro Activo')
-        console.log(filterActive)
-        puestosService.retrievePositions()
-          .then((response) => {
-            this.elements = response.data
-            console.log(this.elements)
-          })
-          .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
-          })
       } else {
         console.log('Filtro NO Activo')
-        console.log(filterActive)
-        this.elements = []
-        // puestosService.retrievePositions()
-        //   .then((response) => {
-        //     this.elements = response.data
-        //     console.log(this.elements)
-        //   })
-        //   .catch((error) => {
-        //     console.log(error)
-        //     this.showErrorMessage()
-        //   })
       }
+      console.log(filterActive)
+      puestosService.retrievePositions(filterActive)
+        .then((response) => {
+          this.elements = response.data
+          console.log(this.elements)
+        })
+        .catch((error) => {
+          console.log(error)
+          this.showErrorMessage()
+        })
     },
     deletePosition () {
       puestosService.deletePosition(this.editedItem.idPuesto)
         .then((response) => {
           console.log(response)
-          this.getPositions()
+          this.getPositions(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
@@ -338,12 +340,12 @@ export default {
 
 <style>
 tbody tr:nth-of-type(odd) {
-  background-color: rgba(0, 0, 0, .03) !important;
+   background-color: rgba(0, 0, 0, .03) !important;
 }
 
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th
 {
-  font-size: 18px !important;
+   font-size: 18px !important;
 }
 
 #swal2-title {
@@ -387,7 +389,7 @@ button.swal2-cancel{
 }
 
 :focus {
-  outline: none;
+    outline: none;
 }
 
 </style>
