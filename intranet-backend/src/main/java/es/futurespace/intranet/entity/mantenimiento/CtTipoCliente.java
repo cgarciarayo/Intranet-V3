@@ -12,7 +12,7 @@ import java.util.Date;
 @Table(name="CT_TIPOS_CLIENTE")
 public class CtTipoCliente {
 	@Id
-    @Column(name="idTiposCli", nullable = false)
+    @Column(name="idTipoCli", nullable = false)
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	@Type(type="integer")
     private Integer idTiposCliente;
