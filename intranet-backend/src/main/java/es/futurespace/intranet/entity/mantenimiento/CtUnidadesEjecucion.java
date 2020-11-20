@@ -23,10 +23,10 @@ public class CtUnidadesEjecucion {
 	@Column(name="nombre", length = 60, nullable = false)
 	private String nombre;
 
-	@Column(name = "idCiaDirector")
+	@Column(name = "idCiaDirector", length = 4, nullable = false)
 	private Integer idCiaDirector;
 
-	@Column(name = "idCiaPM", length = 4, nullable = false)
+	@Column(name = "idCiaPM")
 	private Integer idCiaPM;
 
 	@Temporal(TemporalType.TIMESTAMP)
