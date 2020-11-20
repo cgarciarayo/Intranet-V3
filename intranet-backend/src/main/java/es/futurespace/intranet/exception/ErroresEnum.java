@@ -74,8 +74,8 @@ public enum ErroresEnum {
     //Modulo Puestos (1710 - 1719)
     PUESTOS_NOT_FOUND("1710", "Position not found"),
     PUESTO_ALREADY_EXISTS("1711", "Position already exists"),
-    PUESTO_NOT_FOUND_TO_UPDATE("1712", "Modificando puesto inexistente"),
-    INVALID_ID_PUESTOS("1713", "Id de puesto inválido"),
+    PUESTO_NOT_FOUND_TO_UPDATE("1712", "Modifying non-existing position"),
+    INVALID_ID_PUESTOS("1713", "Invalid position id"),
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),

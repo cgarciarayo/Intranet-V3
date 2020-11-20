@@ -1,0 +1,67 @@
+import { AXIOS } from '@/plugins/axios'
+
+export const unidadesEjecucionService = {
+  getEU,
+  addEU,
+  updateEU,
+  deleteEU
+}
+
+// executes the request to get all execution units filtered by active
+function getEU (active) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/unidadesEjecucion',
+    params: { filtroActivo: active },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to add a new execution unit
+function addEU (eu) {
+  console.log(eu)
+  console.log(eu.nombre)
+  console.log(eu.idCiaDirector)
+  console.log(eu.idCiaPM)
+  return AXIOS({
+    method: 'post',
+    url: '/api/unidadesEjecucion/',
+    data: JSON.stringify({ nombre: eu.nombre, idCiaDirector: eu.idCiaDirector, idCiaPM: eu.idCiaPM }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to update an existing execution unit
+function updateEU (eu) {
+  console.log(eu)
+  console.log(eu.nombre)
+  console.log(eu.idCiaDirector)
+  console.log(eu.idCiaPM)
+  return AXIOS({
+    method: 'put',
+    url: '/api/unidadesEjecucion/',
+    data: JSON.stringify({ id: eu.id, nombre: eu.nombre, idCiaDirector: eu.idCiaDirector, idCiaPM: eu.idCiaPM }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to delete an existing execution unit
+function deleteEU (id) {
+  console.log(id)
+  return AXIOS({
+    method: 'delete',
+    url: '/api/unidadesEjecucion/' + id,
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
