@@ -15,7 +15,7 @@ public class Puestos implements Serializable {
 	@Id
 	@Type(type = "long")
     @Column(name = "idPuesto")
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idPuesto;
 
 	@Type(type = "string")
