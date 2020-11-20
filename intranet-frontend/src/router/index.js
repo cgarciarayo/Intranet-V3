@@ -6,6 +6,7 @@ import Puestos from '@/views/mantenimiento/Puestos'
 import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Dashboard from "@/layouts/Dashboard";
+import TipoProyecto from "@/views/mantenimiento/TipoProyecto";
 
 Vue.use(VueRouter)
 
@@ -311,7 +312,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/tipoProyecto',
         name: 'tipoProyecto',
-        component: Login,
+        component: TipoProyecto,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoProyecto') }
       },
       {
