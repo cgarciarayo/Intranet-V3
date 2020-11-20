@@ -252,6 +252,5 @@ public class TipoDesarrolloServiceImplTest {
         Assert.assertEquals(dischargedTipoDesarrollo, tipoDesarrollo);
     }
 
-
 }
 

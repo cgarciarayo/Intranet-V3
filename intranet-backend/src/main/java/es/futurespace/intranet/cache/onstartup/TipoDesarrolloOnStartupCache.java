@@ -79,12 +79,14 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
     }
 
     private List<CtTiposDesarrollo> getTipoDesarrolloList(){
+        //TODO: order by name
         List<CtTiposDesarrollo> list = tipoDesarrolloRepository.findAll();
         log.debug("TipoDesarrolloList size = {}", list.size());
         return list;
     }
 
     private List<CtTiposDesarrollo> getTipoDesarrolloListFiltered(){
+        //TODO: order by name
         List<CtTiposDesarrollo> list = tipoDesarrolloRepository.findAllFilterActives();
         log.debug("TipoDesarrolloList size = {}", list.size());
         return list;

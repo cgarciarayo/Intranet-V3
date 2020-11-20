@@ -21,6 +21,8 @@ import java.util.List;
 @RequestMapping("/api")
 public class TipoDesarrolloController {
     private static final Logger log = LogManager.getLogger(TipoDesarrolloController.class);
+    private static final String ENTITY_NAME = "CtTiposDesarrollo";
+    private static final String URI_BASE = "/api/tiposDesarrollo/";
 
     @Autowired
     TipoDesarrolloService tipoDesarrolloService;
@@ -59,9 +61,9 @@ public class TipoDesarrolloController {
             /* Getting tipoDesarrolloCreated */
             CtTiposDesarrollo tipoDesarrolloCreated = tipoDesarrolloService.getTipoDesarrolloByName(tipoDesarrollo.getNombre());
 
-            return ResponseEntity.created(new URI("/api/tiposDesarrollo/" + tipoDesarrolloCreated.getIdTipoDesarrollo()))
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloCreated.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            "CtTiposDesarrollo",
+                            ENTITY_NAME,
                             tipoDesarrolloCreated.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloCreated);
 
@@ -116,7 +118,7 @@ public class TipoDesarrolloController {
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(
-                            "CtTiposDesarrollo"))
+                            ENTITY_NAME))
                     .body(tipoDesarrolloList);
 
         }
@@ -173,9 +175,9 @@ public class TipoDesarrolloController {
             /* Getting tipoDesarrolloUpdated */
             CtTiposDesarrollo tipoDesarrolloUpdated = tipoDesarrolloService.getTipoDesarrolloById(tipoDesarrollo.getIdTipoDesarrollo());
 
-            return ResponseEntity.created(new URI("/api/tipoDesarrollo/" + tipoDesarrolloUpdated.getIdTipoDesarrollo()))
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloUpdated.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            "CtTiposDesarrollo",
+                            ENTITY_NAME,
                             tipoDesarrolloUpdated.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloUpdated);
 
@@ -222,9 +224,9 @@ public class TipoDesarrolloController {
             /* Getting tipoDesarrolloFind */
             CtTiposDesarrollo tipoDesarrolloFind = tipoDesarrolloService.getTipoDesarrolloById(idTipoDesarrollo);
 
-            return ResponseEntity.created(new URI("/api/tipoDesarrollo/" + tipoDesarrolloFind.getIdTipoDesarrollo()))
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloFind.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            "CtTiposDesarrollo",
+                            ENTITY_NAME,
                             tipoDesarrolloFind.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloFind);
 
@@ -278,9 +280,9 @@ public class TipoDesarrolloController {
 
             CtTiposDesarrollo tipoDesarrolloDischarged = tipoDesarrolloService.getTipoDesarrolloById(idTipoDesarrollo);
 
-            return ResponseEntity.created(new URI("/api/tiposDesarrollo/" + tipoDesarrolloDischarged.getIdTipoDesarrollo()))
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloDischarged.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            "CtTiposDesarrollo",
+                            ENTITY_NAME,
                             tipoDesarrolloDischarged.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloDischarged);
 

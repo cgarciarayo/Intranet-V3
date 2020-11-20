@@ -9,7 +9,7 @@ import java.util.List;
 public interface TipoDesarrolloService {
 
      /* Devuelve una lista con todos los tipos de desarrollo */
-     List<CtTiposDesarrollo> getAllTipoDesarrollo() throws IntranetException;
+     List<CtTiposDesarrollo> getAllTipoDesarrollo();
      /* Devuelve una lista con los tipos de desarrollo activos */
      List<CtTiposDesarrollo> getAllTipoDesarrolloFiltereActive() throws IntranetException;
      /* Devuelve el tipo de desarrollo con el idTipoDesarrollo asociado */

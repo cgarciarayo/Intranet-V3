@@ -13,7 +13,7 @@ public class CtTiposDesarrollo {
     @Id
     @Column(name="idTipoDesarrollo")
     @Type(type = "integer")
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idTipoDesarrollo;
 
     @Column(name="nombre", length = 50, nullable = false)
