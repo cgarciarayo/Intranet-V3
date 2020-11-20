@@ -3,6 +3,8 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Login from '../layouts/Login.vue'
 import Puestos from '@/views/mantenimiento/Puestos'
+import EstadosOferta from '@/views/mantenimiento/EstadosOferta'
+import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import Dashboard from "@/layouts/Dashboard";
 
 Vue.use(VueRouter)
@@ -297,7 +299,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/tipoDesarrollo',
         name: 'tipoDesarrollo',
-        component: Login,
+        component: TiposDesarrollo,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoDesarrollo') }
       },
       {
@@ -315,8 +317,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/estadosOferta',
         name: 'estadosOferta',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: EstadosOferta,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoEstadosOferta') }
       },
       {
         path: '/intranet/mantenimiento/unidadesEjecucion',
