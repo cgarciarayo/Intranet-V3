@@ -1,0 +1,33 @@
+package es.futurespace.intranet.repository.mantenimiento;
+
+import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import javax.transaction.Transactional;
+import java.util.List;
+
+@Repository
+@Transactional
+public interface TipoActividadRepository extends JpaRepository<CtTiposActividad, Integer> {
+    @Query(value = "SELECT tipoActividad.idTipoActividad FROM CtTiposActividad tipoActividad")
+    List<Integer> findAllIds();
+
+    @Query(value= "SELECT distinct tipoActividad  FROM CtTiposActividad tipoActividad where tipoActividad.fechaBaja is null order by tipoActividad.nombre asc ")
+    List<CtTiposActividad> findTiposActividadActivos();
+
+    /* Atividades que suman dias de gracia para las validaciones de PL y manager:
+        1	Vacaciones
+        3	Enfermedad
+        4	Permisos Reglamentarios
+        14	Dias compensacion por sobreesfuerzos extras
+        15	Dias adicionales de vacaciones
+        16	Permisos por IT o AT
+        17	Permisos por maternidad / paternidad
+        18	Permiso por matrimonio
+    */
+    /* No incluimos DIAS FESTIVOS ni DIAS FUTURE porque se cogen del calendario en vez de la IA (noseporque) */
+	@Query(value="SELECT tipoActividad from CtTiposActividad tipoActividad where tipoActividad.idTipoActividad in (1L, 3L, 4L, 14L, 15L, 16L, 17L, 18L)")
+    List<CtTiposActividad> getActividadesGracia();
+}

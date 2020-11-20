@@ -1,0 +1,59 @@
+import { AXIOS } from '@/plugins/axios'
+
+export const tipoActividadService = {
+  retrieveActivities,
+  addActivity,
+  deleteActivity,
+  updateActivity
+}
+
+// executes the request to get all activities
+function retrieveActivities (filterActive) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/tipoActividad',
+    params: { filterActive: filterActive },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to add a new activity
+function addActivity (activity) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/tipoActividad',
+    data: JSON.stringify({ nombre: activity.nombre }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to remove an activity
+function deleteActivity (idTipoActividad) {
+  return AXIOS({
+    method: 'delete',
+    url: '/api/tipoActividad/' + idTipoActividad,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to update an activity
+function updateActivity (activity) {
+  return AXIOS({
+    method: 'put',
+    url: '/api/tipoActividad',
+    data: JSON.stringify({ idTipoActividad: activity.idTipoActividad, nombre: activity.nombre, idCiaUsuarioAlta: activity.idCiaUsuarioAlta }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
