@@ -116,7 +116,7 @@
 </template>
 
 <script>
-import { clientesService } from '@/services/tipoClientes.service'
+import { clientesService } from '@/services/mantenimiento/tipoClientes.service'
 import validations from '@/mixins/validations'
 
 export default {
