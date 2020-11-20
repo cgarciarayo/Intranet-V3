@@ -6,7 +6,7 @@ import Puestos from '@/views/mantenimiento/Puestos'
 import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
-import TipoActividad from "@/views/mantenimiento/MantTipoActividad"
+import TipoActividad from "@/views/mantenimiento/TipoActividad"
 import Dashboard from "@/layouts/Dashboard";
 
 
