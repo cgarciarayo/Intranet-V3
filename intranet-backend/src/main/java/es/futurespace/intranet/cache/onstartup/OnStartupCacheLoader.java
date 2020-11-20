@@ -18,7 +18,7 @@ public class OnStartupCacheLoader {
         log.info("Arrancando caches...");
 
         PuestosOnStartupCache.getInstance();
-
+        TipoDesarrolloOnStartupCache.getInstance();
         //TODO: incluir los .getInstance() de las cachés que se quieran inicializar en arranque
     }
 }
