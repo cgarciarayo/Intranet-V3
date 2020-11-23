@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
+import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -56,7 +57,7 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws IntranetException si no encuentra el puesto
      */
     @Override
-    public CtPuestos getPuestos(Long idPuesto, String userLoggedIn) throws IntranetException{
+    public CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException{
         try {
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             //validacion
@@ -162,7 +163,7 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws Exception en el caso de que no se pueda dar de baja un puesto porque no exista
      */
     @Override
-    public CtPuestos bajaPuestos(Long idPuesto, String userLoggedIn) throws Exception {
+    public CtPuestos bajaPuestos(Integer idPuesto, String userLoggedIn) throws Exception {
         try {
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             CtPuestos puestos = PuestosCache.getPuestosById(idPuesto);
@@ -213,7 +214,7 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws IntranetException si el id no existe
      */
     @Override
-    public void validateId(Long idPuesto, String userLoggedIn) throws IntranetException{
+    public void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idPuesto);
         if(idPuesto == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, 
@@ -238,6 +239,25 @@ public class PuestosServiceImpl implements PuestosService {
             log.error("[{}] puesto con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, description, idPuesto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
+        }
+    }
+
+    /**
+     * Metodo para recuperar todos los puestos activos
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException {
+        try{
+            List<CtPuestos> puestosActiveList = puestosRepository.searchActives();
+            log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, puestosActiveList.size());
+            return puestosActiveList;
+        } catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw  e;
         }
     }
 

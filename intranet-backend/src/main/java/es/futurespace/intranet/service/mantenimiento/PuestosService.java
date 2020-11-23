@@ -11,19 +11,21 @@ public interface PuestosService {
      //Obtiene todos los puestos
      List<CtPuestos> getAllPuestos(String userLoggedIn);
      //Obtiene el puesto con idPuesto pasado por parámetro
-     CtPuestos getPuestos(Long idPuesto, String userLoggedIn) throws IntranetException;
+     CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException;
      //Da de alta un puesto
      CtPuestos createPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
      //Modifica un puesto
      CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
      //Da de baja un puesto
-     CtPuestos bajaPuestos(Long idPuesto, String userLoggedIn) throws Exception;
+     CtPuestos bajaPuestos(Integer idPuesto, String userLoggedIn) throws Exception;
      //Valida una descripción nula
      void validateDescription(String description, String userLoggedIn) throws IntranetException;
      //Valida un id inexistente
-     void validateId(Long idPuesto, String userLoggedIn) throws IntranetException;
+     void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException;
      //Valida que la descripción no exista en un puesto no dado de baja
      void validateDescriptionExists(PuestosOnStartupCache PuestosCache, long idPuesto, String description,
                                     String userLoggedIn) throws IntranetException;
+     //Obtiene los puestos activos
+     List<CtPuestos> getPuestosActivosList (String userLoggedIn) throws IntranetException;
 
 }

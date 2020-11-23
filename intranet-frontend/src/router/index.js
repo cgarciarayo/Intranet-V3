@@ -1,16 +1,17 @@
 import { i18n } from '@/plugins/i18n'
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import Login from '../layouts/Login.vue'
+import Dashboard from '@/layouts/Dashboard'
+import Login from '../layouts/Login'
 import Puestos from '@/views/mantenimiento/Puestos'
-import Sectores from "@/views/mantenimiento/Sectores";
+import Sectores from '@/views/mantenimiento/Sectores'
 import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
-import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
-import TipoActividad from "@/views/mantenimiento/TipoActividad"
-import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
-import Dashboard from "@/layouts/Dashboard";
-import Contactos from "@/views/mantenimiento/Contactos";
+import TipoProyecto from '@/views/mantenimiento/TipoProyecto'
+import TipoActividad from '@/views/mantenimiento/TipoActividad'
+import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion'
+import Contactos from '@/views/mantenimiento/Contactos'
+import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 
 Vue.use(VueRouter)
@@ -123,10 +124,10 @@ const routes = [
         meta: { requiresAuth: true }
       },
       {
-        path: '/intranet/vacaciones/solicitudVacaciones',
+        path: '/intranet/vacaciones/SolicitudVacaciones',
         name: 'solicitudVacaciones',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: SolicitudVacaciones,
+        meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
       },
       {
         path: '/intranet/vacaciones/consulta/consultaVacacionesAdmin',

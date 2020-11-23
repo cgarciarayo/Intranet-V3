@@ -110,19 +110,29 @@ public class PuestosController {
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
-	public List<CtPuestos> getPuestos(boolean filtroActivo) {
-		log.debug(filtroActivo);
-		//TODO ARREGLAR LA LLAMADA AL SERVICE PARA RECUPERAR PUESTOS
+	public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) {
 		long startTime = System.currentTimeMillis();
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		log.info("[{}] {} - all puestos", userLoggedIn, RequestMethod.GET);
-		List<CtPuestos> resultList = puestosService.getAllPuestos(userLoggedIn);
-		log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-		log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis()-startTime);
-		if(!filtroActivo){
-			return resultList;
-		}else{
-			return new ArrayList();
+		List<CtPuestos> resultList;
+		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+		try{
+			if(filtroActivo){
+				resultList = puestosService.getPuestosActivosList(userLoggedIn);
+			}else{
+				resultList = puestosService.getAllPuestos(userLoggedIn);
+			}
+			httpStatus = HttpStatus.OK;
+			log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis()-startTime);
+			return new ResponseEntity<>(resultList,HttpStatus.OK);
+		}catch(IntranetException e){
+			httpStatus = HttpStatus.BAD_REQUEST;
+			return new ResponseEntity<>(httpStatus);
+		} catch(Exception e){
+			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+			return new ResponseEntity<>(httpStatus);
+		} finally {
+			log.info("[{}] Response {}", userLoggedIn, httpStatus);
 		}
 	}
 
@@ -137,7 +147,7 @@ public class PuestosController {
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
-	public ResponseEntity<CtPuestos> getPuestos(@PathVariable Long id) {
+	public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
@@ -166,7 +176,7 @@ public class PuestosController {
 			method= RequestMethod.DELETE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-	public ResponseEntity<Void> bajaPuestos(@PathVariable Long id){
+	public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id){
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info("[{}] {} - baja puestos id[{}]", userLoggedIn, RequestMethod.DELETE, id);

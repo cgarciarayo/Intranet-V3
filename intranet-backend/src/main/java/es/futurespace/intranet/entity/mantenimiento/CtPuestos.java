@@ -11,12 +11,11 @@ import java.util.Date;
 @Entity
 @Table(name = "CT_PUESTOS")
 public class CtPuestos implements Serializable {
-	
+
 	@Id
-	@Type(type = "long")
     @Column(name = "idPuesto")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long idPuesto;
+    private Integer idPuesto;
 
 	@Type(type = "string")
     @Column(name = "nombre", length = 60, nullable = false)
@@ -52,7 +51,7 @@ public class CtPuestos implements Serializable {
 	public CtPuestos()
 	{}
 
-	public CtPuestos(Long idPuesto, String nombre) {
+	public CtPuestos(Integer idPuesto, String nombre) {
 		this.idPuesto = idPuesto;
 		this.nombre = nombre;
 	}
@@ -88,7 +87,7 @@ public class CtPuestos implements Serializable {
 		this.fechaBaja = puestos.fechaBaja;
 	}
 
-	public CtPuestos(Long idPuesto, String nombre, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, BigDecimal costeHora) {
+	public CtPuestos(Integer idPuesto, String nombre, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, BigDecimal costeHora) {
 		this.idPuesto = idPuesto;
 		this.nombre = nombre;
 		this.abreviatura = abreviatura;
@@ -100,11 +99,11 @@ public class CtPuestos implements Serializable {
 		this.costeHora = costeHora;
 	}
 
-	public Long getIdPuesto() {
+	public Integer getIdPuesto() {
 		return idPuesto;
 	}
 
-	public void setIdPuesto(Long idPuesto) {
+	public void setIdPuesto(Integer idPuesto) {
 		this.idPuesto = idPuesto;
 	}
 

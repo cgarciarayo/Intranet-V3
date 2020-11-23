@@ -121,6 +121,7 @@ const messages = {
     tSolicitudCambioCuentaBancaria: 'Solicitud Cambio Cuenta Bancaria',
     tNewBankAccount: 'Nueva Cuenta Bancaria',
     tActualBankAccount: 'Cuenta Bancaria Actual',
+    tVacationRequest: 'Solicitud Vacaciones',
     // ====== TOOLTIPS ======
     ttDeactivate: 'Dar de baja',
     ttDelete: 'Eliminar',
