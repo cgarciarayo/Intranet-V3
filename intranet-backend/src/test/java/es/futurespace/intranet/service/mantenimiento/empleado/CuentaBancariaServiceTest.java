@@ -2,34 +2,25 @@ package es.futurespace.intranet.service.mantenimiento.empleado;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
-import es.futurespace.intranet.domain.Empleado;
-import es.futurespace.intranet.domain.Puestos;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.EmpleadoRepository;
-import es.futurespace.intranet.repository.PuestosRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.MailSender;
-import es.futurespace.intranet.service.SmtpMailSender;
-import es.futurespace.intranet.service.empleado.CuentaBancariaServiceImpl;
-import es.futurespace.intranet.web.definitions.AuthoritiesConstants;
-import es.futurespace.intranet.web.definitions.MailConstants;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.definitions.MailConstants;
+import es.futurespace.intranet.utils.mail.MailSender;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.springframework.core.env.Environment;
-
-import javax.inject.Inject;
-
-import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)

@@ -1,15 +1,15 @@
 package es.futurespace.intranet.service.mantenimiento.empleado;
 
-import es.futurespace.intranet.commons.mail.MailSender;
-import es.futurespace.intranet.definitions.IntranetGlobalDefinitions;
-import es.futurespace.intranet.definitions.MailConstants;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.CryptographyUtils;
+import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
+import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;

@@ -1,4 +1,4 @@
-package es.futurespace.intranet.commons.mail;
+package es.futurespace.intranet.utils.mail;
 
 import es.futurespace.intranet.utils.Constants;
 import org.apache.logging.log4j.LogManager;

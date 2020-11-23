@@ -1,4 +1,4 @@
-package es.futurespace.intranet.commons.mail;
+package es.futurespace.intranet.utils.mail;
 
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

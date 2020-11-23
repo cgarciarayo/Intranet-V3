@@ -1,4 +1,4 @@
-package es.futurespace.intranet.commons.mail;
+package es.futurespace.intranet.utils.mail;
 
 /**
  * Created by laromera on 13/02/2017.

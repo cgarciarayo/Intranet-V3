@@ -1,4 +1,4 @@
-package es.futurespace.intranet.commons.mail;
+package es.futurespace.intranet.utils.mail;
 import es.futurespace.intranet.config.IntranetProperties;
 import es.futurespace.intranet.entity.User;
 import org.apache.commons.lang3.CharEncoding;
