@@ -6,10 +6,10 @@ Pantalla para la gestión del mantenimiento de tipo actividad
 
 La pantalla de mantenimiento tipo actividad carga sobre una tabla la información relativa a los tipos de actividades existente, que se obtiene de una invocación a un servicio back.
 Si aún no se ha cargado la información, aparecerá un elemento loading activo con un texto indicativo de que los datos se están cargando.
-Para cada registro obtenido, se mostrará únicamente la información relativa al tipo de actividad, descripción y, adicionalmente, se incluye sobre cada fila unos botones asociados al registro, que permiten realizar acciones de modificación o de baja del registro.
+Para cada registro obtenido, se mostrará únicamente la información relativa al tipo de actividad, nombre y, adicionalmente, se incluye sobre cada fila unos botones asociados al registro, que permiten realizar acciones de modificación o de baja del registro.
 Sobre estos botones se hace una primera evaluación a partir de la información de la fecha de baja del registro. En caso de que exista una fecha de baja, no aparecerá en la tabla pero en la BDD tendrá una fecha de baja.
-También existe un botón de alta para la inclusión de un nuevo registro en la tabla y un campo de búsqueda que filtra por descripción de tipo de actividad.
-Al pulsar sobre el botón de alta o sobre el botón de edición de un registro, se abrirá una ventana dialog que contiene la información relativa a los campos de descripción de tipo de actividad (o se encontrarán vacíos para el alta). Al pulsar sobre el botón de Guardar, se realizará una validación del campo descripción (campo requerido y no vacío).
+También existe un botón de alta para la inclusión de un nuevo registro en la tabla y un campo de búsqueda que filtra por nombre de tipo de actividad.
+Al pulsar sobre el botón de alta o sobre el botón de edición de un registro, se abrirá una ventana dialog que contiene la información relativa a los campos de nombre de tipo de actividad (o se encontrarán vacíos para el alta). Al pulsar sobre el botón de Guardar, se realizará una validación del campo nombre (campo requerido y no vacío).
 El botón de baja de un determinado registro carga una ventana de tipo SweetAlert pidiendo confirmación de la acción.
 En los tres casos (alta, modificación, y baja) se realiza una invocación al servicio back pertinente, almacenándose en base de datos el resultado de la acción solicitada. El usuario verá mediante una ventana emergente de tipo SweetAlert el rseultado de la ejecución correcta o incorrecta del proceso. Del mismo modo, se actualizará el contenido de la tabla.
 
@@ -23,9 +23,9 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
 | rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
-| editedItem | Elemento que recoge la información del tipo de actividad a dar de alta, editar o dar de baja | Object | |{descripcion: '', idTipoAct: -1, usuAlta: ''} | 
+| editedItem | Elemento que recoge la información del tipo de actividad a dar de alta, editar o dar de baja | Object | |{nombre: '', idTipoActividad: -1, idCiaUsuarioAlta: -1} | 
 | headers | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío
-| defaultActivity | Elemento que recoge la información por defecto del tipo de actividad | Object | | {descripcion: '', f_alta: 0, f_baja: null, f_modi: 0, idTipoAct: -1, usuAlta: '',usuModi: ''}
+| defaultActivity | Elemento que recoge la información por defecto del tipo de actividad | Object | | {nombre: '', fechaAlta: 0, fechaBaja: null, fechaModi: 0, idTipoActividad: -1, idCiaUsuarioAlta: -1, idCiaUsuarioModi: -1}
 
 ## Methods
 
