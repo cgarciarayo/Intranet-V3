@@ -8,10 +8,11 @@ export const puestosService = {
 }
 
 // executes the request to get all positions
-function retrievePositions () {
+function retrievePositions (filtroActivo) {
   return AXIOS({
     method: 'get',
     url: '/api/puestos',
+    params: { filtroActivo: filtroActivo },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -22,12 +23,13 @@ function retrievePositions () {
 // executes the request to add a new position
 function addPosition (position) {
   console.log(position)
-  console.log(position.descripcion)
+  console.log(position.nombre)
+  console.log(position.abreviatura)
   console.log(position.costeHora)
   return AXIOS({
     method: 'post',
     url: '/api/puestos',
-    data: JSON.stringify({ descripcion: position.descripcion, costeHora: position.costeHora }),
+    data: JSON.stringify({ nombre: position.nombre, abreviatura: position.abreviatura, costeHora: position.costeHora }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

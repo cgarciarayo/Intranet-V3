@@ -1,11 +1,11 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.Puestos;
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
-import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -41,15 +42,15 @@ public class PuestosController {
 			method= RequestMethod.POST,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-	public ResponseEntity<Puestos> createPuestos(@RequestBody Puestos puestos){
+	public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puestos){
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info("[{}] {} - create puestos", userLoggedIn, RequestMethod.POST);
 		try {
-			Puestos retrievedPuestos = puestosService.createPuestos(puestos, userLoggedIn);
+			CtPuestos retrievedPuestos = puestosService.createPuestos(puestos, userLoggedIn);
 
 			return ResponseEntity.created(new URI("/api/puestos/" + retrievedPuestos.getIdPuesto()))
-					.headers(HeaderUtil.createEntityCreationAlert("Puestos", retrievedPuestos.getIdPuesto().toString()))
+					.headers(HeaderUtil.createEntityCreationAlert(CtPuestos.class.getName(), retrievedPuestos.getIdPuesto().toString()))
 					.body(retrievedPuestos);
 
 		} catch (IntranetException e){
@@ -78,14 +79,14 @@ public class PuestosController {
 			method = RequestMethod.PUT,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-	public ResponseEntity<Puestos> updatePuestos(@RequestBody Puestos puestos) throws URISyntaxException {
+	public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws URISyntaxException {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info("[{}] {} - update puestos", userLoggedIn, RequestMethod.POST);
 		try {
-			Puestos result = puestosService.updatePuestos(puestos, userLoggedIn);
+			CtPuestos result = puestosService.updatePuestos(puestos, userLoggedIn);
 			return ResponseEntity.ok()
-					.headers(HeaderUtil.createEntityUpdateAlert("Puestos", puestos.getIdPuesto().toString()))
+					.headers(HeaderUtil.createEntityUpdateAlert(CtPuestos.class.getName(), puestos.getIdPuesto().toString()))
 					.body(result);
 		} catch (IntranetException e){
 			httpStatus = HttpStatus.BAD_REQUEST;
@@ -109,33 +110,39 @@ public class PuestosController {
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
-	public List<Puestos> getAllPuestos() {
+	public List<CtPuestos> getPuestos(boolean filtroActivo) {
+		log.debug(filtroActivo);
+		//TODO ARREGLAR LA LLAMADA AL SERVICE PARA RECUPERAR PUESTOS
 		long startTime = System.currentTimeMillis();
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		log.info("[{}] {} - all puestos", userLoggedIn, RequestMethod.GET);
-		List<Puestos> resultList = puestosService.getAllPuestos(userLoggedIn);
+		List<CtPuestos> resultList = puestosService.getAllPuestos(userLoggedIn);
 		log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
 		log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis()-startTime);
-		return resultList;
+		if(!filtroActivo){
+			return resultList;
+		}else{
+			return new ArrayList();
+		}
 	}
 
 	/**
 	 * GET  /puestos/:id : get the "id" puestos.
 	 *
-	 * @param id the id of the Puestos to retrieve
-	 * @return ResponseEntity object with status 200 (OK) and with body the Puestos,
+	 * @param id the id of the CtPuestos to retrieve
+	 * @return ResponseEntity object with status 200 (OK) and with body the CtPuestos,
 	 * with status 400 (Bad Request), or with status 500 (Internal Server Error)
 	 */
 	@RequestMapping(value = "/puestos/{id}",
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
-	public ResponseEntity<Puestos> getPuestos(@PathVariable Long id) {
+	public ResponseEntity<CtPuestos> getPuestos(@PathVariable Long id) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
 			log.info("[{}] {} - puestos [{}]", userLoggedIn, RequestMethod.GET, id);
-			Puestos puestos = puestosService.getPuestos(id, userLoggedIn);
+			CtPuestos puestos = puestosService.getPuestos(id, userLoggedIn);
 			httpStatus = HttpStatus.OK;
 			return new ResponseEntity<>(puestos, httpStatus);
 		} catch (IntranetException e){
@@ -164,8 +171,8 @@ public class PuestosController {
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info("[{}] {} - baja puestos id[{}]", userLoggedIn, RequestMethod.DELETE, id);
 		try {
-			Puestos result = puestosService.bajaPuestos(id, userLoggedIn);
-			return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("puestos", result.toString())).build();
+			CtPuestos result = puestosService.bajaPuestos(id, userLoggedIn);
+			return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtPuestos.class.getName(), result.toString())).build();
 		} catch (IntranetException e){
 			httpStatus = HttpStatus.BAD_REQUEST;
 			return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert

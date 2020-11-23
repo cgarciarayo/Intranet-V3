@@ -64,7 +64,7 @@ public class Empleado implements Serializable {
 	@OneToOne
 	@JoinColumn(name = "ID_PUESTO")
 	@Type(type = "integer")
-	private Puestos puestos;
+	private CtPuestos puestos;
 
 	// Auditing
 	//@Temporal(TemporalType.TIMESTAMP)
@@ -149,10 +149,10 @@ public class Empleado implements Serializable {
 	}
 
 	public Empleado(Long id, Integer idEmpleadoCia, Empleado empleadoResponsable, String nombre, String primerApellido,
-									String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
-									Puestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja, String numTarjeta,
-									int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas, String numeroCuentaBancaria,
-									String txProcedencia, Set<Authority> authorities) {
+					String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
+					CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja, String numTarjeta,
+					int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas, String numeroCuentaBancaria,
+					String txProcedencia, Set<Authority> authorities) {
 		super();
 		this.id = id;
 		this.idEmpleadoCia = idEmpleadoCia;
@@ -178,10 +178,10 @@ public class Empleado implements Serializable {
 	}
 
 	public Empleado(Integer idEmpleadoCia, Empleado empleadoResponsable, String nombre, String primerApellido,
-									String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
-									Puestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja,
-									String numTarjeta, int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas,
-									String numeroCuentaBancaria, String txProcedencia, Set<Authority> authorities) {
+					String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
+					CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja,
+					String numTarjeta, int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas,
+					String numeroCuentaBancaria, String txProcedencia, Set<Authority> authorities) {
 		super();
 		this.idEmpleadoCia = idEmpleadoCia;
 		this.empleadoResponsable = empleadoResponsable;
@@ -207,11 +207,11 @@ public class Empleado implements Serializable {
 		}
 
 	public Empleado(Long id, Integer idEmpleadoCia, Empleado empleadoResponsable, String nombre, String primerApellido,
-									String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
-									Puestos puestos, String usuarioAlta,
-									Date fechaModificacion, String usuarioModificacion, Date fechaBaja, String numTarjeta,
-									Integer numVacacionesFuturas, Integer numVacacionesPasadas, Integer numVacacionesPresentes,
-									String numeroCuentaBancaria, String txProcedencia, boolean excluirAlarmas, Set<Authority> authorities) {
+					String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
+					CtPuestos puestos, String usuarioAlta,
+					Date fechaModificacion, String usuarioModificacion, Date fechaBaja, String numTarjeta,
+					Integer numVacacionesFuturas, Integer numVacacionesPasadas, Integer numVacacionesPresentes,
+					String numeroCuentaBancaria, String txProcedencia, boolean excluirAlarmas, Set<Authority> authorities) {
 		this.id = id;
 		this.idEmpleadoCia = idEmpleadoCia;
 		this.empleadoResponsable = empleadoResponsable;
@@ -317,11 +317,11 @@ public class Empleado implements Serializable {
 		this.horasContrato = horasContrato;
 	}
 
-	public Puestos getPuestos() {
+	public CtPuestos getPuestos() {
 		return puestos;
 	}
 
-	public void setPuestos(Puestos puestos) {
+	public void setPuestos(CtPuestos puestos) {
 		this.puestos = puestos;
 	}
 

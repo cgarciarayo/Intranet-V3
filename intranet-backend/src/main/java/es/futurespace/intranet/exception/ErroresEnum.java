@@ -71,7 +71,7 @@ public enum ErroresEnum {
 
     //Modulo mantenimiento (1600 - 1799)
 
-    //Modulo Puestos (1710 - 1719)
+    //Modulo CtPuestos (1710 - 1719)
     PUESTOS_NOT_FOUND("1710", "Position not found"),
     PUESTO_ALREADY_EXISTS("1711", "Position already exists"),
     PUESTO_NOT_FOUND_TO_UPDATE("1712", "Modifying non-existing position"),

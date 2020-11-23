@@ -25,9 +25,9 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
 | rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
-| editedItem | Elemento que recoge la información del tipo de puesto a dar de alta, editar o dar de baja | Object | | { descripcion: '', id: -1, usuAlta: ''},
+| editedItem | Elemento que recoge la información del tipo de puesto a dar de alta, editar o dar de baja | Object | | { nombre: '', id: -1, usuAlta: ''},
 | headers | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío
-| defaultPosition | Elemento que recoge la información por defecto del tipo de puesto | Object || { descripcion: '', fAlta: 0, fBaja: null, fModificacion: 0, id: -1, usuAlta: '', usuModi: ''}
+| defaultPosition | Elemento que recoge la información por defecto del tipo de puesto | Object || { nombre: '', fAlta: 0, fBaja: null, fModificacion: 0, id: -1, usuAlta: '', usuModi: ''}
 
 
 

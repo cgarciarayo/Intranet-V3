@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.Puestos;
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -29,13 +29,13 @@ public class PuestosServiceImpl implements PuestosService {
     /**
      * Método que obtiene una lista con todos los puestos de la Base de Datos
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return la lista de Puestos
+     * @return la lista de CtPuestos
      */
     @Override
-    public List<Puestos> getAllPuestos(String userLoggedIn) {
+    public List<CtPuestos> getAllPuestos(String userLoggedIn) {
         try {
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
-            List<Puestos> puestosList = PuestosCache.getAllPuestos();
+            List<CtPuestos> puestosList = PuestosCache.getAllPuestos();
             log.debug("[{}] puestosList.size = {}", userLoggedIn, puestosList.size());
             if(log.isTraceEnabled()){
                 puestosList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
@@ -56,12 +56,12 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws IntranetException si no encuentra el puesto
      */
     @Override
-    public Puestos getPuestos(Long idPuesto, String userLoggedIn) throws IntranetException{
+    public CtPuestos getPuestos(Long idPuesto, String userLoggedIn) throws IntranetException{
         try {
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             //validacion
             validateId(idPuesto, userLoggedIn);
-            Puestos puestos = PuestosCache.getPuestosById(idPuesto);
+            CtPuestos puestos = PuestosCache.getPuestosById(idPuesto);
             log.debug("[{}] puestos = ", puestos);
             if(puestos == null){
                 log.error("[{}] puestos con id[{}] = null. Lanzando {}", userLoggedIn, idPuesto,
@@ -85,12 +85,12 @@ public class PuestosServiceImpl implements PuestosService {
      * exista el puesto)
      */
     @Override
-    public Puestos createPuestos(Puestos puestos, String userLoggedIn) throws Exception {
+    public CtPuestos createPuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
             log.debug("[{}] {}", userLoggedIn, puestos);
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             //validacion
-            String description = puestos.getDescripcion();
+            String description = puestos.getNombre();
             BigDecimal costPerHour = puestos.getCosteHora();
             validateDescription(description, userLoggedIn);
             log.debug("[{}] Buscando puestos con descripcion=[{}]", userLoggedIn, description);
@@ -104,7 +104,7 @@ public class PuestosServiceImpl implements PuestosService {
             // puestos.setAbreviatura("");
 
             puestos = puestosRepository.save(puestos);
-            log.debug("[{}] Puestos = {}",userLoggedIn, puestos);
+            log.debug("[{}] CtPuestos = {}",userLoggedIn, puestos);
             PuestosCache.reconfigure();
 
             return puestos;
@@ -124,13 +124,13 @@ public class PuestosServiceImpl implements PuestosService {
      * exista la descripción)
      */
     @Override
-    public Puestos updatePuestos(Puestos puestos, String userLoggedIn) throws Exception {
+    public CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
             log.debug("[{}] {}", userLoggedIn, puestos);
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             long idPuesto = puestos.getIdPuesto();
-            String description = puestos.getDescripcion();
-            Puestos result = PuestosCache.getPuestosById(puestos.getIdPuesto());
+            String description = puestos.getNombre();
+            CtPuestos result = PuestosCache.getPuestosById(puestos.getIdPuesto());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
             }
@@ -142,7 +142,7 @@ public class PuestosServiceImpl implements PuestosService {
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             puestos.setIdCiaUsuarioModi(usuarioModificacion);
             puestos = puestosRepository.save(puestos);
-            log.debug("[{}] Puestos = {}",userLoggedIn, puestos);
+            log.debug("[{}] CtPuestos = {}",userLoggedIn, puestos);
 
             PuestosCache.reconfigure();
 
@@ -162,22 +162,22 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws Exception en el caso de que no se pueda dar de baja un puesto porque no exista
      */
     @Override
-    public Puestos bajaPuestos(Long idPuesto, String userLoggedIn) throws Exception {
+    public CtPuestos bajaPuestos(Long idPuesto, String userLoggedIn) throws Exception {
         try {
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
-            Puestos puestos = PuestosCache.getPuestosById(idPuesto);
+            CtPuestos puestos = PuestosCache.getPuestosById(idPuesto);
             if (puestos == null) {
-                log.error("[{}] Intentando dar de baja un Puestos con id[{}] no existente. Lanzando {}",
+                log.error("[{}] Intentando dar de baja un CtPuestos con id[{}] no existente. Lanzando {}",
                         userLoggedIn, idPuesto, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
             }
-            log.debug("[{}] Dando de baja Puestos con id[{}]", userLoggedIn, idPuesto);
+            log.debug("[{}] Dando de baja CtPuestos con id[{}]", userLoggedIn, idPuesto);
 
 
             puestos.setFechaBaja(new Date(System.currentTimeMillis()));
             puestos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             puestosRepository.save(puestos);
-            log.debug("[{}] Puestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
+            log.debug("[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
                     userLoggedIn, idPuesto, puestos.getIdCiaUsuarioModi(), puestos.getFechaBaja());
 
             PuestosCache.reconfigure();
@@ -233,7 +233,7 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public void validateDescriptionExists(PuestosOnStartupCache PuestosCache, long idPuesto, String description,
                                           String userLoggedIn) throws IntranetException {
-        Puestos puestos = PuestosCache.getPuestosByDesc(description);
+        CtPuestos puestos = PuestosCache.getPuestosByDesc(description);
         if(puestos != null && descriptionExists(puestos, description, idPuesto)){
             log.error("[{}] puesto con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, description, idPuesto, IntranetException.class.getSimpleName());
@@ -248,8 +248,8 @@ public class PuestosServiceImpl implements PuestosService {
      * @param idPuesto id del puesto
      * @return true si la descripción existe para un puesto no dado de baja
      */
-    private static boolean descriptionExists(Puestos puestos, String description, long idPuesto){
-        return puestos.getDescripcion().equals(description) && puestos.getFechaBaja() == null &&
+    private static boolean descriptionExists(CtPuestos puestos, String description, long idPuesto){
+        return puestos.getNombre().equals(description) && puestos.getFechaBaja() == null &&
                 !puestos.getIdPuesto().equals(idPuesto);
     }
 

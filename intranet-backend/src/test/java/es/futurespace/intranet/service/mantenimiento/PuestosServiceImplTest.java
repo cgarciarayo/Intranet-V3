@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.Puestos;
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -55,7 +55,7 @@ public class PuestosServiceImplTest {
     @Test
     public void givenNullDescriptionWhenCreatePuestoThrowException() throws Exception {
         //Given
-        Puestos puesto = new Puestos();
+        CtPuestos puesto = new CtPuestos();
         puesto.setCosteHora(COST_PER_HOUR);
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
 
@@ -65,7 +65,7 @@ public class PuestosServiceImplTest {
         //When
         Exception exception = null;
         try{
-            Puestos createPuesto = puestosService.createPuestos(puesto, ID_USER);
+            CtPuestos createPuesto = puestosService.createPuestos(puesto, ID_USER);
         } catch (Exception e){
             exception = e;
         }
@@ -77,10 +77,10 @@ public class PuestosServiceImplTest {
     @Test
     public void givenExistingPuestoWhenCreatePuestoThrowEx() throws Exception {
         //Given
-        Puestos puesto = new Puestos();
+        CtPuestos puesto = new CtPuestos();
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
 
-        puesto.setDescripcion(DESCRIPTION);
+        puesto.setNombre(DESCRIPTION);
         puesto.setCosteHora(COST_PER_HOUR);
 
         when(puestosOnStartupCache.getPuestosByDesc(any())).thenReturn(puesto);
@@ -89,7 +89,7 @@ public class PuestosServiceImplTest {
         //When
         Exception exception = null;
         try{
-            Puestos createdPuesto = puestosService.createPuestos(puesto, ID_USER);
+            CtPuestos createdPuesto = puestosService.createPuestos(puesto, ID_USER);
         } catch (Exception e){
             exception = e;
         }
@@ -101,12 +101,12 @@ public class PuestosServiceImplTest {
     @Test
     public void givenNotExistingPuestoWhenCreatePuestoThenOk() throws Exception {
         //Given
-        Puestos puestos = new Puestos();
-        List<Puestos> puestosList = new ArrayList<>();
+        CtPuestos puestos = new CtPuestos();
+        List<CtPuestos> puestosList = new ArrayList<>();
 
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
 
-        puestos.setDescripcion(DESCRIPTION);
+        puestos.setNombre(DESCRIPTION);
         puestos.setCosteHora(COST_PER_HOUR);
 
         when(puestosOnStartupCache.getPuestosByDesc(any())).thenReturn(null);
@@ -114,7 +114,7 @@ public class PuestosServiceImplTest {
         when(PuestosOnStartupCache.getInstance()).thenReturn(puestosOnStartupCache);
 
         //When
-        Puestos createdPuestos = puestosService.createPuestos(puestos, ID_USER);
+        CtPuestos createdPuestos = puestosService.createPuestos(puestos, ID_USER);
 
         //Then
         Assert.assertEquals(puestos, createdPuestos);
@@ -124,7 +124,7 @@ public class PuestosServiceImplTest {
     @Test
     public void givenNullDescriptionWhenUpdatePuestoThrowException(){
         //Given
-        Puestos puestos = new Puestos();
+        CtPuestos puestos = new CtPuestos();
         puestos.setIdPuesto(ID);
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
 
@@ -134,7 +134,7 @@ public class PuestosServiceImplTest {
         //When
         Exception exception = null;
         try{
-            Puestos updatedPuesto = puestosService.updatePuestos(puestos, ID_USER);
+            CtPuestos updatedPuesto = puestosService.updatePuestos(puestos, ID_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -146,7 +146,7 @@ public class PuestosServiceImplTest {
     @Test
     public void givenNonExistingPuestoWhenUpdatePuestoThrowException(){
         //Given
-        Puestos puestos = new Puestos();
+        CtPuestos puestos = new CtPuestos();
         puestos.setIdPuesto(ID);
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
 
@@ -156,7 +156,7 @@ public class PuestosServiceImplTest {
         //When
         Exception exception = null;
         try{
-            Puestos updatedPuesto = puestosService.updatePuestos(puestos, ID_USER);
+            CtPuestos updatedPuesto = puestosService.updatePuestos(puestos, ID_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -168,9 +168,9 @@ public class PuestosServiceImplTest {
     @Test
     public void givenExistingPuestoWhenUpdatePuestoThenOk() throws Exception {
         //Given
-        Puestos puestos = new Puestos();
+        CtPuestos puestos = new CtPuestos();
         puestos.setIdPuesto(1L);
-        puestos.setDescripcion(DESCRIPTION);
+        puestos.setNombre(DESCRIPTION);
         puestos.setCosteHora(COST_PER_HOUR);
 
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
@@ -180,7 +180,7 @@ public class PuestosServiceImplTest {
         when(PuestosOnStartupCache.getInstance()).thenReturn(puestosOnStartupCache);
 
         //When
-        Puestos updatedPuesto = puestosService.updatePuestos(puestos, ID_USER);
+        CtPuestos updatedPuesto = puestosService.updatePuestos(puestos, ID_USER);
 
         //Then
         Assert.assertEquals(puestos, updatedPuesto);
@@ -190,7 +190,7 @@ public class PuestosServiceImplTest {
     @Test
     public void givenNonExistingPuestoWhenDeletePuestoThenThrowException(){
         //Given
-        Puestos puestos = new Puestos();
+        CtPuestos puestos = new CtPuestos();
         puestos.setIdPuesto(ID);
 
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
@@ -201,7 +201,7 @@ public class PuestosServiceImplTest {
         //When
         Exception exception = null;
         try{
-            Puestos deletedPuesto = puestosService.bajaPuestos(puestos.getIdPuesto(), ID_USER);
+            CtPuestos deletedPuesto = puestosService.bajaPuestos(puestos.getIdPuesto(), ID_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -213,7 +213,7 @@ public class PuestosServiceImplTest {
     @Test
     public void givenExistingPuestoWhenDeletePuestoThenOk() throws Exception {
         //Given
-        Puestos puestos = new Puestos();
+        CtPuestos puestos = new CtPuestos();
         puestos.setIdPuesto(ID);
 
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
@@ -222,7 +222,7 @@ public class PuestosServiceImplTest {
         when(PuestosOnStartupCache.getInstance()).thenReturn(puestosOnStartupCache);
 
         //When
-        Puestos deletedPuesto = puestosService.bajaPuestos(puestos.getIdPuesto(), ID_USER);
+        CtPuestos deletedPuesto = puestosService.bajaPuestos(puestos.getIdPuesto(), ID_USER);
 
         //Then
         Assert.assertEquals(deletedPuesto, puestos);
