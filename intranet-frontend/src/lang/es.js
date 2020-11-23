@@ -43,6 +43,7 @@ const messages = {
     lFilter: 'Para filtrar escriba el nombre',
     lFooterOf: 'de',
     lLoading: 'Cargando... Por favor, espere',
+    lMaxLengthAbbreviation: 'Longitud máxima 4 caracteres',
     lModificationDate: 'Fecha de Modificación',
     lName: 'Nombre',
     lOffice: 'Oficina',

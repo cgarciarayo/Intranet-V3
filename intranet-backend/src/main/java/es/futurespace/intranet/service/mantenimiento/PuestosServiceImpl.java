@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
-import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -129,15 +128,16 @@ public class PuestosServiceImpl implements PuestosService {
         try {
             log.debug("[{}] {}", userLoggedIn, puestos);
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
-            long idPuesto = puestos.getIdPuesto();
+            int idPuesto = puestos.getIdPuesto();
             String description = puestos.getNombre();
+            String abreviatura = puestos.getAbreviatura();
             CtPuestos result = PuestosCache.getPuestosById(puestos.getIdPuesto());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
             }
             //validacion
             validateDescription(description, userLoggedIn);
-            validateDescriptionExists(PuestosCache, idPuesto, description, userLoggedIn);
+            validateDescriptionExists(PuestosCache, idPuesto, description, abreviatura, userLoggedIn);
             log.debug("[{}] Actualizando puestos con id[{}]", userLoggedIn, puestos.getIdPuesto());
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
@@ -227,17 +227,17 @@ public class PuestosServiceImpl implements PuestosService {
      * Método para validar si la descripción de un puesto que se va a modificar ya existe en un puesto no dado de baja
      * @param PuestosCache lista con todos los puestos en caché
      * @param idPuesto id del puesto
-     * @param description descripción del puesto
+     * @param nombre descripción del puesto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException
      */
     @Override
-    public void validateDescriptionExists(PuestosOnStartupCache PuestosCache, long idPuesto, String description,
-                                          String userLoggedIn) throws IntranetException {
-        CtPuestos puestos = PuestosCache.getPuestosByDesc(description);
-        if(puestos != null && descriptionExists(puestos, description, idPuesto)){
-            log.error("[{}] puesto con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}",
-                    userLoggedIn, description, idPuesto, IntranetException.class.getSimpleName());
+    public void validateDescriptionExists(PuestosOnStartupCache PuestosCache, int idPuesto, String nombre,
+                                          String abreviatura, String userLoggedIn) throws IntranetException {
+        CtPuestos puestos = PuestosCache.getPuestosByDesc(nombre);
+        if(puestos != null && descriptionExists(puestos, nombre, abreviatura, idPuesto)){
+            log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                    userLoggedIn, nombre, idPuesto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
         }
     }
@@ -264,13 +264,13 @@ public class PuestosServiceImpl implements PuestosService {
     /**
      * Método que define si una descripción es válida
      * @param puestos el puesto que se quiere comprobar
-     * @param description la nueva descripción del puesto
+     * @param nombre la nueva descripción del puesto
      * @param idPuesto id del puesto
      * @return true si la descripción existe para un puesto no dado de baja
      */
-    private static boolean descriptionExists(CtPuestos puestos, String description, long idPuesto){
-        return puestos.getNombre().equals(description) && puestos.getFechaBaja() == null &&
-                !puestos.getIdPuesto().equals(idPuesto);
+    private static boolean descriptionExists(CtPuestos puestos, String nombre, String abreviatura, int idPuesto){
+        return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null &&
+                puestos.getAbreviatura().equals(abreviatura) && !puestos.getIdPuesto().equals(idPuesto);
     }
 
 }

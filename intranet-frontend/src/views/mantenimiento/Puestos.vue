@@ -58,7 +58,7 @@
                           >
                             <v-text-field
                               v-model.trim="editedItem.nombre"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.validations.required, rules.validations.notEmptyText]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lPosition')"
                             ></v-text-field>
@@ -71,6 +71,7 @@
                           >
                             <v-text-field
                               v-model.trim="editedItem.abreviatura"
+                              :rules="[rules.maxLengthAbbreviation]"
                               :label="$t('lAbbreviature')"
                             ></v-text-field>
                           </v-col>
@@ -155,7 +156,12 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: validations,
+      rules: {
+        validations: validations,
+        maxLengthAbbreviation: value => {
+          return ((!value || (value) && (value.trim().length <= 4))) || this.$t('lMaxLengthAbbreviation')
+        },
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
