@@ -1,0 +1,188 @@
+package es.futurespace.intranet.commons.mail;
+
+import es.futurespace.intranet.utils.Constants;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+
+import javax.mail.MessagingException;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeMessage;
+import javax.validation.constraints.NotNull;
+import java.util.List;
+
+public class SmtpMailSender implements MailSender {
+
+    private static final Logger log = LogManager.getLogger(SmtpMailSender.class);
+    private JavaMailSender javaMailSender;
+    public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
+    public static final String SPRING_PROFILE_DES = "INTRANET DES -";
+
+    @Value("${spring.profiles.active}")
+    private String activeProfile;
+
+    @Value("${notification.url}")
+    private String urlBody;
+
+    public void setJavaMailSender(JavaMailSender javaMailSender) {
+        this.javaMailSender = javaMailSender;
+    }
+
+    @Override
+    public void send(String to, String cc, String subject, String body) throws MessagingException {
+        try {
+            subject = getSubjectPrefix(subject);
+            body = getBodyConcatUrl(body);
+            javaMailSender.send(montarEmail(to, cc, subject, body));
+        } catch (MessagingException me) {
+            log.error("Ha ocurrido un error al mandar el mensage.\t".concat(me.getMessage() + "\n"), me);
+            throw me;
+        } catch (Exception e){
+            log.error("Error  al mandar el mensaje.\t".concat(e.getMessage() + "\n"), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void send(String to, String[] cc, String subject, String body) throws MessagingException {
+        try {
+            subject = getSubjectPrefix(subject);
+            body = getBodyConcatUrl(body);
+            javaMailSender.send(montarEmail(to, cc, subject, body));
+        } catch (MessagingException me) {
+            log.error("Ha ocurrido un error al mandar el mensage.\t".concat(me.getMessage() + "\n"), me);
+            throw me;
+        } catch (Exception e){
+            log.error("Error  al mandar el mensaje.\t".concat(e.getMessage() + "\n"), e);
+            throw e;
+        }
+    }
+
+    @Override
+    public void sendMassEmail(List<String> listTo, String cc, String subject, String body) throws MessagingException{
+        InternetAddress[] bccArrayList = new InternetAddress[listTo.size()];
+        MimeMessage mMsgMontado;
+        for (int i = 0; i < listTo.size(); i++) {
+            bccArrayList[i] = new InternetAddress(listTo.get(i));
+        }
+        try{
+            subject = getSubjectPrefix(subject);
+            body = getBodyConcatUrl(body);
+            mMsgMontado = montarEmailLote(cc, subject, body, bccArrayList);
+            javaMailSender.send(mMsgMontado);
+            log.info("email enviado en masa a " + listTo.size() + " direcciones");
+        } catch (Exception e){
+            log.error("Error  al mandar el mensaje en masa.\t".concat(e.getMessage() + "\n"), e);
+            throw e;
+        }
+    }
+
+    public void sendCC(String to, String cc, String subject, String body) throws MessagingException {
+
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper;
+
+        helper = new MimeMessageHelper(message, true); // true indicates
+        // multipart message
+        helper.setSubject(subject);
+        helper.setTo(to);
+        helper.setCc(cc);
+        helper.setText(body, true); // true indicates html
+
+        // continue using helper for more functionalities
+        // like adding attachments, etc.
+
+        javaMailSender.send(message);
+    }
+
+    private MimeMessage montarEmail(@NotNull String to, @NotNull String cc, @NotNull String subject, String body) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper;
+
+        helper = new MimeMessageHelper(message, true); // true indicates
+
+        if (!to.equals("")) {
+            if (!cc.equals(""))
+                helper.setCc(cc);
+            // multipart message
+            helper.setSubject(subject);
+            helper.setTo(to);
+            helper.setText(body, true); // true indicates html
+        } else {
+            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
+        }
+        return message;
+    }
+
+    private MimeMessage montarEmailLote(@NotNull String cc, @NotNull String subject, String body,
+                                        InternetAddress[] bcc) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true); // true indicates
+
+        if (!cc.equals("")) {
+            helper.setCc(cc);
+        }
+
+        if (bcc != null && bcc.length > 0) {
+            helper.setBcc(bcc);
+            // multipart message
+            helper.setSubject(subject);
+            helper.setText(body, true); // true indicates html
+        } else {
+            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
+        }
+        return message;
+    }
+
+    private MimeMessage montarEmail(@NotNull String to, @NotNull String[] cc, @NotNull String subject, String body) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper;
+
+        helper = new MimeMessageHelper(message, true);
+
+        if (!to.equals("")) {
+            if (cc.length!=0) {
+                helper.setCc(cc);
+            }
+            // multipart message
+            helper.setSubject(subject);
+            helper.setTo(to);
+            helper.setText(body, true);
+        } else {
+            throw new MessagingException("No se ha encontrado ningun destinatario a quien mandar el correo.");
+        }
+        return message;
+    }
+
+    /**
+     * Sets a prefix to the subject if active profile is "PRE"
+     * @param subject Current subject text
+     * @return Final subject text
+     */
+    private String getSubjectPrefix(String subject) {
+        String subjectPrefix="";
+
+        if(Constants.SPRING_PROFILE_PREPRODUCTION.equals(activeProfile)){
+            subjectPrefix = SPRING_PROFILE_PREPRODUCTIONMAIL + " " + subject;
+        }else if(Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile)){
+            subjectPrefix = SPRING_PROFILE_DES + " " + subject;
+        }else if(Constants.SPRING_PROFILE_PRODUCTION.equals(activeProfile)) {
+            subjectPrefix = subject;
+        }
+
+        return subjectPrefix;
+    }
+
+    /**
+     * Sets a URL to the body if active profile is "PRE", "PRO" or "DES"
+     * @param body Current body text
+     * @return Final bodyURL text
+     */
+    private String getBodyConcatUrl(String body) {
+        String bodyURL =  body + "\n\n" + urlBody;;
+
+        return bodyURL;
+    }
+}

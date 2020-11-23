@@ -11,6 +11,7 @@ import TipoActividad from "@/views/mantenimiento/TipoActividad"
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import Dashboard from "@/layouts/Dashboard";
 import Contactos from "@/views/mantenimiento/Contactos";
+import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 
 Vue.use(VueRouter)
 
@@ -172,7 +173,7 @@ const routes = [
       {
         path: '/intranet/solicitudes/modificacionCuentaBancaria',
         name: 'modificacionCuentaBancaria',
-        component: Login,
+        component: SolicitudCambioCuentaBancaria,
         meta: { requiresAuth: true }
       },
       {
