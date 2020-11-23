@@ -114,7 +114,7 @@ public class PuestosController {
 		long startTime = System.currentTimeMillis();
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		log.info("[{}] {} - all puestos", userLoggedIn, RequestMethod.GET);
-		List<CtPuestos> resultList = new ArrayList<>();
+		List<CtPuestos> resultList;
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try{
 			if(filtroActivo){
