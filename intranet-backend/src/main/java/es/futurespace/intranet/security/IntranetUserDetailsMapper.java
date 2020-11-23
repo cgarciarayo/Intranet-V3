@@ -29,21 +29,8 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
 
     private static final Logger log = FsLogManager.getLogger(IntranetUserDetailsMapper.class);
 
-    private UserRepository userRepository;
-
     @Autowired
     private EmpleadoRepository empleadoRepository;
-
-
-    @Autowired
-    private AuthorityRepository authorityRepository;
-
-
-    @Autowired
-    public IntranetUserDetailsMapper(UserRepository userRepository) {
-        log.info("Creating IntranetUserDetailsProvider");
-        this.userRepository = userRepository;
-    }
 
     public String getUidFromLdap(DirContextOperations ctx)
     {

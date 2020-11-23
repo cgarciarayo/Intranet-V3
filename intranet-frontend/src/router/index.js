@@ -3,8 +3,12 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Login from '../layouts/Login.vue'
 import Puestos from '@/views/mantenimiento/Puestos'
+import Sectores from "@/views/mantenimiento/Sectores";
 import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
+import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
+import TipoActividad from "@/views/mantenimiento/TipoActividad"
+import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import Dashboard from "@/layouts/Dashboard";
 
 Vue.use(VueRouter)
@@ -263,7 +267,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/sectores',
         name: 'sectores',
-        component: Login,
+        component: Sectores,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoSectores') }
       },
       {
@@ -275,7 +279,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/tipoActividad',
         name: 'tipoActividad',
-        component: Login,
+        component: TipoActividad,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoActividad') }
       },
       {
@@ -311,7 +315,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/tipoProyecto',
         name: 'tipoProyecto',
-        component: Login,
+        component: TipoProyecto,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoTipoProyecto') }
       },
       {
@@ -323,7 +327,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/unidadesEjecucion',
         name: 'unidadesEjecucion',
-        component: Login,
+        component: UnidadesEjecucion,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoUnidadesEjecucion') }
       },
       {
