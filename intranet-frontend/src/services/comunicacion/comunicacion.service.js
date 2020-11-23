@@ -89,11 +89,12 @@ function getHomeCoverVideo () {
   })
 }
 
-function newVideo (editedItem) {
+function newVideo (video) {
   return AXIOS({
     method: 'post',
     url: '/api/communication/videos/new',
-    data: [{ editedItem }],
+    data: JSON.stringify({ nombre: video.nombre, descripcion: video.descripcion, portada: video.portada,
+      fechaPublicacion: video.fechaPublicacion, url: video.url }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -101,11 +102,12 @@ function newVideo (editedItem) {
   })
 }
 
-function updateVideo (editedItem) {
+function updateVideo (video) {
   return AXIOS({
     method: 'post',
     url: '/api/communication/videos/update',
-    data: editedItem,
+    data: JSON.stringify({ idVideo: video.idVideo, nombre: video.nombre, descripcion: video.descripcion,
+      portada: video.portada, fechaPublicacion: video.fechaPublicacion, url: video.url }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
