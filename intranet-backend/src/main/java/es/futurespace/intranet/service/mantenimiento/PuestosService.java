@@ -25,5 +25,7 @@ public interface PuestosService {
      //Valida que la descripción no exista en un puesto no dado de baja
      void validateDescriptionExists(PuestosOnStartupCache PuestosCache, long idPuesto, String description,
                                     String userLoggedIn) throws IntranetException;
+     //Obtiene los puestos activos
+     List<CtPuestos> getPuestosActivosList (String userLoggedIn) throws IntranetException;
 
 }

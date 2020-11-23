@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
+import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -238,6 +239,25 @@ public class PuestosServiceImpl implements PuestosService {
             log.error("[{}] puesto con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, description, idPuesto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
+        }
+    }
+
+    /**
+     * Metodo para recuperar todos los puestos activos
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException {
+        try{
+            List<CtPuestos> puestosActiveList = puestosRepository.searchActives();
+            log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, puestosActiveList.size());
+            return puestosActiveList;
+        } catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw  e;
         }
     }
 

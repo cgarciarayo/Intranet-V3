@@ -53,7 +53,7 @@ public class UnidadesEjecucionController {
             unidadEjecucion.setIdCiaUsuarioAlta(idEmpleadoCia);
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion, userLoggedIn);
             return ResponseEntity.created(new URI("/api/unidadesEjecucion/" + retrievedUnidadEjecucion.getId()))
-                    .headers(HeaderUtil.createEntityCreationAlert("unidadEjecucion",
+                    .headers(HeaderUtil.createEntityCreationAlert(CtUnidadesEjecucion.class.getName(),
                             retrievedUnidadEjecucion.getId().toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -88,7 +88,7 @@ public class UnidadesEjecucionController {
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion, trid);
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityUpdateAlert("CtUnidadesEjecucion", unidadEjecucion.getId()
+                    .headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getId()
                             .toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -117,21 +117,22 @@ public class UnidadesEjecucionController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) throws IntranetException {
-        String trid = SecurityUtils.getCurrentUserLogin();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - GET unidadesEjecucion", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         List<UnidadesEjecucionDTO> unidadesEjecucionDTOList;
         try {
             if (filtroActivo) {
                 List<CtUnidadesEjecucion> unidadesEjecucion =
-                        unidadesEjecucionService.getUnidadesEjecucionActivasList(trid);
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion,trid);
+                        unidadesEjecucionService.getUnidadesEjecucionActivasList(userLoggedIn);
+                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion,userLoggedIn);
                 httpStatus = HttpStatus.OK;
 
                 return new ResponseEntity<>(unidadesEjecucionDTOList, httpStatus);
             } else {
                 List<CtUnidadesEjecucion> unidadesEjecucionList =
-                        unidadesEjecucionService.getAllUnidadesEjecucionNoPage(trid);
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucionList,trid);
+                        unidadesEjecucionService.getAllUnidadesEjecucionNoPage(userLoggedIn);
+                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucionList,userLoggedIn);
                 httpStatus = HttpStatus.OK;
                 return new ResponseEntity<>(unidadesEjecucionDTOList,httpStatus);
             }
@@ -142,7 +143,7 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", trid, httpStatus);
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
@@ -165,7 +166,7 @@ public class UnidadesEjecucionController {
 	    try{
             CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id, userLoggedIn);
             httpStatus = HttpStatus.OK;
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("unidadEjecucion", unidadEjecucion.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.toString())).build();
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert

@@ -8,6 +8,7 @@ import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -78,7 +79,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
 
     private List<CtPuestos> getPuestosList(){
         PuestosRepository puestosRepository = ApplicationContextHolder.getContext().getBean(PuestosRepository.class);
-        List<CtPuestos> puestosList = puestosRepository.findAll();
+        List<CtPuestos> puestosList = puestosRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.info("PuestosList size = {}", puestosList.size());
         return puestosList;
     }
