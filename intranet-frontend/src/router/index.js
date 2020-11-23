@@ -10,6 +10,7 @@ import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
 import TipoActividad from "@/views/mantenimiento/TipoActividad"
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import Dashboard from "@/layouts/Dashboard";
+import Contactos from "@/views/mantenimiento/Contactos";
 
 Vue.use(VueRouter)
 
@@ -285,8 +286,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/contactos',
         name: 'contactos',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: Contactos,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoContactos') }
       },
       {
         path: '/intranet/mantenimiento/tipoCliente',
