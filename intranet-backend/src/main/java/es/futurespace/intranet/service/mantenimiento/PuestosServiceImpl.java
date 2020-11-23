@@ -57,7 +57,7 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws IntranetException si no encuentra el puesto
      */
     @Override
-    public CtPuestos getPuestos(Long idPuesto, String userLoggedIn) throws IntranetException{
+    public CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException{
         try {
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             //validacion
@@ -163,7 +163,7 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws Exception en el caso de que no se pueda dar de baja un puesto porque no exista
      */
     @Override
-    public CtPuestos bajaPuestos(Long idPuesto, String userLoggedIn) throws Exception {
+    public CtPuestos bajaPuestos(Integer idPuesto, String userLoggedIn) throws Exception {
         try {
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             CtPuestos puestos = PuestosCache.getPuestosById(idPuesto);
@@ -214,7 +214,7 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws IntranetException si el id no existe
      */
     @Override
-    public void validateId(Long idPuesto, String userLoggedIn) throws IntranetException{
+    public void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idPuesto);
         if(idPuesto == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, 

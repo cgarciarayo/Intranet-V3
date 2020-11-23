@@ -147,7 +147,7 @@ public class PuestosController {
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
-	public ResponseEntity<CtPuestos> getPuestos(@PathVariable Long id) {
+	public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
@@ -176,7 +176,7 @@ public class PuestosController {
 			method= RequestMethod.DELETE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-	public ResponseEntity<Void> bajaPuestos(@PathVariable Long id){
+	public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id){
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info("[{}] {} - baja puestos id[{}]", userLoggedIn, RequestMethod.DELETE, id);
