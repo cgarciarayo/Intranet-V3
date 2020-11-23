@@ -3,6 +3,8 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
+import Documentos from '@/views/comunicacion/Documentos'
+import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
 import Sectores from '@/views/mantenimiento/Sectores'
 import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
@@ -228,13 +230,13 @@ const routes = [
       {
         path: '/intranet/comunicacion/videos',
         name: 'videos',
-        component: Login,
+        component: Videos,
         meta: { requiresAuth: true, title: i18n.t('tVideos') }
       },
       {
         path: '/intranet/comunicacion/documentos',
         name: 'documentos',
-        component: Login,
+        component: Documentos,
         meta: { requiresAuth: true, title: i18n.t('tDocuments') }
       },
       {

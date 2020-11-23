@@ -1,0 +1,126 @@
+import { AXIOS } from '@/plugins/axios'
+
+export const comunicacionService = {
+  getDocuments,
+  newDocument,
+  updateDocument,
+  deleteDocument,
+  getVideos,
+  getHomeCoverVideo,
+  newVideo,
+  updateVideo,
+  deleteVideo
+}
+
+/* Executes the request to get all documents updloadeds
+ in the cummunication modul */
+function getDocuments (originView) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/communication/documents',
+    params: { vistaOrigen: originView },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function newDocument (document) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/communication/documents/new',
+    data: JSON.stringify({ nombre: document.nombre, idOficina: document.idOficina,
+      fechaPublicacion: document.fechaPublicacion, url: document.url }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function updateDocument (document) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/communication/documents/update',
+    data: JSON.stringify({ idDocumento: document.idDocumento, nombre: document.nombre, idOficina: document.idOficina,
+      fechaPublicacion: document.fechaPublicacion, url: document.url }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function deleteDocument (idDocumento) {
+  return AXIOS({
+    method: 'delete',
+    url: '/api/communication/documents/delete',
+    params: { idDocumento: idDocumento },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+/* Executes the request to get last announcement of
+ RRHH and Systems Department from Future Comunica */
+function getVideos (originView) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/communication/videos',
+    params: { vistaOrigen: originView },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getHomeCoverVideo () {
+  return AXIOS({
+    method: 'get',
+    url: '/api/communication/videos/home/cover',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function newVideo (editedItem) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/communication/videos/new',
+    data: [{ editedItem }],
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function updateVideo (editedItem) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/communication/videos/update',
+    data: editedItem,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function deleteVideo (idVideo) {
+  return AXIOS({
+    method: 'delete',
+    url: '/api/communication/videos/delete',
+    params: { idVideo: idVideo },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}

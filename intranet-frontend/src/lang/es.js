@@ -45,7 +45,7 @@ const messages = {
     lLoading: 'Cargando... Por favor, espere',
     lModificationDate: 'Fecha de Modificación',
     lName: 'Nombre',
-    lOffice: 'Sede',
+    lOffice: 'Oficina',
     lPassword: 'Contraseña',
     lPosition: 'Puesto',
     lPositionsPerPage: 'Puestos por página',
