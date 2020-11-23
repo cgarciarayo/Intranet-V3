@@ -205,7 +205,7 @@ public class TipoDesarrolloServiceImplTest {
      * Actualiza un tipo de desarrollo que existe por otro otro que ya existe
      * @Result Lanza IntranetException TipoDesarrolloAlreadyExist
      */
-    @Test
+    @Test // TODO: finish test
     public void givenAlreadyExistingNameWhenUpdateTipoDesarrolloThenTrowException() throws Exception {
         //Given
         CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
@@ -227,7 +227,6 @@ public class TipoDesarrolloServiceImplTest {
         }
 
         //Then
-        // TODO: Finish test
         Assert.assertFalse(true);
         //Assert.assertEquals(IntranetException.class, exception.getClass());
     }
