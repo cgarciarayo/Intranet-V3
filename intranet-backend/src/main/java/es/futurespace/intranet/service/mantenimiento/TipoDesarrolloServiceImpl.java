@@ -25,7 +25,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     TipoDesarrolloRepository tipoDesarrolloRepository;
 
     /**
-     * getAllTipoDesarrollo: Devuelve una lista con todos los tipos de desarrollo
+     * Devuelve una lista con todos los tipos de desarrollo
      * @return List<CtTiposDesarrollo> Lista con todos los tipos de desarrollo
      */
     @Override
@@ -52,7 +52,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * getAllTipoDesarrolloFiltereActive: Devuelve una lista con todos los tipos de desarrollo activos
+     * Devuelve una lista con todos los tipos de desarrollo activos
      * @return List<CtTiposDesarrollo> Lista con los tipos de desarrollo con el campo fechaBaja!=null
      */
     @Override
@@ -78,7 +78,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * getTipoDesarrolloById: Devuelve el tipo de desarrollo con el idTipoDesarrollo asociado
+     * Devuelve el tipo de desarrollo con el idTipoDesarrollo asociado
      * @param idTipoDesarrollo Id del tipo de desarrollo a buscar
      * @return CtTiposDesarrollo Objeto tipo de desarrollo encontrado con el idTipoDesarrollo asociado
      * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND
@@ -113,7 +113,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
         }
     }
     /**
-     * getTipoDesarrolloByName: Devuelve el tipo de desarrollo con el nombre asociado
+     * Devuelve el tipo de desarrollo con el nombre asociado
      * @param nombre Nombre del tipo de desarrollo a buscar
      * @return CtTiposDesarrollo Objeto tipo de desarrollo encontrado con el nombre asociado
      * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND, NAME_NULL
@@ -149,7 +149,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * createTipoDesarrollo: Crea un tipo de desarrollo con el tipoDesarrollo de entrada
+     * Crea un tipo de desarrollo con el tipoDesarrollo de entrada
      * @param tipoDesarrollo objeto tipo de desarrollo a crear
      * @return CtTiposDesarrollo objeto tipo de desarrollo creado
      * @throws IntranetException TIPO_DESARROLLO_ALREADY_EXIST, NAME_NULL
@@ -187,7 +187,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * updateTipoDesarrollo: Actualiza un tipo de desarrollo con el tipoDesarrollo de entrada
+     * Actualiza un tipo de desarrollo con el tipoDesarrollo de entrada
      * @param tipoDesarrollo Obeto asociado a un tipo de desarrollo
      * @return CtTiposDesarrollo Objeto tipo de desarrollo actualizado
      * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND, ID_TIPO_DESARROLLO_NULL, NAME_NULL
@@ -227,7 +227,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * dischargeTipodesarrollo: Da de baja un tipo de desarrollo con el tipoDesarrollo de entrada
+     * Da de baja un tipo de desarrollo con el tipoDesarrollo de entrada
      * @param tipoDesarrollo Objeto asociado a un tipo de desarrollo
      * @return CtTiposDesarrollo Objeto tipo de desarrollo con fecha de baja actualizada
      * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND, ID_TIPO_DESARROLLO_NULL
@@ -268,7 +268,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * validateNombreTipoDesarrollo: Comprueba que el nombre de tipoDesarrollo es valido
+     * Comprueba que el nombre de tipoDesarrollo es valido
      * @param tipoDesarrollo Objeto tipo desarrollo a validar
      * @throws IntranetException NAME_NULL
      */
@@ -283,7 +283,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * validateIdTipoDesarrollo: Comprueba que el id de tipoDesarrollo es valido
+     * Comprueba que el id de tipoDesarrollo es valido
      * @param tipoDesarrollo Objeto tipo desarrollo a validar
      * @throws IntranetException ID_TIPO_DESARROLLO_NULL
      */
@@ -298,7 +298,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * validateExistTipoDesarrollo: Comprueba si el tipo desarrollo existe
+     * Comprueba si el tipo desarrollo existe
      * @param tipoDesarrollo Objeto tipo desarrollo a validar
      * @param tipoDesarrolloCache Cache que contiene los tipos de desarrollo
      * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND
@@ -319,7 +319,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     /**
-     * validateNotExistTipoDesarrollo: Comprueba si el tipo desarrollo no existe
+     * Comprueba si el tipo desarrollo no existe
      * @param tipoDesarrollo Objeto tipo desarrollo a validar
      * @throws IntranetException TIPO_DESARROLLO_ALREADY_EXIST
      */
@@ -331,9 +331,13 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
             log.error("[{}] tipo de desarrollo con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrollo.getNombre(),
-                    tipoDesarrollo.getIdTipoDesarrollo(),
+                    tiposDesarrolloAux2.getIdTipoDesarrollo(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST);
         }
+
     }
+
+
+
 }

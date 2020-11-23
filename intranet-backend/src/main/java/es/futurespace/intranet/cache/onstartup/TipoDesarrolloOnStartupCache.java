@@ -8,6 +8,7 @@ import es.futurespace.intranet.repository.mantenimiento.TipoDesarrolloRepository
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.springframework.data.domain.Sort;
 
 import java.util.HashMap;
 import java.util.List;
@@ -79,14 +80,12 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
     }
 
     private List<CtTiposDesarrollo> getTipoDesarrolloList(){
-        //TODO: order by name
-        List<CtTiposDesarrollo> list = tipoDesarrolloRepository.findAll();
+        List<CtTiposDesarrollo> list = tipoDesarrolloRepository.findAll(Sort.by(Sort.Direction.DESC, "nombre"));
         log.debug("TipoDesarrolloList size = {}", list.size());
         return list;
     }
 
     private List<CtTiposDesarrollo> getTipoDesarrolloListFiltered(){
-        //TODO: order by name
         List<CtTiposDesarrollo> list = tipoDesarrolloRepository.findAllFilterActives();
         log.debug("TipoDesarrolloList size = {}", list.size());
         return list;

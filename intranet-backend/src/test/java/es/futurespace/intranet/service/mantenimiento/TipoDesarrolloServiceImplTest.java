@@ -29,8 +29,8 @@ import static org.mockito.Mockito.when;
 @PrepareForTest({SecurityUtils.class, TipoDesarrolloOnStartupCache.class, AuthoritiesConstants.class})
 public class TipoDesarrolloServiceImplTest {
 
-    private final static String NOMBRE = "NombreJUnitTest";
-    private final static String ID_USER = "id";
+    private final static String NOMBRE1 = "Nombre1Test";
+    private final static String NOMBRE2 = "Nombre2Test";
     private final static Integer ID = 0;
 
     @Mock
@@ -84,7 +84,7 @@ public class TipoDesarrolloServiceImplTest {
         CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
         TipoDesarrolloOnStartupCache tipoDesarrolloOnStartupCache = Mockito.mock(TipoDesarrolloOnStartupCache.class);
 
-        tipoDesarrollo.setNombre(NOMBRE);
+        tipoDesarrollo.setNombre(NOMBRE1);
 
         when(tipoDesarrolloOnStartupCache.getTipoDesarrolloByName(any())).thenReturn(tipoDesarrollo);
         when(tipoDesarrolloOnStartupCache.getInstance()).thenReturn(tipoDesarrolloOnStartupCache);
@@ -109,7 +109,7 @@ public class TipoDesarrolloServiceImplTest {
     public void givenNonExistingNameWhenCreateTipoDesarrolloThenOk() throws Exception {
         //Given
         CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
-        tipoDesarrollo.setNombre(NOMBRE);
+        tipoDesarrollo.setNombre(NOMBRE1);
         tipoDesarrollo.setIdTipoDesarrollo(ID);
 
         TipoDesarrolloOnStartupCache tipoDesarrolloOnStartupCache = Mockito.mock(TipoDesarrolloOnStartupCache.class);
@@ -187,7 +187,7 @@ public class TipoDesarrolloServiceImplTest {
         //Given
         CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
         tipoDesarrollo.setIdTipoDesarrollo(ID);
-        tipoDesarrollo.setNombre(NOMBRE);
+        tipoDesarrollo.setNombre(NOMBRE1);
 
         TipoDesarrolloOnStartupCache tipoDesarrolloOnStartupCache = Mockito.mock(TipoDesarrolloOnStartupCache.class);
 
@@ -200,6 +200,36 @@ public class TipoDesarrolloServiceImplTest {
 
         //Then
         Assert.assertEquals(tipoDesarrollo, updateTipoDesarrollo);
+    }
+    /**
+     * Actualiza un tipo de desarrollo que existe por otro otro que ya existe
+     * @Result Lanza IntranetException TipoDesarrolloAlreadyExist
+     */
+    @Test
+    public void givenAlreadyExistingNameWhenUpdateTipoDesarrolloThenTrowException() throws Exception {
+        //Given
+        CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
+        tipoDesarrollo.setIdTipoDesarrollo(ID);
+        tipoDesarrollo.setNombre(NOMBRE1);
+
+        TipoDesarrolloOnStartupCache tipoDesarrolloOnStartupCache = Mockito.mock(TipoDesarrolloOnStartupCache.class);
+
+        when(tipoDesarrolloOnStartupCache.getTipoDesarrolloById(tipoDesarrollo.getIdTipoDesarrollo())).thenReturn(null);
+        when(tipoDesarrolloRepository.save(tipoDesarrollo)).thenReturn(tipoDesarrollo);
+        when(TipoDesarrolloOnStartupCache.getInstance()).thenReturn(tipoDesarrolloOnStartupCache);
+
+        //When
+        Exception exception = null;
+        try{
+            tipoDesarrolloService.updateTipoDesarrollo(tipoDesarrollo);
+        } catch (Exception e) {
+            exception = e;
+        }
+
+        //Then
+        // TODO: Finish test
+        Assert.assertFalse(true);
+        //Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
     //DELETE
