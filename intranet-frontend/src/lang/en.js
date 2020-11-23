@@ -98,6 +98,7 @@ const messages = {
     tTweets: 'Tweets',
     tVideos: 'Videos',
     tWeekly: 'Weekly Activity Imputation',
+    tVacationRequest: 'Vacation Request',
     // ====== TOOLTIPS ======
     ttDeactivate: 'Deactivate',
     ttDelete: 'Delete',

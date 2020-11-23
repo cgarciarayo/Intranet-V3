@@ -108,6 +108,8 @@ const messages = {
     tTweets: 'Tweets',
     tVideos: 'Vídeos',
     tWeekly: 'Imputación Actividad Semanal',
+    tVacationRequest: 'Solicitud Vacaciones',
+    
     // ====== TOOLTIPS ======
     ttDeactivate: 'Dar de baja',
     ttDelete: 'Eliminar',
