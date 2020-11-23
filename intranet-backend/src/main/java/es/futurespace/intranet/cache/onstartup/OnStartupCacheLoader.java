@@ -17,6 +17,7 @@ public class OnStartupCacheLoader {
     public void loadStartupCaches() {
         log.info("Arrancando caches...");
 
+        EstadosOfertaOnStartupCache.getInstance();
         PuestosOnStartupCache.getInstance();
         TipoDesarrolloOnStartupCache.getInstance();
         TipoProyectoOnStartupCache.getInstance();
