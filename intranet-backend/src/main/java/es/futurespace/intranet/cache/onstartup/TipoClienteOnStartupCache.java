@@ -8,6 +8,7 @@ import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.springframework.data.domain.Sort;
 
 import java.util.HashMap;
 import java.util.List;
@@ -26,9 +27,12 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
     //estructuras donde se almacenarán los datos cacheados
     //NOTA: varía según los requisitos de cada caché
     private List<CtTipoCliente> tipoClienteList;
-    private HashMap<Integer,CtTipoCliente> tipoClienteHashMapById;
+    private List<CtTipoCliente> tipoClienteListFilterActive;
+    private HashMap<Integer, CtTipoCliente> tipoClienteHashMapById;
     private HashMap<String, CtTipoCliente> tipoClienteHashMapByName;
-    private List<CtTipoCliente> tipoClienteFechaBajaList;
+
+    /* JPA repository interface for tipoDesarrollo */
+    private TipoClienteRepository tipoClienteRepository = ApplicationContextHolder.getContext().getBean(TipoClienteRepository.class);
 
     //constructor oculto
     private TipoClienteOnStartupCache() {
@@ -59,16 +63,16 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
         List<CtTipoCliente> tipoClienteListAux = getTipoClienteList();
+        List<CtTipoCliente> tipoClienteListFilterActiveAux = getTipoClienteListFiltered();
         HashMap<Integer, CtTipoCliente> tipoClienteHashMapByIdAux = getAllTipoClienteById(tipoClienteListAux);
-        HashMap<String, CtTipoCliente> tipoClienteHashMapByNameAux = getAllTipoClienteByName(tipoClienteListAux);
-        //List<TipoCliente> tipoClienteFechaBajaListAux = getTipoClienteFechaBajaList();
+        HashMap<String, CtTipoCliente> tipoClienteHashMapByDescAux = getAllTipoClienteByName(tipoClienteListAux);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
             tipoClienteList = tipoClienteListAux;
+            tipoClienteListFilterActive = tipoClienteListFilterActiveAux;
             tipoClienteHashMapById = tipoClienteHashMapByIdAux;
-            tipoClienteHashMapByName = tipoClienteHashMapByNameAux;
-            //tipoClienteFechaBajaList = tipoClienteFechaBajaListAux;
+            tipoClienteHashMapByName = tipoClienteHashMapByDescAux;
         }
 
         long endTime = System.currentTimeMillis();
@@ -76,36 +80,33 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
     }
 
     private List<CtTipoCliente> getTipoClienteList(){
-        TipoClienteRepository tipoClienteRepository = ApplicationContextHolder.getContext().getBean(TipoClienteRepository.class);
-        List<CtTipoCliente> tipoClienteList = tipoClienteRepository.findAll();
-        log.debug("TipoClienteList size = {}", tipoClienteList.size());
-        return tipoClienteList;
+        List<CtTipoCliente> list = tipoClienteRepository.findAll(Sort.by(Sort.Direction.DESC, "nombre"));
+        log.debug("TipoClienteList size = {}", list.size());
+        return list;
     }
 
-    private HashMap<Integer,CtTipoCliente> getAllTipoClienteById(List<CtTipoCliente> tipoClienteList) {
+    private List<CtTipoCliente> getTipoClienteListFiltered(){
+        List<CtTipoCliente> list = tipoClienteRepository.findAllFilterActives();
+        log.debug("TipoClienteList size = {}", list.size());
+        return list;
+    }
+
+    private HashMap<Integer, CtTipoCliente> getAllTipoClienteById(List<CtTipoCliente> tipoClienteList) {
         HashMap<Integer, CtTipoCliente> map = new HashMap<>();
-        tipoClienteList.forEach(tipoCliente -> {
-            log.trace("inserting <k={},v={}>", tipoCliente.getIdTiposCliente(), tipoCliente.toString());
-            map.put(tipoCliente.getIdTiposCliente(), tipoCliente);
+        tipoClienteList.forEach( tipoCliente -> {
+            log.trace("inserting <k={},v={}>",  tipoCliente.getIdTiposCliente(),  tipoCliente);
+            map.put( tipoCliente.getIdTiposCliente(),  tipoCliente);
         });
         return map;
     }
-
-    private HashMap<String,CtTipoCliente> getAllTipoClienteByName(List<CtTipoCliente> tipoClienteList) {
+    private HashMap<String, CtTipoCliente> getAllTipoClienteByName(List<CtTipoCliente> tipoClienteList) {
         HashMap<String, CtTipoCliente> map = new HashMap<>();
         tipoClienteList.forEach(tipoCliente -> {
-            log.trace("inserting <k={},v={}>", tipoCliente.getIdTiposCliente(), tipoCliente.toString());
+            log.trace("inserting <k={},v={}>", tipoCliente.getIdTiposCliente(), tipoCliente);
             map.put(tipoCliente.getNombre(), tipoCliente);
         });
         return map;
     }
-
-   /* private List<TipoCliente> getTipoClienteFechaBajaList(){
-        TipoClienteRepository tipoClienteRepository = ApplicationContextHolder.getContext().getBean(TipoClienteRepository.class);
-        List<TipoCliente> tipoClienteFechaBajaList = tipoClienteRepository.getAllNotFechaBaja();
-        log.debug("TipoClienteFBajaList size = {}", tipoClienteFechaBajaList.size());
-        return tipoClienteFechaBajaList;
-    }*/
 
     public CtTipoCliente getTipoClienteById(Integer id){
         synchronized (lock) {
@@ -117,19 +118,21 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
             return tipoClienteHashMapByName.get(name);
         }
     }
+
     public List<CtTipoCliente> getAllTipoCliente(){
         synchronized (lock) {
             return tipoClienteList;
         }
     }
-    public List<CtTipoCliente> getAllTipoClienteFechaBajaList(){
+
+    public List<CtTipoCliente> getAllTipoClienteFilterActive(){
         synchronized (lock) {
-            return tipoClienteFechaBajaList;
+            return tipoClienteListFilterActive;
         }
     }
 
     @Override
-    public void reconfigure() throws Exception {
+    public void reconfigure() {
         log.info("Reconfiguration event for {}", TipoClienteOnStartupCache.class.getSimpleName());
         initMaps();
     }
@@ -146,5 +149,4 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
     public int getObserverOrder() {
         return 0;
     }
-
 }

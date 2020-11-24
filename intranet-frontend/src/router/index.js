@@ -341,7 +341,7 @@ const routes = [
         path: '/intranet/mantenimiento/estadosProyecto',
         name: 'estadosProyecto',
         component: EstadosProyecto,
-        meta: { requiresAuth: true, title: i18n.t('tProyectState') }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProyectState') }
       },
       {
         path: '/intranet/mantenimiento/valores',
