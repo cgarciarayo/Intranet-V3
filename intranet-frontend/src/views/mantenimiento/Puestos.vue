@@ -168,6 +168,7 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
+        abreviatura: '',
         costeHora: null,
         nombre: '',
         idPuesto: -1,
