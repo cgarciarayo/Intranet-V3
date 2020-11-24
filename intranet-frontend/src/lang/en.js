@@ -22,6 +22,7 @@ const messages = {
     lDeactivateAlert: 'Deactivate operation successful',
     lEmail:'Email',
     lEditAlert: 'Edit operation successful',
+    lEndDate: "End date",
     lErrorAlert: 'An error occurred while performing the operation',
     lExecutionUnit: 'Description',
     lExecutionUnitFilter: 'Filter by Execution Unit',
@@ -57,6 +58,8 @@ const messages = {
     lRequiredPlaceholder: 'Required',
     lSeeActive: 'See Active',
     lSeeAll: 'See All',
+    lStartDate: 'Start Date',
+    lState: 'State',
     lUrl: 'URL',
     lUser: 'User',
     // ====== TITLES ======

@@ -2,9 +2,7 @@ package es.futurespace.intranet.controller;
 
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
-import es.futurespace.intranet.entity.User;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
-import es.futurespace.intranet.repository.UserRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.PuestosEnum;
@@ -155,9 +153,6 @@ public class NavBarController {
     private final SubMenu _null = new SubMenu("null", null, false, "#");
 
     @Autowired
-    UserRepository userRepository;
-
-    @Autowired
     EmpleadoRepository empleadoRepository;
 
     private LinkedHashSet<HeaderMenu> navBar = new LinkedHashSet<>();
@@ -179,11 +174,10 @@ public class NavBarController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LinkedHashSet<HeaderMenu>> getNavbar() {
 
-        User usuarioLogado = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
+        Empleado empleadoLogado = SecurityUtils.getCurrentUser();
 
-        if (usuarioLogado != null) {
-            log.debug("Pintando el navbar para el usuario {}", usuarioLogado.getLogin());
-            listaRoles = new LinkedHashSet<>(usuarioLogado.getAuthorities());
+        if (empleadoLogado != null) {
+            listaRoles = new LinkedHashSet<>(empleadoLogado.getAuthorities());
             clear();
         } else
             return new ResponseEntity<>(HttpStatus.FORBIDDEN);
@@ -251,8 +245,7 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosDirectorRentabilidad);
 
         // Para consultas PM/TAM
-        User usuarioLogado = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-        Empleado empleado = empleadoRepository.findByEmailAndActive(usuarioLogado.getEmail());
+        Empleado empleado = SecurityUtils.getCurrentUser();
         if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
@@ -302,8 +295,7 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para consultas PM/TAM
-        User usuarioLogado = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-        Empleado empleado = empleadoRepository.findByEmailAndActive(usuarioLogado.getEmail());
+        Empleado empleado = SecurityUtils.getCurrentUser();
         if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
@@ -327,8 +319,7 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableComercialRentabilidad);
 
         // Para consultas PM/TAM
-        User usuarioLogado = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-        Empleado empleado = empleadoRepository.findByEmailAndActive(usuarioLogado.getEmail());
+        Empleado empleado = SecurityUtils.getCurrentUser();
         if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
@@ -437,8 +428,7 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para la consulta PM/TAM
-        User usuarioLogado = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-        Empleado empleado = empleadoRepository.findByEmailAndActive(usuarioLogado.getEmail());
+        Empleado empleado = SecurityUtils.getCurrentUser();
         if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
@@ -474,10 +464,6 @@ public class NavBarController {
     /**
      * Carga por orden los elementos del menú mantenimiento
      * En el caso de que haya mas elementos en un lado que en otro, añade tantos elementos _null como sean necesarios.
-     *
-     * @see NavBarResource#_null
-     * @see NavBarResource#cargarColumnaDcha()
-     * @see NavBarResource#cargarColumnaIzda()
      */
     private void construirMenuMantenimientoAdmin() {
         ArrayList<SubMenu> columnaIzda = cargarColumnaIzda();
@@ -560,9 +546,9 @@ public class NavBarController {
      */
     private LinkedHashSet<Authority> getRolesUsuarioLogado() {
 
-        User usuarioLogado = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-        if (usuarioLogado != null) {
-            LinkedHashSet<Authority> listaRoles = new LinkedHashSet<>(usuarioLogado.getAuthorities());
+        Empleado empleadoLogado = SecurityUtils.getCurrentUser();
+        if (empleadoLogado != null) {
+            LinkedHashSet<Authority> listaRoles = new LinkedHashSet<>(empleadoLogado.getAuthorities());
             return listaRoles;
         } else
             return new LinkedHashSet<>();

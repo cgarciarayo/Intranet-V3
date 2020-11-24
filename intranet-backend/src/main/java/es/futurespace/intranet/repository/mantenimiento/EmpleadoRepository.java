@@ -23,8 +23,8 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
   @Query("SELECT new Empleado (e.idEmpleadoCia, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM Empleado e WHERE e.puestos.abreviatura = 'PM' ORDER BY e.idEmpleadoCia")
   List<Empleado> findEmpleadosPM2();
 
-  @Query("SELECT new Empleado (e.idEmpleadoCia, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM User u, Empleado  e JOIN u.authorities  ua "
-          + " WHERE e.email = u.email and (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ua.name = :role) ORDER BY e.idEmpleadoCia ")
+  @Query("SELECT new Empleado (e.idEmpleadoCia, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM Empleado e JOIN e.authorities  ea "
+          + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.name = :role) ORDER BY e.idEmpleadoCia ")
   List<Empleado> findEmpleadosWithRol2(@Param("fechaActual") Date fechaActual, @Param("role") String role);
 
   //Actualiza el numero de cuenta del usuario logeado cogiendolo desde su email

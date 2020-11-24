@@ -26,25 +26,16 @@ import static java.util.Collections.emptyList;
  *
  */
 class TokenAuthenticationService {
-    private EmpleadoRepository empleadoRepository;
-//    private UserDetailsService userDetailsService;
+
     static final long EXPIRATIONTIME = 60;
     static final String SECRET = "secretBackTemplate";
     static final String TOKEN_PREFIX = "Bearer";
     static final String HEADER_STRING = "Authorization";
 
-//    TokenAuthenticationService(UserDetailsService userDetailsService) {
-//        this.userDetailsService = userDetailsService;
-//    }
     static void addAuthentication(HttpServletResponse res, String usernameAndUidCia) {
-//        HashMap<String, Object> userMap = new HashMap();
-//        userMap.put("uidEmpleadoCia", user.getUidEmpleadoCIA());
-//        userMap.put("authorities", user.getAuthorities());
-//        userMap.put("empleado", user.getEmpleado());
         String JWT = Jwts.builder()
                 .setSubject(usernameAndUidCia)
                 .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATIONTIME)))
-//                .setClaims(userMap)
                 .signWith(SignatureAlgorithm.HS512, SECRET)
                 .compact();
 
@@ -70,7 +61,6 @@ class TokenAuthenticationService {
                 List<GrantedAuthority> grantedAuthorities = e.getAuthorities().stream()
                         .map(authority -> {
                             GrantedAuthority auth = new SimpleGrantedAuthority(authority.getName());
-//                            log.info("Authorities {}", auth);
                             return auth;
                         })
                         .collect(Collectors.toList());
@@ -80,7 +70,6 @@ class TokenAuthenticationService {
                         Integer.parseInt(uidCia),
                         e,
                         "0");
-//                Empleado emp = SecurityContextHolder.getContext().getAuthentication(); SecurityUtils.getCurrentUser();
                 return user != null ?
                        new UsernamePasswordAuthenticationToken(currentUser, null, emptyList()) :
                         null;

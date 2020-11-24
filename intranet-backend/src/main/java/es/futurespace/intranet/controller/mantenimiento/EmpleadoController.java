@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.User;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
-import es.futurespace.intranet.repository.UserRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -31,9 +29,6 @@ public class EmpleadoController {
 
     @Autowired
     private EmpleadoRepository empleadoRepository;
-
-    @Autowired
-    private UserRepository userRepository;
 
     /**
      * GET /empleados/empleadosPM : Get al empleados that are PM
@@ -70,13 +65,8 @@ public class EmpleadoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<Empleado> getEmpleadoLogeado() {
-        User user = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-        // si el login que le llega no es el mismo que es usuario logeuado no te permite el acceso
-        if (user == null) {
-            return null;
-        }
         log.debug("REST request to Empleado get Logeado");
-        Empleado empleado = empleadoRepository.findByEmailAndActive(user.getEmail());
+        Empleado empleado = SecurityUtils.getCurrentUser();
         return Optional.ofNullable(empleado)
                 .map(result -> new ResponseEntity<>(
                         result,
@@ -97,8 +87,14 @@ public class EmpleadoController {
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.ADMINIQA + "')")
     public List<Empleado> getEmpleadoWithRol(@PathVariable String role) {
         log.debug("REST request to get Empleado by rol");
-
-        return empleadoRepository.findEmpleadosWithRol2(new Date(System.currentTimeMillis()), role);
+        List<Empleado> empleado;
+        try{
+            empleado = empleadoRepository.findEmpleadosWithRol2(new Date(System.currentTimeMillis()), role);
+        } catch (Exception e){
+            log.error(e);
+            throw e;
+        }
+        return empleado;
 
     }
 
