@@ -21,13 +21,10 @@ function retrieveContacts () {
 
 // executes the request to add a new Contact
 function addContact (contact) {
-  console.log(contact)
-  console.log(contact.descripcion)
-  console.log(contact.costeHora)
   return AXIOS({
     method: 'post',
-    url: '/api/puestos',
-    data: JSON.stringify({ descripcion: position.descripcion, costeHora: position.costeHora }),
+    url: '/api/contactos',
+    data: contact,
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -37,10 +34,9 @@ function addContact (contact) {
 
 // executes the request to delete an existing Contact
 function deleteContact (id) {
-  console.log(id)
   return AXIOS({
     method: 'delete',
-    url: '/api/puestos/' + id,
+    url: '/api/contactos/' + id,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -52,7 +48,7 @@ function deleteContact (id) {
 function updateContact (contact) {
   return AXIOS({
     method: 'put',
-    url: '/api/puestos',
+    url: '/api/contactos',
     // data: JSON.stringify({ id: position.idPuesto, descripcion: position.descripcion, costeHora: position.costeHora }),
     data: contact,
     headers: {

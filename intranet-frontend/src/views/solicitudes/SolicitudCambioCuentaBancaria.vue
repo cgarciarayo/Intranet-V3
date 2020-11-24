@@ -167,7 +167,6 @@
 <script>
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import validations from '@/mixins/validations'
-import { i18n } from '@/plugins/i18n'
 import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/CryptoUtilsAES.js'
 const numericRegex = /^[0-9]*$/
 
@@ -178,25 +177,25 @@ export default {
       rules: {
         validations: validations,
         length2ValidationMax: value => {
-          return (value.toString().length <= 2 || i18n.t('lMaxLength2'))
+          return (value.toString().length <= 2 || this.$t('lMaxLength2'))
         },
         length4ValidationMax: value => {
-          return (value.toString().length <= 4 || i18n.t('lMaxLength4'))
+          return (value.toString().length <= 4 ||  this.$t('lMaxLength4'))
         },
         length10ValidationMax: value => {
-          return (value.toString().length <= 10 || i18n.t('lMaxLength10'))
+          return (value.toString().length <= 10 || this.$t('lMaxLength10'))
         },
         numeric: value => {
-          return (numericRegex.test(parseInt(value)) || i18n.t('lNumeric'))
+          return (numericRegex.test(parseInt(value)) || this.$t('lNumeric'))
         },
         length2ValidationMin: value => {
-          return (value.toString().length >= 2 || i18n.t('lMinLength2'))
+          return (value.toString().length >= 2 || this.$t('lMinLength2'))
         },
         length4ValidationMin: value => {
-          return (value.toString().length >= 4 || i18n.t('lMinLength4'))
+          return (value.toString().length >= 4 || this.$t('lMinLength4'))
         },
         length10ValidationMin: value => {
-          return (value.toString().length >= 10 || i18n.t('lMinLength10'))
+          return (value.toString().length >= 10 || this.$t('lMinLength10'))
         }
       },
       encryptedActualBankAccount: '',
@@ -265,7 +264,7 @@ export default {
           console.log(response)
           this.getActualAccount()
           this.overlay = false
-          this.showSuccessMessage(this.$t('lRegisterAlert'))
+          this.showSuccessMessage(this.$t('lRegisterBankAccount'))
         })
         .catch((error) => {
           console.log(error)

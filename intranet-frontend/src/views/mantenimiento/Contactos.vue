@@ -139,7 +139,7 @@
                             ></v-text-field>
                           </v-col>
                         </v-row>
-                        <v-row justify="space-between">
+                        <v-row>
                           <v-col cols="auto" sm="auto" md="3">
                             <v-text-field
                                 v-model.trim="editedItem.localidad"
@@ -148,29 +148,15 @@
                             ></v-text-field>
                           </v-col>
                           <v-col cols="auto" sm="auto" md="9">
-                            <v-tooltip top>
-                              <template v-slot:activator="{ on, attrs }">
-                                <v-icon
-                                    :color="'primary'"
-                                    class="mr-2"
-                                    v-bind="attrs"
-                                    v-on="on"
-                                    @click="selectCliente()"
-                                >
-                                  mdi-pencil
-                                </v-icon>
-                              </template>
-                              <span>{{ $t('ttModify') }}</span>
-                            </v-tooltip>
-                            <v-select
-                                :items="clientes"
+                            <v-text-field
+                                v-model.trim="editedItem.cliente.descripcion"
                                 :rules="[rules.required]"
-                                item-value="id"
-                                v-model.number="editedItem.cliente.id"
-                                :item-text="item => item.descripcion"
                                 :label="$t('lClient')"
                                 :placeholder="$t('lRequired')"
-                            ></v-select>
+                                type="text"
+                                append-icon="mdi-briefcase-search"
+                                @click="openClientSelection"
+                            ></v-text-field>
                           </v-col>
                         </v-row>
                       </v-container>
@@ -184,6 +170,9 @@
                 </v-card>
               </v-form>
             </v-dialog>
+            <!-- Dialog de seleccion de clientes-->
+            <clientsSelector :dialogListaClientes.sync="dialogListaClientes" @clientDialogClosed="ClientSelectionConfirm" class="elevation-2" />
+            <!---->
           </template>
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
@@ -231,14 +220,17 @@
 
 <script>
 import {contactosService} from '@/services/mantenimiento/contactos.service'
-import {clientesService} from '@/services/mantenimiento/clientes.service'
 import validations from '@/mixins/validations'
+import ClientsSelector from '@/components/ClientsSelector.vue'
 
 export default {
+  name: 'contactos',
+  components: {
+    ClientsSelector,
+  },
   data () {
     return {
       elements: [],
-      clientes: [],
       dialogSave: false,
       dialogListaClientes: false,
       search: '',
@@ -246,11 +238,6 @@ export default {
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
-      },
-      selectedClientIndex: -1,
-      selectedClient: {
-        id:'',
-        descripcion:'',
       },
       editedIndex: -1,
       editedItem: {
@@ -265,6 +252,7 @@ export default {
         departamento: '',
         contactoResponsable: '',
         cliente: {
+          id: null,
           descripcion:''
         },
         direccion: '',
@@ -292,6 +280,7 @@ export default {
         departamento: '',
         contactoResponsable: '',
         cliente: {
+          id: null,
           descripcion:''
         },
         direccion: '',
@@ -348,13 +337,12 @@ export default {
     },
     deleteItemConfirm () {
       console.log(this.editedItem)
-      this.deletePosition()
+      this.deleteContact()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
-        this.sendPosition()
+        this.sendContact()
         this.close()
       }
     },
@@ -373,7 +361,6 @@ export default {
     deleteContact () {
       contactosService.deleteContact(this.editedItem.id)
         .then((response) => {
-          console.log(response)
           this.getContacts()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -386,7 +373,6 @@ export default {
       if (this.editedItem.idPuesto === -1) {
         contactosService.addContact(this.editedItem)
           .then((response) => {
-            console.log(response)
             this.getContacts()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -397,7 +383,6 @@ export default {
       } else {
         contactosService.updateContact(this.editedItem)
           .then((response) => {
-            console.log(response)
             this.getContacts()
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
@@ -406,19 +391,6 @@ export default {
             this.showErrorMessage()
           })
       }
-    },
-    getClientes () {
-      console.log('Llamada a getDirectores')
-      clientesService.getClientes()
-          .then((response) => {
-            this.clientes = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-    },
-    selectCliente() {
-      this.dialogListaClientes = true
     },
     validate () {
       return this.$refs.form.validate()
@@ -441,6 +413,14 @@ export default {
         title: this.$t('tOkAlert'),
         text: message
       })
+    },
+    /*Abrir el modal para seleccionar un cliente*/
+    openClientSelection () {
+      this.dialogListaClientes = true
+    },
+    /*Cuando se cierra el dialogo de elegir un asignamos el cliente al contacto*/
+    ClientSelectionConfirm (client) {
+      this.editedItem.cliente = Object.assign({}, client[0])
     }
   },
   computed: {
@@ -456,7 +436,6 @@ export default {
   },
   mounted () {
     this.getContacts()
-    this.getClientes()
   }
 }
 </script>

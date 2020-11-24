@@ -1,0 +1,111 @@
+<template>
+  <v-dialog
+      v-model="dialogListaClientes"
+      persistent
+      max-width="1500px"
+      hide-overlay
+      transition="dialog-bottom-transition">
+    <div>
+      <v-card>
+        <div class="mt-5 pl-5" v-if=this.pageTitle>
+          <h1>{{this.pageTitle}}</h1>
+        </div>
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-title>
+          <v-text-field
+              v-model="search"
+              class="mr-6"
+              append-icon="mdi-magnify"
+              :label="$t('lFilterClients')"
+              single-line
+              hide-details
+          ></v-text-field>
+          <v-spacer></v-spacer>
+          <v-spacer></v-spacer>
+        </v-card-title>
+        <!-- Tabla -->
+        <v-data-table
+            v-model="selectedClient"
+            :headers="headers"
+            :items="clientes"
+            :single-select="true"
+            show-select
+            class="elevation-1"
+            :search="search"
+            :footer-props="footerProps"
+        >
+          <!-- footer de la tabla-->
+          <template v-slot:[`footer.page-text`]="props">
+            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+          </template>
+        </v-data-table>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="secondary" @click.native="closeClientSelection">{{ $t('bCancel') }}</v-btn>
+          <v-btn color="primary" @click.native="ClientSelectionConfirm">{{ $t('bSave') }}</v-btn>
+          <v-spacer></v-spacer>
+        </v-card-actions>
+      </v-card>
+    </div>
+  </v-dialog>
+</template>
+<script>
+import {clientesService} from '@/services/mantenimiento/clientes.service'
+
+export default {
+  name:'clientsSelector',
+  props: {
+    dialogListaClientes: {
+      type: Boolean,
+      default: false
+    }
+  },
+  data () {
+    return {
+      clientes: [],
+      search: '',
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+      },
+      selectedClient: {
+        id:'',
+        descripcion:'',
+      },
+      headers: [
+        { text: this.$t('lCode'), value: 'id', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'descripcion', align: 'start', sortable: true, filterable: true, width: '35%' },
+        { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '25%' },
+        { text: this.$t('lCountry'), value: 'pais', align: 'start', sortable: true, filterable: true, width: '25%' }
+      ],
+    }
+  },
+  methods: {
+    getClientes () {
+      console.log('Llamada a getClientes')
+      clientesService.getClientes()
+          .then((response) => {
+            this.clientes = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+    closeClientSelection () {
+      this.$emit('update:dialogListaClientes', false)
+    },
+    ClientSelectionConfirm () {
+      this.$emit('update:dialogListaClientes', false)
+      this.$emit('clientDialogClosed',this.selectedClient )
+    },
+  },
+  computed: {
+    pageTitle () {
+      return this.$t('tSelectClient')
+    }
+  },
+  mounted () {
+    this.getClientes()
+  }
+}
+</script>
