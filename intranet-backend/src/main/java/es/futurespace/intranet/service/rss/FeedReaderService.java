@@ -1,0 +1,232 @@
+package es.futurespace.intranet.service.rss;
+
+import com.rometools.rome.feed.synd.SyndFeed;
+import com.rometools.rome.io.SyndFeedInput;
+import com.rometools.rome.io.XmlReader;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.rss.RssPosts;
+import org.apache.http.HttpEntity;
+import org.apache.http.client.methods.CloseableHttpResponse;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.client.methods.HttpUriRequest;
+import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
+import org.apache.http.impl.client.CloseableHttpClient;
+import org.apache.http.impl.client.HttpClients;
+import org.apache.logging.log4j.Logger;
+import org.jsoup.Jsoup;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Service;
+
+import javax.inject.Inject;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.URL;
+import java.security.cert.X509Certificate;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+@Service
+public class FeedReaderService {
+    private static final Pattern patternImg = Pattern.compile("src=\"(http(s)?://.*?.futurespace.es.*?/.*?)\"");
+    private static final Pattern PATTERN_IMG_SIZE = Pattern.compile("size-full");
+    private static final Pattern PATTERN_P_IMG = Pattern.compile("<p>.*?<img");
+    private static final Pattern patternImgBlog = Pattern.compile(".*?content=\"(http(s)?://.*?.futurespace.es.*?/.*?)\"");
+    private static final Pattern patternImgBlog2 = Pattern.compile(".*?https?:/(?:/[^/]+)+\\.(?:jpg|gif|png)");
+    private static final Logger log = FsLogManager.getLogger(FeedReaderService.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
+    @Inject
+    private Environment env;
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future y utilizarlos
+     * para formar la Home
+     * @param url - Url de donde se quieren obtener los posts
+     * @param numPosts - Número de posts a extraer
+     * @return Devuelve una lista de Posts
+     */
+    public List<RssPosts> read(String url, int numPosts) {
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        try {
+            CloseableHttpResponse response = makeSecureRequest(url);
+            InputStream stream = null;
+
+            if (response != null){
+                 stream = response.getEntity().getContent();
+            }
+            SyndFeedInput input = new SyndFeedInput();
+
+            SyndFeed syndFeed = input.build(new XmlReader(stream));
+            for (int i = 0; i < numPosts; ++i) {
+                if (syndFeed.getEntries().size() > i) {
+                    log.debug("Mostrando artículo: \t{}", syndFeed.getEntries().get(i).getTitle());
+                    rssPost = new RssPosts();
+                    rssPost.setTitle(syndFeed.getEntries().get(i).getTitle());
+                    rssPost.setAuthor(syndFeed.getEntries().get(i).getAuthor());
+
+                    String decodedCategory = syndFeed.getEntries().get(i).getCategories().get(0).getName();
+
+                    rssPost.setCategory(decodedCategory);
+                    rssPost.setLink(syndFeed.getEntries().get(i).getLink());
+                    decodedDescription = Jsoup.parse(syndFeed.getEntries().get(i).getDescription().getValue()).text();
+                    rssPost.setDesc(decodedDescription);
+
+                    if (syndFeed.getEntries().get(i).getContents().isEmpty()) {
+                        if(url.equals(env.getProperty("rss.public"))){
+                            rssPost.setImg(filtradoImgBlog(new URL(syndFeed.getEntries().get(i).getLink())));
+                        }else{
+                            rssPost.setImg(filtradoImgNoContent(new URL(syndFeed.getEntries().get(i).getUri())));
+                        }
+                    } else{
+                        rssPost.setImg(getImgFromContent(syndFeed.getEntries().get(i).getContents().get(0).getValue()));
+                    }
+
+                    rssPost.setDate(new Date((syndFeed.getEntries().get(i).getPublishedDate()).getTime()));
+                    posts.add(rssPost);
+                }
+            }
+        } catch (Exception e){
+            log.error("feedreader reading posts error", e);
+            logError.error("feedreader reading posts error", e);
+        }
+        return posts;
+    }
+
+    /**
+     * Método utilizado para extraer las imágenes que se ven en cada uno de los posts
+     * @param uri - Uri de la página donde esta contenida la imagen (el post en si)
+     * @return String con la url de la imagen
+     */
+    private String filtradoImgBlog(URL uri) {
+
+        String line="";
+        try{
+            CloseableHttpResponse response = makeSecureRequest(uri.toString());
+            HttpEntity httpEntity;
+            InputStream inputStream = null;
+
+            if (response != null) {
+                httpEntity = response.getEntity();
+                inputStream = httpEntity.getContent();
+            }
+            assert inputStream != null;
+            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+            BufferedReader br = new BufferedReader(inputStreamReader);
+
+            while ((line = br.readLine()) != null) {
+                if (patternImgBlog.matcher(line).find() && patternImgBlog2.matcher(line).find()) {
+                    return getImgFromContentBlog(line);
+                }
+            }
+        } catch (Exception e){
+            log.error("feedreader images extracting error", e);
+            logError.error("feedreader images extracting error", e);
+        }
+        return line;
+    }
+
+    /**
+     * Método que extrae el patron indicado de un string
+     * @param content - array de caracteres
+     * @return Devuelve el string que cumple el patron (regex)
+     */
+    private String getImgFromContentBlog(String content) {
+        Matcher m = patternImgBlog.matcher(content);
+        if (m.find() && m.groupCount() >= 1) {
+            return m.group(1);
+        }
+        return "";
+    }
+
+    /**
+     * Metodo utilizado para extraer las imagenes que se ven en cada uno de los posts de la seccion del blog de la home
+     * @param uri - Uri de la pagina donde esta contenida la imagen (el post en si)
+     * @return String con la url de la imagen
+     */
+    private String filtradoImgNoContent(URL uri) {
+        String line="";
+        try{
+            CloseableHttpResponse response = makeSecureRequest(uri.toString());
+            HttpEntity httpEntity;
+            InputStream inputStream = null;
+            if(response != null) {
+                httpEntity =response.getEntity();
+                inputStream = httpEntity.getContent();
+            }
+            assert inputStream != null;
+            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+            BufferedReader br = new BufferedReader(inputStreamReader);
+
+            while ((line = br.readLine()) != null) {
+                if (PATTERN_IMG_SIZE.matcher(line).find() || PATTERN_P_IMG.matcher(line).find()) {
+                    return getImgFromContent(line);
+                }
+            }
+        } catch (Exception e){
+            log.error("feedreader getting posts error", e);
+            logError.error("feedreader getting posts error", e);
+        }
+
+        return line;
+    }
+
+    /**
+     * Metodo que extrae el patron indicado de un string
+     * @param content - array de caracteres
+     * @return Devuelve el string que cumple el patron (regex)
+     */
+    private String getImgFromContent(String content) {
+        Matcher m = patternImg.matcher(content);
+        if (m.find() && m.groupCount() >= 1) {
+            return m.group(1);
+        }
+        return "";
+    }
+
+
+    /**
+     * Este metodo se utiliza para realiza una peticion a una web externa y extraer informacion de forma segura.
+     * Se utiliza un protocolo de seguridad para que la pagina no rechace las peticiones (TLS 1.2)
+     * @param url - URL donde se quiere hacer la peticion
+     * @return CloseableHttpResponse - Respuesta del sitio web
+     */
+    private CloseableHttpResponse makeSecureRequest(String url){
+        CloseableHttpResponse response = null;
+        try {
+            SSLContext sslContext;
+            sslContext = SSLContext.getInstance("TLSv1.2");
+            sslContext.init(null, new TrustManager[]{new X509TrustManager() {
+                public void checkClientTrusted(X509Certificate[] x509Certificates, String s) {
+                    // Not needed
+                }
+                public void checkServerTrusted(X509Certificate[] x509Certificates, String s) {
+                    // Not needed
+                }
+
+                public X509Certificate[] getAcceptedIssuers() {
+                    return new X509Certificate[0];
+                }
+
+            }}, new java.security.SecureRandom());
+
+            SSLConnectionSocketFactory sslsf = new SSLConnectionSocketFactory(sslContext);
+            CloseableHttpClient client = HttpClients.custom().setSSLSocketFactory(sslsf).build();
+            HttpUriRequest request = new HttpGet(url);
+            response = client.execute(request);
+        } catch (Exception e) {
+            log.error("Error al hacer peticion en feedreader", e);
+            logError.error("Error al hacer peticion en feedreader", e);
+        }
+        return response;
+    }
+}

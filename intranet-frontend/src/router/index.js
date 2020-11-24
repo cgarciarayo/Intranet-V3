@@ -3,6 +3,7 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
+import Home from '@/views/home/home'
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
@@ -34,7 +35,7 @@ const routes = [
       {
         path: '/intranet/inicio',
         name: 'inicio',
-        component: Puestos,
+        component: Home,
         meta: { requiresAuth: true }
       },
       {
