@@ -14,6 +14,7 @@ import TipoActividad from '@/views/mantenimiento/TipoActividad'
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 
 Vue.use(VueRouter)
@@ -338,8 +339,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/estadosProyecto',
         name: 'estadosProyecto',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: EstadosProyecto,
+        meta: { requiresAuth: true, title: i18n.t('tProyectState') }
       },
       {
         path: '/intranet/mantenimiento/valores',
