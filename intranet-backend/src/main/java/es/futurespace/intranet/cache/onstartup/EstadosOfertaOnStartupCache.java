@@ -5,7 +5,6 @@ import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
-import es.futurespace.intranet.repository.mantenimiento.TipoDesarrolloRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
