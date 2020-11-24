@@ -263,7 +263,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      * @throws IntranetException NAME_NULL
      */
     private void validateNombreEstadoOferta (CtEstadosOferta estadoOferta) throws IntranetException {
-        if (estadoOferta.getIdEstadoOferta() == null) {
+        if (estadoOferta.getNombre() == null) {
             log.error("[{}] El nombre del estado de oferta no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());

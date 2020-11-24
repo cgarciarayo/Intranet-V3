@@ -50,7 +50,7 @@ function updateEstadoOferta (estadoOferta) {
     return AXIOS({
         method: 'put',
         url: '/api/estadoOferta',
-        data: JSON.stringify({ idTipoDesarrollo: estadoOferta.idTipoDesarrollo, nombre: estadoOferta.nombre }),
+        data: JSON.stringify({ idEstadoOferta: estadoOferta.idEstadoOferta, nombre: estadoOferta.nombre }),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

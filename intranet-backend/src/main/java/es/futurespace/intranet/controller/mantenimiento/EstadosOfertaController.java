@@ -102,6 +102,7 @@ public class EstadosOfertaController {
     @GetMapping(value = "/estadoOferta",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosOferta>> getAllEstadosOferta(@RequestParam boolean filtroActivos) {
+        HttpStatus httpStatus= HttpStatus.OK;
         try{
             log.info("[{}] {} - getAll estadosOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -122,6 +123,7 @@ public class EstadosOfertaController {
 
         }
         catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
@@ -130,12 +132,13 @@ public class EstadosOfertaController {
                     .body(null);
         }
         catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         }
         finally{
             log.info("[{}] Response {}",
                     SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+                    httpStatus);
         }
     }
 
@@ -151,6 +154,7 @@ public class EstadosOfertaController {
     @PutMapping(value = "/estadoOferta",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta){
+        HttpStatus httpStatus= HttpStatus.OK;
         try{
             log.info("[{}] {} - update estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
@@ -180,6 +184,7 @@ public class EstadosOfertaController {
 
         }
         catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
@@ -188,12 +193,13 @@ public class EstadosOfertaController {
                     .body(null);
         }
         catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         }
         finally{
             log.info("[{}] Response {}",
                     SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+                    httpStatus);
         }
     }
 
@@ -209,6 +215,7 @@ public class EstadosOfertaController {
     @GetMapping(value = "/estadoOferta/{idEstadoOferta}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> getEstadoOferta(@PathVariable Integer idEstadoOferta) {
+        HttpStatus httpStatus= HttpStatus.OK;
         try{
             log.info("[{}] {} - get estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -229,6 +236,7 @@ public class EstadosOfertaController {
 
         }
         catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
@@ -237,12 +245,13 @@ public class EstadosOfertaController {
                     .body(null);
         }
         catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         }
         finally{
             log.info("[{}] Response {}",
                     SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+                    httpStatus);
         }
 
     }
@@ -259,6 +268,7 @@ public class EstadosOfertaController {
     @DeleteMapping(value = "/estadoOferta/{idEstadoOferta}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> dischargeEstadoOferta(@PathVariable Integer idEstadoOferta) {
+        HttpStatus httpStatus= HttpStatus.OK;
         try{
             log.info("[{}] {} - discharge estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
@@ -285,6 +295,7 @@ public class EstadosOfertaController {
 
         }
         catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
@@ -293,12 +304,13 @@ public class EstadosOfertaController {
                     .body(null);
         }
         catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         }
         finally{
             log.info("[{}] Response {}",
                     SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+                    httpStatus);
         }
     }
 
