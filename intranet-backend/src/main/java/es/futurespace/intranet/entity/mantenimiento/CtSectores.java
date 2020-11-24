@@ -10,7 +10,7 @@ import java.util.Date;
 public class CtSectores {
 
 	@Id
-	@Type(type = "int")
+	@Type(type = "integer")
 	@Column(name = "idSector", nullable = false)
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer idSector;
@@ -23,7 +23,6 @@ public class CtSectores {
 	@Column(name="fechaAlta", nullable = false)
 	private Date fechaAlta;
 
-	@Type(type = "int")
 	@Column(name = "idCiaUsuarioAlta", nullable = false)
 	private Integer idCiaUsuarioAlta;
 
@@ -31,7 +30,6 @@ public class CtSectores {
 	@Column(name="fechaModi")
 	private Date fechaModi;
 
-	@Type(type = "int")
 	@Column(name = "idCiaUsuarioModi")
 	private Integer idCiaUsuarioModi;
 	
@@ -39,7 +37,6 @@ public class CtSectores {
 	@Column(name="fechaBaja")
 	private Date fechaBaja;
 
-	@Type(type = "int")
 	@Column(name = "idCiaUsuarioBaja")
 	private Integer idCiaUsuarioBaja;
 	

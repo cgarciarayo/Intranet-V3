@@ -75,7 +75,7 @@ public class SectoresOnStartupCache implements ObserverInterface {
 
     private List<CtSectores> getSectoresList(){
         SectoresRepository sectoresRepository = ApplicationContextHolder.getContext().getBean(SectoresRepository.class);
-        List<CtSectores> ctSectoresList = sectoresRepository.findAll();
+        List<CtSectores> ctSectoresList = sectoresRepository.findByOrderByNombreAsc();
         log.debug("SectoresList size = {}", ctSectoresList.size());
         return ctSectoresList;
     }
