@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;

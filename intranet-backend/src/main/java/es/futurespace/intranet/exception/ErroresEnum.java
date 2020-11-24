@@ -71,12 +71,10 @@ public enum ErroresEnum {
 
     //Modulo mantenimiento (1600 - 1799)
 
-    //Estados Oferta (1680 - 1689)
-    ESTADO_OFERTA_NOT_FOUND("1680", "Offer status not found"),
-    ESTADO_OFERTA_ALREADY_EXIST("1681", "Offer status already exist"),
-    ID_ESTADO_OFERTA_NULL("1682","Id of offer status cannot be null"),
-
-    //Probabilidad Ventas (1700 - 1709)
+    //Estados Oferta (1670 - 1679)
+    ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
+    ESTADO_OFERTA_ALREADY_EXIST("1671", "Offer status already exist"),
+    ID_ESTADO_OFERTA_NULL("1622","Id of offer status cannot be null"),
 
     //Modulo CtEstadosProyecto (1680-1689)
     ESTADOS_PROYECTO_NOT_FOUND("1680", "Proyect state not found"),
