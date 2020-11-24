@@ -14,8 +14,9 @@ import TipoActividad from '@/views/mantenimiento/TipoActividad'
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
-import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
-import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
+import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto'
+import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria'
+import Compromisos from '@/views/mantenimiento/Compromisos'
 
 Vue.use(VueRouter)
 
@@ -279,7 +280,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/compromisos',
         name: 'compromisos',
-        component: Login,
+        component: Compromisos,
         meta: { requiresAuth: true }
       },
       {
