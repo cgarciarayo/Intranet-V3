@@ -15,7 +15,7 @@ public class CtTipoCliente {
     @Column(name="idTipoCli", nullable = false)
 	@GeneratedValue(strategy=GenerationType.AUTO)
 	@Type(type="integer")
-    private Integer idTiposCliente;
+    private Integer idTipoCli;
 
 	@Column(name="nombre", nullable = false)
 	@Type(type="string")
@@ -58,7 +58,7 @@ public class CtTipoCliente {
 	public CtTipoCliente(Integer idTiposCliente, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModificacion,
 			Integer idCiaUsuarioModificacion, Date fechaBaja, Integer idCiaUsuarioBaja) {
 		super();
-		this.idTiposCliente = idTiposCliente;
+		this.idTipoCli = idTiposCliente;
 		this.nombre = nombre;
 		this.fechaAlta = fechaAlta;
 		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
@@ -96,7 +96,7 @@ public class CtTipoCliente {
 	 */
 
 	public Integer getIdTiposCliente() {
-		return idTiposCliente;
+		return idTipoCli;
 	}
 
 	/**
@@ -104,7 +104,7 @@ public class CtTipoCliente {
 	 * @param idTiposCliente Integer con el nuevo identificador que se quiere modificar
 	 */
 	public void setIdTiposCliente(Integer idTiposCliente) {
-		this.idTiposCliente = idTiposCliente;
+		this.idTipoCli = idTiposCliente;
 	}
 
 	/**
@@ -237,7 +237,7 @@ public class CtTipoCliente {
 		result = prime * result + ((fechaBaja == null) ? 0 : fechaBaja.hashCode());
 		result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
 		result = prime * result + ((fechaModificacion == null) ? 0 : fechaModificacion.hashCode());
-		result = prime * result + ((idTiposCliente == null) ? 0 : idTiposCliente.hashCode());
+		result = prime * result + ((idTipoCli == null) ? 0 : idTipoCli.hashCode());
 		result = prime * result + ((idCiaUsuarioAlta== null) ? 0 : idCiaUsuarioAlta.hashCode());
 		result = prime * result + ((idCiaUsuarioModificacion == null) ? 0 : idCiaUsuarioModificacion.hashCode());
 		result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
@@ -273,10 +273,10 @@ public class CtTipoCliente {
 				return false;
 		} else if (!fechaModificacion.equals(other.fechaModificacion))
 			return false;
-		if (idTiposCliente == null) {
-			if (other.idTiposCliente != null)
+		if (idTipoCli == null) {
+			if (other.idTipoCli != null)
 				return false;
-		} else if (!idTiposCliente.equals(other.idTiposCliente))
+		} else if (!idTipoCli.equals(other.idTipoCli))
 			return false;
 		if (idCiaUsuarioAlta == null) {
 			if (other.idCiaUsuarioAlta != null)
@@ -298,7 +298,7 @@ public class CtTipoCliente {
 
 	@Override
 	public String toString() {
-		return "TipoCliente [id=" + idTiposCliente + ", nombre=" + nombre +  ", fechaAlta=" + fechaAlta +
+		return "TipoCliente [id=" + idTipoCli + ", nombre=" + nombre +  ", fechaAlta=" + fechaAlta +
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModificacion=" + fechaModificacion +
 				", idCiaUsuarioModificacion=" + idCiaUsuarioModificacion + ", fechaBaja=" + fechaBaja +
 				",idCiaUsuarioBaja=" + idCiaUsuarioBaja+"]";

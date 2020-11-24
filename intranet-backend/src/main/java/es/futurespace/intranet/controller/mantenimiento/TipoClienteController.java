@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 
+import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -30,8 +32,6 @@ import java.util.List;
 public class TipoClienteController {
 
     private static final Logger log = LogManager.getLogger(TipoClienteController.class);
-    private final String regExp = "('(''|[^'])*')|(;)|(\b(ALTER|CREATE|DELETE|DROP|EXEC(UTE){0,1}|INSERT( +INTO){0,1}" +
-            "|MERGE|SELECT|UPDATE|UNION( +ALL){0,1})\b)";
 
     @Autowired
     private TipoClienteService tipoClienteService;
@@ -47,19 +47,25 @@ public class TipoClienteController {
      * @throws URISyntaxException
      *             if the Location URI syntax is incorrect
      */
-    @RequestMapping(value = "/tiposCliente",
-            method = RequestMethod.POST,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/tiposCliente",
+                produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<CtTipoCliente> createTipoCliente(@RequestBody CtTipoCliente tipoCliente) throws URISyntaxException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+    public ResponseEntity<CtTipoCliente> createTipoCliente(@RequestBody CtTipoCliente tipoCliente) {
         Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - create tiposCliente", userLoggedIn, RequestMethod.POST);
+        log.info("[{}] {} - create tiposCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
         try{
             log.debug("REST request to save tipoCliente : {}", tipoCliente);
-            tipoCliente.setIdCiaUsuarioAlta(idEmpleadoCia);
-            CtTipoCliente retrievedTipoCliente = tipoClienteService.createTipoCliente(tipoCliente, idEmpleadoCia);
+            CtTipoCliente tipoClienteNew= new CtTipoCliente();
+            if(idEmpleadoCia== null){
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            tipoClienteNew.setNombre(tipoCliente.getNombre());
+            tipoClienteNew.setIdCiaUsuarioAlta(idEmpleadoCia);
+
+            tipoClienteService.createTipoCliente(tipoClienteNew);
+
+            CtTipoCliente retrievedTipoCliente = tipoClienteService.findTipoclienteByName(tipoCliente.getNombre());
             return ResponseEntity.created(new URI("/api/tiposCliente/" + retrievedTipoCliente.getIdTiposCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert("TiposCliente", retrievedTipoCliente.getIdTiposCliente().toString()))
                     .body(retrievedTipoCliente);
@@ -72,7 +78,7 @@ public class TipoClienteController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("[{}] Response {}", SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
 
@@ -88,33 +94,46 @@ public class TipoClienteController {
      * @throws URISyntaxException
      *             if the Location URI syntax is incorrect
      */
-    @RequestMapping(value = "/tiposCliente",
-            method = RequestMethod.PUT,
+    @PutMapping(value = "/tiposCliente",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtTipoCliente> updateTipoCliente(@RequestBody CtTipoCliente tipoCliente)
             throws URISyntaxException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idEmpleadoCia=SecurityUtils.getCurrentUserUidCia();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - update puestos", userLoggedIn, RequestMethod.POST);
-        try{
+        try {
+            Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
+            if (idEmpleadoCia == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
             log.debug("REST request to update tipoCliente : {}", tipoCliente);
-            CtTipoCliente result = tipoClienteService.updateTipoCliente(tipoCliente, idEmpleadoCia);
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityUpdateAlert("TiposCliente", tipoCliente.getIdTiposCliente().toString()))
+            CtTipoCliente tipoClienteNew = new CtTipoCliente();
+            tipoClienteNew.setIdTiposCliente(tipoCliente.getIdTiposCliente());
+            tipoClienteNew.setNombre(tipoCliente.getNombre());
+            tipoClienteNew.setIdCiaUsuarioModificacion(idEmpleadoCia);
+            tipoClienteNew.setFechaModificacion(new Date(System.currentTimeMillis()));
+
+            tipoClienteService.updateTipoCliente(tipoClienteNew);
+            CtTipoCliente result = tipoClienteService.findTipoclienteById(tipoCliente.getIdTiposCliente());
+            return ResponseEntity.created(new URI("/api/tipoCliente/" + result.getIdTiposCliente()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            "CtTiposCliente",
+                            result.getIdTiposCliente().toString()))
                     .body(result);
-        } catch (IntranetException e){
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(),
-                            e.getDefaultMessage())).body(null);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
-        }
+        }catch (IntranetException e){
+                return ResponseEntity.badRequest()
+                        .headers(HeaderUtil.createFailureAlert(
+                                e.getEntityName(),
+                                e.getErrorKey(),
+                                e.getDefaultMessage()))
+                        .body(null);
+            }
+        catch (Exception e){
+                return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        finally{
+                log.info("[{}] Response {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        HttpStatus.OK);
+            }
     }
 
     /**
@@ -123,79 +142,143 @@ public class TipoClienteController {
      * @return the ResponseEntity with status 200 (OK) and the list of
      *         tipoCliente in body
      */
-    @RequestMapping(value = "/tiposCliente",
-            method = RequestMethod.GET,
+    @GetMapping(value = "/tiposCliente",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
-    public ResponseEntity<List<CtTipoCliente>> getAlltipoCliente(boolean filtroActivo) {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        TipoClienteOnStartupCache tipoClienteCache=TipoClienteOnStartupCache.getInstance();
-        log.info("[{}] {} - all tiposCliente", userLoggedIn, RequestMethod.GET);
-        List<CtTipoCliente> resultList;
-        try {
-            if (filtroActivo) {
-                List<CtTipoCliente> listaResultado = new ArrayList<>();
-                for (CtTipoCliente tipoCliente : tipoClienteCache.getAllTipoCliente()) {
-                    if (tipoCliente.getFechaBaja() == null)
-                        listaResultado.add(tipoCliente);
-                }
-                //return listaResultado;
-                //resultList = tipoClienteService.getTipoClienteActivoList(idEmpleadoCia);
-                //httpStatus = HttpStatus.OK;
-                return new ResponseEntity<>(listaResultado, httpStatus);
-            } else {
-                resultList = tipoClienteService.getAllTipoCliente(idEmpleadoCia);
-                httpStatus = HttpStatus.OK;
-                return new ResponseEntity<>(resultList, httpStatus);
+    public ResponseEntity<List<CtTipoCliente>> getAlltipoCliente( @RequestParam boolean filtroActivo) {
+        try{
+            log.info("[{}] {} - getAll tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+
+            /* Check current user */
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", idEmpleadoCia, httpStatus);
+            List<CtTipoCliente> tipoClienteList = (filtroActivo)?
+                    tipoClienteService.getTipoClienteFiltereActive():
+                    tipoClienteService.getAllTipoCliente();
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(
+                            "CtTiposCliente"))
+                    .body(tipoClienteList);
+
+        }
+        catch (IntranetException e){
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        finally{
+            log.info("[{}] Response {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
         }
     }
 
-    //@RequestMapping(value = "/tiposCliente/getAllNotFbaja",
-    //	method = RequestMethod.GET,
-    //	produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
-    //public List<TipoCliente> getAllTipoClienteNotFbaja(){
-    //	log.debug("REST request to get all tipo cliente without Fbaja");
-    //	TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
-
-    //	return tipoClienteCache.getAllTipoClienteFBajaList();
-
     /**
-     * DELETE /tipoCliente/:id : delete the "id" tipoCliente.
-     *
-     * @param id
-     *            the id of the tipoCliente to delete
-     * @return the ResponseEntity with status 200 (OK)
+     * GET  /tipoCliente/id : Devuelve el tipo de desarrollo con el id asociado.
+     * @param idTipoCliente Id del tipo desarrollo a obtener
+     * @return
+     *  - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo obtenido,
+     * 	- ResponseEntity con status 400 (Bad Request) si idTipoDesarrollo no existe,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
-    @RequestMapping(value = "/tiposCliente/{id}",
-            method = RequestMethod.DELETE,
+    @GetMapping(value = "/tipoCliente/{idTipoCliente}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTipoCliente> getTipoCliente(@PathVariable Integer idTipoCliente) {
+        try {
+            log.info("[{}] {} - get tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+
+            /* Check current user */
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+
+            /* Getting tipoDesarrolloFind */
+            CtTipoCliente tipoClienteFind = tipoClienteService.findTipoclienteById(idTipoCliente);
+
+            return ResponseEntity.created(new URI("/api/tipoDesarrollo/" + tipoClienteFind.getIdTiposCliente()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            "CtTipoCliente",
+                            tipoClienteFind.getIdTiposCliente().toString()))
+                    .body(tipoClienteFind);
+
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            log.info("[{}] Response {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
+        }
+    }
+
+
+        /**
+         * DELETE /tipoCliente/:id : delete the "id" tipoCliente.
+         *
+         * @param idTipoCliente
+         *            the id of the tipoCliente to delete
+         * @return the ResponseEntity with status 200 (OK)
+         */
+    @DeleteMapping(value = "/tiposCliente/{id}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<Void> deleteTipoCliente(@PathVariable Integer id){
-        Integer userLoggedIn = SecurityUtils.getCurrentUserUidCia();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info("[{}] {} - baja Tipos Cliente id[{}]", userLoggedIn, RequestMethod.DELETE, id);
+    public ResponseEntity<CtTipoCliente> deleteTipoCliente(@PathVariable Integer idTipoCliente){
         try{
-            CtTipoCliente tipoCliente = tipoClienteService.bajaTipoCliente(id,userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("tipoCliente", tipoCliente.toString())).build();
-        } catch (IntranetException e){
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("[{}] {} - discharge tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+
+            /* Check current user */
+            Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
+            if (idCiaUsuarioBaja == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+
+            /* Set params for tipoDesarrolloAux */
+            CtTipoCliente tipoClienteAux = tipoClienteService.findTipoclienteById(idTipoCliente);
+            tipoClienteAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
+
+            /* Updating tipoDesarrollo in the database */
+            tipoClienteService.bajaTipoCliente(tipoClienteAux);
+
+            CtTipoCliente tipoClienteDischarged = tipoClienteService.findTipoclienteById(idTipoCliente);
+
+            return ResponseEntity.created(new URI("/api/tiposCliente/" + tipoClienteDischarged.getIdTiposCliente()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            "CtTiposDesarrollo",
+                            tipoClienteDischarged.getIdTiposCliente().toString()))
+                    .body(tipoClienteDischarged);
+
+        }
+        catch (IntranetException e){
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        finally{
+            log.info("[{}] Response {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
         }
     }
 }

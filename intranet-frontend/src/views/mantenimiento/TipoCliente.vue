@@ -16,10 +16,10 @@
         hide-details
       ></v-text-field>
       <v-checkbox
-            v-model="filterActive"
+            v-model="filtroActivo"
             hide-details
             :label="$t('lSeeActive')"
-            @change="toggleFilterCheckbox"
+            @change="getAllTipoCliente"
           ></v-checkbox>
       <v-spacer></v-spacer>
       <v-spacer></v-spacer>
@@ -122,7 +122,7 @@ import validations from '@/mixins/validations'
 export default {
   data () {
     return {
-      filterActive: true,
+      filtroActivo: true,
       elements: [],
       dialogSave: false,
       search: '',
@@ -133,16 +133,20 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idTipoCliente: -1,
+        idTipoCli: -1,
         nombre: '',
-        iCiaUsuarioAlta: ''
+        iCiaUsuarioAlta: '',
+        fechaAlta: 0,
+        fechaBaja: null,
+        fechaModificacion: 0,
+        idCiaUsuarioModi: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '70%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', filterable: false, width: '30%' }
       ],
       defaultTypeClient: {
-        idTipoCliente: -1,
+        idTipoCli: -1,
         nombre: '',
         fechaAlta: 0,
         fechaBaja: null,
@@ -208,15 +212,15 @@ export default {
         this.close()
       }
     },
-    getPositions (filterActive) {
+    getAllTipoCliente () {
       console.log('Filtro Activo?si o no')
       this.elements = []
-      if (filterActive) {
+      if (this.filtroActivo) {
         console.log('Filtro Activo')
       } else {
         console.log('Filtro no activo')
       }
-      clientesService.retrieveTCliente(filterActive)
+      clientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
           console.log(this.elements)
@@ -227,10 +231,10 @@ export default {
         })
     },
     deletePosition () {
-      clientesService.deleteTCliente(this.editedItem.idTipoCliente)
+      clientesService.bajaTipoCliente(this.editedItem.idTipoCli)
         .then((response) => {
           console.log(response)
-          this.getPositions(this.filterActive)
+          this.getAllTipoCliente()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
@@ -239,11 +243,11 @@ export default {
         })
     },
     sendPosition () {
-      if (this.editedItem.idTipoCliente === -1) {
-        clientesService.addTCliente(this.editedItem)
+      if (this.editedItem.idTipoCli === -1) {
+        clientesService.createTipoCliente(this.editedItem)
           .then((response) => {
             console.log(response)
-            this.getPositions(this.filterActive)
+            this.getAllTipoCliente()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -254,7 +258,7 @@ export default {
         clientesService.updateTCliente(this.editedItem)
           .then((response) => {
             console.log(response)
-            this.getPositions(this.filterActive)
+            this.getAllTipoCliente()
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
           .catch((error) => {
@@ -270,9 +274,6 @@ export default {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
-    },
-    toggleFilterCheckbox () {
-      this.getActivities(this.filterActive)
     },
     showErrorMessage () {
       this.$swal({
@@ -298,7 +299,7 @@ export default {
     }
   },
   mounted () {
-    this.getPositions(this.filterActive)
+    this.getAllTipoCliente()
   }
 }
 </script>
