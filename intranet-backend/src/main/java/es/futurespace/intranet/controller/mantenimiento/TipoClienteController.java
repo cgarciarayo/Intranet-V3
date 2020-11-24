@@ -4,7 +4,6 @@ import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.UserRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -21,7 +20,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * REST controller for managing TipoCliente.
@@ -37,9 +35,6 @@ public class TipoClienteController {
 
     @Autowired
     private TipoClienteService tipoClienteService;
-
-    @Autowired
-    private UserRepository userRepository;
 
     /**
      * POST /TipoCliente : Create a new TipoCliente.

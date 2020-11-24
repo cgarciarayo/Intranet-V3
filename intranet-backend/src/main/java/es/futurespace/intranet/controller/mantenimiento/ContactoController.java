@@ -2,9 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 
 import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
-import es.futurespace.intranet.entity.User;
 import es.futurespace.intranet.entity.mantenimiento.Contacto;
-import es.futurespace.intranet.repository.UserRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.ContactoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -39,9 +37,6 @@ public class ContactoController {
 	@Autowired
 	private ClienteRepository clienteRepository;
 
-	@Autowired
-	private UserRepository userRepository;
-
 	/**
 	 * POST /Contacto : Create a new Contacto.
 	 *
@@ -61,11 +56,11 @@ public class ContactoController {
 	public ResponseEntity<Contacto> createContacto(@RequestBody Contacto contacto) throws URISyntaxException {
 		log.debug("REST request to save contacto : {}", contacto);
 		try {
-            User user = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-            if (user == null) {
-                return null;
-            }
-			contacto.setUsuAlta(user.getLogin());
+			String userLogado = SecurityUtils.getCurrentUserLogin();
+			if (userLogado == null) {
+				return null;
+			}
+			contacto.setUsuAlta(userLogado);
 		}catch (Exception e){
 			log.info(e.getMessage());
 		}
@@ -94,11 +89,11 @@ public class ContactoController {
 			contacto.setUsuAlta(contactoList.getUsuAlta());
 			contacto.setFmodi(new Date(System.currentTimeMillis()));
 			try {
-                User user = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-                if (user == null) {
+				String userLogado = SecurityUtils.getCurrentUserLogin();
+                if (userLogado == null) {
                     return null;
                 }
-				contacto.setUsuModi(user.getLogin());
+				contacto.setUsuModi(userLogado);
 			}catch (Exception e){
 				log.info(e.getMessage());
 			}
@@ -169,8 +164,8 @@ public class ContactoController {
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
 	public ResponseEntity<Void> deleteContacto(@PathVariable Long id) {
 		log.debug("REST request to delete contacto : {}", id);
-        User user = userRepository.findOneByLogin(SecurityUtils.getCurrentUserLogin()).orElse(null);
-        if (user == null) {
+		String userLogado = SecurityUtils.getCurrentUserLogin();
+        if (userLogado == null) {
             return null;
         }
 		//contacto.setIdCiaUsuarioModi(user.getLogin());

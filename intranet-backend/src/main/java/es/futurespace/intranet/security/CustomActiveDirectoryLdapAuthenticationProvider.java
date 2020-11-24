@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security;
 
-/*
+/**
  * Copyright 2002-2016 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,7 +18,6 @@ package es.futurespace.intranet.security;
 
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.ldap.core.DirContextOperations;
-import org.springframework.ldap.core.DistinguishedName;
 import org.springframework.ldap.core.support.DefaultDirObjectFactory;
 import org.springframework.ldap.support.LdapUtils;
 import org.springframework.security.authentication.*;
@@ -31,13 +30,11 @@ import org.springframework.security.ldap.authentication.AbstractLdapAuthenticati
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
-import javax.naming.AuthenticationException;
-import javax.naming.Context;
-import javax.naming.NamingException;
-import javax.naming.OperationNotSupportedException;
+import javax.naming.*;
 import javax.naming.directory.DirContext;
 import javax.naming.directory.SearchControls;
 import javax.naming.ldap.InitialLdapContext;
+import javax.naming.ldap.LdapName;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -175,22 +172,25 @@ public final class CustomActiveDirectoryLdapAuthenticationProvider extends
             logger.debug("'memberOf' attribute values: " + Arrays.asList(groups));
         }
 
-        ArrayList<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>(
+        ArrayList<GrantedAuthority> authorities = new ArrayList<>(
                 groups.length);
 
         for (String group : groups) {
-            authorities.add(new SimpleGrantedAuthority(new DistinguishedName(group)
-                    .removeLast().getValue()));
+            try {
+                authorities.add(new SimpleGrantedAuthority(new LdapName(group)
+                        .remove(groups.length-1).getClass().getName()));
+            } catch (InvalidNameException e) {
+                e.printStackTrace();
+            }
         }
 
         return authorities;
     }
 
     private DirContext bindAsUser(String username, String password) {
-        // TODO. add DNS lookup based on domain
         final String bindUrl = url;
 
-        Hashtable<String, String> env = new Hashtable<String, String>();
+        Hashtable<String, String> env = new Hashtable<>();
         env.put(Context.SECURITY_AUTHENTICATION, "simple");
         String bindPrincipal = createBindPrincipal(username);
         env.put(Context.SECURITY_PRINCIPAL, bindPrincipal);
@@ -286,9 +286,9 @@ public final class CustomActiveDirectoryLdapAuthenticationProvider extends
                 return "User must reset password";
             case ACCOUNT_LOCKED:
                 return "Account locked";
+            default:
+                return "Unknown (error code " + Integer.toHexString(code) + ")";
         }
-
-        return "Unknown (error code " + Integer.toHexString(code) + ")";
     }
 
     private BadCredentialsException badCredentials() {
