@@ -3,6 +3,8 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
+import Documentos from '@/views/comunicacion/Documentos'
+import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
 import Sectores from '@/views/mantenimiento/Sectores'
 import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
@@ -12,6 +14,7 @@ import TipoActividad from '@/views/mantenimiento/TipoActividad'
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 
 Vue.use(VueRouter)
 
@@ -173,7 +176,7 @@ const routes = [
       {
         path: '/intranet/solicitudes/modificacionCuentaBancaria',
         name: 'modificacionCuentaBancaria',
-        component: Login,
+        component: SolicitudCambioCuentaBancaria,
         meta: { requiresAuth: true }
       },
       {
@@ -227,13 +230,13 @@ const routes = [
       {
         path: '/intranet/comunicacion/videos',
         name: 'videos',
-        component: Login,
+        component: Videos,
         meta: { requiresAuth: true, title: i18n.t('tVideos') }
       },
       {
         path: '/intranet/comunicacion/documentos',
         name: 'documentos',
-        component: Login,
+        component: Documentos,
         meta: { requiresAuth: true, title: i18n.t('tDocuments') }
       },
       {

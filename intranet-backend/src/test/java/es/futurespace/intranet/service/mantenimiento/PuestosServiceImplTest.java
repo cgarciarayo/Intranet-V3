@@ -34,7 +34,7 @@ public class PuestosServiceImplTest {
 
     private final static String DESCRIPTION = "descripcion";
     private final static String ID_USER = "id";
-    private final static long ID = 0;
+    private final static int ID = 0;
     private final static BigDecimal COST_PER_HOUR = new BigDecimal(10);
 
     @Mock
@@ -169,7 +169,7 @@ public class PuestosServiceImplTest {
     public void givenExistingPuestoWhenUpdatePuestoThenOk() throws Exception {
         //Given
         CtPuestos puestos = new CtPuestos();
-        puestos.setIdPuesto(1L);
+        puestos.setIdPuesto(1);
         puestos.setNombre(DESCRIPTION);
         puestos.setCosteHora(COST_PER_HOUR);
 

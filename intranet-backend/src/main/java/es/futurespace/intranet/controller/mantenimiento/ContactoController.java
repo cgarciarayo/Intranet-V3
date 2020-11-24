@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 
-import es.futurespace.intranet.definitions.IntranetGlobalDefinitions;
+import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.entity.User;
 import es.futurespace.intranet.entity.mantenimiento.Contacto;
 import es.futurespace.intranet.repository.UserRepository;

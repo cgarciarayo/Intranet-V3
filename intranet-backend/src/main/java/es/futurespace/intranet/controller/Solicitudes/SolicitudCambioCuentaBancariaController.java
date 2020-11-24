@@ -1,0 +1,104 @@
+package es.futurespace.intranet.controller.Solicitudes;
+
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleado.CuentaBancariaService;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
+
+
+
+/**
+ * Controller que recibe las peticiones de solicitud de cambio de cuenta bancaria
+ */
+@RestController
+@RequestMapping("/api/Solicitudes/SolicitudCambioCuentaBancaria")
+public class SolicitudCambioCuentaBancariaController {
+
+    private static final Logger log = FsLogManager.getLogger(SolicitudCambioCuentaBancariaController.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
+
+    @Autowired
+    private CuentaBancariaService cuentaBancariaService;
+
+    /**
+     *  GET /mostrarCuentaBancariaEmpleado
+     * Metodo para mostrar la cuenta bancaria almacenada en base de datos de un empleado en el panel
+     * de solicitud de cambio de cuenta bancaria
+     *
+     * */
+    @RequestMapping(value = "/mostrarCuentaBancariaEmpleado",
+            method = RequestMethod.GET)
+//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
+    public String showCuentaBancaria() throws IntranetException {
+        Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+        if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+        log.info("[{}] {} - showCuentaBancaria ",  SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+        String encriptadaFront="";
+        try {
+            String encriptadaBBDD = empleadoLogeado.getNumeroCuentaBancaria();
+            if (encriptadaBBDD == null || encriptadaBBDD.equals("")){
+                encriptadaFront = ""; // Si no tiene cuenta almacenada en bbdd lo enviamos vacio (esto hace que no se muestre)
+            }
+            else {
+              String cuentaDesencriptadaBBDD = cuentaBancariaService.desencriptarCuentaBancariaBBDD(encriptadaBBDD);
+              encriptadaFront = cuentaBancariaService.encriptarCuentaBancariaFront(cuentaDesencriptadaBBDD);
+            }
+        }catch(Exception e){
+            logError.info("{} Error en al mostrar la cuenta del empleado",SecurityUtils.getCurrentUserLogin());
+            log.error("{} Error en al mostrar la cuenta del empleado",SecurityUtils.getCurrentUserLogin());
+            throw new IntranetException(ErroresEnum.ERROR_EMPLOY_SHOW_BANK_ACCOUNT);
+        }
+        return encriptadaFront;
+    }
+
+    /**
+     * POST /api/Solicitudes/SolicitudCambioCuentaBancariaService/actualizarCuentaBancariaEmpleado
+     * Metodo para actualizar el numero de cuneta bancaria de un empleado (Solicitud de cambio de cuenta bancaria)
+     * @param  nCuenta que el usuario quiere utilizar como nuevo número de cuenta.
+     * El numero de cuenta debe estar cifrado con el algoritmo de cifrado utilizado en front
+     * y que corresponde con el algoritmo de la clase java CryptographyUtils
+     * @return
+     */
+    @RequestMapping(value = "/actualizarCuentaBancariaEmpleado",
+            method = RequestMethod.POST)
+    @Transactional
+//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
+    public ResponseEntity<?> updateCuentaBancaria (@RequestBody String nCuenta) throws IntranetException {
+
+        Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+        if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+
+        log.info("[{}] {} - updateCuentaBancaria ", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+
+        try {
+            // llamamos al servicio de actualizacion de cuenta bancaria
+            cuentaBancariaService.updateCuentaBancaria(nCuenta);
+        }catch (Exception e){
+            logError.info("{} Error en al actualizar la cuenta del empleado",SecurityUtils.getCurrentUserLogin());
+            log.error("{} Error en al actualizar la cuenta del empleado",SecurityUtils.getCurrentUserLogin());
+            throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT);
+        }
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+
+
+
+
+
+}
