@@ -51,7 +51,7 @@ public class SectoresController {
         log.info("[{}] {} - all sectores", userLoggedIn, RequestMethod.GET);
         List<CtSectores> resultList = sectoresService.getAllSectores(userLoggedIn, filterActive);
         log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] sectoresList.size = {}", userLoggedIn, resultList.size());
+        log.debug("[{}] resultList.size = {}", userLoggedIn, resultList.size());
         return resultList;
     }
 
@@ -146,7 +146,7 @@ public class SectoresController {
         log.debug("REST request to update CtSectores : {}", userLoggedIn, RequestMethod.PUT);
         try {
             CtSectores retrievedSector = sectoresService.updateSector(ctSectores, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("UnidadEjecucion", ctSectores.getIdSector()
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores", ctSectores.getIdSector()
                             .toString())).body(retrievedSector);
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -165,9 +165,9 @@ public class SectoresController {
      * DELETE /sectores/:id : metodo que da de baja el sector con "id" sin eliminarlo de la bbdd
      * @param idSector id del sector que se va a dar de baja
      * @return el ResponseEntity con status 200 (OK)
-     * o status 400 (Bad Request) su el sector no es valido
+     * o status 400 (Bad Request) si el sector no es valido
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
-     * @throws IntranetException
+     * @throws IntranetException si el susuario loggeado es null
      */
     @DeleteMapping(value = "/sectores/{idSector}",
             produces = MediaType.APPLICATION_JSON_VALUE)

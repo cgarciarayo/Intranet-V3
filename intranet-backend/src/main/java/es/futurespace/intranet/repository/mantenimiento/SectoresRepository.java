@@ -12,7 +12,8 @@ import java.util.List;
 @Transactional
 public interface SectoresRepository extends JpaRepository<CtSectores, Integer>{
 
-	//CtSectores findByOrderByNombreAsc(String Nombre);
+	// Method that will return the sectors in asc order
+	List<CtSectores> findByOrderByNombreAsc();
 
 	@Query(value = "SELECT sub FROM CtSectores sub where sub.fechaBaja = null ")
 	List<CtSectores> getAllNotFbaja();

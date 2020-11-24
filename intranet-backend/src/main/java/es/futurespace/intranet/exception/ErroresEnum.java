@@ -76,8 +76,14 @@ public enum ErroresEnum {
     ESTADO_OFERTA_ALREADY_EXIST("1681", "Offer status already exist"),
     ID_ESTADO_OFERTA_NULL("1682","Id of offer status cannot be null"),
 
-    //Estados Proyecto (1690 - 1699)
     //Probabilidad Ventas (1700 - 1709)
+
+    //Modulo CtEstadosProyecto (1680-1689)
+    ESTADOS_PROYECTO_NOT_FOUND("1680", "Proyect state not found"),
+    ESTADOS_PROYECTO_ALREADY_EXISTS("1681", "Proyect state already exists"),
+    ESTADOS_PROYECTO_NOT_FOUND_TO_UPDATE("1682", "Modifying non-existing Proyect state"),
+    ESTADOS_PROYECTO_NAME_NULL("1683", " Proyect states name is null"),
+    INVALID_ID_ESTADOS_PROYECTO("1684", "Invalid Proyect state id"),
 
     //Modulo CtPuestos (1710 - 1719)
     PUESTOS_NOT_FOUND("1710", "Position not found"),
