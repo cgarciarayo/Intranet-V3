@@ -3,9 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
-import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -28,7 +26,7 @@ import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, TipoDesarrolloOnStartupCache.class, AuthoritiesConstants.class})
+@PrepareForTest({SecurityUtils.class, EstadosOfertaOnStartupCache.class, AuthoritiesConstants.class})
 public class EstadosOfertaServiceImplTest {
 
     private final static String NOMBRE1 = "Nombre1Test";
@@ -46,7 +44,7 @@ public class EstadosOfertaServiceImplTest {
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
-        PowerMockito.mockStatic(TipoDesarrolloOnStartupCache.class);
+        PowerMockito.mockStatic(EstadosOfertaOnStartupCache.class);
     }
 
     //Create
@@ -132,7 +130,7 @@ public class EstadosOfertaServiceImplTest {
      */
     /*
     @Test
-    public void givenExistingNameWhenCreateTipoDesarrolloThenOk() throws Exception {
+    public void givenExistingNameWhenCreateEstadoOfertaThenOk() throws Exception {
 
     }
     */
