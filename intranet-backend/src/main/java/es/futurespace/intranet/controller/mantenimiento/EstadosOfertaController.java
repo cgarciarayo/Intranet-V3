@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
@@ -281,6 +280,7 @@ public class EstadosOfertaController {
             /* Set params for estadoOfertaAux */
             CtEstadosOferta estadoOfertaAux = estadosOfertaService.getEstadoOfertaById(idEstadoOferta);
             estadoOfertaAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
+            estadoOfertaAux.setFechaBaja(new Date(System.currentTimeMillis()));
 
             /* Updating estadoOferta in the database */
             estadosOfertaService.dischargeEstadoOferta(estadoOfertaAux);
