@@ -18,8 +18,8 @@ public class EstadosOfertaOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(EstadosOfertaOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(EstadosOfertaOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static EstadosOfertaOnStartupCache instance = null;
@@ -32,7 +32,7 @@ public class EstadosOfertaOnStartupCache implements ObserverInterface {
     private HashMap<String, CtEstadosOferta> estadosOfertaHashMapByName;
 
     /* JPA repository interface for estadoOferta */
-    private EstadoOfertaRepository estadoOfertaRepository = ApplicationContextHolder.getContext().getBean(EstadoOfertaRepository.class);
+    private final EstadoOfertaRepository estadoOfertaRepository = ApplicationContextHolder.getContext().getBean(EstadoOfertaRepository.class);
 
     //constructor oculto
     private EstadosOfertaOnStartupCache() {
