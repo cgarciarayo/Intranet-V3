@@ -1,0 +1,61 @@
+import { AXIOS } from '@/plugins/axios'
+
+export const estadosProyectoService = {
+  retrieveEstadosProyecto,
+  addEstadosProyecto,
+  deleteEstadosProyecto,
+  updateEstadosProyecto
+}
+
+// executes the request to get all Proyect states
+function retrieveEstadosProyecto ( filterActive ) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/estadosProyecto',
+    params: { filterActive: filterActive },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to add a new Proyect state
+function addEstadosProyecto (estadosProyecto) {
+  console.log(estadosProyecto)
+  console.log(estadosProyecto.nombre)
+  return AXIOS({
+    method: 'post',
+    url: '/api/estadosProyecto',
+    data: JSON.stringify({ nombre: estadosProyecto.nombre }),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to add a new Proyect state
+function deleteEstadosProyecto (idEstadosProyecto) {
+  return AXIOS({
+    method: 'delete',
+    url: '/api/estadosProyecto/' + idEstadosProyecto,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to update a Proyect state
+function updateEstadosProyecto (estadosProyecto) {
+  return AXIOS({
+    method: 'put',
+    url: '/api/estadosProyecto',
+    data: estadosProyecto,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
