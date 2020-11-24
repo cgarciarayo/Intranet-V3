@@ -36,6 +36,7 @@ const messages = {
     lDeactivateAlert: 'Operación de baja realizada correctamente',
     lEditAlert: 'Operación de edición realizada correctamente',
     lEmail:'Email',
+    lEndDate: "Fecha Fin",
     lErrorAlert: 'Se ha producido un error al realizar la operación',
     lExecutionUnit: 'Descripción',
     lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
@@ -77,6 +78,8 @@ const messages = {
     lRequiredPlaceholder: 'Requerido',
     lSeeActive: 'Ver Activas',
     lSeeAll: 'Ver Todas',
+    lStartDate: 'Fecha Inicio',
+    lState: 'Estado',
     lUrl: 'URL',
     lUser: 'Usuario',
     // ====== TITLES ======
