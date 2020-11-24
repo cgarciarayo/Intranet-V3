@@ -15,6 +15,7 @@ import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
+import EstadosOferta from "@/views/mantenimiento/EstadosOferta";
 
 Vue.use(VueRouter)
 
@@ -326,7 +327,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/estadosOferta',
         name: 'estadosOferta',
-        component: Login,
+        component: EstadosOferta,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoEstadosOferta') }
       },
       {

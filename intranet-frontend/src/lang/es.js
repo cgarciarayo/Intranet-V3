@@ -98,6 +98,7 @@ const messages = {
     tErrorAlert: 'Error',
     tIntranet: 'Intranet Futurespace S.A.',
     tMantenimientoContactos: 'Mantenimiento Contactos',
+    tMantenimientoEstadosOferta: 'Mantenimiento Estados Oferta',
     tMantenimientoPuestos: 'Mantenimiento Puestos',
     tMantenimientoSectores: 'Mantenimiento Sectores',
     tMantenimientoTipoActividad: 'Mantenimiento Tipos de Actividad',
