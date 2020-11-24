@@ -17,7 +17,7 @@ public class CmVideos {
     @Column(name = "nombre", length = 100, nullable = false)
     private String nombre;
 
-    @Column(name = "descripcion", length = 200, nullable = false)
+    @Column(name = "descripcion", length = 200)
     private String descripcion;
 
     @Column(name = "portada", length = 100, nullable = false)
