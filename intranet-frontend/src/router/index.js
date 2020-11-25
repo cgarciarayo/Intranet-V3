@@ -3,6 +3,7 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
+import Home from '@/views/home/home'
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
@@ -35,7 +36,7 @@ const routes = [
       {
         path: '/intranet/inicio',
         name: 'inicio',
-        component: Puestos,
+        component: Home,
         meta: { requiresAuth: true }
       },
       {
@@ -252,7 +253,7 @@ const routes = [
         path: '/intranet/mantenimiento/puestos',
         name: 'puestos',
         component: Puestos,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoPuestos') }
       },
       {
         path: '/intranet/mantenimiento/calendario',
@@ -282,7 +283,7 @@ const routes = [
         path: '/intranet/mantenimiento/compromisos',
         name: 'compromisos',
         component: Compromisos,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoCompromisos') }
       },
       {
         path: '/intranet/mantenimiento/tipoActividad',

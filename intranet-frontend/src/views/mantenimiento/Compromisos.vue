@@ -60,7 +60,7 @@
                                 v-model.trim="editedItem.descripcion"
                                 :rules="[rules.required,rules.notEmptyText]"
                                 :placeholder="$t('lRequiredPlaceholder')"
-                                :label="$t('lPosition')"
+                                :label="$t('lCommitment')"
                               ></v-text-field>
                             </v-col>
                         </v-row>
@@ -209,17 +209,17 @@ export default {
     },
     deleteItemConfirm () {
       console.log(this.editedItem)
-      this.deletePosition()
+      this.deleteCommitment()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
         console.log(this.editedItem)
-        this.sendPosition()
+        this.sendCommitment()
         this.close()
       }
     },
-    getPositions (filterActive) {
+    getCommitments (filterActive) {
       console.log('Filtro Activo? sí o no')
       this.elements = []
       if (filterActive) {
@@ -238,12 +238,12 @@ export default {
           this.showErrorMessage()
         })
     },
-    deletePosition () {
+    deleteCommitment () {
       compromisosService.deleteCommitment(this.editedItem.id)
       // cambiar id por idCompromiso
         .then((response) => {
           console.log(response)
-          this.getPositions(this.filterActive)
+          this.getCommitments(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
@@ -251,12 +251,12 @@ export default {
           this.showErrorMessage()
         })
     },
-    sendPosition () {
+    sendCommitment () {
       if (this.editedItem.idPuesto === -1) {
         compromisosService.addCommitment(this.editedItem)
           .then((response) => {
             console.log(response)
-            this.getPositions(this.filterActive)
+            this.getCommitments(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -267,7 +267,7 @@ export default {
         compromisosService.updateCommitment(this.editedItem)
           .then((response) => {
             console.log(response)
-            this.getPositions(this.filterActive)
+            this.getCommitments(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
           .catch((error) => {
@@ -285,7 +285,7 @@ export default {
       }
     },
     toggleFilterCheckbox () {
-      this.getPositions(this.filterActive)
+      this.getCommitments(this.filterActive)
     },
     showErrorMessage () {
       this.$swal({
@@ -304,14 +304,14 @@ export default {
   },
   computed: {
     itemDialogTitle () {
-      return this.editedIndex === -1 ? this.$t('tNewPosition') : this.$t('tEditPosition')
+      return this.editedIndex === -1 ? this.$t('tNewCommitment') : this.$t('tEditCommitment')
     },
     pageTitle () {
       return this.$route.meta.title
     }
   },
   mounted () {
-    this.getPositions(this.filterActive)
+    this.getCommitments(this.filterActive)
   }
 }
 </script>

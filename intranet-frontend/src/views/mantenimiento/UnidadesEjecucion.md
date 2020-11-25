@@ -52,7 +52,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | getEU | Método que llama al servicio de recuperar las unidades de ejecución. Si el proceso es correcto se carga la información y, en caso contrario, se muestra un mensaje informativo. ||
 | getEmpleadosPM | Método que llama al servicio de recuperar los product managers actuales. Si el proceso es correcto se carga la información y, en caso contrario, se muestra un mensaje informativo. ||
 | getDirectores | Método que llama al servicio de recuperar los directores actuales. Si el proceso es correcto se carga la información y, en caso contrario, se muestra un mensaje informativo. ||
-| toggleFilterCheckbox | Método que se activa al pulsar en el checkbox de filtro de unidades de ejecución activas y llama al método que invoca la recuperación de unidades de ejecución.
+| toggleFilterCheckbox | Método que se activa al pulsar en el checkbox de filtro de unidades de ejecución activas y llama al método que invoca la recuperación de unidades de ejecución. ||
 | showErrorMessage | Método que muestra el mensaje de alerta de que ha habido un error en el proceso ||
 | showSuccessMessage | Método que muestra el mensaje de alerta de que el proceso ha finalizado correctamente || |
 
@@ -62,6 +62,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 |itemDialogTitle| Método que, dependiendo la acción que se realice para cargar la ventana dialog de alta/modificación, recupera el título correspondiente a dicha acción.|||
 |directorPlaceholder| Método que recupera un string con nombre y apellidos del director del elemento editedItem si existe.|||
 |pmPlaceholder| Método que recupera un string con nombre y apellidos del pm del elemento editedItem si existe.|||
+|pageTitle| Método que recupera el valor del título de la página |||
 
 ## Events
 

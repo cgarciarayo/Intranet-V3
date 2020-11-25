@@ -127,8 +127,13 @@ public enum ErroresEnum {
     EU_NOT_FOUND_BY_NAME("1782", "Execution Unit not found by name"),
     ID_CIA_DIRECTOR_NULL("1783", "Null director idCia code"),
     ID_CIA_DIRECTOR_NOT_FOUND("1784", "Director not found"),
-    INVALID_ID_EU("1785", "Invalid Execution Unit id");
+    INVALID_ID_EU("1785", "Invalid Execution Unit id"),
 
+    //Contactos (1790 - 1799)
+    CONTACTOS_NOT_FOUND("1790", "Contacto not found"),
+    CONTACTO_ALREADY_EXISTS("1791", "Contacto already exists"),
+    CONTACTO_NOT_FOUND_TO_UPDATE("1792", "Modifying non-existing Contacto"),
+    INVALID_ID_CONTACTO("1793", "Invalid Contacto id");
 
     //Modulo fichajes (1800 - 1899)
 

@@ -8,6 +8,7 @@ import es.futurespace.intranet.repository.mantenimiento.CompromisoRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.springframework.data.domain.Sort;
 
 
 import java.util.HashMap;
@@ -74,7 +75,7 @@ public class CompromisosOnStartupCache implements ObserverInterface {
 
     private List<Compromiso> getCompromisoList(){
         CompromisoRepository compromisoRepository = ApplicationContextHolder.getContext().getBean(CompromisoRepository.class);
-        List<Compromiso> compromisoList = compromisoRepository.findAll();
+        List<Compromiso> compromisoList = compromisoRepository.findAll(Sort.by(Sort.Direction.ASC, "descripcion"));
         log.debug("CompromisoList size = {}", compromisoList.size());
         return compromisoList;
     }

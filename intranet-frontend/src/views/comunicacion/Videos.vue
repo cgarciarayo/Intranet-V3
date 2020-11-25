@@ -99,6 +99,7 @@
                       <v-col>
                         <v-textarea
                           v-model="editedItem.descripcion"
+                          :rules="[(editedItem.portada === false) || rules.required ]"
                           :label="$t('lDescription')"
                           :counter="600"
                           rows="1"
