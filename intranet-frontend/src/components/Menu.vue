@@ -4,7 +4,7 @@
             v-for="menu in this.menu" :key="menu.id">
       <template v-slot:activator="{ on }">
         <v-btn
-          color="blue darken-4" dark
+          color="#001021" dark
           v-on="on"
           depressed>
           {{menu.title}}

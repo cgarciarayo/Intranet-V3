@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="px-3">
     <future-space-tools></future-space-tools>
     <v-row class="row_color">
       <v-col class="col-lg-3">

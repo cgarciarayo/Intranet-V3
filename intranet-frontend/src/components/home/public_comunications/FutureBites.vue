@@ -30,7 +30,7 @@
                       max-height="auto"
                       target="_blank"
               >
-                <v-img :src=" key.img "/>
+                <v-img :src="key.img"/>
                 <v-divider></v-divider>
                 <div id="card-title" class="ml-3 mt-3">
                   <h3>{{ key.title }}</h3>

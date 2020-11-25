@@ -85,7 +85,7 @@ const messages = {
     tError: 'An error has ocurred',
     tErrorAlert: 'Error',
     tEstadosProyecto: 'Proyect State',
-    tIntranet: 'Intranet Futurespace S.A.',
+    tIntranet: 'Future Space',
     tMantenimientoContactos: 'Contacts Management',
     tMantenimientoProyectState: 'Proyect State',
     tMantenimientoPuestos: 'Positions Management',

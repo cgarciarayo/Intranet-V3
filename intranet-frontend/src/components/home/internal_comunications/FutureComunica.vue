@@ -1,11 +1,11 @@
 <template>
-  <v-card  class="my-6" elevation="4" tile :loading="this.communications.length === 0">
+  <v-card class="my-6" elevation="4" tile :loading="this.communications.length === 0">
     <v-row>
       <v-col>
         <h1 class="pl-6 py-3">
           <a style="text-decoration-line: initial;"
              href="http://comunicaciones.futurespace.es/"
-             target="_blank" ><span class="t1">Future</span><span class="t2"> Comunica</span></a>
+             target="_blank"><span class="t1">Future</span><span class="t2"> Comunica</span></a>
         </h1>
       </v-col>
       <v-spacer></v-spacer>
@@ -24,13 +24,13 @@
           <v-hover v-slot:default="{ hover }">
             <v-col class="mb-6">
               <v-card id="card"
-                      :href="key.link"
-                      :elevation="hover ? 9 : 3"
-                      max-width="auto"
-                      max-height="auto"
-                      target="_blank"
+                :href="key.link"
+                :elevation="hover ? 9 : 3"
+                max-width="auto"
+                max-height="auto"
+                target="_blank"
               >
-                <v-img :src=" key.img " :aspect-ratio="16/9"/>
+                <v-img :src="key.img" :aspect-ratio="16/9"/>
                 <v-divider></v-divider>
                 <div id="card-title" class="ml-3 mt-3">
                   <h3>{{ key.title }}</h3>
