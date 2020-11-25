@@ -16,7 +16,7 @@ import java.util.List;
 public interface CmVideosRepository extends JpaRepository<CmVideos, Integer> {
 
     // Obtiene los últimos 3 vídeos subidos desde Comunicación/Vídeos para mostrarlos en la pantalla Home
-    @Query(value = "SELECT * FROM CM_VIDEOS ORDER BY fechaPublicacion DESC limit 3", nativeQuery = true)
+    @Query(value = "SELECT * FROM CM_VIDEOS WHERE portada is false ORDER BY fechaPublicacion DESC limit 10", nativeQuery = true)
     List<CmVideos> getAllVideosHome();
 
     @Query(value = "SELECT v FROM CmVideos v WHERE v.portada=true")

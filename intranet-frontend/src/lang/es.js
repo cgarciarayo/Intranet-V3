@@ -104,7 +104,7 @@ const messages = {
     tEditVideo: 'Editar Vídeo',
     tError: 'Se ha producido un error',
     tErrorAlert: 'Error',
-    tIntranet: 'Intranet Futurespace S.A.',
+    tIntranet: 'Future Space',
     tMantenimientoContactos: 'Mantenimiento Contactos',
     tMantenimientoProyectState: 'Estados Proyecto',
     tMantenimientoPuestos: 'Mantenimiento Puestos',

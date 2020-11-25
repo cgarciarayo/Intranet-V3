@@ -1,13 +1,6 @@
 <template>
-  <v-container fluid>
+  <v-container fluid class="pa-0">
     <v-toolbar color="elevation-0">
-      <v-img
-        :src="require('../assets/logo_fs_01.jpg')"
-        alt="Left image"
-        max-width="256"
-        @click="toHome()"
-      >
-      </v-img>
       <v-spacer></v-spacer>
       <v-icon class="hidden-sm-and-down">mdi-account-circle</v-icon>
       <br>
@@ -16,12 +9,19 @@
         <v-icon>mdi-logout</v-icon>
       </v-btn>
     </v-toolbar>
-    <br>
-    <v-navigation-drawer v-model="drawer" app temporary width>
+    <v-navigation-drawer v-model="drawer" app temporary>
       <LateralMenu></LateralMenu>
     </v-navigation-drawer>
-    <v-toolbar color="blue darken-4" dark>
-      <v-app-bar-nav-icon @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
+    <v-toolbar color="#001021" min-height="85px" class="pt-3" dark>
+      <v-app-bar-nav-icon class="hidden-sm-and-up" @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
+      <v-img
+          id="go-home"
+          :src="require('../assets/logo_fs_sinfondo_blanco.png')"
+          alt="Left image"
+          max-width="256"
+          @click="toHome()"
+      >
+      </v-img>
       <v-spacer></v-spacer>
       <Menu class="hidden-md-and-down"></Menu>
       <v-spacer></v-spacer>
@@ -80,3 +80,9 @@ export default {
   }
 }
 </script>
+<style>
+#go-home :hover{
+  cursor: pointer;
+}
+
+</style>

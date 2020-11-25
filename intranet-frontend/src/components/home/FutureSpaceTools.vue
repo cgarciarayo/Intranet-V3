@@ -1,10 +1,10 @@
 <template>
-  <div id="fst" class="mt-3">
+  <div id="fst" class="mt-1">
     <v-row>
       <div align="center">
         <v-col>
           <v-container
-              class="px-0"
+              class="pa-0"
               fluid
           >
             <v-switch
@@ -219,8 +219,8 @@ export default {
   name: 'futureSpaceTools',
   data () {
     return {
-      switch1: false,
-      sinTT: true
+      switch1: true,
+      sinTT: false
     }
   },
   methods: {

@@ -43,8 +43,8 @@
     </v-row>
     <div id="divider" style="background-color:#026fc1; height: 3.5px; width:12.5%;" class="ml-6"></div>
     <template>
-      <div v-for="(key, index) in videos" :key="index" class="row">
-        <div class="col-lg-6 col-md-6 px-10 mt-3">
+      <div v-for="(key, index) in coverVideo" :key="index" class="row">
+        <div class="col-lg-6 col-md-6 px-10 my-3">
           <v-responsive :aspect-ratio="16/9" max-height="auto" class="text-center">
             <iframe title="Home cover video"
               height="100%"
@@ -68,6 +68,22 @@
         </div>
       </div>
       <v-divider class="mx-10"></v-divider>
+      <v-slide-group multiple show-arrows class="my-3">
+        <v-slide-item v-for="(key, index) in videos" :key="index" class="row">
+            <v-responsive :aspect-ratio="16/9" max-height="auto" class="text-center ma-2">
+              <iframe title="Home cover video"
+                      height="100%"
+                      width="100%"
+                      :src="key.url.replace('watch?v=', 'embed/')"
+                      marginwidth="0"
+                      marginheight="0"
+                      frameborder="0"
+                      allow="autoplay; encrypted-media"
+                      allowfullscreen>
+              </iframe>
+            </v-responsive>
+        </v-slide-item>
+      </v-slide-group>
     </template>
   </div>
 </template>
@@ -77,9 +93,10 @@ import { comunicacionService } from '@/services/comunicacion/comunicacion.servic
 
 export default {
   name: 'moreAboutUs',
-  data () {
+  data() {
     return {
       menuOpened: false,
+      coverVideo: [],
       videos: [],
       items: [
         {
@@ -137,15 +154,33 @@ export default {
       ]
     }
   },
-  mounted () {
-    comunicacionService.getHomeCoverVideo()
-        .then((response) => {
-          console.log(response)
-          this.videos = response.data
-        })
-        .catch((error) => {
-          console.log(error)
-        })
+  methods: {
+    getVideosCarousel() {
+      const originView = 'home'
+
+      comunicacionService.getVideos(originView)
+          .then((response) => {
+            console.log(response)
+            this.videos = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+    getHomeCoverVideo() {
+      comunicacionService.getHomeCoverVideo()
+          .then((response) => {
+            console.log(response)
+            this.coverVideo = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+  },
+  mounted() {
+    this.getVideosCarousel()
+    this.getHomeCoverVideo()
   }
 }
 </script>
