@@ -252,7 +252,7 @@ const routes = [
         path: '/intranet/mantenimiento/puestos',
         name: 'puestos',
         component: Puestos,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoPuestos') }
       },
       {
         path: '/intranet/mantenimiento/calendario',
@@ -282,7 +282,7 @@ const routes = [
         path: '/intranet/mantenimiento/compromisos',
         name: 'compromisos',
         component: Compromisos,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoCompromisos') }
       },
       {
         path: '/intranet/mantenimiento/tipoActividad',
