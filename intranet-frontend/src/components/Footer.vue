@@ -95,7 +95,7 @@
       <v-row id="footer-future-version">
         <v-col
             id="copyright"
-          class="text-center"
+          class="text-center ml-3"
           cols="auto">
           Copyright © {{ new Date().getFullYear() }} — <strong>{{ $t('tIntranet') }}</strong>
           {{this.version}}
