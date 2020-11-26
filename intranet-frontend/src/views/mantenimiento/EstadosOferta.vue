@@ -292,7 +292,7 @@ export default {
   },
   computed: {
     itemDialogTitle () {
-      return this.editedIndex === -1 ? this.$t('tNewDevelopmentType') : this.$t('tEditDevelopmentType')
+      return this.editedIndex === -1 ? this.$t('tNewOfferState') : this.$t('tEditOfferState')
     },
     pageTitle () {
       return this.$route.meta.title
