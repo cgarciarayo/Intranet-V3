@@ -47,6 +47,8 @@ public class CtPuestos implements Serializable {
 	@Column(name = "costeHora", precision = 12, scale = 3)
 	private BigDecimal costeHora;
 
+	@Column(name="idCiaUsuarioBaja")
+	private Integer idCiaUsuarioBaja;
 
 	public CtPuestos()
 	{}
@@ -57,17 +59,18 @@ public class CtPuestos implements Serializable {
 	}
 
 	public CtPuestos(String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi,
-					 Date fechaBaja) {
+					 Date fechaBaja, Integer idCiaUsuarioBaja) {
 		this.nombre = nombre;
 		this.fechaAlta = fechaAlta;
 		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
 		this.fechaModi = fechaModi;
 		this.idCiaUsuarioModi = idCiaUsuarioModi;
 		this.fechaBaja = fechaBaja;
+		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
 	}
 
-	public CtPuestos(String nombre, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi,
-					 Date fechaBaja) {
+	public CtPuestos(String nombre, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
+					 Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja) {
 		this.nombre = nombre;
 		this.abreviatura = abreviatura;
 		this.fechaAlta = fechaAlta;
@@ -75,6 +78,7 @@ public class CtPuestos implements Serializable {
 		this.fechaModi = fechaModi;
 		this.idCiaUsuarioModi = idCiaUsuarioModi;
 		this.fechaBaja = fechaBaja;
+		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
 	}
 
 	public CtPuestos(CtPuestos puestos) {
@@ -85,9 +89,12 @@ public class CtPuestos implements Serializable {
 		this.fechaModi = puestos.fechaModi;
 		this.idCiaUsuarioModi = puestos.idCiaUsuarioModi;
 		this.fechaBaja = puestos.fechaBaja;
+		this.idCiaUsuarioBaja = puestos.idCiaUsuarioBaja;
 	}
 
-	public CtPuestos(Integer idPuesto, String nombre, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, BigDecimal costeHora) {
+	public CtPuestos(Integer idPuesto, String nombre, String abreviatura, Date fechaAlta, Integer idCiaUsuarioAlta,
+					 Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja,
+					 BigDecimal costeHora) {
 		this.idPuesto = idPuesto;
 		this.nombre = nombre;
 		this.abreviatura = abreviatura;
@@ -96,6 +103,7 @@ public class CtPuestos implements Serializable {
 		this.fechaModi = fechaModi;
 		this.idCiaUsuarioModi = idCiaUsuarioModi;
 		this.fechaBaja = fechaBaja;
+		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
 		this.costeHora = costeHora;
 	}
 
@@ -153,6 +161,10 @@ public class CtPuestos implements Serializable {
 	public void setFechaBaja(Date fechaBaja) {
 		this.fechaBaja = fechaBaja;
 	}
+
+	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
+		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
+	}
 	
 	@PrePersist
 	public void prePersist(){
@@ -176,6 +188,7 @@ public class CtPuestos implements Serializable {
 		result = prime * result + ((idPuesto == null) ? 0 : idPuesto.hashCode());
 		result = prime * result + ((idCiaUsuarioAlta == null) ? 0 : idCiaUsuarioAlta.hashCode());
 		result = prime * result + ((idCiaUsuarioModi == null) ? 0 : idCiaUsuarioModi.hashCode());
+		result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
 		return result;
 	}
 
@@ -228,6 +241,11 @@ public class CtPuestos implements Serializable {
 				return false;
 		} else if (!idCiaUsuarioModi.equals(other.idCiaUsuarioModi))
 			return false;
+		if (idCiaUsuarioBaja == null) {
+			if (other.idCiaUsuarioBaja != null)
+				return false;
+		} else if (!idCiaUsuarioBaja.equals(other.idCiaUsuarioBaja))
+			return false;
 		return true;
 	}
 
@@ -247,10 +265,11 @@ public class CtPuestos implements Serializable {
 				", nombre='" + nombre + '\'' +
 				", abreviatura='" + abreviatura + '\'' +
 				", fAlta=" + fechaAlta +
-				", usuario_alta='" + idCiaUsuarioAlta + '\'' +
+				", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
 				", fModificacion=" + fechaModi +
-				", usuario_modificacion='" + idCiaUsuarioModi + '\'' +
-				", fBaja=" + fechaBaja +
+				", idCiaUsuarioModi='" + idCiaUsuarioModi + '\'' +
+				", fechaBaja=" + fechaBaja +
+				", idCiaUsuarioBaja='" + idCiaUsuarioBaja + '\'' +
 				", costeHora=" + costeHora +
 				'}';
 	}

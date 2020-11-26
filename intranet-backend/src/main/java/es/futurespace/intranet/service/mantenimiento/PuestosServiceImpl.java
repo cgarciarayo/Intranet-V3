@@ -176,7 +176,7 @@ public class PuestosServiceImpl implements PuestosService {
 
 
             puestos.setFechaBaja(new Date(System.currentTimeMillis()));
-            puestos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            puestos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             puestosRepository.save(puestos);
             log.debug("[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
                     userLoggedIn, idPuesto, puestos.getIdCiaUsuarioModi(), puestos.getFechaBaja());

@@ -1,13 +1,12 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
+import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
+import org.hibernate.annotations.Type;
+
+import javax.persistence.*;
 import java.sql.Timestamp;
 import java.util.Date;
 import java.util.Objects;
-import javax.persistence.*;
-
-
-import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import org.hibernate.annotations.Type;
 
 
 @Entity
@@ -239,6 +238,7 @@ public class CtUnidadesEjecucion {
 	@Override
 	public String toString() {
 		return "CtUnidadesEjecucion [id=" + id + ", nombre=" + nombre + ", fechaAlta=" + fechaAlta + ", idCiaUsuarioAlta="
-				+ idCiaUsuarioAlta + ", fechaModi=" + fechaModi + ", idCiaUsuarioModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja + "]";
+				+ idCiaUsuarioAlta + ", fechaModi=" + fechaModi + ", idCiaUsuarioModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja
+				+ ", idCiaUsuarioBaja=" + idCiaUsuarioBaja+ "]";
 	}
 }
