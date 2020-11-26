@@ -3,7 +3,7 @@ package es.futurespace.intranet.cache.onstartup;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
-import es.futurespace.intranet.entity.mantenimiento.Compromiso;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.repository.mantenimiento.CompromisoRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -26,9 +26,9 @@ public class CompromisosOnStartupCache implements ObserverInterface {
     private static CompromisosOnStartupCache instance = null;
 
     //estructuras donde se almacenarán los datos cacheados
-    private List<Compromiso> compromisoList;
-    private HashMap<Long,Compromiso> compromisoHashMapById;
-    private HashMap<String, Compromiso> compromisoHashMapByDesc;
+    private List<CtCompromisos> compromisoList;
+    private HashMap<Integer, CtCompromisos> compromisoHashMapById;
+    private HashMap<String, CtCompromisos> compromisoHashMapByDesc;
 
     //constructor oculto
     private CompromisosOnStartupCache() {
@@ -58,9 +58,9 @@ public class CompromisosOnStartupCache implements ObserverInterface {
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
-        List<Compromiso> compromisoListAux = getCompromisoList();
-        HashMap<Long, Compromiso> compromisoHashMapByIdAux = getAllCompromisoById(compromisoListAux);
-        HashMap<String, Compromiso> compromisoHashMapByDescAux = getAllCompromisoByDesc(compromisoListAux);
+        List<CtCompromisos> compromisoListAux = getCompromisoList();
+        HashMap<Integer, CtCompromisos> compromisoHashMapByIdAux = getAllCompromisoById(compromisoListAux);
+        HashMap<String, CtCompromisos> compromisoHashMapByDescAux = getAllCompromisoByDesc(compromisoListAux);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
@@ -73,42 +73,42 @@ public class CompromisosOnStartupCache implements ObserverInterface {
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private List<Compromiso> getCompromisoList(){
+    private List<CtCompromisos> getCompromisoList(){
         CompromisoRepository compromisoRepository = ApplicationContextHolder.getContext().getBean(CompromisoRepository.class);
-        List<Compromiso> compromisoList = compromisoRepository.findAll(Sort.by(Sort.Direction.ASC, "descripcion"));
+        List<CtCompromisos> compromisoList = compromisoRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("CompromisoList size = {}", compromisoList.size());
         return compromisoList;
     }
 
-    private HashMap<Long,Compromiso> getAllCompromisoById(List<Compromiso> compromisoList) {
-        HashMap<Long, Compromiso> map = new HashMap<>();
+    private HashMap<Integer, CtCompromisos> getAllCompromisoById(List<CtCompromisos> compromisoList) {
+        HashMap<Integer, CtCompromisos> map = new HashMap<>();
         compromisoList.forEach(compromiso -> {
-            log.trace("inserting <k={},v={}>", compromiso.getId(), compromiso.toString());
-            map.put(compromiso.getId(), compromiso);
+            log.trace("inserting <k={},v={}>", compromiso.getIdCompromiso(), compromiso.toString());
+            map.put(compromiso.getIdCompromiso(), compromiso);
         });
         return map;
     }
 
-    private HashMap<String,Compromiso> getAllCompromisoByDesc(List<Compromiso> compromisoList) {
-        HashMap<String, Compromiso> map = new HashMap<>();
+    private HashMap<String, CtCompromisos> getAllCompromisoByDesc(List<CtCompromisos> compromisoList) {
+        HashMap<String, CtCompromisos> map = new HashMap<>();
         compromisoList.forEach(compromiso -> {
-            log.trace("inserting <k={},v={}>", compromiso.getId(), compromiso.toString());
-            map.put(compromiso.getDescripcion(), compromiso);
+            log.trace("inserting <k={},v={}>", compromiso.getIdCompromiso(), compromiso.toString());
+            map.put(compromiso.getNombre(), compromiso);
         });
         return map;
     }
 
-    public Compromiso getCompromisoById(Long id){
+    public CtCompromisos getCompromisoById(Integer id){
         synchronized (lock) {
             return compromisoHashMapById.get(id);
         }
     }
-    public Compromiso getCompromisoByDesc(String desc){
+    public CtCompromisos getCompromisoByDesc(String desc){
         synchronized (lock) {
             return compromisoHashMapByDesc.get(desc);
         }
     }
-    public List<Compromiso> getAllCompromiso(){
+    public List<CtCompromisos> getAllCompromiso(){
         synchronized (lock) {
             return compromisoList;
         }

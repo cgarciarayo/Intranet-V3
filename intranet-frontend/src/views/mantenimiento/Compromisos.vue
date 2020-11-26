@@ -39,7 +39,7 @@
           :search="search"
           :loading="this.elements.length === 0?true:false"
           :loading-text="$t('lLoading')"
-          sort-by="descripcion"
+          sort-by="nombre"
           :footer-props="footerProps"
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
@@ -57,7 +57,7 @@
                               md="12"
                             >
                               <v-text-field
-                                v-model.trim="editedItem.descripcion"
+                                v-model.trim="editedItem.nombre"
                                 :rules="[rules.required,rules.notEmptyText]"
                                 :placeholder="$t('lRequiredPlaceholder')"
                                 :label="$t('lCommitment')"
@@ -140,23 +140,23 @@ export default {
       editedIndex: -1,
       editedItem: {
         // costeHora: null,
-        descripcion: '',
+        nombre: '',
         id: -1
         // idPuesto: -1,
         // idCiaUsuarioAlta: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'descripcion', align: 'start', width: '30%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '70%' }
       ],
       defaultCommitment: {
-        descripcion: '',
+        nombre: '',
         fechaAlta: 0,
         fechaBaja: null,
         fechaModi: 0,
         id: -1,
-        usuAlta: '',
-        usuModi: ''
+        idCiaUsuarioAlta: '',
+        idCiaUsuarioModi: ''
         // idPuesto: -1,
         // idCiaUsuarioAlta: '',
         // idCiaUsuarioModi: ''

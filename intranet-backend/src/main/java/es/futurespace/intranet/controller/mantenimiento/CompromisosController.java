@@ -1,11 +1,10 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.CompromisosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.Compromiso;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.repository.mantenimiento.CompromisoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,9 +23,9 @@ import java.util.Optional;
 @Controller
 @RequestMapping("/api")
 @CrossOrigin
-public class CompromisoController {
+public class CompromisosController {
 
-	private static final Logger log = LogManager.getLogger(CompromisoController.class);
+	private static final Logger log = LogManager.getLogger(CompromisosController.class);
 
 
 	public static final String COMPROMISORESOURCE_ENTITY_NAME = "";
@@ -52,25 +51,25 @@ public class CompromisoController {
 			method = RequestMethod.POST,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public ResponseEntity<Compromiso> createCompromiso(@RequestBody Compromiso compromiso) throws URISyntaxException {
+	public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) throws URISyntaxException {
 
 		try {
 			CompromisosOnStartupCache compromisoCache = CompromisosOnStartupCache.getInstance();
 
-			if (compromiso.getDescripcion() == null)
+			if (compromiso.getNombre() == null)
 				return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(COMPROMISORESOURCE_ENTITY_NAME, COMPROMISORESOURCE_ERROR_KEY_DESCRIPCION_MISSING, COMPROMISORESOURCE_ERROR_MESSAGE_DESCRIPCION_MISSING)).body(null);
 
-			Compromiso compromisoAuxDos = compromisoCache.getCompromisoByDesc(compromiso.getDescripcion());
+			CtCompromisos compromisoAuxDos = compromisoCache.getCompromisoByDesc(compromiso.getNombre());
 
 			if ((compromisoAuxDos == null) || (compromisoAuxDos.getFechaBaja() != null)) {
 
-				compromiso.setUsuAlta(SecurityUtils.getCurrentUserLogin());
-				Compromiso result = compromisoRepository.save(compromiso);
+				compromiso.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+				CtCompromisos result = compromisoRepository.save(compromiso);
 
 				compromisoCache.reconfigure();
 
-				return ResponseEntity.created(new URI(URLCOMPROMISO + result.getId()))
-						.headers(HeaderUtil.createEntityCreationAlert(COMPROMISORESOURCE_ENTITY_NAME, result.getId().toString()))
+				return ResponseEntity.created(new URI(URLCOMPROMISO + result.getIdCompromiso()))
+						.headers(HeaderUtil.createEntityCreationAlert(COMPROMISORESOURCE_ENTITY_NAME, result.getIdCompromiso().toString()))
 						.body(result);
 			} else {
 				return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
@@ -91,7 +90,7 @@ public class CompromisoController {
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
 	// @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public List<Compromiso> getAllCompromisos() {
+	public List<CtCompromisos> getAllCompromisos() {
 		CompromisosOnStartupCache compromisoCache = CompromisosOnStartupCache.getInstance();
 
 		return compromisoCache.getAllCompromiso();
@@ -104,23 +103,23 @@ public class CompromisoController {
 			method = RequestMethod.PUT,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 //	@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public ResponseEntity<Compromiso> updateCompromiso(@RequestBody Compromiso compromiso) throws URISyntaxException {
+	public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) throws URISyntaxException {
 
 		try {
 			CompromisosOnStartupCache compromisoCache = CompromisosOnStartupCache.getInstance();
-			if (compromiso.getDescripcion() == null)
+			if (compromiso.getNombre() == null)
 				return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(COMPROMISORESOURCE_ENTITY_NAME, COMPROMISORESOURCE_ERROR_KEY_MISSING_ID_AND_DESCRIPCION_FIELD, COMPROMISORESOURCE_ERROR_MESSAGE_MISSING_ID_AND_DESCRIPCION_FIELD)).body(null);
 
-			Compromiso compromisoAuxDos = compromisoCache.getCompromisoByDesc(compromiso.getDescripcion());
+			CtCompromisos compromisoAuxDos = compromisoCache.getCompromisoByDesc(compromiso.getNombre());
 
 			if (compromisoAuxDos == null) {
-				compromiso.setUsuModi(SecurityUtils.getCurrentUserLogin());
+				compromiso.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-				Compromiso result = compromisoRepository.save(compromiso);
+				CtCompromisos result = compromisoRepository.save(compromiso);
 				compromisoCache.reconfigure();
 
-				return ResponseEntity.created(new URI(URLCOMPROMISO + result.getId()))
-						.headers(HeaderUtil.createEntityCreationAlert(COMPROMISORESOURCE_ENTITY_NAME, result.getId().toString()))
+				return ResponseEntity.created(new URI(URLCOMPROMISO + result.getIdCompromiso()))
+						.headers(HeaderUtil.createEntityCreationAlert(COMPROMISORESOURCE_ENTITY_NAME, result.getIdCompromiso().toString()))
 						.body(result);
 			} else {
 				return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
@@ -140,9 +139,9 @@ public class CompromisoController {
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 //	@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public ResponseEntity<Compromiso> getCompromisoProyecto(@PathVariable Long id) {
+	public ResponseEntity<CtCompromisos> getCompromisoProyecto(@PathVariable Integer id) {
 		CompromisosOnStartupCache compromisoCache = CompromisosOnStartupCache.getInstance();
-		Compromiso compromisoAux = compromisoCache.getCompromisoById(id);
+		CtCompromisos compromisoAux = compromisoCache.getCompromisoById(id);
 		return Optional.ofNullable(compromisoAux)
 				.map(result -> new ResponseEntity<>(
 						result,
@@ -157,14 +156,14 @@ public class CompromisoController {
 			method = RequestMethod.DELETE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 //	@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public ResponseEntity<Void> BajaCompromiso(@PathVariable Long id) {
+	public ResponseEntity<Void> bajaCompromiso(@PathVariable Integer id) {
 
 		try {
 			CompromisosOnStartupCache compromisoCache = CompromisosOnStartupCache.getInstance();
-			Compromiso compromisoAux = compromisoCache.getCompromisoById(id);
+			CtCompromisos compromisoAux = compromisoCache.getCompromisoById(id);
 			compromisoAux.setFechaBaja(new Date(System.currentTimeMillis()));
 
-			compromisoAux.setUsuModi(SecurityUtils.getCurrentUserLogin());
+			compromisoAux.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
 			compromisoRepository.save(compromisoAux);
 			compromisoCache.reconfigure();

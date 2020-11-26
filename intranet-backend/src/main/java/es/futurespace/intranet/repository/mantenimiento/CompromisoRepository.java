@@ -1,7 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 
-import es.futurespace.intranet.entity.mantenimiento.Compromiso;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,9 +10,9 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface CompromisoRepository extends JpaRepository<Compromiso, Long> {
+public interface CompromisoRepository extends JpaRepository<CtCompromisos, Long> {
 
-	public Compromiso findByDescripcion(String descripcion);
+	public CtCompromisos findByNombre(String nombre);
 
-	public List<Compromiso> findByfechaBajaIsNull();
+	public List<CtCompromisos> findByfechaBajaIsNull();
 }
