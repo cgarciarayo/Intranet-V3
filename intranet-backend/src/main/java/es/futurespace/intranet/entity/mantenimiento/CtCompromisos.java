@@ -36,7 +36,11 @@ public class CtCompromisos {
 	//@Temporal(TemporalType.TIMESTAMP)
 	private Date fechaBaja;
 
-	public CtCompromisos(int idCompromiso, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja){
+    @Column(name="idCiaUsuarioBaja")
+    private Integer idCiaUsuarioBaja;
+
+	public CtCompromisos(int idCompromiso, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
+                         Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja){
 		this.idCompromiso = idCompromiso;
 		this.nombre = nombre;
 		this.fechaAlta = fechaAlta;
@@ -44,15 +48,18 @@ public class CtCompromisos {
 		this.fechaModi = fechaModi;
 		this.idCiaUsuarioModi = idCiaUsuarioModi;
 		this.fechaBaja = fechaBaja;
+		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
 	}
 
-	public CtCompromisos(String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja){
+	public CtCompromisos(String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
+                         Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja){
 		this.nombre = nombre;
 		this.fechaAlta = fechaAlta;
 		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
 		this.fechaModi = fechaModi;
 		this.idCiaUsuarioModi = idCiaUsuarioModi;
 		this.fechaBaja = fechaBaja;
+        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
 	}
 
 	public CtCompromisos(String nombre, Date fechaAlta, Integer idCiaUsuarioAlta) {
@@ -69,6 +76,7 @@ public class CtCompromisos {
 		this.fechaModi = compromiso.fechaModi;
 		this.idCiaUsuarioModi = compromiso.idCiaUsuarioModi;
 		this.fechaBaja = compromiso.fechaBaja;
+        this.idCiaUsuarioBaja = compromiso.idCiaUsuarioBaja;
 	}
 
 	public CtCompromisos(){
@@ -131,6 +139,16 @@ public class CtCompromisos {
 		this.fechaBaja = fechaBaja;
 	}
 
+    public Integer getIdCiaUsuarioBaja() {
+        return idCiaUsuarioBaja;
+    }
+
+    public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
+        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
+    }
+
+
+
 	@PrePersist
 	public void prePersist(){
 		this.fechaAlta = new Date(System.currentTimeMillis());
@@ -152,6 +170,7 @@ public class CtCompromisos {
 		result = prime * result + ((idCompromiso == null) ? 0 : idCompromiso.hashCode());
 		result = prime * result + ((idCiaUsuarioAlta == null) ? 0 : idCiaUsuarioAlta.hashCode());
 		result = prime * result + ((idCiaUsuarioModi == null) ? 0 : idCiaUsuarioModi.hashCode());
+        result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
 		return result;
 	}
 
@@ -199,12 +218,19 @@ public class CtCompromisos {
 				return false;
 		} else if (!idCiaUsuarioModi.equals(other.idCiaUsuarioModi))
 			return false;
+        if (idCiaUsuarioBaja == null) {
+            if (other.idCiaUsuarioBaja != null)
+                return false;
+        } else if (!idCiaUsuarioBaja.equals(other.idCiaUsuarioBaja))
+            return false;
 		return true;
 	}
 
 	@Override
 	public String toString() {
-		return "CtCompromisos [idCompromiso=" + idCompromiso + ", nombre=" + nombre + ", fechaAlta=" + fechaAlta + ", idCiaUsuarioAlta="
-				+ idCiaUsuarioAlta + ", fechaModi=" + fechaModi + ", idCiaUsuarioModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja + "]";
+		return "CtCompromisos [idCompromiso=" + idCompromiso + ", nombre=" + nombre + ", fechaAlta=" + fechaAlta
+                + ", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModi=" + fechaModi
+                + ", idCiaUsuarioModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja
+                + ", idCiaUsuarioBaja=" + idCiaUsuarioBaja + "]";
 	}
 }

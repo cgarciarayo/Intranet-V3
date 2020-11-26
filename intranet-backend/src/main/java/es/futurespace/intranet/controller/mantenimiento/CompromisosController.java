@@ -163,7 +163,7 @@ public class CompromisosController {
 			CtCompromisos compromisoAux = compromisoCache.getCompromisoById(id);
 			compromisoAux.setFechaBaja(new Date(System.currentTimeMillis()));
 
-			compromisoAux.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+			compromisoAux.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
 
 			compromisoRepository.save(compromisoAux);
 			compromisoCache.reconfigure();
