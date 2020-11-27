@@ -94,10 +94,12 @@ public class SectoresServiceImpl implements SectoresService{
             String nombre = ctSectores.getNombre();
             validateName(nombre, userLoggedIn);
             log.debug("[{}] Buscando ctSectores con nombre =[{}]", userLoggedIn, nombre);
-            if (sectoresCache.getSectoresByName(nombre) != null){
-                log.error("[{}] sector con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+            if (sectoresCache.getSectoresByName(nombre) != null && sectoresCache.getSectoresByName(nombre).getFechaBaja() == null ){
+                //if (sectoresCache.getSectoresByName(nombre).getFechaBaja() != null ){
+                    log.error("[{}] sector activo con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, nombre, ctSectores.getIdSector(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
+                    throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
+                //}
             }
             //añadimos el usuario creación al objeto
             ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
