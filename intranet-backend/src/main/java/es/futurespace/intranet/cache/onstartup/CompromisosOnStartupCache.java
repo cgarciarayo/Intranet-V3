@@ -28,7 +28,7 @@ public class CompromisosOnStartupCache implements ObserverInterface {
     //estructuras donde se almacenarán los datos cacheados
     private List<CtCompromisos> compromisoList;
     private HashMap<Integer, CtCompromisos> compromisoHashMapById;
-    private HashMap<String, CtCompromisos> compromisoHashMapByDesc;
+    private HashMap<String, CtCompromisos> compromisoHashMapByName;
 
     //constructor oculto
     private CompromisosOnStartupCache() {
@@ -60,13 +60,13 @@ public class CompromisosOnStartupCache implements ObserverInterface {
         //se crean estructuras auxiliares que llevarán los nuevos datos
         List<CtCompromisos> compromisoListAux = getCompromisoList();
         HashMap<Integer, CtCompromisos> compromisoHashMapByIdAux = getAllCompromisoById(compromisoListAux);
-        HashMap<String, CtCompromisos> compromisoHashMapByDescAux = getAllCompromisoByDesc(compromisoListAux);
+        HashMap<String, CtCompromisos> compromisoHashMapByNameAux = getAllCompromisoByName(compromisoListAux);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
             compromisoList = compromisoListAux;
             compromisoHashMapById = compromisoHashMapByIdAux;
-            compromisoHashMapByDesc = compromisoHashMapByDescAux;
+            compromisoHashMapByName = compromisoHashMapByNameAux;
         }
 
         long endTime = System.currentTimeMillis();
@@ -75,7 +75,7 @@ public class CompromisosOnStartupCache implements ObserverInterface {
 
     private List<CtCompromisos> getCompromisoList(){
         CompromisoRepository compromisoRepository = ApplicationContextHolder.getContext().getBean(CompromisoRepository.class);
-        List<CtCompromisos> compromisoList = compromisoRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
+        compromisoList = compromisoRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("CompromisoList size = {}", compromisoList.size());
         return compromisoList;
     }
@@ -83,16 +83,16 @@ public class CompromisosOnStartupCache implements ObserverInterface {
     private HashMap<Integer, CtCompromisos> getAllCompromisoById(List<CtCompromisos> compromisoList) {
         HashMap<Integer, CtCompromisos> map = new HashMap<>();
         compromisoList.forEach(compromiso -> {
-            log.trace("inserting <k={},v={}>", compromiso.getIdCompromiso(), compromiso.toString());
+            log.trace("inserting <k={},v={}>", compromiso.getIdCompromiso(), compromiso);
             map.put(compromiso.getIdCompromiso(), compromiso);
         });
         return map;
     }
 
-    private HashMap<String, CtCompromisos> getAllCompromisoByDesc(List<CtCompromisos> compromisoList) {
+    private HashMap<String, CtCompromisos> getAllCompromisoByName(List<CtCompromisos> compromisoList) {
         HashMap<String, CtCompromisos> map = new HashMap<>();
         compromisoList.forEach(compromiso -> {
-            log.trace("inserting <k={},v={}>", compromiso.getIdCompromiso(), compromiso.toString());
+            log.trace("inserting <k={},v={}>", compromiso.getIdCompromiso(), compromiso);
             map.put(compromiso.getNombre(), compromiso);
         });
         return map;
@@ -103,9 +103,9 @@ public class CompromisosOnStartupCache implements ObserverInterface {
             return compromisoHashMapById.get(id);
         }
     }
-    public CtCompromisos getCompromisoByDesc(String desc){
+    public CtCompromisos getCompromisoByName(String nombre){
         synchronized (lock) {
-            return compromisoHashMapByDesc.get(desc);
+            return compromisoHashMapByName.get(nombre);
         }
     }
     public List<CtCompromisos> getAllCompromiso(){

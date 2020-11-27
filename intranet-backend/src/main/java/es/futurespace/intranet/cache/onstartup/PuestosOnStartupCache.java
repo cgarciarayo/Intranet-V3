@@ -79,7 +79,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
 
     private List<CtPuestos> getPuestosList(){
         PuestosRepository puestosRepository = ApplicationContextHolder.getContext().getBean(PuestosRepository.class);
-        List<CtPuestos> puestosList = puestosRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
+        puestosList = puestosRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.info("PuestosList size = {}", puestosList.size());
         return puestosList;
     }
@@ -87,7 +87,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
     private HashMap<Integer, CtPuestos> getAllPuestosById(List<CtPuestos> puestosList) {
         HashMap<Integer, CtPuestos> map = new HashMap<>();
         puestosList.forEach(puestos -> {
-            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
+            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos);
             map.put(puestos.getIdPuesto(), puestos);
         });
         return map;
@@ -96,7 +96,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
     private HashMap<String, CtPuestos> getAllPuestosByDesc(List<CtPuestos> puestosList) {
         HashMap<String, CtPuestos> map = new HashMap<>();
         puestosList.forEach(puestos -> {
-            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
+            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos);
             map.put(puestos.getNombre(), puestos);
         });
         return map;
@@ -106,7 +106,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
         HashMap<Integer, BigDecimal> map = new HashMap<>();
         puestosList.forEach(puestos -> {
 
-            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos.toString());
+            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos);
             map.put(puestos.getIdPuesto(), puestos.getCosteHora());
         });
         return map;

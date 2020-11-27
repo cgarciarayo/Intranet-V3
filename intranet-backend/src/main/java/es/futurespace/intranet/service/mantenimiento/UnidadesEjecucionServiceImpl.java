@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoUnidadesEjecucionDTO;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -11,7 +10,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
@@ -145,15 +142,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
 			log.debug("[{}] Comprobando si el usuario tiene rol ADMIN [{}]",trid,empleado);
-			Set<Authority> listUserAuthorities = empleado.getAuthorities();
-			Authority autority = new Authority(AuthoritiesConstants.ADMIN);
 			List<CtUnidadesEjecucion> returnList;
 			log.info("[{}] {} - unidadesEjecucion [{}]", trid, RequestMethod.GET,empleado);
-//			if (listUserAuthorities.contains(autority)){
-				returnList	= unidadesEjecucionCache.getAllUnidadEjecucion();
-//			} else {
-//				returnList =  unidadEjecucionRepository.findByRol(empleado.getId());
-//			}
+			returnList	= unidadesEjecucionCache.getAllUnidadEjecucion();
+
 			if (returnList == null){
 				throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
 			}

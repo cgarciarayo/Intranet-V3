@@ -103,7 +103,7 @@ public class CompromisosController {
 			method = RequestMethod.PUT,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 //	@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) throws URISyntaxException {
+	public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) {
 		String trid = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info("[{}] {} - update compromiso", trid, RequestMethod.PUT);

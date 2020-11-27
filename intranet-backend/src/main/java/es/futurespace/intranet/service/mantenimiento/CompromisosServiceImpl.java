@@ -70,7 +70,7 @@ public class CompromisosServiceImpl implements CompromisosService{
             String nombre = compromiso.getNombre();
             validateNombre(nombre, userLoggedIn);
             log.debug("[{}] Buscando compromiso con nombre=[{}]", userLoggedIn, nombre);
-            if (compromisosCache.getCompromisoByDesc(nombre) != null) {
+            if (compromisosCache.getCompromisoByName(nombre) != null) {
                 log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, nombre, compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
