@@ -20,6 +20,7 @@ import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
 import TipoActividad from "@/views/mantenimiento/TipoActividad"
 import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import ProbVentas from '@/views/mantenimiento/ProbVentas'
+import Valores from '@/views/mantenimiento/Valores'
 
 Vue.use(VueRouter)
 
@@ -355,8 +356,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/probabilidadVentas',
         name: 'probabilidadVentas',
-        component: ProbVentas,
-        meta: { requiresAuth: true , title: i18n.t('tMantenimientoProbabilidadVentas')}
+        component: Login,
+        meta: { requiresAuth: true }
       },
       {
         path: '/intranet/fichaje/fichajes',

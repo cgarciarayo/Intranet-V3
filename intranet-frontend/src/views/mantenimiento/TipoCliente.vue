@@ -135,7 +135,7 @@ export default {
       editedItem: {
         idTipoCli: -1,
         nombre: '',
-        iCiaUsuarioAlta: '',
+        idCiaUsuarioAlta: '',
         fechaAlta: 0,
         fechaBaja: null,
         fechaModificacion: 0,
@@ -202,24 +202,17 @@ export default {
     },
     deleteItemConfirm () {
       console.log(this.editedItem)
-      this.deletePosition()
+      this.deleteTipocliente()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
         console.log(this.editedItem)
-        this.sendPosition()
+        this.addTipoCliente()
         this.close()
       }
     },
     getAllTipoCliente () {
-      console.log('Filtro Activo?si o no')
-      this.elements = []
-      if (this.filtroActivo) {
-        console.log('Filtro Activo')
-      } else {
-        console.log('Filtro no activo')
-      }
       clientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
@@ -230,7 +223,7 @@ export default {
           this.showErrorMessage()
         })
     },
-    deletePosition () {
+    deleteTipocliente () {
       clientesService.bajaTipoCliente(this.editedItem.idTipoCli)
         .then((response) => {
           console.log(response)
@@ -242,7 +235,7 @@ export default {
           this.showErrorMessage()
         })
     },
-    sendPosition () {
+    addTipoCliente () {
       if (this.editedItem.idTipoCli === -1) {
         clientesService.createTipoCliente(this.editedItem)
           .then((response) => {
@@ -255,7 +248,7 @@ export default {
             this.showErrorMessage()
           })
       } else {
-        clientesService.updateTCliente(this.editedItem)
+        clientesService.updateTipoCliente(this.editedItem)
           .then((response) => {
             console.log(response)
             this.getAllTipoCliente()
@@ -294,7 +287,7 @@ export default {
     itemDialogTitle () {
       return this.editedIndex === -1 ? this.$t('tNewTypeClient') : this.$t('tEditTypeClient')
     },
-    pageTitle: function () {
+    pageTitle() {
       return this.$route.meta.title
     }
   },

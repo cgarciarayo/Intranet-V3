@@ -84,13 +84,10 @@ public interface TipoClienteService {
     void validateId(Integer id) throws IntranetException;
 
     /**
-     * Comprueba que el nombre del nuevo TipoCliente no existe, ya que no puede haber dos iguales.
-     * @param tipoClienteCache TipoCliente que está en caché
-     * @param idTipoCliente integer con el id del nuevo tipo cliente
-     * @param nombre String con el nombre que se quiere añadir
-     * @param userLoggedIn integer con el id del ususario que quiere realizar la acción
+     * coMPRUEBA QUE EL NOMBRE EXISTE DE TIPO CLIENTE
+     * @param tipoCliente
+     * @param tipoClienteCache
      * @throws IntranetException
      */
-    void validateNameExists(TipoClienteOnStartupCache tipoClienteCache, Integer idTipoCliente, String nombre,
-                            Integer userLoggedIn) throws IntranetException;
-}
+    public void validateNameExists(CtTipoCliente tipoCliente,TipoClienteOnStartupCache tipoClienteCache) throws IntranetException;
+    }
