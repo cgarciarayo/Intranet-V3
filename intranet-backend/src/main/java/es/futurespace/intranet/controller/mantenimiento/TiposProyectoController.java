@@ -13,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -61,11 +60,9 @@ public class TiposProyectoController {
                     .body(result);
 
         }catch(IntranetException e){
-            if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOMBRE_NULL.getCode()))
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).headers(HeaderUtil.createFailureAlert(e.getEntityName(),e.getErrorKey(),e.getDefaultMessage())).body(null);
-            // We catch the exception
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
+            ResponseEntity<CtTiposProyecto> response = handleException(e);
+            httpStatus = response.getStatusCode();
+            return response;
         }catch (Exception e) {
             // Any other error
             log.error("Exception - {} Throw returning 500", e.getMessage());
@@ -127,13 +124,9 @@ public class TiposProyectoController {
                     .headers(HeaderUtil.createEntityCreationAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
                     .body(result);
         }catch(IntranetException e){
-            // Exception that the projectType was not foud
-            if(e.getErrorKey().equals(ErroresEnum.PROJECT_NOT_FOUND_TO_UPDATE.getCode()))
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                        e.getDefaultMessage())).body(null);
-            // Necesario refactorizar tambien el status
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
+            ResponseEntity<CtTiposProyecto> response = handleException(e);
+            httpStatus = response.getStatusCode();
+            return response;
         }catch (Exception e) {
             // Something unexpectd happened
             log.error("Exception - {} Throw returning 500", e.getMessage());
@@ -169,12 +162,9 @@ public class TiposProyectoController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ctTiposProyecto, httpStatus);
         }catch(IntranetException e){
-            // The service didnt found the project type and threw an exception
-            if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOT_FOUND.getCode()))
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                        e.getDefaultMessage())).body(null);
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
+            ResponseEntity<CtTiposProyecto> response = handleException(e);
+            httpStatus = response.getStatusCode();
+            return response;
         }catch (Exception e) {
             // Something unexpectd happened
             log.error("Exception - {} Throw returning 500", e.getMessage());
@@ -194,7 +184,7 @@ public class TiposProyectoController {
     @DeleteMapping(value = "/tiposProyecto/{idTipoProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
-    public ResponseEntity<Void> BajaTiposProyecto(@PathVariable Integer idTipoProyecto){
+    public ResponseEntity<CtTiposProyecto> BajaTiposProyecto(@PathVariable Integer idTipoProyecto){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {} - delete tiposProyecto", userLoggedIn, RequestMethod.DELETE);
@@ -209,14 +199,41 @@ public class TiposProyectoController {
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.toString())).build();
         }catch(IntranetException e){
-            // Necesario refactorizar tambien el status
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
+            ResponseEntity<CtTiposProyecto> response = handleException(e);
+            httpStatus = response.getStatusCode();
+            return response;
         }catch (Exception e) {
             log.error("Exception - {} Throw returning 500", e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Metodo que maneja la excepcion de IntranetExcepcion, y cambia el httpStatus en funcion de que error de, retornando la respuesta pertinente
+     * @param e La IntranetExcepcion encontrada
+     * @return ResponseEntity con el error que marcaba la intranetException
+     */
+    private ResponseEntity<CtTiposProyecto> handleException(IntranetException e){
+        HttpStatus httpStatus;
+        if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOMBRE_NULL.getCode()) ||
+                e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS.getCode())) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+            // We catch the exception
+        }
+        else if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOT_FOUND.getCode()) ||
+                e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE)) {
+            httpStatus = HttpStatus.NOT_FOUND;
+            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+        }
+        else {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
         }
     }
 }

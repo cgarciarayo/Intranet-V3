@@ -107,7 +107,7 @@ public class SectoresController {
         }
         Integer userLoggedId = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - create ctSectores", userLoggedIn, RequestMethod.POST);
+        log.info("[{}] {} - create ctSectores", userLoggedId, RequestMethod.POST);
         try {
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
             return ResponseEntity.created(new URI("/api/ctSectores/" + retrievedSector.getIdSector()))

@@ -18,7 +18,7 @@
               v-model="filterActive"
               hide-details
               :label="$t('lSeeActive')"
-              @change="toggleFilterCheckbox"
+              @change="getAllValues"
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
@@ -36,15 +36,38 @@
             :search="search"
             :loading="this.elements.length === 0?true:false"
             :loading-text="$t('lLoading')"
-            sort-by="nombre"
+            sort-by="tipo"
             :footer-props="footerProps"
         >
-          <template v-slot:[`item.idCiaDirector`]="{ item }">
-            {{item.empleadoDirector.idEmpleadoCia}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
-          </template>
+          <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
+          <template v-slot:top>
+            <v-dialog v-model="dialogSave" persistent max-width="500px">
+              <v-form ref="form">
+                <v-card tile>
+                  <v-card-title>
+                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                  <v-card-text>
+                    <v-container>
+                      <v-row justify="space-between">
+                        <v-text-field
+                            v-model.trim="editedItem.nombre"
+                            :rules="[rules.required,rules.notEmptyText]"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lName')"
+                        ></v-text-field>
+                      </v-row>
+                    </v-container>
+                  </v-card-text>
 
-          <template v-slot:[`item.idCiaPM`]="{ item }">
-            {{item.empleadoPM.idEmpleadoCia}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
+                  <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
+                  </v-card-actions>
+                </v-card>
+              </v-form>
+            </v-dialog>
           </template>
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
@@ -80,87 +103,19 @@
               <span>{{ $t('ttDeactivate') }}</span>
             </v-tooltip>
           </template>
-
-          <!-- Personalización de footer de tabla para locale -->
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
           </template>
         </v-data-table>
-        <v-dialog v-model="dialogSave" persistent max-width="500px">
-          <v-form ref="form">
-            <v-card tile>
-              <v-card-title>
-                <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-              <v-card-text>
-                <v-container>
-                  <v-row justify="space-between">
-                    <v-col
-                        cols="12"
-                        md="12"
-                    >
-                      <v-text-field
-                          v-model.trim="editedItem.nombre"
-                          :rules="[rules.required,rules.notEmptyText]"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          :label="$t('lExecutionUnit')"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                  <v-row justify="space-between">
-                    <v-col
-                        cols="12"
-                        md="12"
-                    >
-                      <v-select
-                          :items="directores"
-                          :rules="[rules.required]"
-                          item-value="idEmpleadoCia"
-                          v-model.number="editedItem.idCiaDirector"
-                          :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                          :label="$t('lDirector')"
-                          :placeholder="directorPlaceholder"
-                      ></v-select>
-                      {{editedItem.idCiaDirector}}
-                    </v-col>
-                  </v-row>
-                  <v-row justify="space-between">
-                    <v-col
-                        cols="12"
-                        md="12"
-                    >
-                      <v-select
-                          :items="productManagers"
-                          item-value="idEmpleadoCia"
-                          v-model.number="editedItem.idCiaPM"
-                          :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                          :label="$t('lProductManager')"
-                          :placeholder="pmPlaceholder"
-                      ></v-select>
-                      {{editedItem.idCiaPM}}
-                    </v-col>
-                  </v-row>
-                </v-container>
-              </v-card-text>
-
-              <v-card-actions>
-                <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                <v-spacer></v-spacer>
-              </v-card-actions>
-            </v-card>
-          </v-form>
-
-        </v-dialog>
       </v-card>
     </div>
   </div>
 </template>
 
+
 <script>
-import { unidadesEjecucionService } from '@/services/unidadEjecucion.service'
-import { empleadosService } from '@/services/empleados.service'
 import validations from '@/mixins/validations'
+import {valuesService} from "@/services/mantenimiento/valores.service";
 
 export default {
   data() {
@@ -203,9 +158,6 @@ export default {
       },
 
     }
-  },
-  mounted() {
-    this.getValores()
   },
   methods: {
     addItem() {
@@ -261,11 +213,29 @@ export default {
         this.close()
       }
     },
+    getAllValues () {
+      console.log('Filtro Activo?si o no')
+      this.elements = []
+      if (this.filtroActivo) {
+        console.log('Filtro Activo')
+      } else {
+        console.log('Filtro no activo')
+      }
+      valuesService.getAllValues(this.filtroActivo)
+          .then((response) => {
+            this.elements = response.data
+            console.log(this.elements)
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
+          })
+    },
     deleteValue() {
-      unidadesEjecucionService.deleteEU(this.editedItem.id)
+      valoresServices.deleteValues(this.editedItem.idValue)
           .then((response) => {
             console.log(response)
-            this.getEU(this.filterActive)
+            this.getAllValues()
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
           .catch((error) => {
@@ -274,13 +244,13 @@ export default {
           })
     },
     saveValue() {
-      if (this.editedItem.id === -1) {
-        console.log('new EU')
-        console.log(this.editedItem.id)
-        unidadesEjecucionService.addEU(this.editedItem)
+      if (this.editedItem.idValue === -1) {
+        console.log('new Valor')
+        console.log(this.editedItem.idValue)
+        valoresServices.addValue(this.editedItem)
             .then((response) => {
               console.log(response)
-              this.getEU(this.filterActive)
+              this.getAllValues()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
             .catch((error) => {
@@ -288,13 +258,10 @@ export default {
               this.showErrorMessage()
             })
       } else {
-        console.log('update EU')
-        console.log(this.editedItem.id)
-        console.log(this.editedItem)
-        unidadesEjecucionService.updateEU(this.editedItem)
+        valoresServices.updateValue(this.editedItem)
             .then((response) => {
               console.log(response)
-              this.getEU(this.filterActive)
+              this.getAllValues()
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
             .catch((error) => {
@@ -310,22 +277,6 @@ export default {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
-    },
-    getValue(filteredActive) {
-      console.log('Llamada a getEU')
-      this.elements = []
-      unidadesEjecucionService.getEU(filteredActive)
-          .then((response) => {
-            console.log('Respuesta de getEU')
-            console.log(response)
-            this.elements = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-    },
-    toggleFilterCheckbox() {
-      this.getValue(this.filterActive)
     },
     showErrorMessage() {
       this.$swal({
@@ -349,6 +300,9 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     }
+  },
+  mounted () {
+    this.getAllValues()
   }
 }
 </script>

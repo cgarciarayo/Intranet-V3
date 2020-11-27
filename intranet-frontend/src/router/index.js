@@ -10,15 +10,18 @@ import Puestos from '@/views/mantenimiento/Puestos'
 import Sectores from '@/views/mantenimiento/Sectores'
 import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
-import TipoProyecto from '@/views/mantenimiento/TipoProyecto'
-import TipoActividad from '@/views/mantenimiento/TipoActividad'
-import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
 import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 import EstadosOferta from "@/views/mantenimiento/EstadosOferta";
 import Compromisos from '@/views/mantenimiento/Compromisos'
+import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
+import TipoActividad from "@/views/mantenimiento/TipoActividad"
+import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
+import ProbVentas from '@/views/mantenimiento/ProbVentas'
+import Valores from '@/views/mantenimiento/Valores'
+import Clientes from '@/views/mantenimiento/Clientes'
 
 Vue.use(VueRouter)
 
@@ -270,8 +273,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/clientes',
         name: 'clientes',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: Clientes,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoClientes') }
       },
       {
         path: '/intranet/mantenimiento/sectores',
@@ -354,8 +357,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/probabilidadVentas',
         name: 'probabilidadVentas',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: ProbVentas,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadVentas')}
       },
       {
         path: '/intranet/fichaje/fichajes',

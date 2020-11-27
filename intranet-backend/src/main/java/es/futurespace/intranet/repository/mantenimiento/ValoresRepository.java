@@ -1,0 +1,33 @@
+package es.futurespace.intranet.repository.mantenimiento;
+
+import es.futurespace.intranet.entity.mantenimiento.CtValores;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Transactional
+public interface ValoresRepository extends JpaRepository<CtValores, Long> {
+
+    //CtValores findByClaveAndTipo(String clave, Integer tipo);
+
+    //CtValores findById(Integer idValores);
+
+    @Query("SELECT value.valor from CtValores value where value.tipo = ?001 AND value.clave like :key")
+    String getDaysValidationByClave(@Param("key") String key);
+
+    @Query("SELECT value from CtValores value where value.tipo = ?001")
+    List<CtValores> getValoresByTipoString(); //Función intermedia para tratar la función de "getDaysValidationByClave"
+
+    @Transactional
+    @Modifying
+    @Query(value = "DELETE FROM CtValores p WHERE p.idValores = ?1")
+    int deleteValores(Integer idValores); //Al ser un cambio en la BD, no se lleva a Caché
+
+    /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
+    @Query(value="SELECT td FROM CtValores td WHERE td.fechaBaja is null")
+    List<CtValores> findAllFilterActives();
+}

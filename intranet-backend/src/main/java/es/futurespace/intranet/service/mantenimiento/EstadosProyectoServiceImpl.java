@@ -95,7 +95,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             String nombre = CtEstadosProyecto.getNombre();
             validateName(nombre, userLoggedIn);
             log.debug("[{}] Buscando CtEstadosProyecto con nombre =[{}]", userLoggedIn, nombre);
-            if (estadosProyectoCache.getEstadosProyectoByName(nombre) != null){
+            if (estadosProyectoCache.getEstadosProyectoByName(nombre) != null && estadosProyectoCache.getEstadosProyectoByName(nombre).getFechaBaja() == null ){
                 log.error("[{}] estadosProyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, nombre, CtEstadosProyecto.getIdEstadosProyecto(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
