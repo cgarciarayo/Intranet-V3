@@ -13,7 +13,7 @@ function retrieveCommitments (filtroActivo) {
   return AXIOS({
     method: 'get',
     url: '/api/compromiso',
-    // params: { filtroActivo: filtroActivo },
+    params: { filtroActivo: filtroActivo },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
