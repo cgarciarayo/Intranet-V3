@@ -124,6 +124,7 @@ const messages = {
     tMantenimientoTipoDesarrollo: 'Mantenimiento Tipos de Desarrollo',
     tMantenimientoTipoProyecto: 'Mantenimiento Tipos de Proyecto',
     tMantenimientoUnidadesEjecucion: 'Mantenimiento Unidades de Ejecución',
+    tMantenimientoValores: 'Mantenimiento valores',
     tNewActivity: 'Alta Actividad',
     tNewCommitment: 'Alta Compromiso',
     tNewContact: 'Alta Contacto',

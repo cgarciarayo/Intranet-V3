@@ -26,8 +26,8 @@ function createValues (valores) {
     console.log(valores.nombre)
     return AXIOS({
         method: 'post',
-        url: '/api/tiposCliente',
-        data: JSON.stringify({ nombre: valores.nombre }),
+        url: '/api/valores',
+        data: JSON.stringify({descripcion: valores.descripcion, tipo: valores.tipo, clave:valores.clave, valor: valores.valor }),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -39,7 +39,7 @@ function createValues (valores) {
 function bajaValues (idValores) {
     return AXIOS({
         method: 'delete',
-        url: '/api/Valores/' + idValores,
+        url: '/api/valores/' + idValores,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -48,15 +48,11 @@ function bajaValues (idValores) {
 }
 
 // executes the request to update a position
-function updateValues (tcliente) {
-    console.log(tcliente)
-    console.log(tcliente.idTipoCli)
-    console.log(tcliente.nombre)
-    console.log(tcliente.idCiaUsuarioAlta)
+function updateValues (valores) {
     return AXIOS({
         method: 'put',
-        url: '/api/Valores',
-        data: JSON.stringify({ idTipoCli: tcliente.idTipoCli, nombre: tcliente.nombre }),
+        url: '/api/valores',
+        data: JSON.stringify({ idValores: valores.idValores, descripcion: valores.descripcion, tipo: valores.tipo, clave:valores.clave, valor: valores.valor}),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

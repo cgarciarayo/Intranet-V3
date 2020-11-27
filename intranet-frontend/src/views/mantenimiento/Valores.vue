@@ -114,6 +114,7 @@
 
 
 <script>
+
 import validations from '@/mixins/validations'
 import {valuesService} from "@/services/mantenimiento/valores.service";
 
@@ -214,13 +215,6 @@ export default {
       }
     },
     getAllValues () {
-      console.log('Filtro Activo?si o no')
-      this.elements = []
-      if (this.filtroActivo) {
-        console.log('Filtro Activo')
-      } else {
-        console.log('Filtro no activo')
-      }
       valuesService.getAllValues(this.filtroActivo)
           .then((response) => {
             this.elements = response.data
