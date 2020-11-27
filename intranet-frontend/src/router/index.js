@@ -19,6 +19,7 @@ import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 import EstadosOferta from "@/views/mantenimiento/EstadosOferta";
 import Compromisos from '@/views/mantenimiento/Compromisos'
+import Clientes from '@/views/mantenimiento/Clientes'
 
 Vue.use(VueRouter)
 
@@ -270,8 +271,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/clientes',
         name: 'clientes',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: Clientes,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoClientes') }
       },
       {
         path: '/intranet/mantenimiento/sectores',

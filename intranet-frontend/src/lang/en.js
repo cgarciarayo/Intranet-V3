@@ -89,6 +89,7 @@ const messages = {
     tErrorAlert: 'Error',
     tEstadosProyecto: 'Proyect State',
     tIntranet: 'Future Space',
+    tMantenimientoClientes: 'Clients Management',
     tMantenimientoCompromisos: 'Commitment Management',
     tMantenimientoContactos: 'Contacts Management',
     tMantenimientoProyectState: 'Proyect State',

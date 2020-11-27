@@ -108,6 +108,7 @@ const messages = {
     tError: 'Se ha producido un error',
     tErrorAlert: 'Error',
     tIntranet: 'Future Space',
+    tMantenimientoClientes: 'Mantenimiento Clientes',
     tMantenimientoCompromisos: 'Mantenimiento Compromisos',
     tMantenimientoContactos: 'Mantenimiento Contactos',
     tMantenimientoEstadosOferta: 'Mantenimiento Estados Oferta',
