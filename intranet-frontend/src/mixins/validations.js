@@ -28,7 +28,7 @@ const numericRegex = /^[0-9]*$/
  * Probability Regex allowing decimals
  * @type {RegExp}
  */
-const probabilityRegex = /^[0-9]*%$/
+const probabilityRegex = /^[0-9]+%$/
 
 /**
  * Returns the strength of the given password
@@ -76,7 +76,7 @@ const validations = {
     alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('validations.alphanumericPlus'),
     email: value => emailRegex.test(value) || i18n.t('validations.email'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
-    probability: value => ((value.localeCompare('100%') <= 0) && probabilityRegex.test(value)) || i18n.t('lBadProbability')
+    probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability')
 }
 
 export default validations
