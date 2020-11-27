@@ -356,8 +356,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/probabilidadVentas',
         name: 'probabilidadVentas',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: ProbVentas,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadVentas')}
       },
       {
         path: '/intranet/fichaje/fichajes',
