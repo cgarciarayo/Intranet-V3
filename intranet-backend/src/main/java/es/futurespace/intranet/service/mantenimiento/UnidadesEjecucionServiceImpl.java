@@ -76,7 +76,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			if (result == null) {
 				log.error("[{}] Trying to update non existent CtUnidadesEjecucion. Throwing {}", trid,
 						IntranetInvalidParamException.class.getSimpleName());
-				throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
+				throw new IntranetException(ErroresEnum.EU_NOT_FOUND_TO_UPDATE);
 			}
 			log.debug("[{}] Actualizando unidadEjecucion con id[{}]", trid, unidadEjecucion.getId());
 

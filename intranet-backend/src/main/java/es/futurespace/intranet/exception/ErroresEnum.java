@@ -71,6 +71,12 @@ public enum ErroresEnum {
 
     //Modulo mantenimiento (1600 - 1799)
 
+    //Estados CtCompromisos (1630 - 1639)
+    COMMITMENT_NOT_FOUND("1630", "Commitment not found"),
+    COMMITMENT_ALREADY_EXISTS("1731", "Commitment already exists"),
+    COMMITMENT_NOT_FOUND_TO_UPDATE("1732", "Modifying non-existing commitment"),
+    INVALID_ID_COMMITMENT("1733", "Invalid commitment id"),
+
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
     ESTADO_OFERTA_ALREADY_EXIST("1671", "Offer status already exist"),
@@ -136,6 +142,7 @@ public enum ErroresEnum {
     ID_CIA_DIRECTOR_NULL("1783", "Null director idCia code"),
     ID_CIA_DIRECTOR_NOT_FOUND("1784", "Director not found"),
     INVALID_ID_EU("1785", "Invalid Execution Unit id"),
+    EU_NOT_FOUND_TO_UPDATE("1786", "Modifying non existing Project Type"),
 
     //Contactos (1790 - 1799)
     CONTACTOS_NOT_FOUND("1790", "Contacto not found"),

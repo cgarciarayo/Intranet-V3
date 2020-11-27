@@ -34,7 +34,7 @@ public class CompromisosServiceImpl implements CompromisosService{
             List<CtCompromisos> allCompromisos = compromisosCache.getAllCompromiso();
             log.debug("[{}] allCompromisos.size = {}", userLoggedIn, allCompromisos.size());
             if (allCompromisos == null){
-                throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
             }
             return allCompromisos;
         } catch(Exception e){
@@ -73,7 +73,7 @@ public class CompromisosServiceImpl implements CompromisosService{
             if (compromisosCache.getCompromisoByDesc(nombre) != null) {
                 log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, nombre, compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
+                throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
             }
             compromiso = compromisoRepository.save(compromiso);
             compromisosCache.reconfigure();
@@ -93,13 +93,12 @@ public class CompromisosServiceImpl implements CompromisosService{
             CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
 
             log.debug("[{}] {}", userLoggedIn, compromiso);
-            //validacion
             validateNombre(compromiso.getNombre(), userLoggedIn);
             CtCompromisos result = compromisosCache.getCompromisoById(compromiso.getIdCompromiso());
             if (result == null) {
                 log.error("[{}] Trying to update non existent CtCompromisos. Throwing {}", userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
             log.debug("[{}] Actualizando compromiso con id[{}]", userLoggedIn, compromiso.getIdCompromiso());
 
@@ -131,7 +130,7 @@ public class CompromisosServiceImpl implements CompromisosService{
             if (deleteCompromiso == null) {
                 log.error("[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}",
                         userLoggedIn, idCompromiso, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
             }
             log.debug("[{}] Dando de baja CtCompromisos con id[{}]", userLoggedIn, idCompromiso);
 
@@ -150,14 +149,6 @@ public class CompromisosServiceImpl implements CompromisosService{
     }
 
 
-    public void validateNombre(String nombre, String trid) throws IntranetException{
-        log.debug("[{}] Validando nombre [{}]",trid, nombre);
-        if (nombre == null) {
-            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", trid,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.NAME_NULL);
-        }
-    }
 
 
     @Override
@@ -171,7 +162,7 @@ public class CompromisosServiceImpl implements CompromisosService{
             if(compromisos == null){
                 log.error("[{}] compromiso con id[{}] = null. Lanzando {}", userLoggedIn, idCompromiso,
                         IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
             }
             return compromisos;
         } catch (Exception e){
@@ -181,13 +172,23 @@ public class CompromisosServiceImpl implements CompromisosService{
         }
     }
 
-    //@Override
+
+
+    public void validateNombre(String nombre, String trid) throws IntranetException{
+        log.debug("[{}] Validando nombre [{}]",trid, nombre);
+        if (nombre == null) {
+            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", trid,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NAME_NULL);
+        }
+    }
+
     public void validateId(Integer idCompromiso, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idCompromiso);
         if(idCompromiso == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_PUESTOS);
+            throw new IntranetException(ErroresEnum.INVALID_ID_COMMITMENT);
         }
     }
 }

@@ -9,7 +9,8 @@ public interface CompromisosService {
     //Obtiene todos los compromisos
     List<CtCompromisos> getAllCompromisos(String userLoggedIn) throws IntranetException;
     List<CtCompromisos> getCompromisosActiveList(String userLoggedIn) throws IntranetException;
-    public CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException;
+
+    CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException;
     //Da de alta un compromiso
     CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception;
     //Modifica un compromiso

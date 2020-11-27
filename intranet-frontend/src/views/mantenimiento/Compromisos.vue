@@ -141,7 +141,7 @@ export default {
       editedItem: {
         // costeHora: null,
         nombre: '',
-        id: -1
+        idCompromiso: -1
         // idPuesto: -1,
         // idCiaUsuarioAlta: ''
       },
@@ -154,7 +154,7 @@ export default {
         fechaAlta: 0,
         fechaBaja: null,
         fechaModi: 0,
-        id: -1,
+        idCompromiso: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: ''
         // idPuesto: -1,
@@ -239,7 +239,7 @@ export default {
         })
     },
     deleteCommitment () {
-      compromisosService.deleteCommitment(this.editedItem.id)
+      compromisosService.deleteCommitment(this.editedItem.idCompromiso)
       // cambiar id por idCompromiso
         .then((response) => {
           console.log(response)
@@ -252,7 +252,7 @@ export default {
         })
     },
     sendCommitment () {
-      if (this.editedItem.idPuesto === -1) {
+      if (this.editedItem.idCompromiso === -1) {
         compromisosService.addCommitment(this.editedItem)
           .then((response) => {
             console.log(response)

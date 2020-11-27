@@ -28,7 +28,7 @@ function addCommitment (commitment) {
   return AXIOS({
     method: 'post',
     url: '/api/compromiso',
-    data: JSON.stringify({ descripcion: commitment.descripcion }),
+    data: JSON.stringify({ nombre: commitment.nombre }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
