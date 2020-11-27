@@ -1,4 +1,4 @@
-# Mantenimiento Puestos
+# Mantenimiento Tipo de Proyectos
 
 Pantalla para la gestión del mantenimiento de tipo de proyectos
 
@@ -9,8 +9,8 @@ Si aún no se ha cargado la información, aparecerá un elemento loading activo 
 Para cada registro obtenido, se mostrará únicamente el nombre del tipo de proyecto y adicionalmente, se incluye sobre cada fila unos botones asociados al registro, que permiten realizar acciones de modificación o de baja del registro.
 Sobre estos botones se hace una primera evaluación a partir de la información del tipo de proyecto. En caso de que exista una fecha de baja, se desactivarán y se cambiará su color.
 También existe un campo de búsqueda que filtrar en la tabla por el nombre del tipo de proyecto, un botón de tipo checkbox para realizar un filtro y mostrar los tipos de proyecto activos o todos los almacenados, y un botón de alta para la inclusión de un nuevo tipo de proyecto.
-También existe un botón de alta para la inclusión de un nuevo registro en la tabla y un campo de búsqueda que filtra por descripción de tipo de proyecto.
-Al pulsar sobre el botón de alta o sobre el botón de edición de un registro, se abrirá una ventana dialog que contiene la información relativa a los campos de descripción del tipo de proyecto (o se encontrarán vacíos para el alta). Al pulsar sobre el botón de Guardar, se realizará una validación del campo Nombre (campo requerido y no vacío).
+También existe un botón de alta para la inclusión de un nuevo registro en la tabla y un campo de búsqueda que filtra por nombre de tipo de proyecto.
+Al pulsar sobre el botón de alta o sobre el botón de edición de un registro, se abrirá una ventana dialog que contiene la información relativa a los campos de nombre del tipo de proyecto (o se encontrarán vacíos para el alta). Al pulsar sobre el botón de Guardar, se realizará una validación del campo Nombre (campo requerido y no vacío).
 El botón de baja de un determinado registro carga una ventana de tipo SweetAlert pidiendo confirmación de la acción.
 En los tres casos (alta, modificación, y baja) se realiza una invocación al servicio back pertinente, almacenándose en base de datos el resultado de la acción solicitada. El usuario verá mediante una ventana emergente de tipo SweetAlert el resultado de la ejecución correcta o incorrecta del proceso. Del mismo modo, se actualizará el contenido de la tabla.
 
@@ -20,7 +20,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 
 | Attribute | Description | Type | Accepted Values | Default |
 | ---------:| :-----------| ----:| ---------------:| -------:| 
-| filterActive | Elemento que recoge el estado del checkbox para filtrar las unidades de ejecución | true/false | | true |
+| filterActive | Elemento que recoge el estado del checkbox para filtrar los tipos de proyectos | true/false | | true |
 | elements | Elemento que recoge el listado de tipo de proyectos resultante de la invocación al servicio de tipoProyectos | Array | | vacío |
 | dialogSave | Elemento que determina la visibilidad de la ventana dialog de guardado | boolean | true/false | false
 | dialogDelete | Elemento que determina la visibilidad de la ventana dialog de borrado | boolean | true/false | false
