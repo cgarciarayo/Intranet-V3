@@ -98,7 +98,8 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
             Integer probabilidad = ctProbabilidadVentas.getProbabilidad();
             validateProbabilidad(userLoggedIn, probabilidad);
             // We cant add another probability with the same number
-            if (probabilidadVentasOnStartUpCache.getProbabilidadVentasByProbabilidad(probabilidad) != null){
+            CtProbabilidadVentas ctProbabilidadVentasAux = probabilidadVentasOnStartUpCache.getProbabilidadVentasByProbabilidad(probabilidad);
+            if (ctProbabilidadVentasAux != null && ctProbabilidadVentasAux.getFechaBaja() == null){
                 log.error("[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, probabilidad, ctProbabilidadVentas.getIdProbabilidadVentas(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
@@ -135,7 +136,14 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
             CtProbabilidadVentas result = probabilidadVentasOnStartupCache.getProbabilidadVentasById(idProbabilidadVentas);
             // If the project doesnt exists we throw an exception
             if (result == null) {
-                throw new IntranetException(ErroresEnum.PROJECT_NOT_FOUND_TO_UPDATE);
+                throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE);
+            }
+            //If there is another register with the same probability throw an exception
+            CtProbabilidadVentas ctProbabilidadVentasAux = probabilidadVentasOnStartupCache.getProbabilidadVentasByProbabilidad(probabilidad);
+            if (ctProbabilidadVentasAux != null && ctProbabilidadVentasAux.getFechaBaja() == null){
+                log.error("[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                        userLoggedIn, probabilidad, ctProbabilidadVentas.getIdProbabilidadVentas(), IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
             }
 
             //Validation of the name

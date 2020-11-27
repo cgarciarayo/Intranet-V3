@@ -190,7 +190,7 @@ public class TipoClienteController {
      * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
-    @GetMapping(value = "/tipoCliente/{idTipoCliente}",
+    @GetMapping(value = "/tiposCliente/{idTipoCliente}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoCliente> getTipoCliente(@PathVariable Integer idTipoCliente) {
         try {
@@ -205,7 +205,7 @@ public class TipoClienteController {
             /* Getting tipoDesarrolloFind */
             CtTipoCliente tipoClienteFind = tipoClienteService.findTipoclienteById(idTipoCliente);
 
-            return ResponseEntity.created(new URI("/api/tipoDesarrollo/" + tipoClienteFind.getIdTiposCliente()))
+            return ResponseEntity.created(new URI("/api/tiposCliente/" + tipoClienteFind.getIdTiposCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             "CtTipoCliente",
                             tipoClienteFind.getIdTiposCliente().toString()))

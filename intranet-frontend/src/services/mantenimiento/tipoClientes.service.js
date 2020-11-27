@@ -4,7 +4,7 @@ export const clientesService = {
   getAllTipoCliente,
   createTipoCliente,
   bajaTipoCliente,
-  updateTCliente
+  updateTipoCliente
 }
 
 // executes the request to get all positions
@@ -22,8 +22,6 @@ function getAllTipoCliente (filtroActivo) {
 
 // executes the request to add a new position
 function createTipoCliente (tcliente) {
-  console.log(tcliente)
-  console.log(tcliente.nombre)
   return AXIOS({
     method: 'post',
     url: '/api/tiposCliente',
@@ -48,11 +46,7 @@ function bajaTipoCliente (idTipoCli) {
 }
 
 // executes the request to update a position
-function updateTCliente (tcliente) {
-  console.log(tcliente)
-  console.log(tcliente.idTipoCli)
-  console.log(tcliente.nombre)
-  console.log(tcliente.idCiaUsuarioAlta)
+function updateTipoCliente (tcliente) {
   return AXIOS({
     method: 'put',
     url: '/api/tiposCliente',
