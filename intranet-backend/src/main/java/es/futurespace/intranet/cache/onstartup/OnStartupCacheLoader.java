@@ -18,6 +18,7 @@ public class OnStartupCacheLoader {
         log.info("Arrancando caches...");
 
         EstadosOfertaOnStartupCache.getInstance();
+        TipoActividadOnStartupCache.getInstance();
         PuestosOnStartupCache.getInstance();
         TipoDesarrolloOnStartupCache.getInstance();
         TipoProyectoOnStartupCache.getInstance();
@@ -26,7 +27,7 @@ public class OnStartupCacheLoader {
         TipoActividadOnStartupCache.getInstance();
         UnidadesEjecucionOnStartupCache.getInstance();
         CompromisosOnStartupCache.getInstance();
-
+        ProbabilidadVentasOnStartupCache.getInstance();
         //TODO: incluir los .getInstance() de las cachés que se quieran inicializar en arranque
     }
 }

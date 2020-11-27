@@ -172,14 +172,25 @@ export default {
     }
   },
   methods: {
+    /**
+     * Crea un nuevo registro en la tabla
+     */
     addItem () {
       this.editItem(this.editedProjectType)
     },
+    /**
+     * Edita un registro de la tabla
+     * @param item item de la tabla
+     */
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProjectType = Object.assign({}, item)
       this.dialogSave = true
     },
+    /**
+     * Elimina un registro de la tabla y muestra un mensaje de error o de confirmacion de la eliminacion
+     * @param item item que se pretende eliminar
+     */
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProjectType = Object.assign({}, item)
@@ -204,22 +215,34 @@ export default {
         }
       })
     },
+    /**
+     * Cierra el dialogo de guardar/editar un registro
+     */
     close () {
       this.dialogSave = false
       this.editedProjectType = Object.assign({}, this.defaultProjectType)
       this.editedIndex = -1
       this.clearValidations()
     },
+    /**
+     * Cierra el dialogo de eliminar un registro, y resetea las validaciones
+     */
     closeDelete () {
       this.editedProjectType = Object.assign({}, this.defaultProjectType)
       this.editedIndex = -1
       this.clearValidations()
     },
+    /**
+     * LLama al metodo de eliminar un registro y cierra ese dialogo
+     */
     deleteItemConfirm () {
       console.log(this.editedProjectType)
       this.deleteProjectType()
       this.closeDelete()
     },
+    /**
+     * Llama al metodo de guardar/editar un registro y cierra ese dialogo
+     */
     saveItemConfirm () {
       if (this.validate()) {
         console.log(this.editedProjectType)
@@ -227,6 +250,10 @@ export default {
         this.close()
       }
     },
+    /**
+     * Llama  al servicio de recoger todos los tipos de proyecto pasandole el filtro correspondiente
+     * @param filterActive determina si entran todos los tipos de proyecto o no
+     */
     getProjectTypes (filterActive) {
       this.elements = []
       tiposProyectosService.retrieveTiposProyectos(filterActive)
@@ -239,6 +266,10 @@ export default {
             this.showErrorMessage()
           })
     },
+
+    /**
+     * Metodo que llama al servicio de eliminar los tipos de proyecto, mostrando un mensaje si ha ido bien o mal
+     */
     deleteProjectType () {
       tiposProyectosService.deleteTipoProyecto(this.editedProjectType.idTipoProyecto)
           .then((response) => {
@@ -251,6 +282,9 @@ export default {
             this.showErrorMessage()
           })
     },
+    /**
+     * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se esstá en la ventana de guardar o de editar
+     */
     sendProjectType () {
       if (this.editedProjectType.idTipoProyecto === -1) {
         tiposProyectosService.addTipoProyecto(this.editedProjectType)
@@ -276,17 +310,31 @@ export default {
             })
       }
     },
+    /**
+     * Metodo que valida los requisitos
+     * @returns {*}
+     */
     validate () {
       return this.$refs.form.validate()
     },
+    /**
+     * Metodo que resetea las validaciones
+     * @returns {*}
+     */
     clearValidations () {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
     },
+    /**
+     * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
+     */
     toggleFilterCheckbox () {
       this.getProjectTypes(this.filterActive)
     },
+    /**
+     * Metodo que muestra una alerta de error
+     */
     showErrorMessage () {
       this.$swal({
         icon: 'error',
@@ -294,6 +342,9 @@ export default {
         text: this.$t('lErrorAlert')
       })
     },
+    /**
+     * Metodo que muestra una alerta de exito
+     */
     showSuccessMessage (message) {
       this.$swal({
         icon: 'success',
