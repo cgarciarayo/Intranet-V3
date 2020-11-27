@@ -218,13 +218,15 @@ public class ProbabilidadVentasController {
      */
     private ResponseEntity<CtProbabilidadVentas> handleException(IntranetException e){
         HttpStatus httpStatus;
-        if(e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL.getCode()) || e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS.getCode())) {
+        if(e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL.getCode()) ||
+                e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS.getCode())) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
             // We catch the exception
         }
-        else if(e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND.getCode())) {
+        else if(e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND.getCode()) ||
+                e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE.getCode())) {
             httpStatus = HttpStatus.NOT_FOUND;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);

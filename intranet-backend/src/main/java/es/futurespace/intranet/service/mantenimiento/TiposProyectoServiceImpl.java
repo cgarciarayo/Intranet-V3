@@ -93,7 +93,8 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             validateNombre(nombre, userLoggedIn);
             log.debug("[{}] Buscando tipos de proyectos con nombre=[{}]", userLoggedIn, nombre);
             // if the tupe already exists in the cache we throw an exception
-            if (tipoProyectoOnStartupCache.getTipoProyectoByNombre(nombre) != null){
+            CtTiposProyecto ctTiposProyectoAux = tipoProyectoOnStartupCache.getTipoProyectoByNombre(nombre);
+            if ( ctTiposProyectoAux != null && ctTiposProyectoAux.getFechaBaja() == null){
                 log.error("[{}] tipo proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, nombre, ctTiposProyecto.getIdTipoProyecto(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
@@ -132,7 +133,13 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             if (result == null) {
                 throw new IntranetException(ErroresEnum.PROJECT_NOT_FOUND_TO_UPDATE);
             }
-
+            //If there is a project type with the same name already, we throw an exception
+            CtTiposProyecto ctTiposProyectoAux = tipoProyectoOnStartupCache.getTipoProyectoByNombre(nombre);
+            if ( ctTiposProyectoAux != null && ctTiposProyectoAux.getFechaBaja() == null){
+                log.error("[{}] tipo proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                        userLoggedIn, nombre, ctTiposProyecto.getIdTipoProyecto(), IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
+            }
             //Validation of the name
             validateNombre(nombre, userLoggedIn);
             validateNombreExists(tipoProyectoOnStartupCache, idTipoProyecto, nombre, userLoggedIn);

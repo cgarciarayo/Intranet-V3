@@ -217,13 +217,15 @@ public class TiposProyectoController {
      */
     private ResponseEntity<CtTiposProyecto> handleException(IntranetException e){
         HttpStatus httpStatus;
-        if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOMBRE_NULL.getCode()) || e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS.getCode())) {
+        if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOMBRE_NULL.getCode()) ||
+                e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS.getCode())) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
             // We catch the exception
         }
-        else if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOT_FOUND.getCode())) {
+        else if(e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOT_FOUND.getCode()) ||
+                e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE)) {
             httpStatus = HttpStatus.NOT_FOUND;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
