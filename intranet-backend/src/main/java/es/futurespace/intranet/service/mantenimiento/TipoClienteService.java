@@ -70,18 +70,18 @@ public interface TipoClienteService {
 
     /**
      * Validamos que el nombre introducido no es null, en caso de que el campo esté vacío no se puede introducir en la BDD
-     * @param nombre string con el nombre que se ha instroducido
+     * @param tipoCliente string con el nombre que se ha instroducido
 
      * @throws IntranetException
      */
-    void validateName(String nombre) throws IntranetException;
+    void validateName(CtTipoCliente tipoCliente) throws IntranetException;
 
     /**
      * Valida si el id introducido existe o es válido, en caos contrario no se puede instroducir a la lista
-     * @param id Integer con el identificador que se quiere instroducido
+     * @param tipoCliente Integer con el identificador que se quiere instroducido
      * @throws IntranetException
      */
-    void validateId(Integer id) throws IntranetException;
+    void validateId(CtTipoCliente tipoCliente) throws IntranetException;
 
     /**
      * coMPRUEBA QUE EL NOMBRE EXISTE DE TIPO CLIENTE

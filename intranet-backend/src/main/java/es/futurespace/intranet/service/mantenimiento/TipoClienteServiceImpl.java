@@ -24,7 +24,6 @@ public class TipoClienteServiceImpl implements TipoClienteService{
     private static final Logger log = FsLogManager.getLogger(TipoClienteServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-
     @Autowired
     private TipoClienteRepository tipoClienteRepository;
 
@@ -58,7 +57,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             /* Chech if tipoDesarrollo is valid*/
             CtTipoCliente tipoCliente = new CtTipoCliente();
             tipoCliente.setIdTiposCliente(idTipoCliente);
-            validateId(idTipoCliente);
+            validateId(tipoCliente);
 
             CtTipoCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteById(idTipoCliente);
 
@@ -85,7 +84,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
         try {
             TipoClienteOnStartupCache tipoclienteCache = TipoClienteOnStartupCache.getInstance();
 
-            validateName(tipoCliente.getNombre());
+            validateName(tipoCliente);
             validateNotExistTipoCliente( tipoCliente, tipoclienteCache);
             CtTipoCliente tipoClienteNew = new CtTipoCliente();
             tipoClienteNew.setNombre(tipoCliente.getNombre());
@@ -109,8 +108,8 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
             /* Check tipoDesarrollo is valid */
-            validateId(tipoCliente.getIdTiposCliente());
-            validateName(tipoCliente.getNombre());
+            validateId(tipoCliente);
+            validateName(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
             CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
@@ -134,7 +133,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
             CtTipoCliente tipoClienteNew=new CtTipoCliente();
             tipoClienteNew.setNombre(nombre);
-            validateName(nombre);
+            validateName(tipoClienteNew);
             CtTipoCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteByName(nombre);
             if (tipoClienteObtenido == null) {
                 throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
@@ -156,7 +155,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
             /* Check tipoDesarrollo is valid */
-            validateId(tipoCliente.getIdTiposCliente());
+            validateId(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
             CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
@@ -199,9 +198,9 @@ public class TipoClienteServiceImpl implements TipoClienteService{
 
 
     @Override
-    public void validateName(String nombre) throws IntranetException{
-        log.debug("[{}] Validando el nombre [{}]",SecurityUtils.getCurrentUserLogin(), nombre);
-        if (nombre == null) {
+    public void validateName(CtTipoCliente tipoCliente) throws IntranetException{
+        log.debug("[{}] Validando el nombre [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getNombre());
+        if (tipoCliente.getNombre() == null) {
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_NAME_NULL);
@@ -209,9 +208,9 @@ public class TipoClienteServiceImpl implements TipoClienteService{
     }
 
     @Override
-    public void validateId(Integer id) throws IntranetException {
-        log.debug("[{}] Validando id [{}]",SecurityUtils.getCurrentUserLogin(), id);
-        if(id == null){
+    public void validateId(CtTipoCliente tipoCliente) throws IntranetException {
+        log.debug("[{}] Validando id [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTiposCliente());
+        if( tipoCliente.getIdTiposCliente()== null){
             log.error("[{}] TipoCliente no existe. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_TIPOCLIENTE);

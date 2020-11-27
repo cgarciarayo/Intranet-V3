@@ -351,7 +351,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/valores',
         name: 'valores',
-        component: Login,
+        component: Valores,
         meta: { requiresAuth: true }
       },
       {

@@ -105,6 +105,7 @@ const messages = {
     tMantenimientoTipoDesarrollo: 'Development Types Management',
     tMantenimientoTipoProyecto: 'Project Type Management',
     tMantenimientoUnidadesEjecucion: 'Execution Units Management',
+    tMantenimientoValores: 'Values Management',
     tNewActivity: 'New Activity',
     tNewCommitment: 'New Commitment',
     tNewContact: 'New Contact',
