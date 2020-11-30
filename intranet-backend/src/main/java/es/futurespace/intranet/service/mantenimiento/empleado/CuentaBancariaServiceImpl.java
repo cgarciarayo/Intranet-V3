@@ -189,18 +189,20 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
     /**
      * Validamos el numero de cuenta bancaria
-     * @param nCuenta
+     * @param nCuenta Numero de cuenta a validar
      */
     public void validarCuentaBancaria(String nCuenta) throws IntranetException {
-
+        log.info("[{}] - validarCuentaBancaria ", SecurityUtils.getCurrentUserLogin());
         try {
             nCuenta = desencriptarCuentaBancariaFront(nCuenta);
         } catch (Exception e) {
             throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_CIPHER);
         }
-        log.info("[{}] - validarCuentaBancaria ", SecurityUtils.getCurrentUserLogin());
         if (nCuenta == null) {
             throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_NULL);
+        }
+        if (!isIbanValid(nCuenta)) {
+            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
         }
         if (nCuenta.equals("")){
             throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_EMPTY);
@@ -232,6 +234,38 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         if (bankAccountNumber.trim().length() != 10){
             throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
         }
+    }
+
+    /**
+     * Metodo para validar que el contenido del iban es correcto
+     * @param iban - iban a validar
+     * @return boolean que indica si es valido o no
+     */
+    private boolean isIbanValid(String iban) {
+        int accountSize = 24;
+        long ibanMax = 999999999;
+        long ibanModule = 97;
+        String trimmed = iban.trim();
+        if (trimmed.length() != accountSize) {
+            return false;
+        }
+        String reformat = trimmed.substring(4) + trimmed.substring(0, 4);
+        long total = 0;
+        for (int i = 0; i < reformat.length(); i++) {
+
+            int charValue = Character.getNumericValue(reformat.charAt(i));
+
+            if (charValue < 0 || charValue > 35) {
+                return false;
+            }
+
+            total = (charValue > 9 ? total * 100 : total * 10) + charValue;
+
+            if (total > ibanMax) {
+                total = (total % ibanModule);
+            }
+        }
+        return (total % ibanModule) == 1;
     }
 
 

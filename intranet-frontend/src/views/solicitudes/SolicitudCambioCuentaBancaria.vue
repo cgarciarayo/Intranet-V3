@@ -186,7 +186,7 @@ export default {
           return (value.toString().length <= 10 || this.$t('lMaxLength10'))
         },
         numeric: value => {
-          return (numericRegex.test(parseInt(value)) || this.$t('lNumeric'))
+          return (numericRegex.test(value) || this.$t('lNumeric'))
         },
         length2ValidationMin: value => {
           return (value.toString().length >= 2 || this.$t('lMinLength2'))
@@ -275,14 +275,14 @@ export default {
     saveItemConfirm () {
       if (this.validate()) {
         this.joinAccountParts()
-        if (this.decryptedNewBankAccount.length === 24) { // Validamos el tamaño del numero completo antes de hacer nada
+        if (this.validationIBAN(this.decryptedNewBankAccount)) { // Validamos el tamaño del numero completo antes de hacer nada
           this.sendNewAccount()
           this.close()
         } else {
           this.$swal({
             icon: 'error',
             title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlertBankAccountSize')
+            text: this.$t('lErrorAlertBankAccountValidation')
           })
         }
       }
@@ -306,7 +306,7 @@ export default {
       this.$swal({
         icon: 'error',
         title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlertBankAccountSize')
+        text: this.$t('lErrorAlert')
       })
     },
     showSuccessMessage (message) {
@@ -315,6 +315,23 @@ export default {
         title: this.$t('tOkAlert'),
         text: message
       })
+    },
+    validationIBAN(decryptedAccount){
+      let esLenght = 24
+      let iban = String(decryptedAccount).toUpperCase().replace(/[^A-Z0-9]/g, '')
+      let code = iban.match(/^([A-Z]{2})(\d{2})([A-Z\d]+)$/)
+      if (!code || iban.length !== esLenght) {
+        return false
+      }
+      let digits = (code[3] + code[1] + code[2]).replace(/[A-Z]/g, function (letter) {
+        return letter.charCodeAt(0) - 55
+      })
+      let checksum = digits.slice(0, 2), fragment
+      for (var offset = 2; offset < digits.length; offset += 7) {
+        fragment = String(checksum) + digits.substring(offset, offset + 7)
+        checksum = parseInt(fragment, 10) % 97
+      }
+      return parseFloat(checksum) === 1;
     }
   },
   computed: {

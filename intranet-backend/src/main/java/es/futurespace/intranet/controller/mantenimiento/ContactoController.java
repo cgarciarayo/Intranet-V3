@@ -1,9 +1,11 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 
+import es.futurespace.intranet.entity.mantenimiento.CtContactos;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
-import es.futurespace.intranet.entity.mantenimiento.Contacto;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.HeaderUtil;
 import org.apache.logging.log4j.LogManager;
@@ -18,7 +20,9 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
-
+/**
+ * Controller que recibe las peticiones relacionadas con Mantenimiento > Contactos
+ */
 @CrossOrigin
 @RestController
 @RequestMapping("/api")
@@ -30,47 +34,35 @@ public class ContactoController {
 	@Autowired
 	ContactosService contactosService;
 
+	/**
+	 * POST /api/contactos
+	 * Metodo para Crear el ctContactos que se le manda en el cuerpo de la peticion
+	 * @param ctContactos - Contaco a Crear
+	 * @return Devuelve una respuesta HTTP que contiene el codigo del resultado y
+	 * si ha sido exitosa el ctContactos Creado
+	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
+	 * o alguna validacion lo lanza
+	 */
 	@RequestMapping(value = "/contactos",
 			method = RequestMethod.POST,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
-	public ResponseEntity<Contacto> createContacto(@RequestBody Contacto contacto) throws IntranetException {
-		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - create contacto", userLoggedIn, RequestMethod.POST);
-		try {
-			Contacto retrievedContactos = contactosService.createContacto(contacto);
-
-			return ResponseEntity.created(new URI(URI + contacto.getId()))
-					.headers(HeaderUtil.createEntityCreationAlert(Contacto.class.getName(),""))
-					.body(retrievedContactos);
-
-		} catch (IntranetException e){
-			httpStatus = HttpStatus.BAD_REQUEST;
-			return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-					(e.getEntityName(), e.getErrorKey(),
-							e.getDefaultMessage())).body(null);
-		} catch (Exception e){
-			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-			return new ResponseEntity<>(httpStatus);
-		} finally{
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+	public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
+		// Comprobamos el usuario en sesion
+		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+			throw new IntranetException(ErroresEnum.FORBIDDEN);
 		}
-	}
-	
-	@RequestMapping(value = "/contactos",
-			method = RequestMethod.PUT,
-			produces = MediaType.APPLICATION_JSON_VALUE)
-//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
-	public ResponseEntity<Contacto> updateContacto(@RequestBody Contacto contacto) throws IntranetException {
-		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - update contacto", userLoggedIn, RequestMethod.POST);
-		try {
-			Contacto retrievedContactos = contactosService.updateContacto(contacto);
 
-			return ResponseEntity.created(new URI(URI + contacto.getId()))
-					.headers(HeaderUtil.createEntityCreationAlert(Contacto.class.getName(),""))
+		String userLogged = SecurityUtils.getCurrentUserLogin();
+		HttpStatus httpStatus = HttpStatus.OK;
+		log.info("[{}] {} - create ctContactos", userLogged, RequestMethod.POST);
+		try {
+			ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+			CtContactos retrievedContactos = contactosService.createContacto(ctContactos);
+
+			return ResponseEntity.created(new URI(URI + ctContactos.getIdContacto()))
+					.headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(),""))
 					.body(retrievedContactos);
 
 		} catch (IntranetException e){
@@ -82,24 +74,76 @@ public class ContactoController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info("[{}] Response {}", userLogged, httpStatus);
 		}
 	}
 
 	/**
-	 * GET /contacto : get all the contacto.
-	 *
-	 * @return the ResponseEntity with status 200 (OK) and the list of
-	 *         contacto in body
+	 * PUT /api/contactos
+	 * Metodo para editar el ctContactos que se le manda en el cuerpo de la peticion
+	 * @param ctContactos - Contaco a editar con los datos ya modificados
+	 * @return Devuelve una respuesta HTTP que contiene el codigo del resultado y
+	 * si ha sido exitosa el ctContactos editado
+	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
+	 * o alguna validacion lo lanza
 	 */
+	@RequestMapping(value = "/contactos",
+			method = RequestMethod.PUT,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
+	public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
+		// Comprobamos el usuario en sesion
+		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+			throw new IntranetException(ErroresEnum.FORBIDDEN);
+		}
+
+		String userLogged = SecurityUtils.getCurrentUserLogin();
+		HttpStatus httpStatus = HttpStatus.OK;
+		log.info("[{}] {} - update ctContactos", userLogged, RequestMethod.POST);
+		try {
+			ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+			CtContactos retrievedContactos = contactosService.updateContacto(ctContactos);
+
+			return ResponseEntity.created(new URI(URI + ctContactos.getIdContacto()))
+					.headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(),""))
+					.body(retrievedContactos);
+
+		} catch (IntranetException e){
+			httpStatus = HttpStatus.BAD_REQUEST;
+			return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+					(e.getEntityName(), e.getErrorKey(),
+							e.getDefaultMessage())).body(null);
+		} catch (Exception e){
+			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+			return new ResponseEntity<>(httpStatus);
+		} finally{
+			log.info("[{}] Response {}", userLogged, httpStatus);
+		}
+	}
+
+	/**
+	 *  GET /api/contactos/
+	 * Metodo para obtener la lista de contactos almacenada en base de datos
+	 * @return Devuelve una respuesta HTTP que contiene el codigo del resultado y
+	 * si ha sido exitosa la lista de contactos
+	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
+	 * o alguna validacion lo lanza
+	 * */
 	@RequestMapping(value = "/contactos",
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
-    public ResponseEntity<List<Contacto>> getAllContacto() throws IntranetException{
+    public ResponseEntity<List<CtContactos>> getAllContacto() throws IntranetException{
+		// Comprobamos el usuario en sesion
+		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+			throw new IntranetException(ErroresEnum.FORBIDDEN);
+		}
+
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		log.info("[{}] {} - all Contactos", userLoggedIn, RequestMethod.GET);
-		List<Contacto> resultList;
+		List<CtContactos> resultList;
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try{
 			resultList = contactosService.getAllContactos();
@@ -117,18 +161,33 @@ public class ContactoController {
 		}
 	}
 
+	/**
+	 * GET /api/contactos/{id}
+	 * Metodo para obtener el contacto con el id indicado en el path de la peticion
+	 * @param id del contacto a obtener
+	 * @return Devuelve una respuesta HTTP que contiene el codigo del resultado y
+	 * si ha sido exitosa el contacto solicitado
+	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
+	 * o alguna validacion lo lanza
+	 */
 	@RequestMapping(value = "/contactos/{id}",
 			method = RequestMethod.GET,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
-	public ResponseEntity<Contacto> getContacto (@PathVariable Integer id) {
-		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+	public ResponseEntity<CtContactos> getContacto (@PathVariable Integer id) throws IntranetException {
+		// Comprobamos el usuario en sesion
+		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+			throw new IntranetException(ErroresEnum.FORBIDDEN);
+		}
+
+		String userLogged = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
-			log.info("[{}] {} - get Contacto [{}]", userLoggedIn, RequestMethod.GET, id);
-			Contacto contacto = contactosService.getContacto(id);
+			log.info("[{}] {} - get CtContactos [{}]", userLogged, RequestMethod.GET, id);
+			CtContactos ctContactos = contactosService.getContacto(id);
 			httpStatus = HttpStatus.OK;
-			return new ResponseEntity<>(contacto, httpStatus);
+			return new ResponseEntity<>(ctContactos, httpStatus);
 		} catch (IntranetException e){
 			httpStatus = HttpStatus.BAD_REQUEST;
 			return new ResponseEntity<>(httpStatus);
@@ -136,21 +195,36 @@ public class ContactoController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info("[{}] Response {}", userLogged, httpStatus);
 		}
 	}
 
-	@RequestMapping(value = "/contactos/{id}",
+	/**
+	 * Delete /api/contactos
+	 * Metodo para eliminar el contacto indicado por parametros
+	 * @param idContacto ID del contacto a elimianr
+	 * @param idCliente ID del ciente asociado al contacto a eliminar
+	 * @return Devuelve una respuesta HTTP que contiene el codigo del resultado
+	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
+	 * 	 * o alguna validacion lo lanza
+	 */
+	@RequestMapping(value = "/contactos",
 			method= RequestMethod.DELETE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-	public ResponseEntity<Void> bajaContactos(@PathVariable Integer id){
-		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+	public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto, @RequestParam("idCliente") long idCliente) throws IntranetException {
+		// Comprobamos el usuario en sesion
+		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+			throw new IntranetException(ErroresEnum.FORBIDDEN);
+		}
+
+		String userLogged = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - baja Contactos id[{}]", userLoggedIn, RequestMethod.DELETE, id);
+		log.info("[{}] {} - baja Contactos id[{}]", userLogged, RequestMethod.DELETE, idContacto);
 		try {
-			contactosService.borrarContacto(id);
-			return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Contacto.class.getName(), "")).build();
+			contactosService.deleteContacto(idContacto,idCliente);
+			return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtContactos.class.getName(), "")).build();
 		} catch (IntranetException e){
 			httpStatus = HttpStatus.BAD_REQUEST;
 			return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
@@ -160,7 +234,7 @@ public class ContactoController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info("[{}] Response {}", userLogged, httpStatus);
 		}
 	}
 }
