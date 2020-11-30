@@ -49,6 +49,7 @@ const messages = {
     lFooterOf: 'de',
     lLoading: 'Cargando... Por favor, espere',
     lMaxLengthAbbreviation: 'Longitud máxima 4 caracteres',
+    lMaxLengthDefault: 'Longitud máxima alcanzada',
     lModificationDate: 'Fecha de Modificación',
     lName: 'Nombre',
     lNumeric: 'Valor Numerico Requerido',

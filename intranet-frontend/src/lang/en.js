@@ -35,6 +35,7 @@ const messages = {
     lFooterOf: 'of',
     lLoading: 'Loading... Please wait',
     lMaxLengthAbbreviation: 'Maximum length 4 characters',
+    lMaxLengthDefault: 'Maximum length',
     lModificationDate: 'Modification Date',
     lName: 'Name',
     lNumeric: 'Number Required',
