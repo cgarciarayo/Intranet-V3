@@ -280,6 +280,13 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
+        if(tipoDesarrollo.getNombre().length() >= 50){
+            log.error("[{}] tipo de desarrollo con nombre[{}] demasiado largo. nombre no puede conetener mas de 50 caracteres. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    tipoDesarrollo.getNombre(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        }
     }
 
     /**
