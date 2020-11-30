@@ -96,7 +96,8 @@ public enum ErroresEnum {
     PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE("1692", "Mdifying non-existing Sell Probability"),
     PROBABILIDAD_VENTAS_PROBABILITY_NULL("1693", "Sell Probability probability is null"),
     PROBABILIDAD_VENTAS_PROBABILITY_NOT_A_NUMBER("1694", "Sell Probability probability is not a number"),
-    INVALID_ID_PROBABILIDAD_VENTAS("1695", "Inavilid Sell Probability id"),
+    INVALID_ID_PROBABILIDAD_VENTAS("1695", "Invalid Sell Probability id"),
+    PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED("1696", "Sell Probability above 100%"),
 
     //Modulo CtPuestos (1710 - 1719)
     PUESTOS_NOT_FOUND("1710", "Position not found"),
