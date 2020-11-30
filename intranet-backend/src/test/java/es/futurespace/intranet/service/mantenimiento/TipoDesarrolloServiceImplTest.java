@@ -196,6 +196,40 @@ public class TipoDesarrolloServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
+    @Test
+    /**
+     * Crea un tipo de desarrollo con nombre con mas de 50 caracteres
+     * @Result Lanza IntranetExcepcion MAX_LENGTH_FIELD_EXCEEDED
+     */
+    public void givenLongNameWhenUpdateTipoDesarrolloThenThrowException() throws Exception {
+        //Given
+        String nombre = "";
+        for (int i=0; i<50; i++){
+            nombre += "A";
+        }
+
+        CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
+        tipoDesarrollo.setNombre(nombre);
+        tipoDesarrollo.setIdTipoDesarrollo(ID);
+
+        TipoDesarrolloOnStartupCache tipoDesarrolloOnStartupCache = Mockito.mock(TipoDesarrolloOnStartupCache.class);
+
+        when(tipoDesarrolloOnStartupCache.getTipoDesarrolloById(any())).thenReturn(tipoDesarrollo);
+        when(tipoDesarrolloRepository.save(tipoDesarrollo)).thenReturn(tipoDesarrollo);
+        when(TipoDesarrolloOnStartupCache.getInstance()).thenReturn(tipoDesarrolloOnStartupCache);
+
+        //When
+        Exception exception = null;
+        try{
+            tipoDesarrolloService.createTipoDesarrollo(tipoDesarrollo);
+        } catch (Exception e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
     /**
      * Actualiza un tipo de desarrollo que no existe por otro valido
      * @Result Lanza IntranetException TipoDesarrolloNotExist
