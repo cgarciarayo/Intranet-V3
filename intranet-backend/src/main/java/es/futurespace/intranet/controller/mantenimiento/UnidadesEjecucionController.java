@@ -19,7 +19,7 @@ import java.net.URISyntaxException;
 import java.util.List;
 
 /**
- * REST controller for managing UnidadesEjecucion.
+ * Controller para gestionar las unidades de ejecucion
  */
 @RestController
 @RequestMapping("/api")
@@ -33,12 +33,12 @@ public class UnidadesEjecucionController {
 
 
 	/**
-	 * POST  /unidadesEjecucion :Create new Unidad de Ejecucion
-	 * @param unidadEjecucion --> type of Unidad de Ejecucion to create
-     * @return ResponseEntity with status 201 (Created) + body of the new unidad de ejecucion, or
-     *         ResponseEntity with status 400 (Bad Request) if the unidad de ejecucion already exists
-     *         ResponseEntity with status 500 (Internal Server Error)  if the unidad de ejecucion couldn't be created
-     * @throws URISyntaxException if the Location URI syntax is incorrect
+	 * POST  /unidadesEjecucion
+     * Metodo que crea una nueva undiad de ejecucion
+	 * @param unidadEjecucion Unidad de Ejecucion a crear
+     * @return ResponseEntity con status 201 (Created) y body de la nueva unidad de ejecucion
+     *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
+     *         ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
 	 */
 	@RequestMapping(value = "/unidadesEjecucion",
 			method= RequestMethod.POST,
@@ -69,12 +69,12 @@ public class UnidadesEjecucionController {
 
 
     /**
-     * PUT  /unidadesEjecucion :Update Unidad de Ejecucion
-     * @param unidadEjecucion --> type of Unidad de Ejecucion to be  updated
-     * @return ResponseEntity with status 200 (OK) + body of the updated unidad de ejecucion, or
-     *         ResponseEntity with status 400 (Bad Request) if the unidad de ejecucion wasn't valid
-     *         ResponseEntity with status 500 (Internal Server Error) if the unidad de ejecucion couldn't be updated
-     * @throws URISyntaxException if the Location URI syntax is incorrect
+     * PUT  /unidadesEjecucion
+     * Metodo que actualiza la unidad de ejecucion que se pasa por parametro
+     * @param unidadEjecucion Unidad de Ejecucion a actualizar
+     * @return ResponseEntity con status 200 (OK) y body de la unidad de ejecucion actualizada
+     *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
+     *         ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
      */
     @RequestMapping(value = "/unidadesEjecucion",
             method= RequestMethod.PUT,
@@ -105,13 +105,13 @@ public class UnidadesEjecucionController {
 
 
     /**
-     * GET  api/unidadesEjecucion Get Unidades Ejecucion activas or not
-     *
-     * @return ResponseEntity object with status 200 (OK) +  body the unidadEjecución activas/inactivas
-     *         ResponseEntity with status 400 (Bad Request) or
-     *         ResponseEntity with status 500 (Internal Server Error)
+     * GET  api/unidadesEjecucion
+     * Metodo que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
+     * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
+     * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
      */
-
     @RequestMapping(value = "/unidadesEjecucion",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -148,12 +148,12 @@ public class UnidadesEjecucionController {
     }
 
     /**
-     * DELETE  /unidadesEjecucion/:id Delete Unidad de Ejecución by Id
-     *
-     * @param id of the Unidad de Ejecución to be deleted
-     * @return  ResponseEntity with status 200 (OK)
-     *          ResponseEntity with status 400 (Bad Request) or
-     *          ResponseEntity with status 500 (Internal Server Error)
+     * DELETE  /unidadesEjecucion/:id
+     * Metodo que borra de manera logica la unidad de ejecucion a partir de su id
+     * @param id de la unidad de ejecucion a borrar
+     * @return  ResponseEntity con status 200 (OK)
+     *          ResponseEntity con status 400 (Bad Request)
+     *          ResponseEntity con status 500 (Internal Server Error)
      */
 	@RequestMapping(value = "/unidadesEjecucion/{id}",
 		method= RequestMethod.DELETE,

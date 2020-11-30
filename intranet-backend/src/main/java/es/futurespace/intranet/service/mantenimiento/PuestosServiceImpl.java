@@ -17,6 +17,9 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * Clase que implementa interfaz PuestosService para la gestion de operaciones relativas a Puestos
+ */
 @Service
 public class PuestosServiceImpl implements PuestosService {
 
@@ -27,7 +30,7 @@ public class PuestosServiceImpl implements PuestosService {
     private PuestosRepository puestosRepository;
 
     /**
-     * Método que obtiene una lista con todos los puestos de la Base de Datos
+     * Metodo que obtiene una lista con todos los puestos de la Base de Datos
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de CtPuestos
      */
@@ -49,7 +52,7 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Método que obtiene un puesto en función del id pasado por parámetro
+     * Metodo que obtiene un puesto en función del id pasado por parámetro
      * @param idPuesto id del puesto que se quiere obtener
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return el puesto que coincide con el id pasado por parámetro
@@ -77,11 +80,11 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Método para dar de alta un nuevo puesto
+     * Metodo para dar de alta un nuevo puesto
      * @param puestos Puesto que se va a insertar en Base de Datos
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return el puesto que se da de alta
-     * @throws Exception en el caso de que no se pueda dar de alta (descripción o costeHora nulos, o ya
+     * @throws Exception en el caso de que no se pueda dar de alta (nombre o costeHora nulos, o ya
      * exista el puesto)
      */
     @Override
@@ -89,19 +92,17 @@ public class PuestosServiceImpl implements PuestosService {
         try {
             log.debug("[{}] {}", userLoggedIn, puestos);
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
-            //validacion
-            String description = puestos.getNombre();
+
+            String nombre = puestos.getNombre();
             BigDecimal costPerHour = puestos.getCosteHora();
-            validateDescription(description, userLoggedIn);
-            log.debug("[{}] Buscando puestos con descripcion=[{}]", userLoggedIn, description);
-            if (PuestosCache.getPuestosByDesc(description) != null){
-                log.error("[{}] puesto con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}",
-                        userLoggedIn, description, puestos.getIdPuesto(), IntranetException.class.getSimpleName());
+            validateNombre(nombre, userLoggedIn);
+            log.debug("[{}] Buscando puestos con nombre=[{}]", userLoggedIn, nombre);
+            if (PuestosCache.getPuestosByDesc(nombre) != null){
+                log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                        userLoggedIn, nombre, puestos.getIdPuesto(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
             }
-            //añadimos usuario y fecha de creación al objeto
             puestos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            // puestos.setAbreviatura("");
 
             puestos = puestosRepository.save(puestos);
             log.debug("[{}] CtPuestos = {}",userLoggedIn, puestos);
@@ -116,12 +117,12 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Método para actualizar un Puesto
+     * Metodo para actualizar un Puesto
      * @param puestos Puesto modificado para actualizar en Base de datos
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return el puesto modificado
-     * @throws Exception en el caso de que no se pueda modificar (descripción o costeHora nulos, o ya
-     * exista la descripción)
+     * @throws Exception en el caso de que no se pueda modificar (nombre o costeHora nulos, o ya
+     * exista la nombre)
      */
     @Override
     public CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
@@ -129,15 +130,15 @@ public class PuestosServiceImpl implements PuestosService {
             log.debug("[{}] {}", userLoggedIn, puestos);
             PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
             int idPuesto = puestos.getIdPuesto();
-            String description = puestos.getNombre();
+            String nombre = puestos.getNombre();
             String abreviatura = puestos.getAbreviatura();
             CtPuestos result = PuestosCache.getPuestosById(puestos.getIdPuesto());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
             }
             //validacion
-            validateDescription(description, userLoggedIn);
-            validateDescriptionExists(PuestosCache, idPuesto, description, abreviatura, userLoggedIn);
+            validateNombre(nombre, userLoggedIn);
+            validateNombreExists(PuestosCache, idPuesto, nombre, abreviatura, userLoggedIn);
             log.debug("[{}] Actualizando puestos con id[{}]", userLoggedIn, puestos.getIdPuesto());
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
@@ -156,7 +157,7 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Método para dar de baja un Puesto
+     * Metodo para dar de baja de manera logica un Puesto
      * @param idPuesto id del puesto al que se quiere dar de baja
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return el puesto dado de baja
@@ -192,29 +193,32 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Método para validar que la descripción de un puesto no sea nula
-     * @param description descripción de un puesto
+     * Metodo para validar que el nombre de un puesto no sea nulo
+     * @param nombre nombre del puesto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException si la descripción es nula
+     * @throws IntranetException si el nombre es nulo o su tamaño es superior al permitido
      */
-    @Override
-    public void validateDescription(String description, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando descripcion [{}]",userLoggedIn, description);
-        if(description == null){
-            log.error("[{}] El campo descripcion no esta especificado. Lanzando {}", userLoggedIn, 
+    private void validateNombre(String nombre, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
+        if(nombre == null){
+            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
+        }
+        if (nombre.length() > 60){
+            log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
 
     /**
-     * Método para validar que el id de un puesto no sea nulo
+     * Metodo para validar que el id de un puesto no sea nulo
      * @param idPuesto id del puesto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el id no existe
      */
-    @Override
-    public void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException{
+    private void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idPuesto);
         if(idPuesto == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, 
@@ -224,18 +228,17 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Método para validar si la descripción de un puesto que se va a modificar ya existe en un puesto no dado de baja
+     * Metodo para validar si la nombre de un puesto que se va a modificar ya existe en un puesto no dado de baja
      * @param PuestosCache lista con todos los puestos en caché
      * @param idPuesto id del puesto
-     * @param nombre descripción del puesto
+     * @param nombre nombre del puesto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException
      */
-    @Override
-    public void validateDescriptionExists(PuestosOnStartupCache PuestosCache, int idPuesto, String nombre,
+    private void validateNombreExists(PuestosOnStartupCache PuestosCache, int idPuesto, String nombre,
                                           String abreviatura, String userLoggedIn) throws IntranetException {
         CtPuestos puestos = PuestosCache.getPuestosByDesc(nombre);
-        if(puestos != null && descriptionExists(puestos, nombre, abreviatura, idPuesto)){
+        if(puestos != null && nombreExists(puestos, nombre, abreviatura, idPuesto)){
             log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, nombre, idPuesto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
@@ -245,8 +248,8 @@ public class PuestosServiceImpl implements PuestosService {
     /**
      * Metodo para recuperar todos los puestos activos
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return
-     * @throws IntranetException
+     * @return listado de objetos Ctpuestos con los puestos activos
+     * @throws IntranetException en el caso de que no pueda recuperarse el listado de puestos activos
      */
     @Override
     public List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException {
@@ -262,13 +265,13 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Método que define si una descripción es válida
+     * Metodo que define si un nombre es valido
      * @param puestos el puesto que se quiere comprobar
-     * @param nombre la nueva descripción del puesto
+     * @param nombre el nombre del puesto
      * @param idPuesto id del puesto
-     * @return true si la descripción existe para un puesto no dado de baja
+     * @return true si el nombre existe para un puesto no dado de baja
      */
-    private static boolean descriptionExists(CtPuestos puestos, String nombre, String abreviatura, int idPuesto){
+    private static boolean nombreExists(CtPuestos puestos, String nombre, String abreviatura, int idPuesto){
         return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null &&
                 puestos.getAbreviatura().equals(abreviatura) && !puestos.getIdPuesto().equals(idPuesto);
     }

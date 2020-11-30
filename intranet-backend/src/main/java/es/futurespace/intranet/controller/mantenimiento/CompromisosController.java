@@ -18,6 +18,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
+/**
+ * Controller para gestionar los Compromisos
+ */
 @Controller
 @RequestMapping("/api")
 @CrossOrigin
@@ -31,15 +34,18 @@ public class CompromisosController {
 	private static final String URLCOMPROMISO = "/api/compromiso/";
 
 	/**
-	 * POST  /compromiso :Crear un nuevo compromiso
-	 *
-	 * @param compromiso
+	 * POST  /compromiso
+	 * Metodo que crea un nuevo compromiso
+	 * @param compromiso Parametro con toda la informacion necesaria para crear el compromiso
+	 * @return ResponseEntity con status 201 (Created) y body del nuevo compromiso
+	 *         ResponseEntity con status 400 (Bad Request) si el compromiso ya existe
+	 *         ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo crear
 	 */
 	@RequestMapping(value = "/compromiso",
 			method = RequestMethod.POST,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) throws URISyntaxException {
+	public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) {
 
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
@@ -66,6 +72,14 @@ public class CompromisosController {
 
 	/**
 	 * GET  /compromiso : Devuelve todos los estados
+	 */
+	/**
+	 * GET  api/unidadesEjecucion
+	 * Metodo que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
+	 * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
+	 * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
+	 *         ResponseEntity con status 400 (Bad Request)
+	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
 	@RequestMapping(value = "/compromiso",
 			method = RequestMethod.GET,
@@ -97,7 +111,12 @@ public class CompromisosController {
 	}
 
 	/**
-	 * PUT  /compromiso : Actualizar estados
+	 * PUT  /compromiso
+	 * Metodo que actualiza el compromiso pasado por parametro
+	 * @param compromiso el compromiso a actualizar
+	 * @return ResponseEntity con status 200 (OK) y body del compromiso actualizado
+	 *         ResponseEntity con status 400 (Bad Request) si el compromiso no es valido
+	 *         ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo actualizar
 	 */
 	@RequestMapping(value = "/compromiso",
 			method = RequestMethod.PUT,
@@ -127,7 +146,12 @@ public class CompromisosController {
 	}
 
 	/**
-	 * GET  /compromiso/:id :Devuelve un estado
+	 * GET  /compromiso/:id
+	 * Metodo que devuelve un compromiso a partir del id
+	 * @param id  parametro identificativo del compromiso
+	 * @return ResponseEntity con status 200 (OK) y body con el compromiso
+	 *         ResponseEntity con status 400 (Bad Request)
+	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
 	@RequestMapping(value = "/compromiso/{id}",
 			method = RequestMethod.GET,
@@ -137,10 +161,10 @@ public class CompromisosController {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
-			log.info("[{}] {} - puestos [{}]", userLoggedIn, RequestMethod.GET, id);
-			CtCompromisos puestos = compromisosService.getCompromiso(id, userLoggedIn);
+			log.info("[{}] {} - compromisos [{}]", userLoggedIn, RequestMethod.GET, id);
+			CtCompromisos compromiso = compromisosService.getCompromiso(id, userLoggedIn);
 			httpStatus = HttpStatus.OK;
-			return new ResponseEntity<>(puestos, httpStatus);
+			return new ResponseEntity<>(compromiso, httpStatus);
 		} catch (IntranetException e){
 			httpStatus = HttpStatus.BAD_REQUEST;
 			return new ResponseEntity<>(httpStatus);
@@ -153,7 +177,12 @@ public class CompromisosController {
 	}
 
 	/**
-	 * DELETE  /compromiso/:id : actualizar la fecha de baja
+	 * DELETE  /compromiso/:id
+	 * Metodo que borra de manera logica el compromiso a partir de su id
+	 * @param id id del compromiso a borrar de manera logica
+	 * @return  ResponseEntity con status 200 (OK)
+	 *          ResponseEntity con status 400 (Bad Request)
+	 *          ResponseEntity con status 500 (Internal Server Error)
 	 */
 	@RequestMapping(value = "/compromiso/{id}",
 			method = RequestMethod.DELETE,

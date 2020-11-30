@@ -16,6 +16,9 @@ import org.springframework.stereotype.Service;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * Clase que implementa interfaz CompromisosService para la gestion de operaciones relativas a Compromisos
+ */
 @Service
 public class CompromisosServiceImpl implements CompromisosService{
 
@@ -25,7 +28,12 @@ public class CompromisosServiceImpl implements CompromisosService{
     @Autowired
     private CompromisoRepository compromisoRepository;
 
-
+    /**
+     * Metodo que obtiene todos los compromisos existentes
+     * @param userLoggedIn String con el usuario logado
+     * @return listado de objetos CtCompromisos con los compromisos existentes
+     * @throws IntranetException
+     */
     @Override
     public List<CtCompromisos> getAllCompromisos(String userLoggedIn) throws IntranetException {
         try {
@@ -44,22 +52,34 @@ public class CompromisosServiceImpl implements CompromisosService{
         }
     }
 
-
+    /**
+     * Metodo que obtiene todos los compromisos activos
+     * @param userLoggedIn String con el usuario logado
+     * @return listado de objetos CtCompromisos con los compromisos activos
+     * @throws IntranetException
+     */
     @Override
-    public List<CtCompromisos> getCompromisosActiveList(String trid) throws IntranetException{
+    public List<CtCompromisos> getCompromisosActiveList(String userLoggedIn) throws IntranetException{
         try{
             List<CtCompromisos> compromisosActivosList = compromisoRepository.searchActives();
-            log.debug("[{}] compromisosActivosList.size = {}", trid, compromisosActivosList.size());
+            log.debug("[{}] compromisosActivosList.size = {}", userLoggedIn, compromisosActivosList.size());
 
             return compromisosActivosList;
 
         } catch (Exception e){
-            log.error("[{}] {} : {}", trid, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", trid, Utilities.printStackTrace(e));
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw  e;
         }
     }
 
+    /**
+     * Metodo que da de alta un compromiso
+     * @param compromiso objeto CtCompromisos con la informacion del compromiso a dar de alta
+     * @param userLoggedIn String con el usuario logado
+     * @return objeto CtCompromiso creado
+     * @throws Exception
+     */
     @Override
     public CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception {
         try {
@@ -87,6 +107,13 @@ public class CompromisosServiceImpl implements CompromisosService{
         }
     }
 
+    /**
+     * Metodo que actualiza un compromiso
+     * @param compromiso objeto CtCompromisos con la información del compromiso a actualizar
+     * @param userLoggedIn String con el usuario logado
+     * @return objeto CtCompromiso actualizado
+     * @throws Exception
+     */
     @Override
     public CtCompromisos updateCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception {
         try {
@@ -121,6 +148,13 @@ public class CompromisosServiceImpl implements CompromisosService{
         }
     }
 
+    /**
+     * Metodo que da de baja de manera logica un compromiso
+     * @param idCompromiso id del compromiso a dar de baja
+     * @param userLoggedIn String con el usuario logado
+     * @return objeto CtCompromiso dado de baja
+     * @throws Exception
+     */
     @Override
     public CtCompromisos bajaCompromiso(Integer idCompromiso, String userLoggedIn) throws Exception {
         try{
@@ -149,8 +183,13 @@ public class CompromisosServiceImpl implements CompromisosService{
     }
 
 
-
-
+    /**
+     * Metodo que obtiene un compromiso a partir de su id
+     * @param idCompromiso id del compromiso a buscar
+     * @param userLoggedIn String con el usuario logado
+     * @return objeto CtCompromiso con la informacion del compromiso encontrado
+     * @throws IntranetException
+     */
     @Override
     public CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException{
         try {
@@ -173,16 +212,32 @@ public class CompromisosServiceImpl implements CompromisosService{
     }
 
 
-
-    public void validateNombre(String nombre, String trid) throws IntranetException{
-        log.debug("[{}] Validando nombre [{}]",trid, nombre);
+    /**
+     * Metood auxiliar que valida que el nombre a asignar no este vacio y no supere la longitud maxima
+     * @param nombre
+     * @param userLoggedIn
+     * @throws IntranetException
+     */
+    public void validateNombre(String nombre, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
         if (nombre == null) {
-            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", trid,
+            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
+        if (nombre.length() > 18){
+            log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        }
     }
 
+    /**
+     * Metodo auxiliar que valida el campo id del compromiso
+     * @param idCompromiso
+     * @param userLoggedIn
+     * @throws IntranetException
+     */
     public void validateId(Integer idCompromiso, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idCompromiso);
         if(idCompromiso == null){
