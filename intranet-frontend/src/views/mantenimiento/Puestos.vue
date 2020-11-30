@@ -58,7 +58,7 @@
                           >
                             <v-text-field
                               v-model.trim="editedItem.nombre"
-                              :rules="[rules.validations.required, rules.validations.notEmptyText]"
+                              :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lPosition')"
                             ></v-text-field>
@@ -160,6 +160,9 @@ export default {
         validations: validations,
         maxLengthAbbreviation: value => {
           return ((!value || (value) && (value.trim().length <= 4))) || this.$t('lMaxLengthAbbreviation')
+        },
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
         },
       },
       footerProps: {
