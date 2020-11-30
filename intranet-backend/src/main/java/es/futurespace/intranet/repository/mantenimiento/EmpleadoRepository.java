@@ -11,6 +11,10 @@ import javax.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
+/**
+ * Esta clase es el repository de Empleados que sirve de interfaz para realizar operaciones con la base de datos y la tabla
+ * EM_EMPLEADOS
+ */
 @Repository
 @Transactional
 public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
@@ -27,7 +31,11 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
           + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.name = :role) ORDER BY e.idEmpleadoCia ")
   List<Empleado> findEmpleadosWithRol2(@Param("fechaActual") Date fechaActual, @Param("role") String role);
 
-  //Actualiza el numero de cuenta del usuario logeado cogiendolo desde su email
+  /**
+   * Query para actualiar el numero de cuenta de un empleado
+   * @param email - email del empleado al que se le quiere actualizar la cuenta
+   * @param encriptada - Numero de cuenta del empleado encritpado con el algoritmo de encriptado para bbdd
+   */
   @Modifying
   @Query("UPDATE Empleado e SET e.numeroCuentaBancaria =:encriptada  WHERE e.email =:email")
   void updateCuenta(@Param("email") String email, @Param("encriptada") String encriptada);

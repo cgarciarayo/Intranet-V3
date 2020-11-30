@@ -146,10 +146,11 @@ public enum ErroresEnum {
     EU_NOT_FOUND_TO_UPDATE("1786", "Modifying non existing Project Type"),
 
     //Contactos (1790 - 1799)
-    CONTACTOS_NOT_FOUND("1790", "Contacto not found"),
-    CONTACTO_ALREADY_EXISTS("1791", "Contacto already exists"),
-    CONTACTO_NOT_FOUND_TO_UPDATE("1792", "Modifying non-existing Contacto"),
-    INVALID_ID_CONTACTO("1793", "Invalid Contacto id");
+    CONTACTOS_NOT_FOUND("1790", "CtContactos not found"),
+    CONTACTO_ALREADY_EXISTS("1791", "CtContactos already exists"),
+    CONTACTO_NOT_FOUND_TO_UPDATE("1792", "Modifying non-existing CtContactos"),
+    INVALID_ID_CONTACTO("1793", "Invalid CtContactos id"),
+    INVALID_ID_CLIENTE_ONCONTACTO("1794", "Invalid id Cliente on CtContactos");
 
     //Modulo fichajes (1800 - 1899)
 

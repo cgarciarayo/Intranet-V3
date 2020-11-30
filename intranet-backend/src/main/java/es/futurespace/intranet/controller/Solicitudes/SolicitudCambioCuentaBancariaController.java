@@ -32,7 +32,7 @@ public class SolicitudCambioCuentaBancariaController {
     private CuentaBancariaService cuentaBancariaService;
 
     /**
-     *  GET /mostrarCuentaBancariaEmpleado
+     *  GET /api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado
      * Metodo para mostrar la cuenta bancaria almacenada en base de datos de un empleado en el panel
      * de solicitud de cambio de cuenta bancaria
      *
@@ -66,7 +66,7 @@ public class SolicitudCambioCuentaBancariaController {
 
     /**
      * POST /api/Solicitudes/SolicitudCambioCuentaBancariaService/actualizarCuentaBancariaEmpleado
-     * Metodo para actualizar el numero de cuneta bancaria de un empleado (Solicitud de cambio de cuenta bancaria)
+     * Metodo para actualizar el numero de cuenta bancaria de un empleado (Solicitud de cambio de cuenta bancaria)
      * @param  nCuenta que el usuario quiere utilizar como nuevo número de cuenta.
      * El numero de cuenta debe estar cifrado con el algoritmo de cifrado utilizado en front
      * y que corresponde con el algoritmo de la clase java CryptographyUtils
