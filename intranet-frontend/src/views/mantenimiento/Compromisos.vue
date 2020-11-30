@@ -144,11 +144,8 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        // costeHora: null,
         nombre: '',
         idCompromiso: -1
-        // idPuesto: -1,
-        // idCiaUsuarioAlta: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
@@ -162,9 +159,6 @@ export default {
         idCompromiso: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: ''
-        // idPuesto: -1,
-        // idCiaUsuarioAlta: '',
-        // idCiaUsuarioModi: ''
       }
     }
   },
@@ -245,7 +239,6 @@ export default {
     },
     deleteCommitment () {
       compromisosService.deleteCommitment(this.editedItem.idCompromiso)
-      // cambiar id por idCompromiso
         .then((response) => {
           console.log(response)
           this.getCommitments(this.filterActive)
