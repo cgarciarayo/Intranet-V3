@@ -20,6 +20,7 @@ public enum ErroresEnum {
     FORBIDDEN("1002", "Acceso denegado"),
     UNAUTHORIZED_ROL("1003", "Rol no autorizado"),
     NAME_NULL("1004", "null name"),
+    MAX_LENGTH_FIELD_EXCEEDED("1005", "Maximum length exceeded"),
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
     INVALID_PROJECT_CODE("1100", "Código de proyecto no válido"),
