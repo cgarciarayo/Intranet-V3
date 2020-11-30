@@ -196,19 +196,21 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             }
     }
 
-
-    @Override
-    public void validateName(CtTipoCliente tipoCliente) throws IntranetException{
+    private void validateName(CtTipoCliente tipoCliente) throws IntranetException{
         log.debug("[{}] Validando el nombre [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getNombre());
         if (tipoCliente.getNombre() == null) {
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_NAME_NULL);
         }
+        if (tipoCliente.getNombre().length() > 100) {
+            log.error("[{}] El campo nombre excede el máximo permitido. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        }
     }
 
-    @Override
-    public void validateId(CtTipoCliente tipoCliente) throws IntranetException {
+    private void validateId(CtTipoCliente tipoCliente) throws IntranetException {
         log.debug("[{}] Validando id [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTiposCliente());
         if( tipoCliente.getIdTiposCliente()== null){
             log.error("[{}] TipoCliente no existe. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
@@ -217,8 +219,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
         }
     }
 
-    @Override
-    public void validateNameExists(CtTipoCliente tipoCliente,TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
+    private void validateNameExists(CtTipoCliente tipoCliente,TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
         CtTipoCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
         CtTipoCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
