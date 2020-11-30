@@ -135,7 +135,7 @@ export default {
       rules: {
         validations: validations,
         maxLengthName: value => {
-          return ((value) && (value.trim().length <= 18)) || this.$t('lMaxLengthDefault')
+          return ((value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
         },
       },
       footerProps: {
