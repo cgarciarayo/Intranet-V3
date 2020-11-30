@@ -291,42 +291,4 @@ public class TipoActividadServiceImplTest {
         //then
         Assert.assertEquals(listedTiposActividad, tiposActividadesList);
     }
-
-    // VALIDATIONS
-
-    /**
-     * Valida que el nombre de TipoActividad no sea nombre = null
-     */
-    @Test
-    public void givenNullNameWhenValidateNameThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            tipoActividadService.validateName(null, ID_CIA_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    /**
-     * Valida que el id de TipoActividad no sea null
-     */
-    @Test
-    public void givenNullIdWhenValidateIdThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            tipoActividadService.validateId(null, ID_CIA_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
 }

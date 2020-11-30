@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -67,27 +66,4 @@ public interface TipoClienteService {
      * @throws IntranetException
      */
     CtTipoCliente findTipoclienteById (Integer idTipoCliente) throws IntranetException;
-
-    /**
-     * Validamos que el nombre introducido no es null, en caso de que el campo esté vacío no se puede introducir en la BDD
-     * @param tipoCliente string con el nombre que se ha instroducido
-
-     * @throws IntranetException
-     */
-    void validateName(CtTipoCliente tipoCliente) throws IntranetException;
-
-    /**
-     * Valida si el id introducido existe o es válido, en caos contrario no se puede instroducir a la lista
-     * @param tipoCliente Integer con el identificador que se quiere instroducido
-     * @throws IntranetException
-     */
-    void validateId(CtTipoCliente tipoCliente) throws IntranetException;
-
-    /**
-     * coMPRUEBA QUE EL NOMBRE EXISTE DE TIPO CLIENTE
-     * @param tipoCliente
-     * @param tipoClienteCache
-     * @throws IntranetException
-     */
-    public void validateNameExists(CtTipoCliente tipoCliente,TipoClienteOnStartupCache tipoClienteCache) throws IntranetException;
     }
