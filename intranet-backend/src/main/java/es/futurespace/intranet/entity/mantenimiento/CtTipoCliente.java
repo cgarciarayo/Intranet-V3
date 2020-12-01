@@ -13,7 +13,7 @@ import java.util.Date;
 public class CtTipoCliente {
 	@Id
     @Column(name="idTipoCli", nullable = false)
-	@GeneratedValue(strategy=GenerationType.AUTO)
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	@Type(type="integer")
     private Integer idTipoCli;
 
@@ -23,7 +23,7 @@ public class CtTipoCliente {
 
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name="fechaAlta", nullable = false)
-    private Date fechaAlta;
+	private Date fechaAlta = new Date(System.currentTimeMillis());
 	
 	@Column(name="idCiaUsuarioAlta", nullable = false)
 	private Integer idCiaUsuarioAlta;
@@ -95,16 +95,16 @@ public class CtTipoCliente {
 	 * @return Integer con el identificador de tipo cliente
 	 */
 
-	public Integer getIdTiposCliente() {
+	public Integer getIdTipoCli() {
 		return idTipoCli;
 	}
 
 	/**
 	 * Modifica el identificador de tipo cliente
-	 * @param idTiposCliente Integer con el nuevo identificador que se quiere modificar
+	 * @param idTipoCli Integer con el nuevo identificador que se quiere modificar
 	 */
-	public void setIdTiposCliente(Integer idTiposCliente) {
-		this.idTipoCli = idTiposCliente;
+	public void setIdTipoCli(Integer idTipoCli) {
+		this.idTipoCli = idTipoCli;
 	}
 
 	/**
