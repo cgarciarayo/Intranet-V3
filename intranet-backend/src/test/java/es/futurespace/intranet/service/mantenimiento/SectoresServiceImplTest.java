@@ -62,7 +62,7 @@ public class SectoresServiceImplTest {
         //When
         Exception exception = null;
         try{
-            CtSectores createSector = sectoresService.createSector(sector, ID_CIA_USER);
+            sectoresService.createSector(sector, ID_CIA_USER);
         } catch (Exception e){
             exception = e;
         }
@@ -85,7 +85,7 @@ public class SectoresServiceImplTest {
         //When
         Exception exception = null;
         try{
-            CtSectores createdSector = sectoresService.createSector(sector, ID_CIA_USER);
+            sectoresService.createSector(sector, ID_CIA_USER);
         } catch (Exception e){
             exception = e;
         }
@@ -115,21 +115,51 @@ public class SectoresServiceImplTest {
         Assert.assertEquals(ctSectores, createdSector);
     }
 
+    @Test
+    public void givenExcededLongNameWhenCreateThenThrowException() throws Exception {
+        //Given
+        String nombre = "";
+        for (int i=0; i<=50; i++){
+            nombre += "A";
+        }
+
+        CtSectores sector = new CtSectores();
+        sector.setNombre(nombre);
+        sector.setIdSector(ID_SECTOTR);
+
+        SectoresOnStartupCache sectoresOnstartupCache = Mockito.mock(SectoresOnStartupCache.class);
+
+        when(sectoresOnstartupCache.getSectoresByName(any())).thenReturn(sector);
+        when(sectoresRepository.save(sector)).thenReturn(sector);
+        when(SectoresOnStartupCache.getInstance()).thenReturn(sectoresOnstartupCache);
+
+        //When
+        Exception exception = null;
+        try{
+            sectoresService.createSector(sector, ID_CIA_USER);
+        } catch (Exception e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
     //UPDATE
     @Test
     public void givenNullNameWhenUpdateSectorThrowException(){
         //Given
-        CtSectores ctSectores = new CtSectores();
-        ctSectores.setIdSector(ID_SECTOTR);
+        CtSectores sector = new CtSectores();
+        sector.setIdSector(ID_SECTOTR);
         SectoresOnStartupCache sectoresOnStartupCache = Mockito.mock(SectoresOnStartupCache.class);
 
-        when(sectoresOnStartupCache.getSectoresByName(any())).thenReturn(ctSectores);
+        when(sectoresOnStartupCache.getSectoresByName(any())).thenReturn(sector);
         when(SectoresOnStartupCache.getInstance()).thenReturn(sectoresOnStartupCache);
 
         //When
         Exception exception = null;
         try{
-            CtSectores updatedSector = sectoresService.updateSector(ctSectores, ID_CIA_USER);
+            sectoresService.updateSector(sector, ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -153,6 +183,36 @@ public class SectoresServiceImplTest {
         try{
             CtSectores updatedSector = sectoresService.updateSector(ctSectores, ID_CIA_USER);
         } catch (Exception e) {
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenLongNameWhenUpdateSectorThenThrowException() throws Exception {
+        //Given
+        String nombre = "";
+        for (int i=0; i<=50; i++){
+            nombre += "A";
+        }
+
+        CtSectores sector = new CtSectores();
+        sector.setNombre(nombre);
+        sector.setIdSector(ID_SECTOTR);
+
+        SectoresOnStartupCache sectoresOnStartupCache = Mockito.mock(SectoresOnStartupCache.class);
+
+        when(sectoresOnStartupCache.getSectoresById(any())).thenReturn(sector);
+        when(sectoresRepository.save(sector)).thenReturn(sector);
+        when(SectoresOnStartupCache.getInstance()).thenReturn(sectoresOnStartupCache);
+
+        //When
+        Exception exception = null;
+        try{
+            sectoresService.createSector(sector, ID_CIA_USER);
+        } catch (Exception e){
             exception = e;
         }
 
@@ -220,34 +280,5 @@ public class SectoresServiceImplTest {
 
         //Then
         Assert.assertEquals(deletedSector, ctSectores);
-    }
-
-    // VALIDATIONS
-    @Test
-    public void givenNullNameWhenValidateNameThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            sectoresService.validateName(null, ID_CIA_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullIdWhenValidateIdThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            sectoresService.validateId(null, ID_CIA_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 }

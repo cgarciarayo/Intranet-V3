@@ -201,13 +201,17 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre es nulo
      */
-    @Override
-    public void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException{
+    private void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException{
         log.debug("[{}] Validando probabilidad [{}]",userLoggedIn, probabilidad);
         if(probabilidad == null){
             log.error("[{}] El campo probabilidad no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL);
+        }
+        else if(probabilidad > 100){
+            log.error("[{}] El campo probabilidad esta por encima de 100. Lanzando {}", userLoggedIn,
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException((ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED));
         }
     }
 
@@ -218,8 +222,7 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
      * @param idProbabilidadVentas id del tipo de proyecto
      * @throws IntranetException si el id no existe
      */
-    @Override
-    public void validateId(String userLoggedIn, Integer idProbabilidadVentas) throws IntranetException{
+    private void validateId(String userLoggedIn, Integer idProbabilidadVentas) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idProbabilidadVentas);
         if(idProbabilidadVentas == null || idProbabilidadVentas < 0){
             log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,

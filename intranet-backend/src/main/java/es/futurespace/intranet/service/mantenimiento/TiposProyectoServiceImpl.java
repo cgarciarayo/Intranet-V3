@@ -197,13 +197,17 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre es nulo
      */
-    @Override
-    public void validateNombre(String nombre, String userLoggedIn) throws IntranetException{
+    private void validateNombre(String nombre, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
         if(nombre == null){
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROJECT_TYPE_NOMBRE_NULL);
+        }
+        else if(nombre.length() > 50){
+            log.error("[{}] El campo nombre supera la longitud maxima. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
 
@@ -214,8 +218,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el id no existe
      */
-    @Override
-    public void validateId(Integer idTipoProyecto, String userLoggedIn) throws IntranetException{
+    private void validateId(Integer idTipoProyecto, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idTipoProyecto);
         if(idTipoProyecto == null || idTipoProyecto < 0){
             log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
@@ -232,8 +235,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre ya existe
      */
-    @Override
-    public void validateNombreExists(TipoProyectoOnStartupCache tipoProyectosCache, int idTipoProyecto, String nombre,
+    private void validateNombreExists(TipoProyectoOnStartupCache tipoProyectosCache, int idTipoProyecto, String nombre,
                                      String userLoggedIn) throws IntranetException{
         CtTiposProyecto ctTiposProyecto = tipoProyectosCache.getTipoProyectoByNombre(nombre);
         if(ctTiposProyecto != null && nombreExists(ctTiposProyecto, nombre, idTipoProyecto)){

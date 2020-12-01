@@ -64,7 +64,7 @@
                         >
                           <v-text-field
                               v-model.trim="editedProjectType.nombre"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lName')"
                           ></v-text-field>
@@ -139,7 +139,12 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: validations,
+      rules: {
+        validations,
+        maxLengthNombre: value => {
+          return ((!value || (value) && (value.trim().length <= 50))) || this.$t('lMaxLengthDefault')
+        }
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]

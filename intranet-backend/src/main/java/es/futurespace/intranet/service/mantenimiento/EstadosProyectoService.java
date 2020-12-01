@@ -19,12 +19,4 @@ public interface EstadosProyectoService {
     //Da de baja un puesto
     CtEstadosProyecto bajaEstadosProyecto(Integer idEstadosProyecto, String userLoggedIn) throws Exception;
 
-    //Valida un nombre nulo
-    void validateName(String nombre, String userLoggedIn) throws IntranetException;
-    //Valida un id inexistente
-    void validateId(Integer idEstadosProyecto, String userLoggedIn) throws IntranetException;
-    //Valida que el nombre no exista en un EstadosProyecto no dado de baja
-    void validateNameExists(EstadosProyectoOnStartupCache EstadosProyectoCache, Integer idEstadosProyecto, String nombre,
-                            String userLoggedIn) throws IntranetException;
-
 }

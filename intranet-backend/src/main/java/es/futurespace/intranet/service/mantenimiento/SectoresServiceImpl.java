@@ -62,7 +62,7 @@ public class SectoresServiceImpl implements SectoresService{
         try{
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             //Validamos el id
-            validateId(idSector, userLoggedIn);
+            validateIdSector(idSector, userLoggedIn);
             CtSectores ctSectores = sectoresCache.getSectoresById(idSector);
             log.debug("[{}] ctSectores", ctSectores);
             if(ctSectores == null){
@@ -90,17 +90,10 @@ public class SectoresServiceImpl implements SectoresService{
         try {
             log.debug("[{}] {}", userLoggedIn, ctSectores);
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
-            //validacion
             String nombre = ctSectores.getNombre();
-            validateName(nombre, userLoggedIn);
-            log.debug("[{}] Buscando ctSectores con nombre =[{}]", userLoggedIn, nombre);
-            if (sectoresCache.getSectoresByName(nombre) != null && sectoresCache.getSectoresByName(nombre).getFechaBaja() == null ){
-                //if (sectoresCache.getSectoresByName(nombre).getFechaBaja() != null ){
-                    log.error("[{}] sector activo con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
-                        userLoggedIn, nombre, ctSectores.getIdSector(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
-                //}
-            }
+            //validacion
+            validateNameSector(nombre, userLoggedIn);
+            validateNameSectorNotExists(sectoresCache, nombre, userLoggedIn);
             //añadimos el usuario creación al objeto
             ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             ctSectores = sectoresRepository.save(ctSectores);
@@ -129,17 +122,17 @@ public class SectoresServiceImpl implements SectoresService{
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             Integer idSector = ctSectores.getIdSector();
             String nombre = ctSectores.getNombre();
-            Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             CtSectores result = sectoresCache.getSectoresById(ctSectores.getIdSector());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND_TO_UPDATE);
             }
             //validacion
-            validateName(nombre, userLoggedIn);
-            validateNameExists(sectoresCache, idSector, nombre, userLoggedIn);
+            validateIdSector(idSector, userLoggedIn);
+            validateNameSector(nombre, userLoggedIn);
+            validateNameSectorNotExists(sectoresCache, nombre, userLoggedIn);
             log.debug("[{}] Actualizando ctSectores con id[{}]", userLoggedIn, ctSectores.getIdSector());
-
-            ctSectores.setIdCiaUsuarioModi(usuarioModificacion);
+            //setteamos el id del usuario de modificación
+            ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ctSectores = sectoresRepository.save(ctSectores);
             log.debug("[{}] CtSectores = {}",userLoggedIn, ctSectores);
             sectoresCache.reconfigure();
@@ -192,13 +185,17 @@ public class SectoresServiceImpl implements SectoresService{
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre es nulo
      */
-    @Override
-    public void validateName(String nombre, String userLoggedIn) throws IntranetException{
+    private void validateNameSector(String nombre, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
         if(nombre == null){
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.SECTOR_NAME_NULL);
+        }
+        if(nombre.length() >= 50){
+            log.error("[{}] sector con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(), nombre, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
 
@@ -208,8 +205,7 @@ public class SectoresServiceImpl implements SectoresService{
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el id no existe
      */
-    @Override
-    public void validateId(Integer idSector, String userLoggedIn) throws IntranetException{
+    private void validateIdSector(Integer idSector, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idSector);
         if(idSector == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
@@ -221,31 +217,16 @@ public class SectoresServiceImpl implements SectoresService{
     /**
      * Método para validar si el nombre de un sector que se va a modificar ya existe en un sector no dado de baja
      * @param sectoresCache lista con todos los sectores en caché
-     * @param idSector id del sector
      * @param nombre nombre del sector
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException
      */
-    @Override
-    public void validateNameExists(SectoresOnStartupCache sectoresCache , Integer idSector, String nombre,
-                                          String userLoggedIn) throws IntranetException {
+    private void validateNameSectorNotExists(SectoresOnStartupCache sectoresCache, String nombre, String userLoggedIn) throws IntranetException {
         CtSectores ctSectores = sectoresCache.getSectoresByName(nombre);
-        if(ctSectores != null && nameExists(ctSectores, nombre, idSector)){
-            log.error("[{}] sector con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
-                    userLoggedIn, nombre, idSector, IntranetException.class.getSimpleName());
+        if(ctSectores != null && ctSectores.getFechaBaja() == null){
+            log.error("[{}] sector con nombre[{}] ya existe. Lanzando {}",
+                    userLoggedIn, nombre, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
         }
-    }
-
-    /**
-     * Método que define si un nombre es válido
-     * @param ctSectores el sector que se quiere comprobar
-     * @param nombre el nuevo nombre del sector
-     * @param idSector id del sector
-     * @return true si el nombre existe para un sector no dado de baja
-     */
-    private static boolean nameExists(CtSectores ctSectores, String nombre, Integer idSector){
-        return ctSectores.getNombre().equals(nombre) && ctSectores.getFechaBaja() == null &&
-                !ctSectores.getIdSector().equals(idSector);
     }
 }

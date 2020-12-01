@@ -23,6 +23,7 @@ import java.util.List;
 
 //Clase actualmente interna para su uso en las validaciones
 @Controller
+@RequestMapping("/api")
 public class ValoresController {
 
     Integer valoresTipo = 001;
@@ -123,7 +124,7 @@ public class ValoresController {
         @GetMapping(value = "/valores",
                 produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-        public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivos) {
+        public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
             try{
                 log.info("[{}] {} - getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -133,7 +134,7 @@ public class ValoresController {
                     return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
                 }
 
-                List<CtValores> valoresList = (filtroActivos)?
+                List<CtValores> valoresList = (filtroActivo)?
                         valoresService.getValoresFiltereActive():
                         valoresService.getAllValores();
 

@@ -223,8 +223,42 @@ public class TiposProyectoServiceImplTest {
     public void givenNullNombreWhenValidateNombreThrowException(){
         //When
         Exception exception = null;
+        CtTiposProyecto ctTiposProyecto = new CtTiposProyecto();
+
+        TipoProyectoOnStartupCache tipoProyectoOnStartupCache = Mockito.mock(TipoProyectoOnStartupCache.class);
+
+        ctTiposProyecto.setNombre(null);
+
+        when(tipoProyectoOnStartupCache.getTipoProyectoByNombre(any())).thenReturn(null);
+        when(tipoProyectoRepository.save(ctTiposProyecto)).thenReturn(ctTiposProyecto);
+        when(tipoProyectoOnStartupCache.getInstance()).thenReturn(tipoProyectoOnStartupCache);
         try{
-            tiposProyectoService.validateNombre(null, ID_USER);
+            //When
+            tiposProyectoService.createTipoProyectos(ctTiposProyecto, ID_USER);
+        } catch (Exception e) {
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenLongNombreWhenValidateNombreThrowException(){
+        //When
+        Exception exception = null;
+        CtTiposProyecto ctTiposProyecto = new CtTiposProyecto();
+
+        TipoProyectoOnStartupCache tipoProyectoOnStartupCache = Mockito.mock(TipoProyectoOnStartupCache.class);
+
+        ctTiposProyecto.setNombre("Este nombre es excesivamente largo asi que deberia fallar");
+
+        when(tipoProyectoOnStartupCache.getTipoProyectoByNombre(any())).thenReturn(null);
+        when(tipoProyectoRepository.save(ctTiposProyecto)).thenReturn(ctTiposProyecto);
+        when(tipoProyectoOnStartupCache.getInstance()).thenReturn(tipoProyectoOnStartupCache);
+        try{
+            //When
+            tiposProyectoService.createTipoProyectos(ctTiposProyecto, ID_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -237,8 +271,10 @@ public class TiposProyectoServiceImplTest {
     public void givenNullIdWhenValidateIdThrowException(){
         //When
         Exception exception = null;
+        TipoProyectoOnStartupCache tipoProyectoOnStartupCache = Mockito.mock(TipoProyectoOnStartupCache.class);
+        when(tipoProyectoOnStartupCache.getInstance()).thenReturn(tipoProyectoOnStartupCache);
         try{
-            tiposProyectoService.validateId(null, ID_USER);
+            tiposProyectoService.getTipoProyectos(null,ID_USER);
         } catch (Exception e) {
             exception = e;
         }
