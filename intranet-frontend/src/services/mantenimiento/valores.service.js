@@ -1,6 +1,6 @@
 import { AXIOS } from '@/plugins/axios'
 
-export const valuesService = {
+export const valoresService = {
     getAllValues,
     createValues,
     bajaValues,

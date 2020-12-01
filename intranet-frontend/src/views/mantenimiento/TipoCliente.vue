@@ -54,7 +54,7 @@
                   <v-row justify="space-between">
                         <v-text-field
                           v-model.trim="editedItem.nombre"
-                          :rules="[rules.required,rules.notEmptyText]"
+                          :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :label="$t('lName')"
                         ></v-text-field>
@@ -126,7 +126,12 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: validations,
+      rules: {
+        validations: validations,
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
+        },
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
@@ -139,7 +144,7 @@ export default {
         fechaAlta: 0,
         fechaBaja: null,
         fechaModificacion: 0,
-        idCiaUsuarioModi: ''
+        idCiaUsuarioModificacion: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '70%' },

@@ -15,7 +15,7 @@
               hide-details
           ></v-text-field>
           <v-checkbox
-              v-model="filterActive"
+              v-model="filtroActivo"
               hide-details
               :label="$t('lSeeActive')"
               @change="getAllValues"
@@ -49,12 +49,52 @@
                   <v-card-text>
                     <v-container>
                       <v-row justify="space-between">
+                        <v-col
+                            cols="12"
+                            md="9"
+                        >
+                          <v-text-field
+                              v-model.trim="editedItem.descripcion"
+                              :rules="[rules.required,rules.notEmptyText,rules.maxLengthDescripcion]"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :label="$t('lDescripcion')"
+                          ></v-text-field>
+                        </v-col>
+                        <v-col
+                            cols="12"
+                            md="3"
+                        >
                         <v-text-field
-                            v-model.trim="editedItem.nombre"
-                            :rules="[rules.required,rules.notEmptyText]"
+                            v-model.trim="editedItem.tipo"
+                            :rules="[rules.required,rules.notEmptyText,rules.maxLengthType]"
                             :placeholder="$t('lRequiredPlaceholder')"
-                            :label="$t('lName')"
+                            :label="$t('lType')"
                         ></v-text-field>
+                        </v-col>
+                      </v-row>
+                      <v-row justify="space-between">
+                        <v-col
+                            cols="12"
+                            md="9"
+                        >
+                          <v-text-field
+                              v-model.trim="editedItem.clave"
+                              :rules="[rules.required,rules.notEmptyText,rules.maxLengthKey]"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :label="$t('lKey')"
+                          ></v-text-field>
+                        </v-col>
+                        <v-col
+                            cols="12"
+                            md="3"
+                        >
+                        <v-text-field
+                            v-model.trim="editedItem.valor"
+                            :rules="[rules.required,rules.notEmptyText,rules.maxLengthValue]"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lValue')"
+                        ></v-text-field>
+                        </v-col>
                       </v-row>
                     </v-container>
                   </v-card-text>
@@ -116,16 +156,31 @@
 <script>
 
 import validations from '@/mixins/validations'
-import {valuesService} from "@/services/mantenimiento/valores.service";
+import { valoresService } from "@/services/mantenimiento/valores.service";
 
 export default {
   data() {
     return {
-      filterActive: true,
+      filtroActivo: true,
       elements: [],
       dialogSave: false,
       search: '',
-      rules: validations,
+      rules: {
+        validations: validations,
+        maxLengthDescripcion: value => {
+          return ((value) && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')
+        },
+        maxLengthType: value => {
+          return ((value) && (value.trim().length <= 3)) || this.$t('lMaxLengthDefault')
+        },
+        maxLengthKey: value => {
+          return ((value) && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')
+        },
+        maxLengthValue: value => {
+          return ((value) && (value.trim().length <= 3)) || this.$t('lMaxLengthDefault')
+        },
+
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
@@ -133,11 +188,15 @@ export default {
       editedIndex: -1,
       editedItem: {
         idValores: -1,
-        descripcion: null,
+        descripcion: '',
         tipo: 0,
-        clave: null,
+        clave: '',
         valor: 0,
-        idCiaUsuarioAlta: null,
+        idCiaUsuarioAlta: -1,
+        fechaAlta: 0,
+        fechaBaja: null,
+        fechaModificacion: 0,
+        idCiaUsuarioModi: -1
       },
       headers: [
         {text: this.$t('lType'), value: 'tipo', align: 'start', width: '30%'},
@@ -146,16 +205,17 @@ export default {
         {text: this.$t('lValue'), value: 'valor', align: 'start', sortable: false, filterable: false, width: '30%'},
         {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
-      defaultUE: {
+      defaultValue: {
         idValores: -1,
-        descripcion: null,
+        descripcion: '',
         tipo: 0,
-        clave: null,
+        clave: '',
         valor: 0,
         fechaBaja: null,
         fechaAlta: 0,
         fechaModificacion: 0,
-        idCiaUsuarioAlta: null
+        idCiaUsuarioAlta: -1,
+        idCiaUsuarioModificacion:-1
       },
 
     }
@@ -195,12 +255,12 @@ export default {
     },
     close() {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultValor)
+      this.editedItem = Object.assign({}, this.defaultValue)
       this.editedIndex = -1
       this.clearValidations()
     },
     closeDelete() {
-      this.editedItem = Object.assign({}, this.defaultValor)
+      this.editedItem = Object.assign({}, this.defaultValue)
       this.editedIndex = -1
       this.clearValidations()
     },
@@ -210,12 +270,12 @@ export default {
     },
     saveItemConfirm() {
       if (this.validate()) {
-        this.sendValue()
+        this.addValue()
         this.close()
       }
     },
     getAllValues () {
-      valuesService.getAllValues(this.filtroActivo)
+      valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
             this.elements = response.data
             console.log(this.elements)
@@ -226,7 +286,7 @@ export default {
           })
     },
     deleteValue() {
-      valoresServices.deleteValues(this.editedItem.idValue)
+      valoresService.bajaValues(this.editedItem.idValores)
           .then((response) => {
             console.log(response)
             this.getAllValues()
@@ -237,11 +297,11 @@ export default {
             this.showErrorMessage()
           })
     },
-    saveValue() {
-      if (this.editedItem.idValue === -1) {
+    addValue() {
+      if (this.editedItem.idValores === -1) {
         console.log('new Valor')
-        console.log(this.editedItem.idValue)
-        valoresServices.addValue(this.editedItem)
+        console.log(this.editedItem.idValores)
+        valoresService.addValue(this.editedItem)
             .then((response) => {
               console.log(response)
               this.getAllValues()
@@ -252,7 +312,7 @@ export default {
               this.showErrorMessage()
             })
       } else {
-        valoresServices.updateValue(this.editedItem)
+        valoresService.updateValue(this.editedItem)
             .then((response) => {
               console.log(response)
               this.getAllValues()

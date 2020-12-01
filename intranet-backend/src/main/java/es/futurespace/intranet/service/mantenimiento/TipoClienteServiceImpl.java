@@ -50,22 +50,22 @@ public class TipoClienteServiceImpl implements TipoClienteService{
 
 
     @Override
-    public CtTipoCliente findTipoclienteById(Integer idTipoCliente) throws IntranetException {
+    public CtTipoCliente getTipoClienteById(Integer idTipoCli) throws IntranetException {
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
             /* Chech if tipoDesarrollo is valid*/
             CtTipoCliente tipoCliente = new CtTipoCliente();
-            tipoCliente.setIdTiposCliente(idTipoCliente);
+            tipoCliente.setIdTiposCliente(idTipoCli);
             validateId(tipoCliente);
 
-            CtTipoCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteById(idTipoCliente);
+            CtTipoCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteById(idTipoCli);
 
             log.debug("[{}] tipoCliente = ", tipoClienteObtenido);
             if (tipoClienteObtenido == null) {
                 log.error("[{}] tipoCliente con id[{}] = null. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
-                        idTipoCliente,
+                        idTipoCli,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND);
             }
@@ -128,7 +128,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
     }
 
     @Override
-    public CtTipoCliente findTipoclienteByName(String nombre) throws IntranetException {
+    public CtTipoCliente getTipoClienteByName(String nombre) throws IntranetException {
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
             CtTipoCliente tipoClienteNew=new CtTipoCliente();
@@ -138,7 +138,6 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             if (tipoClienteObtenido == null) {
                 throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
             }
-            log.debug("[{}] TipoCliente = {}", SecurityUtils.getCurrentUserLogin(), tipoClienteObtenido.toString());
             return tipoClienteObtenido;
         } catch (Exception e) {
             log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -203,7 +202,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_NAME_NULL);
         }
-        if (tipoCliente.getNombre().length() > 100) {
+        if (tipoCliente.getNombre().length() >= 50) {
             log.error("[{}] El campo nombre excede el máximo permitido. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);

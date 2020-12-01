@@ -99,6 +99,7 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
         });
         return map;
     }
+
     private HashMap<String, CtTipoCliente> getAllTipoClienteByName(List<CtTipoCliente> tipoClienteList) {
         HashMap<String, CtTipoCliente> map = new HashMap<>();
         tipoClienteList.forEach(tipoCliente -> {
@@ -113,6 +114,7 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
             return tipoClienteHashMapById.get(id);
         }
     }
+
     public CtTipoCliente getTipoClienteByName(String name){
         synchronized (lock) {
             return tipoClienteHashMapByName.get(name);
