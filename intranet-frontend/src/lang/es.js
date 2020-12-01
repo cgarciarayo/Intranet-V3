@@ -34,7 +34,7 @@ const messages = {
     lCoverVideo: 'Vídeo de la Portada',
     lDeleteItem: '¿Desea dar de baja este registro?',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
-    lDescription: 'Descripción',
+    lDescripcion: 'Descripción',
     lDepartment:'Departamento',
     lDirector: 'Director',
     lDeactivateAlert: 'Operación de baja realizada correctamente',

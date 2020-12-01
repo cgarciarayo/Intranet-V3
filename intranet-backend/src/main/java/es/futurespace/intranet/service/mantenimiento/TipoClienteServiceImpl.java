@@ -54,7 +54,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
-            /* Chech if tipoDesarrollo is valid*/
+            /* Chech if valores is valid*/
             CtTipoCliente tipoCliente = new CtTipoCliente();
             tipoCliente.setIdTipoCli(idTipoCli);
             validateId(tipoCliente);
@@ -67,7 +67,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
                         SecurityUtils.getCurrentUserLogin(),
                         idTipoCli,
                         IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
             }
 
             return tipoClienteObtenido;
@@ -107,7 +107,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
 
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
-            /* Check tipoDesarrollo is valid */
+            /* Check valores is valid */
             validateId(tipoCliente);
             validateName(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
@@ -153,7 +153,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
 
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
-            /* Check tipoDesarrollo is valid */
+            /* Check valores is valid */
             validateId(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
@@ -223,7 +223,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
         CtTipoCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 == null && tiposClienteAux2 == null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}",
+            log.error("[{}] valores con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
                     tipoCliente.getIdTipoCli(),
@@ -237,7 +237,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
         CtTipoCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 != null || tiposClienteAux2 != null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
+            log.error("[{}] valores con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
                     tiposClienteAux2.getIdTipoCli(),

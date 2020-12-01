@@ -74,11 +74,11 @@ public class CtValores {
         this.idCiaUsuarioBaja =idCiaUsuarioBaja;
     }
 
-    public Integer getId() {
+    public Integer getIdValores() {
         return idValores;
     }
 
-    public void setId(Integer idValores) {
+    public void setIdValores(Integer idValores) {
         this.idValores = idValores;
     }
 

@@ -66,7 +66,7 @@
                         >
                         <v-text-field
                             v-model.trim="editedItem.tipo"
-                            :rules="[rules.required,rules.notEmptyText,rules.maxLengthType]"
+                            :rules="[rules.required,rules.notEmptyText]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :label="$t('lType')"
                         ></v-text-field>
@@ -79,7 +79,7 @@
                         >
                           <v-text-field
                               v-model.trim="editedItem.clave"
-                              :rules="[rules.required,rules.notEmptyText,rules.maxLengthKey]"
+                              :rules="[rules.required,rules.notEmptyText]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lKey')"
                           ></v-text-field>
@@ -90,7 +90,7 @@
                         >
                         <v-text-field
                             v-model.trim="editedItem.valor"
-                            :rules="[rules.required,rules.notEmptyText,rules.maxLengthValue]"
+                            :rules="[rules.required,rules.notEmptyText]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :label="$t('lValue')"
                         ></v-text-field>
@@ -167,23 +167,13 @@ export default {
       search: '',
       rules: {
         validations: validations,
-        maxLengthDescripcion: value => {
-          return ((value) && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')
+        maxLengthDescripcion: descripcion => {
+          return ((descripcion) && (descripcion.trim().length <= 500)) || this.$t('lMaxLengthDefault')
         },
-        maxLengthType: value => {
-          return ((value) && (value.trim().length <= 3)) || this.$t('lMaxLengthDefault')
-        },
-        maxLengthKey: value => {
-          return ((value) && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')
-        },
-        maxLengthValue: value => {
-          return ((value) && (value.trim().length <= 3)) || this.$t('lMaxLengthDefault')
-        },
-
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       editedIndex: -1,
       editedItem: {
@@ -192,11 +182,11 @@ export default {
         tipo: 0,
         clave: '',
         valor: 0,
-        idCiaUsuarioAlta: -1,
+        idCiaUsuarioAlta: '',
         fechaAlta: 0,
         fechaBaja: null,
         fechaModificacion: 0,
-        idCiaUsuarioModi: -1
+        idCiaUsuarioModi: ''
       },
       headers: [
         {text: this.$t('lType'), value: 'tipo', align: 'start', width: '30%'},
@@ -265,6 +255,7 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm() {
+      console.log(this.editedItem)
       this.deleteValue()
       this.closeDelete()
     },
@@ -301,7 +292,7 @@ export default {
       if (this.editedItem.idValores === -1) {
         console.log('new Valor')
         console.log(this.editedItem.idValores)
-        valoresService.addValue(this.editedItem)
+        valoresService.createValues(this.editedItem)
             .then((response) => {
               console.log(response)
               this.getAllValues()
@@ -312,7 +303,8 @@ export default {
               this.showErrorMessage()
             })
       } else {
-        valoresService.updateValue(this.editedItem)
+        console.log(this.editedItem)
+        valoresService.updateValues(this.editedItem)
             .then((response) => {
               console.log(response)
               this.getAllValues()

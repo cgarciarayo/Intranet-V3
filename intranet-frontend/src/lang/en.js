@@ -19,7 +19,7 @@ const messages = {
     lCover: 'Cover',
     lCoverVideo: 'Cover Video',
     lDeleteItem: 'Do you want to cancel this record?',
-    lDescription: 'Description',
+    lDescripcion: 'Description',
     lDepartment:'Departament',
     lDirector: 'Director',
     lDeactivateAlert: 'Deactivate operation successful',
