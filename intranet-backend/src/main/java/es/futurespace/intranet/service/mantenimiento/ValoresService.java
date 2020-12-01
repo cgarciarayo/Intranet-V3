@@ -28,14 +28,5 @@ public interface ValoresService {
 
     CtValores findValoresByIdValores (Integer idValores) throws IntranetException;
 
-
-    void validateDescripcion(String descripcion) throws IntranetException;
-
-
-    void validateIdValores(Integer idValores) throws IntranetException;
-
-
-    void validateNameExists(ValoresOnStartupCache valores, Integer idValores, String descripcion,
-                            Integer userLoggedIn) throws IntranetException;
 }
 

@@ -1,6 +1,6 @@
 import { AXIOS } from '@/plugins/axios'
 
-export const clientesService = {
+export const tipoclientesService = {
   getAllTipoCliente,
   createTipoCliente,
   bajaTipoCliente,

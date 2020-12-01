@@ -37,37 +37,13 @@ public class ValoresController {
     @Autowired
     ValoresService valoresService;
 
-    //Llamada para recoger los valores para calcular los dias posibles de validacion
-    public CtValores getValueByRol(String clave) {
-        ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-        return valoresCache.getByClaveByTipo(clave, valoresTipo);
-    }
-
-    public CtValores getValueByClaveAndTipo(String clave, Integer tipo) {
-        ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-
-        return valoresCache.getByClaveByTipo(clave, tipo);
-    }
-
-    /**
-     * Recuperamos los dias de margen que tiene un role para validar.
-     * <b>El tipo siempre va a ser '001'</b>
-     *
-     * @param key <pre><b>String</b> con la clave del role del usuario. PE: <i>ROLE_USER</i> </pre>
-     */
-    public Integer getValorMargen(String key) {
-        ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-
-        return new Integer(valoresCache.getByRolString(key));
-    }
 
     /**
      * @param valores
      * @return guarda un valor en base de datos
      */
-    @PostMapping(value = "/api/valores",
+    @PostMapping(value = "/valores",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) {
         HttpStatus httpStatus= HttpStatus.OK;
         try {
@@ -81,23 +57,23 @@ public class ValoresController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            /* Set params for tipoDesarrollo new */
+            /* Set params for Valores new */
             valoresNew.setDescripcion(valores.getDescripcion());
             valoresNew.setClave(valores.getClave());
             valoresNew.setTipo(valores.getTipo());
             valoresNew.setValor(valores.getValor());
             valoresNew.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
 
-            /* Creating new tipoDesarrollo */
+            /* Creating new Valores */
             valoresService.createValores(valoresNew);
 
-            /* Getting tipoDesarrolloCreated */
+            /* Getting Valores */
             CtValores valoresCreated = valoresService.findValoresByDescripcion(valores.getDescripcion());
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresCreated.getId()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresCreated.getIdValores()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresCreated.getId().toString()))
+                            valoresCreated.getIdValores().toString()))
                     .body(valoresCreated);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -168,13 +144,13 @@ public class ValoresController {
      * @param idValor
      * @return un valor entero con la cantidad de filas actualizadas (0 es un no borrado, y 1 un borrado)
      */
-    @DeleteMapping(value = "/api/valores",
+    @DeleteMapping(value = "/valores",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValor) {
 
         try {
-            log.info("[{}] {} - discharge tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info("[{}] {} - discharge valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -182,19 +158,19 @@ public class ValoresController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            /* Set params for tipoDesarrolloAux */
+            /* Set params for Valores */
             CtValores valoresAux = valoresService.findValoresByIdValores(idValor);
             valoresAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
 
-            /* Updating tipoDesarrollo in the database */
+            /* Updating Valores in the database */
             valoresService.bajaValores(valoresAux);
 
             CtValores valoresDischarged = valoresService.findValoresByIdValores(idValor);
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresDischarged.getId()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresDischarged.getIdValores()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresDischarged.getId().toString()))
+                            valoresDischarged.getIdValores().toString()))
                     .body(valoresDischarged);
 
         } catch (IntranetException e) {
@@ -216,7 +192,7 @@ public class ValoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores){
         try{
-            log.info("[{}] {} - update tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
+            log.info("[{}] {} - update valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
@@ -224,24 +200,27 @@ public class ValoresController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            /* Set params for tipoDesarrolloNew */
+            /* Set params for ValoresNew */
             CtValores valoresNew = new CtValores();
-            valoresNew.setId(valores.getId());
+            valoresNew.setIdValores(valores.getIdValores());
             valoresNew.setDescripcion(valores.getDescripcion());
+            valoresNew.setValor(valores.getValor());
+            valoresNew.setTipo(valores.getTipo());
+            valoresNew.setClave(valores.getClave());
             valoresNew.setIdCiaUsuarioModificacion(idCiaUsuarioModi);
 
             valoresNew.setFechaModificacion(new Date(System.currentTimeMillis()));
 
-            /* Updating tipoDesarrollo in the database */
+            /* Updating Valores in the database */
             valoresService.updateValores(valoresNew);
 
-            /* Getting tipoDesarrolloUpdated */
-            CtValores valoresUpdated = valoresService.findValoresByIdValores(valores.getId());
+            /* Getting Valores */
+            CtValores valoresUpdated = valoresService.findValoresByIdValores(valores.getIdValores());
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresUpdated.getId()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresUpdated.getIdValores()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresUpdated.getId().toString()))
+                            valoresUpdated.getIdValores().toString()))
                     .body(valoresUpdated);
 
         }
@@ -275,13 +254,13 @@ public class ValoresController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            /* Getting tipoDesarrolloFind */
+            /* Getting Valores */
             CtValores valoresFind = valoresService.findValoresByIdValores(idValores);
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresFind.getId()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresFind.getIdValores()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresFind.getId().toString()))
+                            valoresFind.getIdValores().toString()))
                     .body(valoresFind);
 
         }

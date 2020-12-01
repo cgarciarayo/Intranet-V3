@@ -22,7 +22,7 @@ function getAllValues (filtroActivo) {
 
 // executes the request to add a new position
 function createValues (valores) {
-    console.log(tcliente)
+    console.log(valores)
     console.log(valores.nombre)
     return AXIOS({
         method: 'post',
@@ -52,7 +52,7 @@ function updateValues (valores) {
     return AXIOS({
         method: 'put',
         url: '/api/valores',
-        data: JSON.stringify({ idValores: valores.idValores, descripcion: valores.descripcion, tipo: valores.tipo, clave:valores.clave, valor: valores.valor}),
+        data: JSON.stringify(valores),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

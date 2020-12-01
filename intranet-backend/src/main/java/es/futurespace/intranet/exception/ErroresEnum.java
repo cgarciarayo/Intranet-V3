@@ -155,7 +155,15 @@ public enum ErroresEnum {
     CONTACTO_ALREADY_EXISTS("1791", "CtContactos already exists"),
     CONTACTO_NOT_FOUND_TO_UPDATE("1792", "Modifying non-existing CtContactos"),
     INVALID_ID_CONTACTO("1793", "Invalid CtContactos id"),
-    INVALID_ID_CLIENTE_ONCONTACTO("1794", "Invalid id Cliente on CtContactos");
+    INVALID_ID_CLIENTE_ONCONTACTO("1794", "Invalid id Cliente on CtContactos"),
+
+    //Valores(1800-1810)
+    VALORES_NOT_FOUND("1800","CtValores not found"),
+    VALORES_ALREADY_EXSISTS("1801","CtValores already exists"),
+    ID_VALORES_NULL("1802","CtValores id is null"),
+    VALORES_TYPE_NULL("1803","CTValores type is null"),
+    VALORES_VALUE_NULL("1804","CtValores value is null");
+
 
     //Modulo fichajes (1800 - 1899)
 

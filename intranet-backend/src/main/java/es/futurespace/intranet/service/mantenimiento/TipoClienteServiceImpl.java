@@ -54,9 +54,9 @@ public class TipoClienteServiceImpl implements TipoClienteService{
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
-            /* Chech if tipoDesarrollo is valid*/
+            /* Chech if valores is valid*/
             CtTipoCliente tipoCliente = new CtTipoCliente();
-            tipoCliente.setIdTiposCliente(idTipoCli);
+            tipoCliente.setIdTipoCli(idTipoCli);
             validateId(tipoCliente);
 
             CtTipoCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteById(idTipoCli);
@@ -67,7 +67,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
                         SecurityUtils.getCurrentUserLogin(),
                         idTipoCli,
                         IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
             }
 
             return tipoClienteObtenido;
@@ -107,17 +107,17 @@ public class TipoClienteServiceImpl implements TipoClienteService{
 
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
-            /* Check tipoDesarrollo is valid */
+            /* Check valores is valid */
             validateId(tipoCliente);
             validateName(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
-            CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
+            CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
             tipoClienteAux.setNombre(tipoCliente.getNombre());
             tipoClienteAux.setIdCiaUsuarioModificacion(tipoCliente.getIdCiaUsuarioModificacion());
             tipoClienteRepository.save(tipoClienteAux);
             tipoClienteCache.reconfigure();
-            return tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
+            return tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
 
         }
         catch (Exception e){
@@ -153,17 +153,17 @@ public class TipoClienteServiceImpl implements TipoClienteService{
 
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
-            /* Check tipoDesarrollo is valid */
+            /* Check valores is valid */
             validateId(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
-            CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
+            CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
             tipoClienteAux.setIdCiaUsuarioBaja(tipoCliente.getIdCiaUsuarioBaja());
             tipoClienteAux.setFechaBaja(new Date(System.currentTimeMillis()));
             tipoClienteRepository.save(tipoClienteAux);
             tipoClienteCache.reconfigure();
 
-            return tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
+            return tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
         }
         catch (Exception e){
             log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -210,8 +210,8 @@ public class TipoClienteServiceImpl implements TipoClienteService{
     }
 
     private void validateId(CtTipoCliente tipoCliente) throws IntranetException {
-        log.debug("[{}] Validando id [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTiposCliente());
-        if( tipoCliente.getIdTiposCliente()== null){
+        log.debug("[{}] Validando id [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTipoCli());
+        if( tipoCliente.getIdTipoCli() == null){
             log.error("[{}] TipoCliente no existe. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_TIPOCLIENTE);
@@ -219,28 +219,28 @@ public class TipoClienteServiceImpl implements TipoClienteService{
     }
 
     private void validateNameExists(CtTipoCliente tipoCliente,TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
-        CtTipoCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
+        CtTipoCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
         CtTipoCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 == null && tiposClienteAux2 == null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}",
+            log.error("[{}] valores con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
-                    tipoCliente.getIdTiposCliente(),
+                    tipoCliente.getIdTipoCli(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
         }
     }
 
     private void validateNotExistTipoCliente(CtTipoCliente tipoCliente, TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
-        CtTipoCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTiposCliente());
+        CtTipoCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
         CtTipoCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 != null || tiposClienteAux2 != null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
+            log.error("[{}] valores con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
-                    tiposClienteAux2.getIdTiposCliente(),
+                    tiposClienteAux2.getIdTipoCli(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_ALREADY_EXIST);
         }
