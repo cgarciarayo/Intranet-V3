@@ -20,8 +20,6 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -61,7 +59,7 @@ public class EstadosProyectoServiceImplTest {
         //When
         Exception exception = null;
         try{
-            CtEstadosProyecto createdEstadoProyecto = estadosProyectoService.createEstadosProyecto(estadoProyecto, ID_CIA_USER);
+            estadosProyectoService.createEstadosProyecto(estadoProyecto, ID_CIA_USER);
         } catch (Exception e){
             exception = e;
         }
@@ -73,18 +71,18 @@ public class EstadosProyectoServiceImplTest {
     @Test
     public void givenExistingEstadosProyectoWhenCreateEstadosProyectoThrowEx() throws Exception {
         //Given
-        CtEstadosProyecto estadoProyecto = new CtEstadosProyecto();
+        CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
-        estadoProyecto.setNombre(NAME);
+        estadosProyecto.setNombre(NAME);
 
-        when(estadosProyectoOnStartupCache.getEstadosProyectoByName(any())).thenReturn(estadoProyecto);
+        when(estadosProyectoOnStartupCache.getEstadosProyectoByName(any())).thenReturn(estadosProyecto);
         when(EstadosProyectoOnStartupCache.getInstance()).thenReturn(estadosProyectoOnStartupCache);
 
         //When
         Exception exception = null;
         try{
-            CtEstadosProyecto createdEstadoProyecto = estadosProyectoService.createEstadosProyecto(estadoProyecto, ID_CIA_USER);
+            estadosProyectoService.createEstadosProyecto(estadosProyecto, ID_CIA_USER);
         } catch (Exception e){
             exception = e;
         }
@@ -97,7 +95,6 @@ public class EstadosProyectoServiceImplTest {
     public void givenNotExistingEstadosProyectoWhenCreatingEstadosProyectoThenOk() throws Exception{
         //given
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-        List<CtEstadosProyecto> ctEstadosProyectoList = new ArrayList<>();
 
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
@@ -114,6 +111,36 @@ public class EstadosProyectoServiceImplTest {
         Assert.assertEquals(ctEstadosProyecto, createdEstadosProyecto);
     }
 
+    @Test
+    public void givenLongNameWhenCreateEstadosProyectoThenThrowException() throws Exception {
+        //Given
+        String nombre = "";
+        for (int i=0; i<=50; i++){
+            nombre += "A";
+        }
+
+        CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
+        estadosProyecto.setNombre(nombre);
+        estadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+
+        EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
+
+        when(estadosProyectoOnStartupCache.getEstadosProyectoByName(any())).thenReturn(null).thenReturn(estadosProyecto);
+        when(estadosProyectoRepository.save(estadosProyecto)).thenReturn(estadosProyecto);
+        when(EstadosProyectoOnStartupCache.getInstance()).thenReturn(estadosProyectoOnStartupCache);
+
+        //When
+        Exception exception = null;
+        try{
+            estadosProyectoService.createEstadosProyecto(estadosProyecto, ID_CIA_USER);
+        } catch (Exception e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
     //UPDATE
     @Test
     public void givenNullNameWhenUpdateEstadosProyectoThrowException(){
@@ -128,7 +155,7 @@ public class EstadosProyectoServiceImplTest {
         //When
         Exception exception = null;
         try{
-            CtEstadosProyecto updatedEstadosProyecto = estadosProyectoService.updateEstadosProyecto(ctEstadosProyecto, ID_CIA_USER);
+            estadosProyectoService.updateEstadosProyecto(ctEstadosProyecto, ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -150,7 +177,7 @@ public class EstadosProyectoServiceImplTest {
         //When
         Exception exception = null;
         try{
-            CtEstadosProyecto updatedEstadosProyecto = estadosProyectoService.updateEstadosProyecto(ctEstadosProyecto, ID_CIA_USER);
+            estadosProyectoService.updateEstadosProyecto(ctEstadosProyecto, ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -204,6 +231,36 @@ public class EstadosProyectoServiceImplTest {
     }
 
     @Test
+    public void givenLongNameWhenUpdateEstadosProyectoThenThrowException() throws Exception {
+        //Given
+        String nombre = "";
+        for (int i=0; i<50; i++){
+            nombre += "A";
+        }
+
+        CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
+        estadosProyecto.setNombre(nombre);
+        estadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+
+        EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
+
+        when(estadosProyectoOnStartupCache.getEstadosProyectoById(any())).thenReturn(estadosProyecto);
+        when(estadosProyectoRepository.save(estadosProyecto)).thenReturn(estadosProyecto);
+        when(EstadosProyectoOnStartupCache.getInstance()).thenReturn(estadosProyectoOnStartupCache);
+
+        //When
+        Exception exception = null;
+        try{
+            estadosProyectoService.createEstadosProyecto(estadosProyecto, ID_CIA_USER);
+        } catch (Exception e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
     public void givenExistingEstadosProyectoWhenDeleteEstadosProyectoThenOk() throws Exception {
         //Given
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
@@ -219,34 +276,5 @@ public class EstadosProyectoServiceImplTest {
 
         //Then
         Assert.assertEquals(deletedEstadosProyecto, ctEstadosProyecto);
-    }
-
-    // VALIDATIONS
-    @Test
-    public void givenNullNameWhenValidateNameThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            estadosProyectoService.validateName(null, ID_CIA_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullIdWhenValidateIdThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            estadosProyectoService.validateId(null, ID_CIA_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 }
