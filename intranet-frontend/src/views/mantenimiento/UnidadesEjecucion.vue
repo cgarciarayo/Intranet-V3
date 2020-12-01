@@ -100,7 +100,7 @@
                     >
                       <v-text-field
                         v-model.trim="editedItem.nombre"
-                        :rules="[rules.required,rules.notEmptyText]"
+                        :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                         :placeholder="$t('lRequiredPlaceholder')"
                         :label="$t('lExecutionUnit')"
                       ></v-text-field>
@@ -113,7 +113,7 @@
                     >
                       <v-select
                         :items="directores"
-                        :rules="[rules.required]"
+                        :rules="[rules.validations.required]"
                         item-value="idEmpleadoCia"
                         v-model.number="editedItem.idCiaDirector"
                         :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
@@ -177,7 +177,12 @@ export default {
       productManagers: [],
       search: '',
       dialogSave: false,
-      rules: validations,
+      rules: {
+        validations: validations,
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
+        },
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]

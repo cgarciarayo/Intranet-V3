@@ -26,7 +26,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | productManagers | Elemento que recoge el listado de PMs resultante de la invocación al servicio de getEmpleadosPM | Array | | vacío |
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
 | dialogSave | Elemento que determina la visibilidad de la ventana dialog de guardado | boolean | true/false | false
-| rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
+| rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | Object | | {validations, maxLengthName}
 | footerProps | Elemento que contiene la personalización de los elementos del pie de la tabla | Object | | { 'items-per-page-text': this.$t('lRowsPerPage'), 'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }] }, |
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
 | editedItem | Elemento que recoge la información de la Unidad de Ejecución a dar de alta, modificar o dar de baja | Object | | { id: -1, nombre: null, idCiaDirector: null, idCiaPM: null}, |

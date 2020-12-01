@@ -269,6 +269,12 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
+        if (estadoOferta.getNombre().length() >= 50) {
+            log.error("[{}] El nombre del estado de oferta no puede exceder 50 caracteres. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        }
     }
 
 

@@ -75,8 +75,8 @@ export default {
       headers: [
         { text: this.$t('lCode'), value: 'id', align: 'center', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lName'), value: 'descripcion', align: 'start', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lCountry'), value: 'pais', align: 'start', sortable: true, filterable: true, width: '25%' }
+        { text: this.$t('lCif'), value: 'cif', align: 'center', sortable: true, filterable: true, width: '25%' },
+        { text: this.$t('lCountry'), value: 'pais', align: 'center', sortable: true, filterable: true, width: '25%' }
       ],
     }
   },

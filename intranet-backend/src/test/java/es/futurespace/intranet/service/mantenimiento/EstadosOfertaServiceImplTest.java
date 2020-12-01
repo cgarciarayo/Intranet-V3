@@ -3,7 +3,9 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
+import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -61,6 +63,40 @@ public class EstadosOfertaServiceImplTest {
 
         when(estadosOfertaCache.getEstadoOfertaByName(any())).thenReturn(null);
         when(EstadosOfertaOnStartupCache.getInstance()).thenReturn(estadosOfertaCache);
+
+        //When
+        Exception exception = null;
+        try{
+            estadosOfertaService.createEstadoOferta(estadoOferta);
+        } catch (Exception e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    /**
+     * Crea un estado de oferta con nombre con mas de 50 caracteres
+     * @Result Lanza IntranetExcepcion MAX_LENGTH_FIELD_EXCEEDED
+     */
+    public void givenLongNameWhenCreateEstadoOfertaThenThrowException() throws Exception {
+        //Given
+        String nombre = "";
+        for (int i=0; i<50; i++){
+            nombre += "A";
+        }
+
+        CtEstadosOferta estadoOferta = new CtEstadosOferta();
+        estadoOferta.setNombre(nombre);
+        estadoOferta.setIdEstadoOferta(ID);
+
+        EstadosOfertaOnStartupCache estadosOfertaOnStartupCache = Mockito.mock(EstadosOfertaOnStartupCache.class);
+
+        when(estadosOfertaOnStartupCache.getEstadoOfertaByName(any())).thenReturn(null).thenReturn(estadoOferta);
+        when(estadoOfertaRepository.save(estadoOferta)).thenReturn(estadoOferta);
+        when(EstadosOfertaOnStartupCache.getInstance()).thenReturn(estadosOfertaOnStartupCache);
 
         //When
         Exception exception = null;
@@ -155,6 +191,40 @@ public class EstadosOfertaServiceImplTest {
         try{
             estadosOfertaService.updateEstadoOferta(estadoOferta);
         } catch (Exception e) {
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    /**
+     * Actualiza un estado de oferta con nombre con mas de 50 caracteres
+     * @Result Lanza IntranetExcepcion MAX_LENGTH_FIELD_EXCEEDED
+     */
+    public void givenLongNameWhenUpdateEstadoOfertaThenThrowException() throws Exception {
+        //Given
+        String nombre = "";
+        for (int i=0; i<50; i++){
+            nombre += "A";
+        }
+
+        CtEstadosOferta estadoOferta = new CtEstadosOferta();
+        estadoOferta.setNombre(nombre);
+        estadoOferta.setIdEstadoOferta(ID);
+
+        EstadosOfertaOnStartupCache estadosOfertaOnStartupCache = Mockito.mock(EstadosOfertaOnStartupCache.class);
+
+        when(estadosOfertaOnStartupCache.getEstadoOfertaById(any())).thenReturn(estadoOferta);
+        when(estadoOfertaRepository.save(estadoOferta)).thenReturn(estadoOferta);
+        when(EstadosOfertaOnStartupCache.getInstance()).thenReturn(estadosOfertaOnStartupCache);
+
+        //When
+        Exception exception = null;
+        try{
+            estadosOfertaService.createEstadoOferta(estadoOferta);
+        } catch (Exception e){
             exception = e;
         }
 

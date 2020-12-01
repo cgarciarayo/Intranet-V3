@@ -44,6 +44,10 @@ public enum ErroresEnum {
     INVALID_CLIENT_PM_TAM("1302","Código de Cliente existente pero el usuario no es PM ni TAM de dicho Cliente"),
     NOT_PROJECTS_FOUNDS("1303","No se han encontrado proyectos que cumplan los filtros de busqueda"),
     NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
+    PROJECT_OFERTA_GENERAL_ERROR("1305","Se ha encontrado un error durante el guardado de las ofertas"),
+    PROJECT_OFERTA_LOGGED_USER_ERROR("1306","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
+      " perteneciente al proyecto. Error Empleado logeado"),
+    ID_PROJECT_NULL("1307","Id del proyecto no puede ser nulo"),
 
     //Modulo Solicitudes (1400 - 1499)
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401","Error al actualizar la cuenta del empleado"),
@@ -147,10 +151,11 @@ public enum ErroresEnum {
     EU_NOT_FOUND_TO_UPDATE("1786", "Modifying non existing Project Type"),
 
     //Contactos (1790 - 1799)
-    CONTACTOS_NOT_FOUND("1790", "Contacto not found"),
-    CONTACTO_ALREADY_EXISTS("1791", "Contacto already exists"),
-    CONTACTO_NOT_FOUND_TO_UPDATE("1792", "Modifying non-existing Contacto"),
-    INVALID_ID_CONTACTO("1793", "Invalid Contacto id");
+    CONTACTOS_NOT_FOUND("1790", "CtContactos not found"),
+    CONTACTO_ALREADY_EXISTS("1791", "CtContactos already exists"),
+    CONTACTO_NOT_FOUND_TO_UPDATE("1792", "Modifying non-existing CtContactos"),
+    INVALID_ID_CONTACTO("1793", "Invalid CtContactos id"),
+    INVALID_ID_CLIENTE_ONCONTACTO("1794", "Invalid id Cliente on CtContactos");
 
     //Modulo fichajes (1800 - 1899)
 

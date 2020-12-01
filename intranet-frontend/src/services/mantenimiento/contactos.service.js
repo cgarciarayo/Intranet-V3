@@ -24,7 +24,7 @@ function addContact (contact) {
   return AXIOS({
     method: 'post',
     url: '/api/contactos',
-    data: contact,
+    data: JSON.stringify(contact),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -33,10 +33,11 @@ function addContact (contact) {
 }
 
 // executes the request to delete an existing Contact
-function deleteContact (id) {
+function deleteContact (idContacto,idCliente) {
   return AXIOS({
     method: 'delete',
-    url: '/api/contactos/' + id,
+    url: '/api/contactos/',
+    params: { idContacto: idContacto, idCliente:idCliente},
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
