@@ -116,7 +116,7 @@
 </template>
 
 <script>
-import { clientesService } from '@/services/mantenimiento/tipoClientes.service'
+import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.service'
 import validations from '@/mixins/validations'
 
 export default {
@@ -218,7 +218,7 @@ export default {
       }
     },
     getAllTipoCliente () {
-      clientesService.getAllTipoCliente(this.filtroActivo)
+      tipoclientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
           console.log(this.elements)
@@ -229,7 +229,7 @@ export default {
         })
     },
     deleteTipocliente () {
-      clientesService.bajaTipoCliente(this.editedItem.idTipoCli)
+      tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCli)
         .then((response) => {
           console.log(response)
           this.getAllTipoCliente()
@@ -242,7 +242,7 @@ export default {
     },
     addTipoCliente () {
       if (this.editedItem.idTipoCli === -1) {
-        clientesService.createTipoCliente(this.editedItem)
+        tipoclientesService.createTipoCliente(this.editedItem)
           .then((response) => {
             console.log(response)
             this.getAllTipoCliente()
@@ -253,7 +253,7 @@ export default {
             this.showErrorMessage()
           })
       } else {
-        clientesService.updateTipoCliente(this.editedItem)
+        tipoclientesService.updateTipoCliente(this.editedItem)
           .then((response) => {
             console.log(response)
             this.getAllTipoCliente()

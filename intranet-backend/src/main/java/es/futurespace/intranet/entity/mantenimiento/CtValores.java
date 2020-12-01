@@ -13,7 +13,7 @@ public class CtValores {
     @Id
     @Column(name = "idValores", nullable = false)
     @Type(type = "integer")
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idValores;
 
 
@@ -35,7 +35,7 @@ public class CtValores {
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name="fechaAlta", nullable = false)
-    private Date fechaAlta;
+    private Date fechaAlta = new Date(System.currentTimeMillis());
 
     @Column(name="idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
