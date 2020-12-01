@@ -22,9 +22,8 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | filterActive | Elemento que recoge el estado del checkbox para filtrar entre puestos activos y todos | true/false | | true |
 | elements | Elemento que recoge el listado de puestos resultante de la invocación al servicio de puestos | Array | | vacío |
 | dialogSave | Elemento que determina la visibilidad de la ventana dialog de guardado | boolean | true/false | false
-| dialogDelete | Elemento que determina la visibilidad de la ventana dialog de borrado | boolean | true/false | false
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
-| rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
+| rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | Object | | {validations, maxLengthAbbreviation, maxLengthName}
 | footerProps | Elemento que contiene la personalización de los elementos del pie de la tabla | Object | | { 'items-per-page-text': this.$t('lRowsPerPage'), 'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }] }, |
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
 | editedItem | Elemento que recoge la información del puesto a dar de alta, editar o dar de baja | Object | | {abreviatura: '', costeHora: null, nombre: '', id: -1, usuario_alta: ''},

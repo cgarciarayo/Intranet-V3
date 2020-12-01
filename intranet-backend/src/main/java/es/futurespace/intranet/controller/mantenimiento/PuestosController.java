@@ -19,7 +19,7 @@ import java.util.List;
 
 
 /**
- * REST controller for managing Puestos.
+ * Contoller para gestionar Puestos
  */
 @RestController
 @RequestMapping("/api")
@@ -31,11 +31,12 @@ public class PuestosController {
 	private PuestosService puestosService;
 
 	/**
-	 * POST  /puestos : Create a new puesto de empleados.
-	 *
-	 * @param puestos the puesto to create
-	 * @return the ResponseEntity with status 201 (Created) and with body the new puesto,
-	 * or with status 400 (Bad Request) if the puesto has already an ID
+	 * POST  /puestos
+	 * Metodo que crea un nuevo puesto de empleado
+	 * @param puestos Parametro con toda la informacion necesaria para crear el puesto
+	 * @return ResponseEntity con status 201 (Created) y body del nuevo puesto
+	 *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
+	 *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
 	 */
 	@RequestMapping(value = "/puestos",
 			method= RequestMethod.POST,
@@ -66,19 +67,18 @@ public class PuestosController {
 	}
 
 	/**
-	 * PUT  /puestos : Updates an existing puestos.
-	 *
-	 * @param puestos the puestos to update
-	 * @return the ResponseEntity with status 200 (OK) and with body the updated puestos,
-	 * or with status 400 (Bad Request) if the puestos is not valid,
-	 * or with status 500 (Internal Server Error) if the puestos couldnt be updated
-	 * @throws URISyntaxException if the Location URI syntax is incorrect
+	 * PUT  /puestos
+	 * Metodo que actualiza el puesto de empleado pasado por parametro
+	 * @param puestos Parametro con la informacion del puesto a actualizar
+	 * @return ResponseEntity con status 200 (OK) y body del puesto actualizado
+	 *         ResponseEntity con status 400 (Bad Request) si el puesto no es valido
+	 *         ResponseEntity con status 500 (Internal Server Error) si el upesto no se pudo actualizar
 	 */
 	@RequestMapping(value = "/puestos",
 			method = RequestMethod.PUT,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-	public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws URISyntaxException {
+	public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info("[{}] {} - update puestos", userLoggedIn, RequestMethod.POST);
@@ -101,9 +101,12 @@ public class PuestosController {
 	}
 
 	/**
-	 * GET  /puestos : get all the puestos.
-	 *
-	 * @return the ResponseEntity with status 200 (OK) and the list of puestos in body
+	 * GET  /puestos
+	 * Metodo que devuelve todos los puestos activos o totales en funcion del parametro de entrada
+	 * @param filtroActivo Boolean indicativo de si se filtra por puestos activos (true) o todos (false)
+	 * @return ResponseEntity con status 200 (OK) y body con puestos activos/todos
+	 *         ResponseEntity con status 400 (Bad Request)
+	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
 	@RequestMapping(value = "/puestos",
 			method = RequestMethod.GET,
@@ -136,11 +139,12 @@ public class PuestosController {
 	}
 
 	/**
-	 * GET  /puestos/:id : get the "id" puestos.
-	 *
-	 * @param id the id of the CtPuestos to retrieve
-	 * @return ResponseEntity object with status 200 (OK) and with body the CtPuestos,
-	 * with status 400 (Bad Request), or with status 500 (Internal Server Error)
+	 * GET  /puestos/:id
+	 * Metodo que devuelve un puesto a partir del id
+	 * @param id el id del elemento CtPuestos a devolver
+	 * @return ResponseEntity con status 200 (OK) y body con el puesto
+	 *         ResponseEntity con status 400 (Bad Request)
+	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
 	@RequestMapping(value = "/puestos/{id}",
 			method = RequestMethod.GET,
@@ -166,10 +170,12 @@ public class PuestosController {
 	}
 
 	/**
-	 * DELETE  /puestos/:id : set fBaja in the puestos.
-	 *
-	 * @param id the id of the puestos to set fBaja
-	 * @return the ResponseEntity with status 200 (OK)
+	 * DELETE  /puestos/:id
+	 * Metodo que borra de manera logica el puesto a partir de su id
+	 * @param id id del puesto a borrar de manera logica
+	 * @return  ResponseEntity con status 200 (OK)
+	 *          ResponseEntity con status 400 (Bad Request)
+	 *          ResponseEntity con status 500 (Internal Server Error)
 	 */
 	@RequestMapping(value = "/puestos/{id}",
 			method= RequestMethod.DELETE,

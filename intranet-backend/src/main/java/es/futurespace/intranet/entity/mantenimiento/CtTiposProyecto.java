@@ -21,7 +21,7 @@ public class CtTiposProyecto {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idTipoProyecto;
 
-    @Column(name="nombre", nullable = false)
+    @Column(name="nombre", nullable = false, length = 50)
     @Type(type = "string")
     private String nombre;
 

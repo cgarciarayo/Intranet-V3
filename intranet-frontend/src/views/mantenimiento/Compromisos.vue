@@ -58,7 +58,7 @@
                             >
                               <v-text-field
                                 v-model.trim="editedItem.nombre"
-                                :rules="[rules.required,rules.notEmptyText]"
+                                :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                                 :placeholder="$t('lRequiredPlaceholder')"
                                 :label="$t('lCommitment')"
                               ></v-text-field>
@@ -132,18 +132,20 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: validations,
+      rules: {
+        validations: validations,
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
+        },
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       editedIndex: -1,
       editedItem: {
-        // costeHora: null,
         nombre: '',
         idCompromiso: -1
-        // idPuesto: -1,
-        // idCiaUsuarioAlta: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
@@ -157,9 +159,6 @@ export default {
         idCompromiso: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: ''
-        // idPuesto: -1,
-        // idCiaUsuarioAlta: '',
-        // idCiaUsuarioModi: ''
       }
     }
   },
@@ -240,7 +239,6 @@ export default {
     },
     deleteCommitment () {
       compromisosService.deleteCommitment(this.editedItem.idCompromiso)
-      // cambiar id por idCompromiso
         .then((response) => {
           console.log(response)
           this.getCommitments(this.filterActive)

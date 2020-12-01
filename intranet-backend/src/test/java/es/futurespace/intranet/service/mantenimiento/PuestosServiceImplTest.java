@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -39,8 +38,6 @@ public class PuestosServiceImplTest {
 
     @Mock
     private PuestosRepository puestosRepository;
-
-    private ApplicationContextHolder applicationContextHolder;
 
     @InjectMocks
     private PuestosServiceImpl puestosService;
@@ -228,33 +225,5 @@ public class PuestosServiceImplTest {
         Assert.assertEquals(deletedPuesto, puestos);
     }
 
-    // VALIDATIONS
-    @Test
-    public void givenNullDescriptionWhenValidateDescriptionThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            puestosService.validateDescription(null, ID_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullIdWhenValidateIdThrowException(){
-        //When
-        Exception exception = null;
-        try{
-            puestosService.validateId(null, ID_USER);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
 
 }

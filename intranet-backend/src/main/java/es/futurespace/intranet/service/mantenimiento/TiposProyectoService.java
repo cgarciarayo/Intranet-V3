@@ -19,11 +19,5 @@ public interface TiposProyectoService {
     //Da de baja un puesto
     CtTiposProyecto bajaTipoProyectos(Integer idTipoProyecto, String userLoggedIn) throws IntranetException;
     //Valida una descripción nula
-    void validateNombre(String nombre, String userLoggedIn) throws IntranetException;
-    //Valida un id inexistente
-    void validateId(Integer idTipoProyecto, String userLoggedIn) throws IntranetException;
-    //Valida que la descripción no exista en un puesto no dado de baja
-    void validateNombreExists(TipoProyectoOnStartupCache tipoProyectosCache, int idNombre, String nombre,
-                              String userLoggedIn) throws IntranetException;
 
 }

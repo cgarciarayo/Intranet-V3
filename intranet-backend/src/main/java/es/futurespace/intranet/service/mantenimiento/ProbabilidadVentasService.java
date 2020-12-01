@@ -16,8 +16,4 @@ public interface ProbabilidadVentasService {
     public CtProbabilidadVentas updateProbabilidadVentas(String userLoggedIn, CtProbabilidadVentas ctProbabilidadVentas) throws IntranetException;
 
     public CtProbabilidadVentas bajaProbabilidadVentas(String userLoggedIn, Integer idProbabilidadVentas) throws IntranetException;
-
-    public void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException;
-
-    public void validateId(String userLoggedIn, Integer idProbabilidadVentas) throws IntranetException;
 }

@@ -216,11 +216,15 @@ public class ProbabilidadVentasServiceImplTest {
 
     // VALIDATIONS
     @Test
-    public void givenNullNombreWhenValidateNombreThrowException(){
+    public void givenNullProbabilidadWhenValidateProbabilidadThrowException(){
         //When
         Exception exception = null;
+        ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = Mockito.mock(ProbabilidadVentasOnStartupCache.class);
+        CtProbabilidadVentas ctProbabilidadVentas = new CtProbabilidadVentas();
+        ctProbabilidadVentas.setProbabilidad(null);
+        when(probabilidadVentasOnStartupCache.getInstance()).thenReturn(probabilidadVentasOnStartupCache);
         try{
-            probabilidadVentasService.validateProbabilidad(ID_USER, null);
+            probabilidadVentasService.createProbabilidadVentas(ID_USER, ctProbabilidadVentas);
         } catch (Exception e) {
             exception = e;
         }
@@ -233,8 +237,28 @@ public class ProbabilidadVentasServiceImplTest {
     public void givenNullIdWhenValidateIdThrowException(){
         //When
         Exception exception = null;
+        ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = Mockito.mock(ProbabilidadVentasOnStartupCache.class);
+        when(probabilidadVentasOnStartupCache.getInstance()).thenReturn(probabilidadVentasOnStartupCache);
         try{
-            probabilidadVentasService.validateId(ID_USER, null);
+            probabilidadVentasService.getProbabilidadVentas(ID_USER, null);
+        } catch (Exception e) {
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenAbove100ProbabilityThrowException(){
+        //When
+        Exception exception = null;
+        ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = Mockito.mock(ProbabilidadVentasOnStartupCache.class);
+        CtProbabilidadVentas ctProbabilidadVentas = new CtProbabilidadVentas();
+        ctProbabilidadVentas.setProbabilidad(101);
+        when(probabilidadVentasOnStartupCache.getInstance()).thenReturn(probabilidadVentasOnStartupCache);
+        try{
+            probabilidadVentasService.createProbabilidadVentas(ID_USER, ctProbabilidadVentas);
         } catch (Exception e) {
             exception = e;
         }
