@@ -225,7 +225,7 @@ public class CompromisosServiceImpl implements CompromisosService{
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
-        if (nombre.length() > 100){
+        if (nombre.length() > 30){
             log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
