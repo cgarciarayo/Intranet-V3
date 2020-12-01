@@ -72,7 +72,7 @@ public class CtContactos {
 	@JoinColumn(name="idCliente", nullable = false)
 	private Cliente cliente;
 
-	@Column(name="fechaAlta", nullable = false)
+	@Column(name="fechaAlta")
 	@Temporal(TemporalType.TIMESTAMP)
     private java.util.Date fechAlta;
 	
@@ -90,6 +90,8 @@ public class CtContactos {
 	private Integer idCiaUsuarioModi;
 
 	public CtContactos(){}
+
+
 
 	public CtContactos(Integer idContacto, String nombre, String apellido1, String apellido2, String email, String dpto, String telefono1,
 					   String telf2, String cargo, String direccion, String localidad, String provincia, String pais,
@@ -119,37 +121,6 @@ public class CtContactos {
 
 	public CtContactos(Integer idContacto) {
 		this.idContacto = idContacto;
-	}
-
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof CtContactos)) return false;
-		CtContactos ctContactos = (CtContactos) o;
-		return getIdContacto().equals(ctContactos.getIdContacto()) &&
-				Objects.equals(getNombre(), ctContactos.getNombre()) &&
-				Objects.equals(getApellido1(), ctContactos.getApellido1()) &&
-				Objects.equals(getApellido2(), ctContactos.getApellido2()) &&
-				Objects.equals(getEmail(), ctContactos.getEmail()) &&
-				Objects.equals(getDepartamento(), ctContactos.getDepartamento()) &&
-				Objects.equals(getTelefono1(), ctContactos.getTelefono1()) &&
-				Objects.equals(getTelefono2(), ctContactos.getTelefono2()) &&
-				Objects.equals(getCargo(), ctContactos.getCargo()) &&
-				Objects.equals(getDireccion(), ctContactos.getDireccion()) &&
-				Objects.equals(getLocalidad(), ctContactos.getLocalidad()) &&
-				Objects.equals(getProvincia(), ctContactos.getProvincia()) &&
-				Objects.equals(getPais(), ctContactos.getPais()) &&
-				Objects.equals(codigoPostal, ctContactos.codigoPostal) &&
-				getCliente().equals(ctContactos.getCliente()) &&
-				Objects.equals(getFechAlta(), ctContactos.getFechAlta()) &&
-				Objects.equals(getIdCiaUsuarioAlta(), ctContactos.getIdCiaUsuarioAlta()) &&
-				Objects.equals(getFechaModi(), ctContactos.getFechaModi()) &&
-				Objects.equals(getIdCiaUsuarioModi(), ctContactos.getIdCiaUsuarioModi());
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(getIdContacto(), getNombre(), getApellido1(), getApellido2(), getEmail(), getDepartamento(), getTelefono1(), getTelefono2(), getCargo(), getDireccion(), getLocalidad(), getProvincia(), getPais(), codigoPostal, getCliente(), getFechAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
 	}
 
 	public CtContactos(String nombre, String apellido1, String apellido2, String email, String dpto, String telefono1,
@@ -280,15 +251,13 @@ public class CtContactos {
 	public void setPais(String pais) {
 		this.pais = pais;
 	}
-
-	public String getcCodigoPostal() {
+	public String getCodigoPostal() {
 		return codigoPostal;
 	}
 
-	public void setcCodigoPostal(String cPostal) {
-		this.codigoPostal = cPostal;
+	public void setCodigoPostal(String codigoPostal) {
+		this.codigoPostal = codigoPostal;
 	}
-
 	public Cliente getCliente() {
 		return cliente;
 	}
@@ -332,7 +301,7 @@ public class CtContactos {
 	@Override
 	public String toString() {
 		return "CtContactos{" +
-				"id=" + idContacto +
+				"idContacto=" + idContacto +
 				", nombre='" + nombre + '\'' +
 				", apellido1='" + apellido1 + '\'' +
 				", apellido2='" + apellido2 + '\'' +
@@ -348,9 +317,40 @@ public class CtContactos {
 				", codigoPostal='" + codigoPostal + '\'' +
 				", cliente=" + cliente +
 				", fechAlta=" + fechAlta +
-				", idCiaUsuAlta=" + idCiaUsuarioAlta +
-				", fmodi=" + fechaModi +
-				", idCiaUsuModi=" + idCiaUsuarioModi +
+				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+				", fechaModi=" + fechaModi +
+				", idCiaUsuarioModi=" + idCiaUsuarioModi +
 				'}';
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof CtContactos)) return false;
+		CtContactos that = (CtContactos) o;
+		return getIdContacto().equals(that.getIdContacto()) &&
+				Objects.equals(getNombre(), that.getNombre()) &&
+				Objects.equals(getApellido1(), that.getApellido1()) &&
+				Objects.equals(getApellido2(), that.getApellido2()) &&
+				Objects.equals(getEmail(), that.getEmail()) &&
+				Objects.equals(getDepartamento(), that.getDepartamento()) &&
+				Objects.equals(getTelefono1(), that.getTelefono1()) &&
+				Objects.equals(getTelefono2(), that.getTelefono2()) &&
+				Objects.equals(getCargo(), that.getCargo()) &&
+				Objects.equals(getDireccion(), that.getDireccion()) &&
+				Objects.equals(getLocalidad(), that.getLocalidad()) &&
+				Objects.equals(getProvincia(), that.getProvincia()) &&
+				Objects.equals(getPais(), that.getPais()) &&
+				Objects.equals(getCodigoPostal(), that.getCodigoPostal()) &&
+				getCliente().equals(that.getCliente()) &&
+				Objects.equals(getFechAlta(), that.getFechAlta()) &&
+				Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) &&
+				Objects.equals(getFechaModi(), that.getFechaModi()) &&
+				Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(getIdContacto(), getNombre(), getApellido1(), getApellido2(), getEmail(), getDepartamento(), getTelefono1(), getTelefono2(), getCargo(), getDireccion(), getLocalidad(), getProvincia(), getPais(), getCodigoPostal(), getCliente(), getFechAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
 	}
 }

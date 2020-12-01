@@ -33,6 +33,7 @@ const messages = {
     lCover: 'Portada',
     lCoverVideo: 'Vídeo de la Portada',
     lDeleteItem: '¿Desea dar de baja este registro?',
+    lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
     lDescripcion: 'Descripción',
     lDepartment:'Departamento',
