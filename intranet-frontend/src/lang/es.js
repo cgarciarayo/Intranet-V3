@@ -35,7 +35,7 @@ const messages = {
     lDeleteItem: '¿Desea dar de baja este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
-    lDescripcion: 'Descripción',
+    lDescription: 'Descripción',
     lDepartment:'Departamento',
     lDirector: 'Director',
     lDeactivateAlert: 'Operación de baja realizada correctamente',
