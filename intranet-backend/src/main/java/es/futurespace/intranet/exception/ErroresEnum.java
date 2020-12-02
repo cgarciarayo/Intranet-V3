@@ -48,6 +48,11 @@ public enum ErroresEnum {
     PROJECT_OFERTA_LOGGED_USER_ERROR("1306","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
       " perteneciente al proyecto. Error Empleado logeado"),
     ID_PROJECT_NULL("1307","Id del proyecto no puede ser nulo"),
+    N_OFERTA_NOT_NULL("1308","NOferta no puede ser nulo"),
+    N_VERSION_NOT_NULL("1309","NVersion no puede ser nulo"),
+    N_REVISION_NOT_NULL("1310","NRevision no puede ser nulo"),
+    ID_RESPONSABLE_COMERCIAL_NOT_NULL("1311","ID del responsable comercial no puede ser nulo"),
+    OFERTA_NOT_FOUND("1312", "Oferta no encontrada"),
 
     //Modulo Solicitudes (1400 - 1499)
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401","Error al actualizar la cuenta del empleado"),

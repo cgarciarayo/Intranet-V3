@@ -6,7 +6,7 @@ import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
-import java.sql.Date;
+import java.util.Date;
 import java.util.Objects;
 
 @Entity
@@ -238,10 +238,6 @@ public class Ofertas {
         return fechaAlta;
     }
 
-    public void setFechaAlta(Date fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
-
     public Integer getIdCiaUsuarioAlta() {
         return idCiaUsuarioAlta;
     }
@@ -254,9 +250,6 @@ public class Ofertas {
         return fechaModi;
     }
 
-    public void setFechaModi(Date fechaModi) {
-        this.fechaModi = fechaModi;
-    }
 
     public Integer getIdCiaUsuarioModi() {
         return idCiaUsuarioModi;
@@ -295,13 +288,6 @@ public class Ofertas {
             return true;
         if (other == null)
             return false;
-
-        /*if (idPro == null) {
-            if (other.idPro != null)
-                return false;
-        } else if (!idPro.equals(other.idPro))
-            return false;*/
-
         if (nRevision == null) {
             if (other.nRevision != null)
                 return false;
