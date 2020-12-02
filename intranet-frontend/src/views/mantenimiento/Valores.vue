@@ -185,7 +185,7 @@ export default {
         idCiaUsuarioAlta: '',
         fechaAlta: 0,
         fechaBaja: null,
-        fechaModificacion: 0,
+        fechaModi: 0,
         idCiaUsuarioModi: ''
       },
       headers: [
@@ -203,7 +203,7 @@ export default {
         valor: 0,
         fechaBaja: null,
         fechaAlta: 0,
-        fechaModificacion: 0,
+        fechaModi: 0,
         idCiaUsuarioAlta: -1,
         idCiaUsuarioModificacion:-1
       },

@@ -109,7 +109,6 @@ public class TipoClienteController {
             tipoClienteNew.setIdTipoCli(tipoCliente.getIdTipoCli());
             tipoClienteNew.setNombre(tipoCliente.getNombre());
             tipoClienteNew.setIdCiaUsuarioModificacion(idEmpleadoCia);
-            tipoClienteNew.setFechaModificacion(new Date(System.currentTimeMillis()));
 
             tipoClienteService.updateTipoCliente(tipoClienteNew);
             CtTipoCliente result = tipoClienteService.getTipoClienteById(tipoCliente.getIdTipoCli());

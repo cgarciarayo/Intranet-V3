@@ -41,8 +41,8 @@ public class CtValores {
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaModificacion")
-    private Date fechaModificacion;
+    @Column(name="fechaModi")
+    private Date fechaModi;
 
     @Column(name="idCiausuarioModificacion")
     private Integer idCiaUsuarioModificacion;
@@ -59,7 +59,7 @@ public class CtValores {
 
     public CtValores(Integer idValores, Integer tipo, String descripcion, String clave, Integer valor,
                      Date fechaAlta, Integer idCiaUsuarioAlta,
-                     Date fechaModificacion, Integer idCiaUsuarioModificacion,
+                     Date fechaModi, Integer idCiaUsuarioModificacion,
                      Date fechaBaja, Integer idCiaUsuarioBaja) {
         this.idValores = idValores;
         this.tipo = tipo;
@@ -67,7 +67,7 @@ public class CtValores {
         this.clave = clave;
         this.valor = valor;
         this.fechaAlta = fechaAlta;
-        this.fechaModificacion=fechaModificacion;
+        this.fechaModi=fechaModi;
         this.fechaBaja=fechaBaja;
         this.idCiaUsuarioAlta =idCiaUsuarioAlta;
         this.idCiaUsuarioModificacion =idCiaUsuarioModificacion;
@@ -155,16 +155,16 @@ public class CtValores {
      * @return Date con la fecha de modificación de un tipo cliente que se genera en la BDD
      */
 
-    public Date getFechaModificacion() {
-        return fechaModificacion;
+    public Date getFechaModi() {
+        return fechaModi;
     }
 
     /**
      * Modifica la fecha de modificación de un tipo cliente
-     * @param fechaModificacion Date con la nueva fecha de modificación
+     * @param fechaModi Date con la nueva fecha de modificación
      */
-    public void setFechaModificacion(Date fechaModificacion) {
-        this.fechaModificacion = fechaModificacion;
+    public void setFechaModi(Date fechaModi) {
+        this.fechaModi = fechaModi;
     }
 
     /**
@@ -228,7 +228,7 @@ public class CtValores {
         result = prime * result + ((valor == null) ? 0 : valor.hashCode());
         result = prime * result + ((fechaBaja == null) ? 0 : fechaBaja.hashCode());
         result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
-        result = prime * result + ((fechaModificacion == null) ? 0 : fechaModificacion.hashCode());
+        result = prime * result + ((fechaModi == null) ? 0 : fechaModi.hashCode());
         result = prime * result + ((idValores == null) ? 0 : idValores.hashCode());
         result = prime * result + ((idCiaUsuarioAlta== null) ? 0 : idCiaUsuarioAlta.hashCode());
         result = prime * result + ((idCiaUsuarioModificacion == null) ? 0 : idCiaUsuarioModificacion.hashCode());
@@ -275,10 +275,10 @@ public class CtValores {
                 return false;
         } else if (!fechaAlta.equals(other.fechaAlta))
             return false;
-        if (fechaModificacion == null) {
-            if (other.fechaModificacion != null)
+        if (fechaModi == null) {
+            if (other.fechaModi != null)
                 return false;
-        } else if (!fechaModificacion.equals(other.fechaModificacion))
+        } else if (!fechaModi.equals(other.fechaModi))
             return false;
         if (idValores == null) {
             if (other.idValores != null)
@@ -307,7 +307,7 @@ public class CtValores {
     public String toString() {
         return "Valores [id=" + idValores + ", descripcion=" + descripcion + "clave=" + clave +
                 ",tipo=" + tipo + "valor=" + valor + ", fechaAlta=" + fechaAlta +
-                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModificacion=" + fechaModificacion +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModificacion=" + fechaModi +
                 ", idCiaUsuarioModificacion=" + idCiaUsuarioModificacion + ", fechaBaja=" + fechaBaja +
                 ",idCiaUsuarioBaja=" + idCiaUsuarioBaja+"]";
     }
