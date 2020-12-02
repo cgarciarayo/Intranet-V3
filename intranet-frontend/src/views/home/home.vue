@@ -1,5 +1,8 @@
 <template>
   <div class="px-3">
+    <div class="development" >
+      <v-img :src="require('@/assets/development_ribbon.png')"></v-img>
+    </div>
     <future-space-tools></future-space-tools>
     <v-row class="row_color">
       <v-col class="col-lg-3">
@@ -46,10 +49,23 @@ export default {
     moreAboutUs,
     informationOfInterest,
   }
+
 }
 </script>
 <style scoped>
 .row_color {
   background-color: #F1F5F8;
+}
+.development {
+  position: absolute;
+  width: 149px;
+  height: 149px;
+  top: 0;
+  left: 0;
+  border: 0;
+  z-index: 1000;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 </style>
