@@ -28,10 +28,7 @@ import static org.mockito.Mockito.when;
 @PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
 public class ContactosServiceImplTest {
 
-    private final static String DESCRIPTION = "descripcion";
-    private final static String ID_USER = "id";
     private final static int ID = 0;
-    private final static BigDecimal COST_PER_HOUR = new BigDecimal(10);
 
     @Mock
     private ContactosRepository contactosRepository;

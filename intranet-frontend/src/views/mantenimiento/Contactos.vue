@@ -472,9 +472,6 @@ export default {
     }
   },
   computed: {
-    clienteDialogTitle () {
-      return this.$t('tSelectClient')
-    },
     itemDialogTitle () {
       return this.editedIndex === -1 ? this.$t('tNewContact') : this.$t('tEditContact')
     },
