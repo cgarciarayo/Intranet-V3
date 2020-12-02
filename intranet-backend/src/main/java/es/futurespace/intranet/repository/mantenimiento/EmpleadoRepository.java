@@ -40,4 +40,11 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
   @Query("UPDATE Empleado e SET e.numeroCuentaBancaria =:encriptada  WHERE e.email =:email")
   void updateCuenta(@Param("email") String email, @Param("encriptada") String encriptada);
 
+
+
+  @Query("SELECT new Empleado (e) FROM Empleado e  "
+          + " WHERE e.puestos not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
+          + " ORDER BY e.idEmpleadoCia ASC")
+  List<Empleado> findEmpleadosRoles();
+
 }
