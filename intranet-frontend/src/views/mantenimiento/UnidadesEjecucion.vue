@@ -10,7 +10,7 @@
             v-model="search"
             class="mr-6"
             append-icon="mdi-magnify"
-            :label="$t('lExecutionUnitFilter')"
+            :label="$t('lFilter')"
             single-line
             hide-details
           ></v-text-field>
