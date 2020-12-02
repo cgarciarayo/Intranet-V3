@@ -4,6 +4,7 @@
       <h1>{{this.pageTitle}}</h1>
     </div>
     <div class="ma-5" >
+      <!-- Registro de las vacaciones -->
       <template v-if="!this.showCalendar">
       <v-row>
         <v-col cols="12" md="9">
@@ -56,8 +57,9 @@
         </v-col>
       </v-row>
       </template>
+      <!-- Calendario para solicitar los días de vacaciones -->
       <template v-else>
-
+        
       </template>
       <v-card>
         <!-- Personalización de footer de tabla para locale -->
@@ -76,14 +78,13 @@ export default {
     return {
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
         { text: this.$t('lStartDate'), value: 'fechaInicio'},
         { text: this.$t('lEndDate'), value: 'fechaFin'},
         { text: this.$t('lDescription'), value: 'descripción'},
-        { text: this.$t('lState'), value: 'estado'},
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lState'), value: 'estado', sortable: false, filterable: false, width: '10%' }
       ],
       showCalendar: false
     }
