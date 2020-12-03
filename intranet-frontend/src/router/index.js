@@ -22,6 +22,7 @@ import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import ProbVentas from '@/views/mantenimiento/ProbVentas'
 import Valores from '@/views/mantenimiento/Valores'
 import Clientes from '@/views/mantenimiento/Clientes'
+import Calendario from '@/views/mantenimiento/Calendario'
 
 Vue.use(VueRouter)
 
@@ -261,8 +262,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/calendario',
         name: 'calendario',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: Calendario,
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoCalendario') }
       },
       {
         path: '/intranet/mantenimiento/roles',
