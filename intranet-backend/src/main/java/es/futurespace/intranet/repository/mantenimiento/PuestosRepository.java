@@ -2,20 +2,36 @@ package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
-import java.sql.Date;
 import java.util.List;
 
 
 @Transactional
+@Repository
 public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
 	@Query(value = "SELECT p FROM CtPuestos p" +
 			" WHERE (p.fechaBaja is null OR p.fechaBaja > NOW()) ORDER BY p.nombre ASC")
 	List<CtPuestos> searchActives();
+
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE CtPuestos ct SET ct.nombre = :nombre," +
+			" ct.idCiaUsuarioModi=:idCiaUsuarioModi,"+
+			" ct.abreviatura=:abreviatura,"+
+			" ct.costeHora=:costeHora"+
+			" WHERE ct.idPuesto = :idPuesto")
+	void updatePuestos(@Param("idPuesto") Integer idPuesto,
+							   @Param("nombre") String nombre,
+							   @Param("abreviatura") String abreviatura,
+							   @Param("costeHora") BigDecimal costeHora,
+							   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
 }

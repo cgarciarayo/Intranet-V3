@@ -22,6 +22,7 @@ import org.powermock.modules.junit4.PowerMockRunner;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
@@ -173,8 +174,8 @@ public class PuestosServiceImplTest {
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
 
         when(puestosOnStartupCache.getPuestosById(any())).thenReturn(puestos);
-        when(puestosRepository.save(puestos)).thenReturn(puestos);
         when(PuestosOnStartupCache.getInstance()).thenReturn(puestosOnStartupCache);
+        when(puestosRepository.findById(any())).thenReturn(Optional.of(puestos));
 
         //When
         CtPuestos updatedPuesto = puestosService.updatePuestos(puestos, ID_USER);

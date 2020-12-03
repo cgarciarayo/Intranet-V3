@@ -1,10 +1,8 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
-import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.sql.Timestamp;
 import java.util.Date;
 import java.util.Objects;
 
@@ -28,21 +26,18 @@ public class CtUnidadesEjecucion {
 	@Column(name = "idCiaPM")
 	private Integer idCiaPM;
 
-	@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="fechaAlta", nullable = false)
+	@Column(name="fechaAlta")
 	private Date fechaAlta;
 
 	@Column(name="idCiaUsuarioAlta",length = 4, nullable = false)
 	private Integer idCiaUsuarioAlta;
 
-	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name="fechaModi")
 	private Date fechaModi;
 
 	@Column(name="idCiaUsuarioModi", length = 4)
 	private Integer idCiaUsuarioModi;
 
-	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name="fechaBaja")
 	private Date fechaBaja;
 
@@ -52,59 +47,6 @@ public class CtUnidadesEjecucion {
 	@Transient
 	private String nombreResponsable;
 
-	public CtUnidadesEjecucion(){}
-
-	public CtUnidadesEjecucion(Integer id, String nombre, Integer idCiaDirector, Integer idCiaPM, Integer idCiaUsuarioAlta,
-							   Integer idCiaUsuarioModi, Timestamp fechaBaja, Integer idCiaUsuarioBaja){
-		this.id = id;
-		this.nombre = nombre;
-		this.idCiaDirector = idCiaDirector;
-		this.idCiaPM = idCiaPM;
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-		this.fechaBaja = fechaBaja;
-		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-	}
-
-	public CtUnidadesEjecucion(String nombre, Integer idCiaDirector, Integer idCiaPM){
-		this.nombre = nombre;
-		this.idCiaDirector = idCiaDirector;
-		this.idCiaPM = idCiaPM;
-	}
-
-	public CtUnidadesEjecucion(String nombre, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Timestamp fechaBaja, Integer idCiaUsuarioBaja){
-		this.nombre = nombre;
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-		this.fechaBaja = fechaBaja;
-		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-	}
-
-	public CtUnidadesEjecucion(CtUnidadesEjecucion unidadEjecucion) {
-		this.id = unidadEjecucion.id;
-		this.nombre = unidadEjecucion.nombre;
-		this.idCiaDirector = unidadEjecucion.idCiaDirector;
-		this.idCiaPM = unidadEjecucion.idCiaPM;
-		this.idCiaUsuarioAlta = unidadEjecucion.idCiaUsuarioAlta;
-		this.idCiaUsuarioModi = unidadEjecucion.idCiaUsuarioModi;
-		this.fechaBaja = unidadEjecucion.fechaBaja;
-		this.idCiaUsuarioBaja = unidadEjecucion.idCiaUsuarioBaja;
-
-	}
-
-	public CtUnidadesEjecucion(UnidadesEjecucionDTO unidadesEjecucionDTO){
-		this.id = unidadesEjecucionDTO.getId();
-		this.nombre = unidadesEjecucionDTO.getNombre();
-		this.idCiaDirector = unidadesEjecucionDTO.getIdCiaDirector();
-		this.idCiaPM = unidadesEjecucionDTO.getEmpleadoPM().getIdEmpleadoCia();
-		this.fechaBaja = unidadesEjecucionDTO.getFechaBaja();
-	}
-
-	//Exclusivamente para que no pete InformeProductividadResource, habrá que retocarlo
-    public CtUnidadesEjecucion(Integer parseLong, String txSeccion) {
-		this.id = parseLong;
-		this.nombre = txSeccion;
-    }
 
     public Integer getId() {
 		return id;
@@ -192,24 +134,6 @@ public class CtUnidadesEjecucion {
 
 	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
 		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-	}
-
-
-	@PrePersist
-	public void prePersist(){
-		Timestamp d = new Timestamp(System.currentTimeMillis());
-		this.fechaAlta = d;
-	}
-	@PreUpdate
-	public void preUpdate(){
-		Timestamp d = new Timestamp(System.currentTimeMillis());
-		this.fechaModi = d;
-	}
-
-	@PreRemove
-	public  void preRemove(){
-		Timestamp d = new Timestamp(System.currentTimeMillis());
-		this.fechaBaja = d;
 	}
 
 	@Override
