@@ -22,6 +22,7 @@ import UnidadesEjecucion from '@/views/mantenimiento/UnidadesEjecucion.vue'
 import ProbVentas from '@/views/mantenimiento/ProbVentas'
 import Valores from '@/views/mantenimiento/Valores'
 import Clientes from '@/views/mantenimiento/Clientes'
+import Roles from '@/views/mantenimiento/Roles.vue'
 
 Vue.use(VueRouter)
 
@@ -267,7 +268,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/roles',
         name: 'roles',
-        component: Login,
+        component: Roles,
         meta: { requiresAuth: true }
       },
       {

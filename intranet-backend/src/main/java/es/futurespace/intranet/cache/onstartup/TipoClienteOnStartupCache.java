@@ -94,15 +94,16 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
     private HashMap<Integer, CtTipoCliente> getAllTipoClienteById(List<CtTipoCliente> tipoClienteList) {
         HashMap<Integer, CtTipoCliente> map = new HashMap<>();
         tipoClienteList.forEach( tipoCliente -> {
-            log.trace("inserting <k={},v={}>",  tipoCliente.getIdTiposCliente(),  tipoCliente);
-            map.put( tipoCliente.getIdTiposCliente(),  tipoCliente);
+            log.trace("inserting <k={},v={}>",  tipoCliente.getIdTipoCli(),  tipoCliente);
+            map.put( tipoCliente.getIdTipoCli(),  tipoCliente);
         });
         return map;
     }
+
     private HashMap<String, CtTipoCliente> getAllTipoClienteByName(List<CtTipoCliente> tipoClienteList) {
         HashMap<String, CtTipoCliente> map = new HashMap<>();
         tipoClienteList.forEach(tipoCliente -> {
-            log.trace("inserting <k={},v={}>", tipoCliente.getIdTiposCliente(), tipoCliente);
+            log.trace("inserting <k={},v={}>", tipoCliente.getIdTipoCli(), tipoCliente);
             map.put(tipoCliente.getNombre(), tipoCliente);
         });
         return map;
@@ -113,6 +114,7 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
             return tipoClienteHashMapById.get(id);
         }
     }
+
     public CtTipoCliente getTipoClienteByName(String name){
         synchronized (lock) {
             return tipoClienteHashMapByName.get(name);

@@ -1,8 +1,11 @@
 package es.futurespace.intranet.service.mantenimiento;
+
+import es.futurespace.intranet.entity.mantenimiento.Cliente;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
+import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -10,7 +13,7 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,10 +26,11 @@ public class ContactosServiceImpl implements ContactosService {
 
     private static final Logger log = FsLogManager.getLogger(ContactosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
     @Autowired
     private ContactosRepository contactosRepository;
 
+    @Autowired
+    private ClienteRepository clienteRepository;
 
     /**
      * Método que obtiene una lista con todos los Contactos de la Base de Datos
@@ -75,19 +79,27 @@ public class ContactosServiceImpl implements ContactosService {
      * @return el ctContactos que se da de alta
      * @throws IntranetException en el caso de que ocurra un error  o validacion
      */
+    @Transactional
     public CtContactos createContacto(CtContactos ctContactos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createContacto", userLoggedIn);
         try {
-            validateContacto(ctContactos);
-            ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            CtContactos result = contactosRepository.save(ctContactos);
-            if(result == null){
-                log.error("[{}] Contactos. Lanzando {}", userLoggedIn,
+            // Validamos que el contacto tiene un cliente asociado (obligatorio)
+            if(ctContactos.getCliente() == null){
+                log.error("[{}] CtContactos. Lanzando {}", userLoggedIn,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
             }
-            return ctContactos;
+            if(ctContactos.getCliente().getId() == null){
+                log.error("[{}] CtContactos. Lanzando {}", userLoggedIn,
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
+            }
+
+            // Seteamos el usuario de alta y guardamos
+            ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            CtContactos result = contactosRepository.save(ctContactos);
+            return result;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
@@ -101,19 +113,27 @@ public class ContactosServiceImpl implements ContactosService {
      * @return el ctContactos modificado
      * @throws IntranetException en el caso de que se produzca un error o validacion
      */
+    @Transactional
     public CtContactos updateContacto(CtContactos ctContactos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateContacto", userLoggedIn);
         try {
+            // Validamos el contacto
             validateContacto(ctContactos);
+
+            // Seteamos los campos para actualizar el contacto
             ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            CtContactos result = contactosRepository.save(ctContactos);
-            if(result == null){
-                log.error("[{}] CtContactos. Lanzando {}", userLoggedIn,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
-            }
-            return ctContactos;
+
+            contactosRepository.updateContacto(
+                    ctContactos.getIdContacto(),
+                    ctContactos.getNombre(),ctContactos.getApellido1(),
+                    ctContactos.getApellido2(),ctContactos.getEmail(),ctContactos.getDepartamento(),
+                    ctContactos.getTelefono1(),ctContactos.getTelefono2(),ctContactos.getCargo(),
+                    ctContactos.getDireccion(),ctContactos.getLocalidad(),ctContactos.getProvincia(),
+                    ctContactos.getPais(),ctContactos.getCodigoPostal(),ctContactos.getCliente(),
+                    ctContactos.getIdCiaUsuarioAlta(), ctContactos.getIdCiaUsuarioModi());
+            Optional<CtContactos> contactoReturn = contactosRepository.findById(ctContactos.getIdContacto());
+            return contactoReturn.orElseGet(CtContactos::new);
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
@@ -128,6 +148,7 @@ public class ContactosServiceImpl implements ContactosService {
      * @throws IntranetException en el caso de que se produzca un error o validacion
      * @return
      */
+    @Transactional
     public int deleteContacto(Integer idContacto, long idCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateContacto", userLoggedIn);
@@ -298,8 +319,8 @@ public class ContactosServiceImpl implements ContactosService {
                 throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
             }
         }
-        if((ctContactos.getcCodigoPostal() != null)){
-            if((ctContactos.getcCodigoPostal().length()>5)) {
+        if((ctContactos.getCodigoPostal() != null)){
+            if((ctContactos.getCodigoPostal().length()>5)) {
                 log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);

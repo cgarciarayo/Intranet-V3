@@ -152,10 +152,10 @@
                         <v-row>
                           <v-col cols="auto" sm="auto" md="3">
                             <v-text-field
-                                v-model.trim="editedItem.localidad"
+                                v-model.trim="editedItem.codigoPostal"
                                 :label="$t('lPostalCode')"
                                 type="text"
-                                :rules="[rules.length30ValidationMax]"
+                                :rules="[rules.length5ValidationMax]"
                             ></v-text-field>
                           </v-col>
                           <v-col cols="auto" sm="auto" md="9">
@@ -216,7 +216,7 @@
                   mdi-delete
                 </v-icon>
               </template>
-              <span>{{ $t('ttDeactivate') }}</span>
+              <span>{{ $t('ttDelete') }}</span>
             </v-tooltip>
           </template>
 
@@ -353,7 +353,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.$swal({
         title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
+        text: this.$t('lDeleteItemDefinitely'),
         icon: 'question',
         showCancelButton: true,
         cancelButtonText: this.$t('bCancel').toUpperCase(),
@@ -472,9 +472,6 @@ export default {
     }
   },
   computed: {
-    clienteDialogTitle () {
-      return this.$t('tSelectClient')
-    },
     itemDialogTitle () {
       return this.editedIndex === -1 ? this.$t('tNewContact') : this.$t('tEditContact')
     },

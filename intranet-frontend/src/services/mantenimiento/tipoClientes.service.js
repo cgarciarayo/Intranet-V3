@@ -1,6 +1,6 @@
 import { AXIOS } from '@/plugins/axios'
 
-export const clientesService = {
+export const tipoclientesService = {
   getAllTipoCliente,
   createTipoCliente,
   bajaTipoCliente,
@@ -21,11 +21,11 @@ function getAllTipoCliente (filtroActivo) {
 }
 
 // executes the request to add a new position
-function createTipoCliente (tcliente) {
+function createTipoCliente (tipoCliente) {
   return AXIOS({
     method: 'post',
     url: '/api/tiposCliente',
-    data: JSON.stringify({ nombre: tcliente.nombre }),
+    data: JSON.stringify({ nombre: tipoCliente.nombre }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -39,18 +39,17 @@ function bajaTipoCliente (idTipoCli) {
     method: 'delete',
     url: '/api/tiposCliente/' + idTipoCli,
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
     }
   })
 }
 
 // executes the request to update a position
-function updateTipoCliente (tcliente) {
+function updateTipoCliente (tipoCliente) {
   return AXIOS({
     method: 'put',
     url: '/api/tiposCliente',
-    data: JSON.stringify({ idTipoCli: tcliente.idTipoCli, nombre: tcliente.nombre }),
+    data: JSON.stringify({ idTipoCli: tipoCliente.idTipoCli, nombre: tipoCliente.nombre }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

@@ -30,7 +30,7 @@ public class ValoresOnStartupCache implements ObserverInterface {
     private List<CtValores> valoresListFilterActive;
     private HashMap<Integer,CtValores> valoresHashMapById;
     private HashMap<String, CtValores> valoresHashMapByDesc;
-    private HashMap<String, Integer> valoresHashMapDaysValidation;
+
 
     private ValoresRepository valoresRepository=ApplicationContextHolder.getContext().getBean(ValoresRepository.class);
 
@@ -66,7 +66,6 @@ public class ValoresOnStartupCache implements ObserverInterface {
         List<CtValores> valoresListFilterActiveAux=getValoresListFiltered();
         HashMap<Integer, CtValores> valoresHashMapByIdAux = getAllValoresById(valoresListAux);
         HashMap<String, CtValores> valoresHashMapByDescAux = getAllValoresByDesc(valoresListAux);
-        HashMap<String, Integer> valoresHashMapDaysValidationAux = getAllValoresDaysValidation();
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
@@ -74,25 +73,12 @@ public class ValoresOnStartupCache implements ObserverInterface {
             valoresListFilterActive=valoresListFilterActiveAux;
             valoresHashMapById = valoresHashMapByIdAux;
             valoresHashMapByDesc = valoresHashMapByDescAux;
-            valoresHashMapDaysValidation = valoresHashMapDaysValidationAux;
         }
 
         long endTime = System.currentTimeMillis();
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private HashMap<String, Integer> getAllValoresDaysValidation() {
-        ValoresRepository valoresRepository  = ApplicationContextHolder.getContext().getBean(ValoresRepository.class);
-        HashMap<String, Integer> map = new HashMap<>();
-        List<CtValores> rolString = valoresRepository.getValoresByTipoString();
-        for(CtValores valoresAux: rolString){
-            log.trace("inserting <k={},v={}>", valoresAux.getId(), valoresAux.toString());
-            map.put(valoresAux.getClave(), valoresAux.getValor());
-        }
-
-        log.debug("RolString size = {}", rolString.size());
-        return map;
-    }
 
     private List<CtValores> getValoresList(){
         List<CtValores> valoresList = valoresRepository.findAll(Sort.by(Sort.Direction.DESC, "descripcion"));
@@ -109,8 +95,8 @@ public class ValoresOnStartupCache implements ObserverInterface {
     private HashMap<Integer,CtValores> getAllValoresById(List<CtValores> valoresList) {
         HashMap<Integer, CtValores> map = new HashMap<>();
         valoresList.forEach( valores -> {
-            log.trace("inserting <k={},v={}>",  valores.getId(),  valores.toString());
-            map.put( valores.getId(),  valores);
+            log.trace("inserting <k={},v={}>",  valores.getIdValores(),  valores.toString());
+            map.put( valores.getIdValores(),  valores);
         });
         return map;
     }
@@ -118,7 +104,7 @@ public class ValoresOnStartupCache implements ObserverInterface {
     private HashMap<String,CtValores> getAllValoresByDesc(List<CtValores> valoresList) {
         HashMap<String, CtValores> map = new HashMap<>();
         valoresList.forEach(valores -> {
-            log.trace("inserting <k={},v={}>", valores.getId(), valores.toString());
+            log.trace("inserting <k={},v={}>", valores.getIdValores(), valores.toString());
             map.put(valores.getDescripcion(), valores);
         });
         return map;
@@ -140,11 +126,6 @@ public class ValoresOnStartupCache implements ObserverInterface {
         }
     }
 
-    public Integer getByRolString(String clave){
-        synchronized (lock) {
-            return valoresHashMapDaysValidation.get(clave);
-        }
-    }
 
     public List<CtValores> getAllValoresFilterActive(){
         synchronized (lock) {

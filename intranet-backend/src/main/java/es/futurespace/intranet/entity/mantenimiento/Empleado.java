@@ -8,7 +8,9 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -115,36 +117,43 @@ public class Empleado implements Serializable {
 	@Column(name="EXCLUIDO_NOTIFICACIONES",length = 15)
 	private boolean excluirAlarmas;
 
-	@JsonIgnore
 	@ManyToMany(fetch = FetchType.EAGER)
 	@JoinTable(
 			name = "EM_ROLES",
 			joinColumns = {@JoinColumn(name = "idEmpleadoCia", referencedColumnName = "ID_EMPLEADO_CIA")},
 			inverseJoinColumns = {@JoinColumn(name = "rol", referencedColumnName = "name")})
-	private Set<Authority> authorities = new HashSet<>();
+	private List<Authority> authorities = new ArrayList<>();
 
 	public Empleado() {
 	}
 	
+//	public Empleado(Empleado empleado) {
+//		this.id = empleado.id;
+//		this.idEmpleadoCia = empleado.idEmpleadoCia;
+//		this.nombre = empleado.nombre;
+//		this.primerApellido = empleado.primerApellido;
+//		this.segundoApellido = empleado.segundoApellido;
+//		this.email = empleado.email;
+//		this.fechaAltaCia = empleado.fechaAltaCia;
+//		this.fechaBajaCia = empleado.fechaBajaCia;
+//		this.horasContrato = empleado.horasContrato;
+//		this.usuarioAlta = empleado.usuarioAlta;
+//		this.usuarioModificacion = empleado.usuarioModificacion;
+//		this.puestos = empleado.puestos;
+//		this.numTarjeta = empleado.numTarjeta;
+//		this.numVacacionesPresentes = empleado.numVacacionesPresentes;
+//		this.numVacacionesPasadas = empleado.numVacacionesPasadas;
+//		this.numVacacionesFuturas = empleado.numVacacionesFuturas;
+//		this.numeroCuentaBancaria = empleado.numeroCuentaBancaria;
+//		this.txProcedencia=empleado.txProcedencia;
+//		this.authorities = empleado.authorities;
+//	}
+
 	public Empleado(Empleado empleado) {
-		this.id = empleado.id;
 		this.idEmpleadoCia = empleado.idEmpleadoCia;
 		this.nombre = empleado.nombre;
 		this.primerApellido = empleado.primerApellido;
 		this.segundoApellido = empleado.segundoApellido;
-		this.email = empleado.email;
-		this.fechaAltaCia = empleado.fechaAltaCia;
-		this.fechaBajaCia = empleado.fechaBajaCia;
-		this.horasContrato = empleado.horasContrato;
-		this.usuarioAlta = empleado.usuarioAlta;
-		this.usuarioModificacion = empleado.usuarioModificacion;
-		this.puestos = empleado.puestos;
-		this.numTarjeta = empleado.numTarjeta;
-		this.numVacacionesPresentes = empleado.numVacacionesPresentes;
-		this.numVacacionesPasadas = empleado.numVacacionesPasadas;
-		this.numVacacionesFuturas = empleado.numVacacionesFuturas;
-		this.numeroCuentaBancaria = empleado.numeroCuentaBancaria;
-		this.txProcedencia=empleado.txProcedencia;
 		this.authorities = empleado.authorities;
 	}
 
@@ -152,7 +161,7 @@ public class Empleado implements Serializable {
 					String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
 					CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja, String numTarjeta,
 					int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas, String numeroCuentaBancaria,
-					String txProcedencia, Set<Authority> authorities) {
+					String txProcedencia, List<Authority> authorities) {
 		super();
 		this.id = id;
 		this.idEmpleadoCia = idEmpleadoCia;
@@ -181,7 +190,7 @@ public class Empleado implements Serializable {
 					String segundoApellido, String email, Date fechaAltaCia, Date fechaBajaCia, BigDecimal horasContrato,
 					CtPuestos puestos, String usuarioAlta, String usuarioModificacion, Date fechaBaja,
 					String numTarjeta, int numVacacionesPresentes, int numVacacionesPasadas, int numVacacionesFuturas,
-					String numeroCuentaBancaria, String txProcedencia, Set<Authority> authorities) {
+					String numeroCuentaBancaria, String txProcedencia, List<Authority> authorities) {
 		super();
 		this.idEmpleadoCia = idEmpleadoCia;
 		this.empleadoResponsable = empleadoResponsable;
@@ -211,7 +220,7 @@ public class Empleado implements Serializable {
 					CtPuestos puestos, String usuarioAlta,
 					Date fechaModificacion, String usuarioModificacion, Date fechaBaja, String numTarjeta,
 					Integer numVacacionesFuturas, Integer numVacacionesPasadas, Integer numVacacionesPresentes,
-					String numeroCuentaBancaria, String txProcedencia, boolean excluirAlarmas, Set<Authority> authorities) {
+					String numeroCuentaBancaria, String txProcedencia, boolean excluirAlarmas, List<Authority> authorities) {
 		this.id = id;
 		this.idEmpleadoCia = idEmpleadoCia;
 		this.empleadoResponsable = empleadoResponsable;
@@ -243,6 +252,23 @@ public class Empleado implements Serializable {
 		this.primerApellido = primerApellido;
 		this.segundoApellido = segundoApellido;
 		this.email = email;
+	}
+
+	public Empleado(Integer idEmpleadoCia, String nombre, String primerApellido, String segundoApellido, String email, List<Authority> authorities) {
+		this.idEmpleadoCia = idEmpleadoCia;
+		this.nombre = nombre;
+		this.primerApellido = primerApellido;
+		this.segundoApellido = segundoApellido;
+		this.email = email;
+		this.authorities = authorities;
+	}
+
+	public Empleado(Integer idEmpleadoCia, String nombre, String primerApellido, String segundoApellido, List<Authority> authorities) {
+		this.idEmpleadoCia = idEmpleadoCia;
+		this.nombre = nombre;
+		this.primerApellido = primerApellido;
+		this.segundoApellido = segundoApellido;
+		this.authorities = authorities;
 	}
 
 	public Long getId() {
@@ -411,11 +437,11 @@ public class Empleado implements Serializable {
 
 	public void setTxProcedencia(String txProcedencia){this.txProcedencia=txProcedencia;}
 
-	public Set<Authority> getAuthorities() {
+	public List<Authority> getAuthorities() {
 		return authorities;
 	}
 
-	public void setAuthorities(Set<Authority> authorities) {
+	public void setAuthorities(List<Authority> authorities) {
 		this.authorities = authorities;
 	}
 

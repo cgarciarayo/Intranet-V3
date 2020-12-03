@@ -54,7 +54,7 @@
                   <v-row justify="space-between">
                         <v-text-field
                           v-model.trim="editedItem.nombre"
-                          :rules="[rules.required,rules.notEmptyText]"
+                          :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :label="$t('lName')"
                         ></v-text-field>
@@ -116,7 +116,7 @@
 </template>
 
 <script>
-import { clientesService } from '@/services/mantenimiento/tipoClientes.service'
+import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.service'
 import validations from '@/mixins/validations'
 
 export default {
@@ -126,7 +126,12 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: validations,
+      rules: {
+        validations: validations,
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
+        },
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
@@ -138,8 +143,8 @@ export default {
         idCiaUsuarioAlta: '',
         fechaAlta: 0,
         fechaBaja: null,
-        fechaModificacion: 0,
-        idCiaUsuarioModi: ''
+        fechaModi: 0,
+        idCiaUsuarioModificacion: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '70%' },
@@ -150,7 +155,7 @@ export default {
         nombre: '',
         fechaAlta: 0,
         fechaBaja: null,
-        fechaModificacion: 0,
+        fechaModi: 0,
         idCiaUsuarioAlta: -1,
         idCiaUsuarioModificacion: -1
       }
@@ -213,7 +218,7 @@ export default {
       }
     },
     getAllTipoCliente () {
-      clientesService.getAllTipoCliente(this.filtroActivo)
+      tipoclientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
           console.log(this.elements)
@@ -224,7 +229,7 @@ export default {
         })
     },
     deleteTipocliente () {
-      clientesService.bajaTipoCliente(this.editedItem.idTipoCli)
+      tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCli)
         .then((response) => {
           console.log(response)
           this.getAllTipoCliente()
@@ -237,7 +242,7 @@ export default {
     },
     addTipoCliente () {
       if (this.editedItem.idTipoCli === -1) {
-        clientesService.createTipoCliente(this.editedItem)
+        tipoclientesService.createTipoCliente(this.editedItem)
           .then((response) => {
             console.log(response)
             this.getAllTipoCliente()
@@ -248,7 +253,7 @@ export default {
             this.showErrorMessage()
           })
       } else {
-        clientesService.updateTipoCliente(this.editedItem)
+        tipoclientesService.updateTipoCliente(this.editedItem)
           .then((response) => {
             console.log(response)
             this.getAllTipoCliente()

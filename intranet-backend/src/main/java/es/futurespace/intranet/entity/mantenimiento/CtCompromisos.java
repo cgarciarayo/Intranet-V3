@@ -15,7 +15,7 @@ public class CtCompromisos {
 	private Integer idCompromiso;
 
 	@Type(type = "string")
-	@Column(name="nombre", length = 100, nullable = false)
+	@Column(name="nombre", length = 30, nullable = false)
 	private String nombre;
 
 	@Column(name="fechaAlta", nullable = false)

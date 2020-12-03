@@ -54,7 +54,7 @@
                         <v-row justify="space-between">
                             <v-text-field
                               v-model.trim="editedItem.nombre"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required, rules.val.notEmptyText, rules.maxLengthName]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lName')"
                             ></v-text-field>
@@ -129,10 +129,15 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: validations,
+      rules: {
+        val: validations,
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
+        },
+      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       editedIndex: -1,
       editedItem: {

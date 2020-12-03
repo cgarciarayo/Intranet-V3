@@ -18,12 +18,4 @@ public interface SectoresService {
     //Da de baja un puesto
     CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception;
 
-    //Valida un nombre nulo
-    void validateName(String nombre, String userLoggedIn) throws IntranetException;
-    //Valida un id inexistente
-    void validateId(Integer idSector, String userLoggedIn) throws IntranetException;
-    //Valida que el nombre no exista en un sector no dado de baja
-    void validateNameExists(SectoresOnStartupCache SectoresCache, Integer idSector, String nombre,
-                            String userLoggedIn) throws IntranetException;
-
 }
