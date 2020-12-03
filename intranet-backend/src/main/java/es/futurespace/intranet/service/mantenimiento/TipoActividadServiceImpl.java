@@ -107,8 +107,7 @@ public class TipoActividadServiceImpl implements TipoActividadService{
 
             tipoActividadCache.reconfigure();
 
-            Optional<CtTiposActividad> tiposActividadReturn = tipoActividadRepository.findById(ctTiposActividad.getIdTipoActividad());
-            return tiposActividadReturn.orElseGet(CtTiposActividad::new);
+            return ctTiposActividad;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
