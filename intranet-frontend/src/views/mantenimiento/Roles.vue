@@ -1,0 +1,223 @@
+<template>
+  <div>
+    <div class="mt-5 pl-5" v-if=this.pageTitle>
+      <h1>{{this.pageTitle}}</h1>
+    </div>
+    <div class="ma-5" >
+      <v-card tile elevation="4">
+        <v-card-title>
+          <v-text-field
+            v-model="search"
+            class="mr-6"
+            append-icon="mdi-magnify"
+            :label="$t('lFilterCiaCode')"
+            single-line
+            hide-details
+          ></v-text-field>
+          <v-spacer></v-spacer>
+          <v-spacer></v-spacer>
+          <v-btn
+            right
+            hide-details
+            color="primary"
+            @click="addItem()"
+          >{{ $t('bAdd') }}
+          </v-btn>
+        </v-card-title>
+        <v-data-table
+          :headers="headers"
+          :items="elements"
+          :search="search"
+          :loading="this.elements.length === 0?true:false"
+          :loading-text="$t('lLoading')"
+          sort-by="idEmpleadoCia"
+          :footer-props="footerProps"
+        >
+          <template v-slot:[`item.fullName`]="{ item }">
+            {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+          </template>
+
+          <template v-slot:[`item.authorities`]="{ item }">
+            <span v-for="authority in item.authorities" :key="authority.name">
+              {{ authority.name }}
+            </span>
+          </template>
+
+          <!-- Personalización de columna de acciones con los botones de edición y baja -->
+          <template v-slot:[`item.actions`]="{ item }">
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-icon
+                  :color="item.fechaBaja? 'secondary':'primary'"
+                  :disabled="item.fechaBaja?true:false"
+                  class="mr-2"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="editItem(item)"
+                >
+                  mdi-pencil
+                </v-icon>
+              </template>
+              <span>{{ $t('ttModify') }}</span>
+            </v-tooltip>
+          </template>
+
+          <!-- Personalización de footer de tabla para locale -->
+          <template v-slot:[`footer.page-text`]="props">
+            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+          </template>
+        </v-data-table>
+        <v-dialog v-model="dialogAssignRole" persistent max-width="500px">
+          <v-form ref="form">
+            <v-card tile>
+              <v-card-title>
+                <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+              <v-card-text>
+                <v-container>
+                <v-row justify="space-between">
+                    <v-col
+                      cols="12"
+                      md="12"
+                    >
+                      <v-text-field
+                        v-model.trim="editedItem.nombre"
+                        :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                      ></v-text-field>
+                    </v-col>
+                </v-row>
+                </v-container>
+              </v-card-text>
+
+              <v-card-actions>
+                <v-spacer></v-spacer>
+                  <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-spacer></v-spacer>
+              </v-card-actions>
+            </v-card>
+          </v-form>
+
+        </v-dialog>
+      </v-card>
+    </div>
+  </div>
+</template>
+
+<script>
+import { rolesService } from '@/services/mantenimiento/roles.service'
+import validations from '@/mixins/validations'
+
+export default {
+  data () {
+    return {
+      elements: [],
+      search: '',
+      dialogAssignRole: false,
+      rules: {
+        validations: validations,
+        maxLengthName: value => {
+          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
+        },
+      },
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+      },
+      editedIndex: -1,
+      editedItem: {
+        id: -1,
+        nombre: null,
+        idCiaDirector: null,
+        idCiaPM: null
+      },
+      defaultUE: {
+        id: -1,
+        nombre: null,
+        fechaBaja: null,
+        idCiaDirector: null,
+        idCiaPM: null
+      },
+      headers: [
+        { text: this.$t('lCiaCode'), value: 'idEmpleadoCia', align: 'start', width: '15%' },
+        { text: this.$t('lName'), value: 'fullName', align: 'start',  sortable: false, filterable: true, width: '30%' },
+        { text: this.$t('lRoles'), value: 'authorities', align: 'start', sortable: false, filterable: false, width: '45%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+      ]
+    }
+  },
+  mounted () {
+    this.getRoles()
+  },
+  methods: {
+    addItem () {
+      this.editItem(this.editedItem)
+    },
+    editItem (item) {
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.dialogAssignRole = true
+    },
+    close () {
+      this.dialogAssignRole = false
+      this.editedItem = Object.assign({}, this.defaultUE)
+      this.editedIndex = -1
+      this.clearValidations()
+    },
+    saveItemConfirm () {
+      if (this.validate()) {
+        console.log(this.editedItem)
+        this.saveEU()
+        this.close()
+      }
+    },
+    saveEU () {
+
+    },
+    validate () {
+      return this.$refs.form.validate()
+    },
+    clearValidations () {
+      if (this.$refs.form) {
+        return this.$refs.form.reset()
+      }
+    },
+    getRoles () {
+      console.log('Llamada a getRoles')
+      this.elements = []
+      rolesService.retrieveRoles()
+        .then((response) => {
+          console.log('Respuesta de getRoles')
+          console.log(response)
+          this.elements = response.data
+          console.log(this.elements)
+        })
+        .catch((error) => {
+          console.log(error)
+        })
+    },
+    showErrorMessage () {
+      this.$swal({
+        icon: 'error',
+        title: this.$t('tErrorAlert'),
+        text: this.$t('lErrorAlert')
+      })
+    },
+    showSuccessMessage (message) {
+      this.$swal({
+        icon: 'success',
+        title: this.$t('tOkAlert'),
+        text: message
+      })
+    }
+  },
+  computed: {
+    itemDialogTitle () {
+      return this.editedIndex === -1 ? this.$t('tNewEU') : this.$t('tEditEU')
+    },
+    pageTitle () {
+      return this.$route.meta.title
+    },
+  }
+}
+</script>

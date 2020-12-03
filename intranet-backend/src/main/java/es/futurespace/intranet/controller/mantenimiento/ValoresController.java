@@ -209,7 +209,7 @@ public class ValoresController {
             valoresNew.setClave(valores.getClave());
             valoresNew.setIdCiaUsuarioModificacion(idCiaUsuarioModi);
 
-            valoresNew.setFechaModificacion(new Date(System.currentTimeMillis()));
+
 
             /* Updating Valores in the database */
             valoresService.updateValores(valoresNew);

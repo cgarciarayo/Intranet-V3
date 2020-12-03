@@ -58,7 +58,7 @@ public class OfertasController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try{
             log.info("[{}] {} - proyectos con ofertas", userLoggedIn, RequestMethod.GET);
-            List<Long> idsProyectos = ofertasService.getOfertasProyectoIdOnly();
+            List<Long> idsProyectos = ofertasService.getOfertasProyectoIdOnly(userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(idsProyectos, httpStatus);
         } catch (Exception e){
