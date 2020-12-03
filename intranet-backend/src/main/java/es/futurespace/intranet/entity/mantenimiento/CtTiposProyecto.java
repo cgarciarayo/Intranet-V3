@@ -25,7 +25,7 @@ public class CtTiposProyecto {
     @Type(type = "string")
     private String nombre;
 
-    @Column(name="fechaAlta", nullable = false, columnDefinition = "timestamp default current_timestamp()")
+    @Column(name="fechaAlta",columnDefinition = "timestamp default current_timestamp()")
     //@Temporal(TemporalType.TIMESTAMP)
     private Date fechaAlta;
 
@@ -139,31 +139,23 @@ public class CtTiposProyecto {
 
 
     @Override
-    public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((nombre == null) ? 0 : nombre.hashCode());
-        result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
-        result = prime * result + ((fechaBaja == null) ? 0 : fechaBaja.hashCode());
-        result = prime * result + ((fechaModi == null) ? 0 : fechaModi.hashCode());
-        result = prime * result + ((idCiaUsuarioModi== null) ? 0 : idCiaUsuarioModi.hashCode());
-        result = prime * result + ((idCiaUsuarioAlta == null) ? 0 : idCiaUsuarioAlta.hashCode());
-        result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
-        return result;
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CtTiposProyecto that = (CtTiposProyecto) o;
+        return Objects.equals(idTipoProyecto, that.idTipoProyecto) &&
+                nombre.equals(that.nombre) &&
+                Objects.equals(fechaAlta, that.fechaAlta) &&
+                Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
+                Objects.equals(fechaModi, that.fechaModi) &&
+                Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
+                Objects.equals(fechaBaja, that.fechaBaja) &&
+                Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof CtTiposProyecto)) return false;
-        CtTiposProyecto that = (CtTiposProyecto) o;
-        return getIdTipoProyecto().equals(that.getIdTipoProyecto()) &&
-                Objects.equals(getNombre(), that.getNombre()) &&
-                Objects.equals(getFechaAlta(), that.getFechaAlta()) &&
-                Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) &&
-                Objects.equals(getFechaModi(), that.getFechaModi()) &&
-                Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi()) &&
-                Objects.equals(getFechaBaja(), that.getFechaBaja());
+    public int hashCode() {
+        return Objects.hash(idTipoProyecto, nombre, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
     }
 
     @Override
