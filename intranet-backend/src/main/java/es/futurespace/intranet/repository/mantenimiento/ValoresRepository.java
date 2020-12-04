@@ -14,7 +14,7 @@ public interface ValoresRepository extends JpaRepository<CtValores, Long> {
 
     //CtValores findByClaveAndTipo(String clave, Integer tipo);
 
-    //CtValores findById(Integer idValores);
+    CtValores findById(Integer idValores);
 
     @Query("SELECT value.valor from CtValores value where value.tipo = ?001 AND value.clave like :key")
     String getDaysValidationByClave(@Param("key") String key);
@@ -30,4 +30,13 @@ public interface ValoresRepository extends JpaRepository<CtValores, Long> {
     /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
     @Query(value="SELECT td FROM CtValores td WHERE td.fechaBaja is null")
     List<CtValores> findAllFilterActives();
+
+    @Modifying
+    @javax.transaction.Transactional
+    @Query(value = "UPDATE CtValores ct SET ct.descripcion = :descripcion" +
+            " ct.idCiaUsuarioModificacion = :idCiaUsuarioModificacion"+
+            " WHERE ct.idValores = :idValores")
+    void updateValores(@Param("idValores") Integer idValores,
+                            @Param("descripcion") String descripcion,
+                            @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
 }

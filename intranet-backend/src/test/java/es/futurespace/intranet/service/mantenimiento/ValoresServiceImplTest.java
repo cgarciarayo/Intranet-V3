@@ -20,6 +20,8 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 
+import java.util.Date;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -82,33 +84,6 @@ public class ValoresServiceImplTest {
     }
 
     /**
-     * Crea un tipo de desarrollo que ya existe
-     * @Result Lanza IntranetExcepcion NameAlreadyExist
-     */
-    @Test
-    public void givenExistingNameWhenCreateValoresThenThrowException() throws Exception {
-        //Given
-        CtValores valores = new CtValores();
-        ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
-
-        valores.setDescripcion(DESCRIPCION1);
-
-        when(valoresOnStartupCache.getValoresByDesc(any())).thenReturn(valores);
-        when(valoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
-
-        //When
-        Exception exception = null;
-        try{
-            valoresService.createValores(valores);
-        } catch (Exception e){
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    /**
      * Crea un tipo de desarrollo que no existe
      * @Result Devuelve el tipo de desarrollo creado
      */
@@ -129,10 +104,10 @@ public class ValoresServiceImplTest {
         when(ValoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
 
         //When
-        CtValores createdTipoDesarrollo = valoresService.createValores(valores);
+        CtValores createdValores = valoresService.createValores(valores);
 
         //Then
-        Assert.assertEquals(valores, createdTipoDesarrollo);
+        Assert.assertEquals(valores, createdValores);
     }
 
     //UPDATE
@@ -171,10 +146,10 @@ public class ValoresServiceImplTest {
         //Given
         CtValores valores = new CtValores();
         valores.setIdValores(ID);
-        ValoresOnStartupCache tipoDesarrolloOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
+        ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
-        when(tipoDesarrolloOnStartupCache.getValoresByDesc(any())).thenReturn(null);
-        when(ValoresOnStartupCache.getInstance()).thenReturn(tipoDesarrolloOnStartupCache);
+        when(valoresOnStartupCache.getValoresByDesc(any())).thenReturn(null);
+        when(ValoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
 
         //When
         Exception exception = null;
@@ -201,49 +176,25 @@ public class ValoresServiceImplTest {
         valores.setClave(CLAVE1);
         valores.setTipo(TIPO1);
         valores.setValor(VALOR1);
+        valores.setIdCiaUsuarioModificacion(1023);
+        valores.setIdCiaUsuarioAlta(1223);
+        valores.setFechaModi(new Date(System.currentTimeMillis()));
 
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
-        when(valoresOnStartupCache.getValoresByDesc(any())).thenReturn(valores);
-        when(valoresRepository.save(valores)).thenReturn(valores);
+        when(valoresOnStartupCache.getValoresById(any())).thenReturn(valores);
+        when(valoresRepository.findById(valores.getIdValores())).thenReturn(valores);
         when(ValoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
 
         //When
-        CtValores updateTipoDesarrollo = valoresService.updateValores(valores);
+        CtValores updateValores = valoresService.updateValores(valores);
 
         //Then
-        Assert.assertEquals(valores, updateTipoDesarrollo);
+        Assert.assertEquals(valores, updateValores);
     }
     
 
     //DELETE
-    /**
-     * tipoDesarrolloServiceTest_7: Da de baja un tipo de desarrollo que no existe
-     * @Result Lanza IntranetException TipoDesarrolloNotExist
-     */
-    @Test
-    public void givenNonExistingIdWhenDeleteValoresThenThrowException(){
-        //Given
-        CtValores valores = new CtValores();
-        valores.setIdValores(ID);
-
-        ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
-
-        when(valoresOnStartupCache.getValoresById(valores.getIdValores())).thenReturn(null);
-        when(ValoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
-
-        //When
-        Exception exception = null;
-        try{
-            valoresService.bajaValores(valores);
-        } catch (Exception e) {
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
     /**
      * tipoDesarrolloServiceTest_8: Da de baja un tipo de desarrollo que existe
      * @Result Devuelve tipo de desarrollo dado de baja
@@ -256,13 +207,13 @@ public class ValoresServiceImplTest {
 
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
-        when(valoresOnStartupCache.getValoresByDesc(any())).thenReturn(valores);
+        when(valoresOnStartupCache.getValoresById(any())).thenReturn(valores);
         when(ValoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
 
         //When
-        CtValores dischargedTipoDesarrollo = valoresService.bajaValores(valores);
+        CtValores dischargedValores = valoresService.bajaValores(valores);
 
         //Then
-        Assert.assertEquals(dischargedTipoDesarrollo, valores);
+        Assert.assertEquals(dischargedValores, valores);
     }
 }
