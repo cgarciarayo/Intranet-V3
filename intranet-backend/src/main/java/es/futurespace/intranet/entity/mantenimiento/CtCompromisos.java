@@ -19,7 +19,7 @@ public class CtCompromisos {
 	@Column(name="nombre", length = 30, nullable = false)
 	private String nombre;
 
-	@Column(name="fechaAlta", nullable = false)
+	@Column(name="fechaAlta")
 	private Date fechaAlta;
 
 	@Column(name="idCiaUsuarioAlta", nullable = false)
