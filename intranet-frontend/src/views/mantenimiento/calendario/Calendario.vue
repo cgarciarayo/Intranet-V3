@@ -133,8 +133,6 @@
 </template>
 
 <script>
-import { calendarioService } from '@/services/mantenimiento/calendario.service'
-import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
 import '@/views/mantenimiento/calendario/Language'
 

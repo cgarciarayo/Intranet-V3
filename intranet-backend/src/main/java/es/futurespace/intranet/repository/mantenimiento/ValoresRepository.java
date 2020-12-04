@@ -10,11 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Transactional
-public interface ValoresRepository extends JpaRepository<CtValores, Long> {
+public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
 
     //CtValores findByClaveAndTipo(String clave, Integer tipo);
-
-    CtValores findById(Integer idValores);
+    @Query("SELECT ct from CtValores ct where ct.idValores = :idValores")
+    CtValores findCtValoresById(Integer idValores);
 
     @Query("SELECT value.valor from CtValores value where value.tipo = ?001 AND value.clave like :key")
     String getDaysValidationByClave(@Param("key") String key);
@@ -33,7 +33,7 @@ public interface ValoresRepository extends JpaRepository<CtValores, Long> {
 
     @Modifying
     @javax.transaction.Transactional
-    @Query(value = "UPDATE CtValores ct SET ct.descripcion = :descripcion" +
+    @Query(value = "UPDATE CtValores ct SET ct.descripcion = :descripcion," +
             " ct.idCiaUsuarioModificacion = :idCiaUsuarioModificacion"+
             " WHERE ct.idValores = :idValores")
     void updateValores(@Param("idValores") Integer idValores,

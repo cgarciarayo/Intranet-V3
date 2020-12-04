@@ -1,14 +1,5 @@
 <template>
   <v-container fluid class="pa-0">
-    <v-toolbar color="elevation-0">
-      <v-spacer></v-spacer>
-      <v-icon class="hidden-sm-and-down">mdi-account-circle</v-icon>
-      <br>
-      <h3 class="hidden-sm-and-down" style="color:grey">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h3>
-      <v-btn icon @click="logout()">
-        <v-icon>mdi-logout</v-icon>
-      </v-btn>
-    </v-toolbar>
     <v-navigation-drawer v-model="drawer" app temporary>
       <LateralMenu></LateralMenu>
     </v-navigation-drawer>
@@ -25,8 +16,9 @@
       <v-spacer></v-spacer>
       <Menu class="hidden-md-and-down"></Menu>
       <v-spacer></v-spacer>
-      <v-btn icon @click="toHome()">
-        <v-icon>home</v-icon>
+      <h4 class="hidden-sm-and-down" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h4>
+      <v-btn icon @click="logout()">
+        <v-icon>mdi-logout</v-icon>
       </v-btn>
     </v-toolbar>
     <main class="main">

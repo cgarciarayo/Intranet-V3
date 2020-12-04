@@ -183,7 +183,7 @@ public class ValoresServiceImplTest {
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
         when(valoresOnStartupCache.getValoresById(any())).thenReturn(valores);
-        when(valoresRepository.findById(valores.getIdValores())).thenReturn(valores);
+        when(valoresRepository.findCtValoresById(valores.getIdValores())).thenReturn(valores);
         when(ValoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
 
         //When
