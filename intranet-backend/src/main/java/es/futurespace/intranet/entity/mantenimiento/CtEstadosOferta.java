@@ -20,9 +20,9 @@ public class CtEstadosOferta {
     @Type(type = "string")
     private String nombre;
 
-    @Column(name="fechaAlta", nullable = false)
+    @Column(name="fechaAlta")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta = new Date(System.currentTimeMillis());
+    private Date fechaAlta;
 
     @Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
     @Type(type = "integer")

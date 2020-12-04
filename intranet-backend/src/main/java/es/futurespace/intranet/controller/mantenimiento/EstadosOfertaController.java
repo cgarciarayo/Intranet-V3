@@ -163,14 +163,11 @@ public class EstadosOfertaController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            /* Set params for estadoOfertaNew */
-            CtEstadosOferta estadoOfertaNew = new CtEstadosOferta();
-            estadoOfertaNew.setIdEstadoOferta(estadoOferta.getIdEstadoOferta());
-            estadoOfertaNew.setNombre(estadoOferta.getNombre());
-            estadoOfertaNew.setIdCiaUsuarioModi(idCiaUsuarioModi);
+            /* Set params for estadoOferta new */
+            estadoOferta.setIdCiaUsuarioModi(idCiaUsuarioModi);
 
             /* Updating estadoOferta in the database */
-            estadosOfertaService.updateEstadoOferta(estadoOfertaNew);
+            estadosOfertaService.updateEstadoOferta(estadoOferta);
 
             /* Getting estadoOfertaUpdated */
             CtEstadosOferta estadoOfertaUpdated = estadosOfertaService.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());

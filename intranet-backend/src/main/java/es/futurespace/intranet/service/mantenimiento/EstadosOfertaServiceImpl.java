@@ -179,19 +179,17 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
 
-            /* Check tipoDesarrollo is valid */
+            /* Check estadoOferta is valid */
             validateIdEstadoOferta(estadoOferta);
             validateNombreEstadoOferta(estadoOferta);
             validateExistIdEstadoOferta(estadoOferta, estadoOfertaCache);
             validateNotExistNameEstadoOferta(estadoOferta, estadoOfertaCache);
 
-            /* Set params for estadoOfertaAux */
-            CtEstadosOferta estadoOfertaAux = estadoOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
-            estadoOfertaAux.setNombre(estadoOferta.getNombre());
-            estadoOfertaAux.setIdCiaUsuarioModi(estadoOferta.getIdCiaUsuarioModi());
-
-            /* Saving estadoOfertaAux */
-            estadoOfertaRepository.save(estadoOfertaAux);
+            /* Updating stadoOfertaAux */
+            estadoOfertaRepository.updateEstadoOferta(
+                    estadoOferta.getIdEstadoOferta(),
+                    estadoOferta.getNombre(),
+                    estadoOferta.getIdCiaUsuarioModi());
 
             /* Refresh cache */
             estadoOfertaCache.reconfigure();
@@ -223,13 +221,11 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
             validateIdEstadoOferta(estadoOferta);
             validateExistIdEstadoOferta(estadoOferta, estadoOfertaCache);
 
-            /* Set params for estadoOfertaAux */
-            CtEstadosOferta estadoOfertaAux = estadoOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
-            estadoOfertaAux.setIdCiaUsuarioBaja(estadoOferta.getIdCiaUsuarioBaja());
-            estadoOfertaAux.setFechaBaja(new Date(System.currentTimeMillis()));
-
-            /* Saving estadoOfertaAux */
-            estadoOfertaRepository.save(estadoOfertaAux);
+            /* Updating estadoOferta */
+            estadoOfertaRepository.dischargeEstadoOferta(
+                    estadoOferta.getIdEstadoOferta(),
+                    estadoOferta.getFechaBaja(),
+                    estadoOferta.getIdCiaUsuarioBaja());
 
             /* Refresh cache */
             estadoOfertaCache.reconfigure();
