@@ -190,7 +190,7 @@ export default {
       },
       headers: [
         {text: this.$t('lType'), value: 'tipo', align: 'start', width: '30%'},
-        {text: this.$t('lDescripcion'), value: 'descripcion', align: 'start', width: '40%'},
+        {text: this.$t('lDescription'), value: 'descripcion', align: 'start', width: '40%'},
         {text: this.$t('lKey'), value: 'clave', align: 'start', filterable: true, width: '30%'},
         {text: this.$t('lValue'), value: 'valor', align: 'start', sortable: false, filterable: false, width: '30%'},
         {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}

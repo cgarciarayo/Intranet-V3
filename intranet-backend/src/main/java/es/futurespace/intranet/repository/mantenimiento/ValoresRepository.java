@@ -12,6 +12,8 @@ import java.util.List;
 @Transactional
 public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
 
+
+
     //CtValores findByClaveAndTipo(String clave, Integer tipo);
     @Query("SELECT ct from CtValores ct where ct.idValores = :idValores")
     CtValores findCtValoresById(Integer idValores);
@@ -34,9 +36,13 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
     @Modifying
     @javax.transaction.Transactional
     @Query(value = "UPDATE CtValores ct SET ct.descripcion = :descripcion," +
+            "ct.tipo =:tipo,"+ "ct.clave =:clave," + "ct.valor =:valor," +
             " ct.idCiaUsuarioModificacion = :idCiaUsuarioModificacion"+
             " WHERE ct.idValores = :idValores")
     void updateValores(@Param("idValores") Integer idValores,
                             @Param("descripcion") String descripcion,
+                            @Param ("tipo") Integer tipo,
+                            @Param("clave") String clave,
+                            @Param("valor") Integer valor,
                             @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
 }

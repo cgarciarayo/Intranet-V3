@@ -108,7 +108,9 @@ public class ValoresServiceImpl implements ValoresService {
 
             /* Saving valores */
             //valoresRepository.save(valoresAux);
-            valoresRepository.updateValores(valoresAux.getIdValores(),valoresAux.getDescripcion(),valoresAux.getIdCiaUsuarioModificacion());
+            valoresRepository.updateValores(valoresAux.getIdValores(),valoresAux.getDescripcion(),
+                    valoresAux.getTipo(),valoresAux.getClave(), valoresAux.getValor(),
+                    valoresAux.getIdCiaUsuarioModificacion());
             valoresCache.reconfigure();
             CtValores valoresReturn=valoresRepository.findCtValoresById(valoresAux.getIdValores());
 

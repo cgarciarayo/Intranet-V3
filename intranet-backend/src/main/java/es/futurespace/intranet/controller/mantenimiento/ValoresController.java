@@ -141,13 +141,13 @@ public class ValoresController {
     }
 
     /**
-     * @param idValor
+     * @param idValores
      * @return un valor entero con la cantidad de filas actualizadas (0 es un no borrado, y 1 un borrado)
      */
-    @DeleteMapping(value = "/valores",
+    @DeleteMapping(value = "/valores/{idValores}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValor) {
+    public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) {
 
         try {
             log.info("[{}] {} - discharge valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
@@ -159,13 +159,13 @@ public class ValoresController {
             }
 
             /* Set params for Valores */
-            CtValores valoresAux = valoresService.findValoresByIdValores(idValor);
+            CtValores valoresAux = valoresService.findValoresByIdValores(idValores);
             valoresAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
 
             /* Updating Valores in the database */
             valoresService.bajaValores(valoresAux);
 
-            CtValores valoresDischarged = valoresService.findValoresByIdValores(idValor);
+            CtValores valoresDischarged = valoresService.findValoresByIdValores(idValores);
 
             return ResponseEntity.created(new URI(URI_BASE + valoresDischarged.getIdValores()))
                     .headers(HeaderUtil.createEntityCreationAlert(
