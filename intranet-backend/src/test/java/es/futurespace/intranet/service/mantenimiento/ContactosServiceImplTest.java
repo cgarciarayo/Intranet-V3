@@ -21,6 +21,9 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 import java.math.BigDecimal;
+import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
@@ -64,36 +67,6 @@ public class ContactosServiceImplTest {
         Exception exception = null;
         try{
             CtContactos createContacto = contactosService.createContacto(contacto);
-        } catch (IntranetException e){
-            exception = e;
-        }
-
-        //Then
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenExistingContactoWhenCreateContactoThrowEx() throws Exception {
-        //Empleado
-        PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
-        empleado.setEmail("rodolfo@futurespace.test");
-        empleado.setNombre("Peter");
-        empleado.setPrimerApellido("Anguila");
-        empleado.setSegundoApellido("Lopez");
-
-        //Given
-        CtContactos contacto = new CtContactos();
-        contacto.setIdContacto(ID);
-        Cliente cliente = new Cliente();
-        cliente.setId(0L);
-        contacto.setCliente(cliente);
-
-        //When
-        when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
-        Exception exception = null;
-        try{
-            CtContactos createdContacto = contactosService.createContacto(contacto);
         } catch (IntranetException e){
             exception = e;
         }
@@ -203,6 +176,7 @@ public class ContactosServiceImplTest {
         contacto.setCliente(cliente);
 
         //When
+        when(contactosRepository.findById(any())).thenReturn(Optional.of(contacto));
         when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
         when(contactosRepository.save(contacto)).thenReturn(contacto);
         CtContactos updatedContacto = contactosService.updateContacto(contacto);

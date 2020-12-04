@@ -1,0 +1,215 @@
+<template>
+  <div>
+    <div class="mt-5 pl-5" v-if=this.pageTitle>
+      <h1>{{this.pageTitle}}</h1>
+    </div>
+    <div class="ma-5" >
+      <v-card tile elevation="4">
+        <!-- Card con el filtro de búsqueda y el botón de alta -->
+        <v-card-title>
+          <v-text-field
+              v-model="search"
+              class="mr-6"
+              append-icon="mdi-magnify"
+              :label="$t('lFilter')"
+              single-line
+              hide-details
+          ></v-text-field>
+          <v-checkbox
+              v-model="filterActive"
+              hide-details
+              :label="$t('lSeeActive')"
+              @change="toggleFilterCheckbox"
+          ></v-checkbox>
+          <v-spacer></v-spacer>
+          <v-spacer></v-spacer>
+          <v-btn
+              right
+              hide-details
+              color="primary"
+              @click="addItem()"
+          >{{ $t('bAdd') }}
+          </v-btn>
+        </v-card-title>
+
+        <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
+        <v-data-table
+            :headers="headers"
+            :items="elements"
+            :loading="this.elements.length === 0?true:false"
+            :loading-text="$t('lLoading')"
+            :footer-props="footerProps"
+            :options.sync="options"
+            :server-items-length="options.totalItems"
+            no-results-text='No hay resultados para la busqueda'
+        >
+          <!--  Formatos de fechas       -->
+          <template v-slot:[`item.proyecto.finicio`]="{ item }">
+            <span v-if="item.proyecto.finicio != null">{{ item.proyecto.finicio.split('-').reverse().join('/') }}</span>
+          </template>
+          <template v-slot:[`item.proyecto.ffin`]="{ item }">
+            <span v-if="item.proyecto.ffin != null">{{ item.proyecto.ffin.split('-').reverse().join('/') }}</span>
+          </template>
+          <template v-slot:[`item.proyecto.fgarantia`]="{ item }">
+            <span v-if="item.proyecto.fgarantia != null">{{ item.proyecto.fgarantia.split('-').reverse().join('/') }}</span>
+          </template>
+          <!-- Icono de equipo de trabajo-->
+          <template v-slot:[`item.tieneEquipoTrabajo`]="{ item }">
+            <span>
+               <v-icon color="blue" v-if="item.tieneEquipoTrabajo === true">mdi-account-group</v-icon>
+            </span>
+          </template>
+          <!--  Icono de oferta       -->
+          <template v-slot:[`item.tieneOferta`]="{ item }">
+            <span>
+               <v-icon color="blue" v-if="item.tieneOferta === true">mdi-file-word</v-icon>
+            </span>
+          </template>
+          <!-- Icono de Pedido         -->
+          <template v-slot:[`item.tienePedido`]="{ item }">
+            <span>
+               <v-icon color="blue" v-if="item.tienePedido === true">mdi-file-excel</v-icon>
+            </span>
+          </template>
+          <!-- Accion edición -->
+          <template v-slot:[`item.actions`]="{ item }">
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-icon
+                    :color="item.fechaBaja? 'secondary':'primary'"
+                    :disabled="item.fechaBaja?true:false"
+                    class="mr-2"
+                    v-bind="attrs"
+                    v-on="on"
+                    @click="editItem(item)"
+                >
+                  mdi-pencil
+                </v-icon>
+              </template>
+              <span>{{ $t('tEditProyect') }}</span>
+            </v-tooltip>
+          </template>
+          <template v-slot:[`footer.page-text`]="props">
+            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+          </template>
+        </v-data-table>
+      </v-card>
+    </div>
+  </div>
+</template>
+
+<script>
+import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
+
+
+export default {
+  name: 'gestionProyectos',
+  data () {
+    return {
+      options: {
+        page:1,
+        itemsPerPage:20,
+        totalItems:0,
+        sortBy:['proyecto.id'],
+        sortDesc:[false],
+        sorting: 'proyecto.id' + ',' + 'asc'
+      },
+      sortBy:'proyecto.id',
+      sortDesc:false,
+      elements: [],
+      filterActive: true,
+      search: '',
+      editedItem: {
+        idProyecto:-1
+      },
+      headers: [
+        { text: this.$t('lCode'), value: 'proyecto.id', align: 'center', sortable: true, filterable: true, width: '5%'  },
+        { text: this.$t('lName'), value: 'proyecto.descripcion', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCodeFather'), value: 'proyecto.proyectopadre.id', align: 'center', sortable: true, filterable: true, width: '5%' },
+        { text: this.$t('lStartDate'), value: 'proyecto.finicio', align: 'center', sortable: true, filterable: true, width: '7,5%' },
+        { text: this.$t('lEndDate'), value: 'proyecto.ffin', align: 'center', sortable: true, filterable: true, width: '7,5%' },
+        { text: this.$t('lWarrantyDate'), value: 'proyecto.fgarantia', align: 'center', sortable: true, filterable: true, width: '7,5%' },
+        { text: this.$t('lState'), value: 'proyecto.estadopro.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lClient'), value: 'proyecto.cliente.descripcion', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%' },
+        { text: this.$t('lOffert'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
+        { text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+      ],
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+      },
+      defaultProject: {
+        idProyecto:-1
+      }
+    }
+  },
+  methods: {
+    addItem () {
+      this.editItem(this.editedItem)
+    },
+    editItem (item) {
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.dialogSave = true
+    },
+    getProjects () {
+      this.elements = []
+      this.sorting ()
+      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options)
+          .then((response) => {
+            this.elements = response.data
+            // Paginacion
+            this.options.totalItems=parseInt(response.headers["x-total-count"])
+            console.log(this.elements)
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
+          })
+    },
+    toggleFilterCheckbox () {
+      this.getProjects()
+    },
+    validate () {
+      return this.$refs.form.validate()
+    },
+    showErrorMessage () {
+      this.$swal({
+        icon: 'error',
+        title: this.$t('tErrorAlert'),
+        text: this.$t('lErrorAlert')
+      })
+    },
+    sorting () {
+      if (this.options.sortBy.length === 1 && this.options.sortDesc.length === 1) {
+        this.options.sorting = this.options.sortBy[0] + ',' + (this.options.sortDesc[0] ? 'desc' : 'asc')
+      } else {
+        this.options.sorting = 'proyecto.id' + ',' + 'asc'
+      }
+    }
+  },
+  computed: {
+    pageTitle () {
+      return this.$route.meta.title
+    }
+  },
+  watch: {
+    options: {
+      handler () {
+        this.getProjects()
+      },
+      deep: true,
+    },
+    search:{
+      handler () {
+        this.getProjects()
+      }
+    }
+  },
+  mounted () {
+    this.getProjects()
+  }
+}
+</script>

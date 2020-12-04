@@ -132,7 +132,8 @@ public class ContactosServiceImpl implements ContactosService {
                     ctContactos.getDireccion(),ctContactos.getLocalidad(),ctContactos.getProvincia(),
                     ctContactos.getPais(),ctContactos.getCodigoPostal(),ctContactos.getCliente(),
                     ctContactos.getIdCiaUsuarioAlta(), ctContactos.getIdCiaUsuarioModi());
-            return ctContactos;
+            Optional<CtContactos> contactoReturn = contactosRepository.findById(ctContactos.getIdContacto());
+            return contactoReturn.orElseGet(CtContactos::new);
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
