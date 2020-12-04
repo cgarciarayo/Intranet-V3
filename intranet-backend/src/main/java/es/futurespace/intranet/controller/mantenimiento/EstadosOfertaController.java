@@ -43,23 +43,19 @@ public class EstadosOfertaController {
         try{
             log.info("[{}] {} - create estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
-            CtEstadosOferta estadoOfertaNew = new CtEstadosOferta();
-
             /* Check current user */
             Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
             if (idCiaUsuarioAlta == null) {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            /* Set params for estadoOferta new */
+            /* Set params for estadoOfertaNew */
+            CtEstadosOferta estadoOfertaNew = new CtEstadosOferta();
             estadoOfertaNew.setNombre(estadoOferta.getNombre());
             estadoOfertaNew.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
 
             /* Creating new estadoOferta */
-            estadosOfertaService.createEstadoOferta(estadoOfertaNew);
-
-            /* Getting estadoOfertaCreated */
-            CtEstadosOferta estadoOfertaCreated = estadosOfertaService.getEstadoOfertaByName(estadoOferta.getNombre());
+            CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOfertaNew);
 
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaCreated.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -167,10 +163,7 @@ public class EstadosOfertaController {
             estadoOferta.setIdCiaUsuarioModi(idCiaUsuarioModi);
 
             /* Updating estadoOferta in the database */
-            estadosOfertaService.updateEstadoOferta(estadoOferta);
-
-            /* Getting estadoOfertaUpdated */
-            CtEstadosOferta estadoOfertaUpdated = estadosOfertaService.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
+            CtEstadosOferta estadoOfertaUpdated = estadosOfertaService.updateEstadoOferta(estadoOferta);
 
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaUpdated.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -280,9 +273,7 @@ public class EstadosOfertaController {
             estadoOfertaAux.setFechaBaja(new Date(System.currentTimeMillis()));
 
             /* Updating estadoOferta in the database */
-            estadosOfertaService.dischargeEstadoOferta(estadoOfertaAux);
-
-            CtEstadosOferta estadoOfertaDischarged = estadosOfertaService.getEstadoOfertaById(idEstadoOferta);
+            CtEstadosOferta estadoOfertaDischarged = estadosOfertaService.dischargeEstadoOferta(estadoOfertaAux);
 
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaDischarged.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(

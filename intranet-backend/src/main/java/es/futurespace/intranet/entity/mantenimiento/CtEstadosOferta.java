@@ -44,8 +44,6 @@ public class CtEstadosOferta {
     @Type(type = "integer")
     private Integer idCiaUsuarioBaja;
 
-    public CtEstadosOferta(){}
-
     public Integer getIdEstadoOferta() {
         return idEstadoOferta;
     }

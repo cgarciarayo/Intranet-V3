@@ -43,9 +43,7 @@ public class CtTiposDesarrollo {
     @Column(name="idCiaUsuarioBaja", length = 4)
     @Type(type = "integer")
     private Integer idCiaUsuarioBaja;
-    
-    public CtTiposDesarrollo(){}
-    
+
     public Integer getIdTipoDesarrollo() {
         return idTipoDesarrollo;
     }
