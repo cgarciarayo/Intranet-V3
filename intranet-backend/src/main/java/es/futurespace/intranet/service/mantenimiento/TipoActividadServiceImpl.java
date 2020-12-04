@@ -1,8 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtContactos;
-import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
