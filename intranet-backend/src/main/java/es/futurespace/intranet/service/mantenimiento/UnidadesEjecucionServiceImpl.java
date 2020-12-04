@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoUnidadesEjecucionDTO;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Clase que implementa interfaz UnidadesEjecucionService para la gestion de operaciones relativas a Unidades de Ejecucion
@@ -107,11 +109,13 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			//insertamos última fecha de modificación y el usuario que la está realizando
 			result.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-			unidadEjecucion = unidadEjecucionRepository.save(result);
+			unidadEjecucionRepository.updateUnidadEjecucion(result.getId(), result.getNombre(),
+					result.getIdCiaDirector(), result.getIdCiaPM(), result.getIdCiaUsuarioModi());
 			unidadesEjecucionCache.reconfigure();
+			Optional<CtUnidadesEjecucion> unidadEjecucionReturn = unidadEjecucionRepository.findById(result.getId());
 
 			log.debug("[{}] CtUnidadesEjecucion = {}", userLoggedIn, unidadEjecucion);
-			return unidadEjecucion;
+			return unidadEjecucionReturn.orElseGet(CtUnidadesEjecucion::new);
 		} catch (Exception e) {
 			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
 			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));

@@ -4,6 +4,7 @@ import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.util.Date;
+import java.util.Objects;
 
 @Entity
 @Table(name = "CT_ESTADOS_PROYECTO")
@@ -19,8 +20,8 @@ public class CtEstadosProyecto {
     @Column(name = "nombre", length = 50)
     private String nombre;
 
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaAlta", nullable = false)
+     @Temporal(TemporalType.TIMESTAMP)
+    @Column(name="fechaAlta")
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
@@ -78,6 +79,12 @@ public class CtEstadosProyecto {
         this.idCiaUsuarioBaja = ctEstadosProyecto.idCiaUsuarioBaja;
     }
 
+    public CtEstadosProyecto(Integer idEstadosProyecto, String nombre){
+        this.idEstadosProyecto = idEstadosProyecto;
+        this.nombre = nombre;
+    }
+
+
     public Integer getIdEstadosProyecto() {
         return idEstadosProyecto;
     }
@@ -95,9 +102,7 @@ public class CtEstadosProyecto {
     public Date getFechaAlta() {
         return fechaAlta;
     }
-    public void setFechaAlta(Date fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
+    public void setFechaAlta(Date fechaAlta) { this.fechaAlta = fechaAlta; }
 
     public Integer getIdCiaUsuarioAlta() {
         return idCiaUsuarioAlta;
@@ -134,89 +139,37 @@ public class CtEstadosProyecto {
         this.idCiaUsuarioBaja = idCiaUsuarioBaja;
     }
 
-    @PrePersist
-    public void prePersist() {
-        this.fechaAlta = new Date(System.currentTimeMillis());
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        this.fechaModi = new Date(System.currentTimeMillis());
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof CtEstadosProyecto)) return false;
+        CtEstadosProyecto that = (CtEstadosProyecto) o;
+        return getIdEstadosProyecto().equals(that.getIdEstadosProyecto()) &&
+                getNombre().equals(that.getNombre()) &&
+                Objects.equals(getFechaAlta(), that.getFechaAlta()) &&
+                getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
+                Objects.equals(getFechaModi(), that.getFechaModi()) &&
+                Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi()) &&
+                Objects.equals(getFechaBaja(), that.getFechaBaja()) &&
+                Objects.equals(getIdCiaUsuarioBaja(), that.getIdCiaUsuarioBaja());
     }
 
     @Override
     public int hashCode() {
-        final int prime = 31;
-        int result = 1;
-        result = prime * result + ((nombre == null) ? 0 : nombre.hashCode());
-        result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
-        result = prime * result + ((fechaBaja == null) ? 0 : fechaBaja.hashCode());
-        result = prime * result + ((fechaModi == null) ? 0 : fechaModi.hashCode());
-        result = prime * result + ((idEstadosProyecto == null) ? 0 : idEstadosProyecto.hashCode());
-        result = prime * result + ((idCiaUsuarioAlta == null) ? 0 : idCiaUsuarioAlta.hashCode());
-        result = prime * result + ((idCiaUsuarioModi == null) ? 0 : idCiaUsuarioModi.hashCode());
-        result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
-        return result;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj)
-            return true;
-        if (obj == null)
-            return false;
-        if (getClass() != obj.getClass())
-            return false;
-        CtEstadosProyecto other = (CtEstadosProyecto) obj;
-
-        if (nombre == null) {
-            if (other.nombre != null)
-                return false;
-        } else if (!nombre.equals(other.nombre))
-            return false;
-        if (fechaAlta == null) {
-            if (other.fechaAlta != null)
-                return false;
-        } else if (!fechaAlta.equals(other.fechaAlta))
-            return false;
-        if (fechaBaja == null) {
-            if (other.fechaBaja != null)
-                return false;
-        } else if (!fechaBaja.equals(other.fechaBaja))
-            return false;
-        if (fechaModi == null) {
-            if (other.fechaModi != null)
-                return false;
-        } else if (!fechaModi.equals(other.fechaAlta))
-            return false;
-        if (idEstadosProyecto == null) {
-            if (other.idEstadosProyecto != null)
-                return false;
-        } else if (!idEstadosProyecto.equals(other.idEstadosProyecto))
-            return false;
-        if (idCiaUsuarioAlta == null) {
-            if (other.idCiaUsuarioModi != null)
-                return false;
-        } else if (!idCiaUsuarioAlta.equals(other.idCiaUsuarioAlta))
-            return false;
-        if (idCiaUsuarioModi == null) {
-            if (other.idCiaUsuarioModi != null)
-                return false;
-        } else if (!idCiaUsuarioModi.equals(other.idCiaUsuarioModi))
-            return false;
-        if (idCiaUsuarioBaja == null) {
-            if (other.idCiaUsuarioBaja != null)
-                return false;
-        } else if (!idCiaUsuarioBaja.equals(other.idCiaUsuarioBaja))
-            return false;
-        return true;
+        return Objects.hash(getIdEstadosProyecto(), getNombre(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(), getFechaBaja(), getIdCiaUsuarioBaja());
     }
 
     @Override
     public String toString() {
-        return "CtEstadosProyecto [idEstadosProyecto=" + idEstadosProyecto + ", nombre=" + nombre
-                + ", fechaAlta=" + fechaAlta + ", idCiaUsuarioAlta=" + idCiaUsuarioAlta
-                + ", fechaModificacion=" + fechaModi + ", usuarioModificacion=" + idCiaUsuarioModi
-                + ", fechaBaja=" + fechaBaja + ",usuarioBaja" + idCiaUsuarioBaja + "]";
+        return "CtEstadosProyecto{" +
+                "idEstadosProyecto=" + idEstadosProyecto +
+                ", nombre='" + nombre + '\'' +
+                ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+                ", fechaModi=" + fechaModi +
+                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
+                ", fechaBaja=" + fechaBaja +
+                ", idCiaUsuarioBaja=" + idCiaUsuarioBaja +
+                '}';
     }
 }

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Clase que implementa interfaz PuestosService para la gestion de operaciones relativas a Puestos
@@ -128,27 +129,29 @@ public class PuestosServiceImpl implements PuestosService {
     public CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
             log.debug("[{}] {}", userLoggedIn, puestos);
-            PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
+            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             int idPuesto = puestos.getIdPuesto();
             String nombre = puestos.getNombre();
             String abreviatura = puestos.getAbreviatura();
-            CtPuestos result = PuestosCache.getPuestosById(puestos.getIdPuesto());
+            CtPuestos result = puestosCache.getPuestosById(puestos.getIdPuesto());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
             }
             //validacion
             validateNombre(nombre, userLoggedIn);
-            validateNombreExists(PuestosCache, idPuesto, nombre, abreviatura, userLoggedIn);
+            validateNombreExists(puestosCache, idPuesto, nombre, abreviatura, userLoggedIn);
             log.debug("[{}] Actualizando puestos con id[{}]", userLoggedIn, puestos.getIdPuesto());
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             puestos.setIdCiaUsuarioModi(usuarioModificacion);
-            puestos = puestosRepository.save(puestos);
+            puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(),
+                    puestos.getAbreviatura(), puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
+
+            puestosCache.reconfigure();
+            Optional<CtPuestos> puestosReturn = puestosRepository.findById(result.getIdPuesto());
+
             log.debug("[{}] CtPuestos = {}",userLoggedIn, puestos);
-
-            PuestosCache.reconfigure();
-
-            return puestos;
+            return puestosReturn.orElseGet(CtPuestos::new);
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));

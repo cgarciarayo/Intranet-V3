@@ -34,9 +34,6 @@ public class UnidadesEjecucionServiceImplTest {
     @Mock
     private UnidadEjecucionRepository unidadEjecucionRepository;
 
-//    @Mock
-//    private DirectorUnidadesEjecucionRepository directorUnidadesEjecucionRepository;
-
     @InjectMocks
     UnidadesEjecucionServiceImpl unidadesEjecucionService;
 
@@ -231,9 +228,9 @@ public class UnidadesEjecucionServiceImplTest {
         empleado.setIdEmpleadoCia(1);
 
         when(unidadesEjecucionOnStartupCache.getUnidadEjecucionById(any())).thenReturn(unidadEjecucion);
-        when(unidadEjecucionRepository.save(unidadEjecucion)).thenReturn(unidadEjecucion);
         when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
+        when(unidadEjecucionRepository.findById(any())).thenReturn(Optional.of(unidadEjecucion));
 
         // when
         CtUnidadesEjecucion updatedUnidadEjecucion = unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion, trid);
@@ -489,44 +486,6 @@ public class UnidadesEjecucionServiceImplTest {
         Assert.assertEquals(listedUnidades, unidadEjecucionList);
 
     }
-
-//    @Test
-//    public void findIdsDirectoresOk() throws IntranetException {
-//        //given
-//        List<Long> idsDirectores = new ArrayList<>();
-//        String trid = "id";
-//        idsDirectores.add(1L);
-//        idsDirectores.add(2L);
-//
-//        when(directorUnidadesEjecucionRepository.getAllDirector()).thenReturn(idsDirectores);
-//
-//        // when
-//        List<Long> foundIdsDirectores = unidadesEjecucionService.findIdsDirectores(trid);
-//
-//        //then
-//        Assert.assertEquals(idsDirectores, foundIdsDirectores);
-//    }
-
-//    @Test
-//    public void findIdUnidadesEjecucionByIdsDirectoresOk() throws IntranetException {
-//        //given
-//        List<Long> idsDirectores = new ArrayList<>();
-//        List<Long> idsUnidadesEjecucion = new ArrayList<>();
-//
-//        String trid = "id";
-//        idsDirectores.add(1L);
-//        idsDirectores.add(2L);
-//        idsUnidadesEjecucion.add(1L);
-//        idsUnidadesEjecucion.add(2L);
-//
-//        when(directorUnidadesEjecucionRepository.findIdDivisionesEmpleado(idsDirectores)).thenReturn(idsUnidadesEjecucion);
-//
-//        // when
-//        List<Long> foundIdsUnidadesByDirector = unidadesEjecucionService.findIdUnidadesEjecucionByIdsDirectores(idsDirectores, trid);
-//
-//        //then
-//        Assert.assertEquals(idsUnidadesEjecucion, foundIdsUnidadesByDirector);
-//    }
 
     @Test
     public void getUnidadesEjecucionWithouthDirectorOk() throws IntranetException {

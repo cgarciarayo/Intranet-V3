@@ -1,11 +1,16 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.Cliente;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -30,4 +35,13 @@ public interface TipoActividadRepository extends JpaRepository<CtTiposActividad,
     /* No incluimos DIAS FESTIVOS ni DIAS FUTURE porque se cogen del calendario en vez de la IA (noseporque) */
 	@Query(value="SELECT tipoActividad from CtTiposActividad tipoActividad where tipoActividad.idTipoActividad in (1L, 3L, 4L, 14L, 15L, 16L, 17L, 18L)")
     List<CtTiposActividad> getActividadesGracia();
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE CtTiposActividad ct SET ct.nombre = :nombre, " +
+            "ct.idCiaUsuarioModi=:idCiaUsuarioModi"+
+            " WHERE ct.idTipoActividad = :idTipoActividad")
+    void updateTipoActividad(@Param("idTipoActividad") Integer idTipoActividad,
+                        @Param("nombre") String nombre,
+                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 }

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Clase que implementa interfaz CompromisosService para la gestion de operaciones relativas a Compromisos
@@ -136,11 +137,15 @@ public class CompromisosServiceImpl implements CompromisosService{
             //insertamos última fecha de modificación y el usuario que la está realizando
             result.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-            compromiso = compromisoRepository.save(result);
+            compromisoRepository.updateCompromisos(result.getIdCompromiso(), result.getNombre(),
+                    result.getIdCiaUsuarioModi());
             compromisosCache.reconfigure();
 
+            Optional<CtCompromisos> compromisoReturn = compromisoRepository.findById(result.getIdCompromiso());
+
             log.debug("[{}] CtCompromisos = {}", userLoggedIn, compromiso);
-            return compromiso;
+            return compromisoReturn.orElseGet(CtCompromisos::new);
+
         } catch (Exception e) {
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));

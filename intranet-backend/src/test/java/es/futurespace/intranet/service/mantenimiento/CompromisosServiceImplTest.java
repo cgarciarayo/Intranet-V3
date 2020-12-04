@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.CompromisosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
@@ -21,9 +20,8 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
@@ -170,8 +168,8 @@ public class CompromisosServiceImplTest {
         CompromisosOnStartupCache compromisosOnStartupCache = Mockito.mock(CompromisosOnStartupCache.class);
 
         when(compromisosOnStartupCache.getCompromisoById(any())).thenReturn(compromisos);
-        when(compromisoRepository.save(compromisos)).thenReturn(compromisos);
         when(CompromisosOnStartupCache.getInstance()).thenReturn(compromisosOnStartupCache);
+        when(compromisoRepository.findById(any())).thenReturn(Optional.of(compromisos));
 
         //When
         CtCompromisos updatedCompromiso = compromisosService.updateCompromiso(compromisos, ID_USER);

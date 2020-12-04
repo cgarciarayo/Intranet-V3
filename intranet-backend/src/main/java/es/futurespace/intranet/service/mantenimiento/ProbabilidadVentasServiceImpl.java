@@ -107,7 +107,6 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
 
             //We add the id of the user and a dummy date, to let the new register be inserted
             ctProbabilidadVentas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            ctProbabilidadVentas.setFechaAlta(new Date());
 
             // we save the new type in the repository and reconfigure the cache to have the new type in it
             ctProbabilidadVentas = probabilidadVentasRepository.save(ctProbabilidadVentas);
