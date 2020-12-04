@@ -12,7 +12,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
 import java.util.List;
 
 @Service
@@ -204,13 +203,12 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
             validateNombreTipoDesarrollo(tipoDesarrollo);
             validateExistTipoDesarrollo(tipoDesarrollo, tipoDesarrolloCache);
 
-            /* Set params for tipoDesarrolloAux */
-            CtTiposDesarrollo tipoDesarrolloAux = tipoDesarrolloCache.getTipoDesarrolloById(tipoDesarrollo.getIdTipoDesarrollo());
-            tipoDesarrolloAux.setNombre(tipoDesarrollo.getNombre());
-            tipoDesarrolloAux.setIdCiaUsuarioModi(tipoDesarrollo.getIdCiaUsuarioModi());
-
             /* Saving tipoDesarrolloAux */
-            tipoDesarrolloRepository.save(tipoDesarrolloAux);
+            tipoDesarrolloRepository.updateTipoDesarrollo(
+                    tipoDesarrollo.getIdTipoDesarrollo(),
+                    tipoDesarrollo.getNombre(),
+                    tipoDesarrollo.getIdCiaUsuarioModi()
+            );
 
             /* Refresh cache */
             tipoDesarrolloCache.reconfigure();
@@ -243,13 +241,12 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
             validateIdTipoDesarrollo(tipoDesarrollo);
             validateExistTipoDesarrollo(tipoDesarrollo, tipoDesarrolloCache);
 
-            /* Set params for tipoDesarrolloAux */
-            CtTiposDesarrollo tipoDesarrolloAux = tipoDesarrolloCache.getTipoDesarrolloById(tipoDesarrollo.getIdTipoDesarrollo());
-            tipoDesarrolloAux.setIdCiaUsuarioBaja(tipoDesarrollo.getIdCiaUsuarioBaja());
-            tipoDesarrolloAux.setFechaBaja(new Date(System.currentTimeMillis()));
-
-            /* Saving tipoDesarrolloAux */
-            tipoDesarrolloRepository.save(tipoDesarrolloAux);
+            /* Updating ipoDesarrolloAux */
+            tipoDesarrolloRepository.dischargeTipoDesarrollo(
+                    tipoDesarrollo.getIdTipoDesarrollo(),
+                    tipoDesarrollo.getFechaBaja(),
+                    tipoDesarrollo.getIdCiaUsuarioBaja()
+            );
 
             /* Refresh cache */
             tipoDesarrolloCache.reconfigure();

@@ -20,9 +20,9 @@ public class CtTiposDesarrollo {
     @Type(type = "string")
     private String nombre;
 
-    @Column(name="fechaAlta", nullable = false)
+    @Column(name="fechaAlta")
     @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaAlta = new Date(System.currentTimeMillis());
+    private Date fechaAlta;
 
     @Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
     @Type(type = "integer")
@@ -43,23 +43,9 @@ public class CtTiposDesarrollo {
     @Column(name="idCiaUsuarioBaja", length = 4)
     @Type(type = "integer")
     private Integer idCiaUsuarioBaja;
-
+    
     public CtTiposDesarrollo(){}
-
-    public CtTiposDesarrollo(Integer idTipoDesarrollo, String nombre,
-                             Date fechaAlta, Integer idCiaUsuarioAlta,
-                             Date fechaModi, Integer idCiaUsuarioModi,
-                             Date fechaBaja, Integer idCiaUsuarioBaja) {
-        this.idTipoDesarrollo = idTipoDesarrollo;
-        this.nombre = nombre;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.fechaBaja = fechaBaja;
-        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-    }
-
+    
     public Integer getIdTipoDesarrollo() {
         return idTipoDesarrollo;
     }
@@ -127,23 +113,21 @@ public class CtTiposDesarrollo {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof CtTiposDesarrollo)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         CtTiposDesarrollo that = (CtTiposDesarrollo) o;
         return getIdTipoDesarrollo().equals(that.getIdTipoDesarrollo()) &&
-                Objects.equals(getNombre(), that.getNombre()) &&
+                getNombre().equals(that.getNombre()) &&
                 Objects.equals(getFechaAlta(), that.getFechaAlta()) &&
-                Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) &&
+                getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
                 Objects.equals(getFechaModi(), that.getFechaModi()) &&
                 Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi()) &&
-                Objects.equals(getFechaBaja(), that.getFechaBaja());
+                Objects.equals(getFechaBaja(), that.getFechaBaja()) &&
+                Objects.equals(getIdCiaUsuarioBaja(), that.getIdCiaUsuarioBaja());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdTipoDesarrollo(),
-                getFechaAlta(), getIdCiaUsuarioAlta(),
-                getFechaModi(), getIdCiaUsuarioModi(),
-                getFechaBaja(), getIdCiaUsuarioBaja());
+        return Objects.hash(getIdTipoDesarrollo(), getNombre(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(), getFechaBaja(), getIdCiaUsuarioBaja());
     }
 
     @Override

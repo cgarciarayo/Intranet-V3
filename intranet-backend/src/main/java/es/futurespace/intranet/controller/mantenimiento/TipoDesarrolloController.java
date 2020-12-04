@@ -114,8 +114,6 @@ public class TipoDesarrolloController {
                     tipoDesarrolloService.getAllTipoDesarrolloFiltereActive():
                     tipoDesarrolloService.getAllTipoDesarrollo();
 
-
-
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(
                             ENTITY_NAME))
@@ -161,19 +159,11 @@ public class TipoDesarrolloController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            /* Set params for tipoDesarrolloNew */
-            CtTiposDesarrollo tipoDesarrolloNew = new CtTiposDesarrollo();
-            tipoDesarrolloNew.setIdTipoDesarrollo(tipoDesarrollo.getIdTipoDesarrollo());
-            tipoDesarrolloNew.setNombre(tipoDesarrollo.getNombre());
-            tipoDesarrolloNew.setIdCiaUsuarioModi(idCiaUsuarioModi);
-
-            tipoDesarrolloNew.setFechaModi(new Date(System.currentTimeMillis()));
+            /* Set params for tipoDesarrollo */
+            tipoDesarrollo.setIdCiaUsuarioModi(idCiaUsuarioModi);
 
             /* Updating tipoDesarrollo in the database */
-            tipoDesarrolloService.updateTipoDesarrollo(tipoDesarrolloNew);
-
-            /* Getting tipoDesarrolloUpdated */
-            CtTiposDesarrollo tipoDesarrolloUpdated = tipoDesarrolloService.getTipoDesarrolloById(tipoDesarrollo.getIdTipoDesarrollo());
+            CtTiposDesarrollo tipoDesarrolloUpdated = tipoDesarrolloService.updateTipoDesarrollo(tipoDesarrollo);
 
             return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloUpdated.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -274,11 +264,10 @@ public class TipoDesarrolloController {
             /* Set params for tipoDesarrolloAux */
             CtTiposDesarrollo tipoDesarrolloAux = tipoDesarrolloService.getTipoDesarrolloById(idTipoDesarrollo);
             tipoDesarrolloAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
+            tipoDesarrolloAux.setFechaBaja(new Date(System.currentTimeMillis()));
 
             /* Updating tipoDesarrollo in the database */
-            tipoDesarrolloService.dischargeTipodesarrollo(tipoDesarrolloAux);
-
-            CtTiposDesarrollo tipoDesarrolloDischarged = tipoDesarrolloService.getTipoDesarrolloById(idTipoDesarrollo);
+            CtTiposDesarrollo tipoDesarrolloDischarged = tipoDesarrolloService.dischargeTipodesarrollo(tipoDesarrolloAux);
 
             return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloDischarged.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(

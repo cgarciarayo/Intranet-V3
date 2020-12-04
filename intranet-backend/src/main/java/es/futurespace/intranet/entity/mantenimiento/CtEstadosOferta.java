@@ -46,20 +46,6 @@ public class CtEstadosOferta {
 
     public CtEstadosOferta(){}
 
-    public CtEstadosOferta(Integer idEstadoOferta, String nombre,
-                           Date fechaAlta, Integer idCiaUsuarioAlta,
-                           Date fechaModi, Integer idCiaUsuarioModi,
-                           Date fechaBaja, Integer idCiaUsuarioBaja) {
-        this.idEstadoOferta = idEstadoOferta;
-        this.nombre = nombre;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.fechaBaja = fechaBaja;
-        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-    }
-
     public Integer getIdEstadoOferta() {
         return idEstadoOferta;
     }
