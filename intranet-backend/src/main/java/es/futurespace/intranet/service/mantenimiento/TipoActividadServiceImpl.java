@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -107,7 +108,9 @@ public class TipoActividadServiceImpl implements TipoActividadService{
 
             tipoActividadCache.reconfigure();
 
-            return ctTiposActividad;
+            Optional<CtTiposActividad> tiposActividadReturn = tipoActividadRepository.findById(result.getIdTipoActividad());
+
+            return tiposActividadReturn.orElseGet(CtTiposActividad::new);
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
