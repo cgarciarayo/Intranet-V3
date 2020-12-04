@@ -20,7 +20,7 @@
             right
             hide-details
             color="primary"
-            @click="addItem()"
+            @click="assignRoles()"
           >{{ $t('bAdd') }}
           </v-btn>
         </v-card-title>
@@ -43,13 +43,12 @@
             </span>
           </template>
 
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
+          <!-- Personalización de columna de acciones con el botón de edición -->
           <template v-slot:[`item.actions`]="{ item }">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                  :color="item.fechaBaja? 'secondary':'primary'"
-                  :disabled="item.fechaBaja?true:false"
+                  :color="'primary'"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -67,7 +66,45 @@
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
           </template>
         </v-data-table>
-        <v-dialog v-model="dialogAssignRole" persistent max-width="500px">
+
+        <!-- Dialog de asignar los roles a uno o varios usuarios -->
+        <v-dialog v-model="dialogAssignRoles" persistent max-width="500px">
+          <v-form ref="form">
+            <v-card tile>
+              <v-card-title>
+                <span class="headline">'asdfasdf'</span></v-card-title>
+              <v-card-text>
+                <v-container>
+                <v-row justify="space-between">
+                    <v-col
+                      cols="12"
+                      md="12"
+                    >
+                      <v-select
+                        :items="productManagers"
+                        item-value="idEmpleadoCia"
+                        v-model.number="editedItem.idCiaPM"
+                        :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                        :label="$t('lProductManager')"
+                      ></v-select>
+                    </v-col>
+                </v-row>
+                </v-container>
+              </v-card-text>
+
+              <v-card-actions>
+                <v-spacer></v-spacer>
+                  <v-btn color="secondary" @click="dialogAssignRoles = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-spacer></v-spacer>
+              </v-card-actions>
+            </v-card>
+          </v-form>
+
+        </v-dialog>
+
+        <!-- Dialog de editar los roles de un empleado-->
+        <v-dialog v-model="dialogEditRoles" persistent max-width="500px">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
@@ -91,7 +128,7 @@
 
               <v-card-actions>
                 <v-spacer></v-spacer>
-                  <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                  <v-btn color="secondary" @click="dialogEditRoles = false">{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
                 <v-spacer></v-spacer>
               </v-card-actions>
@@ -113,7 +150,9 @@ export default {
     return {
       elements: [],
       search: '',
-      dialogAssignRole: false,
+      dialogAssignRoles: false,
+      dialogEditRoles: false,
+      productManagers: [],
       rules: {
         validations: validations,
         maxLengthName: value => {
@@ -150,16 +189,17 @@ export default {
     this.getRoles()
   },
   methods: {
-    addItem () {
-      this.editItem(this.editedItem)
+    assignRoles () {
+      // this.editItem(this.editedItem)
+      this.dialogAssignRoles = true
     },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.dialogAssignRole = true
+      this.dialogEditRoles = true
     },
     close () {
-      this.dialogAssignRole = false
+      this.dialogAssignRoles = false
       this.editedItem = Object.assign({}, this.defaultUE)
       this.editedIndex = -1
       this.clearValidations()
