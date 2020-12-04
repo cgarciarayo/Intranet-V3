@@ -1,10 +1,8 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -23,5 +21,18 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 	@Query (nativeQuery = true, value = "SELECT * " +
 			" FROM EM_EMPLEADOS where ID_EMPLEADO_CIA = :idEmpleado")
 	Object [] findPMorDirector (@Param("idEmpleado") Integer idEmpleado);
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE CtUnidadesEjecucion ct SET ct.nombre = :nombre," +
+			" ct.idCiaUsuarioModi=:idCiaUsuarioModi,"+
+			" ct.idCiaDirector=:idCiaDirector,"+
+			" ct.idCiaPM=:idCiaPM"+
+			" WHERE ct.id = :id")
+	void updateUnidadEjecucion(@Param("id") Integer id,
+					  @Param("nombre") String nombre,
+					  @Param("idCiaDirector") Integer idCiaDirector,
+					  @Param("idCiaPM") Integer idCiaPM,
+					  @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
 }

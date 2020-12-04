@@ -101,7 +101,6 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             }
             //We add the id of the user and a dummy date, to let the new register be inserted
             ctTiposProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            ctTiposProyecto.setFechaAlta(new Date());
 
             // we save the new type in the repository and reconfigure the cache to have the new type in it
             ctTiposProyecto = tipoProyectoRepository.save(ctTiposProyecto);
