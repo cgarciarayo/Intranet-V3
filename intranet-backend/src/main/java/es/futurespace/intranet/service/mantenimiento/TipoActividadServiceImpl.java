@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Servicio de la Interfaz TipoActividadService
@@ -95,10 +97,14 @@ public class TipoActividadServiceImpl implements TipoActividadService{
             }
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
-            result.setIdCiaUsuarioModi(usuarioModificacion);
 
-            ctTiposActividad = tipoActividadRepository.save(result);
+            tipoActividadRepository.updateTipoActividad(
+                    ctTiposActividad.getIdTipoActividad(),
+                    ctTiposActividad.getNombre(),
+                    usuarioModificacion
+            );
             log.debug("[{}] ctTiposActividad = {}",userLoggedIn, ctTiposActividad);
+
             tipoActividadCache.reconfigure();
 
             return ctTiposActividad;

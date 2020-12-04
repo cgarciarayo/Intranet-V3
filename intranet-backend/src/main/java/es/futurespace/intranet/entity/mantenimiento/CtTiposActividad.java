@@ -22,7 +22,7 @@ public class CtTiposActividad {
 	@Column(name = "nombre", length = 100, nullable = false)
 	private String nombre;
 	
-	@Column(name = "fechaAlta", nullable = false)
+	@Column(name = "fechaAlta")
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date fechaAlta;
 
@@ -47,22 +47,6 @@ public class CtTiposActividad {
 	 * Constructor por defecto
 	 */
 	public CtTiposActividad(){}
-
-	/**
-	 * Constructor creado
-	 *
-	 * @param ctTiposActividad el objeto tipoActividad
-	 */
-	public CtTiposActividad(CtTiposActividad ctTiposActividad) {
-		this.idTipoActividad = ctTiposActividad.idTipoActividad;
-		this.nombre = ctTiposActividad.nombre;
-		this.fechaAlta = ctTiposActividad.fechaAlta;
-		this.idCiaUsuarioAlta = ctTiposActividad.idCiaUsuarioAlta;
-		this.fechaModi = ctTiposActividad.fechaModi;
-		this.idCiaUsuarioModi = ctTiposActividad.idCiaUsuarioModi;
-		this.fechaBaja = ctTiposActividad.fechaBaja;
-		this.idCiaUsuarioBaja = ctTiposActividad.idCiaUsuarioBaja;
-	}
 
 	/**
 	 * Devuelve el idTipoActividad
@@ -191,22 +175,6 @@ public class CtTiposActividad {
 	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
 		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
 	}
-
-	/**
-	 * Registra la fecha de alta como la hora actual
-	 */
-	@PrePersist
-    public void prePersist() {
-        this.fechaAlta = new Date(System.currentTimeMillis());
-    }
-
-	/**
-	 * Registra la fecha de modificacion como la hora actual
-	 */
-	@PreUpdate
-    public void preUpdate() {
-        this.fechaModi = new Date(System.currentTimeMillis());
-    }
 
 	/**
 	 * Metodo HashCode de la entidad
