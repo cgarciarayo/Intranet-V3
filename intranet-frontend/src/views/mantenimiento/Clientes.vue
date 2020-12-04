@@ -53,12 +53,18 @@
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="4">
+                        <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.cif"
                               :label="$t('lCif')"
                               type="text"
                           ></v-text-field>
+                        </v-col>
+                        <v-col cols="2">
+                          <v-checkbox
+                              v-model.trim="editedItem.exCliente"
+                              :label="$t('lExClient')"
+                          ></v-checkbox>
                         </v-col>
                       </v-row>
                       <v-row>
@@ -78,51 +84,59 @@
                         </v-col>
                       </v-row>
                       <v-row>
-                        <v-col cols="5">
+                        <v-col cols="3">
+                          <v-country-select
+                              class = v-select
+                              v-model.trim="editedItem.pais"
+                              :country="editedItem.pais"
+                              :label="$t('lCountry')"
+                              countryName="true"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                          />
+                        </v-col>
+                        <v-col cols="3">
+                          <v-region-select
+                              className = v-select
+                              v-model.trim="editedItem.provincia"
+                              :country="editedItem.pais"
+                              :region="editedItem.provincia"
+                              :label="$t('lProvince')"
+                              countryName="true"
+                              regionName="true"
+                              defaultRegion="Madrid"
+                          />
+                        </v-col>
+                        <v-col cols="6">
                           <v-text-field
                               v-model.trim="editedItem.localidad"
                               :label="$t('lCity')"
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="5">
+                      </v-row>
+                      <v-row>
+                        <v-col cols="2">
                           <v-text-field
-                              v-model.trim="editedItem.provincia"
-                              :label="$t('lProvince')"
+                              v-model.trim="editedItem.telf1"
+                              :label="$t('lPhoneNumber1')"
                               type="text"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="2">
                           <v-text-field
-                              v-model.trim="editedItem.pais"
-                              :label="$t('lCountry')"
-                              type="text"
-                          ></v-text-field>
-                        </v-col>
-                      </v-row>
-                      <v-row>
-                        <v-col cols="3">
-                          <v-text-field
-                              v-model.trim="editedItem.telf1"
-                              :label="$t('lPhone1')"
-                              type="text"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col cols="3">
-                          <v-text-field
                               v-model.trim="editedItem.telf2"
-                              :label="$t('lPhone2')"
+                              :label="$t('lPhoneNumber2')"
                               type="text"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.fax"
-                              :label="$t('lFax')"
+                              :label="$t('lFaxNumber')"
                               type="text"
                           ></v-text-field>
                         </v-col>
-                        <v-col cols="4">
+                        <v-col cols="6">
                           <v-text-field
                               v-model.trim="editedItem.web"
                               :label="$t('lWeb')"
@@ -136,7 +150,7 @@
                               item-text="nombre"
                               v-model="editedItem.tipoCliente"
                               :items="tiposCliente"
-                              :label="$t('lClientType')"
+                              :label="$t('lType') + ' ' + $t('Cliente')"
                               return-object
                           ></v-select>
                         </v-col>
@@ -157,21 +171,13 @@
                           ></v-text-field>
                         </v-col>
                         <v-col cols="3">
-                          <v-checkbox
-                              v-model.trim="editedItem.exCliente"
-                              :label="$t('lExClient')"
-                          ></v-checkbox>
-                        </v-col>
-                      </v-row>
-                      <v-row>
-                        <v-col>
                           <v-text-field
                               v-model="editedItem.empleadoTam"
-                              :label="$t('lEmpleado')"
+                              :label="$t('lEmployeeTam')"
                               type="text"
                               readonly
                               append-icon="mdi-briefcase-search"
-                              @click="showEmpleadoSelector"
+                              @click="dialogEmpleadoSelector = true"
                           ></v-text-field>
                         </v-col>
                       </v-row>
@@ -187,7 +193,10 @@
               </v-form>
             </v-dialog>
             <!-- Dialog de seleccion de empleadoTAM-->
-            <empleado-selector :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" @closeEmpleadoSelector="hideEmpleadoSelector" class="elevation-2" />
+            <empleado-selector
+                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                @closeDialog="closeEmpleadoSelector(empleado)"
+                class="elevation-2" />
             <!---->
           </template>
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
@@ -221,22 +230,26 @@
 
 <script>
 import validations from '@/mixins/validations'
+import empleadoSelector from "@/components/EmpleadoSelector";
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
-import EmpleadoSelector from "@/components/EmpleadoSelector";
+import {VCountrySelect} from '@timbouc/vuetify-country-region-input'
+import {VRegionSelect} from '@timbouc/vuetify-country-region-input'
 
 export default {
   name: 'clientes',
   components: {
-    EmpleadoSelector
+    empleadoSelector,
+    VCountrySelect,
+    VRegionSelect
   },
   data () {
     return {
       elements: [],
-      sectores: [{idSector: 0, nombre:'Sector 1'},{idSector: 1, nombre:'Sector 2'}],
-      tiposCliente: [{idTipoCliente: 0, nombre:'Tipo Cliente 1'},{idSector: 1, nombre:'Tipo Cliente 2'}],
-      empleados: [{idEmpleado: 0, nombre:'Empleado 1'},{idSector: 1, nombre:'Empleado 2'}],
+      sectores: [],
+      tiposCliente: [],
+      empleados: [],
       dialogSave: false,
       dialogEmpleadoSelector: false,
       search: '',
@@ -251,54 +264,18 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       editedIndex: -1,
-      editedItem: {
-        idCliente:'',
-        nombre:'',
-        cif: '',
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
-        provincia: '',
-        pais: '',
-        telf1: '',
-        telf2: '',
-        fax: '',
-        area: '',
-        web: '',
-        exCliente: false,
-        empleadoTam: {idEmpleado: null, nombre:''},
-        tipoCliente: {idTipoCliente: null, nombre:''},
-        sector: {idSector: null, nombre:''},
-      },
+      editedItem: {},
       // TODO: Cambiar value al terminar de refactorizar
       headers: [
-        { text: this.$t('lName'), value: 'descripcion', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lArea'), value: 'area', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCode'), value: 'id', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lName'), value: 'descripcion', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lArea'), value: 'area', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lType') + ' ' + this.$t('Cliente'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lSector'), value: 'subSector.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lEmpleadoTam'), value: 'empleadoTam.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lSector'), value: 'subSector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lEmployeeTam'), value: 'empleadoTam.nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
-      defaultItem: {
-        idCliente: '',
-        nombre: '',
-        cif: '',
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
-        provincia: '',
-        pais: '',
-        telf1: '',
-        telf2: '',
-        fax: '',
-        area: '',
-        web: '',
-        exCliente: false,
-        empleadoTam: {idEmpleado: null, nombre:''},
-        tipoCliente: {idTipoCliente: null, nombre:''},
-        sector: {idSector: null, nombre:''},
-      }
     }
   },
   methods: {
@@ -312,9 +289,13 @@ export default {
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultItem)
+      this.editedItem = Object.assign({}, {})
       this.editedIndex = -1
       this.clearValidations()
+    },
+    closeEmpleadoSelector(empleado){
+      console.log(empleado)
+      this.dialogEmpleadoSelector = false
     },
     saveItemConfirm () {
       if (this.validate()) {
@@ -334,10 +315,8 @@ export default {
             this.showErrorMessage()
           })
     },
-    showEmpleadoSelector(){
-      this.dialogEmpleadoSelector = true
-    },
-    hideEmpleadoSelector(){
+    hideEmpleadoSelector(empleado){
+      console.log(empleado)
       this.dialogEmpleadoSelector = false
     },
     retrieveSectores () {

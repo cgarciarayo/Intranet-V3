@@ -2,7 +2,7 @@
   <v-dialog
       v-model="dialogEmpleadoSelector"
       persistent
-      max-width="1500px"
+      max-width="1000px"
       hide-overlay
       transition="dialog-bottom-transition">
     <div>
@@ -30,6 +30,7 @@
             :items="empleados"
             :single-select="true"
             show-select
+            return-object
             class="elevation-1"
             :search="search"
             :footer-props="footerProps"
@@ -41,8 +42,18 @@
         </v-data-table>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="secondary" @click.native="cancelSelection">{{ $t('bCancel') }}</v-btn>
-          <v-btn color="primary" @click.native="confirmSelection">{{ $t('bSave') }}</v-btn>
+          <v-btn
+              color="secondary"
+              @click="$emit('closeDialog'); $refs.form.reset()"
+          >
+            {{ $t('bCancel') }}
+          </v-btn>
+          <v-btn
+              color="primary"
+              @click="$emit('closeDialog', selectedEmpleado); $refs.form.reset()"
+          >
+            {{ $t('bSave') }}
+          </v-btn>
           <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
@@ -68,15 +79,13 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
-      selectedEmpleado: {
-        id:'',
-        descripcion:'',
-      },
+      selectedEmpleado: {},
       headers: [
-        { text: this.$t('lIdEmpleadoTam'), value: 'id', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lSurname1'), value: 'apellido1', align: 'center', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lSurname2'), value: 'apellido2', align: 'center', sortable: true, filterable: true, width: '25%' }
+        { text: this.$t('lCode'), value: 'idEmpleadoCia', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lLastName1'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lLastName2'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto' }
       ],
     }
   },
@@ -90,13 +99,6 @@ export default {
             console.log(error)
           })
     },
-    cancelSelection () {
-      this.$emit('closeEmpleadoSelector')
-    },
-    confirmSelection () {
-      this.$emit('closeEmpleadoSelector', this.selectedEmpleado)
-    },
-
   },
   computed: {
     pageTitle () {
