@@ -89,65 +89,6 @@ public class CtContactos {
 	@Type(type = "integer")
 	private Integer idCiaUsuarioModi;
 
-	public CtContactos(){}
-
-
-
-	public CtContactos(Integer idContacto, String nombre, String apellido1, String apellido2, String email, String dpto, String telefono1,
-					   String telf2, String cargo, String direccion, String localidad, String provincia, String pais,
-					   String codigoPostal, Cliente cliente, Date fechAlta, Integer idCiaUsuarioAlta, Date fechaModi,
-					   Integer idCiaUsuarioModi) {
-		super();
-		this.idContacto = idContacto;
-		this.nombre = nombre;
-		this.apellido1 = apellido1;
-		this.apellido2 = apellido2;
-		this.email = email;
-		this.departamento = dpto;
-		this.telefono1 = telefono1;
-		this.telefono2 = telf2;
-		this.cargo = cargo;
-		this.direccion = direccion;
-		this.localidad = localidad;
-		this.provincia = provincia;
-		this.pais = pais;
-		this.codigoPostal = codigoPostal;
-		this.cliente = cliente;
-		this.fechAlta = fechAlta;
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-		this.fechaModi = fechaModi;
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-	}
-
-	public CtContactos(Integer idContacto) {
-		this.idContacto = idContacto;
-	}
-
-	public CtContactos(String nombre, String apellido1, String apellido2, String email, String dpto, String telefono1,
-					   String telf2, String cargo, String direccion, String localidad, String provincia, String pais,
-					   String codigoPostal, Cliente cliente, Date fechAlta, Integer idCiaUsuarioAlta, Date fechaModi,
-					   Integer idCiaUsuarioModi) {
-		super();
-		this.nombre = nombre;
-		this.apellido1 = apellido1;
-		this.apellido2 = apellido2;
-		this.email = email;
-		this.departamento = dpto;
-		this.telefono1 = telefono1;
-		this.telefono2 = telf2;
-		this.cargo = cargo;
-		this.direccion = direccion;
-		this.localidad = localidad;
-		this.provincia = provincia;
-		this.pais = pais;
-		this.codigoPostal = codigoPostal;
-		this.cliente = cliente;
-		this.fechAlta = fechAlta;
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-		this.fechaModi = fechaModi;
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-	}
-
 	public Integer getIdContacto() {
 		return idContacto;
 	}

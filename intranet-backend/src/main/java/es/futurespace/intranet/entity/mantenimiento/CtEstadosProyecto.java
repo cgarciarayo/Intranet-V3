@@ -79,6 +79,12 @@ public class CtEstadosProyecto {
         this.idCiaUsuarioBaja = ctEstadosProyecto.idCiaUsuarioBaja;
     }
 
+    public CtEstadosProyecto(Integer idEstadosProyecto, String nombre){
+        this.idEstadosProyecto = idEstadosProyecto;
+        this.nombre = nombre;
+    }
+
+
     public Integer getIdEstadosProyecto() {
         return idEstadosProyecto;
     }

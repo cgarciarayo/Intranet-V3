@@ -137,7 +137,6 @@ public class CompromisosServiceImpl implements CompromisosService{
             //insertamos última fecha de modificación y el usuario que la está realizando
             result.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-            //compromiso = compromisoRepository.save(result);
             compromisoRepository.updateCompromisos(result.getIdCompromiso(), result.getNombre(),
                     result.getIdCiaUsuarioModi());
             compromisosCache.reconfigure();

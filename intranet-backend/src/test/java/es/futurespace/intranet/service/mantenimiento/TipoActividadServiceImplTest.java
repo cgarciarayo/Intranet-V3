@@ -1,6 +1,8 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.exception.IntranetException;
@@ -23,6 +25,7 @@ import org.powermock.modules.junit4.PowerMockRunner;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
@@ -191,22 +194,17 @@ public class TipoActividadServiceImplTest {
     public void givenExistingTipoActividadWhenUpdateTipoActividadThenOk() throws Exception {
         //given
         CtTiposActividad tiposActividad = new CtTiposActividad();
-        Empleado empleado = new Empleado();
-
-        PowerMockito.mockStatic(SecurityUtils.class);
-        TipoActividadOnStartupCache tipoActividadOnStartupCache = Mockito.mock(TipoActividadOnStartupCache.class);
-
         tiposActividad.setIdTipoActividad(ID_TIPO_ACTIVIDAD);
         tiposActividad.setIdCiaUsuarioAlta(1);
         tiposActividad.setNombre(NAME);
-        empleado.setIdEmpleadoCia(1);
+
+        TipoActividadOnStartupCache tipoActividadOnStartupCache = Mockito.mock(TipoActividadOnStartupCache.class);
 
         when(tipoActividadOnStartupCache.getTipoActividadById(any())).thenReturn(tiposActividad);
-        when(tipoActividadRepository.save(tiposActividad)).thenReturn(tiposActividad);
-        when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
         when(TipoActividadOnStartupCache.getInstance()).thenReturn(tipoActividadOnStartupCache);
+        when(tipoActividadRepository.findById(any())).thenReturn(Optional.of(tiposActividad));
 
-        // when
+        //When
         CtTiposActividad updatedTiposActividad = tipoActividadService.updateTipoActividad(tiposActividad, ID_CIA_USER);
 
         //then

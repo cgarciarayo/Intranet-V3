@@ -24,6 +24,7 @@ import Valores from '@/views/mantenimiento/Valores'
 import Clientes from '@/views/mantenimiento/Clientes'
 import Calendario from '@/views/mantenimiento/Calendario'
 import Roles from '@/views/mantenimiento/Roles.vue'
+import GestionProyectos from '@/views/proyectos/GestionProyectos'
 
 Vue.use(VueRouter)
 
@@ -191,8 +192,8 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/proyectos',
         name: 'proyectos',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: GestionProyectos,
+        meta: { requiresAuth: true, title: i18n.t('tGestionProyectos')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',

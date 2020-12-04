@@ -109,7 +109,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			//insertamos última fecha de modificación y el usuario que la está realizando
 			result.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-			//unidadEjecucion = unidadEjecucionRepository.save(result);
 			unidadEjecucionRepository.updateUnidadEjecucion(result.getId(), result.getNombre(),
 					result.getIdCiaDirector(), result.getIdCiaPM(), result.getIdCiaUsuarioModi());
 			unidadesEjecucionCache.reconfigure();

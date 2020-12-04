@@ -144,7 +144,6 @@ public class PuestosServiceImpl implements PuestosService {
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             puestos.setIdCiaUsuarioModi(usuarioModificacion);
-            //puestos = puestosRepository.save(puestos);
             puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(),
                     puestos.getAbreviatura(), puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
 
