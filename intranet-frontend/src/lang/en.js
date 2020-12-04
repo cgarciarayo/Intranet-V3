@@ -84,6 +84,7 @@ const messages = {
     lRequiredPlaceholder: 'Required',
     lSeeActive: 'See Active',
     lSeeAll: 'See All',
+    lSelectRol: 'Select a Role',
     lStartDate: 'Start Date',
     lState: 'State',
     lUrl: 'URL',
@@ -92,6 +93,7 @@ const messages = {
     lWarrantyDate:'Warranty Date',
     lWeb: 'Web',
     // ====== TITLES ======
+    tAssignRoles: 'Assign Roles',
     tBadUserPass: 'Wrong user or password',
     tSelectClient:'Select Client',
     tSelectEmployee:'Select Employee',
@@ -109,6 +111,7 @@ const messages = {
     tEditProyectState: 'Editar Proyect State',
     tEditProjectType: 'Edit Project Type',
     tEditPosition: 'Edit Position',
+    tEditRoles: 'Edit Roles',
     tEditSellProbability: 'Edit Sell Probability',
     tEditTypeClient: 'Edit Type of Client',
     tEditSector: 'Edit Sector',

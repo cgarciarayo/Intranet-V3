@@ -83,6 +83,7 @@ const messages = {
     lPublicationDate: 'Fecha de Publicación',
     lRoles: 'Roles',
     lRowsPerPage: 'Filas por página',
+    lSelectRol: 'Seleccione un Rol',
     lSector: 'Sector',
     lUEFilter: 'Filtre por Descripción de Unidad de Ejecución',
     lType:'Tipo',
@@ -107,6 +108,7 @@ const messages = {
     lWarrantyDate:'Fecha Garantia',
     lWeb: 'Web',
     // ====== TITLES ======
+    tAssignRoles: 'Asignar Roles',
     tBadUserPass: 'Usuario o contraseña incorrectos',
     tSelectClient:'Seleccionar Cliente',
     tSelectEmployee:'Seleccionar Empleado',
@@ -124,6 +126,7 @@ const messages = {
     tEditProyectState: 'Editar Estado Proyecto',
     tEditProjectType: 'Editar Tipo de Proyecto',
     tEditPosition: 'Editar Puesto',
+    tEditRoles: 'Editar Roles',
     tEditSellProbability: 'Editar Probabilidad Venta',
     tEditSector: 'Editar Sector',
     tEditTypeClient: 'Editar Tipo de Cliente',

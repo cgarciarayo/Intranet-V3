@@ -68,25 +68,55 @@
         </v-data-table>
 
         <!-- Dialog de asignar los roles a uno o varios usuarios -->
-        <v-dialog v-model="dialogAssignRoles" persistent max-width="500px">
+        <v-dialog v-model="dialogAssignRoles" persistent max-width="900px">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
-                <span class="headline">'asdfasdf'</span></v-card-title>
+                <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
               <v-card-text>
                 <v-container>
                 <v-row justify="space-between">
                     <v-col
                       cols="12"
-                      md="12"
+                      md="6"
                     >
                       <v-select
-                        :items="productManagers"
-                        item-value="idEmpleadoCia"
-                        v-model.number="editedItem.idCiaPM"
-                        :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                        :label="$t('lProductManager')"
+                        :items="rolesEmpleados"
+                        v-model="selectedRole"
+                        item-text="label"
+                        item-value="value"
+                        :label="$t('lSelectRol')"
                       ></v-select>
+                    </v-col>
+                    <v-col
+                      cols="12"
+                      md="6"
+                    >
+                      <v-text-field
+                        v-model="assignSearch"
+                        class="mr-6"
+                        append-icon="mdi-magnify"
+                        :label="$t('lFilterCiaCode')"
+                        single-line
+                        hide-details
+                      ></v-text-field>
+                    </v-col>
+                </v-row>
+                <v-row justify="space-between">
+                    <v-col
+                      cols="12"
+                      md="12"
+                    >
+                      <v-data-table
+                        :headers="assignHeaders"
+                        :items="elements"
+                        :search="assignSearch"
+                        sort-by="idEmpleadoCia"
+                        show-select
+                        :single-select=false
+                        item-key="idEmpleadoCia"
+                        :footer-props="footerProps"
+                      ></v-data-table>
                     </v-col>
                 </v-row>
                 </v-container>
@@ -108,7 +138,7 @@
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
-                <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                <span class="headline">{{ $t('tEditRoles') }}</span></v-card-title>
               <v-card-text>
                 <v-container>
                 <v-row justify="space-between">
@@ -149,10 +179,21 @@ export default {
   data () {
     return {
       elements: [],
+      assignSearch: '',
       search: '',
+      selectedRole: '',
       dialogAssignRoles: false,
       dialogEditRoles: false,
-      productManagers: [],
+      rolesEmpleados: [
+        {label: 'MANAGER', value: 'ROLE_MANAGER'},
+        {label: 'VALIDADOR', value: 'ROLE_VALIDADOR'},
+        {label: 'RESPONSABLE COMERCIAL', value: 'ROLE_RESP_COMERCIAL'},
+        {label: 'JEFE DE PROYECTO', value: 'ROLE_JEFE_PROYECTO'},
+        {label: 'DIRECTOR', value: 'ROLE_DIRECTOR'},
+        {label: 'ADMINISTRADOR', value: 'ROLE_ADMIN'},
+        {label: 'ADMINISTRADOR DE IQA', value: 'ROLE_ADMINIQA'},
+        {label: 'COMUNICACION', value: 'ROLE_COMUNICACION'}
+      ],
       rules: {
         validations: validations,
         maxLengthName: value => {
@@ -161,7 +202,7 @@ export default {
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       editedIndex: -1,
       editedItem: {
@@ -182,6 +223,11 @@ export default {
         { text: this.$t('lName'), value: 'fullName', align: 'start',  sortable: false, filterable: true, width: '30%' },
         { text: this.$t('lRoles'), value: 'authorities', align: 'start', sortable: false, filterable: false, width: '45%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+      ],
+      assignHeaders: [
+        { text: this.$t('lCiaCode'), value: 'idEmpleadoCia', align: 'start', width: '20%' },
+        { text: this.$t('lName'), value: 'fullName', align: 'start',  sortable: false, filterable: true, width: '40%' },
+        { text: this.$t('lApellidos'), value: 'fullName', align: 'start',  sortable: false, filterable: true, width: '40%' },
       ]
     }
   },
