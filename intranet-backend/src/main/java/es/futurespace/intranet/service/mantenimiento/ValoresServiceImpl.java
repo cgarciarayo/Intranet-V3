@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 
 import es.futurespace.intranet.cache.onstartup.ValoresOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ValoresServiceImpl implements ValoresService {
@@ -105,12 +107,13 @@ public class ValoresServiceImpl implements ValoresService {
             valoresAux.setIdCiaUsuarioModificacion(valores.getIdCiaUsuarioModificacion());
 
             /* Saving valores */
-            valoresRepository.save(valoresAux);
-
-            /* Refresh cache */
+            //valoresRepository.save(valoresAux);
+            valoresRepository.updateValores(valoresAux.getIdValores(),valoresAux.getDescripcion(),valoresAux.getIdCiaUsuarioModificacion());
             valoresCache.reconfigure();
+            CtValores valoresReturn=valoresRepository.findById(valoresAux.getIdValores());
 
-            return valoresCache.getValoresById(valores.getIdValores());
+            log.debug("[{}] CtValores = {}",SecurityUtils.getCurrentUserLogin(), valores);
+            return valoresReturn;
 
         }
         catch (Exception e){

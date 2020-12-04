@@ -2,10 +2,10 @@ package es.futurespace.intranet.repository.mantenimiento;
 
 import javax.transaction.Transactional;
 
-import es.futurespace.intranet.entity.mantenimiento.CtSectores;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 
@@ -24,4 +24,13 @@ public interface TipoClienteRepository extends JpaRepository<CtTipoCliente, Inte
 	//Returns all TipoCliente that do not have fechabaja or is null
 	@Query(value = "SELECT tipo FROM CtTipoCliente tipo WHERE tipo.fechaBaja is null ORDER BY nombre ASC ")
 	List<CtTipoCliente> findAllFilterActives();
+
+	@Modifying
+	@Transactional
+	@Query(value = "UPDATE CtTipoCliente ct SET ct.nombre = :nombre," +
+			" ct.idCiaUsuarioModificacion = :idCiaUsuarioModificacion"+
+			" WHERE ct.idTipoCli = :idTipoCli")
+	void updateTiposCliente(@Param("idTipoCli") Integer idTipoCli,
+						   @Param("nombre") String nombre,
+						   @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
 }

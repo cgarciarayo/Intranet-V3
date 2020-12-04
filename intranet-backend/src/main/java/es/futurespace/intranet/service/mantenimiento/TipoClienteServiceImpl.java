@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TipoClienteServiceImpl implements TipoClienteService{
@@ -115,9 +117,13 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
             tipoClienteAux.setNombre(tipoCliente.getNombre());
             tipoClienteAux.setIdCiaUsuarioModificacion(tipoCliente.getIdCiaUsuarioModificacion());
-            tipoClienteRepository.save(tipoClienteAux);
+            //tipoClienteRepository.save(tipoClienteAux);
+            tipoClienteRepository.updateTiposCliente(tipoClienteAux.getIdTipoCli(),tipoClienteAux.getNombre(),tipoClienteAux.getIdCiaUsuarioModificacion());
             tipoClienteCache.reconfigure();
-            return tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
+            Optional<CtTipoCliente> tipoClienteReturn = tipoClienteRepository.findById(tipoClienteAux.getIdTipoCli());
+
+            log.debug("[{}] CtTipoCliente = {}",SecurityUtils.getCurrentUserLogin(), tipoCliente);
+            return tipoClienteReturn.orElseGet(CtTipoCliente::new);
 
         }
         catch (Exception e){
