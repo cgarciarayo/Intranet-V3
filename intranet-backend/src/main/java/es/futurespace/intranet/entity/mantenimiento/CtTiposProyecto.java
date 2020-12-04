@@ -25,7 +25,7 @@ public class CtTiposProyecto {
     @Type(type = "string")
     private String nombre;
 
-    @Column(name="fechaAlta",columnDefinition = "timestamp default current_timestamp()")
+    @Column(name="fechaAlta")
     //@Temporal(TemporalType.TIMESTAMP)
     private Date fechaAlta;
 
