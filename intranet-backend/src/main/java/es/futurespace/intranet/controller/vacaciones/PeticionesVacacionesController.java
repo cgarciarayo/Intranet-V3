@@ -31,7 +31,6 @@ public class PeticionesVacacionesController {
      */
     @GetMapping(value = "/peticionesVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
     public List<EmPeticionesVacaciones> getAllPeticionesVacacionesAñoEnCurso() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

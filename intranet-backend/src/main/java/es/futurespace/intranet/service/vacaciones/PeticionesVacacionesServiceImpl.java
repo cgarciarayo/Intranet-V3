@@ -1,7 +1,9 @@
 package es.futurespace.intranet.service.vacaciones;
 
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
+import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -22,6 +24,8 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
     @Autowired
     private PeticionesVacacionesRepository peticionesVacacionesRepository;
 
+    private Empleado empleado;
+
     /**
      * Metodo que devuelve todas las peticiones de vacaciones del año en curso
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
@@ -30,7 +34,8 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
     @Override
     public List<EmPeticionesVacaciones> getAllPeticionesVacacionesAñoEnCurso(String userLoggedIn) {
         try{
-            List<EmPeticionesVacaciones> peticionesVacacionesList = peticionesVacacionesRepository.findPeticionesVacacionesAñoEnCurso();
+            Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+            List<EmPeticionesVacaciones> peticionesVacacionesList = peticionesVacacionesRepository.findPeticionesVacacionesAñoEnCurso(idCiaEmpleado);
             log.debug("[{}] peticionesVacacionesList.size = {}", userLoggedIn, peticionesVacacionesList.size());
             if(log.isTraceEnabled()){
                 peticionesVacacionesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
