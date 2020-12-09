@@ -4,10 +4,12 @@ import javax.transaction.Transactional;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -22,6 +24,24 @@ public interface TipoProyectoRepository extends JpaRepository<CtTiposProyecto, I
 
     // Method that will return the project types in asc order
     public List<CtTiposProyecto> findByOrderByNombreAsc();
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE CtTiposProyecto ct SET ct.nombre = :nombre, " +
+            "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
+            "WHERE ct.idTipoProyecto = :idTipoProyecto")
+    void updateTipoProyecto(@Param("idTipoProyecto") Integer idTiposProyecto,
+                            @Param("nombre") String nombre,
+                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE CtTiposProyecto ct SET ct.fechaBaja = :fechaBaja, " +
+            "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
+            "WHERE ct.idTipoProyecto = :idTipoProyecto")
+    void dischargeTipoProyecto(@Param("idTipoProyecto") Integer idTiposProyecto,
+                               @Param("fechaBaja") Date fechaBaja,
+                               @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
 
 }

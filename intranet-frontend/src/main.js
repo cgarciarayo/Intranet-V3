@@ -10,6 +10,7 @@ import VueSweetalert2 from 'vue-sweetalert2'
 Vue.config.productionTip = false;
 Vue.use(VueSweetalert2)
 
+
 router.afterEach((to, from) => {
   Vue.nextTick(() => {
     document.title = to.meta.title

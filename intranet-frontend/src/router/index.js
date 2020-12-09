@@ -25,6 +25,7 @@ import Clientes from '@/views/mantenimiento/Clientes'
 import Calendario from '@/views/mantenimiento/calendario/Calendario'
 import Roles from '@/views/mantenimiento/Roles.vue'
 import GestionProyectos from '@/views/proyectos/GestionProyectos'
+import Alarmas from '@/views/mantenimiento/Alarmas'
 
 Vue.use(VueRouter)
 
@@ -252,8 +253,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/alarmas',
         name: 'alarmas',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: Alarmas,
+        meta: { requiresAuth: true, title: i18n.t('tAlarms') }
       },
       {
         path: '/intranet/mantenimiento/puestos',

@@ -148,13 +148,17 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             ctTiposProyecto.setIdCiaUsuarioModi(usuarioModificacion);
             //We save the modified type
-            ctTiposProyecto = tipoProyectoRepository.save(ctTiposProyecto);
+            tipoProyectoRepository.updateTipoProyecto(
+                    ctTiposProyecto.getIdTipoProyecto(),
+                    ctTiposProyecto.getNombre(),
+                    ctTiposProyecto.getIdCiaUsuarioModi()
+            );
             log.debug("[{}] Tipo de Proyecto = {}",userLoggedIn, ctTiposProyecto);
 
             // We reset the cacha to have the modified
             tipoProyectoOnStartupCache.reconfigure();
 
-            return ctTiposProyecto;
+            return tipoProyectoOnStartupCache.getTipoProyectoById(ctTiposProyecto.getIdTipoProyecto());
 
     }
 
@@ -181,7 +185,11 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             ctTiposProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ctTiposProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctTiposProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
-            tipoProyectoRepository.save(ctTiposProyecto);
+            tipoProyectoRepository.dischargeTipoProyecto(
+                    ctTiposProyecto.getIdTipoProyecto(),
+                    ctTiposProyecto.getFechaBaja(),
+                    ctTiposProyecto.getIdCiaUsuarioBaja()
+            );
             log.debug("[{}] tipos de proyectos con id[{}] dada de baja. Usuario_modificacion=[{}]",
                     userLoggedIn, idTipoProyecto, ctTiposProyecto.getIdCiaUsuarioModi());
             tipoProyectoOnStartupCache.reconfigure();
