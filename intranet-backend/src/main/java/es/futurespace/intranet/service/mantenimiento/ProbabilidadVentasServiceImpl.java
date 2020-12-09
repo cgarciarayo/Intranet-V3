@@ -154,13 +154,17 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             ctProbabilidadVentas.setIdCiaUsuarioModi(usuarioModificacion);
             //We save the modified type
-            ctProbabilidadVentas = probabilidadVentasRepository.save(ctProbabilidadVentas);
+            probabilidadVentasRepository.updateProbabilidadVentas(
+                    ctProbabilidadVentas.getIdProbabilidadVentas(),
+                    ctProbabilidadVentas.getProbabilidad(),
+                    ctProbabilidadVentas.getIdCiaUsuarioModi()
+            );
             log.debug("[{}] Tipo de Proyecto = {}", userLoggedIn, ctProbabilidadVentas);
 
             // We reset the cacha to have the modified
             probabilidadVentasOnStartupCache.reconfigure();
 
-            return ctProbabilidadVentas;
+            return probabilidadVentasOnStartupCache.getProbabilidadVentasById(ctProbabilidadVentas.getIdProbabilidadVentas());
     }
 
     /**
@@ -186,7 +190,11 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
             ctProbabilidadVentas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ctProbabilidadVentas.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctProbabilidadVentas.setFechaBaja(new Date(System.currentTimeMillis()));
-            probabilidadVentasRepository.save(ctProbabilidadVentas);
+            probabilidadVentasRepository.dischargeProbabilidadVentas(
+                    ctProbabilidadVentas.getIdProbabilidadVentas(),
+                    ctProbabilidadVentas.getFechaBaja(),
+                    ctProbabilidadVentas.getIdCiaUsuarioBaja()
+            );
             log.debug("[{}] probabilidad ventas con id[{}] dada de baja. Usuario_modificacion=[{}]",
                     userLoggedIn, idProbabilidadVentas, ctProbabilidadVentas.getIdCiaUsuarioModi());
             probabilidadVentasOnStartupCache.reconfigure();
