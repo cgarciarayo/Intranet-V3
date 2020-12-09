@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
-import es.futurespace.intranet.entity.mantenimiento.Cliente;
+import es.futurespace.intranet.entity.mantenimiento.CtClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.exception.IntranetException;
@@ -20,7 +20,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
-import java.math.BigDecimal;
+
 import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -59,7 +59,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        Cliente cliente = new Cliente();
+        CtClientes cliente = new CtClientes();
         contacto.setCliente(cliente);
 
         //When
@@ -88,7 +88,7 @@ public class ContactosServiceImplTest {
         //Given
         CtContactos contacto = new CtContactos();
         contacto.setIdContacto(ID);
-        Cliente cliente = new Cliente();
+        CtClientes cliente = new CtClientes();
         cliente.setId(0L);
         contacto.setCliente(cliente);
 
@@ -114,7 +114,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        Cliente cliente = new Cliente();
+        CtClientes cliente = new CtClientes();
         contacto.setCliente(cliente);
 
         //When
@@ -171,7 +171,7 @@ public class ContactosServiceImplTest {
         //Given
         CtContactos contacto = new CtContactos();
         contacto.setIdContacto(ID);
-        Cliente cliente = new Cliente();
+        CtClientes cliente = new CtClientes();
         cliente.setId(0L);
         contacto.setCliente(cliente);
 
@@ -198,7 +198,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        Cliente cliente = new Cliente();
+        CtClientes cliente = new CtClientes();
         contacto.setCliente(cliente);
         cliente.setId(1L);
         contacto.setIdContacto(ID);
@@ -234,7 +234,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        Cliente cliente = new Cliente();
+        CtClientes cliente = new CtClientes();
         contacto.setCliente(cliente);
         cliente.setId(1L);
         contacto.setIdContacto(ID);

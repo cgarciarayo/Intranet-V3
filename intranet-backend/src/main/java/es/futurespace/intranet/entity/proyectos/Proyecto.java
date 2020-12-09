@@ -58,7 +58,7 @@ public class Proyecto {
 
     @ManyToOne
     @JoinColumn(name="ID_CLIENTE", nullable = false)
-    private Cliente cliente;
+    private CtClientes cliente;
 
     @ManyToOne
     @JoinColumn(name="ID_RESPONSABLE_PR", referencedColumnName = "ID_EMPLEADO_CIA")
@@ -159,7 +159,7 @@ public class Proyecto {
     }
 
     public Proyecto(Long id, String descripcion, Date finicio, Date ffin, Date fgarantia, String lugar, String observaciones,
-                    CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre, Cliente cliente, Empleado empresponsable,
+                    CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre, CtClientes cliente, Empleado empresponsable,
                     Empleado empcomercial, CtEstadosProyecto estadopro, CtTiposDesarrollo tipodesarrollo, BigDecimal precio,
                     BigDecimal costemedio, BigDecimal margen, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fbaja,
                     CtProbabilidadVentas probabilidadVentas, CtCompromisos compromiso, TiposGestorDocumental tipoGestorDocumental) {
@@ -191,7 +191,7 @@ public class Proyecto {
 
     public Proyecto(Long id, String descripcion, Date finicio, Date fprevfin, Date ffin, String lugar,
                     String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
-                    Empleado empresponsable, Empleado empcomercial, Cliente cliente,
+                    Empleado empresponsable, Empleado empcomercial, CtClientes cliente,
                     CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, Integer idCiaUsuarioAlta,
                     Integer idCiaUsuarioModi, Date fbaja, BigDecimal precio, BigDecimal costemedio, BigDecimal margen,
                     TiposGestorDocumental tipoGestorDocumental) {
@@ -222,7 +222,7 @@ public class Proyecto {
 
     public Proyecto(String descripcion, Date finicio, Date fprevfin, Date ffin, String lugar,
                     String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
-                    Empleado empresponsable, Empleado empcomercial, Cliente cliente,
+                    Empleado empresponsable, Empleado empcomercial, CtClientes cliente,
                     CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, Integer idCiaUsuarioAlta,
                     Integer idCiaUsuarioModi, Date fbaja, BigDecimal precio, BigDecimal costemedio, BigDecimal margen,
                     CtProbabilidadVentas probabilidadVentas, CtCompromisos compromiso, TiposGestorDocumental tipoGestorDocumental) {
@@ -254,7 +254,7 @@ public class Proyecto {
 
     public Proyecto(Long id, String descripcion, Date finicio, Date ffin, Date fgarantia,
                     String lugar, String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
-                    Cliente cliente, Empleado empresponsable, Empleado empcomercial, CtEstadosProyecto estadopro,
+                    CtClientes cliente, Empleado empresponsable, Empleado empcomercial, CtEstadosProyecto estadopro,
                     CtTiposDesarrollo tipodesarrollo, BigDecimal precio, BigDecimal costemedio, BigDecimal margen,
                     Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fbaja, CtProbabilidadVentas probabilidadVentas,
                     CtCompromisos compromiso, String textoCliente, CtTipoCliente tipoCliente, CtSectores subsector, String pais,
@@ -421,11 +421,11 @@ public class Proyecto {
         this.unidadEjecucion = unidadEjecucion;
     }
 
-    public Cliente getCliente() {
+    public CtClientes getCliente() {
         return cliente;
     }
 
-    public void setCliente(Cliente cliente) {
+    public void setCliente(CtClientes cliente) {
         this.cliente = cliente;
     }
 

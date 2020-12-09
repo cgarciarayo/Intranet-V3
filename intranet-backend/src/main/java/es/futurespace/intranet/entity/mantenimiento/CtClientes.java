@@ -10,7 +10,7 @@ import java.sql.Date;
 
 @Entity
 @Table(name="PR_CLIENTES")
-public class Cliente {
+public class CtClientes {
 
 	@Id
 	@Type(type = "long")
@@ -108,11 +108,11 @@ public class Cliente {
 	@Type(type = "integer")
 	private Empleado empleadoTAM;
 
-	public Cliente(){}
+	public CtClientes(){}
 	
-	public Cliente(Long id, String descripcion, String cif, String direccion, String localidad, String cPostal, String provincia,
-				   String pais, String telefonoUno, String telefonoDos, String fax, String area, String web, CtTipoCliente tipoCliente,
-				   CtSectores ctSectores, Character ex, Date fechaAlta, String usuAlta, Date fechaMod, String usuMod, Date fechaBaja){
+	public CtClientes(Long id, String descripcion, String cif, String direccion, String localidad, String cPostal, String provincia,
+					  String pais, String telefonoUno, String telefonoDos, String fax, String area, String web, CtTipoCliente tipoCliente,
+					  CtSectores ctSectores, Character ex, Date fechaAlta, String usuAlta, Date fechaMod, String usuMod, Date fechaBaja){
 	this.id = id;
 		this.descripcion = descripcion;
 		this.cif = cif;
@@ -136,9 +136,9 @@ public class Cliente {
 		this.fechaBaja = fechaBaja;
 	}
 
-	public Cliente(String descripcion, String cif, String direccion, String localidad, String cPostal, String provincia,
-				   String pais, String telefonoUno, String telefonoDos, String fax, String area, String web, CtTipoCliente tipoCliente,
-				   CtSectores sectores, Character ex, Date fechaAlta, String usuAlta, Date fechaMod, String usuMod, Date fechaBaja){
+	public CtClientes(String descripcion, String cif, String direccion, String localidad, String cPostal, String provincia,
+					  String pais, String telefonoUno, String telefonoDos, String fax, String area, String web, CtTipoCliente tipoCliente,
+					  CtSectores sectores, Character ex, Date fechaAlta, String usuAlta, Date fechaMod, String usuMod, Date fechaBaja){
 		this.descripcion = descripcion;
 		this.cif = cif;
 		this.direccion = direccion;
@@ -375,7 +375,7 @@ public class Cliente {
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		Cliente other = (Cliente) obj;
+		CtClientes other = (CtClientes) obj;
 		if (area == null) {
 			if (other.area != null)
 				return false;
@@ -494,7 +494,7 @@ public class Cliente {
 
 	@Override
 	public String toString() {
-		return "Cliente{" +
+		return "CtClientes{" +
 				"id=" + id +
 				", descripcion='" + descripcion + '\'' +
 				", cif='" + cif + '\'' +
