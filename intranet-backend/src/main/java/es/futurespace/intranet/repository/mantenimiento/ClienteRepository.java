@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 public interface ClienteRepository extends JpaRepository<CtClientes, Long> {
-
+/*
     public CtClientes findByDescripcionLike(@Param("Descripcion") String descripcion);
 
     public CtClientes findByCifLike(@Param("Cif") String cif);
@@ -31,7 +31,7 @@ public interface ClienteRepository extends JpaRepository<CtClientes, Long> {
     @Query(nativeQuery = true, value = "SELECT * FROM PR_CLIENTES WHERE ID_CLIENTE IN (SELECT ID_CLIENTE FROM PR_PROYECTOS WHERE ID_SECCION in (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM = :idPM))")
     public Set<CtClientes> findAllClienteByPM(@Param("idPM") long idPM);
 
-
+*/
 
 
 }

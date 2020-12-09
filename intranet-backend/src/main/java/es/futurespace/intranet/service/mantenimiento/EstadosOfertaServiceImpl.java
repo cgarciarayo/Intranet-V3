@@ -307,14 +307,14 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     }
 
     /**
-     * Comprueba que el nombre del estadoOferta no existe existe
+     * Comprueba que el nombre del estadoOferta no existe
      * @param estadoOferta Objeto estado de oferta a validar
      * @throws IntranetException ESTADO_OFERTA_ALREADY_EXIST
      */
     private void validateNotExistNameEstadoOferta(CtEstadosOferta estadoOferta, EstadosOfertaOnStartupCache estadosOfertaCache) throws IntranetException {
         CtEstadosOferta estadoOfertaAux = estadosOfertaCache.getEstadoOfertaByName(estadoOferta.getNombre());
 
-        if (estadoOfertaAux != null) {
+        if (estadoOfertaAux != null && estadoOfertaAux.getFechaBaja() == null) {
             log.error("[{}] Estado de oferta con nombre {} ya existe. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     estadoOferta.getNombre(),
