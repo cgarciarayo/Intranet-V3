@@ -131,9 +131,13 @@ public class SectoresServiceImpl implements SectoresService{
             validateNameSector(nombre, userLoggedIn);
             validateNameSectorNotExists(sectoresCache, nombre, userLoggedIn);
             log.debug("[{}] Actualizando ctSectores con id[{}]", userLoggedIn, ctSectores.getIdSector());
+
             //setteamos el id del usuario de modificación
             ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            ctSectores = sectoresRepository.save(ctSectores);
+            sectoresRepository.updateSector(
+                    ctSectores.getIdSector(),
+                    ctSectores.getNombre(),
+                    ctSectores.getIdCiaUsuarioModi());
             log.debug("[{}] CtSectores = {}",userLoggedIn, ctSectores);
             sectoresCache.reconfigure();
 
@@ -164,9 +168,13 @@ public class SectoresServiceImpl implements SectoresService{
             }
             log.debug("[{}] Dando de baja Sector con id[{}]", userLoggedIn, idSector);
 
+            validateIdSector(idSector, userLoggedIn);
             ctSectores.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctSectores.setFechaBaja(new Date(System.currentTimeMillis()));
-            sectoresRepository.save(ctSectores);
+            sectoresRepository.dischargeSector(
+                    ctSectores.getIdSector(),
+                    ctSectores.getFechaBaja(),
+                    ctSectores.getIdCiaUsuarioBaja());
             log.debug("[{}] Sector con id[{}] dado de baja. Usuario_baja=[{}], fBaja=[{}]",
                     userLoggedIn, idSector, ctSectores.getIdCiaUsuarioModi(), ctSectores.getFechaBaja());
             sectoresCache.reconfigure();
