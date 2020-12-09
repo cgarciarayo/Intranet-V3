@@ -104,9 +104,13 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             validateNameEstadosProyecto(nombre, userLoggedIn);
             validateNameEstadosProyectoNotExists(estadosProyectoCache, nombre, userLoggedIn);
             log.debug("[{}] Actualizando CtEstadosProyecto con id[{}]", userLoggedIn, ctEstadosProyecto.getIdEstadosProyecto());
+
             //setteamos el id del usuario de modificación
             ctEstadosProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            ctEstadosProyecto = estadosProyectoRepository.save(ctEstadosProyecto);
+            estadosProyectoRepository.updateEstadosProyecto(
+                    ctEstadosProyecto.getIdEstadosProyecto(),
+                    ctEstadosProyecto.getNombre(),
+                    ctEstadosProyecto.getIdCiaUsuarioBaja());
             log.debug("[{}] CtEstadosProyecto = {}",userLoggedIn, ctEstadosProyecto);
             estadosProyectoCache.reconfigure();
 
@@ -137,9 +141,13 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             }
             log.debug("[{}] Dando de baja estadosProyecto con id[{}]", userLoggedIn, idEstadosProyecto);
 
+            validateIdEstadosProyecto(idEstadosProyecto, userLoggedIn);
             ctEstadosProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctEstadosProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
-            estadosProyectoRepository.save(ctEstadosProyecto);
+            estadosProyectoRepository.dischargeEstadosProyecto(
+                    ctEstadosProyecto.getIdEstadosProyecto(),
+                    ctEstadosProyecto.getFechaBaja(),
+                    ctEstadosProyecto.getIdCiaUsuarioBaja());
             log.debug("[{}] estadosProyecto con id[{}] dado de baja. Usuario_baja=[{}], fBaja=[{}]",
                     userLoggedIn, idEstadosProyecto, ctEstadosProyecto.getIdCiaUsuarioModi(), ctEstadosProyecto.getFechaBaja());
             estadosProyectoCache.reconfigure();
