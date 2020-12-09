@@ -86,6 +86,8 @@ const messages = {
     lLoginError: 'User or pass wrong, try again',
     lNotEmpty: 'Not empty field required',
     lNoVideoDescription: 'The video has no description',
+    lManager: 'Manager',
+    lLastName: 'Last Name',
     lRegisterAlert: 'Registration operation successful',
     lRegisterBankAccount: 'Bank Account Change operation successful',
     lRequired: 'Required field',
@@ -139,6 +141,7 @@ const messages = {
     tMantenimientoContactos: 'Contacts Management',
     tMantenimientoProyectState: 'Proyect State',
     tMantenimientoEstadosOferta: 'Offer States Management',
+    tManteniminetoEmpleadosManager: 'Employees for Manager',
     tMantenimientoPuestos: 'Positions Management',
     tMantenimientoProbabilidadVentas: 'Mantenimiento Sell Probability',
     tMantenimientoSectores: 'Sector Management',
@@ -180,7 +183,9 @@ const messages = {
     bCancel: 'Cancel',
     bEdit: 'Edit',
     bLogin: 'Login',
-    bSave: 'Save'
+    bSave: 'Save',
+    bSearch: 'Search',
+    bExport: 'Export'
 }
 
 export default messages
