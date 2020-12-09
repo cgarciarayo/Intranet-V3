@@ -18,11 +18,11 @@ public interface ClienteRepository extends JpaRepository<CtClientes, Long> {
     public CtClientes findByCifLike(@Param("Cif") String cif);
 
     @Query(value = "SELECT p FROM CtClientes p " +
-            "WHERE p.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(p.descripcion) LIKE LOWER(CONCAT('%',:query,'%'))")
+            "WHERE p.idCliente LIKE CONCAT('%',:query,'%') " +
+            "OR LOWER(p.nombre) LIKE LOWER(CONCAT('%',:query,'%'))")
     public Page<CtClientes> search(@Param("query") String query, @Param("pageable") Pageable pageable);
 
-    @Query(value = "SELECT c.id FROM CtClientes c")
+    @Query(value = "SELECT c.idCliente FROM CtClientes c")
     public List<Long> findAllIdsCliente();
 
     @Query(value = "SELECT c FROM CtClientes c WHERE c.empleadoTAM.id = :idTAM")

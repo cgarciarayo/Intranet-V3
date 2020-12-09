@@ -1,180 +1,126 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 import org.hibernate.annotations.Type;
-import org.springframework.data.annotation.LastModifiedBy;
-import org.springframework.data.annotation.LastModifiedDate;
-
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
-import java.sql.Date;
+import java.util.Date;
+import java.util.Objects;
 
 @Entity
 @Table(name="PR_CLIENTES")
 public class CtClientes {
 
 	@Id
-	@Type(type = "long")
-	@Column(name = "ID_CLIENTE", nullable = false)
-	@GeneratedValue(strategy=GenerationType.AUTO)
-	private Long id;
+	@Type(type = "integer")
+	@Column(name = "idCliente", nullable = false)
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private Integer idCliente;
 
 	@Type(type = "string")
-	@Column(name = "TX_NOMBRE", length = 100, nullable = false)
-    private String descripcion;
+	@Column(name = "nombre", length = 100, nullable = false)
+    private String nombre;
 
 	@Type(type = "string")
-	@Column(name = "TX_CIF", length = 9)
+	@Column(name = "cif", length = 9)
     private String cif;
 
 	@Type(type = "string")
-	@Column(name = "TX_DIRECCION", length = 100)
+	@Column(name = "direccion", length = 100)
     private String direccion;
 
 	@Type(type = "string")
-	@Column(name = "TX_LOCALIDAD", length = 30)
+	@Column(name = "localidad", length = 30)
     private String localidad;
 
 	@Type(type = "string")
-	@Column(name = "TX_CPOSTAL", length = 5)
-    private String cPostal;
+	@Column(name = "codigoPostal", length = 5)
+    private String codigoPostal;
 
+	@NotNull
 	@Type(type = "string")
 	@Column(name = "TX_PROVINCIA", length = 30, nullable = false)
     private String provincia;
 
+	@NotNull
 	@Type(type = "string")
 	@Column(name = "TX_PAIS", length = 20, nullable = false)
     private String pais;
 
 	@Type(type = "string")
-	@Column(name = "TX_TELEFONO1", length = 12)
-    private String telefonoUno;
+	@Column(name = "telefono1", length = 12)
+    private String telefono1;
 
 	@Type(type = "string")
-	@Column(name = "TX_TELEFONO2", length = 12)
-    private String telefonoDos;
+	@Column(name = "telefono2", length = 12)
+    private String telefono2;
 
 	@Type(type = "string")
-	@Column(name = "TX_FAX", length = 12)
+	@Column(name = "fax", length = 12)
     private String fax;
 
 	@Type(type = "string")
-	@Column(name = "TX_AREA", length = 20)
+	@Column(name = "area", length = 20)
     private String area;
 
 	@Type(type = "string")
-	@Column(name = "TX_WEB", length = 100)
+	@Column(name = "web", length = 100)
     private String web;
     
-    //Tipo Empresa
 	@ManyToOne
-	@JoinColumn(name="ID_TIPOCLI")
+	@JoinColumn(name="tipoCliente")
     private CtTipoCliente tipoCliente;
 
-    //Tipo subsector
 	@ManyToOne
-	@JoinColumn(name="ID_SUBSECTOR")
-    private CtSectores sectores;
+	@JoinColumn(name="sector")
+    private CtSectores sector;
 
-	@Type(type = "character")
-	@Column(name = "BEXCLIENTE", length = 1)
-    private Character ex;
+	@ManyToOne
+	@JoinColumn(name = "empleadoTAM")
+	private Empleado empleadoTAM;
 
-//	//@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="F_ALTA", nullable = false)
+	@Type(type = "boolean")
+	@Column(name = "exCliente")
+	private Boolean exCliente;
+
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="fechaAlta")
     private Date fechaAlta;
 
 	@NotNull
 	@Type(type="string")
-	@Column(name="TX_USUALTA", length = 30)
-	private String usuAlta;
+	@Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
+	private Integer idCiaUsuarioAlta;
 
-//	//@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="F_MODI")
-	@LastModifiedDate
-	private Date fechaMod;
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="fechaModi")
+	private Date fechaModi;
 
-	@Type(type="string")
-	@Column(name="TX_USUMODI", length = 12)
-	@LastModifiedBy
-	private String usuMod;
+	@Type(type="integer")
+	@Column(name="idCiaUsuarioModi", length = 4)
+	private Integer idCiaUsuarioModi;
 
-	//@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="F_BAJA")
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="fechaBaja")
 	private Date fechaBaja;
 
-	@ManyToOne
-	@JoinColumn(name = "ID_EMPLEADO_TAM")
-	@Type(type = "integer")
-	private Empleado empleadoTAM;
+	@Type(type="integer")
+	@Column(name="idCiaUsuarioBaja", length = 4)
+	private Integer idCiaUsuarioBaja;
 
-	public CtClientes(){}
-	
-	public CtClientes(Long id, String descripcion, String cif, String direccion, String localidad, String cPostal, String provincia,
-					  String pais, String telefonoUno, String telefonoDos, String fax, String area, String web, CtTipoCliente tipoCliente,
-					  CtSectores ctSectores, Character ex, Date fechaAlta, String usuAlta, Date fechaMod, String usuMod, Date fechaBaja){
-	this.id = id;
-		this.descripcion = descripcion;
-		this.cif = cif;
-		this.direccion = direccion;
-		this.localidad = localidad;
-		this.cPostal = cPostal;
-		this.provincia = provincia;
-		this.pais = pais;
-		this.telefonoUno = telefonoUno;
-		this.telefonoDos = telefonoDos;
-		this.fax = fax;
-		this.area = area;
-		this.web = web;
-		this.tipoCliente = tipoCliente;
-		this.sectores = sectores;
-		this.ex = ex;
-		this.fechaAlta = fechaAlta;
-		this.usuAlta = usuAlta;
-		this.fechaMod = fechaMod;
-		this.usuMod = usuMod;
-		this.fechaBaja = fechaBaja;
+	public Integer getIdCliente() {
+		return idCliente;
 	}
 
-	public CtClientes(String descripcion, String cif, String direccion, String localidad, String cPostal, String provincia,
-					  String pais, String telefonoUno, String telefonoDos, String fax, String area, String web, CtTipoCliente tipoCliente,
-					  CtSectores sectores, Character ex, Date fechaAlta, String usuAlta, Date fechaMod, String usuMod, Date fechaBaja){
-		this.descripcion = descripcion;
-		this.cif = cif;
-		this.direccion = direccion;
-		this.localidad = localidad;
-		this.cPostal = cPostal;
-		this.provincia = provincia;
-		this.pais = pais;
-		this.telefonoUno = telefonoUno;
-		this.telefonoDos = telefonoDos;
-		this.fax = fax;
-		this.area = area;
-		this.web = web;
-		this.tipoCliente = tipoCliente;
-		this.sectores = sectores;
-		this.ex = ex;
-		this.fechaAlta = fechaAlta;
-		this.usuAlta = usuAlta;
-		this.fechaMod = fechaMod;
-		this.usuMod = usuMod;
-		this.fechaBaja = fechaBaja;
+	public void setIdCliente(Integer idCliente) {
+		this.idCliente = idCliente;
 	}
 
-	public Long getId() {
-		return id;
+	public String getNombre() {
+		return nombre;
 	}
 
-	public void setId(Long id) {
-		this.id = id;
-	}
-
-	public String getDescripcion() {
-		return descripcion;
-	}
-
-	public void setDescripcion(String descripcion) {
-		this.descripcion = descripcion;
+	public void setNombre(String nombre) {
+		this.nombre = nombre;
 	}
 
 	public String getCif() {
@@ -201,12 +147,12 @@ public class CtClientes {
 		this.localidad = localidad;
 	}
 
-	public String getcPostal() {
-		return cPostal;
+	public String getCodigoPostal() {
+		return codigoPostal;
 	}
 
-	public void setcPostal(String cPostal) {
-		this.cPostal = cPostal;
+	public void setCodigoPostal(String codigoPostal) {
+		this.codigoPostal = codigoPostal;
 	}
 
 	public String getProvincia() {
@@ -225,20 +171,20 @@ public class CtClientes {
 		this.pais = pais;
 	}
 
-	public String getTelefonoUno() {
-		return telefonoUno;
+	public String getTelefono1() {
+		return telefono1;
 	}
 
-	public void setTelefonoUno(String telefonoUno) {
-		this.telefonoUno = telefonoUno;
+	public void setTelefono1(String telefono1) {
+		this.telefono1 = telefono1;
 	}
 
-	public String getTelefonoDos() {
-		return telefonoDos;
+	public String getTelefono2() {
+		return telefono2;
 	}
 
-	public void setTelefonoDos(String telefonoDos) {
-		this.telefonoDos = telefonoDos;
+	public void setTelefono2(String telefono2) {
+		this.telefono2 = telefono2;
 	}
 
 	public String getFax() {
@@ -273,20 +219,28 @@ public class CtClientes {
 		this.tipoCliente = tipoCliente;
 	}
 
-	public CtSectores getSubSector() {
-		return sectores;
+	public CtSectores getSector() {
+		return sector;
 	}
 
-	public void setSubSector(CtSectores ctSectores) {
-		this.sectores = ctSectores;
+	public void setSector(CtSectores sector) {
+		this.sector = sector;
 	}
 
-	public Character getEx() {
-		return ex;
+	public Empleado getEmpleadoTAM() {
+		return empleadoTAM;
 	}
 
-	public void setEx(Character ex) {
-		this.ex = ex;
+	public void setEmpleadoTAM(Empleado idCiaEmpleadoTAM) {
+		this.empleadoTAM = idCiaEmpleadoTAM;
+	}
+
+	public Boolean getExCliente() {
+		return exCliente;
+	}
+
+	public void setExCliente(Boolean exCliente) {
+		this.exCliente = exCliente;
 	}
 
 	public Date getFechaAlta() {
@@ -297,28 +251,28 @@ public class CtClientes {
 		this.fechaAlta = fechaAlta;
 	}
 
-	public String getUsuAlta() {
-		return usuAlta;
+	public Integer getIdCiaUsuarioAlta() {
+		return idCiaUsuarioAlta;
 	}
 
-	public void setUsuAlta(String usuAlta) {
-		this.usuAlta = usuAlta;
+	public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
+		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
 	}
 
-	public Date getFechaMod() {
-		return fechaMod;
+	public Date getFechaModi() {
+		return fechaModi;
 	}
 
-	public void setFechaMod(Date fechaMod) {
-		this.fechaMod = fechaMod;
+	public void setFechaModi(Date fechaModi) {
+		this.fechaModi = fechaModi;
 	}
 
-	public String getUsuMod() {
-		return usuMod;
+	public Integer getIdCiaUsuarioModi() {
+		return idCiaUsuarioModi;
 	}
 
-	public void setUsuMod(String usuMod) {
-		this.usuMod = usuMod;
+	public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
+		this.idCiaUsuarioModi = idCiaUsuarioModi;
 	}
 
 	public Date getFechaBaja() {
@@ -328,195 +282,54 @@ public class CtClientes {
 	public void setFechaBaja(Date fechaBaja) {
 		this.fechaBaja = fechaBaja;
 	}
-	
-	@PrePersist
-    public void prePersist() {
-        this.fechaAlta = new Date(System.currentTimeMillis());
-    }
-	
-	@PreUpdate
-    public void preUpdate() {
-        this.fechaMod = new Date(System.currentTimeMillis());
-    }
+
+	public Integer getIdCiaUsuarioBaja() {
+		return idCiaUsuarioBaja;
+	}
+
+	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
+		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (o == null || getClass() != o.getClass()) return false;
+		CtClientes that = (CtClientes) o;
+		return idCliente.equals(that.idCliente) && nombre.equals(that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && provincia.equals(that.provincia) && pais.equals(that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(area, that.area) && Objects.equals(web, that.web) && Objects.equals(tipoCliente, that.tipoCliente) && Objects.equals(sector, that.sector) && Objects.equals(empleadoTAM, that.empleadoTAM) && Objects.equals(exCliente, that.exCliente) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaBaja, that.fechaBaja) && Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
+	}
 
 	@Override
 	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((area == null) ? 0 : area.hashCode());
-		result = prime * result + ((cPostal == null) ? 0 : cPostal.hashCode());
-		result = prime * result + ((cif == null) ? 0 : cif.hashCode());
-		result = prime * result + ((descripcion == null) ? 0 : descripcion.hashCode());
-		result = prime * result + ((direccion == null) ? 0 : direccion.hashCode());
-		result = prime * result + ((ex == null) ? 0 : ex.hashCode());
-		result = prime * result + ((fax == null) ? 0 : fax.hashCode());
-		result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
-		result = prime * result + ((fechaBaja == null) ? 0 : fechaBaja.hashCode());
-		result = prime * result + ((fechaMod == null) ? 0 : fechaMod.hashCode());
-		result = prime * result + ((id == null) ? 0 : id.hashCode());
-		result = prime * result + ((localidad == null) ? 0 : localidad.hashCode());
-		result = prime * result + ((pais == null) ? 0 : pais.hashCode());
-		result = prime * result + ((provincia == null) ? 0 : provincia.hashCode());
-		result = prime * result + ((sectores == null) ? 0 : sectores.hashCode());
-		result = prime * result + ((telefonoDos == null) ? 0 : telefonoDos.hashCode());
-		result = prime * result + ((telefonoUno == null) ? 0 : telefonoUno.hashCode());
-		result = prime * result + ((tipoCliente == null) ? 0 : tipoCliente.hashCode());
-		result = prime * result + ((usuAlta == null) ? 0 : usuAlta.hashCode());
-		result = prime * result + ((usuMod == null) ? 0 : usuMod.hashCode());
-		result = prime * result + ((web == null) ? 0 : web.hashCode());
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		CtClientes other = (CtClientes) obj;
-		if (area == null) {
-			if (other.area != null)
-				return false;
-		} else if (!area.equals(other.area))
-			return false;
-		if (cPostal == null) {
-			if (other.cPostal != null)
-				return false;
-		} else if (!cPostal.equals(other.cPostal))
-			return false;
-		if (cif == null) {
-			if (other.cif != null)
-				return false;
-		} else if (!cif.equals(other.cif))
-			return false;
-		if (descripcion == null) {
-			if (other.descripcion != null)
-				return false;
-		} else if (!descripcion.equals(other.descripcion))
-			return false;
-		if (direccion == null) {
-			if (other.direccion != null)
-				return false;
-		} else if (!direccion.equals(other.direccion))
-			return false;
-		if (ex == null) {
-			if (other.ex != null)
-				return false;
-		} else if (!ex.equals(other.ex))
-			return false;
-		if (fax == null) {
-			if (other.fax != null)
-				return false;
-		} else if (!fax.equals(other.fax))
-			return false;
-		if (fechaAlta == null) {
-			if (other.fechaAlta != null)
-				return false;
-		} else if (!fechaAlta.equals(other.fechaAlta))
-			return false;
-		if (fechaBaja == null) {
-			if (other.fechaBaja != null)
-				return false;
-		} else if (!fechaBaja.equals(other.fechaBaja))
-			return false;
-		if (fechaMod == null) {
-			if (other.fechaMod != null)
-				return false;
-		} else if (!fechaMod.equals(other.fechaMod))
-			return false;
-		if (id == null) {
-			if (other.id != null)
-				return false;
-		} else if (!id.equals(other.id))
-			return false;
-		if (localidad == null) {
-			if (other.localidad != null)
-				return false;
-		} else if (!localidad.equals(other.localidad))
-			return false;
-		if (pais == null) {
-			if (other.pais != null)
-				return false;
-		} else if (!pais.equals(other.pais))
-			return false;
-		if (provincia == null) {
-			if (other.provincia != null)
-				return false;
-		} else if (!provincia.equals(other.provincia))
-			return false;
-		if (sectores == null) {
-			if (other.sectores != null)
-				return false;
-		} else if (!sectores.equals(other.sectores))
-			return false;
-		if (telefonoDos == null) {
-			if (other.telefonoDos != null)
-				return false;
-		} else if (!telefonoDos.equals(other.telefonoDos))
-			return false;
-		if (telefonoUno == null) {
-			if (other.telefonoUno != null)
-				return false;
-		} else if (!telefonoUno.equals(other.telefonoUno))
-			return false;
-		if (tipoCliente == null) {
-			if (other.tipoCliente != null)
-				return false;
-		} else if (!tipoCliente.equals(other.tipoCliente))
-			return false;
-		if (usuAlta == null) {
-			if (other.usuAlta != null)
-				return false;
-		} else if (!usuAlta.equals(other.usuAlta))
-			return false;
-		if (usuMod == null) {
-			if (other.usuMod != null)
-				return false;
-		} else if (!usuMod.equals(other.usuMod))
-			return false;
-		if (web == null) {
-			if (other.web != null)
-				return false;
-		} else if (!web.equals(other.web))
-			return false;
-		return true;
-	}
-
-	public Empleado getEmpleadoTAM() {
-		return empleadoTAM;
-	}
-
-	public void setEmpleadoTAM(Empleado empleadoTAM) {
-		this.empleadoTAM = empleadoTAM;
+		return Objects.hash(idCliente, nombre, cif, direccion, localidad, codigoPostal, provincia, pais, telefono1, telefono2, fax, area, web, tipoCliente, sector, empleadoTAM, exCliente, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
 	}
 
 	@Override
 	public String toString() {
 		return "CtClientes{" +
-				"id=" + id +
-				", descripcion='" + descripcion + '\'' +
+				"idCliente=" + idCliente +
+				", nombre='" + nombre + '\'' +
 				", cif='" + cif + '\'' +
 				", direccion='" + direccion + '\'' +
 				", localidad='" + localidad + '\'' +
-				", cPostal='" + cPostal + '\'' +
+				", codigoPostal='" + codigoPostal + '\'' +
 				", provincia='" + provincia + '\'' +
 				", pais='" + pais + '\'' +
-				", telefonoUno='" + telefonoUno + '\'' +
-				", telefonoDos='" + telefonoDos + '\'' +
+				", telefono1='" + telefono1 + '\'' +
+				", telefono2='" + telefono2 + '\'' +
 				", fax='" + fax + '\'' +
 				", area='" + area + '\'' +
 				", web='" + web + '\'' +
 				", tipoCliente=" + tipoCliente +
-				", ctSectores=" + sectores +
-				", ex=" + ex +
+				", sector=" + sector +
+				", idCiaEmpleadoTAM=" + empleadoTAM +
+				", exCliente=" + exCliente +
 				", fechaAlta=" + fechaAlta +
-				", usuAlta='" + usuAlta + '\'' +
-				", fechaMod=" + fechaMod +
-				", usuMod='" + usuMod + '\'' +
+				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+				", fechaModi=" + fechaModi +
+				", idCiaUsuarioModi=" + idCiaUsuarioModi +
 				", fechaBaja=" + fechaBaja +
-				", empleadoTAM=" + empleadoTAM +
+				", idCiaUsuarioBaja=" + idCiaUsuarioBaja +
 				'}';
 	}
 }
