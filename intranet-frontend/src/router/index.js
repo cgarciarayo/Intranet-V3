@@ -26,6 +26,7 @@ import Calendario from '@/views/mantenimiento/calendario/Calendario'
 import Roles from '@/views/mantenimiento/Roles.vue'
 import GestionProyectos from '@/views/proyectos/GestionProyectos'
 import Alarmas from '@/views/mantenimiento/Alarmas'
+import EmpleadosManager from "@/views/mantenimiento/EmpleadosManager";
 
 Vue.use(VueRouter)
 
@@ -325,8 +326,8 @@ const routes = [
       {
         path: '/intranet/mantenimiento/empleadosDeManager',
         name: 'empleadosDeManager',
-        component: Login,
-        meta: { requiresAuth: true }
+        component: EmpleadosManager,
+        meta: { requiresAuth: true, title: i18n.t('tManteniminetoEmpleadosManager') }
       },
       {
         path: '/intranet/mantenimiento/tipoProyecto',

@@ -73,6 +73,7 @@ const messages = {
     lName: 'Nombre',
     lNotificationType: 'Tipo Notificación',
     lNumeric: 'Valor Numerico Requerido',
+    lLastName: 'Apellidos',
     lOffice: 'Oficina',
     lOffert: 'Oferta',
     lOrder: 'Pedido',
@@ -102,6 +103,7 @@ const messages = {
     lLoginError: 'Usuario o contraseña incorrectos, inténtelo de nuevo',
     lNotEmpty: 'Campo no vacío requerido',
     lNoVideoDescription: 'El vídeo no tiene descripción',
+    lManager: 'Manager',
     lRegisterAlert: 'Operación de alta realizada correctamente',
     lRegisterBankAccount: 'Operación de cambio de cuenta bancaria realizada correctamente',
     lRequired: 'Campo obligatorio',
@@ -152,6 +154,7 @@ const messages = {
     tMantenimientoCompromisos: 'Mantenimiento Compromisos',
     tMantenimientoContactos: 'Mantenimiento Contactos',
     tMantenimientoEstadosOferta: 'Mantenimiento Estados Oferta',
+    tManteniminetoEmpleadosManager: 'Mantenimiento Empleados por Manager',
     tMantenimientoProyectState: 'Estados Proyecto',
     tMantenimientoPuestos: 'Mantenimiento Puestos',
     tMantenimientoProbabilidadVentas: 'Mantenimiento Probabilidad Ventas',
@@ -198,7 +201,9 @@ const messages = {
     bCancel: 'Cancelar',
     bEdit: 'Editar',
     bLogin: 'Login',
-    bSave: 'Guardar'
+    bSave: 'Guardar',
+    bSearch: 'Buscar',
+    bExport: 'Exportar'
 }
 
 export default messages
