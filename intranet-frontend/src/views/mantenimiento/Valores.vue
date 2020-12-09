@@ -57,7 +57,7 @@
                               v-model.trim="editedItem.descripcion"
                               :rules="[rules.required,rules.notEmptyText,rules.maxLengthDescripcion]"
                               :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lDescripcion')"
+                              :label="$t('lDescription')"
                           ></v-text-field>
                         </v-col>
                         <v-col
