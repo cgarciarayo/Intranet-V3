@@ -55,6 +55,7 @@
             <v-dialog v-model="dialogAdd" persistent max-width="1500px">
               <v-tabs
                 v-model="tab"
+                grow
                 background-color="primary">
                 <v-tab>
                   {{ $t('lPeriodicAlarm')}}
@@ -145,7 +146,7 @@
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 v-model="editedAlarm.fechaInicio"
-                                :rules="[rules.required]"
+                                :rules="[rules.required, rules.notBeforeCurrentDate]"
                                 :label="$t('lInitialDate')"
                                 prepend-icon="event"
                                 readonly
@@ -153,7 +154,7 @@
                                 v-on="on"
                             ></v-text-field>
                           </template>
-                            <v-date-picker v-model="editedAlarm.fechaInicio" scrollable>
+                            <v-date-picker v-model="editedAlarm.fechaInicio" scrollable show-current>
                               <v-spacer></v-spacer>
                               <v-btn text color="primary" @click="modalDate = false">{{ $t('bCancel') }}</v-btn>
                               <v-btn text color="primary" @click="$refs.dialogFecha.save(editedAlarm.fechaInicio)">{{ $t('bSave') }}</v-btn>
@@ -175,7 +176,7 @@
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 v-model="editedAlarm.tiempoInicio"
-                                :rules="[rules.required]"
+                                :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio)]"
                                 prepend-icon="access_time"
                                 :label="$t('lInitialHour')"
                                 readonly
@@ -497,7 +498,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.fechaInicio"
-                                  :rules="[rules.required]"
+                                  :rules="[rules.required, rules.notBeforeCurrentDate]"
                                   :label="$t('lInitialDate')"
                                   prepend-icon="event"
                                   readonly
@@ -505,7 +506,7 @@
                                   v-on="on"
                               ></v-text-field>
                             </template>
-                            <v-date-picker v-model="editedAlarm.fechaInicio" scrollable>
+                            <v-date-picker v-model="editedAlarm.fechaInicio" scrollable show-current>
                               <v-spacer></v-spacer>
                               <v-btn text color="primary" @click="modalDate = false">{{ $t('bCancel') }}</v-btn>
                               <v-btn text color="primary" @click="$refs.dialogFecha.save(editedAlarm.fechaInicio)">{{ $t('bSave') }}</v-btn>
@@ -527,7 +528,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.tiempoInicio"
-                                  :rules="[rules.required]"
+                                  :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio)]"
                                   prepend-icon="access_time"
                                   :label="$t('lInitialHour')"
                                   readonly
@@ -622,7 +623,7 @@
           <!-- Personalizacion columna tipo alarma-->
           <template v-slot:[`item.tipoAlarma`]="{ item }">
             <v-container>
-            {{ item.tipoAlarma? $t('lPeriodic'): $t('lEvent')}}
+            {{ item.tipoAlarma? $t('lPeriodicAlarm'): $t('lEventAlarm')}}
             </v-container>
           </template>
 
@@ -833,13 +834,13 @@ export default {
      */
     changeDescriptionEvent(){
       if(this.editedAlarm.nombre === this.$t('lModifiedProject'))
-        this.editedAlarm.descripcion = this.$t('lDescriptionEvent1')
+        this.editedAlarm.descripcion = this.$t('lDescriptionEventModifiedProject')
       else if(this.editedAlarm.nombre === this.$t('lCreatedProject'))
-        this.editedAlarm.descripcion = this.$t('lDescriptionEvent2')
+        this.editedAlarm.descripcion = this.$t('lDescriptionEventCreatedProject')
       else if(this.editedAlarm.nombre === this.$t('lModifiedIA'))
-        this.editedAlarm.descripcion = this.$t('lDescriptionEvent3')
+        this.editedAlarm.descripcion = this.$t('lDescriptionEventModifiedIA')
       else
-        this.editedAlarm.descripcion = this.$t('lDescriptionEvent4')
+        this.editedAlarm.descripcion = this.$t('lDescriptionEventRejectedIA')
     },
     /**
      * Cierra el dialogo de guardar/editar un registro

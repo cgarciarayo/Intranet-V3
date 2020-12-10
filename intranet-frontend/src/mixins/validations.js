@@ -66,6 +66,32 @@ function checkStrength (p) {
     return strength
 }
 
+/**
+ * Return false if the current date without time is before the passed date in the param, true otherwise
+ * @param date String of a date without time
+ * @returns {boolean}
+ */
+function checkDate(date){
+    let today = new Date()
+    let todayDate = new Date(today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate())
+    return (Date.parse(date) - todayDate) > 0
+
+}
+
+/**
+ * Return false if the current time without date is before the passed time in the param, true otherwise.
+ * Will return true if
+ * @param date String of a time without date
+ * @returns {boolean}
+ */
+function checkTime(time, date){
+    let today = new Date()
+    let todayTime = today.setSeconds(0,0)
+    let passedTime = new Date( date + ' ' + time + ':00')
+    return (passedTime - todayTime)  > 0
+}
+
+
 const validations = {
     required: value => !!value || i18n.t('lRequired'),
     maxLength2: value => ((value && !!value.trim()) && (value.length <= 2)) || i18n.t('lMaxLength2'),
@@ -76,7 +102,9 @@ const validations = {
     alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('validations.alphanumericPlus'),
     email: value => emailRegex.test(value) || i18n.t('validations.email'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
-    probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability')
+    probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
+    notBeforeCurrentDate: value => checkDate(value) || i18n.t('lDateBeforeCurrent'),
+    notBeforeCurrentTime: (time, date) => checkTime(time, date) || i18n.t('lTimeBeforeCurrent')
 }
 
 export default validations
