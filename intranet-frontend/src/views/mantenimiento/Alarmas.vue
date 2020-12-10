@@ -106,7 +106,7 @@
                             md="4"
                         >
                           <v-select
-                              v-model="editedAlarm.tipoAlarma"
+                              v-model="editedAlarm.tipoNotificacion"
                               :rules="[rules.required]"
                               :items="tiposNotificacion"
                               item-text="tipo"
@@ -458,7 +458,7 @@
                             md="4"
                         >
                           <v-select
-                              v-model="editedAlarm.tipoAlarma"
+                              v-model="editedAlarm.tipoNotificacion"
                               :rules="[rules.required]"
                               :items="tiposNotificacion"
                               item-text="tipo"
