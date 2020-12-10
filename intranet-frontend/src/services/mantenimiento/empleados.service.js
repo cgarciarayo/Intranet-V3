@@ -20,7 +20,7 @@ function getEmpleadosPM () {
 function getDirectores () {
   return AXIOS({
     method: 'get',
-    url: '/api/empleados/byRol/ROLE_DIRECTOR',
+    url: '/api/empleados/byRol/4',
     headers: {
       Authorization: sessionStorage.getItem('token')
     }

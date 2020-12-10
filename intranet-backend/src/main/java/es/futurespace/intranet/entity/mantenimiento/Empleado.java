@@ -119,9 +119,9 @@ public class Empleado implements Serializable {
 
 	@ManyToMany(fetch = FetchType.EAGER)
 	@JoinTable(
-			name = "EM_ROLES",
-			joinColumns = {@JoinColumn(name = "idEmpleadoCia", referencedColumnName = "ID_EMPLEADO_CIA")},
-			inverseJoinColumns = {@JoinColumn(name = "rol", referencedColumnName = "name")})
+			name = "EM_ROLES_EMPLEADO",
+			joinColumns = {@JoinColumn(name = "idCiaEmpleado", referencedColumnName = "ID_EMPLEADO_CIA")},
+			inverseJoinColumns = {@JoinColumn(name = "idRol", referencedColumnName = "idRol")})
 	private List<Authority> authorities = new ArrayList<>();
 
 	public Empleado() {

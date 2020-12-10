@@ -1,74 +1,66 @@
 package es.futurespace.intranet.entity;
 
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
-import java.io.Serializable;
+import javax.persistence.*;
+import java.util.Objects;
 
 /**
  * An authority (a security role) used by Spring Security.
  */
 @Entity
-@Table(name = "aut_authority")
-public class Authority implements Serializable {
+@Table(name = "CT_ROLES")
+public class Authority {
 
-    private static final long serialVersionUID = 1L;
-
-    @NotNull
-    @Size(min = 0, max = 50)
     @Id
-    @Column(length = 50)
-    private String name;
+    @Column(name="idRol")
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    private Integer idRol;
+
+
+    @Column(name="nombre")
+    private String nombre;
     
     public Authority() {
-    	this.name = null;
+
     }
 
-    public Authority(String name) {
-    	this.name = name;
+    public Authority(String nombre) {
+    	this.nombre = nombre;
 	}
 
-	public String getName() {
-        return name;
+    public Authority(Integer idRol, String nombre) {
+        this.idRol = idRol;
+        this.nombre = nombre;
     }
 
-    public void setName(String name) {
-        this.name = name;
+	public String getNombre() {
+        return nombre;
     }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         Authority authority = (Authority) o;
-
-        if (name != null ? !name.equals(authority.name) : authority.name != null) {
-            return false;
-        }
-
-        return true;
+        return Objects.equals(idRol, authority.idRol) &&
+                Objects.equals(nombre, authority.nombre);
     }
-
-
 
     @Override
     public int hashCode() {
-        return name != null ? name.hashCode() : 0;
+        return Objects.hash(idRol, nombre);
     }
 
     @Override
     public String toString() {
         return "Authority{" +
-            "name='" + name + '\'' +
-            "}";
+                "idRol=" + idRol +
+                ", nombre='" + nombre + '\'' +
+                '}';
     }
 }

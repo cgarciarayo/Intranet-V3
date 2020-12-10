@@ -28,14 +28,14 @@ public class NavBarController {
     private final Logger log = LogManager.getLogger(NavBarController.class);
 
     /*Conjunto de Roles*/
-    private static final Authority ROLE_VALIDADOR = new Authority(AuthoritiesConstants.VALIDADOR);
-    private static final Authority ROLE_JEFE_PROYECTO = new Authority(AuthoritiesConstants.JEFE_PROYECTO);
-    private static final Authority ROLE_RESP_COMERCIAL = new Authority(AuthoritiesConstants.COMERCIAL);
-    private static final Authority ROLE_ADMIN = new Authority(AuthoritiesConstants.ADMIN);
-    private static final Authority ROLE_MANAGER = new Authority(AuthoritiesConstants.MANAGER);
-    private static final Authority ROLE_DIRECTOR = new Authority(AuthoritiesConstants.DIRECTOR);
-    private static final Authority ROLE_USER = new Authority(AuthoritiesConstants.USER);
-    private static final Authority ROLE_COMUNICACION = new Authority(AuthoritiesConstants.COMUNICACION);
+    private static final Authority ROLE_VALIDADOR = new Authority(9, AuthoritiesConstants.VALIDADOR);
+    private static final Authority ROLE_JEFE_PROYECTO = new Authority(5, AuthoritiesConstants.JEFE_PROYECTO);
+    private static final Authority ROLE_RESP_COMERCIAL = new Authority(7, AuthoritiesConstants.COMERCIAL);
+    private static final Authority ROLE_ADMIN = new Authority(1, AuthoritiesConstants.ADMIN);
+    private static final Authority ROLE_MANAGER = new Authority(6, AuthoritiesConstants.MANAGER);
+    private static final Authority ROLE_DIRECTOR = new Authority(4, AuthoritiesConstants.DIRECTOR);
+    private static final Authority ROLE_USER = new Authority(8, AuthoritiesConstants.USER);
+    private static final Authority ROLE_COMUNICACION = new Authority(3, AuthoritiesConstants.COMUNICACION);
 
     /*Conjunto de Menus*/
     private final HeaderMenu menuIA = new HeaderMenu("menuIA", "IA", true);

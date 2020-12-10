@@ -28,8 +28,8 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
   List<Empleado> findEmpleadosPM2();
 
   @Query("SELECT new Empleado (e.idEmpleadoCia, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM Empleado e JOIN e.authorities  ea "
-          + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.name = :role) ORDER BY e.idEmpleadoCia ")
-  List<Empleado> findEmpleadosWithRol2(@Param("fechaActual") Date fechaActual, @Param("role") String role);
+          + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.idRol = :idRol) ORDER BY e.idEmpleadoCia ")
+  List<Empleado> findEmpleadosWithRol2(@Param("fechaActual") Date fechaActual, @Param("idRol") Integer idRol);
 
   /**
    * Query para actualiar el numero de cuenta de un empleado
