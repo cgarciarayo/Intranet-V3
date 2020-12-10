@@ -33,12 +33,12 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
 
   /**
    * Query para actualiar el numero de cuenta de un empleado
-   * @param email - email del empleado al que se le quiere actualizar la cuenta
+   * @param idEmpleadoCia - idEmpleadoCia del empleado al que se le quiere actualizar la cuenta
    * @param encriptada - Numero de cuenta del empleado encritpado con el algoritmo de encriptado para bbdd
    */
   @Modifying
-  @Query("UPDATE Empleado e SET e.numeroCuentaBancaria =:encriptada  WHERE e.email =:email")
-  void updateCuenta(@Param("email") String email, @Param("encriptada") String encriptada);
+  @Query("UPDATE Empleado e SET e.numeroCuentaBancaria =:encriptada  WHERE e.idEmpleadoCia =:idEmpleadoCia")
+  void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
 
 
 

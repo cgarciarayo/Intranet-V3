@@ -82,7 +82,7 @@
                           </v-col>
                           <v-col cols="auto">
                             <v-text-field
-                                v-model.trim="editedItem.telf1"
+                                v-model.trim="editedItem.telefono1"
                                 :rules="[rules.validations.alphanumeric, rules.length12ValidationMax]"
                                 :label="$t('lPhoneNumber1')"
                                 type="text"
@@ -90,7 +90,7 @@
                           </v-col>
                           <v-col cols="auto">
                             <v-text-field
-                                v-model.trim="editedItem.telf2"
+                                v-model.trim="editedItem.telefono2"
                                 :rules="[rules.validations.alphanumeric, rules.length12ValidationMax]"
                                 :label="$t('lPhoneNumber2')"
                                 type="text"
@@ -295,8 +295,8 @@ export default {
         nombre:'',
         apellido1: '',
         apellido2: '',
-        telf1: '',
-        telf2: '',
+        telefono1: '',
+        telefono2: '',
         email: '',
         cargo: '',
         departamento: '',
@@ -322,8 +322,8 @@ export default {
         nombre:'',
         apellido1: '',
         apellido2: '',
-        telf1: '',
-        telf2: '',
+        telefono1: '',
+        telefono2: '',
         email: '',
         cargo: '',
         departamento: '',

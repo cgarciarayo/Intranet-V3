@@ -56,7 +56,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         String nCuenta = desencriptarCuentaBancariaFront (nCuentaEncriptadaFront);
         String nCuentaEncriptadoBBDD = encriptarCuentaBancariaBBDD(nCuenta);
-        empleadoRepository.updateCuenta(empleadoLogeado.getEmail(), nCuentaEncriptadoBBDD);
+        empleadoRepository.updateCuenta(empleadoLogeado.getIdEmpleadoCia(), nCuentaEncriptadoBBDD);
 
         // Mandamos el email a rrhh de actualizacion de cuenta bancaria
         sendMailUpdateBankAccount(empleadoLogeado);
