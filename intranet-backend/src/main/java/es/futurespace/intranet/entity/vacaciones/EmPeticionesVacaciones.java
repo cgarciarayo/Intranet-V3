@@ -19,12 +19,12 @@ public class EmPeticionesVacaciones {
     @ManyToOne
     @JoinColumn(name = "idCiaEmpleado")
     @Type(type = "integer")
-    private Empleado idCiaEmpleado;
+    private Empleado empleado;
 
     @ManyToOne
-    @JoinColumn(name = "idEstadosVacaciones")
+    @JoinColumn(name = "idEstadoVacaciones")
     @Type(type = "integer")
-    private  EmEstadosVacaciones idEstadosVacaciones;
+    private EmEstadosVacaciones estadoVacaciones;
 
     @Column(name = "fechaInicio")
     @Temporal(TemporalType.TIMESTAMP)
@@ -61,14 +61,14 @@ public class EmPeticionesVacaciones {
     /**
      * Constructor por defecto
      */
-    public EmPeticionesVacaciones(){};
+    public EmPeticionesVacaciones(){}
 
     /**
      * Constructor creado
      *
      * @param idPeticionesVacaciones el id de las peticiones realizadas para las vacaciones
-     * @param idCiaEmpleado idCia del empleado al que se le solicitan las peticiones
-     * @param idEstadosVacaciones id del estado en el que se encuentran las vacaciones
+     * @param empleado idCia del empleado al que se le solicitan las peticiones
+     * @param estadoVacaciones id del estado en el que se encuentran las vacaciones
      * @param fechaInicio fecha de inicio de las vacaciones
      * @param fechaFin fecha de fin de las vacaciones
      * @param fechaAlta fecha en el que se registra la solicitud de las vacaciones
@@ -78,13 +78,13 @@ public class EmPeticionesVacaciones {
      * @param descripcion descripción de la solicitud
      * @param proyectosAsignados lista de proyectos que tiene asignados el empleado
      */
-    public EmPeticionesVacaciones(Integer idPeticionesVacaciones, Empleado idCiaEmpleado, EmEstadosVacaciones idEstadosVacaciones,
+    public EmPeticionesVacaciones(Integer idPeticionesVacaciones, Empleado empleado, EmEstadosVacaciones estadoVacaciones,
                                   Date fechaInicio, Date fechaFin, Date fechaAlta, Integer idCiaUsuarioAlta,
-                                  Date fechaModi, Integer idCiaUsuarioModi, String descripcion,String proyectosAsignados) {
+                                  Date fechaModi, Integer idCiaUsuarioModi, String descripcion, String proyectosAsignados) {
 
         this.idPeticionesVacaciones = idPeticionesVacaciones;
-        this.idCiaEmpleado = idCiaEmpleado;
-        this.idEstadosVacaciones = idEstadosVacaciones;
+        this.empleado = empleado;
+        this.estadoVacaciones = estadoVacaciones;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.fechaAlta = fechaAlta;
@@ -102,8 +102,8 @@ public class EmPeticionesVacaciones {
      */
     public EmPeticionesVacaciones(EmPeticionesVacaciones peticionesVacaciones) {
         this.idPeticionesVacaciones = peticionesVacaciones.idPeticionesVacaciones;
-        this.idCiaEmpleado = peticionesVacaciones.idCiaEmpleado;
-        this.idEstadosVacaciones = peticionesVacaciones.idEstadosVacaciones;
+        this.empleado = peticionesVacaciones.empleado;
+        this.estadoVacaciones = peticionesVacaciones.estadoVacaciones;
         this.fechaInicio = peticionesVacaciones.fechaInicio;
         this.fechaFin = peticionesVacaciones.fechaFin;
         this.fechaAlta = peticionesVacaciones.fechaAlta;
@@ -131,35 +131,35 @@ public class EmPeticionesVacaciones {
     }
 
     /**
-     * Devuelve el idCia del empleado al que se le solicitan las peticiones
-     * @return idCiaEmpleado idCia del empleado al que se le solicitan las peticiones
+     * Devuelve el empleado al que se le solicitan las peticiones
+     * @return Empleado el empleado al que se le solicitan las peticiones
      */
-    public Empleado getidCiaEmpleado() {
-        return idCiaEmpleado;
+    public Empleado getEmpleado() {
+        return empleado;
     }
 
     /**
-     * Setea el idCia del empleado al que se le solicitan las peticiones
-     * @param idCiaEmpleado idCia del empleado al que se le solicitan las peticiones
+     * Setea el empleado al que se le solicitan las peticiones
+     * @param Empleado  del empleado al que se le solicitan las peticiones
      */
-    public void setidCiaEmpleado(Empleado idCiaEmpleado) {
-        this.idCiaEmpleado = idCiaEmpleado;
+    public void setEmpleado(Empleado Empleado) {
+        this.empleado = Empleado;
     }
 
     /**
-     * Devuelve el id del estado en el que se encuentran las vacaciones
-     * @return idEstadosVacaciones id del estado en el que se encuentran las vacaciones
+     * Devuelve el estado en el que se encuentran las vacaciones
+     * @return estadoVacaciones id del estado en el que se encuentran las vacaciones
      */
-    public EmEstadosVacaciones getIdEstadosVacaciones() {
-        return idEstadosVacaciones;
+    public EmEstadosVacaciones getEstadoVacaciones() {
+        return estadoVacaciones;
     }
 
     /**
      * Setea el id del estado en el que se encuentran las vacaciones
-     * @param idEstadosVacaciones id del estado en el que se encuentran las vacaciones
+     * @param estadoVacaciones id del estado en el que se encuentran las vacaciones
      */
-    public void setIdEstadosVacaciones(EmEstadosVacaciones idEstadosVacaciones) {
-        this.idEstadosVacaciones = idEstadosVacaciones;
+    public void setEstadoVacaciones(EmEstadosVacaciones estadoVacaciones) {
+        this.estadoVacaciones = estadoVacaciones;
     }
 
     /**
@@ -300,7 +300,7 @@ public class EmPeticionesVacaciones {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmPeticionesVacaciones that = (EmPeticionesVacaciones) o;
-        return Objects.equals(idPeticionesVacaciones, that.idPeticionesVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(idEstadosVacaciones, that.idEstadosVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(descripcion, that.descripcion) && Objects.equals(proyectosAsignados, that.proyectosAsignados);
+        return Objects.equals(idPeticionesVacaciones, that.idPeticionesVacaciones) && Objects.equals(empleado, that.empleado) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(descripcion, that.descripcion) && Objects.equals(proyectosAsignados, that.proyectosAsignados);
     }
 
     /**
@@ -309,7 +309,7 @@ public class EmPeticionesVacaciones {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(idPeticionesVacaciones, idCiaEmpleado, idEstadosVacaciones, fechaInicio, fechaFin, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, descripcion, proyectosAsignados);
+        return Objects.hash(idPeticionesVacaciones, empleado, estadoVacaciones, fechaInicio, fechaFin, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, descripcion, proyectosAsignados);
     }
 
     /**
@@ -320,8 +320,8 @@ public class EmPeticionesVacaciones {
     public String toString() {
         return "EmPeticionesVacaciones{" +
                 "idPeticionesVacaciones=" + idPeticionesVacaciones +
-                ", idCiaEmpleado=" + idCiaEmpleado +
-                ", idEstadosVacaciones=" + idEstadosVacaciones +
+                ", idCiaEmpleado=" + empleado +
+                ", idEstadoVacaciones=" + estadoVacaciones +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
                 ", fechaAlta=" + fechaAlta +

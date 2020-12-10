@@ -240,31 +240,6 @@ public class CtContactos {
 	}
 
 	@Override
-	public String toString() {
-		return "CtContactos{" +
-				"idContacto=" + idContacto +
-				", nombre='" + nombre + '\'' +
-				", apellido1='" + apellido1 + '\'' +
-				", apellido2='" + apellido2 + '\'' +
-				", email='" + email + '\'' +
-				", departamento='" + departamento + '\'' +
-				", telefono1='" + telefono1 + '\'' +
-				", telefono2='" + telefono2 + '\'' +
-				", cargo='" + cargo + '\'' +
-				", direccion='" + direccion + '\'' +
-				", localidad='" + localidad + '\'' +
-				", provincia='" + provincia + '\'' +
-				", pais='" + pais + '\'' +
-				", codigoPostal='" + codigoPostal + '\'' +
-				", cliente=" + cliente +
-				", fechAlta=" + fechAlta +
-				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-				", fechaModi=" + fechaModi +
-				", idCiaUsuarioModi=" + idCiaUsuarioModi +
-				'}';
-	}
-
-	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
 		if (!(o instanceof CtContactos)) return false;
@@ -293,5 +268,30 @@ public class CtContactos {
 	@Override
 	public int hashCode() {
 		return Objects.hash(getIdContacto(), getNombre(), getApellido1(), getApellido2(), getEmail(), getDepartamento(), getTelefono1(), getTelefono2(), getCargo(), getDireccion(), getLocalidad(), getProvincia(), getPais(), getCodigoPostal(), getCliente(), getFechAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
+	}
+
+	@Override
+	public String toString() {
+		return "CtContactos{" +
+				"idContacto=" + idContacto +
+				", nombre='" + nombre + '\'' +
+				", apellido1='" + apellido1 + '\'' +
+				", apellido2='" + apellido2 + '\'' +
+				", email='" + email + '\'' +
+				", departamento='" + departamento + '\'' +
+				", telefono1='" + telefono1 + '\'' +
+				", telefono2='" + telefono2 + '\'' +
+				", cargo='" + cargo + '\'' +
+				", direccion='" + direccion + '\'' +
+				", localidad='" + localidad + '\'' +
+				", provincia='" + provincia + '\'' +
+				", pais='" + pais + '\'' +
+				", codigoPostal='" + codigoPostal + '\'' +
+				", cliente=" + cliente +
+				", fechAlta=" + fechAlta +
+				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+				", fechaModi=" + fechaModi +
+				", idCiaUsuarioModi=" + idCiaUsuarioModi +
+				'}';
 	}
 }

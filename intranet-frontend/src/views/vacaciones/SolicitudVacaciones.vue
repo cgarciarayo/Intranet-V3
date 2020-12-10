@@ -31,6 +31,8 @@
                 <v-data-table
                   :headers="headers"
                   :items="elements"
+                  :loading="this.elements.length === 0?true:false"
+                  :loading-text="$t('lLoading')"
                   :footer-props="footerProps"
                   >
                 </v-data-table>
@@ -73,9 +75,12 @@
 
 <script>
 
+import { solicitudVacacionesService } from '@/services/vacaciones/solicitudVacaciones.service'
+
 export default {
   data () {
     return {
+      elements: [],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -92,12 +97,27 @@ export default {
   methods: {
     requestVacation () {
       this.showCalendar = true
+    },
+    getRequest () {
+      this.elements = []
+      solicitudVacacionesService.getRequest()
+        .then((response) => {
+          this.elements = response.data
+          console.log(this.elements)
+        })
+        .catch((error) => {
+          console.log(error)
+          this.showErrorMessage()
+        })
     }
   },
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
     }
+  },
+  mounted () {
+      this.getRequest()
   }
 }
 </script>
