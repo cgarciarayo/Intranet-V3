@@ -89,7 +89,7 @@ public class ContactosServiceImpl implements ContactosService {
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
             }
-            if(ctContactos.getCliente().getIdCliente() == null){
+            if(ctContactos.getCliente().getId() == null){
                 log.error("[{}] CtContactos. Lanzando {}", userLoggedIn,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
@@ -218,7 +218,7 @@ public class ContactosServiceImpl implements ContactosService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CLIENTE_ONCONTACTO);
         }
-        if(ctContactos.getCliente().getIdCliente() == null){
+        if(ctContactos.getCliente().getId() == null){
             log.error("[{}] El campo id de cliente no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CLIENTE_ONCONTACTO);

@@ -89,7 +89,7 @@ public class ContactosServiceImplTest {
         CtContactos contacto = new CtContactos();
         contacto.setIdContacto(ID);
         CtClientes cliente = new CtClientes();
-        cliente.setIdCliente(ID);
+        cliente.setId(0L);
         contacto.setCliente(cliente);
 
         //When
@@ -172,7 +172,7 @@ public class ContactosServiceImplTest {
         CtContactos contacto = new CtContactos();
         contacto.setIdContacto(ID);
         CtClientes cliente = new CtClientes();
-        cliente.setIdCliente(ID);
+        cliente.setId(0L);
         contacto.setCliente(cliente);
 
         //When
@@ -200,7 +200,7 @@ public class ContactosServiceImplTest {
         CtContactos contacto = new CtContactos();
         CtClientes cliente = new CtClientes();
         contacto.setCliente(cliente);
-        cliente.setIdCliente(1);
+        cliente.setId(1L);
         contacto.setIdContacto(ID);
 
 
@@ -208,12 +208,12 @@ public class ContactosServiceImplTest {
         //When
         when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
         when(contactosRepository.findById(ID)).thenReturn(java.util.Optional.of(contacto));
-        when(contactosRepository.removeContactoByIdAndCliente(contacto.getIdContacto(),cliente.getIdCliente())).thenReturn(0);
-        when(contactosRepository.removeContactoByIdAndClienteHistoric(contacto.getIdContacto(),cliente.getIdCliente())).thenReturn(0);
+        when(contactosRepository.removeContactoByIdAndCliente(contacto.getIdContacto(),cliente.getId())).thenReturn(0);
+        when(contactosRepository.removeContactoByIdAndClienteHistoric(contacto.getIdContacto(),cliente.getId())).thenReturn(0);
         Exception exception = null;
         int resultado=0;
         try{
-            resultado = contactosService.deleteContacto(contacto.getIdContacto(),cliente.getIdCliente());
+            resultado = contactosService.deleteContacto(contacto.getIdContacto(),cliente.getId());
         } catch (IntranetException e) {
             exception = e;
         }
@@ -236,7 +236,7 @@ public class ContactosServiceImplTest {
         CtContactos contacto = new CtContactos();
         CtClientes cliente = new CtClientes();
         contacto.setCliente(cliente);
-        cliente.setIdCliente(1);
+        cliente.setId(1L);
         contacto.setIdContacto(ID);
 
         when(contactosRepository.findById(ID)).thenReturn(java.util.Optional.of(contacto));
@@ -245,7 +245,7 @@ public class ContactosServiceImplTest {
         when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
         Exception exception = null;
         try{
-        contactosService.deleteContacto(contacto.getIdContacto(),cliente.getIdCliente());
+        contactosService.deleteContacto(contacto.getIdContacto(),cliente.getId());
         } catch (IntranetException e) {
             exception = e;
         }

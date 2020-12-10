@@ -27,7 +27,7 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 	 */
 	@Modifying
 	@Transactional
-	@Query("DELETE FROM CtContactos ct WHERE (ct.idContacto=:idContacto and ct.cliente.idCliente=:idCliente)")
+	@Query("DELETE FROM CtContactos ct WHERE (ct.idContacto=:idContacto and ct.cliente.id=:idCliente)")
 	int removeContactoByIdAndCliente(@Param("idContacto") Integer idContacto,@Param("idCliente") long idCliente);
 
 	/**

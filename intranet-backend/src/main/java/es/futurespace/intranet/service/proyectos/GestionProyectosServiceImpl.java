@@ -197,7 +197,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 Proyecto datosProyectoPadre = new Proyecto();
                 CtClientes datosCliente = new CtClientes();
                 datosProyecto.setId(Long.valueOf(fields[0].toString()));
-                datosCliente.setNombre(fields[4].toString());
+                datosCliente.setDescripcion(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
                 if(fields[5]!=null){
                     datosProyectoPadre.setId(Long.valueOf(fields[5].toString()));
