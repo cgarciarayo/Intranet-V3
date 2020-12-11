@@ -1,15 +1,12 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtClientes;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
+import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 @Controller
@@ -30,33 +28,38 @@ public class ClientesController {
     private static final String ENTITY_NAME = "CtClientes";
     private static final String URI_BASE = "/api/clientes/";
 
-
     @Autowired
-    private ClienteRepository clienteRepository;
+    private ClientesService clientesService;
 
-
+    /**
+     * GET  /clientes: Devuelve la lista de clientes.
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con lista de clientes,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
+     */
     @GetMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtClientes>> getAllClientes() {
         HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
         try{
-            log.info("[{}] {} - getAll estadosOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info("[{}] {} - getAll Clientes", userLogin, RequestMethod.GET);
 
             /* Check current user */
-            String userLogin = SecurityUtils.getCurrentUserLogin();
             if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            List<CtClientes> clientesList = clienteRepository.findAll();
+            List<CtClientes> clientesList = clientesService.getAllClientes();
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(
-                            ENTITY_NAME))
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
                     .body(clientesList);
-
         }
-        /*
+
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
@@ -66,18 +69,107 @@ public class ClientesController {
                             e.getDefaultMessage()))
                     .body(null);
         }
-         */
         catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            e.printStackTrace();
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    httpStatus);
+            log.info("[{}] Response {}", userLogin, httpStatus);
         }
     }
 
+    /**
+     * POST  /clientes: Crea un nuevo cliente
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con cliente creado,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
+     */
+    @PostMapping(value = "/clientes",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtClientes> createCliente(@RequestBody CtClientes cliente) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info("[{}] {} - create Cliente", userLogin, RequestMethod.GET);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            CtClientes clienteCreated = clientesService.createCliente(cliente);
+
+            return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            ENTITY_NAME,
+                            clienteCreated.getIdCliente().toString()))
+                    .body(clienteCreated);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info("[{}] Response {}", userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * PUT  /clientes: Actualiza un cliente
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con cliente actualizado,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
+     */
+    @PutMapping(value = "/clientes",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtClientes> updateCliente(@RequestBody CtClientes cliente) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info("[{}] {} - update Cliente", userLogin, RequestMethod.GET);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            CtClientes clienteCreated = clientesService.createCliente(cliente);
+
+            return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            ENTITY_NAME,
+                            clienteCreated.getIdCliente().toString()))
+                    .body(clienteCreated);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info("[{}] Response {}", userLogin, httpStatus);
+        }
+    }
 
 }
