@@ -13,4 +13,6 @@ public interface RolesService {
 
     List<Empleado> getAllRolesEmpleados(String userLoggedIn);
 
+    List<Empleado> getAllRolesEmpleadosExcept (Integer idRol, String userLoggedIn);
+
 }

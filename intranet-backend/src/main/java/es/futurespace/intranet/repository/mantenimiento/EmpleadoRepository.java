@@ -24,12 +24,12 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
   @Query("SELECT e FROM Empleado e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= CURDATE())")
   Empleado findByEmailAndActive(@Param("email") String email);
 
-  @Query("SELECT new Empleado (e.idEmpleadoCia, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM Empleado e WHERE e.puestos.abreviatura = 'PM' ORDER BY e.idEmpleadoCia")
-  List<Empleado> findEmpleadosPM2();
+  @Query("SELECT new Empleado (e.idEmpleadoCia, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM Empleado e WHERE e.puestos.idPuesto = :idPuesto ORDER BY e.idEmpleadoCia")
+  List<Empleado> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
   @Query("SELECT new Empleado (e.idEmpleadoCia, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM Empleado e JOIN e.authorities  ea "
           + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.idRol = :idRol) ORDER BY e.idEmpleadoCia ")
-  List<Empleado> findEmpleadosWithRol2(@Param("fechaActual") Date fechaActual, @Param("idRol") Integer idRol);
+  List<Empleado> findEmpleadosWithRol(@Param("fechaActual") Date fechaActual, @Param("idRol") Integer idRol);
 
   /**
    * Query para actualiar el numero de cuenta de un empleado
@@ -71,5 +71,18 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
 
   @Query(nativeQuery = true, value = "SELECT ID_TIPOCAT FROM EM_EMPLEADOS_H WHERE ID_EMPLEADO_CIA=:idCia AND ID_TIPOCAT <> :categoriaActual AND F_MODI >= :fechaIa ORDER BY F_MODI ASC LIMIT 1")
   public Long findTipoCategoriaHistorico(@Param("idCia")Integer idCia, @Param("categoriaActual")Long categoriaActual, @Param("fechaIa")Date fechaIa);
+
+  @Query("SELECT new Empleado (e) FROM Empleado e "
+          + " WHERE e.puestos not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
+          + " AND e.idEmpleadoCia IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol not in (8))"
+          + " ORDER BY e.idEmpleadoCia ASC")
+  List<Empleado> findEmpleadosNotOnlyUser();
+
+
+  @Query("SELECT new Empleado (e) FROM Empleado e "
+          + " WHERE e.puestos not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
+          + " AND e.idEmpleadoCia NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (:idRol))"
+          + " ORDER BY e.idEmpleadoCia ASC")
+  List<Empleado> findEmpleadosRolesExcept(@Param("idRol") Integer idRol);
 
 }
