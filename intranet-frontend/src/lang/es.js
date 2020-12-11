@@ -66,7 +66,7 @@ const messages = {
     lInitialDate: 'Fecha de Inicio',
     lInitialHour: 'Hora de Inicio',
     lFilter: 'Para filtrar escriba el nombre',
-    lFilterCiaCode: 'Para filtrar escriba el Código Cia',
+    lFilterCiaCode: 'Para filtrar escriba el Código Cia o Nombre',
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
     lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
     lFooterOf: 'de',
