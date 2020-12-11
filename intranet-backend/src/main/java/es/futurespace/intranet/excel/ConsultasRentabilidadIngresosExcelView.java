@@ -165,7 +165,7 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
             excelRow.createCell(1).setCellValue(datosProyecto.get(0).getProyecto().getDescripcion()); //* Descripción Proyecto *//*
             excelRow.createCell(2).setCellValue(datosProyecto.get(0).getProyecto().getUnidadEjecucion().getNombre()); //* Unidad de ejecución *//*
             excelRow.createCell(3).setCellValue(datosProyecto.get(0).getProyecto().getTipodesarrollo().getNombre()); //* Tipo de Desarrollo *//*
-            excelRow.createCell(4).setCellValue(datosProyecto.get(0).getProyecto().getCliente().getDescripcion()); //* Cliente *//*
+            excelRow.createCell(4).setCellValue(datosProyecto.get(0).getProyecto().getCliente().getNombre()); //* Cliente *//*
             excelRow.createCell(5).setCellValue(" Grado de avance (%) "); //* Grado de avance *//*
 
             filasIngresos.createCell(5).setCellValue(" Ingresos (€) "); //* Ingresos *//*

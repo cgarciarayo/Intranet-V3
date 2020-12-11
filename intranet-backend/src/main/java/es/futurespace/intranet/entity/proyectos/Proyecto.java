@@ -19,7 +19,7 @@ public class Proyecto {
     @Column(name = "ID_PROYECTO", nullable = false)
     @Type(type = "long")
     @GeneratedValue(strategy=GenerationType.AUTO)
-    private Integer id;
+    private long id;
 
     @Column(name = "TX_NOMBRE", length = 125, nullable = false)
     @Type(type = "string")
@@ -345,7 +345,7 @@ public class Proyecto {
         return Math.toIntExact(id);
     }
 
-    public void setId(Integer id) {
+    public void setId(long id) {
         this.id = id;
     }
 

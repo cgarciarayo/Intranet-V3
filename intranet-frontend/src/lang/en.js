@@ -34,6 +34,7 @@ const messages = {
     lDirector: 'Director',
     lDeactivateAlert: 'Deactivate operation successful',
     lEmail:'Email',
+    lEmailRequired:'Email Requerido',
     lEmployeesforManagerFilter: 'Filter from name or code of Manager',
     lEmployeeTam: 'TAM Employee',
     lEditAlert: 'Edit operation successful',

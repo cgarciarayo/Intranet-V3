@@ -64,11 +64,11 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
         boolean rolRC = false;
 
         for (Authority authority : authorities) {
-            if (authority.getName().equals("ROLE_ADMIN")) {
+            if (authority.getNombre().equals("ROLE_ADMIN")) {
                 esAdmin = true;
-            } else if (authority.getName().equals("ROLE_DIRECTOR")) {
+            } else if (authority.getNombre().equals("ROLE_DIRECTOR")) {
                 esDirector = true;
-            } else if (authority.getName().equals("ROLE_RESP_COMERCIAL")) {
+            } else if (authority.getNombre().equals("ROLE_RESP_COMERCIAL")) {
                 rolRC = true;
             }
         }

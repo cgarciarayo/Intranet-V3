@@ -136,7 +136,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         }
                     }
 
-                    String nombreCliente = proyecto.getCliente().getDescripcion();
+                    String nombreCliente = proyecto.getCliente().getNombre();
                     pedidoAGuardar.setProyecto(proyecto);
                     pedidoAGuardar.setfAlta(Calendar.getInstance().getTimeInMillis());
                     pedidoAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdEmpleadoCia());
@@ -397,7 +397,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                             String msg = "El proyecto recibido, no admite pedidos";
                             throw new RequestAbortedException(msg);
                         }
-                        String nombreCliente = proyecto.getCliente().getDescripcion();
+                        String nombreCliente = proyecto.getCliente().getNombre();
                         pedido_a_guardar.setProyecto(proyecto);
                         pedido_a_guardar.setfAlta(Calendar.getInstance().getTimeInMillis());
                         pedido_a_guardar.setIdCiaUsuarioAlta(empleadoLogado.getIdEmpleadoCia());

@@ -51,6 +51,7 @@ const messages = {
     lEditAlert: 'Operación de edición realizada correctamente',
     lEmailColumns: 'Columnas del Email',
     lEmail:'Email',
+    lEmailRequired:'Email Requerido',
     lEmployeesforManagerFilter: 'Filtrar por nombre o código de Manager',
     lEmployeeTam: 'Empleado TAM',
     lEndDate: "Fecha Fin",

@@ -202,7 +202,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND ((r.proyecto.fgarantia >= :fechaIniPeriodo AND r.proyecto.fgarantia IS NOT NULL) " +
             "OR ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL) " +
@@ -218,7 +218,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.empcomercial.id,r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND ((r.id LIKE CONCAT" +
             "('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%'))OR LOWER(r.proyectopadre.id) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) )) AND ((r.fgarantia >= :fechaIniPeriodo AND r.fgarantia IS NOT NULL) " +
             "OR ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 " +
             "OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) AND ( r.estadopro.nombre IN " +
@@ -237,7 +237,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "WHERE ((( r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.descripcion) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.proyectopadre.id) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.estadopro.nombre) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.cliente.descripcion) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.cliente.nombre) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.finicio) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((r.proyecto.empresponsable.id = :id " +
             "OR r.proyecto.empcomercial.id=:id)) AND ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL " +
@@ -250,7 +250,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%'))) )) ")
     Page<RtEstadosRentabilidad> searchActivosPL(@Param("query") String query,
                                                 @Param("fechaIniPeriodo") Date fechaIni, @Param("id") Long id,
@@ -261,7 +261,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND ((( r.id " +
             "LIKE CONCAT('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) ))AND ((r.empresponsable.id = :id " +
             "OR r.empcomercial.id = :id)) AND ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL " +
             "OR r.fgarantia >= :fechaIniPeriodo) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 " +
@@ -278,7 +278,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE (( r.proyecto.id LIKE CONCAT" +
             "('%',:query,'%') OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER" +
             "(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%'))OR LOWER(r.proyecto.estadopro.nombre)" +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER" +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND " +
             "(((r.proyecto.fgarantia >= :fechaIniPeriodo AND r.proyecto.fgarantia IS NOT NULL) OR " +
             "((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL) AND (r.proyecto.estadopro.idEstadosProyecto = 3 " +
@@ -294,7 +294,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND (( r.id " +
             "LIKE CONCAT('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER" +
             "(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre)" +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND (((r.fgarantia >= :fechaIniPeriodo " +
             "AND r.fgarantia IS NOT NULL) OR ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND " +
             "(r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) " +
@@ -344,7 +344,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%'))" +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%'))")
     Page<RtEstadosRentabilidad> searchAll(@Param("query") String query, @Param("pageable") Pageable pageable);
 
@@ -354,7 +354,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%'))" +
             "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%'))")
     Page<Proyecto> searchAllSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
                                     @Param("pageable") Pageable pageable);
@@ -366,7 +366,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND ((r.proyecto.empresponsable.id = :id " +
             "OR r.proyecto.empcomercial.id = :id))")
@@ -377,7 +377,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND ((r.empresponsable.id = :id " +
             "OR r.empcomercial.id = :id))")
@@ -390,7 +390,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND r.unidadEjecucion.id IN ( :id )")
     Page<Proyecto> searchAllSeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
@@ -403,7 +403,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND r.proyecto.unidadEjecucion.id IN ( :id )")
     Page<RtEstadosRentabilidad> searchAllSeccion(@Param("query") String query,
@@ -416,7 +416,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) ) AND (r.proyecto.empresponsable.id = :id " +
             "OR r.proyecto.empcomercial.id = :id OR r.proyecto.proyectopadre.id IN (SELECT pr FROM Proyecto pr " +
             "WHERE pr.empresponsable.id = :id OR pr.empcomercial.id = :id AND ( pr.estadopro.nombre " +
@@ -427,7 +427,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "AND (r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.descripcion) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.finicio) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.finicio) " +
             "LIKE LOWER(CONCAT('%',:query,'%'))) )) ")
     Page<RtEstadosRentabilidad> search(@Param("query") String query, @Param("id") Long id,
                                        @Param("pageable") Pageable pageable);
@@ -437,7 +437,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(p.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(p.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(p.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(p.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(p.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(p.finicio) LIKE LOWER(CONCAT('%',:query,'%')) ) " +
             "AND (  p.empresponsable.id = :id " +
             "OR p.empcomercial.id = :id)) ")
@@ -557,7 +557,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (( r.id LIKE CONCAT('%',:query,'%') OR LOWER" +
             "(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyectopadre.id) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) )) AND (((r.fgarantia >= :fechaIniPeriodo AND r.fgarantia IS NOT NULL) OR " +
             "((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 " +
             "OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) AND ( r.estadopro.nombre " +
@@ -582,7 +582,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE ((( r.id LIKE CONCAT('%',:query,'%') " +
             "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyectopadre.id) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) )) AND ((r.empresponsable.id = :id OR r.empcomercial.id = :id)) " +
             "AND ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL OR r.fgarantia >= :fechaIniPeriodo) " +
             "AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) " +
@@ -591,7 +591,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR r.fgarantia >= :fechaIniPeriodo) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 " +
             "OR r.estadopro.idEstadosProyecto = 7) AND (r.id LIKE CONCAT('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.descripcion) " +
+            "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%'))) ))" +
             "AND r.id NOT IN :idsProyectosFinal ")
     Page<Proyecto> searchActivosPLSinRentabilidad(@Param("query") String query, @Param("fechaIniPeriodo") Date fechaIni,
@@ -603,7 +603,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "p.empcomercial.id, p.proyectopadre FROM Proyecto p WHERE (( p.id LIKE CONCAT('%',:query,'%') " +
             "OR LOWER (p.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.proyectopadre.id) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.estadopro.nombre) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.cliente.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(p.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((p.fgarantia >= :fechaIniPeriodo " +
             "AND p.fgarantia IS NOT NULL) " +
             "OR ((p.ffin>= :fechaIniPeriodo OR p.ffin IS NULL) AND (p.estadopro.idEstadosProyecto = 3 OR p.estadopro.idEstadosProyecto = 4 " +

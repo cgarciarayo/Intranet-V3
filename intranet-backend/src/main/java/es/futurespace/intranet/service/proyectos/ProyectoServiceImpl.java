@@ -509,10 +509,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
 
         if ((!tieneOfertaAsociada.isEmpty() && null != proyectoEnBDD.getDescripcion()
-                && null != proyecto.getDescripcion() && null != proyectoEnBDD.getCliente().getDescripcion()
-                && null != proyecto.getCliente().getDescripcion()) && (
+                && null != proyecto.getDescripcion() && null != proyectoEnBDD.getCliente().getNombre()
+                && null != proyecto.getCliente().getNombre()) && (
                 !proyectoEnBDD.getDescripcion().equals(proyecto.getDescripcion())
-                        || !proyectoEnBDD.getCliente().getDescripcion().equals(proyecto.getCliente().getDescripcion()))) {
+                        || !proyectoEnBDD.getCliente().getNombre().equals(proyecto.getCliente().getNombre()))) {
 
             try {
                 log.debug("[{}] - está intentando modificar la oferta del proyecto {}", trid, proyecto.getDescripcion());

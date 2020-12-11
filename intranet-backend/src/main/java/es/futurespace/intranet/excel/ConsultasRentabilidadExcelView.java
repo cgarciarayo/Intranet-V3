@@ -112,8 +112,8 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
             if(rent.getProyecto().getProyectopadre().getId()!= null){
                 excelRow.createCell(4).setCellValue(rent.getProyecto().getProyectopadre().getId()); /* Proyecto padre */
             }
-            if(rent.getProyecto().getCliente().getDescripcion()!= null){
-                excelRow.createCell(5).setCellValue(rent.getProyecto().getCliente().getDescripcion()); /* Cliente */
+            if(rent.getProyecto().getCliente().getNombre()!= null){
+                excelRow.createCell(5).setCellValue(rent.getProyecto().getCliente().getNombre()); /* Cliente */
             }
             if(rent.getValorOferta()!= null){
                 excelRow.createCell(6).setCellValue(rent.getValorOferta().toString()); /* Valor Oferta */

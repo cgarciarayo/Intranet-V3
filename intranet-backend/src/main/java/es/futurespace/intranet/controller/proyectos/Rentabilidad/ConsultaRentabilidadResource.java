@@ -558,7 +558,7 @@ public class ConsultaRentabilidadResource {
                 objetoProyecto.put("id", proyectos.getKey().getId());
                 objetoProyecto.put("descripcion", proyectos.getKey().getDescripcion());
                 objetoProyecto.put("tipoProyecto", proyectos.getKey().getTipoDesarrollo().getNombre());
-                objetoProyecto.put("cliente", proyectos.getKey().getCliente().getDescripcion());
+                objetoProyecto.put("cliente", proyectos.getKey().getCliente().getNombre());
                 objetoProyecto.put("seccion", proyectos.getKey().getUnidadEjecucion().getNombre());
                 objetoEjecucion.put("meses",arrayMeses);
                 objetoEjecucion.put("gradoAvance", arrayGradoAvance);
