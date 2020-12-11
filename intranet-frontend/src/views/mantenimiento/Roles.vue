@@ -38,8 +38,13 @@
           </template>
 
           <template v-slot:[`item.authorities`]="{ item }">
-            <span v-for="authority in item.authorities" :key="authority.nombre">
-              {{ authority.nombre }}
+            {{item.authorities}}
+            <!-- {{getAuthorities(item.authorities)}} -->
+            <!--<span v-for="ctRoles in item.authorities" :key="ctRoles.name">
+              {{ ctRoles.name }}
+            </span> -->
+            <span v-for="ctRoles in getAuthorities(item.authorities)" :key="ctRoles.name">
+              {{ ctRoles }}
               <br>
             </span>
           </template>
@@ -70,7 +75,7 @@
 
         <!-- Dialog de asignar los roles a uno o varios usuarios -->
         <v-dialog v-model="dialogAssignRoles" persistent max-width="900px">
-          <v-form ref="form">
+          <!-- <v-form ref="form"> -->
             <v-card tile>
               <v-card-title>
                 <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
@@ -108,16 +113,21 @@
                       cols="12"
                       md="12"
                     >
+                    <span v-if="this.assignElements>0">
                       <v-data-table
                         :headers="assignHeaders"
-                        :items="elements"
+                        :items="assignElements"
                         :search="assignSearch"
                         sort-by="idEmpleadoCia"
                         show-select
                         :single-select=false
                         item-key="idEmpleadoCia"
-                        :footer-props="footerProps"
+                        fixed-header
+                        height="400px"
+                        v-model="selected"
+                        :hide-default-footer="true"
                       ></v-data-table>
+                    </span>
                     </v-col>
                 </v-row>
                 </v-container>
@@ -130,18 +140,30 @@
                 <v-spacer></v-spacer>
               </v-card-actions>
             </v-card>
-          </v-form>
+          <!-- </v-form> -->
 
         </v-dialog>
 
         <!-- Dialog de editar los roles de un empleado-->
         <v-dialog v-model="dialogEditRoles" persistent max-width="500px">
-          <v-form ref="form">
+          <!-- <v-form ref="form"> -->
             <v-card tile>
               <v-card-title>
                 <span class="headline">{{ $t('tEditRoles') }}</span></v-card-title>
               <v-card-text>
                 <v-container>
+                <v-row justify="space-between">
+                    <v-col
+                      cols="12"
+                      md="12"
+                    >
+                      <v-text-field
+                        v-model.trim="editedItem.nombre"
+                        :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                      ></v-text-field>
+                    </v-col>
+                </v-row>
                 <v-row justify="space-between">
                     <v-col
                       cols="12"
@@ -164,7 +186,7 @@
                 <v-spacer></v-spacer>
               </v-card-actions>
             </v-card>
-          </v-form>
+          <!-- </v-form> -->
 
         </v-dialog>
       </v-card>
@@ -180,9 +202,12 @@ export default {
   data () {
     return {
       elements: [],
+      assignElements: [],
+      editRoles: [],
       assignSearch: '',
       search: '',
       selectedRole: '',
+      selected: [],
       dialogAssignRoles: false,
       dialogEditRoles: false,
       rolesEmpleados: [
@@ -220,9 +245,9 @@ export default {
         idCiaPM: null
       },
       headers: [
-        { text: this.$t('lCiaCode'), value: 'idEmpleadoCia', align: 'start', width: '15%' },
-        { text: this.$t('lName'), value: 'fullName', align: 'start',  sortable: false, filterable: true, width: '30%' },
-        { text: this.$t('lRoles'), value: 'authorities', align: 'start', sortable: false, filterable: false, width: '45%' },
+        { text: this.$t('lCiaCode'), value: 'idEmpleadoCia', align: 'start', width: '20%' },
+        { text: this.$t('lName'), value: 'fullName', align: 'start',  sortable: false, filterable: true, width: '35%' },
+        { text: this.$t('lRoles'), value: 'authorities', align: 'start', sortable: false, filterable: false, width: '35%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       assignHeaders: [
@@ -234,6 +259,7 @@ export default {
   },
   mounted () {
     this.getRoles()
+    this.getAllExistingRoles()
   },
   methods: {
     assignRoles () {
@@ -249,26 +275,24 @@ export default {
       this.dialogAssignRoles = false
       this.editedItem = Object.assign({}, this.defaultUE)
       this.editedIndex = -1
-      this.clearValidations()
+      // this.clearValidations()
     },
     saveItemConfirm () {
-      if (this.validate()) {
-        console.log(this.editedItem)
-        this.saveEU()
-        this.close()
-      }
+      // if (this.validate()) {
+      //   console.log(this.editedItem)
+        console.log(this.selected)
+      //   //this.saveEU()
+      //   this.close()
+      // }
     },
-    saveEU () {
-
-    },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
+    // validate () {
+    //   return this.$refs.form.validate()
+    // },
+    // clearValidations () {
+    //   if (this.$refs.form) {
+    //     return this.$refs.form.reset()
+    //   }
+    // },
     getRoles () {
       console.log('Llamada a getRoles')
       this.elements = []
@@ -278,6 +302,38 @@ export default {
           console.log(response)
           this.elements = response.data
           console.log(this.elements)
+        })
+        .catch((error) => {
+          console.log(error)
+        })
+    },
+    getAuthorities(item){
+      let salida = [];
+      console.log('Valor de salida')
+      for (let value of item) {
+        console.log(value.nombre);
+        console.log('hola')
+        console.log(this.rolesEmpleados)
+        //console.log(this.rolesEmpleados[value.nombre])
+        for (let i = 0; i < this.rolesEmpleados.length; i++) {
+          var raceName = this.rolesEmpleados[i].value;
+          console.log(raceName)
+          console.log(value.nombre)
+          if(raceName === value.nombre){
+            console.log (this.rolesEmpleados[i].label);
+            salida.push(this.rolesEmpleados[i].label)
+          }
+        }
+      }
+      return salida;
+    },
+    getAllExistingRoles () {
+      rolesService.retrieveExistingRoles()
+        .then((response) => {
+          console.log('Respuesta de getAllExistingRoles')
+          console.log(response)
+          //this.elements = response.data
+          console.log(response.data)//this.elements)
         })
         .catch((error) => {
           console.log(error)
@@ -299,9 +355,6 @@ export default {
     }
   },
   computed: {
-    itemDialogTitle () {
-      return this.editedIndex === -1 ? this.$t('tNewEU') : this.$t('tEditEU')
-    },
     pageTitle () {
       return this.$route.meta.title
     },
