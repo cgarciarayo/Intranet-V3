@@ -10,7 +10,7 @@
               v-model="search"
               class="mr-6"
               append-icon="mdi-magnify"
-              :label="$t('lExecutionUnitFilter')"
+              :label="$t('lFilerValores')"
               single-line
               hide-details
           ></v-text-field>
@@ -22,13 +22,13 @@
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-          <v-btn
+          <!--<v-btn
               right
               hide-details
               color="primary"
               @click="addItem()"
           >{{ $t('bAdd') }}
-          </v-btn>
+          </v-btn> -->
         </v-card-title>
         <v-data-table
             :headers="headers"
@@ -40,7 +40,7 @@
             :footer-props="footerProps"
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-          <template v-slot:top>
+          <!--<template v-slot:top>
             <v-dialog v-model="dialogSave" persistent max-width="500px">
               <v-form ref="form">
                 <v-card tile>
@@ -108,7 +108,7 @@
                 </v-card>
               </v-form>
             </v-dialog>
-          </template>
+          </template> -->
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
@@ -193,7 +193,7 @@ export default {
         {text: this.$t('lDescription'), value: 'descripcion', align: 'start', width: '40%'},
         {text: this.$t('lKey'), value: 'clave', align: 'start', filterable: true, width: '30%'},
         {text: this.$t('lValue'), value: 'valor', align: 'start', sortable: false, filterable: false, width: '30%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
+        //{text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {
         idValores: -1,
@@ -205,7 +205,7 @@ export default {
         fechaAlta: 0,
         fechaModi: 0,
         idCiaUsuarioAlta: -1,
-        idCiaUsuarioModificacion:-1
+        idCiaUsuarioModi:-1
       },
 
     }

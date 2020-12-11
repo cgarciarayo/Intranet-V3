@@ -10,7 +10,7 @@ export const empleadosManager = {
 function getAllManager () {
     return AXIOS({
         method: 'get',
-        url: '/api/empleadosManager',
+        url: '/api/empleados/byRol/ROLE_MANAGER',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
