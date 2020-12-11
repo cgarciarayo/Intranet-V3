@@ -2,9 +2,7 @@ package es.futurespace.intranet.dto.proyectos;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import es.futurespace.intranet.entity.mantenimiento.TiposGestorDocumental;
-import es.futurespace.intranet.entity.proyectos.Ofertas;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -33,11 +31,35 @@ public class PanelProyectoDTO {
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private Proyecto proyecto;
 
+    @JsonProperty("validadores")
+    private List<Validadores> validadores;
+
+    @JsonProperty("validadoresAEliminar")
+    private List<Validadores> validadoresAEliminar;
+
     @JsonProperty("pedidosABorrar")
     private List<Long> pedidosAEliminar;
 
+    @JsonProperty("pedidosEditados")
+    private List<UpdatePedidoDTO> pedidosEditados;
+
+    @JsonProperty("pedidosNuevos")
+    private List<SavePedidoDTO> pedidosNuevos;
+
+    @JsonProperty("estadosRentabilidad")
+    private RtEstadosRentabilidad estadosRentabilidad;
+
+    @JsonProperty("ofertas")
+    private List<RentabilidadDTO> ofertas;
+
+    @JsonProperty("ejecuciones")
+    private List<RentabilidadDTO> ejecuciones;
+
     @JsonProperty("masPresupuesto")
     private boolean masPresupuesto;
+
+    @JsonProperty("ejecucionesEliminar")
+    private List<RentabilidadDTO> ejecucionesEliminar;
 
     /** Coste hora de los puestos. Necesario para calculos en Front de rentabilidad*/
     @JsonProperty("costeHora")
@@ -60,23 +82,32 @@ public class PanelProyectoDTO {
     private boolean projectWithAnalysts;
 
     public PanelProyectoDTO(Map<String, List<String>> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
-                            List<Ofertas> ofertasNuevas, Proyecto proyecto, List<Long> pedidosAEliminar, boolean masPresupuesto,
-                            List<BigDecimal> costeHora, List<Ofertas> numOfertas, List<Object[]> getPeriodo, List<Object> padre,
-                            List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
+                            List<Ofertas> ofertasNuevas, Proyecto proyecto, List<Validadores> validadores, List<Validadores> validadoresAEliminar, List<Long> pedidosAEliminar,
+                            List<UpdatePedidoDTO> pedidosEditados, List<SavePedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RentabilidadDTO> ofertas,
+                            List<RentabilidadDTO> ejecuciones, boolean masPresupuesto, List<RentabilidadDTO> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
+                            List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
         this.equipo = equipo;
         this.equipoJson = equipoJson;
         this.ofertasABorrar = ofertasABorrar;
         this.ofertasEditadas = ofertasEditadas;
         this.ofertasNuevas = ofertasNuevas;
         this.proyecto = proyecto;
+        this.validadores = validadores;
+        this.validadoresAEliminar = validadoresAEliminar;
         this.pedidosAEliminar = pedidosAEliminar;
+        this.pedidosEditados = pedidosEditados;
+        this.pedidosNuevos = pedidosNuevos;
+        this.estadosRentabilidad = estadosRentabilidad;
+        this.ofertas = ofertas;
+        this.ejecuciones = ejecuciones;
         this.masPresupuesto = masPresupuesto;
+        this.ejecucionesEliminar = ejecucionesEliminar;
         this.costeHora = costeHora;
-        this.numOfertas = numOfertas;
-        this.getPeriodo = getPeriodo;
-        this.padre = padre;
-        this.tiposGestorDocumental = tiposGestorDocumental;
-        this.projectWithAnalysts = projectWithAnalysts;
+        this.numOfertas=numOfertas;
+        this.getPeriodo=getPeriodo;
+        this.padre=padre;
+        this.tiposGestorDocumental=tiposGestorDocumental;
+        this.projectWithAnalysts=projectWithAnalysts;
     }
 
     public PanelProyectoDTO(){
@@ -138,6 +169,22 @@ public class PanelProyectoDTO {
         this.proyecto = proyecto;
     }
 
+    public List<Validadores> getValidadores() {
+        return validadores;
+    }
+
+    public void setValidadores(List<Validadores> validadores) {
+        this.validadores = validadores;
+    }
+
+    public List<Validadores> getValidadoresAEliminar() {
+        return validadoresAEliminar;
+    }
+
+    public void setValidadoresAEliminar(List<Validadores> validadoresAEliminar) {
+        this.validadoresAEliminar = validadoresAEliminar;
+    }
+
     public List<Long> getPedidosAEliminar() {
         return pedidosAEliminar;
     }
@@ -146,12 +193,60 @@ public class PanelProyectoDTO {
         this.pedidosAEliminar = pedidosABorrar;
     }
 
+    public List<UpdatePedidoDTO> getPedidosEditados() {
+        return pedidosEditados;
+    }
+
+    public void setPedidosEditados(List<UpdatePedidoDTO> pedidosEditados) {
+        this.pedidosEditados = pedidosEditados;
+    }
+
+    public List<SavePedidoDTO> getPedidosNuevos() {
+        return pedidosNuevos;
+    }
+
+    public void setPedidosNuevos(List<SavePedidoDTO> pedidosNuevos) {
+        this.pedidosNuevos = pedidosNuevos;
+    }
+
+    public RtEstadosRentabilidad getEstadosRentabilidad() {
+        return estadosRentabilidad;
+    }
+
+    public void setEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad) {
+        this.estadosRentabilidad = estadosRentabilidad;
+    }
+
+    public List<RentabilidadDTO> getOfertas() {
+        return ofertas;
+    }
+
+    public void setOfertas(List<RentabilidadDTO> ofertas) {
+        this.ofertas = ofertas;
+    }
+
+    public List<RentabilidadDTO> getEjecuciones() {
+        return ejecuciones;
+    }
+
+    public void setEjecuciones(List<RentabilidadDTO> ejecuciones) {
+        this.ejecuciones = ejecuciones;
+    }
+
     public boolean isMasPresupuesto() {
         return masPresupuesto;
     }
 
     public void setMasPresupuesto(boolean masPresupuesto) {
         this.masPresupuesto = masPresupuesto;
+    }
+
+    public List<RentabilidadDTO> getEjecucionesEliminar() {
+        return ejecucionesEliminar;
+    }
+
+    public void setEjecucionesEliminar(List<RentabilidadDTO> ejecucionesEliminar) {
+        this.ejecucionesEliminar = ejecucionesEliminar;
     }
 
     public List<BigDecimal> getCosteHora() {
@@ -194,23 +289,23 @@ public class PanelProyectoDTO {
         this.projectWithAnalysts = projectWithAnalysts;
     }
 
-    @Override
     public String toString() {
         return "PanelProyectoDTO{" +
-          "equipo=" + equipo +
-          ", equipoJson='" + equipoJson + '\'' +
-          ", ofertasABorrar=" + ofertasABorrar +
-          ", ofertasEditadas=" + ofertasEditadas +
-          ", ofertasNuevas=" + ofertasNuevas +
-          ", proyecto=" + proyecto +
-          ", pedidosAEliminar=" + pedidosAEliminar +
-          ", masPresupuesto=" + masPresupuesto +
-          ", costeHora=" + costeHora +
-          ", numOfertas=" + numOfertas +
-          ", getPeriodo=" + getPeriodo +
-          ", padre=" + padre +
-          ", tiposGestorDocumental=" + tiposGestorDocumental +
-          ", projectWithAnalysts=" + projectWithAnalysts +
-          '}';
+                "equipo=" + equipo +
+                ", ofertasABorrar=" + ofertasABorrar +
+                ", ofertasEditadas=" + ofertasEditadas +
+                ", ofertasNuevas=" + ofertasNuevas +
+                ", proyecto=" + proyecto +
+                ", validadores=" + validadores +
+                ", validadoresAEliminar=" + validadoresAEliminar +
+                ", pedidosAEliminar=" + pedidosAEliminar +
+                ", pedidosEditados=" + pedidosEditados +
+                ", pedidosNuevos=" + pedidosNuevos +
+                ", estadosRentabilidad=" + estadosRentabilidad +
+                ", ofertas=" + ofertas +
+                ", ejecuciones=" + ejecuciones +
+                ", masPresupuesto=" + masPresupuesto +
+                ", ejecucionesEliminar=" + ejecucionesEliminar +
+                '}';
     }
 }

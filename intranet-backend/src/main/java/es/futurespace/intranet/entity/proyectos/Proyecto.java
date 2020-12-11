@@ -19,7 +19,7 @@ public class Proyecto {
     @Column(name = "ID_PROYECTO", nullable = false)
     @Type(type = "long")
     @GeneratedValue(strategy=GenerationType.AUTO)
-    private Long id;
+    private Integer id;
 
     @Column(name = "TX_NOMBRE", length = 125, nullable = false)
     @Type(type = "string")
@@ -69,7 +69,7 @@ public class Proyecto {
     private Empleado empcomercial;
 
     @ManyToOne
-    @JoinColumn(name="ID_ESTADO_PRO", nullable = false)
+    @JoinColumn(name="idEstadosProyecto", referencedColumnName = "idEstadosProyecto", nullable = false)
     private CtEstadosProyecto estadopro;
 
     @ManyToOne
@@ -92,7 +92,7 @@ public class Proyecto {
     @Column(name = "F_ALTA")
     private java.util.Date falta;
 
-    @Column(name = "idCiaUsuarioAlta", length = 30,  nullable = false)
+    @Column(name = "idCiaUsuarioAlta",  nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "F_MODI")
@@ -158,7 +158,7 @@ public class Proyecto {
     public Proyecto(){
     }
 
-    public Proyecto(Long id, String descripcion, Date finicio, Date ffin, Date fgarantia, String lugar, String observaciones,
+    public Proyecto(Integer id, String descripcion, Date finicio, Date ffin, Date fgarantia, String lugar, String observaciones,
                     CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre, CtClientes cliente, Empleado empresponsable,
                     Empleado empcomercial, CtEstadosProyecto estadopro, CtTiposDesarrollo tipodesarrollo, BigDecimal precio,
                     BigDecimal costemedio, BigDecimal margen, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fbaja,
@@ -189,7 +189,7 @@ public class Proyecto {
         this.tipoGestorDocumental = tipoGestorDocumental;
     }
 
-    public Proyecto(Long id, String descripcion, Date finicio, Date fprevfin, Date ffin, String lugar,
+    public Proyecto(Integer id, String descripcion, Date finicio, Date fprevfin, Date ffin, String lugar,
                     String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
                     Empleado empresponsable, Empleado empcomercial, CtClientes cliente,
                     CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, Integer idCiaUsuarioAlta,
@@ -252,7 +252,7 @@ public class Proyecto {
         this.tipoGestorDocumental = tipoGestorDocumental;
     }
 
-    public Proyecto(Long id, String descripcion, Date finicio, Date ffin, Date fgarantia,
+    public Proyecto(Integer id, String descripcion, Date finicio, Date ffin, Date fgarantia,
                     String lugar, String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
                     CtClientes cliente, Empleado empresponsable, Empleado empcomercial, CtEstadosProyecto estadopro,
                     CtTiposDesarrollo tipodesarrollo, BigDecimal precio, BigDecimal costemedio, BigDecimal margen,
@@ -341,11 +341,11 @@ public class Proyecto {
         this.compromiso = compromiso;
     }
 
-    public Long getId() {
-        return id;
+    public Integer getId() {
+        return Math.toIntExact(id);
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 

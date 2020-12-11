@@ -32,6 +32,7 @@ public interface ClienteRepository extends JpaRepository<CtClientes, Long> {
     public Set<CtClientes> findAllClienteByPM(@Param("idPM") long idPM);
 
 */
-
+@Query(value = "SELECT c.id FROM CtClientes c")
+public List<Long> findAllIdsCliente();
 
 }

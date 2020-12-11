@@ -1,5 +1,6 @@
 package es.futurespace.intranet.utils;
 
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
@@ -83,7 +84,7 @@ public class PathCreator {
                 }
                 log.debug("Copiada la carpeta {} en {}.", srcUrl, desUrl);
 
-                List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getId());
+                List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getId().longValue());
                 String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
                 String separador = Pattern.quote(BARRA);
                 String atomicBarra = BARRA;
@@ -152,6 +153,31 @@ public class PathCreator {
 
         return createDirectoryProject(createDirectory(createDirectory(createDirectory(DIRECTORIO_RAIZ) + (firstCharRoot.toString().toUpperCase())) + nombreCliente) +
                 projectID + "-" + projectDescription, fileName, bytes, projectID, true);
+    }
+
+    /**
+     * Método que crea la estructura de directorios para una oferta e inserta el fichero en la ruta corresponsiente
+     * <p>
+     * desde un fichero externo que pueda ser editable desde fuera del código del proyecto.
+     *://docs.oracle.com/javase/8/docs/api/java/io/File.html#mkdirs--
+     */
+    public static String guardarFichero(PedidoDTO pedido, String nombreCliente, byte[] bytes) {
+        // La url lleva esta composicion  idProyecto + "@@@"+ nombreCliente(Compañia) + "@@@" + nombreProyecto + "@@@" + nombreArchivo
+
+        String projectDescription = pedido.getProyecto().getDescripcion();
+        String projectID = pedido.getProyectoId().toString();
+        String fileName = pedido.getUrl();
+        Character firstCharRoot = nombreCliente.charAt(0);
+
+        if (projectDescription.contains("/")) {
+            Integer index = projectDescription.indexOf('/');
+            String projectDescriptionCut = projectDescription.substring(0, index);
+            return createDirectoryProject(createDirectory(createDirectory(createDirectory(DIRECTORIO_RAIZ) + (firstCharRoot.toString().toUpperCase())) + nombreCliente) +
+                    projectID + "-" + projectDescriptionCut, fileName, bytes, projectID, false);
+        }
+
+        return createDirectoryProject(createDirectory(createDirectory(createDirectory(DIRECTORIO_RAIZ) + (firstCharRoot.toString().toUpperCase())) + nombreCliente) +
+                projectID + "-" + projectDescription, fileName, bytes, projectID, false);
     }
 
 

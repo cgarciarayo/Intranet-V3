@@ -6,7 +6,42 @@ package es.futurespace.intranet.utils.definitions;
 
 public class MailConstants {
 
+    public static final String CORREO_INTERNO = "mail.interno" ;
+
     /* CuentaBancariaServiceImpl */
     public static final String EMPLEADO_SUBJECT="Solicitud modificación cuenta bancaria - Empleado: %s %s %s ";
-    public static final String EMPLEADO_BODY=" %s %s %s ha modificado su número de cuenta bancaria. Puede visualizarlo en la modificación del empleado.";
+    public static final String EMPLEADO_BODY=" %s %s %s ha modificado su número de cuenta bancaria. Puede visualizarlo en la modificación del empleado.";    /*ProyectosEmpleadosResource*/
+    /*ProyectosEmpleadosResource*/
+    public static final String PROYECTO_IMPUTADO_SUBJECT= "Ha sido asignado al proyecto %s - %s ";
+    public static final String PROYECTO_IMPUTADO_BODY= "Se le ha asignado al proyecto <strong> %s </strong> con ID: <strong> %s </strong>";
+
+    /*ProyectoResource*/
+    public static final String AMPLIACION_PRESUPUESTO_SUBJECT = "Ampliación del presupuesto del proyecto %s - %s ";
+    public static final String AMPLIACION_PRESUPUESTO_BODY = "Como Responsable Técnico del proyecto con ID: <strong> %s </strong>, se " +
+            "informa que el presupuesto ha sido ampliado. Por favor, acceda a la Intranet para actualizar los datos correspondientes.";
+    public static final String ASOCIACION_HIJO_SUBJECT = "Asociación del proyecto hijo %s al proyecto padre %s";
+    public static final String ASOCIACION_HIJO_BODY = "Se informa que se ha asociado el proyecto hijo <strong> %s </strong> - <strong> %s </strong> " +
+            "al proyecto padre <strong> %s </strong> - <strong> %s </strong>";
+    public static final String DESASOCIACION_HIJO_SUBJECT = "Desasociación del proyecto hijo %s del proyecto padre %s";
+    public static final String DESASOCIACION_HIJO_BODY = "Se informa que se ha desasociado el proyecto hijo <strong> %s </strong> - <strong> %s </strong> " +
+            "del proyecto padre <strong> %s </strong> - <strong> %s </strong>";
+    public static final String CAMBIO_ESTADO_SUBJECT = "Rentabilidad del proyecto %s - %s";
+    public static final String CAMBIO_ESTADO_BODY = "El proyecto <strong> %s - %s </strong> ha cambiado su estado a %s. Por favor, " +
+            "acceda a la Intranet para actualizar los datos de su competencia correspondientes.";
+
+
+    public static final String GESTOR_DOCUMENTAL_SUBJECT = "Gestión documental: Creación del proyecto %s - %s ";
+    public static final String GESTOR_DOCUMENTAL_BODY = "Buenas tardes, <br>Solicito la creación de la carpeta del siguiente proyecto: \n" +
+            "<br> Código: %s " +
+            "<br> Nombre: %s " +
+            "<br> Responsable comercial: %s %s %s. " +
+            "<br> Project Leader: %s. " +
+            "<br> Team: %s " +
+            "<br><br>Muchas gracias. " +
+            "<br>Un saludo. <br><br>";
+
+    public static final String RENTABILIDAD_PADRE_SUBJECT = "Cálculo de la rentabilidad del proyecto %s - %s ";
+    public static final String RENTABILIDAD_PADRE_BODY = "Para el cálculo de la rentabilidad del proyecto %s - %s, " +
+            "la suma del valor oferta de todos sus proyectos hijos debe ser la totalidad de su valor oferta. <br><br>";
+
 }
