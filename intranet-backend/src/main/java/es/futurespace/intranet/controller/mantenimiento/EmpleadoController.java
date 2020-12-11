@@ -85,7 +85,7 @@ public class EmpleadoController {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.ADMINIQA + "')")
-    public List<Empleado> getEmpleadoWithRol(@PathVariable String role) {
+    public List<Empleado> getEmpleadoWithRol(@PathVariable Integer role) {
         log.debug("REST request to get Empleado by rol");
         List<Empleado> empleado;
         try{

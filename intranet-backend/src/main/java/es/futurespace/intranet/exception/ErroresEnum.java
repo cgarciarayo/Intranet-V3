@@ -81,6 +81,9 @@ public enum ErroresEnum {
 
     //Modulo mantenimiento (1600 - 1799)
 
+    //Calendario (1610 - 1619)
+    INVALID_DAY("1611", "Invalid day"),
+
     //Estados CtCompromisos (1630 - 1639)
     COMMITMENT_NOT_FOUND("1630", "Commitment not found"),
     COMMITMENT_ALREADY_EXISTS("1731", "Commitment already exists"),

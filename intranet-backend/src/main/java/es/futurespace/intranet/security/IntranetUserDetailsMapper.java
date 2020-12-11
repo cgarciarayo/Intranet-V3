@@ -49,7 +49,7 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
 
         Integer uidEmpleadoCia = null;
         Authority authorityAux = new Authority("ROL");
-        GrantedAuthority aux = new SimpleGrantedAuthority(authorityAux.getName());
+        GrantedAuthority aux = new SimpleGrantedAuthority(authorityAux.getNombre());
         List<GrantedAuthority> grantedAuthoritiesAux = new ArrayList<>();
         grantedAuthoritiesAux.add(aux);
 
@@ -59,8 +59,7 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
 
         }catch(NumberFormatException ex){
 
-            CurrentUser userError = new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
-            return userError;
+            return new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
 
         }catch(Exception exception){
             log.info(("Error al intentar hacer login"));
@@ -78,7 +77,7 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
         } else{
             List<GrantedAuthority> grantedAuthorities = e.getAuthorities().stream()
                     .map(authority -> {
-                        GrantedAuthority auth = new SimpleGrantedAuthority(authority.getName());
+                        GrantedAuthority auth = new SimpleGrantedAuthority(authority.getNombre());
                         log.info("Authorities {}", auth);
                         return auth;
                     })

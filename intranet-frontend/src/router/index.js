@@ -255,7 +255,7 @@ const routes = [
         path: '/intranet/mantenimiento/alarmas',
         name: 'alarmas',
         component: Alarmas,
-        meta: { requiresAuth: true, title: i18n.t('tAlarms') }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoAlarmas') }
       },
       {
         path: '/intranet/mantenimiento/puestos',

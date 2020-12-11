@@ -38,8 +38,9 @@
           </template>
 
           <template v-slot:[`item.authorities`]="{ item }">
-            <span v-for="authority in item.authorities" :key="authority.name">
-              {{ authority.name }}
+            <span v-for="authority in item.authorities" :key="authority.nombre">
+              {{ authority.nombre }}
+              <br>
             </span>
           </template>
 

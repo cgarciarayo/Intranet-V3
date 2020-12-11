@@ -60,7 +60,7 @@ class TokenAuthenticationService {
                 Empleado e = empleadoRepository.findByIdEmpleadoCia(Integer.parseInt(uidCia));
                 List<GrantedAuthority> grantedAuthorities = e.getAuthorities().stream()
                         .map(authority -> {
-                            GrantedAuthority auth = new SimpleGrantedAuthority(authority.getName());
+                            GrantedAuthority auth = new SimpleGrantedAuthority(authority.getNombre());
                             return auth;
                         })
                         .collect(Collectors.toList());
