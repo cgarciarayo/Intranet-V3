@@ -44,15 +44,15 @@ public class PathCreator {
 
         log.debug("Iniciada actualización de la oferta.");
 
-        String srcUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getDescripcion().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getDescripcion() + BARRA + proyectoEnBDD.getId() + "-" + proyectoEnBDD.getDescripcion() + BARRA;
-        String desUrl = DIRECTORIO_RAIZ + BARRA + proyectoNuevo.getCliente().getDescripcion().toUpperCase().charAt(0) + BARRA + proyectoNuevo.getCliente().getDescripcion() + BARRA + proyectoNuevo.getId() + "-" + proyectoNuevo.getDescripcion() + BARRA;
-        String updUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getDescripcion().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getDescripcion() + BARRA + proyectoEnBDD.getId() + "-" + proyectoEnBDD.getDescripcion() + "_HC" + BARRA;
+        String srcUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getId() + "-" + proyectoEnBDD.getDescripcion() + BARRA;
+        String desUrl = DIRECTORIO_RAIZ + BARRA + proyectoNuevo.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoNuevo.getCliente().getNombre() + BARRA + proyectoNuevo.getId() + "-" + proyectoNuevo.getDescripcion() + BARRA;
+        String updUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getId() + "-" + proyectoEnBDD.getDescripcion() + "_HC" + BARRA;
 
         File carpetaProyectoAntiguo;
         File carpetaProyectoNuevo;
 
         //Si ha cambiado el cliente del proyecto, movemos la ruta de la oferta
-        if (!proyectoNuevo.getCliente().getId().equals(proyectoEnBDD.getCliente().getId())) {
+        if (!proyectoNuevo.getCliente().getIdCliente().equals(proyectoEnBDD.getCliente().getIdCliente())) {
             try {
                 carpetaProyectoAntiguo = new File(srcUrl);
                 carpetaProyectoNuevo = new File(desUrl);
