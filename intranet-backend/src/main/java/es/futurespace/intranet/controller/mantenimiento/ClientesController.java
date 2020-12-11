@@ -3,7 +3,6 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtClientes;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -146,7 +145,7 @@ public class ClientesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            CtClientes clienteCreated = clientesService.createCliente(cliente);
+            CtClientes clienteCreated = clientesService.updateCliente(cliente);
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
