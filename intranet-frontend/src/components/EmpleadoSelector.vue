@@ -30,7 +30,7 @@
             :items="empleados"
             :single-select="true"
             show-select
-            return-object
+
             class="elevation-1"
             :search="search"
             :footer-props="footerProps"
@@ -44,13 +44,13 @@
           <v-spacer></v-spacer>
           <v-btn
               color="secondary"
-              @click="$emit('closeDialog'); $refs.form.reset()"
+              @click="close"
           >
             {{ $t('bCancel') }}
           </v-btn>
           <v-btn
               color="primary"
-              @click="$emit('closeDialog', selectedEmpleado); $refs.form.reset()"
+              @click="save"
           >
             {{ $t('bSave') }}
           </v-btn>
@@ -79,7 +79,10 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
-      selectedEmpleado: {},
+      selectedEmpleado: {
+        idCiaEmpleado: null,
+        email: ''
+      },
       headers: [
         { text: this.$t('lCode'), value: 'idEmpleadoCia', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
@@ -94,11 +97,22 @@ export default {
       empleadosService.getEmpleadosPM()
           .then((response) => {
             this.empleados = response.data
+            console.log(this.empleados)
           })
           .catch((error) => {
             console.log(error)
           })
     },
+    close(){
+      this.$emit('closeDialog')
+      Object.assign(this.selectedEmpleado, {})
+      this.$refs.form.reset()
+    },
+    save(){
+      this.$emit('closeDialog', this.selectedEmpleado)
+      Object.assign(this.selectedEmpleado, {})
+      this.$refs.form.reset()
+    }
   },
   computed: {
     pageTitle () {

@@ -33,7 +33,7 @@
             :search="search"
             :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
-            sort-by="nombre"
+            sort-by="idCliente"
             :footer-props="footerProps"
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
@@ -172,7 +172,7 @@
                         </v-col>
                         <v-col cols="3">
                           <v-text-field
-                              v-model="editedItem.empleadoTam"
+                              v-model="editedItem.empleadoTAM.email"
                               :label="$t('lEmployeeTam')"
                               type="text"
                               readonly
@@ -195,7 +195,7 @@
             <!-- Dialog de seleccion de empleadoTAM-->
             <empleado-selector
                 :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                @closeDialog="closeEmpleadoSelector(empleado)"
+                @closeDialog="closeEmpleadoSelector"
                 class="elevation-2" />
             <!---->
           </template>
@@ -204,8 +204,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                    :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="item.fechaBaja"
+                    :color="'primary'"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -249,7 +248,6 @@ export default {
       elements: [],
       sectores: [],
       tiposCliente: [],
-      empleados: [],
       dialogSave: false,
       dialogEmpleadoSelector: false,
       search: '',
@@ -264,7 +262,44 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       editedIndex: -1,
-      editedItem: {},
+      editedItem: {
+        idCliente:'',
+        nombre:'',
+        cif: '',
+        direccion: '',
+        codigoPostal: '',
+        localidad:'',
+        provincia: '',
+        pais: '',
+        telf1: '',
+        telf2: '',
+        fax: '',
+        area: '',
+        web: '',
+        exCliente: false,
+        empleadoTAM: {idCiaEmpleado: null, email:''},
+        tipoCliente: {idTipoCliente: null, nombre:''},
+        sector: {idSector: null, nombre:''},
+      },
+      defaultItem: {
+        idCliente:'',
+        nombre:'',
+        cif: '',
+        direccion: '',
+        codigoPostal: '',
+        localidad:'',
+        provincia: '',
+        pais: '',
+        telf1: '',
+        telf2: '',
+        fax: '',
+        area: '',
+        web: '',
+        exCliente: false,
+        empleadoTAM: {idCiaEmpleado: null, email:''},
+        tipoCliente: {idTipoCliente: null, nombre:''},
+        sector: {idSector: null, nombre:''},
+      },
       // TODO: Cambiar value al terminar de refactorizar
       headers: [
         { text: this.$t('lCode'), value: 'id', align: 'start', sortable: true, filterable: true, width: '10%' },
@@ -273,7 +308,7 @@ export default {
         { text: this.$t('lArea'), value: 'area', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lType') + ' ' + this.$t('Cliente'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lSector'), value: 'subSector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lEmployeeTam'), value: 'empleadoTam.nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lEmployeeTam'), value: 'empleadoTam.email', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
     }
@@ -289,13 +324,13 @@ export default {
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, {})
+        this.editedItem = Object.assign({}, this.defaultItem)
       this.editedIndex = -1
       this.clearValidations()
     },
     closeEmpleadoSelector(empleado){
-      console.log(empleado)
       this.dialogEmpleadoSelector = false
+      this.editedItem.empleadoTAM = empleado[0];
     },
     saveItemConfirm () {
       if (this.validate()) {
