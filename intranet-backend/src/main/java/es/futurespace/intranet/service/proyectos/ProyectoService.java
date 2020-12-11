@@ -1,0 +1,63 @@
+package es.futurespace.intranet.service.proyectos;
+
+
+import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.utils.Mail;
+import org.json.JSONObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.net.URISyntaxException;
+import java.util.List;
+import java.util.Set;
+
+/** Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto*/
+public interface ProyectoService {
+
+    /**
+     * //Lista los estados siguientes al estado actual del proyecto
+     * @param estadoActualProyecto - entero que contiene el id del estado
+     * @return List<Integer>
+     */
+    List<Integer> getSiguienteEstadoByEstadoActual(int estadoActualProyecto);
+
+    /** Comprueba si el proyecto tiene analistas o han imputado analistas al proyecto
+     * @param idP id del proyecto
+     * @param puestosAnalysts lista de ids de los puestos de analistas
+     * @return boolean que indica si contiene los puestos o no
+     * */
+    boolean projectWithAnalysts(Long idP, List<Long> puestosAnalysts);
+
+    /** Crea el bean con los datos de guardado de proyecto extrayendolos de la request que llega del front*/
+    PanelProyectoDTO createDTO (HttpServletRequest request);
+
+    /** Este metodo crea el correo que se le envia a sistemas para solicitar la creacion de carpetas (Gestor Documental) */
+    List <Mail> CrearCorreoGestorDocumental(PanelProyectoDTO proyectoDTO ) throws IntranetException;
+
+    /** Metodo utilizado para guardar/editar un proyecto */
+    ResponseEntity<String> saveAllProyecto(HttpServletRequest request) throws Exception;
+
+
+    /** Este metodo se utiliza para devolver al front informacion de los proyectos Padre-Hijo (Como puede ser fechas o IDs) */
+    JSONObject getProjectFamilyInfo(Proyecto proyecto);
+
+    /**
+     *  Devuelve el proyecto por id
+     * @param id id del proyecto
+     * @return devuelve el proyecto
+     */
+    Proyecto findById(Long id);
+
+    /**
+     *  Creamos un DTO para devolver todos los datos necesario para la edicion del panel de proyecto
+     * @param idProyecto - id del proyecto que se esta editando
+     * @return Bean con los datos del contenedor de proyecto para ese proyecto
+     * */
+    PanelProyectoDTO createDTOEditPanelProyeto (Integer idProyecto) throws IntranetException;
+
+}

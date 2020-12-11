@@ -1,4 +1,4 @@
-package es.futurespace.intranet.entity.mantenimiento;
+package es.futurespace.intranet.entity.proyectos;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
