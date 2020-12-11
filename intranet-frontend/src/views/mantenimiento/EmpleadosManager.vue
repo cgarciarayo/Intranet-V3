@@ -11,7 +11,6 @@
               <v-row>
                 <v-col cols="12" sm="12">
                   <v-text-field
-                      v-model="getAllManager"
                       append-icon="mdi-magnify"
                       :label="$t('lManager')"
                       hint="Código de Manager"
@@ -46,52 +45,35 @@
             sort-by="codigo"
             :footer-props="footerProps"
         >
-          <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="500px">
+            <v-dialog v-model="dialogManager" persistent max-width="1000px">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                    Manager
+                    <v-spacer></v-spacer>
+                    <v-text-field
+                        v-model="search"
+                        class="mr-16"
+                        append-icon="mdi-magnify"
+                        :label="$t('lEmployeesforManagerFilter')"
+                        single-line
+                        hide-details
+                    ></v-text-field>
+                  </v-card-title>
                   <v-card-text>
                     <v-container>
-                      <v-row justify="space-between">
-                        <v-col
-                            cols="12"
-                            md="9"
+                        <v-data-table
+                            v-model="selected"
+                            :headers="headersManager"
+                            :items="elementsManager"
+                            item-key="codigo"
+                            show-select
+                            class="elevation-1"
+                            sort-by="codigo"
+                            :footer-props="footerProps"
                         >
-                          <v-text-field
-                              v-model.trim="editedItem.nombre"
-                              :rules="[rules.required,rules.notEmptyText,rules.maxLengthDescripcion]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lName')"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col
-                            cols="12"
-                            md="3"
-                        >
-                          <v-text-field
-                              v-model.trim="editedItem.apellidos"
-                              :rules="[rules.required,rules.notEmptyText]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lLastName')"
-                          ></v-text-field>
-                        </v-col>
-                      </v-row>
-                      <v-row justify="space-between">
-                        <v-col
-                            cols="12"
-                            md="9"
-                        >
-                          <v-text-field
-                              v-model.trim="editedItem.email"
-                              :rules="[rules.required,rules.notEmptyText]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lEmail')"
-                          ></v-text-field>
-                        </v-col>
-                      </v-row>
+                        </v-data-table>
                     </v-container>
                   </v-card-text>
 
@@ -111,7 +93,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                    :color="secondary"
+                    :color="primary"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -136,11 +118,14 @@
 <script>
 
 import validations from '@/mixins/validations'
+import {empleadosManager} from "@/services/mantenimiento/empleadosManager.service"
 
 export default {
   data() {
     return {
       elements: [],
+      elementsManager:[],
+      selected:[],
       dialogSave: false,
       dialogManager: false,
       search: '',
@@ -153,17 +138,22 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idValores: -1,
-        descripcion: '',
-        tipo: 0,
-        clave: '',
-        valor: 0,
+        idEmpleadosManager: -1,
+        nombre: '',
+        apellidos: '',
+        email: '',
         idCiaUsuarioAlta: '',
         fechaAlta: 0,
         fechaBaja: null,
         fechaModi: 0,
         idCiaUsuarioModi: ''
       },
+      headersManager: [
+        {text: this.$t('lCode'), value: 'codigo', align: 'start', width: '20%'},
+        {text: this.$t('lName'), value: 'name', align: 'start', filterable: true, width: '20%'},
+        {text: this.$t('lLastName1'), value: 'apellido1', align: 'start', filterable: true, width: '30%'},
+        {text: this.$t('lLastName2'), value: 'apellido2', align: 'start', sortable: false, filterable: false, width: '30%'},
+      ],
       headers: [
         {text: this.$t('lCode'), value: 'codigo', align: 'start', width: '10%'},
         {text: this.$t('lName'), value: 'name', align: 'start', filterable: true, width: '30%'},
@@ -172,18 +162,85 @@ export default {
         {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {
-        idValores: -1,
-        descripcion: '',
-        tipo: 0,
-        clave: '',
-        valor: 0,
-        fechaBaja: null,
+        idEmpleadosManager: -1,
+        nombre: '',
+        apellidos: '',
+        email: '',
+        idCiaUsuarioAlta: '',
         fechaAlta: 0,
+        fechaBaja: null,
         fechaModi: 0,
-        idCiaUsuarioAlta: -1,
-        idCiaUsuarioModificacion: -1
+        idCiaUsuarioModi: ''
       },
 
+    }
+  },
+  methods: {
+    editItem(item) {
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.dialogSave = true
+    },
+    close() {
+      if(this.dialogManager){
+        this.dialogManager = false
+      }else{
+        this.dialogSave = false
+      }
+      this.editedItem = Object.assign({}, this.defaultValue)
+      this.editedIndex = -1
+      this.clearValidations()
+    },
+    saveItemConfirm() {
+      if (this.validate()) {
+        //falta añadir que se guarde el valor del manager
+        this.close()
+      }
+    },
+    getAllManager (){
+      this.dialogManager=true
+      this.getAllManagerList()
+    },
+    getAllManagerList () {
+      empleadosManager.getAllManager()
+          .then((response) => {
+            this.elements = response.data
+            console.log(this.elements)
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
+          })
+    },
+    validate() {
+      return this.$refs.form.validate()
+    },
+    clearValidations() {
+      if (this.$refs.form) {
+        return this.$refs.form.reset()
+      }
+    },
+    showErrorMessage() {
+      this.$swal({
+        icon: 'error',
+        title: this.$t('tErrorAlert'),
+        text: this.$t('lErrorAlert')
+      })
+    },
+    showSuccessMessage(message) {
+      this.$swal({
+        icon: 'success',
+        title: this.$t('tOkAlert'),
+        text: message
+      })
+    }
+  },
+  computed: {
+    itemDialogTitle() {
+      return this.editedIndex === -1 ? this.$t('tNewValue') : this.$t('tEditValue')
+    },
+    pageTitle() {
+      return this.$route.meta.title
     }
   },
 }
