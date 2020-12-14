@@ -78,11 +78,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
 
         try {
             StringBuilder queryBuilder = new StringBuilder();
-            queryBuilder.append("SELECT p.ID_PROYECTO,p.TX_NOMBRE,p.F_INICIO,p.F_FIN,c.TX_NOMBRE AS nombreCliente,p.ID_PROYECTO_PADRE,p.F_GARANTIA,ep.idEstadosProyecto," +
+            queryBuilder.append("SELECT p.ID_PROYECTO,p.TX_NOMBRE,p.F_INICIO,p.F_FIN,c.nombre AS nombrecliente,p.ID_PROYECTO_PADRE,p.F_GARANTIA,ep.idEstadosProyecto," +
                     "ep.nombre,p.ID_RESPONSABLE_PR,p.ID_RESPONSABLE_CM")
-                    .append(" FROM PR_PROYECTOS p, PR_CLIENTES c, CT_ESTADOS_PROYECTO ep")
-                    .append(" WHERE p.ID_CLIENTE = c.ID_CLIENTE")
-                    .append(" AND p.ID_ESTADO_PRO = ep.idEstadosProyecto ");
+                    .append(" FROM PR_PROYECTOS p,CT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
+                    .append(" WHERE p.ID_CLIENTE = c.idCliente")
+                    .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
 
             if (rol == rolRT) {
                 queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getId());
@@ -101,7 +101,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
             } else if (rol == rolPM_TAM) {
                 if ((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getId() + ")");
+                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getId() + ")");
                     } else {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
@@ -121,13 +121,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                         .append(" OR LOWER(p.TX_NOMBRE) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
                         .append(" OR LOWER(p.ID_PROYECTO_PADRE) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
                         .append(" OR LOWER(ep.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
-                        .append(" OR LOWER(c.TX_NOMBRE) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%')))");
+                        .append(" OR LOWER(c.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%')))");
 
             }
 
             if (activos) {
                 queryBuilder.append(" AND (((F_GARANTIA IS NULL AND F_FIN >= CURDATE()) OR (F_GARANTIA IS NOT NULL AND F_GARANTIA >= CURDATE())))")
-                        .append(" AND (p.ID_ESTADO_PRO = 3 OR p.ID_ESTADO_PRO = 4 OR p.ID_ESTADO_PRO = 6)");
+                        .append(" AND (p.idEstadosProyecto = 3 OR p.idEstadosProyecto = 4 OR p.idEstadosProyecto = 6)");
             }
 
             // sort by column
@@ -166,7 +166,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                             queryBuilder.append(" ORDER BY p.ID_PROYECTO_PADRE");
                             break;
 
-                        case "proyecto.cliente.descripcion":
+                        case "proyecto.cliente.nombre":
                             queryBuilder.append(" ORDER BY c.TX_NOMBRE");
                             break;
 
@@ -196,11 +196,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
                 CtClientes datosCliente = new CtClientes();
-                datosProyecto.setId(Long.valueOf(fields[0].toString()));
+                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
                 if(fields[5]!=null){
-                    datosProyectoPadre.setId(Long.valueOf(fields[5].toString()));
+                    datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
                 }
                 datosProyecto.setDescripcion(fields[1].toString());
                 datosProyecto.setFinicio((Date) fields[2]);
@@ -272,7 +272,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
 
         // Validamos que los ids de cliente existen:
 
-        Query query = em.createNativeQuery("SELECT ID_CLIENTE FROM PR_CLIENTES ORDER BY ID_CLIENTE ASC");
+        Query query = em.createNativeQuery("SELECT idCliente FROM CT_CLIENTES ORDER BY idCliente ASC");
         List <Integer> resultList = query.getResultList();
         List <Long> validIds = resultList.stream().map(Long::valueOf).collect(Collectors.toList()); // Lista codigos de cliente validos
 
@@ -294,7 +294,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
         }
 
         if ((empleado.getPuestos().getIdPuesto()  == PuestosEnum.TAM.getIdPuesto())) {
-            query = em.createNativeQuery("SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getId());
+            query = em.createNativeQuery("SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getId());
             resultList = query.getResultList();
             List <Long> clientesUsuario = resultList.stream().map(Long::valueOf).collect(Collectors.toList());
 

@@ -33,6 +33,7 @@
             class="elevation-1"
             :search="search"
             :footer-props="footerProps"
+            item-key="idCliente"
         >
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
@@ -69,12 +70,12 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       selectedClient: {
-        id:'',
-        descripcion:'',
+        idCliente:null,
+        nombre:'',
       },
       headers: [
-        { text: this.$t('lCode'), value: 'id', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'descripcion', align: 'start', sortable: true, filterable: true, width: '35%' },
+        { text: this.$t('lCode'), value: 'idCliente', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '35%' },
         { text: this.$t('lCif'), value: 'cif', align: 'center', sortable: true, filterable: true, width: '25%' },
         { text: this.$t('lCountry'), value: 'pais', align: 'center', sortable: true, filterable: true, width: '25%' }
       ],

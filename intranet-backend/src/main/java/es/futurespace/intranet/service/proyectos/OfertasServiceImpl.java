@@ -101,7 +101,6 @@ public class OfertasServiceImpl implements OfertasService {
      * @param id - id del proyecto
      * @return - Lista de ofertas
      */
-    @Override
     public List<Ofertas> findByProyecto(Long id, String userLoggedIn) throws IntranetException {
         try{
             if (id == null) {

@@ -77,7 +77,7 @@
                                 v-model.trim="editedItem.email"
                                 :label="$t('lEmail')"
                                 type="text"
-                                :rules="[rules.length40ValidationMax]"
+                                :rules="[rules.length40ValidationMax,rules.validations.email]"
                             ></v-text-field>
                           </v-col>
                           <v-col cols="auto">
@@ -160,7 +160,7 @@
                           </v-col>
                           <v-col cols="auto" sm="auto" md="9">
                             <v-text-field
-                                v-model.trim="editedItem.cliente.descripcion"
+                                v-model.trim="editedItem.cliente.nombre"
                                 :rules="[rules.validations.required]"
                                 :label="$t('lClient')"
                                 :placeholder="$t('lRequired')"
@@ -301,8 +301,8 @@ export default {
         cargo: '',
         departamento: '',
         cliente: {
-          id: null,
-          descripcion:''
+          idCliente: null,
+          nombre:''
         },
         direccion: '',
         codigoPostal: '',
@@ -314,7 +314,7 @@ export default {
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '15%' },
         { text: this.$t('lLastName1'), value: 'apellido1', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lLastName2'), value: 'apellido2', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lClient'), value: 'cliente.descripcion', align: 'start', sortable: true, filterable: true, width: '45%' },
+        { text: this.$t('lClient'), value: 'cliente.nombre', align: 'start', sortable: true, filterable: true, width: '45%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultContact: {
@@ -328,8 +328,8 @@ export default {
         cargo: '',
         departamento: '',
         cliente: {
-          id: null,
-          descripcion:''
+          idCliente: null,
+          nombre:''
         },
         direccion: '',
         codigoPostal: '',

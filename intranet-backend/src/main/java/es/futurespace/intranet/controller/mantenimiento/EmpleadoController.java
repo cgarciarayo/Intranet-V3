@@ -44,7 +44,7 @@ public class EmpleadoController {
         log.info("[{}] {} - all empleadosPM", trid, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try{
-            List<Empleado> empleadosPM = empleadoRepository.findEmpleadosPM2();
+            List<Empleado> empleadosPM = empleadoRepository.findEmpleadoByIdPuesto(12);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(empleadosPM, httpStatus);
         } catch (Exception e){
@@ -89,7 +89,7 @@ public class EmpleadoController {
         log.debug("REST request to get Empleado by rol");
         List<Empleado> empleado;
         try{
-            empleado = empleadoRepository.findEmpleadosWithRol2(new Date(System.currentTimeMillis()), role);
+            empleado = empleadoRepository.findEmpleadosWithRol(new Date(System.currentTimeMillis()), role);
         } catch (Exception e){
             log.error(e);
             throw e;

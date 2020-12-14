@@ -130,7 +130,7 @@ export default {
         { text: this.$t('lEndDate'), value: 'proyecto.ffin', align: 'center', sortable: true, filterable: true, width: '7,5%' },
         { text: this.$t('lWarrantyDate'), value: 'proyecto.fgarantia', align: 'center', sortable: true, filterable: true, width: '7,5%' },
         { text: this.$t('lState'), value: 'proyecto.estadopro.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lClient'), value: 'proyecto.cliente.descripcion', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lOffert'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%' },

@@ -1,0 +1,461 @@
+package es.futurespace.intranet.service.proyectos;
+
+import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.proyectos.SavePedidoDTO;
+import es.futurespace.intranet.dto.proyectos.UpdatePedidoDTO;
+import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.Pedido;
+import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.proyectos.OfertasRepository;
+import es.futurespace.intranet.repository.proyectos.PedidoRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEstadosRentabilidadRepository;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.proyectos.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.utils.ValidationService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
+import javax.inject.Inject;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class ProyectoValidationsServiceImpl implements ProyectoValidationsService {
+
+    private static final Logger log = LogManager.getLogger(ProyectoValidationsServiceImpl.class);
+
+    @Inject
+    private OfertasRepository ofertasRepository;
+
+    @Inject
+    private ProyectoRepository proyectoRepo;
+
+    @Inject
+    private PedidoRepository pedidoRepository;
+
+    @Inject
+    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+
+    @Autowired
+    private RentabilidadService rentabilidadService;
+
+//    @Inject
+//    private PeticionesVacacionesController peticionesVacacionesController;
+
+
+    /** Validar el estado del proyecto en funcion de los roles y el estado anterior (bbdd)*/
+    public void validateStatusProject(Proyecto proyectoBDD, PanelProyectoDTO proyectoDTO, Empleado empleadoPersistido) throws IntranetException {
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - validateStatusProject", trid, RequestMethod.GET);
+
+        List<Authority> authorities = empleadoPersistido.getAuthorities();
+        boolean esAdmin = false;
+        boolean esDirector = false;
+        boolean esRC = false;
+        boolean rolRC = false;
+
+        for (Authority authority : authorities) {
+            if (authority.getNombre().equals("ROLE_ADMIN")) {
+                esAdmin = true;
+            } else if (authority.getNombre().equals("ROLE_DIRECTOR")) {
+                esDirector = true;
+            } else if (authority.getNombre().equals("ROLE_RESP_COMERCIAL")) {
+                rolRC = true;
+            }
+        }
+
+        if (((empleadoPersistido.getId().toString()).equals((proyectoBDD.getEmpcomercial().getId().toString()))) && rolRC == true) {
+            esRC = true;
+        }
+
+
+        if ((!proyectoBDD.getEstadopro().getIdEstadosProyecto().equals(proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()))) {
+            if (esDirector == false && esRC == false && esAdmin == false) {
+                throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+            } else {
+                if ((proyectoBDD.getEstadopro().getIdEstadosProyecto() == 3) && ((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() != 4) &&
+                        (proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() != 5) && (proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() != 6) &&
+                        (proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() != 7))
+                        || (proyectoBDD.getEstadopro().getIdEstadosProyecto() == 4 && proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() != 6)
+                        || (proyectoBDD.getEstadopro().getIdEstadosProyecto() == 6 && proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() != 351)
+                        || (proyectoBDD.getEstadopro().getIdEstadosProyecto() == 7 && proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() != null)) {
+                    if (esAdmin == false) {
+                        throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+                    }
+                }
+            }
+
+        }
+
+        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getId().longValue());
+
+        if(proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() == 5 && (ofertas.size() == 0 && proyectoDTO.getOfertasNuevas().size() == 0
+                || proyectoDTO.getOfertasABorrar().size() >= (ofertas.size() + proyectoDTO.getOfertasNuevas().size()))){
+            log.error("[{}] Un proyecto en estado PERDIDA debe llevar asociada una Oferta  {}", empleadoPersistido.getIdEmpleadoCia(), IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NOT_OFFER_ASSOCIATED_IN_LOST_STATUD);
+        }
+    }
+
+    /**Metodo para validar un ProyectoDTO (Proyecto, ofertas, pedidos, etc)*/
+    public void validateProjectDTO(PanelProyectoDTO proyectoDTO)
+            throws IntranetException{
+        String trid = SecurityUtils.getCurrentUserLogin();
+       Empleado empleado = SecurityUtils.getCurrentUser();
+        log.debug("[{}] Validando proyectoDTO [{}]",trid, proyectoDTO);
+
+        if(empleado==null){
+            log.error("[{}] El usuario es nulo. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+
+        // Validamos los campos principales del proyecto
+        if(proyectoDTO.getProyecto() == null){
+            log.error("[{}] El campo Proyecto es nulo. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projectDTONull);
+        }else{
+            validateProyecto(proyectoDTO.getProyecto());
+        }
+
+        // Un proyecto como minimo tiene un empleado en el equipo de trabajo, el propio RT
+        if(proyectoDTO.getEquipo() == null){
+            log.error("[{}] El equipo de trabajo no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projectWorkTeamNull);
+        }
+
+        if(!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) {
+            // Validamos las ofertas
+            validateProyectoEstadosAndPedidos(proyectoDTO);
+
+            // Validamos los Pedidos
+            validateProyectoEstadosAndOfertas(proyectoDTO);
+        }
+    }
+
+
+
+    /**
+     * Metodo para validar un proyecto
+     *
+     * */
+    public void validateProyecto(Proyecto proyecto)
+            throws IntranetException {
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.debug("[{}] Validando proyecto [{}]", trid, proyecto);
+        Empleado empleado = SecurityUtils.getCurrentUser();
+
+        if (ValidationService.isNullOrEmpty(proyecto.getDescripcion())) {
+            log.error("[{}] El campo Descripcion no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecNameNull);
+        }
+
+        if (ValidationService.containsSpecialCharacters(proyecto.getDescripcion())) { // solo para los nuevos proyectos
+            log.error("[{}] El campo Descripcion contiene caracteres especiales. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecInvalidCharacters);
+        }
+
+        // Validamos las fechas del proyecto
+        if((proyecto.getFinicio()== null)||(proyecto.getFfin()==null)){
+            log.error("[{}] El campo Fecha inicio o el campo fecha fin no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecFInicioFFinNull);
+        }
+        else if(proyecto.getFgarantia()==null && proyecto.getEstadopro().getIdEstadosProyecto()==351 && (!empleado.hasAuthority(new Authority("ROLE_ADMIN")))){ // La fecha de garantia no es obligatoria hasta que el proyecto esta en estado finalizado
+            log.error("[{}] El campo Fecha Garantia no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecFGarantiaNull);
+        }
+        else{
+            if(ValidationService.isDateRangeValid(proyecto.getFinicio())||ValidationService.isDateRangeValid(proyecto.getFfin())||ValidationService.isDateRangeValid(proyecto.getFgarantia())){
+                if(!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) {
+                    validateProyectoFechas(proyecto);
+                }
+            }
+            else{
+                log.error("[{}] El campo Fecha inicio o el campo Fecha fin o el campo Fecha garantia estan fuera de rango. Lanzando {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecFInicioFFinOutofRange);
+            }
+        }
+
+        if(proyecto.getCliente()== null){
+            log.error("[{}] El campo Cliente no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecClientNUll);
+        }
+
+        if(proyecto.getLugar()==null){
+            log.error("[{}] El campo Lugar no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecPlaceNUll);
+        }
+
+        if(proyecto.getTipoDesarrollo()==null){
+            log.error("[{}] El campo Tipo Desarrollo no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecTipoDesarrolloNUll);
+        }
+
+        if(proyecto.getTipoGestorDocumental()==null){
+            log.error("[{}] El campo Tipo Gestor Tipo Documental no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecTipoGestorDocumentalNUll);
+        }
+
+        if(proyecto.getTipoproyecto()==null){
+            log.error("[{}] El campo Tipo Proyecto no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecTipoProyectoNUll);
+        }
+
+        if(proyecto.getUnidadEjecucion()==null){
+            log.error("[{}] El campo Unidad de Ejecucion no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecUnidadEjecucionNUll);
+        }
+
+        if(proyecto.getProyectopadre()==null && proyecto.getId()!=0){
+            log.error("[{}] El campo Proyecto Padre no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecFatherNUll);
+        }
+
+    }
+
+    /** Validar las fechas de proyecto */
+    public void validateProyectoFechas(Proyecto proyecto) throws IntranetException{
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - validateStatusProject", trid, RequestMethod.GET);
+
+        boolean esHijo = proyectoRepo.isProyectHijo(proyecto.getId());
+        boolean esPadre = proyectoRepo.isProyectFather(proyecto.getId());
+        log.debug("[{}] Validando fechas de proyecto [{}]", trid, proyecto);
+
+        // Comprobamos que la fecha de inicio es igual al dia actual o posterior, nunca inferior
+        if(ValidationService.isDateAfterOrEqualToday(proyecto.getFinicio())|| proyecto.getFalta()!=null){
+            // Comprobamos que la fecha de inicio es anterior a la fecha de fin
+            if(ValidationService.isDate1AfterDate2(proyecto.getFinicio(),proyecto.getFfin())){
+                log.error("[{}] La fecha de inicio es superior a la fecha fin. Lanzando {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecFInicioSmallerFFin);
+            }
+            if(proyecto.getFgarantia()!=null){
+                //Comprobamos que la fecha de fin es inferior a la fecha de garantia
+                if(ValidationService.isDate1AfterDate2(proyecto.getFfin(),proyecto.getFgarantia())){
+                    log.error("[{}] La fecha de fin es superior a la fecha garantia. Lanzando {}", trid, IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.projecFFinBiggerFGarantia);
+                }
+            }
+            // Si un proyecto es hijo o padre validamos las fechas con respecto las de su familiar
+            if(proyecto.getId()!=null && proyecto.getProyectopadre() != null) {
+                if (proyecto.getId() != 0) {
+                    if (proyecto.getProyectopadre().getId() != 0) {
+                        validateProyectoFechasHijoPadre(proyecto, esHijo, esPadre);
+                    }
+                }
+            }
+        }
+        else{
+            log.error("[{}] La fecha de inicio es inferior a la fecha actual. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecFInicioSmallerFActual);
+        }
+
+        // Validamos si se esta cambiando la fecha de fin del proyecto a una inferior a la fecha de hoy (solo llega hasta aqui si no eres admin)
+        Proyecto proyectoBBDD = proyectoRepo.findById(proyecto.getId()).orElse(null);
+        if(proyectoBBDD != null){
+            if(!(proyectoBBDD.getFfin().equals(proyecto.getFfin()))){// la fecha de fin ha cambiado
+                if (!ValidationService.isDateAfterOrEqualToday(proyecto.getFfin())){
+                    // la fecha de fin es anterior a hoy (no puede ser si no eres admin)
+                    throw new IntranetException(ErroresEnum.projecFFinSmallerFActual);
+                }
+            }
+        }
+
+    }
+
+    /** Metodo para validar las fechas de los proyectos Padre-Hijo */
+    public void validateProyectoFechasHijoPadre(Proyecto proyecto,boolean esHijo, boolean esPadre) throws IntranetException {
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - validateStatusProject", trid, RequestMethod.GET);
+
+        log.debug("[{}] Validando fechas de proyecto Padre e Hijo [{}]", trid, proyecto);
+        if (esPadre && esHijo && proyecto.getId() != 0 && proyecto.getProyectopadre().getId() != 0) {
+            log.error("[{}] Hay un problema con el proyecto Padre - Hijo. Lanzando {}", trid, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.projecFatherSonValidation);
+        }
+        if (esHijo) {
+            // La fecha de inicio de un proyecto hijo (Cuyo padre no sea el 0) debe ser mayor a la  fecha inicio de su padre
+            if (ValidationService.isDate1BeforeDate2(proyecto.getFinicio(), proyecto.getProyectopadre().getFinicio())) {
+                log.error("[{}] La fecha de inicio del  proyecto hijo es menor que la del padre. Lanzando {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecFatherFInicioSmallerSonFInicio);
+            }
+            // En el caso de la fecha de garantia y fin
+            // como se le da la opcion al usuario a modificar la del padre no tiene sentido validarlo
+        }
+        if (esPadre){
+            List<Proyecto> listaProyectosHijos = proyectoRepo.getProyectosHijosCompletos(proyecto.getId());
+            Date greatterDateFechaGarantia = new Date(0);               // Mayor fecha de Garantia entre los hijos
+            Date smallerDateFechaInicio = new Date(64060588800000L);    // Menor fecha de Inicio entre los hijos
+            Date greatterDateFechaFin = new Date(0);                    // Mayor fecha de Fin entre los hijos
+            for (Proyecto proyectoAux : listaProyectosHijos) {
+                if (proyectoAux.getFgarantia() != null) {
+                    if (greatterDateFechaGarantia.before(proyectoAux.getFgarantia())) {
+                        greatterDateFechaGarantia = proyectoAux.getFgarantia();
+                    }
+                }
+                if (proyectoAux.getFinicio() != null) {
+                    if (smallerDateFechaInicio.after(proyectoAux.getFinicio())) {
+                        smallerDateFechaInicio = proyectoAux.getFinicio();
+                    }
+                }
+                if (proyectoAux.getFfin() != null) {
+                    if (greatterDateFechaFin.before(proyectoAux.getFfin())) {
+                        greatterDateFechaFin = proyectoAux.getFfin();
+                    }
+                }
+            }
+            //
+            if (ValidationService.isDate1BeforeDate2(proyecto.getFgarantia(), greatterDateFechaGarantia)) {
+                log.error("[{}] La fecha de garantía del  proyecto padre es menor a la mayor fecha de garantía de sus hijos. Lanzando {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecFatherFGarantiaSmallerSonFGarantia);
+            }
+            if (ValidationService.isDate1BeforeDate2(proyecto.getFfin(), greatterDateFechaFin)) {
+                log.error("[{}] La fecha de fin del  proyecto padre es menor a la mayor fecha fin de sus hijos. Lanzando {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecFatherFFinSmallerSonFFin);
+            }
+            if (ValidationService.isDate1AfterDate2OrEquals(proyecto.getFinicio(), smallerDateFechaInicio)) {
+                log.error("[{}] La fecha de inicio del  proyecto padre es mayor o igual  que la del hijo. Lanzando {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecFatherFInicioSmallerSonFInicio2);
+            }
+        }
+    }
+
+    /** Metodo para validar las ofertas de un proyecto para que sean coherentes con el estado del proyecto */
+    public void validateProyectoEstadosAndOfertas(PanelProyectoDTO proyectoDTO)
+            throws IntranetException {
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.debug("[{}] Validando ofertas del Proyecto [{}]", trid, proyectoDTO);
+
+        List<Ofertas> newOfertas = proyectoDTO.getOfertasNuevas();
+        List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
+        List<Ofertas> updateOfertas = proyectoDTO.getOfertasEditadas();
+        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getId().longValue());
+
+        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==4)){//acuerdo
+            if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado acuerdo no tiene insertada oferta {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoNoOffer);
+            }
+            if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado acuerdo tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoNoOffer);
+            }
+        }
+        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==6)){//Pedido
+            if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado Pedido no tiene insertada oferta {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
+            }
+            if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado Pedido tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
+            }
+        }
+
+    }
+
+    /** Metodo para validar los Pedidos de un proyecto para que sean coherentes con el estado del proyecto */
+    public void validateProyectoEstadosAndPedidos(PanelProyectoDTO proyectoDTO) // Un proyecto solo tiene que tener pedido en estado pedido
+            throws IntranetException {
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.debug("[{}] Validando Pedidos del Proyecto [{}]", trid, proyectoDTO);
+
+        List<SavePedidoDTO> newPedidos= proyectoDTO.getPedidosNuevos();
+        List<Long> deletePedidos = proyectoDTO.getPedidosAEliminar();
+        List<UpdatePedidoDTO> updatePedidos = proyectoDTO.getPedidosEditados();
+        if (updatePedidos == null){
+            updatePedidos = new ArrayList<>();
+        }
+        if (newPedidos == null){
+            newPedidos = new ArrayList<>();
+        }
+        List<Pedido> pedidos = pedidoRepository.findActiveByIdPro(proyectoDTO.getProyecto().getId().longValue());
+
+
+        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==4)){//acuerdo
+            if((!pedidos.isEmpty()) && (deletePedidos.isEmpty())){
+                log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoWithPedido);
+            }
+            if((!deletePedidos.isEmpty()) && ((!updatePedidos.isEmpty())||(!newPedidos.isEmpty()))){
+                log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoWithPedido);
+            }
+        }
+
+        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==6)){//Pedido
+            if((pedidos==null || (pedidos.isEmpty()))  && (!updatePedidos.isEmpty()) && newPedidos.isEmpty()){
+                log.error("[{}] Un proyecto en estado Pedido no tiene insertada pedido {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
+            }
+            if(pedidos!=null && (!pedidos.isEmpty()) && (!deletePedidos.isEmpty()) && updatePedidos.isEmpty() && newPedidos.isEmpty()){
+                log.error("[{}] Un proyecto en estado Pedido tiene pedido pero se le va a borrar y no hay otro insertado para actualizar {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
+            }
+        }
+
+    }
+
+    /** Se valida el tipo de proyectos para la rentabilidad */
+    public void validateTipoProyecto(PanelProyectoDTO proyectoDTO, Proyecto proyectoBDD) throws  IntranetException{
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}]  - validarTipoProyecto", trid);
+        Empleado empleado = SecurityUtils.getCurrentUser();
+        //Obtenemos si hay datos de rentabilidad para tal proyecto
+        RtEstadosRentabilidad rtEstadosRentabilidad = rtEstadosRentabilidadRepository.getOne(proyectoDTO.getProyecto().getId().longValue());
+        if(proyectoBDD != null){
+            if (!empleado.hasAuthority(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
+                    proyectoDTO.getProyecto().getTipoproyecto().getIdTipoProyecto() != 1 && proyectoBDD.getTipoproyecto().getIdTipoProyecto() == 1) {
+                log.error("[{}] Cuando el tipo de proyecto es cliente y hay datos de rentabilidad," +
+                        " exclusivamente puede cambiar el tipo de proyecto a otro Administración {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecTypeClientWithRentData);
+            }
+            //En el caso de que Admin camnbie de Cliente a Interno o Inversión se deben eliminar los datos de rentabilidad
+            if(empleado.hasAuthority(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
+                    proyectoDTO.getProyecto().getTipoproyecto().getIdTipoProyecto() != 1 && proyectoBDD.getTipoproyecto().getIdTipoProyecto() == 1){
+                rentabilidadService.deleteRentabilidad(proyectoDTO.getProyecto().getId());
+            }
+        }
+    }
+
+    //TODO:  Hasta la finalizacion del refactor de vacaciones esta validacion no se puede hacer en la v3
+    /** Metodo para validar que el RT del proyecto no tenga vacaciones para validar del proyecto en el caso de que
+     * modifique fecha fin o RT del propio proyecto*/
+    public void validateVacacionesProyecto(PanelProyectoDTO proyectoDTO) throws Exception{
+//        String trid = SecurityUtils.getCurrentUserLogin();
+//        log.debug("[{}] Validando vacaciones para el proyecto [{}]",trid, proyectoDTO);
+//
+//        Proyecto proyectoEnBDD = proyectoRepo.findById(proyectoDTO.getProyecto().getId()).orElse(null);
+//
+//        //Se obtienen la vacaiones que tiene pendiente de validar el Responsable Técnico del proyecto
+//        ResponseEntity<List<Auxiliar>> vacacionesPorValidar =  peticionesVacacionesController.getEmpleadoVac(proyectoEnBDD.getEmpresponsable().getId());
+//
+//        //Variable auxiliar que será true en el caso de que haya validaciones de vacaciones pendientes para el proyecto que
+//        // se estaá guardando
+//        boolean vacacionesPendientesDeProyecto = false;
+//
+//        //Se localizan las validaciones pendientes para el proyecto actual
+//        for(Auxiliar aux : vacacionesPorValidar.getBody()){
+//            long idProyectoVacaciones = Long.parseLong(aux.getCampo2());
+//            if(idProyectoVacaciones == proyectoDTO.getProyecto().getId()){
+//                vacacionesPendientesDeProyecto = true;
+//            }
+//        }
+//        // No se permite guardar el proyecto en el caso de que existan validaciones pendientes, y se haya modificado
+//        // el Responsable Técnico y/o la fecha fin
+//        if(vacacionesPendientesDeProyecto && ( (!proyectoEnBDD.getEmpresponsable().getId().equals(proyectoDTO.getProyecto().getEmpresponsable().getId())) ||
+//                (! DateUtils.isSameDay(proyectoEnBDD.getFfin(),proyectoDTO.getProyecto().getFfin())) )){
+//            log.error("[{}] Vacaciones pendientes de validar. Lanzando {}", trid, IntranetException.class.getSimpleName());
+//            throw new IntranetException(ErroresEnum.projecChangeRTValidation);
+//        }
+    }
+
+
+} // fin

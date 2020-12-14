@@ -22,8 +22,9 @@ public class EmpleadoPorManagerServiceImpl implements EmpleadoPorManagerService{
 
     @Override
     public List<Empleado> getAllManager() throws IntranetException {
-        List<Integer> idCias = empleadoPorManagerRepository.findIdEmpleadosManager();
-        System.out.println(idCias);
-        return empleadoRepository.findEmpleadosRoles();
+//        List<Integer> idCias = empleadoPorManagerRepository.findIdEmpleadosManager();
+//        System.out.println(idCias);
+//        return empleadoRepository.findEmpleadosRoles();
+        return new ArrayList<Empleado>();
     }
 }

@@ -8,7 +8,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.sql.Date;
 import java.util.List;
 
 /**
@@ -30,6 +29,16 @@ public class RolesServiceImpl implements RolesService{
     public List<Empleado> getAllRolesEmpleados(String userLoggedIn) {
         List<Integer> idCias = rolesRepository.findIdEmpleadosNotUser();
         System.out.println(idCias);
-        return empleadoRepository.findEmpleadosRoles();
+        return empleadoRepository.findEmpleadosNotOnlyUser();
+    }
+
+    @Override
+    public List<Empleado> getAllRolesEmpleadosExcept(Integer idRol, String userLoggedIn) {
+
+        if(idRol == 8){
+            return empleadoRepository.findEmpleadosNotOnlyUser();
+        }else{
+            return empleadoRepository.findEmpleadosRolesExcept(idRol);
+        }
     }
 }

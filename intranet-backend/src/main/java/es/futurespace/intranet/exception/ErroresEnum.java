@@ -54,6 +54,76 @@ public enum ErroresEnum {
     ID_RESPONSABLE_COMERCIAL_NOT_NULL("1311","ID del responsable comercial no puede ser nulo"),
     OFERTA_NOT_FOUND("1312", "Oferta no encontrada"),
 
+    InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
+    InvalidClientId("1301","Código de Cliente no válido"),
+    InvalidClientPmTam("1302","Código de Cliente existente pero el usuario no es PM ni TAM de dicho Cliente"),
+    NotProjectsFounds("1303","No se han encontrado proyectos que cumplan los filtros de busqueda"),
+    NotOfferAssociatedInLostStatud("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
+    SendingMailError("1305","Se ha producido un error al enviar un correo"),
+    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
+    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
+    RentAvanceGrade("1308","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto." +
+            "La suma del Grado de Avance debe ser del 100%."),
+    RentTotalProyectoAndDistribucionIngresosValidation("1309","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. " +
+            "El TOTAL PROYECTO de la distribución de ingresos inicial siempre tiene que ser igual al valor de la oferta"),
+    RentMinimoObjetivoValidation("1310","El valor de la Rentabilidad Mínima Objetivo no es válido"),
+    RentMinimoObjetivoValorOfertaValidation("1311","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad mínima objetivo, el valor Oferta y la rentabilidad inicial son campos obligatorios."),
+    RentRInicialMayorRMinimaValidation("1312","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial debe ser mayor a la rentabilidad mínima objetivo."),
+    RentRInicialNoNegativeValidation("1313","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial no puede ser negativa."),
+    RentValorOfertaNoNegativeValidation("1314","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta no puede ser negativo."),
+    RentValorOfertaPadreValidation("1315","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto Padre no puede ser nulo"),
+    RentValorOfertaHijoValorOfertaPadreValidation("1316","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto hijo no puede superar el Valor oferta del padre"),
+    RenStatusProjectEstadosRentValidation("1317","Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA "),
+    RenEjecucionDataValidation("1318","Error al guardar los datos de Ejecución."),
+    UserNotFound("1319","Usuario no encontrado"),
+    projectDTONull("1320","Los datos del proyecto no pueden ser nulos"),
+    projectWorkTeamNull("1321","El equipo de trabajo de un proyecto no puede estar vacio"),
+    projecNameNull("1322","El nombre de un proyecto no puede ser nulo ni estar vacio"),
+    projecInvalidCharacters("1323","El campo nombre de proyecto no puede contener los caracteres: \\\\ // * ? \\\" < > | "),
+    projecFInicioFFinNull("1324","Un Proyecto siempre tiene que tener una fecha inicio y una fecha fin"),
+    projecFGarantiaNull("1325","Un Proyecto siempre tiene que tener una fecha Garantia si esta en estado Finalizado"),
+    projecFInicioFFinOutofRange("1326","El campo Fecha inicio o el campo Fecha fin o el campo Fecha garantia estan fuera de rango"),
+    projecClientNUll("1327","Un Proyecto siempre tiene que tener especificado un cliente aunque sea la propia compañia"),
+    projecPlaceNUll("1328","Un Proyecto siempre tiene que tener especificado un lugar"),
+    projecTipoDesarrolloNUll("1329","Un Proyecto siempre tiene que tener especificado un Tipo Desarrollo"),
+    projecTipoGestorDocumentalNUll("1330","Un Proyecto siempre tiene que tener especificado un Tipo Gestor Documental"),
+    projecTipoProyectoNUll("1331","Un Proyecto siempre tiene que tener especificado un Tipo Proyecto"),
+    projecUnidadEjecucionNUll("1332","Un Proyecto siempre tiene que tener asignada una Unidad de Ejecucion"),
+    projecFatherNUll("1333","Un Proyecto siempre tiene que tener un Proyecto Padre a excepcion del Proyecto 0"),
+    projecFInicioSmallerFFin("1334","La fecha de inicio no puede ser mayor que la fecha fin"),
+    projecFFinBiggerFGarantia("1335","La fecha de fin no puede ser mayor que la fecha garantia"),
+    projecFInicioSmallerFActual("1336","La fecha de inicio no puede ser inferior a la fecha actual"),
+    projecFFinSmallerFActual("1337","La fecha de fin no puede cambiar a un dia menor al dia de hoy"),
+    projecFatherSonValidation("1338","Un Proyecto cuyo Padre no sea el 0 no puede ser Padre de otro Proyecto. Si un Proyecto es hijo de un proyecto distinto del 0 no puede ser Padre de otro proyecto."),
+    projecFatherFInicioSmallerSonFInicio("1339","La fecha de Inicio del proyecto Hijo no puede ser inferior a la del padre"),
+    projecFatherFGarantiaSmallerSonFGarantia("1340","La fecha de garantía de un proyecto padre (Que no sea el 0) debe ser mayor o igual a la mayor fecha de garantía de sus hijos"),
+    projecFatherFFinSmallerSonFFin("1341","La fecha de fin de un proyecto padre (Que no sea el 0) debe ser mayor o igual a la mayor fecha fin de sus hijos"),
+    projecFatherFInicioSmallerSonFInicio2("1342","La fecha de inicio de un proyecto padre (Que no sea el 0) debe ser menor a la menor fecha inicio de sus hijos"),
+    projecAcuerdoNoOffer("1343","Un Proyecto en estado Acuerdo siempre tiene que tener una oferta"),
+    projecPedidoNoOffer("1344","Un Proyecto en estado Pedido siempre tiene que tener una oferta"),
+    projecAcuerdoWithPedido("1345","Un Proyecto en estado Acuerdo no puede tener pedido asociado"),
+    projecPedidoNoPedido("1346","Un Proyecto en estado Acuerdo no puede tener pedido asociado"),
+    projecTypeClientWithRentData("1347","Un proyecto de tipo cliente y con datos de rentabilidad, " +
+            "únicamente puede modificar el tipo de proyecto Administración."),
+    projecChangeRTValidation("1348","No se puede guardar el proyecto con cambios de Responsable " +
+            "Técnico o Fecha Fin hasta que se validen las vacaciones de sus empleados"),
+    projecDeletePedidoPermitsValidation("1349","Error durante el guardado, No ha sido posible guardar el pedido" +
+            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
+            " Debe ser administrador, director o el responsable comercial del proyecto"),
+    projecDeletePedidoLoggedUserValidation("1350","Error durante el guardado, No ha sido posible guardar el pedido" +
+            " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
+    projecDeletePedidoGeneralError("1351","Error durante el guardado, No ha sido posible eliminar el pedido asociado"),
+    projecDeletePedidoDatesError("1352","Error durante el guardado, No ha sido posible guardar el pedido" +
+            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
+    projecDeletePedidoPermitsError("1353","Error durante el guardado, No ha sido posible guardar el pedido" +
+            " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
+            " Debe ser administrador, director o el responsable comercial del proyecto"),
+    projecPedidoSaveGeneralError("1354","Se ha encontrado un error durante el guardado del pedido"),
+    projecOfertaLoggedUserError("1355","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
+            " perteneciente al proyecto. Error Empleado logeado"),
+    projecOfertaGeneralError("1356","Se ha encontrado un error durante el guardado de las ofertas"),
+    projecValidadoresGeneralError("1357","Se ha encontrado un error durante Guardar o modificar los valdadores"),
+
     //Modulo Solicitudes (1400 - 1499)
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401","Error al actualizar la cuenta del empleado"),
     ERROR_EMPLOY_SHOW_BANK_ACCOUNT("1402","Error al mostrar la cuenta del empleado"),
