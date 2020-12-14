@@ -72,14 +72,14 @@ public interface EmpleadoRepository extends JpaRepository<Empleado, Long> {
   @Query(nativeQuery = true, value = "SELECT ID_TIPOCAT FROM EM_EMPLEADOS_H WHERE ID_EMPLEADO_CIA=:idCia AND ID_TIPOCAT <> :categoriaActual AND F_MODI >= :fechaIa ORDER BY F_MODI ASC LIMIT 1")
   public Long findTipoCategoriaHistorico(@Param("idCia")Integer idCia, @Param("categoriaActual")Long categoriaActual, @Param("fechaIa")Date fechaIa);
 
-  @Query("SELECT new Empleado (e) FROM Empleado e "
+  @Query("SELECT e FROM Empleado e "
           + " WHERE e.puestos not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
           + " AND e.idEmpleadoCia IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol not in (8))"
           + " ORDER BY e.idEmpleadoCia ASC")
   List<Empleado> findEmpleadosNotOnlyUser();
 
 
-  @Query("SELECT new Empleado (e) FROM Empleado e "
+  @Query("SELECT e FROM Empleado e "
           + " WHERE e.puestos not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
           + " AND e.idEmpleadoCia NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (:idRol))"
           + " ORDER BY e.idEmpleadoCia ASC")
