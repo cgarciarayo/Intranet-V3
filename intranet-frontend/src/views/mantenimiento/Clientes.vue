@@ -85,6 +85,7 @@
                       </v-row>
                       <v-row>
                         <v-col cols="3">
+                          <!--
                           <v-country-select
                               class = v-select
                               v-model.trim="editedItem.pais"
@@ -93,8 +94,10 @@
                               countryName="true"
                               :placeholder="$t('lRequiredPlaceholder')"
                           />
+                          -->
                         </v-col>
                         <v-col cols="3">
+                          <!--
                           <v-region-select
                               className = v-select
                               v-model.trim="editedItem.provincia"
@@ -105,6 +108,7 @@
                               regionName="true"
                               defaultRegion="Madrid"
                           />
+                          -->
                         </v-col>
                         <v-col cols="6">
                           <v-text-field
@@ -233,15 +237,15 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
-import {VCountrySelect} from '@timbouc/vuetify-country-region-input'
-import {VRegionSelect} from '@timbouc/vuetify-country-region-input'
+//import {VCountrySelect} from '@timbouc/vuetify-country-region-input'
+//import {VRegionSelect} from '@timbouc/vuetify-country-region-input'
 
 export default {
   name: 'clientes',
   components: {
     empleadoSelector,
-    VCountrySelect,
-    VRegionSelect
+    //VCountrySelect,
+    //VRegionSelect
   },
   data () {
     return {
@@ -302,13 +306,13 @@ export default {
       },
       // TODO: Cambiar value al terminar de refactorizar
       headers: [
-        { text: this.$t('lCode'), value: 'id', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'descripcion', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lArea'), value: 'area', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lType') + ' ' + this.$t('Cliente'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lSector'), value: 'subSector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lEmployeeTam'), value: 'empleadoTam.email', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lSector'), value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lEmployeeTam'), value: 'empleadoTAM.email', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
     }
@@ -320,8 +324,40 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+
+      this.editedItem.empleadoTAM = {
+        idCiaEmpleado: item.idCiaEmpleado,
+        email: item.email
+      }
+
       this.dialogSave = true
     },
+    /*
+    assignEditedItemFields(item){
+      this.editedItem.idCliente = item.idCliente
+      this.editedItem.nombre = item.nombre
+      this.editedItem.cif = item.cif
+      this.editedItem.direccion = item.direccion
+      this.editedItem.codigoPostal = item.codigoPostal
+      this.editedItem.localidad = item.localidad
+      this.editedItem.provincia = item
+          direccion: '',
+          codigoPostal: '',
+          localidad:'',
+          provincia: '',
+          pais: '',
+          telf1: '',
+          telf2: '',
+          fax: '',
+          area: '',
+          web: '',
+          exCliente: false,
+          empleadoTAM: {idCiaEmpleado: null, email:''},
+      tipoCliente: {idTipoCliente: null, nombre:''},
+      sector: {idSector: null, nombre:''},
+    }
+    ,
+     */
     close () {
       this.dialogSave = false
         this.editedItem = Object.assign({}, this.defaultItem)
@@ -340,19 +376,15 @@ export default {
     },
     retrieveClientes () {
       this.elements = []
-      clientesService.getClientes()
+      clientesService.getAllClientes()
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
+            console.log(response.data)
           })
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
           })
-    },
-    hideEmpleadoSelector(empleado){
-      console.log(empleado)
-      this.dialogEmpleadoSelector = false
     },
     retrieveSectores () {
       sectoresService.retrieveSectors(true)

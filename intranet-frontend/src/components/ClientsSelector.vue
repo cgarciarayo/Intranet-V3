@@ -84,7 +84,7 @@ export default {
   methods: {
     getClientes () {
       console.log('Llamada a getClientes')
-      clientesService.getClientes()
+      clientesService.getAllClientes()
           .then((response) => {
             this.clientes = response.data
           })

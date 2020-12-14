@@ -30,10 +30,11 @@
             :items="empleados"
             :single-select="true"
             show-select
-
             class="elevation-1"
             :search="search"
             :footer-props="footerProps"
+            item-key="idEmpleadoCia"
+            return-object
         >
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
@@ -83,6 +84,10 @@ export default {
         idCiaEmpleado: null,
         email: ''
       },
+      defaultEmpleado: {
+        idCiaEmpleado: null,
+        email: ''
+      },
       headers: [
         { text: this.$t('lCode'), value: 'idEmpleadoCia', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
@@ -105,12 +110,12 @@ export default {
     },
     close(){
       this.$emit('closeDialog')
-      Object.assign(this.selectedEmpleado, {})
+      this.selectedEmpleado = this.defaultEmpleado
       this.$refs.form.reset()
     },
     save(){
       this.$emit('closeDialog', this.selectedEmpleado)
-      Object.assign(this.selectedEmpleado, {})
+      this.selectedEmpleado = this.defaultEmpleado
       this.$refs.form.reset()
     }
   },
