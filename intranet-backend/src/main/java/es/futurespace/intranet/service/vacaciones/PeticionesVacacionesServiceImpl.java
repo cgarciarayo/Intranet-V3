@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -10,6 +9,11 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
 import java.util.List;
 
 /**
@@ -24,18 +28,19 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
     @Autowired
     private PeticionesVacacionesRepository peticionesVacacionesRepository;
 
-    private Empleado empleado;
-
     /**
      * Metodo que devuelve todas las peticiones de vacaciones del año en curso
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return peticionesVacacionesList lista de las peticiones de vacaciones
      */
     @Override
-    public List<EmPeticionesVacaciones> getAllPeticionesVacacionesAñoEnCurso(String userLoggedIn) {
+    public List<EmPeticionesVacaciones> getAllRequestHollidayCurrentYear(String userLoggedIn) {
         try{
             Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-            List<EmPeticionesVacaciones> peticionesVacacionesList = peticionesVacacionesRepository.findPeticionesVacacionesAñoEnCurso(idCiaEmpleado);
+            LocalDate date = LocalDate.now();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy");
+            String year = date.format(formatter);
+            List<EmPeticionesVacaciones> peticionesVacacionesList = peticionesVacacionesRepository.findRequestHollidayCurrentYear(idCiaEmpleado, year);
             log.debug("[{}] peticionesVacacionesList.size = {}", userLoggedIn, peticionesVacacionesList.size());
             if(log.isTraceEnabled()){
                 peticionesVacacionesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));

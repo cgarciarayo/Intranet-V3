@@ -13,9 +13,9 @@
               <v-col>
                 <div class="ma-5">
                   <v-card-title>
-                    <v-icon>event</v-icon>
-                    <v-card-title>
-                      Listado de solicitudes
+                    <v-icon large>event</v-icon>
+                    <v-card-title style="font-size:3ex">
+                      <span>{{ $t('tListRequests') }} - {{this.elements[0].idCiaEmpleado}}</span>
                   </v-card-title>
                   <v-spacer></v-spacer>
                   <v-btn 
@@ -24,15 +24,29 @@
                     @click="requestVacation()"
                     >
                     <v-icon medium>mdi-plus</v-icon>
-                    SOLICITAR
+                    <span>{{ $t('bRequest') }}</span>
                   </v-btn>
+                </v-card-title>
+                <v-card-title>
+                  <v-text-field
+                    v-model="search"
+                    class="mr-6"
+                    append-icon="mdi-magnify"
+                    :label="$t('lFilterRequest')"
+                    single-line
+                    hide-details
+                  ></v-text-field>
+                  <v-spacer></v-spacer>
+                  <v-spacer></v-spacer>
                 </v-card-title>
                 <v-divider></v-divider>
                 <v-data-table
                   :headers="headers"
                   :items="elements"
+                  :search="search"
                   :loading="this.elements.length === 0?true:false"
                   :loading-text="$t('lLoading')"
+                  sort-by="fechaAlta"
                   :footer-props="footerProps"
                   >
                 </v-data-table>
@@ -45,7 +59,7 @@
           <v-card tile elevation="4">
             <v-card-title>
               <v-card-text align="center" style="font-size:3ex">
-                Dias consumidos
+                <span>{{ $t('tDaysConsumed') }}</span>
               </v-card-text>
             </v-card-title>
             <v-card-text align="center">
@@ -81,6 +95,8 @@ export default {
   data () {
     return {
       elements: [],
+      datesArray: [],
+      search: '',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -88,10 +104,10 @@ export default {
       headers: [
         { text: this.$t('lStartDate'), value: 'fechaInicio'},
         { text: this.$t('lEndDate'), value: 'fechaFin'},
-        { text: this.$t('lDescription'), value: 'descripción'},
-        { text: this.$t('lState'), value: 'estado', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lDescription'), value: 'descripcion'},
+        { text: this.$t('lState'), value: 'estadoVacaciones.descripcion', width: '30%' }
       ],
-      showCalendar: false
+      showCalendar: false,
     }
   },
   methods: {
@@ -102,14 +118,30 @@ export default {
       this.elements = []
       solicitudVacacionesService.getRequest()
         .then((response) => {
-          this.elements = response.data
+          this.elements = this.transformData(response.data)
           console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
           this.showErrorMessage()
         })
-    }
+    },
+    transformData (list) {
+      this.datesArray = [] 
+      for (let dates of list) {
+        dates.fechaInicio = dates.fechaInicio.split('-').reverse().join('/')
+        dates.fechaFin = dates.fechaFin.split('-').reverse().join('/')
+        this.datesArray.push(dates)
+      }
+      return this.datesArray
+    },
+    showErrorMessage () {
+      this.$swal({
+        icon: 'error',
+        title: this.$t('tErrorAlert'),
+        text: this.$t('lErrorAlert')
+      })
+    },
   },
   computed: {
     pageTitle: function () {

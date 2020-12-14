@@ -31,17 +31,14 @@ public class PeticionesVacacionesController {
      */
     @GetMapping(value = "/peticionesVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<EmPeticionesVacaciones> getAllPeticionesVacacionesAñoEnCurso() {
+    public List<EmPeticionesVacaciones> getAllRequestHollidayCurrentYear() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - all peticionesVacaciones", userLoggedIn, RequestMethod.GET);
         List<EmPeticionesVacaciones> resultList;
-
-        resultList = peticionesVacacionesService.getAllPeticionesVacacionesAñoEnCurso(userLoggedIn);
-
+        resultList = peticionesVacacionesService.getAllRequestHollidayCurrentYear(userLoggedIn);
         log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
         log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
-
         return resultList;
     }
 }
