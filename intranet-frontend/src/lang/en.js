@@ -52,6 +52,7 @@ const messages = {
     lInitialHour: 'Initial Hour',
     lFilter: 'Filter by name',
     lFilterCiaCode: 'Filter by Cia Code or Name',
+    lFilterRequest: 'Filter by init date, end date, description or state',
     lFilterClients: 'Filter by Code, Name, CIF or Country',
     lFilerValores: 'Filter by Descripction o el Type',
     lFooterOf: 'of',
@@ -124,6 +125,7 @@ const messages = {
     // ====== TITLES ======
     tAssignRoles: 'Assign Roles',
     tBadUserPass: 'Wrong user or password',
+    tDaysConsumed: 'Days consumed',
     tSelectClient:'Select Client',
     tSelectEmployee:'Select Employee',
     tDeleteItem: 'Cancel record',
@@ -150,6 +152,7 @@ const messages = {
     tEstadosProyecto: 'Proyect State',
     tGestionProyectos:'Proyect Management',
     tIntranet: 'Future Space',
+    tListRequests: 'List of requests',
     tMantenimientoAlarmas: 'Alarms Management',
     tMantenimientoCalendario: 'Calendary',
     tMantenimientoClientes: 'Clients Management',
@@ -202,7 +205,8 @@ const messages = {
     bLogin: 'Login',
     bSave: 'Save',
     bSearch: 'Search',
-    bExport: 'Export'
+    bExport: 'Export',
+    bRequest: 'Request',
 }
 
 export default messages

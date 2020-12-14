@@ -66,6 +66,7 @@ const messages = {
     lInitialDate: 'Fecha de Inicio',
     lInitialHour: 'Hora de Inicio',
     lFilter: 'Para filtrar escriba el nombre',
+    lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
     lFilterCiaCode: 'Para filtrar escriba el Código Cia o Nombre',
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
     lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
@@ -139,6 +140,7 @@ const messages = {
     // ====== TITLES ======
     tAssignRoles: 'Asignar Roles',
     tBadUserPass: 'Usuario o contraseña incorrectos',
+    tDaysConsumed: 'Días consumidos',
     tSelectClient:'Seleccionar Cliente',
     tSelectEmployee:'Seleccionar Empleado',
     tDeleteItem: 'Dar de baja el registro',
@@ -164,6 +166,7 @@ const messages = {
     tErrorAlert: 'Error',
     tGestionProyectos:'Gestion de Proyectos',
     tIntranet: 'Future Space',
+    tListRequests: 'Listado solicitudes',
     tMantenimientoAlarmas: 'Mantenimiento Alarmas',
     tMantenimientoCalendario: 'Calendario',
     tMantenimientoClientes: 'Mantenimiento Clientes',
@@ -220,7 +223,8 @@ const messages = {
     bLogin: 'Login',
     bSave: 'Guardar',
     bSearch: 'Buscar',
-    bExport: 'Exportar'
+    bExport: 'Exportar',
+    bRequest: 'Solicitar',
 }
 
 export default messages
