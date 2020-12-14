@@ -96,7 +96,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
 
         }
 
-        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getId().longValue());
+        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getId());
 
         if(proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() == 5 && (ofertas.size() == 0 && proyectoDTO.getOfertasNuevas().size() == 0
                 || proyectoDTO.getOfertasABorrar().size() >= (ofertas.size() + proyectoDTO.getOfertasNuevas().size()))){
@@ -336,7 +336,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
         List<Ofertas> newOfertas = proyectoDTO.getOfertasNuevas();
         List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
         List<Ofertas> updateOfertas = proyectoDTO.getOfertasEditadas();
-        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getId().longValue());
+        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getId());
 
         if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==4)){//acuerdo
             if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){

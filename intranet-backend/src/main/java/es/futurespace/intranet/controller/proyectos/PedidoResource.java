@@ -43,7 +43,7 @@ public class PedidoResource {
             method = RequestMethod.GET,
             produces = MediaType.ALL_VALUE)
     @ResponseBody
-    public Boolean puedeSubirPedido(@NotNull @RequestParam("idPro") long idProyecto){
+    public Boolean puedeSubirPedido(@NotNull @RequestParam("idPro") Integer idProyecto){
         log.info("es.futurespace.intranet.controller.GestionProyectos.PedidoResource.puedeSubirPedido");
       return pedidosProyectoService.puedeSubirPedido(idProyecto);
     }

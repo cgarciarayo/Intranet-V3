@@ -30,7 +30,7 @@ import java.util.List;
 public class OfertasServiceImplTest {
 
   private final static String USER_LOGGED_IN = "user";
-  private final static Long ID_PROJECT = 865L;
+  private final static Integer ID_PROJECT = 865;
   private final static Integer N_OFERTA = 1;
   private final static Integer N_VERSION = 2;
   private final static Integer N_REVISION = 3;
@@ -52,7 +52,7 @@ public class OfertasServiceImplTest {
   @Test
   public void givenNullIdProyectoWhenFindOfertasByProyectoThrowsException(){
     //Given
-    Long idProyecto = null;
+    Integer idProyecto = null;
     //When
     Exception exception = null;
     try{

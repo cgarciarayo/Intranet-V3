@@ -101,7 +101,7 @@ public class OfertasServiceImpl implements OfertasService {
      * @param id - id del proyecto
      * @return - Lista de ofertas
      */
-    public List<Ofertas> findByProyecto(Long id, String userLoggedIn) throws IntranetException {
+    public List<Ofertas> findByProyecto(Integer id, String userLoggedIn) throws IntranetException {
         try{
             if (id == null) {
                 throw new IntranetException(ErroresEnum.ID_PROJECT_NULL);

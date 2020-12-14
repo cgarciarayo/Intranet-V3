@@ -26,7 +26,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
 
     @Modifying
     @Query(nativeQuery = true, value = "DELETE FROM RT_ESTADOS_RENTABILIDAD WHERE idProyecto = :idProyecto")
-    void deleteEstadosRentabilidad(@Param("idProyecto") long idProyecto);
+    void deleteEstadosRentabilidad(@Param("idProyecto") Integer idProyecto);
 
     //Comentario
     @Modifying

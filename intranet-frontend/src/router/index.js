@@ -28,6 +28,7 @@ import GestionProyectos from '@/views/proyectos/GestionProyectos'
 import Alarmas from '@/views/mantenimiento/Alarmas'
 import EmpleadosManager from "@/views/mantenimiento/EmpleadosManager";
 import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
+import Proyecto from "@/views/proyectos/Proyecto";
 
 Vue.use(VueRouter)
 
@@ -197,6 +198,12 @@ const routes = [
         name: 'proyectos',
         component: GestionProyectos,
         meta: { requiresAuth: true, title: i18n.t('tGestionProyectos')  }
+      },
+      {
+        path: '/intranet/gestionProyectos/proyecto/:id',
+        name: 'proyecto',
+        component: Proyecto,
+        meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',

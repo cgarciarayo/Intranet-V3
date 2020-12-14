@@ -9,7 +9,7 @@ import java.util.Objects;
 @Embeddable
 public class RtEjecucionesPk  implements Serializable {
 
-    private int idProyecto;
+    private Integer idProyecto;
 
     private int idTipoCal;
 
@@ -17,7 +17,7 @@ public class RtEjecucionesPk  implements Serializable {
 
     public RtEjecucionesPk(){}
 
-    public RtEjecucionesPk(int idProyecto, int idTipoCal, Date mes){
+    public RtEjecucionesPk(Integer idProyecto, int idTipoCal, Date mes){
 
 
         this.idProyecto = idProyecto;
@@ -26,11 +26,11 @@ public class RtEjecucionesPk  implements Serializable {
 
     }
 
-    public int getIdProyecto() {
+    public Integer getIdProyecto() {
         return idProyecto;
     }
 
-    public void setIdProyecto(int idProyectos) {
+    public void setIdProyecto(Integer idProyectos) {
         this.idProyecto = idProyectos;
     }
 

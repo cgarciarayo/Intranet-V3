@@ -18,7 +18,7 @@ public interface OfertasService {
     void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception;
 
     // Método que devuelve las ofertas de un proyecto
-    List<Ofertas> findByProyecto(Long id, String userLoggedIn) throws IntranetException;
+    List<Ofertas> findByProyecto(Integer id, String userLoggedIn) throws IntranetException;
 
     List<Long> getOfertasProyectoIdOnly(String userLoggedIn);
 

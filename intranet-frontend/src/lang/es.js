@@ -165,6 +165,7 @@ const messages = {
     tError: 'Se ha producido un error',
     tErrorAlert: 'Error',
     tGestionProyectos:'Gestion de Proyectos',
+    tGestionProyectosProyecto:'Proyecto',
     tIntranet: 'Future Space',
     tListRequests: 'Listado solicitudes',
     tMantenimientoAlarmas: 'Mantenimiento Alarmas',

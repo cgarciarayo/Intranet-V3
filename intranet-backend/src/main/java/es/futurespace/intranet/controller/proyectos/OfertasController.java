@@ -30,7 +30,7 @@ public class OfertasController {
      */
     @GetMapping(value = "/ofertaProyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Ofertas>> getOfertaOfId(@PathVariable Long idProyecto) {
+    public ResponseEntity<List<Ofertas>> getOfertaOfId(@PathVariable Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -77,7 +77,7 @@ public class OfertasController {
      */
     @GetMapping(value = "/getOfertasByIdProyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Ofertas>> getOfertasByIdProyecto(@PathVariable Long idProyecto){
+    public ResponseEntity<List<Ofertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try{

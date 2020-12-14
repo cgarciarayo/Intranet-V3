@@ -99,7 +99,7 @@ public class ProyectoResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
+//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<PanelProyectoDTO> getPanelProyectoDTO(@RequestParam Integer idProyecto) throws Exception {
 
         String trid = SecurityUtils.getCurrentUserLogin();

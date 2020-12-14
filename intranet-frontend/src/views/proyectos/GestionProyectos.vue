@@ -100,6 +100,7 @@
 
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
+import {i18n} from "@/plugins/i18n";
 
 
 export default {
@@ -120,7 +121,9 @@ export default {
       filterActive: true,
       search: '',
       editedItem: {
-        idProyecto:-1
+        proyecto:{
+          id:-1
+        }
       },
       headers: [
         { text: this.$t('lCode'), value: 'proyecto.id', align: 'center', sortable: true, filterable: true, width: '5%'  },
@@ -152,7 +155,8 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.dialogSave = true
+      let idProyectoEdit=this.editedItem.proyecto.id.toString();
+      this.$router.push({name: 'proyecto', params: { id: idProyectoEdit}});
     },
     getProjects () {
       this.elements = []

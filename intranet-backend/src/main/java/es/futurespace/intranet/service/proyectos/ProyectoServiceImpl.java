@@ -501,7 +501,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.debug("[{}] - REST request to update Proyecto : {}", trid, proyecto.getDescripcion());
 
         Proyecto proyectoEnBDD = proyectoRepo.findById(proyecto.getId()).orElse(null);
-        List<Ofertas> tieneOfertaAsociada = ofertasRepository.findByProyecto(proyecto.getId().longValue());
+        List<Ofertas> tieneOfertaAsociada = ofertasRepository.findByProyecto(proyecto.getId());
 
         boolean enviarCorreoAlManager = false;
         if (null != proyectoEnBDD.getFfin()) {
@@ -792,7 +792,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         return new ResponseEntity<>(HttpStatus.OK);
     }
     /** Metodo que comprueba si un proyecto tiene empleados que son analistas en el equipo de trabajo o horas imputadas por analistas a dicho proyecto (sin estar asignado) */
-    public boolean projectWithAnalysts(Long idP, List<Long> puestosAnalysts){
+    public boolean projectWithAnalysts(Integer idP, List<Integer> puestosAnalysts){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - projectWithAnalysts", trid);
 
@@ -1097,10 +1097,10 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @param id id del proyecto
      * @return devuelve el proyecto
      */
-    public Proyecto findById(Long id){
+    public Proyecto findById(Integer id){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - findById", trid);
-        return proyectoRepo.findById(id);
+        return proyectoRepo.findById(id).orElse(null);
     }
 
     /**
@@ -1114,13 +1114,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         PanelProyectoDTO panelProyectoDTO = new PanelProyectoDTO();
         panelProyectoDTO.setProyecto(proyectoRepo.findById(idProyecto).orElse(null));
         panelProyectoDTO.setEstadosRentabilidad(rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto));
-        panelProyectoDTO.setEjecuciones(rtEjecucionesRepository.findAllById(Math.toIntExact(idProyecto)));
+        panelProyectoDTO.setEjecuciones(rtEjecucionesRepository.findAllById(idProyecto));
         panelProyectoDTO.setCosteHora(rentabilidadService.getCosteHora(Long.valueOf(idProyecto)));
-        panelProyectoDTO.setNumOfertas(ofertasService.findByProyecto(idProyecto.longValue(), SecurityUtils.getCurrentUserLogin()));
+        panelProyectoDTO.setNumOfertas(ofertasService.findByProyecto(idProyecto, SecurityUtils.getCurrentUserLogin()));
         panelProyectoDTO.setGetPeriodo(rentabilidadService.getPeriodo(Long.valueOf(idProyecto)));
         panelProyectoDTO.setPadre(rentabilidadService.getPadre(Long.valueOf(idProyecto)));
         panelProyectoDTO.setTiposGestorDocumental(tiposGestorDocumentalService.getAllTiposGestorDocumental(trid));
-        panelProyectoDTO.setProjectWithAnalysts(rentabilidadService.projectWithAnalysts(Long.valueOf(idProyecto)));
+        panelProyectoDTO.setProjectWithAnalysts(rentabilidadService.projectWithAnalysts(idProyecto));
         return panelProyectoDTO;
     }
 

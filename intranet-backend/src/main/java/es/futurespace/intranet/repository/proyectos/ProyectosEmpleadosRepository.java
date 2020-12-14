@@ -33,7 +33,7 @@ public interface ProyectosEmpleadosRepository extends JpaRepository<ProyectosEmp
     public List<Long> getCountEmpleadosProyecto();
 
     @Query(value = "SELECT COUNT(pe) > 0 FROM ProyectosEmpleados pe WHERE pe.empleado.puestos.id IN :puestosAnalysts AND pe.proyecto.id = :idProyecto")
-    boolean areAnalystsInProject(@Param("puestosAnalysts") List<Long> puestosAnalysts, @Param("idProyecto") Long idProyecto);
+    boolean areAnalystsInProject(@Param("puestosAnalysts") List<Integer> puestosAnalysts, @Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT pe FROM ProyectosEmpleados pe WHERE pe.empleado.id = :idE and pe.proyecto.id = :idP ")
     ProyectosEmpleados findByIdEmpleadoAndIdProyecto(@Param("idE") Long idE, @Param("idP") Integer idP);

@@ -31,7 +31,7 @@ public interface ProyectoService {
      * @param puestosAnalysts lista de ids de los puestos de analistas
      * @return boolean que indica si contiene los puestos o no
      * */
-    boolean projectWithAnalysts(Long idP, List<Long> puestosAnalysts);
+    boolean projectWithAnalysts(Integer idP, List<Integer> puestosAnalysts);
 
     /** Crea el bean con los datos de guardado de proyecto extrayendolos de la request que llega del front*/
     PanelProyectoDTO createDTO (HttpServletRequest request);
@@ -51,7 +51,7 @@ public interface ProyectoService {
      * @param id id del proyecto
      * @return devuelve el proyecto
      */
-    Proyecto findById(Long id);
+    Proyecto findById(Integer id);
 
     /**
      *  Creamos un DTO para devolver todos los datos necesario para la edicion del panel de proyecto

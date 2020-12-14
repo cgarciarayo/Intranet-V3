@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -17,8 +18,8 @@ public interface ProyectoRepository extends JpaRepository<Proyecto, Integer> {
 
     Proyecto findByDescripcionLike(String descripcion);
 
-    @Query(value = "SELECT p FROM Proyecto p WHERE id = :id")
-    public Proyecto findById(@Param("id") Long id);
+    @Query(value = "SELECT p FROM Proyecto p WHERE p.id = :id")
+    public Optional<Proyecto> findById(@Param("id") Integer id);
 
     @Query(value = "SELECT p FROM Proyecto p WHERE p.id = :idProyecto")
     public Proyecto findProyectoById(@Param("idProyecto") Integer idProyecto);
@@ -55,7 +56,7 @@ public interface ProyectoRepository extends JpaRepository<Proyecto, Integer> {
             "where p.id = :id " +
             "AND (p.fgarantia >= CURDATE()  or " +
             "(p.fgarantia is null and p.ffin >= CURDATE()))")
-    Proyecto findByIdProAndIsActive(@Param("id") long id);
+    Proyecto findByIdProAndIsActive(@Param("id") Integer id);
 
     @Query(value = "select count(p) > 0 " +
             "from Proyecto p " +

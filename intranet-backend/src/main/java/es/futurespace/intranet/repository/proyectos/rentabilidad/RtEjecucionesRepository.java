@@ -46,7 +46,7 @@ public interface RtEjecucionesRepository extends JpaRepository<RtEjecuciones, Rt
     //Obtener lso datos para enviar a FRONT
     @Query(value = "SELECT r.rtEjecucionesPk.idTipoCal, r.rtEjecucionesPk.mes, r.valor FROM RtEjecuciones r " +
             "WHERE r.rtEjecucionesPk.idProyecto = :idProyecto")
-    List<RentabilidadDTO> findAllById(@Param("idProyecto") int idProyecto);
+    List<RentabilidadDTO> findAllById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT DISTINCT r.rtEjecucionesPk.idProyecto FROM RtEjecuciones r " +
             "WHERE r.rtEjecucionesPk.idTipoCal = 1")
