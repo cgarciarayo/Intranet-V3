@@ -43,7 +43,7 @@ public class CtClientes {
 
 	@NotNull
 	@Type(type = "string")
-	@Column(name = "pais", length = 20, nullable = false)
+	@Column(name = "pais", length = 30, nullable = false)
     private String pais;
 
 	@Type(type = "string")

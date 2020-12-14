@@ -2,6 +2,9 @@ package es.futurespace.intranet.repository.mantenimiento;
 
 
 import es.futurespace.intranet.entity.mantenimiento.CtClientes;
+import es.futurespace.intranet.entity.mantenimiento.CtSectores;
+import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
+import es.futurespace.intranet.entity.mantenimiento.Empleado;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -36,7 +39,35 @@ public interface ClienteRepository extends JpaRepository<CtClientes, Integer> {
     public Set<CtClientes> findAllClienteByPM(@Param("idPM") long idPM);
 
 */
-@Query(value = "SELECT c.id FROM CtClientes c")
-public List<Long> findAllIdsCliente();
+    CtClientes findByIdCliente(Integer idCliente);
+    CtClientes findByNombreLike(String nombre);
 
+    @Query(value = "SELECT c.idCliente FROM CtClientes c")
+    List<Long> findAllIdsCliente();
+
+    @Query(value = "UPDATE CtClientes ct SET " +
+            "ct.nombre = :nombre, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
+            "ct.codigoPostal=:codigoPostal, ct.provincia=:provincia, ct.pais=:pais, " +
+            "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.fax=:fax, ct.area=:area, ct.web=:web, " +
+            "ct.tipoCliente=:tipoCliente, ct.sector=:sector, ct.empleadoTAM=:empleadoTAM, " +
+            "ct.exCliente=:exCliente, ct.idCiaUsuarioModi=:idCiaUsuarioModi " +
+            "WHERE ct.idCliente=:idCliente")
+    void updateCliente(@Param("idCliente") Integer idCliente,
+                       @Param("nombre") String nombre,
+                       @Param("cif") String cif,
+                       @Param("direccion") String direccion,
+                       @Param("localidad") String localidad,
+                       @Param("codigoPostal") String codigoPostal,
+                       @Param("provincia") String provincia,
+                       @Param("pais") String pais,
+                       @Param("telefono1") String telefono1,
+                       @Param("telefono2") String telefono2,
+                       @Param("fax") String fax,
+                       @Param("area") String area,
+                       @Param("web") String web,
+                       @Param("tipoCliente") CtTipoCliente tipoCliente,
+                       @Param("sector") CtSectores sector,
+                       @Param("empleadoTAM") Empleado empleadoTAM,
+                       @Param("exCliente") Boolean exCliente,
+                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 }
