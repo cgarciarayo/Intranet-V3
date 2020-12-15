@@ -30,7 +30,7 @@
           :search="search"
           :loading="this.elements.length === 0?true:false"
           :loading-text="$t('lLoading')"
-          sort-by="idEmpleadoCia"
+          sort-by="idCiaEmpleado"
           :footer-props="footerProps"
         >
 
@@ -113,10 +113,10 @@
                       :headers="assignHeaders"
                       :items="assignElements"
                       :search="assignSearch"
-                      sort-by="idEmpleadoCia"
+                      sort-by="idCiaEmpleado"
                       show-select
                       :single-select=false
-                      item-key="idEmpleadoCia"
+                      item-key="idCiaEmpleado"
                       fixed-header
                       height="400px"
                       :hide-default-footer="true"
@@ -283,20 +283,21 @@ export default {
       // console.log(this.selectedEmployees)
       let idCiasEmpleado = []
       for(let employee of this.selectedEmployees){
-        idCiasEmpleado.push(employee.idEmpleadoCia)
+        idCiasEmpleado.push(employee.idCiaEmpleado)
       }
       console.log(idCiasEmpleado)
       if(this.selectedRole && idCiasEmpleado.length > 0){
         console.log(this.selectedRole)
         console.log(idCiasEmpleado.length)
-        rolesService.assignRoles()
+        rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
           .then((response) => {
             console.log('Respuesta de assignRoles')
-            console.log(response)
-            console.log(this.elements)
+            this.getRoles()
+            this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
             console.log(error)
+            this.showErrorMessage()
           })
         
         this.dialogAssignRoles = false
@@ -306,7 +307,34 @@ export default {
       }
     },
     saveChecksRoles () {
+      console.log('aaaa')
       console.log(this.selectedCheckRoles)
+      console.log(this.editedItem)
+      let authorities = []
+      for(let authority of this.editedItem.authorities){
+        authorities.push(authority.idRol)
+      }
+      console.log('bbbb')
+      console.log(this.selectedCheckRoles)
+      console.log(authorities)
+      let insertRoles = []
+      for(let idRole of this.selectedCheckRoles){
+        if(!authorities.includes(idRole)){
+          insertRoles.push(idRole)
+        }
+      }
+      console.log('cccc')
+      console.log('Los roles a insertar son')
+      console.log(insertRoles)
+      let deleteRoles = []
+      for(let authority of authorities){
+        if(!this.selectedCheckRoles.includes(authority)){ //&& authority != 8){
+          deleteRoles.push(authority)
+        }
+      }
+      console.log('dddd')
+      console.log('Los roles a borrar son')
+      console.log(deleteRoles)
     },
     getRoles () {
       console.log('Llamada a getRoles')
@@ -353,11 +381,22 @@ export default {
     },
     transformData (resultados) {
       let resultado = [] 
+      console.log(resultados)
       for (let registro of resultados) {
         registro.nombre = registro.nombre + ' ' + registro.primerApellido + ' ' + registro.segundoApellido
+        registro.authorities = registro.authorities.filter(authority => authority.idRol != 8).sort(this.compare)       
         resultado.push(registro)
       }
       return resultado
+    },
+    compare( a, b ) {
+      if ( a.idRol < b.idRol ){
+        return -1;
+      }
+      if ( a.idRol > b.idRol ){
+        return 1;
+      }
+      return 0;
     },
     // getAllExistingRoles () {
     //   console.log('Llamada a getAllExistingRoles')

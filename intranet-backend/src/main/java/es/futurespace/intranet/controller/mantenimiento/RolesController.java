@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -10,10 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -35,8 +32,7 @@ public class RolesController {
     @RequestMapping(value = "/rolesEmpleados",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleados() throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleados() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -45,9 +41,6 @@ public class RolesController {
                 httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);
-//        }catch(IntranetException e){
-//            httpStatus = HttpStatus.BAD_REQUEST;
-//            return new ResponseEntity<>(httpStatus);
         } catch(Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
@@ -64,8 +57,7 @@ public class RolesController {
     @RequestMapping(value = "/rolesEmpleadosExcept",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -74,9 +66,7 @@ public class RolesController {
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);
-//        }catch(IntranetException e){
-//            httpStatus = HttpStatus.BAD_REQUEST;
-//            return new ResponseEntity<>(httpStatus);
+
         } catch(Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
@@ -86,30 +76,79 @@ public class RolesController {
     }
 
 
+    /**
+     * POST  /api/roles/assignRoleToEmployees
+     */
+    @RequestMapping(value = "/roles/assignRoleToEmployees/{idRol}",
+            method = RequestMethod.POST,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.POST);
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            List<EmRolesEmpleado> rolesEmpleados = rolesService.addRoleToEmpleados(idRol, idCiasEmpleado, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+
+            return new ResponseEntity<>(rolesEmpleados, httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
 
 
-//    /**
-//     * GET  api/existingRoles
-//     */
-//    @RequestMapping(value = "/existingRoles",
-//            method = RequestMethod.GET,
-//            produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity<List<CtRolesAux>> getAllExistingRoles() throws IntranetException {
-//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-//        log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
-//        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-//        try {
-//            List<CtRolesAux> roles = rolesService.getAllRolesExceptUser(userLoggedIn);
-//            httpStatus = HttpStatus.OK;
-//            System.out.println(roles);
-//
-//            return new ResponseEntity<>(roles, httpStatus);
-//        } catch(Exception e){
-//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-//            return new ResponseEntity<>(httpStatus);
-//        } finally {
-//            log.info("[{}] Response {}", userLoggedIn, httpStatus);
-//        }
-//    }
+    /**
+     * POST  /api/roles/assignRolesToAnEmployee
+     */
+    @RequestMapping(value = "/roles/assignRolesToAnEmployee/{idCiaEmpleado}",
+            method = RequestMethod.POST,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmRolesEmpleado>> assignRolesToAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.POST);
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            List<EmRolesEmpleado> rolesEmpleados = rolesService.addRolesToAnEmpleados(idCiaEmpleado, idRoles, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+
+            return new ResponseEntity<>(rolesEmpleados, httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+
+    /**
+     * POST  /api/roles/deleteRolesFromAnEmpleado
+     */
+    @RequestMapping(value = "/roles/deleteRolesFromAnEmpleado/{idCiaEmpleado}",
+            method = RequestMethod.POST,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.POST);
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            rolesService.deleteRolesFromAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
 
 }

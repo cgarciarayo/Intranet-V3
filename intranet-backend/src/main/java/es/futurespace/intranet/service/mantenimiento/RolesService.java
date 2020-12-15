@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 
 import java.util.List;
 
@@ -14,4 +15,9 @@ public interface RolesService {
 
     List<EmEmpleados> getAllRolesEmpleadosExcept (Integer idRol, String userLoggedIn);
 
+    List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn);
+
+    List<EmRolesEmpleado> addRolesToAnEmpleados(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn);
+
+    void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn);
 }
