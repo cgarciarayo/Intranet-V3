@@ -1,9 +1,9 @@
 package es.futurespace.intranet.controller.proyectos;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoService;
+import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoServiceNOVALE;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.service.proyectos.ProyectosEmpleadosService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -43,7 +43,7 @@ public class ProyectosEmpleadosResource {
     private ProyectosEmpleadosService proyectosEmpleadosService;
 
     @Autowired
-    private EmpleadoService empleadoService;
+    private EmpleadoServiceNOVALE empleadoServiceNOVALE;
 
     @Autowired
     private ProyectoService proyectoService;
@@ -59,11 +59,11 @@ public class ProyectosEmpleadosResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.JEFE_PROYECTO+ "," + AuthoritiesConstants.DIRECTOR+ "," + AuthoritiesConstants.ADMINIQA+ "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.USER+ "," + AuthoritiesConstants.VALIDADOR+ "')")
-    public ResponseEntity<List<Empleado>> getEmpleadoPorProyecto(@PathVariable Integer id) {
+    public ResponseEntity<List<EmEmpleados>> getEmpleadoPorProyecto(@PathVariable Integer id) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getEmpleadoPorProyecto", trid, RequestMethod.GET);
 
-        List<Empleado> empleados = proyectosEmpleadosService.getEmpleadoPorProyecto(id);
+        List<EmEmpleados> empleados = proyectosEmpleadosService.getEmpleadoPorProyecto(id);
         log.debug("Resultado de buscar el empleado del proyecto: {}", empleados.size());
 
         return new ResponseEntity<>(empleados, HttpStatus.OK);
@@ -98,12 +98,12 @@ public class ProyectosEmpleadosResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
         @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+ "," + AuthoritiesConstants.MANAGER+ "')")
-        public ResponseEntity<List<Empleado>> getEmpleadosNoHanImputadoAlProyecto (@PathVariable("idProyecto") Long idProyecto , @RequestParam("periodo") String periodo) throws IntranetException {
+        public ResponseEntity<List<EmEmpleados>> getEmpleadosNoHanImputadoAlProyecto (@PathVariable("idProyecto") Long idProyecto , @RequestParam("periodo") String periodo) throws IntranetException {
 
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getEmpleadosNoHanImputadoAlProyecto", trid, RequestMethod.GET);
 
-        List<Empleado> empDeProyectoSinImputar = proyectosEmpleadosService.getEmpleadosNoHanImputadoAlProyecto(idProyecto,periodo);
+        List<EmEmpleados> empDeProyectoSinImputar = proyectosEmpleadosService.getEmpleadosNoHanImputadoAlProyecto(idProyecto,periodo);
 
         return new ResponseEntity<>(empDeProyectoSinImputar, HttpStatus.OK);
     }

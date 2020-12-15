@@ -1,7 +1,8 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,25 +21,25 @@ public class RolesServiceImpl implements RolesService{
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadoRepository empleadosRepository;
 
     @Autowired
     private RolesRepository rolesRepository;
 
     @Override
-    public List<Empleado> getAllRolesEmpleados(String userLoggedIn) {
+    public List<EmEmpleados> getAllRolesEmpleados(String userLoggedIn) {
         List<Integer> idCias = rolesRepository.findIdEmpleadosNotUser();
         System.out.println(idCias);
-        return empleadoRepository.findEmpleadosNotOnlyUser();
+        return empleadosRepository.findEmpleadosNotOnlyUser();
     }
 
     @Override
-    public List<Empleado> getAllRolesEmpleadosExcept(Integer idRol, String userLoggedIn) {
+    public List<EmEmpleados> getAllRolesEmpleadosExcept(Integer idRol, String userLoggedIn) {
 
         if(idRol == 8){
-            return empleadoRepository.findEmpleadosNotOnlyUser();
+            return empleadosRepository.findEmpleadosNotOnlyUser();
         }else{
-            return empleadoRepository.findEmpleadosRolesExcept(idRol);
+            return empleadosRepository.findEmpleadosRolesExcept(idRol);
         }
     }
 }

@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -57,8 +57,8 @@ public class GestionProyectosController {
                                                                                           @RequestParam(value = "unidadesEjecucionElegidas", required = false) List<Long> unidadesEjecucionElegidas,
                                                                                           @RequestParam(value = "clientesElegidos", required = false) List<Long> idsCliente) throws IntranetException {
         // Comprobamos el usuario en sesion
-        Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-        if (empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia() == null) {
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
 

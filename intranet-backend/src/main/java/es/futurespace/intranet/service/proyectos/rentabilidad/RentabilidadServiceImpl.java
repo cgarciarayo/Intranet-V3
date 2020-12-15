@@ -7,7 +7,7 @@ import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.ia.ImputacionHoras;
 import es.futurespace.intranet.entity.mantenimiento.CtClientes;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
 import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
@@ -107,7 +107,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - saveRtEjecuciones", trid);
 
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         RtEjecuciones aux = new RtEjecuciones();
         int idProyecto = (int) idP;
         try {
@@ -120,10 +120,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 BigDecimal valor = ej.getValor();
                 //Rellenamos el usuario que da de alta el dato de la tabla oferta o que lo modifica
                 if( rtEjecucionesRepository.rentEjecucionByIds(idProyecto,idTipocal,fMes) == false) {
-                    int idUsuAlta = empleado.getIdEmpleadoCia();
+                    int idUsuAlta = empleado.getIdCiaEmpleado();
                     rtEjecucionesRepository.save(idProyecto,idTipocal, fMes,valor,idUsuAlta);
                 }else{
-                    int idUsuModi = empleado.getIdEmpleadoCia();
+                    int idUsuModi = empleado.getIdEmpleado();
                     rtEjecucionesRepository.update(idProyecto,idTipocal,fMes,valor,idUsuModi);
                 }
                 for(Object ejBDD: ejecucionesBDD){
@@ -177,7 +177,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                                               boolean cambioEstado, String estado) throws Exception {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - saveEstadosRentabilidad", trid);
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         RtEstadosRentabilidad aux;
         List<Mail> correos = new ArrayList<>();
 
@@ -192,13 +192,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
             aux= rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto.intValue());
             if(aux== null){
-                estadosRentabilidad.setUsualta(empleado.getIdEmpleadoCia());
+                estadosRentabilidad.setUsualta(empleado.getIdCiaEmpleado());
                 int idUsualta= estadosRentabilidad.getUsualta();
                 rtEstadosRentabilidadRepository.saveEstadosRent(idProyecto,valOfer,rentMinObjetivo,
                         rentIni,rentActualFinal,idUsualta);
 
             }else{
-                estadosRentabilidad.setUsumodi(empleado.getIdEmpleadoCia());
+                estadosRentabilidad.setUsumodi(empleado.getIdCiaEmpleado());
                 int idUsuModi=estadosRentabilidad.getUsumodi();
                 rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto,valOfer,rentMinObjetivo,rentIni,
                         rentActualFinal,idUsuModi);
@@ -235,7 +235,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
                 if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
                         (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0
-                        && p.getEmpresponsable().getId().equals(empleado.getId())){
+                        && p.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado())){
                     correos.add(new Mail(p.getEmpcomercial().getEmail(), "", "Rentabilidad del proyecto "
                             +p.getId()+" - "+p.getDescripcion(),
                             "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
@@ -371,7 +371,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         if(hijoBDD != null) {
             if (hijoBDD.getValorOferta() != proyectoDTO.getEstadosRentabilidad().getValorOferta() && !ofertaHijosTotal.equals(ofertaPadre)) {
                 Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
-                Empleado directorUnidadEjecucion = empleadoRepository.findByIdEmpleadoCia(idCiaDirector);
+                EmEmpleados directorUnidadEjecucion = empleadoRepository.findByIdCiaEmpleado(idCiaDirector);
                 String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
                         proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
                 String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
@@ -381,7 +381,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             }
         } else if(!ofertaHijosTotal.equals(ofertaPadre)){
             Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
-            Empleado directorUnidadEjecucion = empleadoRepository.findByIdEmpleadoCia(idCiaDirector);
+            EmEmpleados directorUnidadEjecucion = empleadoRepository.findEmpleadoById(idCiaDirector);
             String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
                     proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
             String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
@@ -470,7 +470,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         log.info("[{}] - getAllConRentabilidad", trid);
 
         List<RtEstadosRentabilidad> proyectos = new ArrayList<>();
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
         filtroRol = rol;
 
@@ -485,12 +485,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     .append(" AND p.ID_ESTADO_PRO = ep.ID_ESTADO_PRO");
 
             if (filtroRol == rolRT) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRC) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRCRT) {
-                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getId())
-                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getId() + ")");
+                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado() + ")");
             } else if (filtroRol == rolTodos) {
                 log.info("No se filtra por nada");
             } else if (filtroRol == rolDirector) {
@@ -527,16 +527,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
 
             } else if (filtroRol == rolPM_TAM) {
-                if ((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
+                if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getId() + ")");
+                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getIdEmpleado() + ")");
                     } else {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
                     }
-                } else if (empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
+                } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
 
-                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdEmpleadoCia() + ")");
+                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
 
                     if (!idsCliente.isEmpty()) {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
@@ -605,7 +605,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         log.info("[{}] - getAllSinRentabilidad", trid);
 
         List<Proyecto> proyectos = new ArrayList<>();
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
         filtroRol = rol;
 
@@ -619,12 +619,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     .append(" AND  p.ID_PROYECTO NOT IN (SELECT idProyecto FROM RT_ESTADOS_RENTABILIDAD)");
 
             if (filtroRol == rolRT) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRC) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRCRT) {
-                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getId())
-                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getId() + ")");
+                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado() + ")");
             } else if (filtroRol == rolTodos) {
                 log.info("No se filtra por nada");
             } else if (filtroRol == rolDirector) {
@@ -661,15 +661,15 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
 
             } else if (filtroRol == rolPM_TAM) {
-                if ((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
+                if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getId() + ")");
+                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getIdEmpleado() + ")");
                     } else {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
                     }
-                } else if (empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdEmpleadoCia() + ")");
+                } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
+                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
 
                     if (!idsCliente.isEmpty()) {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
@@ -726,7 +726,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         log.info("[{}] - getAllConRentabilidadPageable", trid);
         long resultsNumber=0;// Number of results of the query. Is used for pagination
         List<RtEstadosRentabilidad> proyectos = new ArrayList<>();
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
         filtroRol = rol;
 
@@ -741,12 +741,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     .append(" AND p.ID_ESTADO_PRO = ep.ID_ESTADO_PRO");
 
             if (filtroRol == rolRT) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRC) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRCRT) {
-                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getId())
-                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getId() + ")");
+                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado() + ")");
             } else if (filtroRol == rolTodos) {
                 log.info("No se filtra por nada");
             } else if (filtroRol == rolDirector) {
@@ -783,15 +783,15 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
 
             } else if (filtroRol == rolPM_TAM) {
-                if ((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
+                if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getId() + ")");
+                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getIdEmpleado() + ")");
                     } else {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
                     }
-                } else if (empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-                    queryBuilder.append(" AND p.ID_SECCION IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdEmpleadoCia() + ")");
+                } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
+                    queryBuilder.append(" AND p.ID_SECCION IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
                     if (!idsCliente.isEmpty()) {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
@@ -924,7 +924,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
         long resultsNumber=0;// Number of results of the query. It s used for pagination
         List<Proyecto> proyectos = new ArrayList<>();
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         filtroRol = rol;
 
         try {
@@ -937,12 +937,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     .append(" AND  p.ID_PROYECTO NOT IN (SELECT idProyecto FROM RT_ESTADOS_RENTABILIDAD)");
 
             if (filtroRol == rolRT) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRC) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado());
             } else if (filtroRol == rolRCRT) {
-                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getId())
-                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getId() + ")");
+                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado() + ")");
             } else if (filtroRol == rolTodos) {
                 log.info("No se filtra por nada");
             } else if (filtroRol == rolDirector) {
@@ -979,15 +979,15 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
 
             } else if (filtroRol == rolPM_TAM) {
-                if ((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
+                if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getId() + ")");
+                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT ID_CLIENTE FROM PR_CLIENTES WHERE ID_EMPLEADO_TAM =" + empleado.getIdEmpleado() + ")");
                     } else {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
                     }
-                } else if (empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdEmpleadoCia() + ")");
+                } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
+                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
 
                     if (!idsCliente.isEmpty()) {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
@@ -1717,7 +1717,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
                     long idProyectoLong = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getProyecto().getId();
                     int idProyecto = (int) idProyectoLong;
-                    Integer idEmpleadoCia = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdEmpleadoCia();
+                    Integer idEmpleadoCia = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado();
                     BigDecimal valorIA = ia.getNumeroHoras();
                     java.sql.Date fechaIA = ia.getImputacionHorasPK().getfActividad();
                     Calendar fechaIACalendar = Calendar.getInstance();
@@ -1727,7 +1727,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     int idTipocal;
                     long categoria = getCategoriaEnFechaIAS(idEmpleadoCia,fechaIA);
                     log.info("[CRON VOLCADO DE DATOS IAS] "+"IA numero: " + ias.indexOf(ia)+" idCiaEmpleado: "+ia.getImputacionHorasPK().
-                            getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdEmpleadoCia()+
+                            getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado()+
                             " idProyecto: "+idProyecto+" Fecha Imputacion: "+fechaIA);
 
                     if (categoria == 13) {
@@ -1885,8 +1885,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             for (ImputacionHoras ia : ias) {
                 long idProyectoLong = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getProyecto().getId();
                 int idProyecto = (int) idProyectoLong;
-                long idEmpleado = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getId();
-                Integer idEmpleadoCia = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdEmpleadoCia();
+                long idEmpleado = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdEmpleado();
+                Integer idEmpleadoCia = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado();
                 java.sql.Date fechaInicioIA = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getfInicio();
                 java.sql.Date fechaFinIA = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getfFin();
                 java.sql.Date fechaIA = ia.getImputacionHorasPK().getfActividad();

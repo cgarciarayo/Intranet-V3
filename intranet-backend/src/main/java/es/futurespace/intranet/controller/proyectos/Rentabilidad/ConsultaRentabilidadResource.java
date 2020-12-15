@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.proyectos.Rentabilidad;
 
 
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
 import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
@@ -423,9 +423,9 @@ public class ConsultaRentabilidadResource {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN')")
     public ResponseEntity<String> getConsultaRentabildadActivos(@RequestParam boolean activos, @RequestParam Date fInicio, @RequestParam Date fFin, @PathVariable List<Integer> idsSeccion, @PathVariable List<Integer> idsProyectos, @PathVariable List<Long> idsClientes) throws ParseException {
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         //Si el usuario logueado no tiene el rol adecuado, devuelve error acceso denegado
-        if (empleado == null || (!empleado.hasAuthority(new Authority("ROLE_ADMIN")) && !empleado.hasAuthority(new Authority("ROLE_JEFE_PROYECTO")) && !empleado.hasAuthority(new Authority("ROLE_DIRECTOR")) && !empleado.hasAuthority(new Authority("ROLE_RESP_COMERCIAL")))) {
+        if (empleado == null || (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")) && !empleado.getAuthorities().contains(new Authority("ROLE_JEFE_PROYECTO")) && !empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR")) && !empleado.getAuthorities().contains(new Authority("ROLE_RESP_COMERCIAL")))) {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
@@ -472,7 +472,7 @@ public class ConsultaRentabilidadResource {
     private JSONObject serializaConsultaRentabilidad(List<RtEjecuciones> ejecucion) {
         JSONObject objectoRent = new JSONObject();
 
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado == null) {
             return null;
         }

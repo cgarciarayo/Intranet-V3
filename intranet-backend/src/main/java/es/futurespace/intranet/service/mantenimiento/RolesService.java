@@ -1,8 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
-import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
 import java.util.List;
 
@@ -11,8 +10,8 @@ import java.util.List;
  */
 public interface RolesService {
 
-    List<Empleado> getAllRolesEmpleados(String userLoggedIn);
+    List<EmEmpleados> getAllRolesEmpleados(String userLoggedIn);
 
-    List<Empleado> getAllRolesEmpleadosExcept (Integer idRol, String userLoggedIn);
+    List<EmEmpleados> getAllRolesEmpleadosExcept (Integer idRol, String userLoggedIn);
 
 }

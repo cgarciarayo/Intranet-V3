@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento.empleado;
 
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -12,10 +12,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.sql.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Service
-public class EmpleadoServiceImpl implements EmpleadoService {
+public class EmpleadoServiceNOVALEImpl implements EmpleadoServiceNOVALE {
 
     @Autowired
     EmpleadoRepository empleadoRepository;
@@ -49,21 +48,21 @@ public class EmpleadoServiceImpl implements EmpleadoService {
     /**
      *
      * */
-    public Empleado findByEmailAndActive(String email) {
+    public EmEmpleados findByEmailAndActive(String email) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - findByEmailAndActive", trid, RequestMethod.GET);
 
         return empleadoRepository.findByEmailAndActive(email);
     }
 
-    public Empleado findEmpleadoById(Long id){
+    public EmEmpleados findEmpleadoById(Long id){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - findEmpleadoById", trid, RequestMethod.GET);
 
         return empleadoRepository.findById(id).orElse(null);
     }
 
-    public List<Empleado> empleadosPorIds(List<Long> ids){
+    public List<EmEmpleados> empleadosPorIds(List<Long> ids){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - empleadosPorIds", trid, RequestMethod.GET);
 

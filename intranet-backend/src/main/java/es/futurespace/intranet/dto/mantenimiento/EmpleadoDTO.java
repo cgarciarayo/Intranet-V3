@@ -1,6 +1,6 @@
 package es.futurespace.intranet.dto.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -10,11 +10,11 @@ public class EmpleadoDTO {
 
     private static final Logger log = LogManager.getLogger(EmpleadoDTO.class);
 
-    private Long id;
+    private Integer id;
 
     private Integer idEmpleadoCia;
 
-    private Long empleadoResponsable;
+    private Integer empleadoResponsable;
 
     private String nombre;
 
@@ -38,9 +38,9 @@ public class EmpleadoDTO {
 
     private Long fechaBaja;
 
-    private String usuarioAlta;
+    private Integer usuarioAlta;
 
-    private String usuarioModificacion;
+    private Integer usuarioModificacion;
 
     private String numTarjeta;
 
@@ -59,10 +59,10 @@ public class EmpleadoDTO {
     }
 
 
-    public EmpleadoDTO(Empleado empleado) {
-        this.id = empleado.getId();
-        this.idEmpleadoCia = empleado.getIdEmpleadoCia();
-        this.empleadoResponsable = empleado.getEmpleadoResponsable().getId();
+    public EmpleadoDTO(EmEmpleados empleado) {
+        this.id = empleado.getIdEmpleado();
+        this.idEmpleadoCia = empleado.getIdCiaEmpleado();
+        this.empleadoResponsable = empleado.getIdCiaManager();
         this.nombre = empleado.getNombre();
         this.primerApellido = empleado.getPrimerApellido();
         this.segundoApellido = empleado.getSegundoApellido();
@@ -78,9 +78,9 @@ public class EmpleadoDTO {
         } catch (NullPointerException e) {
             this.fechaBajaCia = null;
         }
-        this.horasContrato = empleado.getHorasContrato();
+        this.horasContrato = empleado.getHorasSemanales();
         try {
-            this.puestos = empleado.getPuestos().getIdPuesto();
+            this.puestos = empleado.getIdPuesto();
         } catch (NullPointerException e) {
             this.puestos = null;
         }
@@ -91,7 +91,7 @@ public class EmpleadoDTO {
             this.fechaAlta = null;
         }
         try {
-            this.fechaModificacion = empleado.getFechaModificacion().getTime();
+            this.fechaModificacion = empleado.getFechaModi().getTime();
         } catch (NullPointerException e) {
             this.fechaModificacion = null;
         }
@@ -100,29 +100,29 @@ public class EmpleadoDTO {
         } catch (NullPointerException e) {
             this.fechaBaja = null;
         }
-        this.usuarioAlta = empleado.getUsuarioAlta();
-        this.usuarioModificacion = empleado.getUsuarioModificacion();
-        this.numTarjeta = empleado.getNumTarjeta();
-        this.numVacacionesFuturas = empleado.getNumVacacionesFuturas();
-        this.numVacacionesPasadas = empleado.getNumVacacionesPasadas();
-        this.numVacacionesPresentes = empleado.getNumVacacionesPresentes();
+        this.usuarioAlta = empleado.getIdCiaUsuarioAlta();
+        this.usuarioModificacion = empleado.getIdCiaUsuarioModi();
+        this.numTarjeta = empleado.getTarjeta();
+        this.numVacacionesFuturas = empleado.getDiasVacacionesFuturo();
+        this.numVacacionesPasadas = empleado.getDiasVacacionesPasado();
+        this.numVacacionesPresentes = empleado.getDiasVacaciones();
         try {
-            this.nCuenta = empleado.getNumeroCuentaBancaria();
+            this.nCuenta = empleado.getCuentaBancaria();
         } catch (NullPointerException e) {
             this.nCuenta = null;
         }
         //En el futuro quitarle el try-catch ya que todos los empleados tendrán procedencia
         try {
-            this.txProcedencia = empleado.getTxProcedencia();
+            this.txProcedencia = empleado.getOficina().getNombre();
         } catch (NullPointerException e){
             this.txProcedencia = null;
         }
     }
 
-    public EmpleadoDTO(Long id, Integer idEmpleadoCia, Long empleadoResponsable, String nombre, String primerApellido,
+    public EmpleadoDTO(Integer id, Integer idEmpleadoCia, Integer empleadoResponsable, String nombre, String primerApellido,
                        String segundoApellido, String email, Long fechaAltaCia, Long fechaBajaCia,
                        BigDecimal horasContrato, Integer puestos, Long fechaAlta,
-                       Long fechaModificacion, Long fechaBaja, String usuarioAlta, String usuarioModificacion,
+                       Long fechaModificacion, Long fechaBaja, Integer usuarioAlta, Integer usuarioModificacion,
                        String numTarjeta, Integer numVacacionesFuturas, Integer numVacacionesPasadas,
                        Integer numVacacionesPresentes, String nCuenta, String txProcedencia) {
         this.id = id;
@@ -153,11 +153,11 @@ public class EmpleadoDTO {
         return log;
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -169,11 +169,11 @@ public class EmpleadoDTO {
         this.idEmpleadoCia = idEmpleadoCia;
     }
 
-    public Long getEmpleadoResponsable() {
+    public Integer getEmpleadoResponsable() {
         return empleadoResponsable;
     }
 
-    public void setEmpleadoResponsable(Long empleadoResponsable) {
+    public void setEmpleadoResponsable(Integer empleadoResponsable) {
         this.empleadoResponsable = empleadoResponsable;
     }
 
@@ -257,19 +257,19 @@ public class EmpleadoDTO {
         this.fechaBaja = fechaBaja;
     }
 
-    public String getUsuarioAlta() {
+    public Integer getUsuarioAlta() {
         return usuarioAlta;
     }
 
-    public void setUsuarioAlta(String usuarioAlta) {
+    public void setUsuarioAlta(Integer usuarioAlta) {
         this.usuarioAlta = usuarioAlta;
     }
 
-    public String getUsuarioModificacion() {
+    public Integer getUsuarioModificacion() {
         return usuarioModificacion;
     }
 
-    public void setUsuarioModificacion(String usuarioModificacion) {
+    public void setUsuarioModificacion(Integer usuarioModificacion) {
         this.usuarioModificacion = usuarioModificacion;
     }
 

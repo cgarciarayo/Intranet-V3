@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
@@ -9,12 +9,12 @@ import java.util.Collection;
 public class CurrentUser extends User {
     //Setter and getters are required
     private Integer uidEmpleadoCIA;
-    private Empleado empleado;
+    private EmEmpleados empleado;
     private String error;
 
 
 
-    public CurrentUser(String username, String password, Collection<? extends GrantedAuthority> authorities, Integer uidEmpleadoCIA, Empleado empleado, String error) {
+    public CurrentUser(String username, String password, Collection<? extends GrantedAuthority> authorities, Integer uidEmpleadoCIA, EmEmpleados empleado, String error) {
         super(username, password, true, true, true, true, authorities);
         this.uidEmpleadoCIA=uidEmpleadoCIA;
         this.empleado=empleado;
@@ -46,14 +46,14 @@ public class CurrentUser extends User {
 
 
 
-    public void setEmpleado(Empleado empleado)
+    public void setEmpleado(EmEmpleados empleado)
     {
         this.empleado = empleado;
     }
 
 
 
-    public Empleado getEmpleado() {
+    public EmEmpleados getEmpleado() {
         return empleado;
     }
 

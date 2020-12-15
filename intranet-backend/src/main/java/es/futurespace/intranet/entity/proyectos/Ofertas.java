@@ -1,7 +1,7 @@
 package es.futurespace.intranet.entity.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -19,8 +19,8 @@ public class Ofertas {
     private Integer idOferta;
 
     @ManyToOne
-    @JoinColumn(name="idResponsableComercial", referencedColumnName = "ID_EMPLEADO_CIA")
-    private Empleado idResponsableComercial;
+    @JoinColumn(name="idResponsableComercial", referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados idResponsableComercial;
 
     @ManyToOne
     @JoinColumn(name = "idProyecto", nullable = false)
@@ -66,7 +66,7 @@ public class Ofertas {
     @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-    public Ofertas(Integer idOferta, Empleado idResponsableComercial, Proyecto idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
+    public Ofertas(Integer idOferta, EmEmpleados idResponsableComercial, Proyecto idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
                    BigDecimal importe, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja) {
         this.idOferta = idOferta;
         this.idResponsableComercial = idResponsableComercial;
@@ -84,7 +84,7 @@ public class Ofertas {
         this.fechaBaja = fechaBaja;
     }
 
-    public Ofertas(Empleado idResponsableComercial, Proyecto idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
+    public Ofertas(EmEmpleados idResponsableComercial, Proyecto idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
                    BigDecimal importe, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja) {
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
@@ -106,13 +106,13 @@ public class Ofertas {
      *
      * @param idProyecto       Proyecto
      * @param idEstadoOferta       EstadosOferta
-     * @param idResponsableComercial      Empleado
+     * @param idResponsableComercial      EmEmpleados
      * @param nOferta   Integer
      * @param nRevision Integer
      * @param nVersion  Integer
      * @param idCiaUsuarioAlta     String
      */
-    public Ofertas(Proyecto idProyecto, Empleado idResponsableComercial, CtEstadosOferta idEstadoOferta, Integer nOferta, Integer nVersion, Integer nRevision,
+    public Ofertas(Proyecto idProyecto, EmEmpleados idResponsableComercial, CtEstadosOferta idEstadoOferta, Integer nOferta, Integer nVersion, Integer nRevision,
                    Integer idCiaUsuarioAlta) {
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
@@ -170,11 +170,11 @@ public class Ofertas {
         this.idOferta = idOferta;
     }
 
-    public Empleado getIdResponsableComercial() {
+    public EmEmpleados getIdResponsableComercial() {
         return idResponsableComercial;
     }
 
-    public void setIdResponsableComercial(Empleado idResponsableComercial) {
+    public void setIdResponsableComercial(EmEmpleados idResponsableComercial) {
         this.idResponsableComercial = idResponsableComercial;
     }
 

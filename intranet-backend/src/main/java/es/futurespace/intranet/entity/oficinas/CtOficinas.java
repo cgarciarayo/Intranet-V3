@@ -1,12 +1,13 @@
 package es.futurespace.intranet.entity.oficinas;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.Objects;
 
 @Entity
 @Table(name = "CT_OFICINAS")
 
-public class CtOficinas {
+public class CtOficinas implements Serializable {
 
     @Id
     @Column(name = "IdOficina", length = 2, nullable = false)

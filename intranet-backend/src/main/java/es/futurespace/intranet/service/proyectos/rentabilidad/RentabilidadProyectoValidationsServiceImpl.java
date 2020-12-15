@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos.rentabilidad;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -36,10 +36,10 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
     /** Metodo que valida los datos de la tabla de datos de ejecucion */
     public void validarEjecuacioRentabilidad(List<RentabilidadDTO> tablaEjecucion, Proyecto proyecto, String trid) throws IntranetException {
         log.info("[{}]  - validarEjecucionRentabilidad", trid);
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        if(proyecto.getFalta()!=null && ((proyecto.getEstadopro().getIdEstadosProyecto()==6)||(proyecto.getEstadopro().getIdEstadosProyecto()==4)) && (!empleado.hasAuthority(new Authority("ROLE_ADMIN")))){
-            if ((!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) && (!empleado.hasAuthority(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getId().equals(empleado.getId())) && (!proyecto.getEmpresponsable().getId().equals(empleado.getId()))) {
+        if(proyecto.getFalta()!=null && ((proyecto.getEstadopro().getIdEstadosProyecto()==6)||(proyecto.getEstadopro().getIdEstadosProyecto()==4)) && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))){
+            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);
             }
@@ -86,10 +86,10 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
     /** Validar  ofertas de rentabilidad */
     public void validarOfertaRentabilidad (List<RentabilidadDTO> tablaOferta, RtEstadosRentabilidad estadosRentabilidad, Proyecto proyecto, String trid) throws IntranetException{
         log.info("[{}]  - validarOfertaRentabilidad", trid);
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        if(proyecto.getFalta()!=null && (proyecto.getEstadopro().getIdEstadosProyecto()==3) && (!empleado.hasAuthority(new Authority("ROLE_ADMIN")))) {
-            if ((!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) && (!empleado.hasAuthority(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getId().equals(empleado.getId())) && (!proyecto.getEmpresponsable().getId().equals(empleado.getId()))) {
+        if(proyecto.getFalta()!=null && (proyecto.getEstadopro().getIdEstadosProyecto()==3) && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))) {
+            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);
             }
@@ -121,16 +121,16 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
         long estado = proyecto.getEstadopro().getIdEstadosProyecto();
         BigDecimal valorOfertaBDD = rtEstadosRentabilidadRepository.getValorOferta(proyecto.getId());
         BigDecimal rentabilidadInicialBDD = rtEstadosRentabilidadRepository.getRentabilidadInicial(proyecto.getId());
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        if(proyecto.getFalta()!=null && proyecto.getEstadopro().getIdEstadosProyecto()==3 && (!empleado.hasAuthority(new Authority("ROLE_ADMIN")))) {
+        if(proyecto.getFalta()!=null && proyecto.getEstadopro().getIdEstadosProyecto()==3 && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))) {
             BigDecimal rentabilidadInicial = estadosRentabilidad.getRentabilidadInicial();
             if(estadosRentabilidad.getRentabilidadMinimaObjetivo().equals (rentabilidadInicial.intValue() - rentabilidadInicial.intValue()*0.25)){
                 log.error("[{}] El valor de la Rentabilidad Minima Objetivo no es valido en relación con el de Rentabilidad Inicial{}" , trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentMinimoObjetivoValidation);
             }
 
-            if ((!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) && (!empleado.hasAuthority(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getId().equals(empleado.getId())) && (!proyecto.getEmpresponsable().getId().equals(empleado.getId()))) {
+            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);
             }
@@ -165,8 +165,8 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
                 }
             }
         }
-        else if(estado!=3 && valorOfertaBDD != null && (!empleado.hasAuthority(new Authority("ROLE_ADMIN"))
-                && (!empleado.hasAuthority(new Authority("ROLE_DIRECTOR"))))){
+        else if(estado!=3 && valorOfertaBDD != null && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))
+                && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))))){
             // Si el proyecto no esta en estado PROPUESTA no se puede editar los datos de estados de rentabilidad
             if ((valorOfertaBDD.compareTo(estadosRentabilidad.getValorOferta()) != 0) || (rentabilidadInicialBDD.compareTo(estadosRentabilidad.getRentabilidadInicial()) != 0)) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA  {}", trid, IntranetException.class.getSimpleName());

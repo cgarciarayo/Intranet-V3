@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
@@ -226,8 +226,8 @@ public class OfertasServiceImplTest {
   public void validateIdResponsableComercialWhenNOfertaIsNullThenOk() throws IntranetException {
     //Given
     Ofertas ofertaGiven = new Ofertas();
-    Empleado responsableComercial = new Empleado();
-    responsableComercial.setIdEmpleadoCia(ID_RESPONSABLE_COMERCIAL);
+    EmEmpleados responsableComercial = new EmEmpleados();
+    responsableComercial.setIdCiaEmpleado(ID_RESPONSABLE_COMERCIAL);
     ofertaGiven.setIdResponsableComercial(responsableComercial);
 
     //When

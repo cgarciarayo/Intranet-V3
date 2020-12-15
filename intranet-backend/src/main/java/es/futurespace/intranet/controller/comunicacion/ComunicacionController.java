@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.comunicacion;
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -47,13 +47,13 @@ public class ComunicacionController {
     @GetMapping(value = "/communication/documents")
     public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen) throws IntranetException {
 
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         List<CmDocumentos> cmDocumentosList;
 
         if (empleado == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        String procedencia = empleado.getTxProcedencia();
+        String procedencia = empleado.getOficina().getNombre();
         try {
             cmDocumentosList = comunicacionService.getAllDocuments(procedencia, vistaOrigen);
 

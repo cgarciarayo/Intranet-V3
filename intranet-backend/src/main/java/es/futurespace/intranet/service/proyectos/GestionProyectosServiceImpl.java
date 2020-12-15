@@ -3,11 +3,11 @@ package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.PuestosEnum;
 import org.apache.logging.log4j.LogManager;
@@ -39,7 +39,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
     private EntityManager em;
 
     @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadosRepository empleadosRepository;
 
 
     // Constantes Para las vista del panel de Gestion de Proyectos
@@ -71,8 +71,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
         List<Proyecto> proyectos = new ArrayList<>();
 
         // Comprobamos el usuario en sesion
-        Empleado empleado = SecurityUtils.getCurrentUser();
-        if(empleado == null || empleado.getIdEmpleadoCia()== null ){
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if(empleado == null || empleado.getIdCiaEmpleado()== null ){
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
 
@@ -85,12 +85,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                     .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
 
             if (rol == rolRT) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado());
             } else if (rol == rolRC) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getId());
+                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado());
             } else if (rol == rolRCRT) {
-                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getId())
-                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getId() + ")");
+                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado() + ")");
             } else if (rol == rolTodos) {
                 log.info("No se filtra por nada");
             } else if (rol == rolDirector || rol==rolAdmin) {
@@ -99,15 +99,15 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                             .replace("[", "(").replace("]", ")"));
                 }
             } else if (rol == rolPM_TAM) {
-                if ((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
+                if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getId() + ")");
+                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
                     } else {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
                     }
-                } else if (empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdEmpleadoCia() + ")");
+                } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
+                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
 
                     if (!idsCliente.isEmpty()) {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
@@ -210,14 +210,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 datosProyecto.setEstadopro(estadosProyecto);
                 datosProyecto.setProyectopadre(datosProyectoPadre);
 
-                Empleado empleadoResponsableAux = new Empleado();
+                EmEmpleados empleadoResponsableAux = new EmEmpleados();
                 if(fields[9]!=null) {
-                    empleadoResponsableAux.setId(Long.valueOf(fields[9].toString()));
+                    empleadoResponsableAux.setIdEmpleado(Integer.valueOf(fields[9].toString()));
                 }
                 datosProyecto.setEmpresponsable(empleadoResponsableAux);
-                Empleado empleadoComercialAux = new Empleado();
+                EmEmpleados empleadoComercialAux = new EmEmpleados();
                 if(fields[10]!=null) {
-                    empleadoComercialAux.setId(Long.valueOf(fields[10].toString()));
+                    empleadoComercialAux.setIdEmpleado(Integer.valueOf(fields[10].toString()));
                 }
                 datosProyecto.setEmpcomercial(empleadoComercialAux);
 
@@ -288,13 +288,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
         // Validamos que el Id de cliente Introducido es un id al que debemos tener acceso (Somos TAM o PM de ese cliente):
 
         // Comprobamos el usuario en sesion
-        Empleado empleado = SecurityUtils.getCurrentUser();
-        if(empleado == null || empleado.getIdEmpleadoCia()== null ){
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if(empleado == null || empleado.getIdCiaEmpleado()== null ){
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
 
-        if ((empleado.getPuestos().getIdPuesto()  == PuestosEnum.TAM.getIdPuesto())) {
-            query = em.createNativeQuery("SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getId());
+        if ((empleado.getIdPuesto()  == PuestosEnum.TAM.getIdPuesto())) {
+            query = em.createNativeQuery("SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado());
             resultList = query.getResultList();
             List <Long> clientesUsuario = resultList.stream().map(Long::valueOf).collect(Collectors.toList());
 
@@ -305,8 +305,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 }
             }
 
-        } else if (empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-            query = em.createNativeQuery("SELECT ID_CLIENTE FROM PR_PROYECTOS p WHERE p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM = "+empleado.getIdEmpleadoCia()+")");
+        } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
+            query = em.createNativeQuery("SELECT ID_CLIENTE FROM PR_PROYECTOS p WHERE p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM = "+empleado.getIdCiaEmpleado()+")");
             resultList = query.getResultList();
             List <Long> clientesUsuario = resultList.stream().map(Long::valueOf).collect(Collectors.toList());
 

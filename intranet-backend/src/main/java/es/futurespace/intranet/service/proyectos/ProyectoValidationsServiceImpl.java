@@ -4,7 +4,7 @@ import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.SavePedidoDTO;
 import es.futurespace.intranet.dto.proyectos.UpdatePedidoDTO;
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.entity.proyectos.Pedido;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
@@ -53,7 +53,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
 
 
     /** Validar el estado del proyecto en funcion de los roles y el estado anterior (bbdd)*/
-    public void validateStatusProject(Proyecto proyectoBDD, PanelProyectoDTO proyectoDTO, Empleado empleadoPersistido) throws IntranetException {
+    public void validateStatusProject(Proyecto proyectoBDD, PanelProyectoDTO proyectoDTO, EmEmpleados empleadoPersistido) throws IntranetException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - validateStatusProject", trid, RequestMethod.GET);
 
@@ -73,7 +73,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             }
         }
 
-        if (((empleadoPersistido.getId().toString()).equals((proyectoBDD.getEmpcomercial().getId().toString()))) && rolRC == true) {
+        if (((empleadoPersistido.getIdEmpleado().toString()).equals((proyectoBDD.getEmpcomercial().getIdEmpleado().toString()))) && rolRC == true) {
             esRC = true;
         }
 
@@ -100,7 +100,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
 
         if(proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto() == 5 && (ofertas.size() == 0 && proyectoDTO.getOfertasNuevas().size() == 0
                 || proyectoDTO.getOfertasABorrar().size() >= (ofertas.size() + proyectoDTO.getOfertasNuevas().size()))){
-            log.error("[{}] Un proyecto en estado PERDIDA debe llevar asociada una Oferta  {}", empleadoPersistido.getIdEmpleadoCia(), IntranetException.class.getSimpleName());
+            log.error("[{}] Un proyecto en estado PERDIDA debe llevar asociada una Oferta  {}", empleadoPersistido.getIdCiaEmpleado(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NOT_OFFER_ASSOCIATED_IN_LOST_STATUD);
         }
     }
@@ -109,7 +109,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
     public void validateProjectDTO(PanelProyectoDTO proyectoDTO)
             throws IntranetException{
         String trid = SecurityUtils.getCurrentUserLogin();
-       Empleado empleado = SecurityUtils.getCurrentUser();
+       EmEmpleados empleado = SecurityUtils.getCurrentUser();
         log.debug("[{}] Validando proyectoDTO [{}]",trid, proyectoDTO);
 
         if(empleado==null){
@@ -131,7 +131,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             throw new IntranetException(ErroresEnum.projectWorkTeamNull);
         }
 
-        if(!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) {
+        if(!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) {
             // Validamos las ofertas
             validateProyectoEstadosAndPedidos(proyectoDTO);
 
@@ -150,7 +150,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             throws IntranetException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.debug("[{}] Validando proyecto [{}]", trid, proyecto);
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
         if (ValidationService.isNullOrEmpty(proyecto.getDescripcion())) {
             log.error("[{}] El campo Descripcion no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
@@ -167,13 +167,13 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             log.error("[{}] El campo Fecha inicio o el campo fecha fin no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.projecFInicioFFinNull);
         }
-        else if(proyecto.getFgarantia()==null && proyecto.getEstadopro().getIdEstadosProyecto()==351 && (!empleado.hasAuthority(new Authority("ROLE_ADMIN")))){ // La fecha de garantia no es obligatoria hasta que el proyecto esta en estado finalizado
+        else if(proyecto.getFgarantia()==null && proyecto.getEstadopro().getIdEstadosProyecto()==351 && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))){ // La fecha de garantia no es obligatoria hasta que el proyecto esta en estado finalizado
             log.error("[{}] El campo Fecha Garantia no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.projecFGarantiaNull);
         }
         else{
             if(ValidationService.isDateRangeValid(proyecto.getFinicio())||ValidationService.isDateRangeValid(proyecto.getFfin())||ValidationService.isDateRangeValid(proyecto.getFgarantia())){
-                if(!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) {
+                if(!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) {
                     validateProyectoFechas(proyecto);
                 }
             }
@@ -407,18 +407,18 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
     public void validateTipoProyecto(PanelProyectoDTO proyectoDTO, Proyecto proyectoBDD) throws  IntranetException{
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}]  - validarTipoProyecto", trid);
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         //Obtenemos si hay datos de rentabilidad para tal proyecto
         RtEstadosRentabilidad rtEstadosRentabilidad = rtEstadosRentabilidadRepository.getOne(proyectoDTO.getProyecto().getId().longValue());
         if(proyectoBDD != null){
-            if (!empleado.hasAuthority(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
+            if (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
                     proyectoDTO.getProyecto().getTipoproyecto().getIdTipoProyecto() != 1 && proyectoBDD.getTipoproyecto().getIdTipoProyecto() == 1) {
                 log.error("[{}] Cuando el tipo de proyecto es cliente y hay datos de rentabilidad," +
                         " exclusivamente puede cambiar el tipo de proyecto a otro Administración {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.projecTypeClientWithRentData);
             }
             //En el caso de que Admin camnbie de Cliente a Interno o Inversión se deben eliminar los datos de rentabilidad
-            if(empleado.hasAuthority(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
+            if(empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
                     proyectoDTO.getProyecto().getTipoproyecto().getIdTipoProyecto() != 1 && proyectoBDD.getTipoproyecto().getIdTipoProyecto() == 1){
                 rentabilidadService.deleteRentabilidad(proyectoDTO.getProyecto().getId());
             }

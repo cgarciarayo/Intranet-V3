@@ -1,7 +1,7 @@
 package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.config.CorsFilter;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
 import es.futurespace.intranet.security.jwt.JWTLoginFilter;
 import org.apache.logging.log4j.LogManager;
@@ -38,7 +38,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
   private static final Logger log = LogManager.getLogger(WebSecurityConfig.class);
 
   @Autowired
-  private EmpleadoRepository empleadoRepository;
+  private EmpleadosRepository empleadosRepository;
 
   @Autowired
   private Environment env;
@@ -130,7 +130,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
       .addFilterBefore(new JWTLoginFilter("/api/authentication", authenticationManager()),
         UsernamePasswordAuthenticationFilter.class)
       // And filter other requests to check the presence of JWT in header
-      .addFilterBefore(new JWTAuthenticationFilter(empleadoRepository),
+      .addFilterBefore(new JWTAuthenticationFilter(empleadosRepository),
         UsernamePasswordAuthenticationFilter.class);
   }
   @Bean

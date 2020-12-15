@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.ProyectosEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -10,7 +10,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectosEmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoService;
+import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoServiceNOVALE;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.Mail;
 import es.futurespace.intranet.utils.definitions.MailConstants;
@@ -43,7 +43,7 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
     private EmpleadoRepository empleadoRepository;
 
     @Autowired
-    private EmpleadoService empleadoService;
+    private EmpleadoServiceNOVALE empleadoServiceNOVALE;
 
 
     /**
@@ -58,8 +58,8 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
      * Obtener una lista de Empleado asignados al proyecto introducido por parametros
      * @param id - id del proyecto
      * */
-    public List<Empleado> getEmpleadoPorProyecto(Integer id) {
-        List<Empleado> empleados = proyectosEmpleadosRepository.findByIdEmpleadosDelProyecto(id);
+    public List<EmEmpleados> getEmpleadoPorProyecto(Integer id) {
+        List<EmEmpleados> empleados = proyectosEmpleadosRepository.findByIdEmpleadosDelProyecto(id);
         return empleados;
     }
 
@@ -86,7 +86,7 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
     }
 
     @Override
-    public List<Empleado> findByIdProyectoAndfInicioAndfFin(Long idProyecto, Date fInicio, Date fFin) {
+    public List<EmEmpleados> findByIdProyectoAndfInicioAndfFin(Long idProyecto, Date fInicio, Date fFin) {
         return null;
     }
 
@@ -104,7 +104,7 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
      * @param idP - id proyecto
      * @return - Objeto ProyectosEmpleados
      */
-    public ProyectosEmpleados findByIdEmpleadoAndIdProyecto(Long idE, Integer idP){
+    public ProyectosEmpleados findByIdEmpleadoAndIdProyecto(Integer idE, Integer idP){
         return proyectosEmpleadosRepository.findByIdEmpleadoAndIdProyecto(idE, idP);
     }
 
@@ -118,7 +118,7 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
     public List<Mail> asignarEquipoTrabajo(List<String> equipoTrabajo, Integer idProyecto) throws IntranetException {
         log.info("Lista de empleados del proyecto {} - {}", idProyecto, equipoTrabajo);
 
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
@@ -137,9 +137,9 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
             listAuxLong.add(Long.parseLong(equipoTrabajo.get(i)));
         }
 
-        List<Empleado> empleadosNuevos = empleadoRepository.empleadosPorIds(listAuxLong);
+        List<EmEmpleados> empleadosNuevos = empleadoRepository.empleadosPorIds(listAuxLong);
         List<ProyectosEmpleados> empleadosProyecto = proyectosEmpleadosRepository.findByIdProyecto(idProyecto);
-        List<Empleado> empleadosAnteriores = proyectosEmpleadosRepository.findByIdEmpleadosDelProyecto(idProyecto);
+        List<EmEmpleados> empleadosAnteriores = proyectosEmpleadosRepository.findByIdEmpleadosDelProyecto(idProyecto);
         Proyecto proyecto = proyectoRepo.findProyectoById(idProyecto);
 
         //Si alguno de los que ya estaban asignados al proyecto, no está en la lista nueva
@@ -147,21 +147,21 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
         for (ProyectosEmpleados ep: empleadosProyecto) {
             try{
                 //Si hay más de una asignación de un idEmp para ese idPro, saltará la excepción.
-                proyectosEmpleadosRepository.findByIdEmpleadoAndIdProyecto(ep.getEmpleado().getId(), ep.getProyecto().getId());
+                proyectosEmpleadosRepository.findByIdEmpleadoAndIdProyecto(ep.getEmpleado().getIdEmpleado(), ep.getProyecto().getId());
                 if(!empleadosNuevos.contains(ep.getEmpleado())){
-                    log.info("Desasignamos al empleado {} del proyecto {}", ep.getEmpleado().getIdEmpleadoCia(), ep.getProyecto().getId());
+                    log.info("Desasignamos al empleado {} del proyecto {}", ep.getEmpleado().getIdCiaEmpleado(), ep.getProyecto().getId());
                     proyectosEmpleadosRepository.delete(ep);
                 }
             } catch (IncorrectResultSizeDataAccessException nure){
                 //Si un empleado se ha guardado varias veces, lo eliminamos
-                log.warn("Se ha encontrado el empleado {} asignado varias veces al proyecto {}", ep.getEmpleado().getId(), ep.getProyecto().getId());
+                log.warn("Se ha encontrado el empleado {} asignado varias veces al proyecto {}", ep.getEmpleado().getIdEmpleado(), ep.getProyecto().getId());
                 proyectosEmpleadosRepository.delete(ep);
                 throw nure;
             }
         }
 
         //Si en la lista recibida, hay empleados que no estaban antes, los agregamos
-        for (Empleado nuevo : empleadosNuevos) {
+        for (EmEmpleados nuevo : empleadosNuevos) {
             if (!empleadosAnteriores.contains(nuevo)) {
                 // dar de alta
                 ProyectosEmpleados proyectoEmpleado = new ProyectosEmpleados();
@@ -187,13 +187,13 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
      * @param idProyecto  - ide de proyecto
      * @param  periodo - perido de imputacion
      * @return - Lista de empleados*/
-    public List<Empleado> getEmpleadosNoHanImputadoAlProyecto (Long idProyecto ,  String periodo) throws IntranetException {
+    public List<EmEmpleados> getEmpleadosNoHanImputadoAlProyecto (Long idProyecto ,  String periodo) throws IntranetException {
 
-        Empleado empleado =SecurityUtils.getCurrentUser();
+        EmEmpleados empleado =SecurityUtils.getCurrentUser();
 
         //Comprobacion usuario logueado si tiene permisos para realizar la consulta
-        if (null == empleado || (!empleado.hasAuthority(new Authority(AuthoritiesConstants.ADMIN)) && !empleado.hasAuthority(new Authority(AuthoritiesConstants.MANAGER)) && !empleado.hasAuthority(new Authority(AuthoritiesConstants.JEFE_PROYECTO)) &&
-                !empleado.hasAuthority(new Authority(AuthoritiesConstants.COMERCIAL)) && !empleado.hasAuthority(new Authority(AuthoritiesConstants.VALIDADOR)))) {
+        if (null == empleado || (!empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN)) && !empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.MANAGER)) && !empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.JEFE_PROYECTO)) &&
+                !empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.COMERCIAL)) && !empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.VALIDADOR)))) {
             log.info("El usuario logueado no tiene el rol requerido para realizar la consulta : getEmpleadosNoHanImputadoAlProyecto : 89");
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
@@ -205,14 +205,14 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
         String[] fechas = periodo.split(" ");
 
         //Carga de empleados que han imputado al proyecto en los periodos que pasamos como parametro
-        List<Empleado> empNoHanImputadoprImputado = findByIdProyectoAndfInicioAndfFin(idProyecto, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]));
-        List<Empleado> empDeProyectoSinImputar = new ArrayList<>();
+        List<EmEmpleados> empNoHanImputadoprImputado = findByIdProyectoAndfInicioAndfFin(idProyecto, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]));
+        List<EmEmpleados> empDeProyectoSinImputar = new ArrayList<>();
 
         //Carga en la lista los empleados que no han imputado al proyecto
         for (Long idemp : empleadosEnProyecto) {
             //Si la lista de empleados que no han imputado al proyecto no contiene a los empleados que pertenecen al proyecto, se agregan a la lista de pendientes.
-            if (!empNoHanImputadoprImputado.contains(empleadoService.findEmpleadoById(idemp))) {
-                empDeProyectoSinImputar.add(empleadoService.findEmpleadoById(idemp));
+            if (!empNoHanImputadoprImputado.contains(empleadoServiceNOVALE.findEmpleadoById(idemp))) {
+                empDeProyectoSinImputar.add(empleadoServiceNOVALE.findEmpleadoById(idemp));
             }
         }
 

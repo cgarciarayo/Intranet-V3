@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.CompromisosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CompromisoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -185,14 +185,14 @@ public class CompromisosServiceImplTest {
         CtCompromisos compromisos = new CtCompromisos();
         compromisos.setIdCompromiso(ID);
 
-        Empleado empleado = new Empleado();
-        empleado.setIdEmpleadoCia(1);
+        EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(1);
 
         CompromisosOnStartupCache compromisosOnStartupCache = Mockito.mock(CompromisosOnStartupCache.class);
 
         when(compromisosOnStartupCache.getCompromisoById(compromisos.getIdCompromiso())).thenReturn(null);
         when(CompromisosOnStartupCache.getInstance()).thenReturn(compromisosOnStartupCache);
-        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdEmpleadoCia());
+        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdCiaEmpleado());
 
         //When
         Exception exception = null;
@@ -214,14 +214,14 @@ public class CompromisosServiceImplTest {
         compromisos.setIdCiaUsuarioBaja(1);
         compromisos.setFechaBaja(new Date(System.currentTimeMillis()));
 
-        Empleado empleado = new Empleado();
-        empleado.setIdEmpleadoCia(1);
+        EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(1);
 
         CompromisosOnStartupCache compromisosOnStartupCache = Mockito.mock(CompromisosOnStartupCache.class);
 
         when(compromisosOnStartupCache.getCompromisoById(any())).thenReturn(compromisos);
         when(CompromisosOnStartupCache.getInstance()).thenReturn(compromisosOnStartupCache);
-        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdEmpleadoCia());
+        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdCiaEmpleado());
         when(compromisoRepository.saveAndFlush(compromisos)).thenReturn(compromisos);
 
         //When

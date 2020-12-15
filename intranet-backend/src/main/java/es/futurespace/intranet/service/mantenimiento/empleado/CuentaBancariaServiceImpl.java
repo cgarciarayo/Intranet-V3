@@ -1,9 +1,9 @@
 package es.futurespace.intranet.service.mantenimiento.empleado;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.CryptographyUtils;
 import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
@@ -33,7 +33,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
     private static final String keyCifradoBBDD = "cuentabancaria";
 
     @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadosRepository empleadosRepository;
 
     @Qualifier("smtpMailSender")
 
@@ -50,13 +50,13 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * @return
      */
     public String updateCuentaBancaria (String nCuentaEncriptadaFront) throws Exception {
-        Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
 
         log.info("[{}] CuentaBancariaServiceImpl-updateCuentaBancaria - REST request to update an employees nCuenta : ", SecurityUtils.getCurrentUserLogin());
 
         String nCuenta = desencriptarCuentaBancariaFront (nCuentaEncriptadaFront);
         String nCuentaEncriptadoBBDD = encriptarCuentaBancariaBBDD(nCuenta);
-        empleadoRepository.updateCuenta(empleadoLogeado.getIdEmpleadoCia(), nCuentaEncriptadoBBDD);
+        empleadosRepository.updateCuenta(empleadoLogeado.getIdCiaEmpleado(), nCuentaEncriptadoBBDD);
 
         // Mandamos el email a rrhh de actualizacion de cuenta bancaria
         sendMailUpdateBankAccount(empleadoLogeado);
@@ -68,7 +68,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * Metodo que envia un correo a rrhh para actualizar el numero de cuenta del empleado.
      * @param empleado - empleado que actualiza el numero de cuenta.
      */
-    private void sendMailUpdateBankAccount(Empleado empleado) throws IntranetException {
+    private void sendMailUpdateBankAccount(EmEmpleados empleado) throws IntranetException {
         log.info("[{}] CuentaBancariaServiceImpl-updateCuentaBancaria - REST request to show an employees nCuenta : ",SecurityUtils.getCurrentUserLogin());
         try{
             String textoSubject=String.format(MailConstants.EMPLEADO_SUBJECT,empleado.getNombre(),empleado.getPrimerApellido(),empleado.getSegundoApellido());

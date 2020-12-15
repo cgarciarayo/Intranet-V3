@@ -12,6 +12,7 @@ import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import Empleados from '@/views/mantenimiento/Empleados'
 import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
 import EstadosOferta from "@/views/mantenimiento/EstadosOferta";
@@ -322,7 +323,7 @@ const routes = [
       {
         path: '/intranet/mantenimiento/empleado',
         name: 'empleado',
-        component: PaginaEnDesarrollo,
+        component: Empleados,
         meta: { requiresAuth: true }
       },
       {

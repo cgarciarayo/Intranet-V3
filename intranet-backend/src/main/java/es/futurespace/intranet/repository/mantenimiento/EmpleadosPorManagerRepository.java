@@ -10,9 +10,9 @@ import java.util.List;
 @Transactional
 public interface EmpleadosPorManagerRepository {
 
-        @Query("SELECT DISTINCT er.emRolesPK.idEmpleadoCia FROM EmRoles er"
-                + " WHERE er.emRolesPK.rol = 'ROLE_MANAGER' AND er.emRolesPK.rol<>''"
-                + " ORDER BY er.emRolesPK.idEmpleadoCia ")
-        List<Integer> findIdEmpleadosManager();
+//        @Query("SELECT DISTINCT er.emRolesPK.idEmpleadoCia FROM EmRoles er"
+//                + " WHERE er.emRolesPK.rol = 'ROLE_MANAGER' AND er.emRolesPK.rol<>''"
+//                + " ORDER BY er.emRolesPK.idEmpleadoCia ")
+//        List<Integer> findIdEmpleadosManager();
 
 }

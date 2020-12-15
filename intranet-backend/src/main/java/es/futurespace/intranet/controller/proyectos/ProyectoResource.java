@@ -1,12 +1,11 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoService;
+import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoServiceNOVALE;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
@@ -34,7 +33,7 @@ public class ProyectoResource {
     private ProyectoService proyectoService;
 
     @Autowired
-    private EmpleadoService empleadoService;
+    private EmpleadoServiceNOVALE empleadoServiceNOVALE;
 
 
     public ProyectoResource() {
@@ -105,7 +104,7 @@ public class ProyectoResource {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPanelProyectoDTO", trid, RequestMethod.GET);
 
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado == null) {
             log.debug(LOGED_USER_ERROR);
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

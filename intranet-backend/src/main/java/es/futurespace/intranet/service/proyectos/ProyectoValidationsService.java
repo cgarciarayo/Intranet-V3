@@ -1,14 +1,14 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.exception.IntranetException;
 
 public interface ProyectoValidationsService {
 
     /** Validar el estado del proyecto en funcion de los roles y el estado anterior (bbdd)*/
-    void validateStatusProject(Proyecto proyectoBDD, PanelProyectoDTO proyectoDTO, Empleado empleadoPersistido) throws IntranetException;
+    void validateStatusProject(Proyecto proyectoBDD, PanelProyectoDTO proyectoDTO, EmEmpleados empleadoPersistido) throws IntranetException;
 
     /** Metodo para validar un ProyectoDTO (Proyecto, ofertas, pedidos, etc) */
     void validateProjectDTO(PanelProyectoDTO proyectoDTO) throws IntranetException;

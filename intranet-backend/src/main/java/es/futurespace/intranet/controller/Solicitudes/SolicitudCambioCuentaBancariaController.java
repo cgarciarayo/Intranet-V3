@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.Solicitudes;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -41,14 +41,14 @@ public class SolicitudCambioCuentaBancariaController {
             method = RequestMethod.GET)
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public String showCuentaBancaria() throws IntranetException {
-        Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-        if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
         log.info("[{}] {} - showCuentaBancaria ",  SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
         String encriptadaFront="";
         try {
-            String encriptadaBBDD = empleadoLogeado.getNumeroCuentaBancaria();
+            String encriptadaBBDD = empleadoLogeado.getCuentaBancaria();
             if (encriptadaBBDD == null || encriptadaBBDD.equals("")){
                 encriptadaFront = ""; // Si no tiene cuenta almacenada en bbdd lo enviamos vacio (esto hace que no se muestre)
             }
@@ -78,8 +78,8 @@ public class SolicitudCambioCuentaBancariaController {
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<?> updateCuentaBancaria (@RequestBody String nCuenta) throws IntranetException {
 
-        Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-        if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
 

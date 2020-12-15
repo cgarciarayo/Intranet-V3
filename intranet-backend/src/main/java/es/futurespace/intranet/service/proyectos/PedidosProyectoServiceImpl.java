@@ -5,7 +5,7 @@ import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.dto.proyectos.SavePedidoDTO;
 import es.futurespace.intranet.dto.proyectos.UpdatePedidoDTO;
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Pedido;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -90,7 +90,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * */
     private void savePedido(List<SavePedidoDTO> savePedidosDTO, Integer idProyecto) throws Exception {
 
-        final Empleado empleadoLogado;
+        final EmEmpleados empleadoLogado;
         empleadoLogado = validarUsuario();
 
         log.info("es.futurespace.intranet.controller.GestionProyectos.PedidoResource.savePedido");
@@ -107,17 +107,17 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
 
                     Pedido pedidoAGuardar = new Pedido();
-                    pedidoAGuardar.setAutor(empleadoRepository.findByIdEmpleadoCia(SecurityUtils.getCurrentUserUidCia()));
+                    pedidoAGuardar.setAutor(empleadoRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia()));
 
                     //Obteción de los datos del proyecto
                     Proyecto proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
 
                     //Si el poryecto no está activo o no está en estado pedido, se abortará el guradado
-                    Empleado empleado = SecurityUtils.getCurrentUser();
+                    EmEmpleados empleado = SecurityUtils.getCurrentUser();
                     Proyecto proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
 
                     // si el proyecto no esta activo pero es admin si tiene que poder guardar la oferta
-                    if(proyecto == null && (empleado.hasAuthority(new Authority(AuthoritiesConstants.ADMIN)))){
+                    if(proyecto == null && (empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN)))){
                         proyecto = proyectoRepository.findById(idProyecto).orElse(null);
                     }
 
@@ -139,7 +139,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                     String nombreCliente = proyecto.getCliente().getNombre();
                     pedidoAGuardar.setProyecto(proyecto);
                     pedidoAGuardar.setfAlta(Calendar.getInstance().getTimeInMillis());
-                    pedidoAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdEmpleadoCia());
+                    pedidoAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
                     PedidoDTO pedidoDTO = pedidoAGuardar.getPedidoDTO();
                     pedidoDTO.setUri(fileName);
 
@@ -160,11 +160,11 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     /**
      * Metodo para devolver al front los diversos errores en el guardado de pedido
      * */
-    private void controlErrores(Empleado empleadoLogado, Integer idProyecto) throws Exception{
+    private void controlErrores(EmEmpleados empleadoLogado, Integer idProyecto) throws Exception{
 
         if(empleadoLogado != null){
             log.error("El empleado {}, o no tiene los roles necesarios\n " +
-                    "o está subiendo un pedido fuera de fecha al proyecto {}", empleadoLogado.getIdEmpleadoCia(), idProyecto);
+                    "o está subiendo un pedido fuera de fecha al proyecto {}", empleadoLogado.getIdCiaEmpleado(), idProyecto);
 
             if(!proyectoRepository.isProyectActive(idProyecto)) {
                 throw new IntranetException(ErroresEnum.projecDeletePedidoDatesError);
@@ -178,7 +178,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     /** Metodo para actualizar un pedido */
     private void updatePedido(List<UpdatePedidoDTO> pedidoDTOList) throws Exception {
         log.info("es.futurespace.intranet.controller.GestionProyectos.PedidoResource.updatePedido");
-        Empleado empleadoLogado;
+        EmEmpleados empleadoLogado;
         Pedido pedido;
 
         //Extraemos los datos recibidos
@@ -203,7 +203,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                     log.info("Fichero creado correctamente.");
                     pedido.setUrl(Paths.get(filePath).toString());
                     pedido.setfModi(Calendar.getInstance().getTimeInMillis());
-                    pedido.setIdCiaUsuarioModi(empleadoLogado.getIdEmpleadoCia());
+                    pedido.setIdCiaUsuarioModi(empleadoLogado.getIdCiaEmpleado());
 
                     saveAndFlush(pedido);
 
@@ -234,14 +234,14 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * */
     public void deletePedido(@NotNull @RequestBody long idPedido) throws Exception {
         log.info("es.futurespace.intranet.controller.GestionProyectos.PedidoResource.deletePedido");
-        Empleado empleadoLogado;
+        EmEmpleados empleadoLogado;
         try {
             if ((empleadoLogado = validarUsuario()) != null) {
                 if (tieneAutorizacionParaSubirPedido(empleadoLogado,
                         pedidoRepository.getOne(idPedido).getProyecto().getId())) {
                     Pedido pedido_a_borrar = pedidoRepository.getOne(idPedido);
                     pedido_a_borrar.setfBaja(Calendar.getInstance().getTimeInMillis());
-                    pedido_a_borrar.setIdCiaUsuarioBaja(empleadoLogado.getIdEmpleadoCia());
+                    pedido_a_borrar.setIdCiaUsuarioBaja(empleadoLogado.getIdCiaEmpleado());
                     saveAndFlush(pedido_a_borrar);
                 } else {
                     throw new IntranetException(ErroresEnum.projecDeletePedidoPermitsValidation);
@@ -269,8 +269,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
     }
 
-    public Empleado validarUsuario() {
-       Empleado empleado = SecurityUtils.getCurrentUser();
+    public EmEmpleados validarUsuario() {
+       EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado != null) {
             return empleado;
         }
@@ -278,17 +278,17 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     }
 
 
-    public boolean tieneAutorizacionParaSubirPedido(Empleado empleadoPeticion, Integer idProyecto) {
+    public boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto) {
 
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado != null) {
-            if (empleado.hasAuthority(new Authority(AuthoritiesConstants.ADMIN))
-                    || empleado.hasAuthority(new Authority(AuthoritiesConstants.DIRECTOR))) {
+            if (empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN))
+                    || empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.DIRECTOR))) {
                 //Siempre que es admin se le deja subir pedidos
                 return true;
                 //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleado.hasAuthority(new Authority(AuthoritiesConstants.COMERCIAL)))
-                return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getId(), idProyecto);
+            } else if (empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.COMERCIAL)))
+                return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getIdEmpleado(), idProyecto);
         }
         return false;
     }
@@ -299,7 +299,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return - devuelve si tiene permisos o no
      */
     public Boolean puedeSubirPedido(Integer idProyecto) {
-        Empleado empleadoPeticion = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoPeticion = SecurityUtils.getCurrentUser();
         Boolean puedeAdjuntarPedido = false;
         if (empleadoPeticion != null) {
             Long hoy = new Date().getTime();
@@ -309,14 +309,14 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                     proyectoFinalizadoSinEstadoFinalizado.getEstadopro().getIdEstadosProyecto()== 6 ){
                 puedeAdjuntarPedido = true;
             }
-            if (empleadoPeticion.hasAuthority(new Authority(AuthoritiesConstants.ADMIN))
-                    || empleadoPeticion.hasAuthority(new Authority(AuthoritiesConstants.DIRECTOR))) {
+            if (empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN))
+                    || empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.DIRECTOR))) {
                 //Siempre que es admin se le deja subir pedidos
                 return true;
                 //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleadoPeticion.hasAuthority(new Authority(AuthoritiesConstants.COMERCIAL)) && proyectoPeticion != null) {
+            } else if (empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.COMERCIAL)) && proyectoPeticion != null) {
                 return proyectoPeticion.getEmpcomercial().equals(empleadoPeticion);
-            }else if(empleadoPeticion.hasAuthority(new Authority(AuthoritiesConstants.COMERCIAL)) && puedeAdjuntarPedido){
+            }else if(empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.COMERCIAL)) && puedeAdjuntarPedido){
                 return proyectoFinalizadoSinEstadoFinalizado.getEmpcomercial().equals(empleadoPeticion);
             }
 
@@ -368,7 +368,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public ResponseEntity<Void> savePedido(HttpServletRequest request, HttpServletResponse response) {
         log.info("es.futurespace.intranet.controller.GestionProyectos.PedidoResource.savePedido");
 
-        Empleado empleadoLogado;
+        EmEmpleados empleadoLogado;
         Integer idProyecto;
 
         try {
@@ -400,7 +400,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         String nombreCliente = proyecto.getCliente().getNombre();
                         pedido_a_guardar.setProyecto(proyecto);
                         pedido_a_guardar.setfAlta(Calendar.getInstance().getTimeInMillis());
-                        pedido_a_guardar.setIdCiaUsuarioAlta(empleadoLogado.getIdEmpleadoCia());
+                        pedido_a_guardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
                         PedidoDTO pedidoDTO = pedido_a_guardar.getPedidoDTO();
                         pedidoDTO.setUri(fileName);
 
@@ -421,7 +421,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
                     } else {
                         log.error("El empleado {}, o no tiene los roles necesarios\n " +
-                                "o está subiendo un pedido fuera de fecha al proyecto {}", empleadoLogado.getIdEmpleadoCia(), idProyecto);
+                                "o está subiendo un pedido fuera de fecha al proyecto {}", empleadoLogado.getIdCiaEmpleado(), idProyecto);
                         if(!proyectoRepository.isProyectActive(idProyecto)) {
 
                             return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);//412
@@ -471,7 +471,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * */
     public ResponseEntity<Void> updatePedido(HttpServletRequest request, HttpServletResponse response) {
         log.info("es.futurespace.intranet.controller.GestionProyectos.PedidoResource.updatePedido");
-        Empleado empleadoLogado;
+        EmEmpleados empleadoLogado;
         Pedido pedido;
 
         try {
@@ -498,7 +498,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         log.info("Fichero creado correctamente.");
                         pedido.setUrl(Paths.get(filePath).toString());
                         pedido.setfModi(Calendar.getInstance().getTimeInMillis());
-                        pedido.setIdCiaUsuarioModi(empleadoLogado.getIdEmpleadoCia());
+                        pedido.setIdCiaUsuarioModi(empleadoLogado.getIdCiaEmpleado());
 
                          saveAndFlush(pedido);
 

@@ -1,10 +1,8 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoActividadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -248,7 +246,7 @@ public class TipoActividadServiceImplTest {
     public void givenExistingTipoActividadWhenDeleteTipoActividadThenOk() throws Exception {
         //given
         CtTiposActividad tiposActividad = new CtTiposActividad();
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
 
         PowerMockito.mockStatic(SecurityUtils.class);
         TipoActividadOnStartupCache tipoActividadOnStartupCache = Mockito.mock(TipoActividadOnStartupCache.class);
@@ -256,11 +254,11 @@ public class TipoActividadServiceImplTest {
         tiposActividad.setIdTipoActividad(ID_TIPO_ACTIVIDAD);
         tiposActividad.setIdCiaUsuarioBaja(2);
         tiposActividad.setFechaBaja(new Date(System.currentTimeMillis()));
-        empleado.setIdEmpleadoCia(1);
+        empleado.setIdCiaEmpleado(1);
 
         when(tipoActividadOnStartupCache.getTipoActividadById(any())).thenReturn(tiposActividad);
         when(tipoActividadRepository.saveAndFlush(tiposActividad)).thenReturn(tiposActividad);
-        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdEmpleadoCia());
+        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdCiaEmpleado());
         when(TipoActividadOnStartupCache.getInstance()).thenReturn(tipoActividadOnStartupCache);
 
         //when
