@@ -91,13 +91,14 @@ public class ClientesController {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - create Cliente", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - create Cliente", userLogin, RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
+            cliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CtClientes clienteCreated = clientesService.createCliente(cliente);
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
@@ -138,13 +139,14 @@ public class ClientesController {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - update Cliente", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - update Cliente", userLogin, RequestMethod.PUT);
 
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
+            cliente.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             CtClientes clienteCreated = clientesService.updateCliente(cliente);
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))

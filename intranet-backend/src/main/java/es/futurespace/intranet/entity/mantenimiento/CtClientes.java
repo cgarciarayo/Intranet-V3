@@ -41,9 +41,8 @@ public class CtClientes {
 	@Column(name = "provincia", length = 30, nullable = false)
     private String provincia;
 
-	@NotNull
 	@Type(type = "string")
-	@Column(name = "pais", length = 30, nullable = false)
+	@Column(name = "pais", length = 30)
     private String pais;
 
 	@Type(type = "string")
@@ -65,18 +64,18 @@ public class CtClientes {
 	@Type(type = "string")
 	@Column(name = "web", length = 100)
     private String web;
-    
-	@ManyToOne
-	@JoinColumn(name="idTipoCliente")
-    private CtTipoCliente tipoCliente;
 
-	@ManyToOne
-	@JoinColumn(name="idSector")
-    private CtSectores sector;
+	@Type(type = "integer")
+	@Column(name = "idTipoCliente")
+	private Integer idTipoCliente;
 
-	@ManyToOne
-	@JoinColumn(name = "idCiaEmpleadoTAM", referencedColumnName = "idCiaEmpleado")
-	private EmEmpleados empleadoTAM;
+	@Type(type = "integer")
+	@Column(name = "idSector")
+	private Integer idSector;
+
+	@Type(type = "integer")
+	@Column(name = "idCiaEmpleadoTAM")
+	private Integer idCiaEmpleadoTAM;
 
 	@Type(type = "boolean")
 	@Column(name = "exCliente")
@@ -98,8 +97,6 @@ public class CtClientes {
 	@Type(type="integer")
 	@Column(name="idCiaUsuarioModi", length = 4)
 	private Integer idCiaUsuarioModi;
-
-	public CtClientes(){}
 
 	public Integer getIdCliente() {
 		return idCliente;
@@ -205,27 +202,27 @@ public class CtClientes {
 		this.web = web;
 	}
 
-	public CtTipoCliente getTipoCliente() {
-		return tipoCliente;
+	public Integer getIdTipoCliente() {
+		return idTipoCliente;
 	}
 
-	public void setTipoCliente(CtTipoCliente tipoCliente) {
-		this.tipoCliente = tipoCliente;
+	public void setIdTipoCliente(Integer idTipoCliente) {
+		this.idTipoCliente = idTipoCliente;
 	}
 
-	public CtSectores getSector() {
-		return sector;
+	public Integer getIdSector() {
+		return idSector;
 	}
 
-	public void setSector(CtSectores sector) {
-		this.sector = sector;
+	public void setIdSector(Integer idSector) {
+		this.idSector = idSector;
 	}
 
-	public EmEmpleados getEmpleadoTAM() {
+	public Integer getIdCiaEmpleadoTAM() {
 		return idCiaEmpleadoTAM;
 	}
 
-	public void setEmpleadoTAM(EmEmpleados idCiaEmpleadoTAM) {
+	public void setIdCiaEmpleadoTAM(Integer idCiaEmpleadoTAM) {
 		this.idCiaEmpleadoTAM = idCiaEmpleadoTAM;
 	}
 
@@ -274,12 +271,12 @@ public class CtClientes {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		CtClientes that = (CtClientes) o;
-		return idCliente.equals(that.idCliente) && nombre.equals(that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && provincia.equals(that.provincia) && pais.equals(that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(area, that.area) && Objects.equals(web, that.web) && Objects.equals(tipoCliente, that.tipoCliente) && Objects.equals(sector, that.sector) && Objects.equals(empleadoTAM, that.empleadoTAM) && Objects.equals(exCliente, that.exCliente) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+		return Objects.equals(idCliente, that.idCliente) && Objects.equals(nombre, that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && Objects.equals(provincia, that.provincia) && Objects.equals(pais, that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(area, that.area) && Objects.equals(web, that.web) && Objects.equals(idTipoCliente, that.idTipoCliente) && Objects.equals(idSector, that.idSector) && Objects.equals(idCiaEmpleadoTAM, that.idCiaEmpleadoTAM) && Objects.equals(exCliente, that.exCliente) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(idCliente, nombre, cif, direccion, localidad, codigoPostal, provincia, pais, telefono1, telefono2, fax, area, web, tipoCliente, sector, empleadoTAM, exCliente, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+		return Objects.hash(idCliente, nombre, cif, direccion, localidad, codigoPostal, provincia, pais, telefono1, telefono2, fax, area, web, idTipoCliente, idSector, idCiaEmpleadoTAM, exCliente, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
 	}
 
 	@Override
@@ -298,9 +295,9 @@ public class CtClientes {
 				", fax='" + fax + '\'' +
 				", area='" + area + '\'' +
 				", web='" + web + '\'' +
-				", tipoCliente=" + tipoCliente +
-				", sector=" + sector +
-				", idCiaEmpleadoTAM=" + empleadoTAM +
+				", idTipoCliente=" + idTipoCliente +
+				", idSector=" + idSector +
+				", idCiaEmpleadoTAM=" + idCiaEmpleadoTAM +
 				", exCliente=" + exCliente +
 				", fechaAlta=" + fechaAlta +
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +

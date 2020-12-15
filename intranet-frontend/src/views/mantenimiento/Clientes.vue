@@ -85,7 +85,6 @@
                       </v-row>
                       <v-row>
                         <v-col cols="3">
-                          <!--
                           <v-country-select
                               class = v-select
                               v-model.trim="editedItem.pais"
@@ -94,10 +93,8 @@
                               countryName="true"
                               :placeholder="$t('lRequiredPlaceholder')"
                           />
-                          -->
                         </v-col>
                         <v-col cols="3">
-                          <!--
                           <v-region-select
                               className = v-select
                               v-model.trim="editedItem.provincia"
@@ -108,7 +105,6 @@
                               regionName="true"
                               defaultRegion="Madrid"
                           />
-                          -->
                         </v-col>
                         <v-col cols="6">
                           <v-text-field
@@ -237,15 +233,15 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
-//import {VCountrySelect} from '@timbouc/vuetify-country-region-input'
-//import {VRegionSelect} from '@timbouc/vuetify-country-region-input'
+import {VCountrySelect} from '@timbouc/vuetify-country-region-input'
+import {VRegionSelect} from '@timbouc/vuetify-country-region-input'
 
 export default {
   name: 'clientes',
   components: {
     empleadoSelector,
-    //VCountrySelect,
-    //VRegionSelect
+    VCountrySelect,
+    VRegionSelect
   },
   data () {
     return {
@@ -267,44 +263,43 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idCliente:'',
-        nombre:'',
-        cif: '',
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
-        provincia: '',
-        pais: '',
-        telf1: '',
-        telf2: '',
-        fax: '',
-        area: '',
-        web: '',
+        idCliente: -1,
+        nombre: null,
+        cif: null,
+        direccion: null,
+        codigoPostal: null,
+        localidad: null,
+        provincia: null,
+        pais: null,
+        telf1: null,
+        telf2: null,
+        fax: null,
+        area: null,
+        web: null,
         exCliente: false,
-        empleadoTAM: {idCiaEmpleado: null, email:''},
-        tipoCliente: {idTipoCliente: null, nombre:''},
-        sector: {idSector: null, nombre:''},
+        empleadoTAM: {idCiaEmpleado: null, email: null},
+        tipoCliente: {idTipoCliente: null, nombre: null},
+        sector: {idSector: null, nombre: null},
       },
       defaultItem: {
-        idCliente:'',
-        nombre:'',
-        cif: '',
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
-        provincia: '',
-        pais: '',
-        telf1: '',
-        telf2: '',
-        fax: '',
-        area: '',
-        web: '',
+        idCliente: -1,
+        nombre: null,
+        cif: null,
+        direccion: null,
+        codigoPostal: null,
+        localidad: null,
+        provincia: null,
+        pais: null,
+        telf1: null,
+        telf2: null,
+        fax: null,
+        area: null,
+        web: null,
         exCliente: false,
-        empleadoTAM: {idCiaEmpleado: null, email:''},
-        tipoCliente: {idTipoCliente: null, nombre:''},
-        sector: {idSector: null, nombre:''},
+        empleadoTAM: {idCiaEmpleado: null, email: ''},
+        tipoCliente: {idTipoCliente: null, nombre: ''},
+        sector: {idSector: null, nombre: ''},
       },
-      // TODO: Cambiar value al terminar de refactorizar
       headers: [
         { text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
@@ -408,6 +403,7 @@ export default {
             this.showErrorMessage()
           })
     },
+    /*
     dischargeCliente () {
       clientesService.deleteContact(this.editedItem.id)
           .then((response) => {
@@ -419,9 +415,11 @@ export default {
             this.showErrorMessage()
           })
     },
+     */
     saveCliente () {
-      if (this.editedItem.idPuesto === -1) {
-        clientesService.addContact(this.editedItem)
+      console.log(this.editedItem)
+      if (this.editedItem.idCliente === -1) {
+        clientesService.createCliente(this.editedItem)
             .then((response) => {
               this.retrieveClientes()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
@@ -431,7 +429,7 @@ export default {
               this.showErrorMessage()
             })
       } else {
-        clientesService.updateContact(this.editedItem)
+        clientesService.updateCliente(this.editedItem)
             .then((response) => {
               this.retrieveClientes()
               this.showSuccessMessage(this.$t('lEditAlert'))

@@ -4,10 +4,11 @@ package es.futurespace.intranet.repository.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -45,11 +46,12 @@ public interface ClienteRepository extends JpaRepository<CtClientes, Integer> {
     @Query(value = "SELECT c.idCliente FROM CtClientes c")
     List<Long> findAllIdsCliente();
 
+    @Modifying
     @Query(value = "UPDATE CtClientes ct SET " +
             "ct.nombre = :nombre, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
             "ct.codigoPostal=:codigoPostal, ct.provincia=:provincia, ct.pais=:pais, " +
             "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.fax=:fax, ct.area=:area, ct.web=:web, " +
-            "ct.tipoCliente=:tipoCliente, ct.sector=:sector, ct.empleadoTAM=:empleadoTAM, " +
+            "ct.idTipoCliente=:idTipoCliente, ct.idSector=:idSector, ct.idCiaEmpleadoTAM=:idCiaEmpleadoTAM, " +
             "ct.exCliente=:exCliente, ct.idCiaUsuarioModi=:idCiaUsuarioModi " +
             "WHERE ct.idCliente=:idCliente")
     void updateCliente(@Param("idCliente") Integer idCliente,
@@ -65,9 +67,9 @@ public interface ClienteRepository extends JpaRepository<CtClientes, Integer> {
                        @Param("fax") String fax,
                        @Param("area") String area,
                        @Param("web") String web,
-                       @Param("tipoCliente") CtTipoCliente tipoCliente,
-                       @Param("sector") CtSectores sector,
-                       @Param("empleadoTAM") Empleado empleadoTAM,
+                       @Param("idTipoCliente") Integer idTipoCliente,
+                       @Param("idSector") Integer idSector,
+                       @Param("idCiaEmpleadoTAM") Integer idCiaEmpleadoTAM,
                        @Param("exCliente") Boolean exCliente,
                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 }

@@ -104,10 +104,11 @@ public class ClientesServiceImpl implements ClientesService {
             validateParamsLengthCliente(cliente);
 
             /* Updating cliente */
+
             clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
                     cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(), cliente.getProvincia(), cliente.getPais(),
                     cliente.getTelefono1(), cliente.getTelefono2(), cliente.getFax(),
-                    cliente.getArea(), cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
+                    cliente.getArea(), cliente.getWeb(), cliente.getIdTipoCliente(), cliente.getIdSector(), cliente.getIdCiaEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
 
             return clienteRepository.getOne(cliente.getIdCliente());
@@ -222,77 +223,101 @@ public class ClientesServiceImpl implements ClientesService {
      * @throws IntranetException NAME_NULL
      */
     private void validateParamsLengthCliente (CtClientes cliente) throws IntranetException{
-        if (cliente.getNombre().length() > 50) {
-            log.error("[{}] El campo nombre del cliente no puede exceder 50 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getNombre()!=null) {
+            if (cliente.getNombre().length() > 50) {
+                log.error("[{}] El campo nombre del cliente no puede exceder 50 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getCif().length() > 9) {
-            log.error("[{}] El campo cif del cliente no puede exceder 9 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getCif()!=null) {
+            if (cliente.getCif().length() > 9) {
+                log.error("[{}] El campo cif del cliente no puede exceder 9 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getDireccion().length() > 100) {
-            log.error("[{}] El campo direccion del cliente no puede exceder 100 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getDireccion()!=null) {
+            if (cliente.getDireccion().length() > 100) {
+                log.error("[{}] El campo direccion del cliente no puede exceder 100 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getLocalidad().length() > 30) {
-            log.error("[{}] El campo localidad del cliente no puede exceder 30 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getLocalidad()!=null) {
+            if (cliente.getLocalidad().length() > 30) {
+                log.error("[{}] El campo localidad del cliente no puede exceder 30 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getCodigoPostal().length() > 5) {
-            log.error("[{}] El campo codigo postal del cliente no puede exceder 5 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getCodigoPostal()!=null) {
+            if (cliente.getCodigoPostal().length() > 5) {
+                log.error("[{}] El campo codigo postal del cliente no puede exceder 5 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getProvincia().length() > 30) {
-            log.error("[{}] El campo provincia del cliente no puede exceder 30 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getProvincia()!=null) {
+            if (cliente.getProvincia().length() > 30) {
+                log.error("[{}] El campo provincia del cliente no puede exceder 30 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getPais().length() > 30) {
-            log.error("[{}] El campo pais del cliente no puede exceder 30 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getPais()!=null) {
+            if (cliente.getPais().length() > 30) {
+                log.error("[{}] El campo pais del cliente no puede exceder 30 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getTelefono1().length() > 12) {
-            log.error("[{}] El campo telefono 1 del cliente no puede exceder 12 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getTelefono1()!=null) {
+            if (cliente.getTelefono1().length() > 12) {
+                log.error("[{}] El campo telefono 1 del cliente no puede exceder 12 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getTelefono2().length() > 12) {
-            log.error("[{}] El campo telefono 2 del cliente no puede exceder 12 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getTelefono2()!=null) {
+            if (cliente.getTelefono2().length() > 12) {
+                log.error("[{}] El campo telefono 2 del cliente no puede exceder 12 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getFax().length() > 12) {
-            log.error("[{}] El campo fax del cliente no puede exceder 12 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getFax()!=null) {
+            if (cliente.getFax().length() > 12) {
+                log.error("[{}] El campo fax del cliente no puede exceder 12 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getArea().length() > 20) {
-            log.error("[{}] El campo fax del cliente no puede exceder 20 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getArea()!=null) {
+            if (cliente.getArea().length() > 20) {
+                log.error("[{}] El campo fax del cliente no puede exceder 20 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
-        if (cliente.getWeb().length() > 100) {
-            log.error("[{}] El campo web del cliente no puede exceder 100 caracteres. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        if(cliente.getWeb()!=null) {
+            if (cliente.getWeb().length() > 100) {
+                log.error("[{}] El campo web del cliente no puede exceder 100 caracteres. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+            }
         }
     }
 
