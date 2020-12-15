@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security.jwt;
 
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.GenericFilterBean;
@@ -20,10 +20,10 @@ import java.io.IOException;
  *
  */
 public class JWTAuthenticationFilter extends GenericFilterBean {
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadosRepository empleadosRepository;
 
-    public JWTAuthenticationFilter(EmpleadoRepository empleadoRepository) {
-        this.empleadoRepository = empleadoRepository;
+    public JWTAuthenticationFilter(EmpleadosRepository empleadosRepository) {
+        this.empleadosRepository = empleadosRepository;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class JWTAuthenticationFilter extends GenericFilterBean {
                          FilterChain filterChain) throws IOException, ServletException {
         try {
 
-            Authentication authentication = TokenAuthenticationService.getAuthentication((HttpServletRequest) request, empleadoRepository);
+            Authentication authentication = TokenAuthenticationService.getAuthentication((HttpServletRequest) request, empleadosRepository);
             SecurityContextHolder.getContext().setAuthentication(authentication);
             filterChain.doFilter(request, response);
 

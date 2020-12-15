@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
@@ -62,10 +62,10 @@ public final class SecurityUtils {
      *
      * @return the current user
      */
-    public static Empleado getCurrentUser() {
+    public static EmEmpleados getCurrentUser() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-        Empleado currentUser = null;
+        EmEmpleados currentUser = null;
         if (authentication != null) {
             currentUser = ((CurrentUser) authentication.getPrincipal()).getEmpleado();
         }

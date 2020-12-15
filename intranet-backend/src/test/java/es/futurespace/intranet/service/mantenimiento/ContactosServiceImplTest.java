@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.entity.mantenimiento.CtClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -49,9 +49,9 @@ public class ContactosServiceImplTest {
     //Create
     @Test
     public void givenNullClienteWhenCreateContactoThrowException() throws Exception {
-        //Empleado
+        //EmEmpleados
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");
@@ -77,9 +77,9 @@ public class ContactosServiceImplTest {
 
     @Test
     public void givenNotExistingContactoWhenCreateContactoThenOk() throws Exception {
-        //Empleado
+        //EmEmpleados
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");
@@ -104,9 +104,9 @@ public class ContactosServiceImplTest {
     //UPDATE
     @Test
     public void givenNullClienteWhenUpdateContactoThrowException(){
-        //Empleado
+        //EmEmpleados
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");
@@ -132,9 +132,9 @@ public class ContactosServiceImplTest {
 
     @Test
     public void givenNonExistingContactoWhenUpdateContactoThrowException(){
-        //Empleado
+        //EmEmpleados
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");
@@ -160,9 +160,9 @@ public class ContactosServiceImplTest {
 
     @Test
     public void givenExistingContactoWhenUpdateContactoThenOk() throws Exception {
-        //Empleado
+        //EmEmpleados
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");
@@ -188,9 +188,9 @@ public class ContactosServiceImplTest {
     //DELETE
     @Test
     public void givenNonExistingContactoWhenDeleteContactoThenReturnOK(){
-        //Empleado
+        //EmEmpleados
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");
@@ -224,9 +224,9 @@ public class ContactosServiceImplTest {
 
     @Test
     public void givenExistingContactoWhenDeleteContactoThenOk() throws Exception {
-        //Empleado
+        //EmEmpleados
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");

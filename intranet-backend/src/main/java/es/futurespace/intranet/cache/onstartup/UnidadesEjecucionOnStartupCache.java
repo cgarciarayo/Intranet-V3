@@ -4,8 +4,6 @@ import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -13,7 +11,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.data.domain.Sort;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
@@ -136,25 +133,6 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     public List<Integer> getAllUnidadEjecucionIdList(){
         synchronized (lock) {
             return unidadEjecucionAllIdList;
-        }
-    }
-
-    public Object [] findPMorDirector(Long idEmpleado){
-        synchronized (lock) {
-            Object[] empleadoDirector = new Object[0];
-            EmpleadoRepository empleadoRepository = ApplicationContextHolder.getContext().getBean(EmpleadoRepository.class);
-            List<Empleado>empleados = empleadoRepository.findAll();
-            for (Empleado empleado: empleados){
-
-                if(empleado.getIdEmpleadoCia().longValue()== idEmpleado){
-
-                   empleadoDirector = empleado.getAuthorities().toArray();
-
-                }
-                log.trace("inserting v={}", Arrays.toString(empleadoDirector));
-            }
-
-            return empleadoDirector;
         }
     }
 

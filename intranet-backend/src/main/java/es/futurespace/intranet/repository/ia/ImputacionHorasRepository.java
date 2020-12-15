@@ -15,7 +15,7 @@ import java.util.List;
 public interface ImputacionHorasRepository extends JpaRepository<ImputacionHoras, Long> {
 
     @Query(value = "SELECT COUNT(ia) > 0 FROM ImputacionHoras ia WHERE ia.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.id = :idProyecto " +
-            "AND ia.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.periodoImputacion.periodoImputacionPK.empleado.puestos.idPuesto IN :puestosAnalysts")
+            "AND ia.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.periodoImputacion.periodoImputacionPK.empleado.idPuesto IN :puestosAnalysts")
     boolean areAnalystsInProject(@Param("puestosAnalysts") List<Integer> puestosAnalysts, @Param("idProyecto") Integer idProyecto);
 
 

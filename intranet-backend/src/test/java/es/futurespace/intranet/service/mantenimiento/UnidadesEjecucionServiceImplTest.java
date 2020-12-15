@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
@@ -215,7 +215,7 @@ public class UnidadesEjecucionServiceImplTest {
     public void givenExistingUEWhenUpdateUnidadEjecucionThenOk() throws Exception {
         //given
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
 
         PowerMockito.mockStatic(SecurityUtils.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
@@ -225,7 +225,7 @@ public class UnidadesEjecucionServiceImplTest {
         unidadEjecucion.setIdCiaPM(1);
         unidadEjecucion.setNombre("descripcion");
         String trid = "id";
-        empleado.setIdEmpleadoCia(1);
+        empleado.setIdCiaEmpleado(1);
 
         when(unidadesEjecucionOnStartupCache.getUnidadEjecucionById(any())).thenReturn(unidadEjecucion);
         when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
@@ -269,7 +269,7 @@ public class UnidadesEjecucionServiceImplTest {
     public void givenExistingUnidadEjecucionWhenDeleteUnidadEjecucionThenOk() throws Exception {
         //given
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
 
         PowerMockito.mockStatic(SecurityUtils.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
@@ -278,11 +278,11 @@ public class UnidadesEjecucionServiceImplTest {
         unidadEjecucion.setIdCiaUsuarioBaja(2);
         unidadEjecucion.setFechaBaja(new Date(System.currentTimeMillis()));
         String trid = "id";
-        empleado.setIdEmpleadoCia(1);
+        empleado.setIdCiaEmpleado(1);
 
         when(unidadesEjecucionOnStartupCache.getUnidadEjecucionById(any())).thenReturn(unidadEjecucion);
         when(unidadEjecucionRepository.saveAndFlush(unidadEjecucion)).thenReturn(unidadEjecucion);
-        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdEmpleadoCia());
+        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdCiaEmpleado());
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         //when
@@ -353,7 +353,7 @@ public class UnidadesEjecucionServiceImplTest {
         //given
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         List<CtUnidadesEjecucion> unidadEjecucionList = new ArrayList<>();
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
 
         PowerMockito.mock(AuthoritiesConstants.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
@@ -379,7 +379,7 @@ public class UnidadesEjecucionServiceImplTest {
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         List<CtUnidadesEjecucion> unidadEjecucionList = new ArrayList<>();
 
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
 
         PowerMockito.mock(AuthoritiesConstants.class);
         PowerMockito.mockStatic(UnidadesEjecucionOnStartupCache.class);
@@ -459,32 +459,6 @@ public class UnidadesEjecucionServiceImplTest {
 
         //then
         Assert.assertEquals(obtainedUnidadEjecucion, unidadEjecucion);
-    }
-
-    @Test
-    public void listUnidadesEjecucionByIdEmpleadoOK() throws IntranetException {
-        //given
-        List<CtUnidadesEjecucion> unidadEjecucionList = new ArrayList<>();
-        CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
-        Empleado empleado = new Empleado();
-
-        UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
-
-        String trid = "id";
-        empleado.setIdEmpleadoCia(1);
-        empleado.setId(1L);
-        unidadEjecucion.setIdCiaDirector(1);
-        unidadEjecucionList.add(unidadEjecucion);
-
-        when(unidadesEjecucionOnStartupCache.unidadEjecucionPosibles(empleado.getId().intValue())).thenReturn(unidadEjecucionList);
-        when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
-
-        //when
-        List<CtUnidadesEjecucion> listedUnidades = unidadesEjecucionService.listUnidadesEjecucionByIdEmpleado(empleado.getId(), trid);
-
-        //then
-        Assert.assertEquals(listedUnidades, unidadEjecucionList);
-
     }
 
     @Test

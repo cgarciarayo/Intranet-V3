@@ -46,7 +46,7 @@ public enum ErroresEnum {
     NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
     PROJECT_OFERTA_GENERAL_ERROR("1305","Se ha encontrado un error durante el guardado de las ofertas"),
     PROJECT_OFERTA_LOGGED_USER_ERROR("1306","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
-      " perteneciente al proyecto. Error Empleado logeado"),
+      " perteneciente al proyecto. Error EmEmpleados logeado"),
     ID_PROJECT_NULL("1307","Id del proyecto no puede ser nulo"),
     N_OFERTA_NOT_NULL("1308","NOferta no puede ser nulo"),
     N_VERSION_NOT_NULL("1309","NVersion no puede ser nulo"),

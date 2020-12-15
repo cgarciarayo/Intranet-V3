@@ -1,8 +1,8 @@
 package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +28,7 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
     private static final Logger log = FsLogManager.getLogger(IntranetUserDetailsMapper.class);
 
     @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadosRepository empleadosRepository;
 
     public String getUidFromLdap(DirContextOperations ctx)
     {
@@ -44,8 +44,8 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
         String lowercaseLogin = username.toLowerCase();
         String correo = lowercaseLogin + "@futurespace.es";
 
-        Empleado e = null;
-        Empleado empleadoAuxiliar = null;
+        EmEmpleados e = null;
+        EmEmpleados empleadoAuxiliar = null;
 
         Integer uidEmpleadoCia = null;
         Authority authorityAux = new Authority("ROL");
@@ -66,12 +66,12 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
         }
 
 
-        e = empleadoRepository.findByIdEmpleadoCia(uidEmpleadoCia);
-        empleadoAuxiliar = empleadoRepository.findByEmailAndActive(correo);
+        e = empleadosRepository.findByIdCiaEmpleado(uidEmpleadoCia);
+        empleadoAuxiliar = empleadosRepository.findByEmailAndActive(correo);
 
         if(e == null) {
             return new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
-        } else if (Long.valueOf(e.getIdEmpleadoCia()).compareTo(Long.valueOf(empleadoAuxiliar.getIdEmpleadoCia())) != 0)
+        } else if (Long.valueOf(e.getIdCiaEmpleado()).compareTo(Long.valueOf(empleadoAuxiliar.getIdCiaEmpleado())) != 0)
         {
             return new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
         } else{

@@ -75,8 +75,8 @@ public class CtClientes {
     private CtSectores sector;
 
 	@ManyToOne
-	@JoinColumn(name = "idCiaEmpleadoTAM", referencedColumnName = "ID_EMPLEADO_CIA")
-	private Empleado empleadoTAM;
+	@JoinColumn(name = "idCiaEmpleadoTAM", referencedColumnName = "idCiaEmpleado")
+	private EmEmpleados empleadoTAM;
 
 	@Type(type = "boolean")
 	@Column(name = "exCliente")
@@ -221,12 +221,12 @@ public class CtClientes {
 		this.sector = sector;
 	}
 
-	public Empleado getEmpleadoTAM() {
-		return empleadoTAM;
+	public EmEmpleados getEmpleadoTAM() {
+		return idCiaEmpleadoTAM;
 	}
 
-	public void setEmpleadoTAM(Empleado idCiaEmpleadoTAM) {
-		this.empleadoTAM = idCiaEmpleadoTAM;
+	public void setEmpleadoTAM(EmEmpleados idCiaEmpleadoTAM) {
+		this.idCiaEmpleadoTAM = idCiaEmpleadoTAM;
 	}
 
 	public Boolean getExCliente() {

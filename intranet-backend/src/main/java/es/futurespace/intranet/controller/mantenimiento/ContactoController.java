@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
@@ -49,8 +49,8 @@ public class ContactoController {
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
 	public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 		// Comprobamos el usuario en sesion
-		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+		EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
 			throw new IntranetException(ErroresEnum.FORBIDDEN);
 		}
 
@@ -93,8 +93,8 @@ public class ContactoController {
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
 	public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 		// Comprobamos el usuario en sesion
-		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+		EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
 			throw new IntranetException(ErroresEnum.FORBIDDEN);
 		}
 
@@ -136,8 +136,8 @@ public class ContactoController {
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.DIRECTOR + "')")
     public ResponseEntity<List<CtContactos>> getAllContacto() throws IntranetException{
 		// Comprobamos el usuario en sesion
-		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+		EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
 			throw new IntranetException(ErroresEnum.FORBIDDEN);
 		}
 
@@ -176,8 +176,8 @@ public class ContactoController {
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
 	public ResponseEntity<CtContactos> getContacto (@PathVariable Integer id) throws IntranetException {
 		// Comprobamos el usuario en sesion
-		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+		EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
 			throw new IntranetException(ErroresEnum.FORBIDDEN);
 		}
 
@@ -214,8 +214,8 @@ public class ContactoController {
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
 	public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto, @RequestParam("idCliente") long idCliente) throws IntranetException {
 		// Comprobamos el usuario en sesion
-		Empleado empleadoLogeado = SecurityUtils.getCurrentUser();
-		if(empleadoLogeado == null || empleadoLogeado.getIdEmpleadoCia()== null ){
+		EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+		if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
 			throw new IntranetException(ErroresEnum.FORBIDDEN);
 		}
 

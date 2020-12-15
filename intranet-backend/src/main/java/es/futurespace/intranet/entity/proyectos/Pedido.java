@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.proyectos;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoDTO;
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectoDTO;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.hibernate.annotations.Type;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -28,8 +28,8 @@ public class Pedido {
      */
     @NotNull(message = "No puede faltar el autor de la petición.")
     @ManyToOne
-    @JoinColumn(name="idCiaUsuarioAutor",referencedColumnName = "ID_EMPLEADO_CIA")
-    private Empleado autor;
+    @JoinColumn(name="idCiaUsuarioAutor",referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados autor;
 
     /**
      * ProtectoDTO
@@ -93,7 +93,7 @@ public class Pedido {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    public Pedido(Long id, @NotNull(message = "No puede faltar el autor de la petición.") Empleado autor, @NotNull(message = "No puede faltar el proyecto de la petición.") Proyecto proyecto, String url, @Size(max = 256) String comentario, Long fAlta, Integer idCiaUsuarioAlta, Long fBaja, Integer idCiaUsuarioBaja, Long fModi, Integer idCiaUsuarioModi) {
+    public Pedido(Long id, @NotNull(message = "No puede faltar el autor de la petición.") EmEmpleados autor, @NotNull(message = "No puede faltar el proyecto de la petición.") Proyecto proyecto, String url, @Size(max = 256) String comentario, Long fAlta, Integer idCiaUsuarioAlta, Long fBaja, Integer idCiaUsuarioBaja, Long fModi, Integer idCiaUsuarioModi) {
         this.id = id;
         this.autor = autor;
         this.proyecto = proyecto;
@@ -140,11 +140,11 @@ public class Pedido {
         this.id = id;
     }
 
-    public Empleado getAutor() {
+    public EmEmpleados getAutor() {
         return autor;
     }
 
-    public void setAutor(Empleado autor) {
+    public void setAutor(EmEmpleados autor) {
         this.autor = autor;
     }
 

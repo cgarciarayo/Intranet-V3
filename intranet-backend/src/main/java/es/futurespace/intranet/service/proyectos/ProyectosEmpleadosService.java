@@ -1,5 +1,5 @@
 package es.futurespace.intranet.service.proyectos;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.ProyectosEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
@@ -21,7 +21,7 @@ public interface ProyectosEmpleadosService {
      * Obtener una lista de Empleado asignados al proyecto introducido por parametros
      * @param id - id del proyecto
      * @return*/
-    List<Empleado> getEmpleadoPorProyecto(Integer id);
+    List<EmEmpleados> getEmpleadoPorProyecto(Integer id);
 
     /**
      * Obtener una lista de ids de proyecto de proyectos con empleado asignado
@@ -36,7 +36,7 @@ public interface ProyectosEmpleadosService {
     /**
      * Obtener una lista de empleados asignados al proyecto por id de proyecto fecha de inicio y fin
      * */
-    List<Empleado> findByIdProyectoAndfInicioAndfFin(Long idProyecto, Date fInicio, Date fFin);
+    List<EmEmpleados> findByIdProyectoAndfInicioAndfFin(Long idProyecto, Date fInicio, Date fFin);
 
     /**
      * Metodo para asignar el equipo de trabajo a un proyecto
@@ -50,6 +50,6 @@ public interface ProyectosEmpleadosService {
      * @param idProyecto  - ide de proyecto
      * @param  periodo - perido de imputacion
      * @return - Lista de empleados*/
-    List<Empleado> getEmpleadosNoHanImputadoAlProyecto (Long idProyecto , String periodo) throws IntranetException;
+    List<EmEmpleados> getEmpleadosNoHanImputadoAlProyecto (Long idProyecto , String periodo) throws IntranetException;
 
 }

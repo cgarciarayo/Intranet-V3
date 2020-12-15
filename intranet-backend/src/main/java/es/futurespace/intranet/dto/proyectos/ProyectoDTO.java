@@ -160,12 +160,12 @@ public class ProyectoDTO {
             this.cliente = null;
         }
         try {
-            this.empresponsable = proyecto.getEmpresponsable().getId().intValue();
+            this.empresponsable = proyecto.getEmpresponsable().getIdEmpleado();
         } catch (NullPointerException e) {
             this.empresponsable = null;
         }
         try {
-            this.empcomercial = proyecto.getEmpcomercial().getId().intValue();
+            this.empcomercial = proyecto.getEmpcomercial().getIdEmpleado();
         } catch (NullPointerException e) {
             this.empcomercial = null;
         }

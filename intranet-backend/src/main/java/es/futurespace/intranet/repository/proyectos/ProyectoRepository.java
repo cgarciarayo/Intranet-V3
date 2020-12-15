@@ -62,7 +62,7 @@ public interface ProyectoRepository extends JpaRepository<Proyecto, Integer> {
             "from Proyecto p " +
             "where p.empcomercial.id = :idEmpleado " +
             "and p.id = :idProyecto ")
-    boolean isRespComercialProyecto(@Param("idEmpleado") Long idEmpleado, @Param("idProyecto") Integer proyectoId);
+    boolean isRespComercialProyecto(@Param("idEmpleado") Integer idEmpleado, @Param("idProyecto") Integer proyectoId);
 
     @Query(value = "SELECT p.id from Proyecto p WHERE p.fgarantia >= CURDATE() OR p.fgarantia is null and p.ffin >= CURDATE()")
     public List<Integer> findAllIdsProyectoActivos();

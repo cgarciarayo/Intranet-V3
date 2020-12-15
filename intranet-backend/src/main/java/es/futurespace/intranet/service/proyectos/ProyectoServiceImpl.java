@@ -12,7 +12,7 @@ import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapter;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -133,7 +133,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - saveAllProyecto - Iniciando Guardado de Proyecto", trid, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.OK;
-        Empleado empleadoPersistido = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoPersistido = SecurityUtils.getCurrentUser();
 
         // Para los correos: Tipo del correo, correos
         HashMap<String, List<Mail>> mapaCorreos = new HashMap<>();
@@ -357,10 +357,10 @@ public class ProyectoServiceImpl implements ProyectoService {
     // Validar  que el usuario tenga permisos
     private void validarPermisosEmpleado (Proyecto proyecto) throws IntranetException {
         log.info("[{}]  - validarPermisosEmpleado");
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
 
-        if ((!empleado.hasAuthority(new Authority("ROLE_ADMIN"))) && (!empleado.hasAuthority(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getId().equals(empleado.getId())) && (!proyecto.getEmpresponsable().getId().equals(empleado.getId()))) {
+        if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getEmpcomercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
             log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", IntranetException.class.getSimpleName());
             throw new IntranetInvalidParamException("No tiene los permisos requeridos para cambiar el RT un proyecto en curso");
         }
@@ -429,7 +429,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
         try {
-            Empleado empleado = SecurityUtils.getCurrentUser();
+            EmEmpleados empleado = SecurityUtils.getCurrentUser();
             if (empleado == null) {
                 return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
             }
@@ -478,7 +478,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}]- updateProyecto", trid);
 
         String uri = "/proyecto";
-        Empleado empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         HttpHeaders responseHeaders = new HttpHeaders();
         responseHeaders.setLocation(new URI(uri));
         responseHeaders.add("Estado_Subida", "");
@@ -884,9 +884,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         List <Mail> correosGestorDocumental = new ArrayList<>();
 
         String[] correoRCyRTyDirector = new String[3];
-        Empleado empleadoRT = empleadoRepository.findByIdEmpleadoCia(proyectoDTO.getProyecto().getEmpresponsable().getIdEmpleadoCia());
-        Empleado empleadoRC = empleadoRepository.findByIdEmpleadoCia(proyectoDTO.getProyecto().getEmpcomercial().getIdEmpleadoCia());
-        Empleado empleadoDirectorProyecto =empleadoRepository.findByIdEmpleadoCia(proyectoDTO.getProyecto().getUnidadEjecucion().getIdCiaDirector().intValue());
+        EmEmpleados empleadoRT = empleadoRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getEmpresponsable().getIdCiaEmpleado());
+        EmEmpleados empleadoRC = empleadoRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getEmpcomercial().getIdCiaEmpleado());
+        EmEmpleados empleadoDirectorProyecto =empleadoRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getUnidadEjecucion().getIdCiaDirector().intValue());
 
 
         String projectLeader = proyectoDTO.getProyecto().getEmpresponsable().getNombre() + " " +
@@ -916,7 +916,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @param proyectoDTO
      * @return String teamProyecto
      */
-    private String obtenerStringTeamCorreo(PanelProyectoDTO proyectoDTO, Empleado empleadoRT)
+    private String obtenerStringTeamCorreo(PanelProyectoDTO proyectoDTO, EmEmpleados empleadoRT)
     {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - obtenerStringTeamCorreo", trid);
@@ -925,13 +925,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         Collection<List<String>> listaEmpleados = proyectoDTO.getEquipo().values();
         for(List<String> empleado: listaEmpleados) {
             for(String empleado2: empleado) {
-                if(!empleado2.equals(empleadoRT.getId().toString()))
+                if(!empleado2.equals(empleadoRT.getIdEmpleado().toString()))
                 {
                     if(empleado.get((empleado.size()-1)).equals(empleado2)) {
-                        Empleado empleadoProyecto = empleadoRepository.findEmpleadoById(Long.parseLong(empleado2));
+                        EmEmpleados empleadoProyecto = empleadoRepository.findEmpleadoById(Integer.parseInt(empleado2));
                         teamProyecto = teamProyecto + empleadoProyecto.getNombre() + " " + empleadoProyecto.getPrimerApellido() + " " + empleadoProyecto.getSegundoApellido() + ".";
                     }else{
-                        Empleado empleadoProyecto = empleadoRepository.findEmpleadoById(Long.parseLong(empleado2));
+                        EmEmpleados empleadoProyecto = empleadoRepository.findEmpleadoById(Integer.parseInt(empleado2));
                         teamProyecto = teamProyecto + empleadoProyecto.getNombre() + " " + empleadoProyecto.getPrimerApellido() + " " + empleadoProyecto.getSegundoApellido() + ", ";
                     }
                 }
@@ -950,8 +950,8 @@ public class ProyectoServiceImpl implements ProyectoService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getTAMYPM", trid);
 
-        List<Empleado> empleadoPM = empleadoRepository.getPMProyecto(proyectoDTO.getProyecto().getId());
-        List<Empleado> empleadoTAM = empleadoRepository.getTAMProyecto(proyectoDTO.getProyecto().getId());
+        List<EmEmpleados> empleadoPM = empleadoRepository.getPMProyecto(proyectoDTO.getProyecto().getId());
+        List<EmEmpleados> empleadoTAM = empleadoRepository.getTAMProyecto(proyectoDTO.getProyecto().getId());
 
         if(empleadoPM.size() <=1 || empleadoTAM.size() <=1) {
             if (empleadoTAM != null && empleadoTAM.size() != 0) {

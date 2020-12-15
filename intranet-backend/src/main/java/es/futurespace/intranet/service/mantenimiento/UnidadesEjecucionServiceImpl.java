@@ -3,9 +3,8 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoUnidadesEjecucionDTO;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -176,7 +175,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 * @throws IntranetException en el caso de que no pueda recuperarse el listado de unidades de ejecucion
 	 */
 	@Override
-	public List<CtUnidadesEjecucion> listUnidadesEjecucionByUserAuthority (Empleado empleado, String userLoggedIn) throws IntranetException {
+	public List<CtUnidadesEjecucion> listUnidadesEjecucionByUserAuthority (EmEmpleados empleado, String userLoggedIn) throws IntranetException {
 		try{
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
@@ -272,38 +271,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
-	}
-
-	/**
-	 * Metodo que obtiene una lista con todas las unidades de ejecucion de un empleado
-	 * @param idEmpleado id del empleado
-	 * @param userLoggedIn usuario persistido en sesion (usuario logeado)
-	 * @return la lista de CtUnidadesEjecucion
-	 * @throws IntranetException en el caso de que no pueda recuperarse el listado de unidades de ejecucion
-	 */
-	@Override
-	public List<CtUnidadesEjecucion> listUnidadesEjecucionByIdEmpleado (Long idEmpleado, String userLoggedIn) throws IntranetException{
-		try{
-			//validación de Id
-			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
-			validateId(idEmpleado, userLoggedIn);
-			List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionCache.unidadEjecucionPosibles(idEmpleado.intValue());
-			log.debug("[{}] unidadEjecucion.size = {}", userLoggedIn, unidadesEjecucion.size());
-			if(unidadesEjecucion.isEmpty()){
-				log.error("[{}] unidadEjecucion con id[{}] = null. Lanzando {}", userLoggedIn, idEmpleado,
-						IntranetException.class.getSimpleName());
-				throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
-			}
-			if(log.isTraceEnabled()){
-				unidadesEjecucion.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
-			}
-			return unidadesEjecucion;
-		}catch (Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
-			throw e;
-		}
-
 	}
 
 	/**

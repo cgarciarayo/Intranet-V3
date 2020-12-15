@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoUnidadesEjecucionDTO;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
@@ -54,7 +54,7 @@ public interface UnidadesEjecucionService {
      * @return la lista de CtUnidadesEjecucion
      * @throws IntranetException en el caso de que no pueda recuperarse el listado de unidades de ejecucion
      */
-    List<CtUnidadesEjecucion> listUnidadesEjecucionByUserAuthority (Empleado empleado, String userLoggedIn) throws IntranetException;
+    List<CtUnidadesEjecucion> listUnidadesEjecucionByUserAuthority (EmEmpleados empleado, String userLoggedIn) throws IntranetException;
 
     /**
      * Metodo que recupera una unidad de ejecucion a partir de su id
@@ -82,15 +82,6 @@ public interface UnidadesEjecucionService {
      */
     CtUnidadesEjecucion findUnidadEjecucionByName(String nombre, String userLoggedIn) throws IntranetException;
     //Obtención de las Unidades de Ejecución para un empleado por su id
-
-    /**
-     * Metodo que obtiene una lista con todas las unidades de ejecucion de un empleado
-     * @param idEmpleado id del empleado
-     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
-     * @return la lista de CtUnidadesEjecucion
-     * @throws IntranetException en el caso de que no pueda recuperarse el listado de unidades de ejecucion
-     */
-    List<CtUnidadesEjecucion> listUnidadesEjecucionByIdEmpleado (Long idEmpleado, String userLoggedIn) throws IntranetException;
 
     /**
      * Metodo que obtiene una lista de unidades de ejecucion sin director

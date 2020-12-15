@@ -61,12 +61,12 @@ public class Proyecto {
     private CtClientes cliente;
 
     @ManyToOne
-    @JoinColumn(name="ID_RESPONSABLE_PR", referencedColumnName = "ID_EMPLEADO_CIA")
-    private Empleado empresponsable;
+    @JoinColumn(name="ID_RESPONSABLE_PR", referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados empresponsable;
 
     @ManyToOne
-    @JoinColumn(name="ID_RESPONSABLE_CM", referencedColumnName = "ID_EMPLEADO_CIA")
-    private Empleado empcomercial;
+    @JoinColumn(name="ID_RESPONSABLE_CM", referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados empcomercial;
 
     @ManyToOne
     @JoinColumn(name="idEstadosProyecto", referencedColumnName = "idEstadosProyecto", nullable = false)
@@ -159,8 +159,8 @@ public class Proyecto {
     }
 
     public Proyecto(Integer id, String descripcion, Date finicio, Date ffin, Date fgarantia, String lugar, String observaciones,
-                    CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre, CtClientes cliente, Empleado empresponsable,
-                    Empleado empcomercial, CtEstadosProyecto estadopro, CtTiposDesarrollo tipodesarrollo, BigDecimal precio,
+                    CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre, CtClientes cliente, EmEmpleados empresponsable,
+                    EmEmpleados empcomercial, CtEstadosProyecto estadopro, CtTiposDesarrollo tipodesarrollo, BigDecimal precio,
                     BigDecimal costemedio, BigDecimal margen, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fbaja,
                     CtProbabilidadVentas probabilidadVentas, CtCompromisos compromiso, TiposGestorDocumental tipoGestorDocumental) {
         this.id = id;
@@ -191,7 +191,7 @@ public class Proyecto {
 
     public Proyecto(Integer id, String descripcion, Date finicio, Date fprevfin, Date ffin, String lugar,
                     String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
-                    Empleado empresponsable, Empleado empcomercial, CtClientes cliente,
+                    EmEmpleados empresponsable, EmEmpleados empcomercial, CtClientes cliente,
                     CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, Integer idCiaUsuarioAlta,
                     Integer idCiaUsuarioModi, Date fbaja, BigDecimal precio, BigDecimal costemedio, BigDecimal margen,
                     TiposGestorDocumental tipoGestorDocumental) {
@@ -222,7 +222,7 @@ public class Proyecto {
 
     public Proyecto(String descripcion, Date finicio, Date fprevfin, Date ffin, String lugar,
                     String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
-                    Empleado empresponsable, Empleado empcomercial, CtClientes cliente,
+                    EmEmpleados empresponsable, EmEmpleados empcomercial, CtClientes cliente,
                     CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, Integer idCiaUsuarioAlta,
                     Integer idCiaUsuarioModi, Date fbaja, BigDecimal precio, BigDecimal costemedio, BigDecimal margen,
                     CtProbabilidadVentas probabilidadVentas, CtCompromisos compromiso, TiposGestorDocumental tipoGestorDocumental) {
@@ -254,7 +254,7 @@ public class Proyecto {
 
     public Proyecto(Integer id, String descripcion, Date finicio, Date ffin, Date fgarantia,
                     String lugar, String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, Proyecto proyectopadre,
-                    CtClientes cliente, Empleado empresponsable, Empleado empcomercial, CtEstadosProyecto estadopro,
+                    CtClientes cliente, EmEmpleados empresponsable, EmEmpleados empcomercial, CtEstadosProyecto estadopro,
                     CtTiposDesarrollo tipodesarrollo, BigDecimal precio, BigDecimal costemedio, BigDecimal margen,
                     Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fbaja, CtProbabilidadVentas probabilidadVentas,
                     CtCompromisos compromiso, String textoCliente, CtTipoCliente tipoCliente, CtSectores subsector, String pais,
@@ -429,19 +429,19 @@ public class Proyecto {
         this.cliente = cliente;
     }
 
-    public Empleado getEmpresponsable() {
+    public EmEmpleados getEmpresponsable() {
         return empresponsable;
     }
 
-    public Empleado getEmpcomercial() {
+    public EmEmpleados getEmpcomercial() {
         return empcomercial;
     }
 
-    public void setEmpresponsable(Empleado empresponsable) {
+    public void setEmpresponsable(EmEmpleados empresponsable) {
         this.empresponsable = empresponsable;
     }
 
-    public void setEmpcomercial(Empleado empcomercial) {
+    public void setEmpcomercial(EmEmpleados empcomercial) {
         this.empcomercial = empcomercial;
     }
 

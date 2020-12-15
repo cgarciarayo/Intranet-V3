@@ -1,7 +1,7 @@
 package es.futurespace.intranet.entity.proyectos;
 
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -19,8 +19,8 @@ public class ProyectosEmpleados {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name="ID_EMPLEADO", referencedColumnName = "ID_EMPLEADO_CIA")
-    private Empleado empleado;
+    @JoinColumn(name="ID_EMPLEADO", referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados empleado;
 
     @ManyToOne
     @JoinColumn(name = "ID_PROYECTO")
@@ -51,7 +51,7 @@ public class ProyectosEmpleados {
     public ProyectosEmpleados(){
     }
 
-    public ProyectosEmpleados(Long id, Empleado empleado, Proyecto proyecto, Date fechaInicio, Date fechaFin, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fechaAlta, Date fechaModificacion) {
+    public ProyectosEmpleados(Long id, EmEmpleados empleado, Proyecto proyecto, Date fechaInicio, Date fechaFin, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fechaAlta, Date fechaModificacion) {
         this.id = id;
         this.empleado = empleado;
         this.proyecto = proyecto;
@@ -83,11 +83,11 @@ public class ProyectosEmpleados {
         this.id = id;
     }
 
-    public Empleado getEmpleado() {
+    public EmEmpleados getEmpleado() {
         return empleado;
     }
 
-    public void setEmpleado(Empleado empleado) {
+    public void setEmpleado(EmEmpleados empleado) {
         this.empleado = empleado;
     }
 

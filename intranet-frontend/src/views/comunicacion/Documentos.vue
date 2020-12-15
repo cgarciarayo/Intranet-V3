@@ -195,7 +195,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.$swal({
         title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteVideo'),
+        text: this.$t('lDeleteDocument'),
         icon: 'question',
         showCancelButton: true,
         cancelButtonText: this.$t('bCancel').toUpperCase(),

@@ -145,7 +145,7 @@ public class PedidoDTO {
         this.id = id;
     }
 
-    public Long getAutorId() {
+    public Integer getAutorId() {
         return autor.getId();
     }
 

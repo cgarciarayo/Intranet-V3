@@ -1,6 +1,6 @@
 package es.futurespace.intranet.entity.ia;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
 import javax.persistence.Column;
 import javax.persistence.Embeddable;
@@ -17,7 +17,7 @@ public class PeriodoImputacionPK implements Serializable {
 
     @ManyToOne
     @JoinColumn(name = "ID_EMPLEADO", nullable = false)
-    private Empleado empleado;
+    private EmEmpleados empleado;
 
     //@Temporal(TemporalType.DATE)
     @Column(name = "F_INICIO", nullable = false)
@@ -30,7 +30,7 @@ public class PeriodoImputacionPK implements Serializable {
     public PeriodoImputacionPK() {
     }
 
-    public PeriodoImputacionPK(Empleado empleado, Date fInicio, Date fFin) {
+    public PeriodoImputacionPK(EmEmpleados empleado, Date fInicio, Date fFin) {
 
         this.empleado = empleado;
         this.fInicio = fInicio;
@@ -41,11 +41,11 @@ public class PeriodoImputacionPK implements Serializable {
         return serialVersionUID;
     }
 
-    public Empleado getEmpleado() {
+    public EmEmpleados getEmpleado() {
         return empleado;
     }
 
-    public void setEmpleado(Empleado empleado) {
+    public void setEmpleado(EmEmpleados empleado) {
         this.empleado = empleado;
     }
 

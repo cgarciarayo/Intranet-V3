@@ -1,6 +1,7 @@
 package es.futurespace.intranet.entity.proyectos;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
@@ -46,13 +47,13 @@ public class RtEstadosRentabilidad {
 
     @ManyToOne
     @JoinColumn(name= "idUsuarioAlta", nullable = false,
-            referencedColumnName = "ID_EMPLEADO_CIA", insertable = false, updatable = false)
-    private Empleado empleadoAlt;
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleadoAlt;
 
     @ManyToOne
     @JoinColumn(name= "idUsuarioModi", nullable = false,
-            referencedColumnName = "ID_EMPLEADO_CIA", insertable = false, updatable = false)
-    private Empleado empleadoMod;
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleadoMod;
 
     public RtEstadosRentabilidad(){}
 
@@ -141,19 +142,19 @@ public class RtEstadosRentabilidad {
         this.proyecto = proyecto;
     }
 
-    public Empleado getEmpleadoAlt() {
+    public EmEmpleados getEmpleadoAlt() {
         return empleadoAlt;
     }
 
-    public void setEmpleadoAlt(Empleado empleadoAlt) {
+    public void setEmpleadoAlt(EmEmpleados empleadoAlt) {
         this.empleadoAlt = empleadoAlt;
     }
 
-    public Empleado getEmpleadoMod() {
+    public EmEmpleados getEmpleadoMod() {
         return empleadoMod;
     }
 
-    public void setEmpleadoMod(Empleado empleadoMod) {
+    public void setEmpleadoMod(EmEmpleados empleadoMod) {
         this.empleadoMod = empleadoMod;
     }
 

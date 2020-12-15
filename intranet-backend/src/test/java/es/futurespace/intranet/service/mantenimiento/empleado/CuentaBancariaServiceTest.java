@@ -2,9 +2,9 @@ package es.futurespace.intranet.service.mantenimiento.empleado;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.definitions.MailConstants;
@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 @PrepareForTest({SecurityUtils.class, PuestosOnStartupCache.class, AuthoritiesConstants.class})
 public class CuentaBancariaServiceTest {
     @Mock
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadosRepository empleadosRepository;
 
     @Mock
     private Environment env;
@@ -188,7 +188,7 @@ public class CuentaBancariaServiceTest {
     public void givenOkDataWhenupdateCuentaBancariaThenOk() throws Exception {
         //Given
         PowerMockito.mockStatic(SecurityUtils.class);
-        Empleado empleado = new Empleado();
+        EmEmpleados empleado = new EmEmpleados();
         empleado.setEmail("rodolfo@futurespace.test");
         empleado.setNombre("Peter");
         empleado.setPrimerApellido("Anguila");

@@ -1,6 +1,6 @@
 package es.futurespace.intranet.entity.proyectos;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.Column;
@@ -17,8 +17,8 @@ public class EmpleadosProyectoId implements Serializable{
 	private static final long serialVersionUID = 1L;
 
 	@ManyToOne
-	@JoinColumn(name="ID_EMPLEADO",referencedColumnName = "ID_EMPLEADO_CIA")
-	private Empleado empleado;
+	@JoinColumn(name="ID_EMPLEADO",referencedColumnName = "idCiaEmpleado")
+	private EmEmpleados empleado;
 			
 	@ManyToOne
 	@JoinColumn(name="ID_PROYECTO", nullable = false)
@@ -26,16 +26,16 @@ public class EmpleadosProyectoId implements Serializable{
 	
 	public EmpleadosProyectoId(){}
 	
-	public EmpleadosProyectoId(Empleado empleado, Proyecto proyecto){
+	public EmpleadosProyectoId(EmEmpleados empleado, Proyecto proyecto){
 		this.empleado = empleado;
 		this.proyecto = proyecto;
 	}	
 
-	public Empleado getEmpleado(){
+	public EmEmpleados getEmpleado(){
 		return empleado;
 	}
 	
-	public void setEmpleado(Empleado empleado){
+	public void setEmpleado(EmEmpleados empleado){
 		this.empleado = empleado;
 	}	
 
@@ -50,7 +50,7 @@ public class EmpleadosProyectoId implements Serializable{
 	public String toString(){
 		
 		return "EmpleadosProyecto{"+
-				"id_empleado=" + empleado.getId()+
+				"id_empleado=" + empleado.getIdEmpleado()+
 				", id_proyecto=" + proyecto.getId() +			
 				"}";
 	}

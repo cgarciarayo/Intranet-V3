@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
@@ -36,12 +36,12 @@ public class RolesController {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<List<Empleado>> getAlRolesEmpleados() throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleados() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<Empleado> empleados = rolesService.getAllRolesEmpleados(userLoggedIn);
+            List<EmEmpleados> empleados = rolesService.getAllRolesEmpleados(userLoggedIn);
                 httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);
@@ -65,12 +65,12 @@ public class RolesController {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<List<Empleado>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<Empleado> empleados = rolesService.getAllRolesEmpleadosExcept(idRol, userLoggedIn);
+            List<EmEmpleados> empleados = rolesService.getAllRolesEmpleadosExcept(idRol, userLoggedIn);
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);

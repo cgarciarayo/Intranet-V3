@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoPorManagerService;
@@ -27,12 +27,12 @@ public class EmpleadosPorManagerController {
     @RequestMapping(value = "/empleadosManager",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Empleado>> getAllManager() throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getAllManager() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<Empleado> empleados = empleadoPorManagerService.getAllManager();
+            List<EmEmpleados> empleados = empleadoPorManagerService.getAllManager();
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);

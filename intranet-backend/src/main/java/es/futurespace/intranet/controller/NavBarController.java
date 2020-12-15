@@ -1,8 +1,8 @@
 package es.futurespace.intranet.controller;
 
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.PuestosEnum;
@@ -60,7 +60,7 @@ public class NavBarController {
     private final SubMenu consultaRC = new SubMenu("consultaRC", "Responsable Comercial", false, "consultas.consultaResponsableCmIA");
     private final SubMenu consultaPL = new SubMenu("consultaPL", "Responsable Técnico", false, "consultas.consultaIA");
     private final SubMenu consultaValidador = new SubMenu("consultaValidador", "Validador", false, "consultas.consultaValidadorIA");
-    private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "Empleado", false, "consultas.consultaEmpleadoIA");
+    private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "EmEmpleados", false, "consultas.consultaEmpleadoIA");
     /*Validacion*/
     private final SubMenu validacion = new SubMenu("validacion", "Validación", false, "proyectoImputado");
     /*Validacion manager*/
@@ -70,7 +70,7 @@ public class NavBarController {
     /*Largo plazo*/
     private final SubMenu largoPlazo = new SubMenu("largoPlazo", "Largo Plazo", false, "imputacionesLargoPlazo");
 
-    /*Consulta Estado Empleado*/
+    /*Consulta Estado EmEmpleados*/
     private final SubMenu consultaEstado = new SubMenu("consultaEstado", "Consulta Estado", false, "consultas.consultaEstadoIA");
     /*Consulta Estado Validación*/
     private final SubMenu consultaEstadoValidacion = new SubMenu("consultaEstadoValidacion", "Consulta Estado Validación", false, "consultas.consultaEstadoIAValidacion");
@@ -153,7 +153,7 @@ public class NavBarController {
     private final SubMenu _null = new SubMenu("null", null, false, "#");
 
     @Autowired
-    EmpleadoRepository empleadoRepository;
+    EmpleadosRepository empleadosRepository;
 
     private LinkedHashSet<HeaderMenu> navBar = new LinkedHashSet<>();
 
@@ -174,7 +174,7 @@ public class NavBarController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LinkedHashSet<HeaderMenu>> getNavbar() {
 
-        Empleado empleadoLogado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogado = SecurityUtils.getCurrentUser();
 
         if (empleadoLogado != null) {
             listaRoles = new LinkedHashSet<>(empleadoLogado.getAuthorities());
@@ -245,8 +245,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosDirectorRentabilidad);
 
         // Para consultas PM/TAM
-        Empleado empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -295,8 +295,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para consultas PM/TAM
-        Empleado empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -319,8 +319,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableComercialRentabilidad);
 
         // Para consultas PM/TAM
-        Empleado empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -428,8 +428,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para la consulta PM/TAM
-        Empleado empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getPuestos().getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getPuestos().getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -546,7 +546,7 @@ public class NavBarController {
      */
     private LinkedHashSet<Authority> getRolesUsuarioLogado() {
 
-        Empleado empleadoLogado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogado = SecurityUtils.getCurrentUser();
         if (empleadoLogado != null) {
             LinkedHashSet<Authority> listaRoles = new LinkedHashSet<>(empleadoLogado.getAuthorities());
             return listaRoles;

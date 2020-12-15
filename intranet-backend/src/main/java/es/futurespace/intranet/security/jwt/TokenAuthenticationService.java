@@ -1,7 +1,7 @@
 package es.futurespace.intranet.security.jwt;
 
-import es.futurespace.intranet.entity.mantenimiento.Empleado;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.CurrentUser;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -45,7 +45,7 @@ class TokenAuthenticationService {
         res.addHeader(HEADER_STRING, TOKEN_PREFIX + " " + JWT);
     }
 
-    static Authentication getAuthentication(HttpServletRequest request, EmpleadoRepository empleadoRepository) throws Exception {
+    static Authentication getAuthentication(HttpServletRequest request, EmpleadosRepository empleadosRepository) throws Exception {
         String token = request.getHeader(HEADER_STRING);
         if (token != null) {
             try {
@@ -57,7 +57,7 @@ class TokenAuthenticationService {
                         .getSubject();
                 String user = userAndUidCia.split("/")[0];
                 String uidCia = userAndUidCia.split("/")[1];
-                Empleado e = empleadoRepository.findByIdEmpleadoCia(Integer.parseInt(uidCia));
+                EmEmpleados e = empleadosRepository.findByIdCiaEmpleado(Integer.parseInt(uidCia));
                 List<GrantedAuthority> grantedAuthorities = e.getAuthorities().stream()
                         .map(authority -> {
                             GrantedAuthority auth = new SimpleGrantedAuthority(authority.getNombre());
