@@ -151,6 +151,7 @@ const messages = {
     tErrorAlert: 'Error',
     tEstadosProyecto: 'Proyect State',
     tGestionProyectos:'Proyect Management',
+    tGestionProyectosProyecto:'Proyect',
     tIntranet: 'Future Space',
     tListRequests: 'List of requests',
     tMantenimientoAlarmas: 'Alarms Management',

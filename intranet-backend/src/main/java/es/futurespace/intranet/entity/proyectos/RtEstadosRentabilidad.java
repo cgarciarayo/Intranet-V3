@@ -13,7 +13,7 @@ public class RtEstadosRentabilidad {
 
     @Id
     @Column(name = "idProyecto")
-    private Long idProyecto;
+    private Integer idProyecto;
 
     @Column(name = "valorOferta")
     private BigDecimal valorOferta;
@@ -56,7 +56,7 @@ public class RtEstadosRentabilidad {
 
     public RtEstadosRentabilidad(){}
 
-    public RtEstadosRentabilidad(Long idProyecto,BigDecimal valorOferta,BigDecimal rentabilidadMinimaObjetivo,
+    public RtEstadosRentabilidad(Integer idProyecto,BigDecimal valorOferta,BigDecimal rentabilidadMinimaObjetivo,
                                  BigDecimal rentabilidadInicial,BigDecimal rentabilidadActualFinal,
                                  Integer usualta,Integer usumodi){
 
@@ -69,11 +69,11 @@ public class RtEstadosRentabilidad {
         this.usumodi = usumodi;
     }
 
-    public Long getIdProyecto() {
+    public Integer getIdProyecto() {
         return idProyecto;
     }
 
-    public void setIdProyecto(Long idProyecto) {
+    public void setIdProyecto(Integer idProyecto) {
         this.idProyecto = idProyecto;
     }
 

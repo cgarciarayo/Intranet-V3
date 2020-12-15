@@ -29,7 +29,7 @@ public interface PedidosProyectoService {
      * @param idProyecto - id del proyecto
      * @return - devuelve si tiene permisos o no
      */
-    Boolean puedeSubirPedido(long idProyecto);
+    Boolean puedeSubirPedido(Integer idProyecto);
 
     /**
      * Metodo que devuelve el pedido para un proyecto

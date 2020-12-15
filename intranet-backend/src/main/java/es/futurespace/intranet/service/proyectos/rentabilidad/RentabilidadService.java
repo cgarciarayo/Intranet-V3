@@ -144,7 +144,7 @@ public interface RentabilidadService {
      * @param idP - ide del proyecto a comprobar
      * @return Boolean indicando si contiene empleados con puesto de analista
      */
-    public Boolean projectWithAnalysts(Long idP);
+    public Boolean projectWithAnalysts(Integer idP);
 
 
     /**
@@ -168,6 +168,6 @@ public interface RentabilidadService {
     public void integrarIAsRentabilidadSemanal();
 
     /** Metodo que elimina los datos de rentabilidad de un proyecto*/
-    void deleteRentabilidad(long idProyecto);
+    void deleteRentabilidad(Integer idProyecto);
 
 }

@@ -16,7 +16,7 @@ public interface ImputacionHorasRepository extends JpaRepository<ImputacionHoras
 
     @Query(value = "SELECT COUNT(ia) > 0 FROM ImputacionHoras ia WHERE ia.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.id = :idProyecto " +
             "AND ia.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.periodoImputacion.periodoImputacionPK.empleado.puestos.idPuesto IN :puestosAnalysts")
-    boolean areAnalystsInProject(@Param("puestosAnalysts") List<Long> puestosAnalysts, @Param("idProyecto") Long idProyecto);
+    boolean areAnalystsInProject(@Param("puestosAnalysts") List<Integer> puestosAnalysts, @Param("idProyecto") Integer idProyecto);
 
 
     @Query(value = "SELECT ih FROM ImputacionHoras ih WHERE " +

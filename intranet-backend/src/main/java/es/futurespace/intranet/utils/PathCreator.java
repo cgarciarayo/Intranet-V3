@@ -84,7 +84,7 @@ public class PathCreator {
                 }
                 log.debug("Copiada la carpeta {} en {}.", srcUrl, desUrl);
 
-                List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getId().longValue());
+                List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getId());
                 String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
                 String separador = Pattern.quote(BARRA);
                 String atomicBarra = BARRA;

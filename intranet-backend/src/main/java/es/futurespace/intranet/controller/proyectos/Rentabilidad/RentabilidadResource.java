@@ -197,7 +197,7 @@ public class RentabilidadResource {
     public ResponseEntity<Boolean> projectWithAnalysts(@PathVariable Integer idP){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - projectWithAnalysts", trid, RequestMethod.GET);
-        return Optional.of(rentabilidadService.projectWithAnalysts(Long.valueOf(idP)))
+        return Optional.of(rentabilidadService.projectWithAnalysts(idP))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))

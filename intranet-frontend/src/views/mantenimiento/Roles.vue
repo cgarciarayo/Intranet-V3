@@ -91,6 +91,7 @@
                     cols="12"
                     md="6"
                   >
+                  <span v-if="this.selectedRole">
                     <v-text-field
                       v-model="assignSearch"
                       class="mr-6"
@@ -99,6 +100,7 @@
                       single-line
                       hide-details
                     ></v-text-field>
+                  </span>
                   </v-col>
               </v-row>
               <v-row justify="space-between">
@@ -118,7 +120,7 @@
                       fixed-header
                       height="400px"
                       :hide-default-footer="true"
-                      v-model="selected"
+                      v-model="selectedEmployees"
                       disable-pagination
                     ></v-data-table>
                   </span>
@@ -129,8 +131,8 @@
 
             <v-card-actions>
               <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selected=[]">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
@@ -144,19 +146,6 @@
             </v-card-title>
             <v-card-text>
               <v-container>
-              <!-- <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="12"
-                  >
-                    <v-text-field
-                      v-model.trim="editedItem.nombre"
-                      :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                    ></v-text-field>
-                    <span >{{ editedItem.nombre }}</span>
-                  </v-col>
-              </v-row> -->
               <v-row justify="space-between">
                   <v-col
                     cols="12"
@@ -170,11 +159,6 @@
                       :key="rol.idRol"
                     ></v-checkbox>
                     </span>
-                    <!-- <v-text-field
-                      v-model.trim="editedItem.nombre"
-                      :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                    ></v-text-field> -->
                   </v-col>
               </v-row>
               </v-container>
@@ -207,19 +191,19 @@ export default {
       assignSearch: '',
       search: '',
       selectedRole: '',
-      selected: [],
+      selectedEmployees: [],
       selectedCheckRoles: [],
       dialogAssignRoles: false,
       dialogEditRoles: false,
       rolesEmpleados: [
-        {label: 'ADMINISTRADOR', value: 'ROLE_ADMIN', idRol:1},
-        {label: 'ADMINISTRADOR DE IQA', value: 'ROLE_ADMINIQA', idRol:2},
-        {label: 'COMUNICACION', value: 'ROLE_COMUNICACION', idRol:3},
-        {label: 'DIRECTOR', value: 'ROLE_DIRECTOR', idRol:4},
-        {label: 'JEFE DE PROYECTO', value: 'ROLE_JEFE_PROYECTO', idRol:5},
-        {label: 'MANAGER', value: 'ROLE_MANAGER', idRol:6},
-        {label: 'RESPONSABLE COMERCIAL', value: 'ROLE_RESP_COMERCIAL', idRol:7},
-        {label: 'VALIDADOR', value: 'ROLE_VALIDADOR', idRol:9}
+        {label: 'ADMINISTRADOR', /*value: 'ROLE_ADMIN', */idRol:1},
+        {label: 'ADMINISTRADOR DE IQA', /*value: 'ROLE_ADMINIQA', */idRol:2},
+        {label: 'COMUNICACION', /*value: 'ROLE_COMUNICACION', */idRol:3},
+        {label: 'DIRECTOR', /*value: 'ROLE_DIRECTOR', */idRol:4},
+        {label: 'JEFE DE PROYECTO', /*value: 'ROLE_JEFE_PROYECTO', */idRol:5},
+        {label: 'MANAGER', /*value: 'ROLE_MANAGER', */idRol:6},
+        {label: 'RESPONSABLE COMERCIAL', /*value: 'ROLE_RESP_COMERCIAL', */idRol:7},
+        {label: 'VALIDADOR', /*value: 'ROLE_VALIDADOR', */idRol:9}
       ],
       rules: {
         validations: validations,
@@ -235,16 +219,12 @@ export default {
       editedItem: {
         id: -1,
         nombre: null,
-        idCiaDirector: null,
-        idCiaPM: null
       },
-      defaultUE: {
-        id: -1,
-        nombre: null,
-        fechaBaja: null,
-        idCiaDirector: null,
-        idCiaPM: null
-      },
+      // defaultUE: {
+      //   id: -1,
+      //   nombre: null,
+      //   fechaBaja: null,
+      // },
       headers: [
         { text: this.$t('lCiaCode'), value: 'idEmpleadoCia', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '35%' },
@@ -259,7 +239,7 @@ export default {
   },
   mounted () {
     this.getRoles()
-    this.getAllExistingRoles()
+    // this.getAllExistingRoles()
   },
   methods: {
     assignRoles () {
@@ -269,15 +249,61 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogEditRoles = true
+      this.selectedCheckRoles = []
       console.log(item)
+      console.log(item)
+      console.log(item.authorities)
+      var authorities = item.authorities
+      for (let authority of authorities){
+        console.log(authority)
+        console.log(authority.idRol)
+        if(authority.idRol != 8){
+          this.selectedCheckRoles.push(authority.idRol)
+        }
+      }
+
+      // for (let value of item) {
+      //   for (let i = 0; i < this.rolesEmpleados.length; i++) {
+      //     var rol = this.rolesEmpleados[i].value;
+      //     if(rol === value.nombre){
+      //       salida.push(this.rolesEmpleados[i].label)
+      //     }
+      //   }
+      // }
+
+
     },
     close () {
       this.dialogAssignRoles = false
-      this.editedItem = Object.assign({}, this.defaultUE)
+      //this.editedItem = Object.assign({}, this.defaultUE)
       this.editedIndex = -1
     },
-    saveItemConfirm () {
-      console.log(this.selected)
+    saveAssignRoles () {
+      console.log(this.selectedRole)
+      // console.log(this.selectedEmployees)
+      let idCiasEmpleado = []
+      for(let employee of this.selectedEmployees){
+        idCiasEmpleado.push(employee.idEmpleadoCia)
+      }
+      console.log(idCiasEmpleado)
+      if(this.selectedRole && idCiasEmpleado.length > 0){
+        console.log(this.selectedRole)
+        console.log(idCiasEmpleado.length)
+        rolesService.assignRoles()
+          .then((response) => {
+            console.log('Respuesta de assignRoles')
+            console.log(response)
+            console.log(this.elements)
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+        
+        this.dialogAssignRoles = false
+        this.selectedRole=''
+        this.selectedEmployees=[] 
+        this.assignSearch=''
+      }
     },
     saveChecksRoles () {
       console.log(this.selectedCheckRoles)
@@ -285,7 +311,6 @@ export default {
     getRoles () {
       console.log('Llamada a getRoles')
       this.elements = []
-      //rolesService.retrieveRoles()
       rolesService.retrieveRolesExcept(8)
         .then((response) => {
           console.log('Respuesta de getRoles')
@@ -312,20 +337,14 @@ export default {
           console.log(error)
         }) 
     },
-    getAuthorities(item){
+    getAuthorities(authorities){
       let salida = [];
-      // console.log('Valor de salida')
-      for (let value of item) {
-        // console.log(value.nombre);
-        // console.log('hola')
-        // console.log(this.rolesEmpleados)
-
+      // console.log(authorities)
+      for (let authority of authorities) {
+        // console.log(authority)
         for (let i = 0; i < this.rolesEmpleados.length; i++) {
-          var rol = this.rolesEmpleados[i].value;
-          // console.log(raceName)
-          // console.log(value.nombre)
-          if(rol === value.nombre){
-            //console.log (this.rolesEmpleados[i].label);
+          var rol = this.rolesEmpleados[i].idRol;
+          if(rol === authority.idRol){
             salida.push(this.rolesEmpleados[i].label)
           }
         }
@@ -340,18 +359,18 @@ export default {
       }
       return resultado
     },
-    getAllExistingRoles () {
-      console.log('Llamada a getAllExistingRoles')
-      rolesService.retrieveExistingRoles()
-        .then((response) => {
-          console.log('Respuesta de getAllExistingRoles')
-          console.log(response)
-          console.log(response.data)
-        })
-        .catch((error) => {
-          console.log(error)
-        })
-    },
+    // getAllExistingRoles () {
+    //   console.log('Llamada a getAllExistingRoles')
+    //   rolesService.retrieveExistingRoles()
+    //     .then((response) => {
+    //       console.log('Respuesta de getAllExistingRoles')
+    //       console.log(response)
+    //       console.log(response.data)
+    //     })
+    //     .catch((error) => {
+    //       console.log(error)
+    //     })
+    // },
     showErrorMessage () {
       this.$swal({
         icon: 'error',

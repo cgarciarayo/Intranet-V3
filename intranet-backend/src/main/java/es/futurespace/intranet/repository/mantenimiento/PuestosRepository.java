@@ -35,9 +35,9 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 							   @Param("costeHora") BigDecimal costeHora,
 							   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-	@Query(nativeQuery =true, value = "SELECT CT_PUESTOS.costeHora  FROM CT_PUESTOS_H " +
-			"WHERE idPuesto = :id AND costeHora IS NOT NULL AND fechaModi >= :fInicioProyecto ORDER BY fechaModi ASC LIMIT 1")
-	BigDecimal costeHoraBycategoriaHistorico (@Param("fInicioProyecto") Date fInicioProyecto, @Param("id") Integer id);
+	@Query(nativeQuery =true, value = "SELECT CT_PUESTOS_H.costeHora  FROM CT_PUESTOS_H " +
+			"WHERE idPuesto = :id AND CT_PUESTOS_H.costeHora IS NOT NULL AND fechaModi >= :fInicioProyecto ORDER BY fechaModi ASC LIMIT 1")
+	BigDecimal costeHoraBycategoriaHistorico (@Param("fInicioProyecto") java.util.Date fInicioProyecto, @Param("id") Integer id);
 
 	@Query("SELECT ct.costeHora FROM CtPuestos ct WHERE ct.idPuesto = :id")
 	BigDecimal costeHoraByCategoria(@Param("id") Integer id);

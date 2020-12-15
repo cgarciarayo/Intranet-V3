@@ -79,10 +79,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Autowired
     private RtEjecucionesRepository rtEjecucionesRepository;
 
-    @Inject
+    @Autowired
     private PuestosRepository puestosRepository;
 
-    @Inject
+    @Autowired
     private ImputacionHorasRepository imputacionHorasRepository;
 
     @Autowired
@@ -94,10 +94,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Autowired
     private RentabilidadResource rentabilidadResource;
 
-    @Inject
+    @Autowired
     private ProyectoRepository proyectoRepo;
 
-    @Inject
+    @Autowired
     private Environment env;
 
     /**Método para guardar los datos de la tabla ejecucion RtEjecuciones del proyecto pasado por parámetro*/
@@ -182,7 +182,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         List<Mail> correos = new ArrayList<>();
 
         try {
-            Long idProyecto = estadosRentabilidad.getIdProyecto();
+            Integer idProyecto = estadosRentabilidad.getIdProyecto();
             BigDecimal valOfer = estadosRentabilidad.getValorOferta();
             BigDecimal rentMinObjetivo = estadosRentabilidad.getRentabilidadMinimaObjetivo();
             BigDecimal rentIni = estadosRentabilidad.getRentabilidadInicial();
@@ -210,7 +210,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         }
 
         try {
-            Proyecto p = proyectoRepo.findById(estadosRentabilidad.getIdProyecto());
+            Proyecto p = proyectoRepo.findById(estadosRentabilidad.getIdProyecto().intValue()).orElse(null);
 
             /* Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
             a la rentabilidad mínima objetivo
@@ -456,7 +456,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * pasado por parámetro
      * @param idProyecto id del proyecto del cual se eliminan sus datos de Rentabilidad
      */
-    public void deleteRentabilidad(long idProyecto){
+    public void deleteRentabilidad(Integer idProyecto){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - deleteRentabilidad", trid);
 
@@ -564,7 +564,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             List<Object[]> data = query.getResultList();
             for (Object[] fields : data) {
                 RtEstadosRentabilidad rtEstadosRentabilidad = new RtEstadosRentabilidad();
-                rtEstadosRentabilidad.setIdProyecto(Long.valueOf(fields[0].toString()));
+                rtEstadosRentabilidad.setIdProyecto(Integer.valueOf(fields[0].toString()));
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
 
@@ -884,7 +884,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
             for (Object[] fields : data) {
                 RtEstadosRentabilidad rtEstadosRentabilidad = new RtEstadosRentabilidad();
-                rtEstadosRentabilidad.setIdProyecto(Long.valueOf(fields[0].toString()));
+                rtEstadosRentabilidad.setIdProyecto(Integer.valueOf(fields[0].toString()));
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
 
@@ -1243,7 +1243,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         int contAux3 = 0;
 
 
-        Proyecto proyecto = proyectoRepo.findById(idP);
+        Proyecto proyecto = proyectoRepo.findById(idP.intValue()).orElse(null);
 
         Date fechaInicio = proyecto.getFinicio();
         Calendar finicio = Calendar.getInstance();
@@ -1420,21 +1420,22 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     public List<BigDecimal> getCosteHora(Long idP) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getCosteHora", trid);
-        java.sql.Date fInicioProyecto = proyectoRepo.findFechaInicio(Math.toIntExact(idP));
-        long idSpecialist = 14;
-        long idPl = 13;
-        long idDesigner = 6;
-        long idDeveloper = 7;
-        long idBecario = 4;
-        long idAnalistaInteligencia = 16;
-        long idAnalistaJuniorInteligencia = 2;
-        long idAnalistaDatos = 18;
-        long idAnalistaJuniorDatos = 19;
+        Integer i =  idP.intValue();
+        java.util.Date fInicioProyecto = new Date(proyectoRepo.findFechaInicio(i).getTime());
+        Integer idSpecialist = 14;
+        Integer idPl = 13;
+        Integer idDesigner = 6;
+        Integer idDeveloper = 7;
+        Integer idBecario = 4;
+        Integer idAnalistaInteligencia = 16;
+        Integer idAnalistaJuniorInteligencia = 2;
+        Integer idAnalistaDatos = 18;
+        Integer idAnalistaJuniorDatos = 19;
         BigDecimal specialist;
         BigDecimal specialistMaster;
         BigDecimal specialistHistorico;
-        specialistMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idSpecialist));
-        specialistHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto,Math.toIntExact(idSpecialist));
+        specialistMaster = puestosRepository.costeHoraByCategoria(idSpecialist);
+        specialistHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto,idSpecialist);
         if(specialistHistorico != null){
             specialist = specialistHistorico;
         }
@@ -1445,8 +1446,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal pl;
         BigDecimal plMaster;
         BigDecimal plHistorico;
-        plMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idPl));
-        plHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idPl));
+        plMaster = puestosRepository.costeHoraByCategoria(idPl);
+        plHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idPl);
         if(plHistorico != null){
             pl = plHistorico;
         }
@@ -1457,8 +1458,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal designer;
         BigDecimal designerMaster;
         BigDecimal designerHistorico;
-        designerMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idDesigner));
-        designerHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idDesigner));
+        designerMaster = puestosRepository.costeHoraByCategoria(idDesigner);
+        designerHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idDesigner);
         if(designerHistorico != null){
             designer = designerHistorico;
         }
@@ -1469,8 +1470,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal developer;
         BigDecimal developerMaster;
         BigDecimal developerHistorico;
-        developerMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idDeveloper));
-        developerHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idDeveloper));
+        developerMaster = puestosRepository.costeHoraByCategoria(idDeveloper);
+        developerHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idDeveloper);
         if(developerHistorico != null){
             developer = developerHistorico;
         }
@@ -1481,8 +1482,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal becario;
         BigDecimal becarioMaster;
         BigDecimal becarioHistorico;
-        becarioMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idBecario));
-        becarioHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idBecario));
+        becarioMaster = puestosRepository.costeHoraByCategoria(idBecario);
+        becarioHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idBecario);
         if(becarioHistorico != null){
             becario = becarioHistorico;
         }
@@ -1493,8 +1494,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal analistaInteligencia;
         BigDecimal analistaInteligenciaMaster;
         BigDecimal analistaInteligenciaHistorico;
-        analistaInteligenciaMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idAnalistaInteligencia));
-        analistaInteligenciaHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idAnalistaInteligencia));
+        analistaInteligenciaMaster = puestosRepository.costeHoraByCategoria(idAnalistaInteligencia);
+        analistaInteligenciaHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaInteligencia);
         if(analistaInteligenciaHistorico != null){
             analistaInteligencia = analistaInteligenciaHistorico;
         }
@@ -1505,8 +1506,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal analistaJuniorInteligencia;
         BigDecimal analistaJuniorInteligenciaMaster;
         BigDecimal analistaJuniorInteligenciaHistorico;
-        analistaJuniorInteligenciaMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idAnalistaJuniorInteligencia));
-        analistaJuniorInteligenciaHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idAnalistaJuniorInteligencia));
+        analistaJuniorInteligenciaMaster = puestosRepository.costeHoraByCategoria(idAnalistaJuniorInteligencia);
+        analistaJuniorInteligenciaHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaJuniorInteligencia);
         if(analistaJuniorInteligenciaHistorico != null){
             analistaJuniorInteligencia = analistaJuniorInteligenciaHistorico;
         }
@@ -1517,8 +1518,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal analistaDatos;
         BigDecimal analistaDatosMaster;
         BigDecimal analistaDatosHistorico;
-        analistaDatosMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idAnalistaDatos));
-        analistaDatosHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idAnalistaDatos));
+        analistaDatosMaster = puestosRepository.costeHoraByCategoria(idAnalistaDatos);
+        analistaDatosHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaDatos);
         if(analistaJuniorInteligenciaHistorico != null){
             analistaDatos = analistaDatosHistorico;
         }
@@ -1529,8 +1530,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal analistaJuniorDatos;
         BigDecimal analistaJuniorDatosMaster;
         BigDecimal analistaJuniorDatosHistorico;
-        analistaJuniorDatosMaster = puestosRepository.costeHoraByCategoria(Math.toIntExact(idAnalistaJuniorDatos));
-        analistaJuniorDatosHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, Math.toIntExact(idAnalistaJuniorDatos));
+        analistaJuniorDatosMaster = puestosRepository.costeHoraByCategoria(idAnalistaJuniorDatos);
+        analistaJuniorDatosHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaJuniorDatos);
         if(analistaJuniorInteligenciaHistorico != null){
             analistaJuniorDatos = analistaJuniorDatosHistorico;
         }
@@ -1614,14 +1615,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * @param idP - ide del proyecto a comprobar
      * @return Boolean indicando si contiene empleados con puesto de analista
      */
-    public Boolean projectWithAnalysts(Long idP) {
+    public Boolean projectWithAnalysts(Integer idP) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - projectWithAnalysts", trid);
-        List<Long> puestosAnalysts = new ArrayList<>();
-        puestosAnalysts.add((long) PuestosEnum.ANALISTA_INTELIGENCIA.getIdPuesto());
-        puestosAnalysts.add((long) PuestosEnum.ANALISTA_JUNIOR_DATOS.getIdPuesto());
-        puestosAnalysts.add((long) PuestosEnum.ANALISTA_DATOS.getIdPuesto());
-        puestosAnalysts.add((long) PuestosEnum.ANALISTA_JUNIOR.getIdPuesto());
+        List<Integer> puestosAnalysts = new ArrayList<>();
+        puestosAnalysts.add(PuestosEnum.ANALISTA_INTELIGENCIA.getIdPuesto());
+        puestosAnalysts.add(PuestosEnum.ANALISTA_JUNIOR_DATOS.getIdPuesto());
+        puestosAnalysts.add(PuestosEnum.ANALISTA_DATOS.getIdPuesto());
+        puestosAnalysts.add(PuestosEnum.ANALISTA_JUNIOR.getIdPuesto());
 
         boolean hasAnalysts = proyectoService.projectWithAnalysts(idP, puestosAnalysts);
         return hasAnalysts;

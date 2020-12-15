@@ -15,7 +15,7 @@ import java.util.List;
 public interface OfertasRepository extends JpaRepository<Ofertas, Integer> {
 
     @Query("FROM Ofertas f WHERE f.idProyecto.id = :idProyecto")
-    List<Ofertas> findByProyecto(@Param("idProyecto") Long idProyecto);
+    List<Ofertas> findByProyecto(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
     @Modifying

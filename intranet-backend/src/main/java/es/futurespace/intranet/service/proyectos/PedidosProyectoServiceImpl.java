@@ -298,13 +298,13 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @param idProyecto - id del proyecto
      * @return - devuelve si tiene permisos o no
      */
-    public Boolean puedeSubirPedido(long idProyecto) {
+    public Boolean puedeSubirPedido(Integer idProyecto) {
         Empleado empleadoPeticion = SecurityUtils.getCurrentUser();
         Boolean puedeAdjuntarPedido = false;
         if (empleadoPeticion != null) {
             Long hoy = new Date().getTime();
             Proyecto proyectoPeticion = proyectoRepository.findByIdProAndIsActive(idProyecto);
-            Proyecto proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto);
+            Proyecto proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
             if (proyectoFinalizadoSinEstadoFinalizado.getFfin().getTime()<hoy &&
                     proyectoFinalizadoSinEstadoFinalizado.getEstadopro().getIdEstadosProyecto()== 6 ){
                 puedeAdjuntarPedido = true;

@@ -41,6 +41,13 @@ public class Authority {
         this.nombre = nombre;
     }
 
+    public Integer getIdRol() {
+        return idRol;
+    }
+
+    public void setIdRol(Integer idRol) {
+        this.idRol = idRol;
+    }
 
     @Override
     public boolean equals(Object o) {
