@@ -27,7 +27,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   // Obtiene el un empleado capado a través de su id Cia
   @Query(value = "Select new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-          "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmplado ")
+          "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
   EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
