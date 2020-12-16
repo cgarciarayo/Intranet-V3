@@ -19,8 +19,10 @@ public class PuestosOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(PuestosOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(PuestosOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
+
+    private static final String KEY_VALUE_PUESTO = "inserting <k={},v={}>";
 
     //instancia única de la clase
     private static PuestosOnStartupCache instance = null;
@@ -74,7 +76,8 @@ public class PuestosOnStartupCache implements ObserverInterface {
         }
 
         long endTime = System.currentTimeMillis();
-        log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
+        String mensaje = String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime);
+        log.info(mensaje);
     }
 
     private List<CtPuestos> getPuestosList(){
@@ -87,7 +90,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
     private HashMap<Integer, CtPuestos> getAllPuestosById(List<CtPuestos> puestosList) {
         HashMap<Integer, CtPuestos> map = new HashMap<>();
         puestosList.forEach(puestos -> {
-            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos);
+            log.trace(KEY_VALUE_PUESTO, puestos.getIdPuesto(), puestos);
             map.put(puestos.getIdPuesto(), puestos);
         });
         return map;
@@ -96,7 +99,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
     private HashMap<String, CtPuestos> getAllPuestosByDesc(List<CtPuestos> puestosList) {
         HashMap<String, CtPuestos> map = new HashMap<>();
         puestosList.forEach(puestos -> {
-            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos);
+            log.trace(KEY_VALUE_PUESTO, puestos.getIdPuesto(), puestos);
             map.put(puestos.getNombre(), puestos);
         });
         return map;
@@ -106,7 +109,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
         HashMap<Integer, BigDecimal> map = new HashMap<>();
         puestosList.forEach(puestos -> {
 
-            log.trace("inserting <k={},v={}>", puestos.getIdPuesto(), puestos);
+            log.trace(KEY_VALUE_PUESTO, puestos.getIdPuesto(), puestos);
             map.put(puestos.getIdPuesto(), puestos.getCosteHora());
         });
         return map;
@@ -128,14 +131,15 @@ public class PuestosOnStartupCache implements ObserverInterface {
         }
     }
 
-    public BigDecimal getCosteHoraByIdAux(BigDecimal costeHora){
+    //TODO NO ENCONTRADO USO
+    public BigDecimal getCosteHoraByIdAux(Integer idPuesto){
         synchronized (lock) {
-            return puestosHashMapCosteHoraById.get(costeHora);
+            return puestosHashMapCosteHoraById.get(idPuesto);
         }
     }
 
     @Override
-    public void reconfigure() throws Exception {
+    public void reconfigure() {
         log.info("Reconfiguration event for {}", PuestosOnStartupCache.class.getSimpleName());
         initMaps();
     }

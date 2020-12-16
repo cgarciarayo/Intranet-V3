@@ -14,9 +14,9 @@ public class UnidadesEjecucionDTO {
 
   private Integer idCiaPM;
 
-  public EmEmpleados empleadoPM;
+  private EmEmpleados empleadoPM;
 
-  public EmEmpleados empleadoDirector;
+  private EmEmpleados empleadoDirector;
 
   private Date fechaBaja;
 
