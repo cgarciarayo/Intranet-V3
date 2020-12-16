@@ -5,7 +5,19 @@
     </div>
     <v-card  class="ma-5" elevation="4" tile>
       <v-card-title>
-        <v-text-field v-model="search" append-icon="mdi-magnify" single-line :label="$t('lFilter')"></v-text-field>
+        <v-text-field
+            v-model="search"
+            append-icon="mdi-magnify"
+            :label="$t('lFilter')"
+            single-line
+            hide-details
+        ></v-text-field>
+        <v-checkbox
+            v-model="filterActive"
+            hide-details
+            :label="$t('lSeeActive')"
+            @change="toggleFilterCheckbox"
+        ></v-checkbox>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
         <v-btn
@@ -23,8 +35,8 @@
           sort-desc
       >
 
-        <template v-slot:[`item.fechaBaja`]="{ item }">
-          <span v-if="item.fechaBaja != null">{{ item.fechaBaja.split('-').reverse().join('/') }}</span>
+        <template v-slot:[`item.fechaBajaCia`]="{ item }">
+          <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia.split('-').reverse().join('/') }}</span>
         </template>
 
         <template v-slot:[`item.actions`]="{ item }">
@@ -64,7 +76,7 @@
 
                       <v-col cols="auto" class="">
                         <v-text-field
-                            v-model="editedItem.numeroTarjeta"
+                            v-model="editedItem.tarjeta"
                             :rules="[rules.required]"
                             label="Núm. Tarjeta"
                             append-icon="mdi-smart-card-outline"
@@ -83,7 +95,7 @@
 
                       <v-col cols="auto" class="">
                         <v-text-field
-                            v-model="editedItem.fechaAlta"
+                            v-model="editedItem.fechaAltaCia"
                             :rules="[rules.required]"
                             label="Fecha de Alta"
                             type="date"
@@ -93,7 +105,7 @@
 
                       <v-col cols="auto" class="">
                         <v-text-field
-                            v-model="editedItem.fechaBaja"
+                            v-model="editedItem.fechaBajaCia"
                             :label="$t('lLeavingDate')"
                             type="date"
                         >
@@ -113,7 +125,7 @@
 
                       <v-col>
                         <v-text-field
-                            v-model="editedItem.apellido1"
+                            v-model="editedItem.primerApellido"
                             :rules="[rules.required,rules.notEmptyText]"
                             label="Primer Apellido"
                             :placeholder="$t('lRequiredPlaceholder')"
@@ -123,7 +135,7 @@
 
                       <v-col>
                         <v-text-field
-                            v-model="editedItem.apellido2"
+                            v-model="editedItem.segundoApellido"
                             label="Segundo Apellido"
                             append-icon="mdi-account-outline"
                         ></v-text-field>
@@ -143,7 +155,7 @@
 
                       <v-col>
                         <v-select
-                            v-model="editedItem.puesto"
+                            v-model="editedItem.idPuesto"
                             :items="positions"
                             :label="$t('lPosition')"
                             :placeholder="$t('lRequiredPlaceholder')"
@@ -153,8 +165,8 @@
 
                       <v-col>
                         <v-select
-                            v-model="editedItem.idSede"
-                            :items="sedes"
+                            v-model="editedItem.idOficina"
+                            :items="offices"
                             :label="$t('lOffice')"
                             :placeholder="$t('lRequiredPlaceholder')"
                             append-icon="mdi-office-building-marker-outline"
@@ -217,7 +229,8 @@
 </template>
 
 <script>
-import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
+import { empleadosService } from '@/services/mantenimiento/empleados.service'
+import { empleadosManager } from '@/services/mantenimiento/empleadosManager.service'
 import validations from '@/mixins/validations'
 
 export default {
@@ -230,17 +243,18 @@ export default {
       defaultCoverValue: { portada: false },
       editedIndex: -1,
       editedItem: {},
+      filterActive: true,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', sortable: false, align: 'left', filterable: true, width: '10%' },
-        { text: this.$t('lSurnames'), value: 'primerApellido', align: 'left', sortable: false, width: '5%' },
-        { text: '', value: 'segundoApellido', align: 'left', sortable: false, width: '30%' },
-        { text: this.$t('lEmail'), value: 'email', sortable: false, align: 'left', width: '30%' },
-        { text: this.$t('lLeavingDate'), value: 'fechaBaja', sortable: false, align: 'center', width: '30%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '5%' },
+        { text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '15%' },
+        { text: this.$t('lSurnames'), value: 'primerApellido', align: 'left', sortable: false, width: '10%' },
+        { text: '', value: 'segundoApellido', align: 'left', sortable: false, width: '10%' },
+        { text: this.$t('lEmail'), value: 'email', sortable: false, align: 'left', width: '20%' },
+        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'center', width: '30%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%' }
       ],
       headersManagers: [
@@ -251,19 +265,10 @@ export default {
       ],
       rules: validations,
       search: '',
-      searchManager: '',
-      positions: [{ text: this.$t('lAll'), value: 0 }, { text: 'Madrid', value: 1 }, { text: 'Cuenca', value: 2 }],
-      sedes: [{ text: this.$t('lAll'), value: 0 }, { text: 'Madrid', value: 1 }, { text: 'Cuenca', value: 2 }],
-      employees: [{ idCiaEmpleado: '0000', nombre: 'nombre', primerApellido: 'Apellido_1', segundoApellido: 'Apellido_2', email: 'mail@mail.com', fechaBaja: '2020-12-01', idCiaManager: '0003' }],
-      managers: [
-        { idCiaEmpleado: '0001', nombre: 'nombre1', primerApellido: 'Apellido_1', segundoApellido: 'Apellido_2' },
-        { idCiaEmpleado: '0002', nombre: 'nombre2', primerApellido: 'Apellido_1', segundoApellido: 'Apellido_2' },
-        { idCiaEmpleado: '0003', nombre: 'nombre3', primerApellido: 'Apellido_1', segundoApellido: 'Apellido_2' },
-        { idCiaEmpleado: '0004', nombre: 'nombre4', primerApellido: 'Apellido_1', segundoApellido: 'Apellido_2' },
-        { idCiaEmpleado: '0005', nombre: 'nombre5', primerApellido: 'Apellido_1', segundoApellido: 'Apellido_2' },
-        { idCiaEmpleado: '0006', nombre: 'nombre6', primerApellido: 'Apellido_1', segundoApellido: 'Apellido_2' }
-      ],
-      managerAsigned: [{}]
+      positions: [],
+      offices: [],
+      employees: [],
+      managers: [],
     }
   },
   computed: {
@@ -275,23 +280,35 @@ export default {
     }
   },
   methods: {
+    getEmployees (actives) {
+      empleadosService.getAllEmpleados(actives)
+          .then((response) => {
+            console.log(response)
+            this.employees = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+    getAllManagerList () {
+      empleadosManager.getAllManager()
+          .then((response) => {
+            console.log(response)
+            this.managers = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+            // this.showErrorMessage()
+          })
+    },
     prueba (item) {
       console.log(item)
     },
     toggle (isSelected, select, e) {
       select(!isSelected)
     },
-    getVideos () {
-      const originView = 'cmVideos'
-
-      comunicacionService.getVideos(originView)
-          .then((response) => {
-            console.log(response)
-            this.videos = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
+    toggleFilterCheckbox () {
+      this.getEmployees(this.filterActive)
     },
     actionSelection (editedItem) {
       if (this.$refs.form.validate()) {
@@ -315,92 +332,94 @@ export default {
       console.log(this.selected)
       this.dialog2 = true
     },
-    deleteItem (item) {
-      this.editedIndex = this.videos.indexOf(item)
-      this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteVideo'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowOutsideClick: true
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteVideo(item)
-        }
-      })
-    },
-    newVideo (editedItem) {
-      comunicacionService.newVideo(editedItem)
-          .then((response) => {
-            console.log(response)
-            this.getVideos()
-            this.$swal({
-              icon: 'success',
-              title: this.$t('tOkAlert'),
-              text: this.$t('lEditAlert')
-            })
-          })
-          .catch((error) => {
-            console.log(error)
-            this.$swal({
-              icon: 'error',
-              title: this.$t('tErrorAlert'),
-              text: this.$t('lErrorAlert')
-            })
-          })
-    },
-    updateVideo (editedItem) {
-      comunicacionService.updateVideo(editedItem)
-          .then((response) => {
-            console.log(response)
-            this.getVideos()
-            this.$swal({
-              icon: 'success',
-              title: this.$t('tOkAlert'),
-              text: this.$t('lEditAlert')
-            })
-          })
-          .catch((error) => {
-            console.log(error)
-            this.$swal({
-              icon: 'error',
-              title: this.$t('tErrorAlert'),
-              text: this.$t('lErrorAlert')
-            })
-          })
-    },
-    deleteVideo (item) {
-      const idVideo = item.idVideo
-
-      comunicacionService.deleteVideo(idVideo)
-          .then((response) => {
-            console.log(response)
-            this.getVideos()
-            this.$swal({
-              icon: 'success',
-              title: this.$t('tOkAlert'),
-              text: this.$t('lEditAlert')
-            })
-          })
-          .catch((error) => {
-            console.log(error)
-            this.$swal({
-              icon: 'error',
-              title: this.$t('tErrorAlert'),
-              text: this.$t('lErrorAlert')
-            })
-          })
-      this.$refs.form.reset()
-    }
+    // deleteItem (item) {
+    //   this.editedIndex = this.videos.indexOf(item)
+    //   this.editedItem = Object.assign({}, item)
+    //   this.$swal({
+    //     title: this.$t('tDeleteItem'),
+    //     text: this.$t('lDeleteVideo'),
+    //     icon: 'question',
+    //     showCancelButton: true,
+    //     cancelButtonText: this.$t('bCancel').toUpperCase(),
+    //     confirmButtonText: this.$t('bAccept').toUpperCase(),
+    //     buttonsStyling: false,
+    //     reverseButtons: true,
+    //     focusCancel: false,
+    //     focusConfirm: false,
+    //     allowOutsideClick: true
+    //   }).then((result) => {
+    //     if (result.isConfirmed) {
+    //       this.deleteVideo(item)
+    //     }
+    //   })
+    // },
+    // newVideo (editedItem) {
+    //   comunicacionService.newVideo(editedItem)
+    //       .then((response) => {
+    //         console.log(response)
+    //         this.getVideos()
+    //         this.$swal({
+    //           icon: 'success',
+    //           title: this.$t('tOkAlert'),
+    //           text: this.$t('lEditAlert')
+    //         })
+    //       })
+    //       .catch((error) => {
+    //         console.log(error)
+    //         this.$swal({
+    //           icon: 'error',
+    //           title: this.$t('tErrorAlert'),
+    //           text: this.$t('lErrorAlert')
+    //         })
+    //       })
+    // },
+    // updateVideo (editedItem) {
+    //   comunicacionService.updateVideo(editedItem)
+    //       .then((response) => {
+    //         console.log(response)
+    //         this.getVideos()
+    //         this.$swal({
+    //           icon: 'success',
+    //           title: this.$t('tOkAlert'),
+    //           text: this.$t('lEditAlert')
+    //         })
+    //       })
+    //       .catch((error) => {
+    //         console.log(error)
+    //         this.$swal({
+    //           icon: 'error',
+    //           title: this.$t('tErrorAlert'),
+    //           text: this.$t('lErrorAlert')
+    //         })
+    //       })
+    // },
+    // deleteVideo (item) {
+    //   const idVideo = item.idVideo
+    //
+    //   comunicacionService.deleteVideo(idVideo)
+    //       .then((response) => {
+    //         console.log(response)
+    //         this.getVideos()
+    //         this.$swal({
+    //           icon: 'success',
+    //           title: this.$t('tOkAlert'),
+    //           text: this.$t('lEditAlert')
+    //         })
+    //       })
+    //       .catch((error) => {
+    //         console.log(error)
+    //         this.$swal({
+    //           icon: 'error',
+    //           title: this.$t('tErrorAlert'),
+    //           text: this.$t('lErrorAlert')
+    //         })
+    //       })
+    //   this.$refs.form.reset()
+    // }
   },
   mounted () {
+    this.getEmployees(this.filterActive)
+    this.getAllManagerList()
   }
 }
 </script>

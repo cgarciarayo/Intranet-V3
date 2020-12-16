@@ -11,13 +11,17 @@ import javax.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
-/**
- * Esta clase es el repository de Empleados que sirve de interfaz para realizar operaciones con la base de datos y la tabla
- * EM_EMPLEADOS
- */
 @Repository
 @Transactional
-public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Long> {
+public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer> {
+
+  @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE ")
+          List<EmEmpleados>getAllEmpleadosActives();
+
+
+
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
 
@@ -26,21 +30,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Long> {
           " FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado")
   List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
-
   @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= CURDATE())")
   EmEmpleados findByEmailAndActive(@Param("email") String email);
-
-
 
   @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e JOIN e.authorities  ea "
           + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
   List<EmEmpleados> findEmpleadosWithRol(@Param("fechaActual") Date fechaActual, @Param("idRol") Integer idRol);
 
-  /**
-   * Query para actualiar el numero de cuenta de un empleado
-   * @param idEmpleadoCia - idEmpleadoCia del empleado al que se le quiere actualizar la cuenta
-   * @param encriptada - Numero de cuenta del empleado encritpado con el algoritmo de encriptado para bbdd
-   */
+
   @Modifying
   @Query("UPDATE EmEmpleados e SET e.cuentaBancaria =:encriptada  WHERE e.idCiaEmpleado =:idEmpleadoCia")
   void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);

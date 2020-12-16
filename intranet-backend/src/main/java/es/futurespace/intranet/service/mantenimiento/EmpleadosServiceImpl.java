@@ -7,9 +7,13 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
+import java.sql.Date;
+import java.util.Calendar;
 import java.util.List;
 
+@Service
 public class EmpleadosServiceImpl implements EmpleadosService{
 
     private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
@@ -19,6 +23,30 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
+
+    //////////////////////////////////////////////////revisado\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    public List<EmEmpleados> getAllEmployees (boolean actives){
+
+        List<EmEmpleados> empleados;
+
+        try{
+            if(actives){
+                empleados = empleadosRepository.getAllEmpleadosActives();
+            }else {
+                empleados = empleadosRepository.findAll();
+            }
+        }catch (Exception e){
+            log.error("Error getting list of employees", e);
+            throw e;
+        }
+        return empleados;
+    }
+
+
+
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
     public List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto){
 

@@ -1,8 +1,21 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const empleadosService = {
+  getAllEmpleados,
   getEmpleadosPM,
   getDirectores
+}
+
+function  getAllEmpleados (actives) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados',
+    params: { actives: actives },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 // executes the request to get all PMs

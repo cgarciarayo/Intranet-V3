@@ -6,7 +6,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EmpleadosService;
-import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +28,7 @@ public class EmpleadosController {
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
-    @Autowired(required = false)
+    @Autowired
     EmpleadosService empleadosService;
 
     @Autowired
@@ -37,6 +36,33 @@ public class EmpleadosController {
 
 
     //////////////////////////////////////////////////////////////////////////////////////
+
+    @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam Boolean actives)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} -  get all employees. Actives:{}", userLoggedIn, RequestMethod.GET, actives);
+
+        try{
+            List<EmEmpleados> empleados = empleadosService.getAllEmployees(actives);
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+
 
     @GetMapping(value = "/empleados/puesto",
             produces = MediaType.APPLICATION_JSON_VALUE)

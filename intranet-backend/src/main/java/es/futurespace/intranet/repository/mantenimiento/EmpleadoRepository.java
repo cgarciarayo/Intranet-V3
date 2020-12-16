@@ -11,10 +11,7 @@ import javax.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
-/**
- * Esta clase es el repository de Empleados que sirve de interfaz para realizar operaciones con la base de datos y la tabla
- * EM_EMPLEADOS
- */
+
 @Repository
 @Transactional
 public interface EmpleadoRepository extends JpaRepository<EmEmpleados, Long> {
