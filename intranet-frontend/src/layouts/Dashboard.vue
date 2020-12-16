@@ -1,9 +1,9 @@
 <template>
   <v-container fluid class="pa-0">
-    <v-navigation-drawer v-model="drawer" app temporary>
-      <LateralMenu></LateralMenu>
-    </v-navigation-drawer>
-    <v-toolbar color="#001021" min-height="85px" class="pt-3" dark>
+    <v-app-bar fixed color="#001021" min-height="85px" class="pt-3">
+      <v-navigation-drawer v-model="drawer" app temporary>
+        <LateralMenu></LateralMenu>
+      </v-navigation-drawer>
       <v-app-bar-nav-icon class="hidden-sm-and-up" @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
       <v-img
           id="go-home"
@@ -20,8 +20,10 @@
       <v-btn icon @click="logout()">
         <v-icon>mdi-logout</v-icon>
       </v-btn>
-    </v-toolbar>
-    <main class="main">
+    </v-app-bar>
+    <v-app-bar min-height="85px" class="pt-3" dark>
+    </v-app-bar>
+    <main>
       <!-- En este area se pintaran las redirecciones que lancemos-->
       <router-view></router-view>
     </main>
@@ -75,6 +77,9 @@ export default {
 <style>
 #go-home :hover{
   cursor: pointer;
+}
+.my-fixed-item {
+  position: fixed;
 }
 
 </style>
