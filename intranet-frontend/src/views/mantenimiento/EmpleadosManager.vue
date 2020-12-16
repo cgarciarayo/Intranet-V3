@@ -11,6 +11,7 @@
               <v-row>
                 <v-col cols="12" sm="12">
                   <v-text-field
+                      v-model="manager"
                       append-icon="mdi-magnify"
                       :label="$t('lManager')"
                       hint="Código de Manager"
@@ -25,7 +26,7 @@
               right
               hide-details
               color="primary"
-              @click="searchManager()"
+              @click="searchEmployeesManager()"
           >{{ $t('bSearch') }}
           </v-btn>
           <v-spacer></v-spacer>
@@ -37,12 +38,28 @@
           >{{ $t('bExport') }}
           </v-btn>
         </v-card-title>
+      </v-card>
+    </div>
+      <v-div>
+        <v-card>
+          <template>
+            <v-tabs fixed-tabs>
+              <v-tab
+                  v-for="n in Managerselected.length"
+                  :key="n"
+              >
+                {{ Managerselected.idCiaEmpleado }}
+              </v-tab>
+
+            </v-tabs>
+          </template>
         <v-data-table
+            v-show="managerExsist"
             :headers="headers"
             :items="elements"
             :loading="this.elements.length === 0?true:false"
             :loading-text="$t('lLoading')"
-            sort-by="codigo"
+            sort-by="idEmpleadoCia"
             :footer-props="footerProps"
         >
           <template v-slot:top>
@@ -53,7 +70,7 @@
                     Manager
                     <v-spacer></v-spacer>
                     <v-text-field
-                        v-model="search"
+                        v-model="searchManager"
                         class="mr-16"
                         append-icon="mdi-magnify"
                         :label="$t('lEmployeesforManagerFilter')"
@@ -64,13 +81,13 @@
                   <v-card-text>
                     <v-container>
                         <v-data-table
-                            v-model="selected"
+                            v-model="Managerselected"
                             :headers="headersManager"
                             :items="elementsManager"
-                            item-key="codigo"
+                            :search="searchManager"
+                            item-key="idCiaEmpleado"
                             show-select
                             class="elevation-1"
-                            sort-by="codigo"
                             :footer-props="footerProps"
                         >
                         </v-data-table>
@@ -93,10 +110,10 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                    :color="primary"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
+                    color="primary"
                     @click="editItem(item)"
                 >
                   mdi-pencil
@@ -110,7 +127,7 @@
           </template>
         </v-data-table>
       </v-card>
-    </div>
+      </v-div>
   </div>
 </template>
 
@@ -123,12 +140,15 @@ import {empleadosManager} from "@/services/mantenimiento/empleadosManager.servic
 export default {
   data() {
     return {
+      managerExsist: false,
       elements: [],
       elementsManager:[],
-      selected:[],
+      Managerselected:[],
       dialogSave: false,
       dialogManager: false,
+      manager:'',
       search: '',
+      searchManager: '',
       rules: {
         validations: validations,
       },
@@ -138,7 +158,7 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idEmpleadosManager: -1,
+        idEmpleadoCia: -1,
         nombre: '',
         apellidos: '',
         email: '',
@@ -149,20 +169,21 @@ export default {
         idCiaUsuarioModi: ''
       },
       headersManager: [
-        {text: this.$t('lCode'), value: 'codigo', align: 'start', width: '20%'},
-        {text: this.$t('lName'), value: 'name', align: 'start', filterable: true, width: '20%'},
-        {text: this.$t('lLastName1'), value: 'apellido1', align: 'start', filterable: true, width: '30%'},
-        {text: this.$t('lLastName2'), value: 'apellido2', align: 'start', sortable: false, filterable: false, width: '30%'},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', filterable: true, width: '20%'},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '20%'},
+        {text: this.$t('lLastName1'), value: 'primerApellido', align: 'start', filterable: false, width: '30%'},
+        {text: this.$t('lLastName2'), value: 'segundoApellido', align: 'start', filterable: false, width: '30%'},
       ],
       headers: [
-        {text: this.$t('lCode'), value: 'codigo', align: 'start', width: '10%'},
-        {text: this.$t('lName'), value: 'name', align: 'start', filterable: true, width: '30%'},
-        {text: this.$t('lLastName'), value: 'apellidos', align: 'start', filterable: true, width: '30%'},
-        {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: false, filterable: false, width: '30%'},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%'},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '20%'},
+        {text: this.$t('lLastName'), value: 'primerApellido', align: 'start', filterable: true, width: '30%'},
+        {text: this.$t('lLastName2'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '30%'},
+        {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: false, filterable: false, width: '40%'},
         {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       defaultValue: {
-        idEmpleadosManager: -1,
+        idEmpleadoCia: -1,
         nombre: '',
         apellidos: '',
         email: '',
@@ -193,7 +214,6 @@ export default {
     },
     saveItemConfirm() {
       if (this.validate()) {
-        //falta añadir que se guarde el valor del manager
         this.close()
       }
     },
@@ -204,13 +224,43 @@ export default {
     getAllManagerList () {
       empleadosManager.getAllManager()
           .then((response) => {
-            this.elements = response.data
-            console.log(this.elements)
+            this.elementsManager = response.data
+            console.log(this.elementsManager)
           })
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
           })
+    },
+
+    searchEmployeesManager(){
+      console.log("mostramos los empleados por manager")
+      console.log(" "+ this.Managerselected.length)
+      console.log(""+ this.manager)
+      if(this.manager !=null){
+        this.managerExsist= true
+        empleadosManager.getAllEmpleadosManagerById(this.manager)
+            .then((response) => {
+              this.elements = response.data
+              console.log(this.elements)
+            })
+            .catch((error) => {
+              console.log(error)
+              this.showErrorMessage()
+            })
+      }
+      else if(this.Managerselected.length !=0){
+       this.managerExsist = true
+        empleadosManager.getAllEmpleadosManager(this.Managerselected)
+            .then((response) => {
+              this.elements = response.data
+              console.log(this.Managerselected)
+            })
+            .catch((error) => {
+              console.log(error)
+              this.showErrorMessage()
+            })
+      }
     },
     validate() {
       return this.$refs.form.validate()
@@ -233,7 +283,7 @@ export default {
         title: this.$t('tOkAlert'),
         text: message
       })
-    }
+    },
   },
   computed: {
     itemDialogTitle() {

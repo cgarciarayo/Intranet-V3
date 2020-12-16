@@ -50,4 +50,18 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 //          + " ORDER BY e.idCiaEmpleado ASC")
 //  List<EmEmpleados> findEmpleadosRoles();
 
+
+  ////SIRVE PARA OBTENER SOLO LOS MANAGERS
+  @Query("SELECT DISTINCT er.idCiaEmpleado FROM EmRolesEmpleado er"
+          + " WHERE er.idRol = 6 "
+          + " ORDER BY er.idCiaEmpleado ")
+  List<Integer> findIdManager();
+
+  //Devuelve todos los empleados correspondientes a un manager que recibe el id del manager o managers por parametro (para listado de empleados de manager)
+  @Query("SELECT e.idCiaEmpleado FROM EmEmpleados  e WHERE e.idCiaManager IN (:ids) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())  ORDER BY e.idCiaEmpleado")
+  List<Integer> empleadosDeManagers(@Param("ids") List<Integer> ids);
+
+  @Query("SELECT e.idCiaEmpleado from EmEmpleados e WHERE e.idCiaManager IN(:id) AND (e.fechaBajaCia is NULL)")
+  List<Integer> findEmpleadoByIdCiaManager(@Param("id") Integer id);
+
 }

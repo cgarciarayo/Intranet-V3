@@ -4,13 +4,14 @@ export const empleadosManager = {
     getAllManager,
     getAllEmpleadosManager,
     updateEmpleadosManager,
+    getAllEmpleadosManagerById
 }
 
-// executes the request to get all positions
+//SIRVE PARA OBTENER SOLO LOS MANAGERS
 function getAllManager () {
     return AXIOS({
         method: 'get',
-        url: '/api/empleados/byRol/ROLE_MANAGER',
+        url: '/api/empleadosDeManager/manager',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -19,11 +20,23 @@ function getAllManager () {
 }
 
 // executes the request to add a new position
-function getAllEmpleadosManager (manager) {
+function getAllEmpleadosManager (selected) {
     return AXIOS({
         method: 'get',
-        url: '/api/empleadosManager',
-        params:{ manager : manager },
+        url: '/api/empleadosDeManager',
+        params:{ manager : selected },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getAllEmpleadosManagerById(manager){
+    return AXIOS({
+        method: 'get',
+        url:'/api/empleadosDeManager/ManagerById',
+        params: { manager : manager },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
