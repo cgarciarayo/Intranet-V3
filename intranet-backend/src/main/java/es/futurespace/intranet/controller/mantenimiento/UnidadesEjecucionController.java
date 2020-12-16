@@ -111,8 +111,7 @@ public class UnidadesEjecucionController {
      *         ResponseEntity con status 400 (Bad Request)
      *         ResponseEntity con status 500 (Internal Server Error)
      */
-    @RequestMapping(value = "/unidadesEjecucion",
-            method = RequestMethod.GET,
+    @GetMapping(value = "/unidadesEjecucion",
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) throws IntranetException {

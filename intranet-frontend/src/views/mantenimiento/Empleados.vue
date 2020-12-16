@@ -230,8 +230,10 @@
 
 <script>
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
+import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import { empleadosManager } from '@/services/mantenimiento/empleadosManager.service'
 import validations from '@/mixins/validations'
+import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from "@/mixins/CryptoUtilsAES";
 
 export default {
   name: 'empleados',
@@ -291,7 +293,7 @@ export default {
           })
     },
     getAllManagerList () {
-      empleadosManager.getAllManager()
+      empleadosManager.getAllEmpleadosManager()
           .then((response) => {
             console.log(response)
             this.managers = response.data
@@ -299,6 +301,18 @@ export default {
           .catch((error) => {
             console.log(error)
             // this.showErrorMessage()
+          })
+    },
+    getActualAccount () {
+      solicitudCambioCuentaBancariaService.retrieveActualAccount()
+          .then((response) => {
+            this.encryptedActualBankAccount = response.data
+            this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
+            this.splitAccountParts(this.decryptedActualBankAccount)
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
           })
     },
     prueba (item) {

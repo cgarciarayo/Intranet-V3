@@ -11,6 +11,8 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmployees (boolean actives);
 
+    EmEmpleados findEmpleadoByIdCia (Integer IdCiaEmpleado);
+
     List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto);
 
     EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn );

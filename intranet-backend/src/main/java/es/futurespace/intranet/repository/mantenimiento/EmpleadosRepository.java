@@ -18,24 +18,29 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE ")
           List<EmEmpleados>getAllEmpleadosActives();
 
+  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+          " FROM EmEmpleados e JOIN e.authorities  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date)" +
+          " AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
+  List<EmEmpleados> findEmpleadosWithIdRol(@Param("idRol") Integer idRol);
 
+  EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
+
+  // Obtiene el un empleado capado a través de su id Cia
+  @Query(value = "Select new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+          "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmplado ")
+  EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
 
   // Obtiene una lista de empleados en función del id del puesto
   @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           " FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado")
   List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
-  @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= CURDATE())")
+  @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= current_date)")
   EmEmpleados findByEmailAndActive(@Param("email") String email);
-
-  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e JOIN e.authorities  ea "
-          + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
-  List<EmEmpleados> findEmpleadosWithRol(@Param("fechaActual") Date fechaActual, @Param("idRol") Integer idRol);
 
 
   @Modifying
@@ -58,7 +63,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<Integer> findIdManager();
 
   //Devuelve todos los empleados correspondientes a un manager que recibe el id del manager o managers por parametro (para listado de empleados de manager)
-  @Query("SELECT e.idCiaEmpleado FROM EmEmpleados  e WHERE e.idCiaManager IN (:ids) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())  ORDER BY e.idCiaEmpleado")
+  @Query("SELECT e.idCiaEmpleado FROM EmEmpleados  e WHERE e.idCiaManager IN (:ids) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= current_date )  ORDER BY e.idCiaEmpleado")
   List<Integer> empleadosDeManagers(@Param("ids") List<Integer> ids);
 
   @Query("SELECT e.idCiaEmpleado from EmEmpleados e WHERE e.idCiaManager IN(:id) AND (e.fechaBajaCia is NULL)")

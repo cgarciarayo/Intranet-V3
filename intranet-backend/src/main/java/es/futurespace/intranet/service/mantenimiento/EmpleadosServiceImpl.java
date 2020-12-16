@@ -46,6 +46,21 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
+    public EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado){
+
+        EmEmpleados empleado = null;
+
+        try{
+            if(idCiaEmpleado != null){
+                empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            }
+        }catch (Exception e){
+            log.error("Error getting list of employees", e);
+            throw e;
+        }
+        return empleado;
+    }
+
 
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////

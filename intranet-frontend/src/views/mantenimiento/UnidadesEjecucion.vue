@@ -350,7 +350,7 @@ export default {
     },
     getDirectores () {
       console.log('Llamada a getDirectores')
-      empleadosService.getDirectores()
+      empleadosService.getEmployeesByIdRol(4)
         .then((response) => {
           console.log('Respuesta de getDirectores')
           console.log(response)

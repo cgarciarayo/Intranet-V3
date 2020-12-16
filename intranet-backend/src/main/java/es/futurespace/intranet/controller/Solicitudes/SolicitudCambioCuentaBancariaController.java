@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.EmpleadosService;
 import es.futurespace.intranet.service.mantenimiento.empleado.CuentaBancariaService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -11,11 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
 
 
 /**
@@ -31,6 +28,9 @@ public class SolicitudCambioCuentaBancariaController {
     @Autowired
     private CuentaBancariaService cuentaBancariaService;
 
+    @Autowired
+    private EmpleadosService empleadosService;
+
     /**
      *  GET /api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado
      * Metodo para mostrar la cuenta bancaria almacenada en base de datos de un empleado en el panel
@@ -39,16 +39,22 @@ public class SolicitudCambioCuentaBancariaController {
      * */
     @RequestMapping(value = "/mostrarCuentaBancariaEmpleado",
             method = RequestMethod.GET)
-//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
-    public String showCuentaBancaria() throws IntranetException {
+    public String showCuentaBancaria(@RequestParam (required=false) Integer idCiaEmpleado) throws IntranetException {
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String encriptadaBBDD;
+        String encriptadaFront;
+
         if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
-        log.info("[{}] {} - showCuentaBancaria ",  SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
-        String encriptadaFront="";
+        log.info("[{}] {} - showCuentaBancaria", SecurityUtils.getCurrentUserLogin(),RequestMethod.GET);
         try {
-            String encriptadaBBDD = empleadoLogeado.getCuentaBancaria();
+            if( idCiaEmpleado != null){
+                EmEmpleados empleadoConsultado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+                encriptadaBBDD = empleadoConsultado.getCuentaBancaria();
+            } else {
+                encriptadaBBDD = empleadoLogeado.getCuentaBancaria();
+            }
             if (encriptadaBBDD == null || encriptadaBBDD.equals("")){
                 encriptadaFront = ""; // Si no tiene cuenta almacenada en bbdd lo enviamos vacio (esto hace que no se muestre)
             }

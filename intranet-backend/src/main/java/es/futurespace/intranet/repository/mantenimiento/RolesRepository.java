@@ -19,7 +19,7 @@ import java.util.List;
 public interface RolesRepository extends JpaRepository<EmRolesEmpleado, Integer> {
 
   @Query("SELECT DISTINCT er.idCiaEmpleado FROM EmRolesEmpleado er"
-          + " WHERE er.idRol != 8 "
+          + " WHERE er.idRol not in (8) "
           + " ORDER BY er.idCiaEmpleado ")
   List<Integer> findIdEmpleadosNotUser();
 

@@ -15,12 +15,12 @@ import java.util.List;
 public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecucion, Integer> {
 
 	@Query(value = "SELECT p FROM CtUnidadesEjecucion p" +
-			" WHERE (p.fechaBaja is null OR p.fechaBaja > NOW()) ORDER BY p.nombre ASC")
+			" WHERE (p.fechaBaja is null OR p.fechaBaja > current_date ) ORDER BY p.nombre ASC")
 	List<CtUnidadesEjecucion> searchActives();
 
 	@Query (nativeQuery = true, value = "SELECT * " +
-			" FROM EM_EMPLEADOS where ID_EMPLEADO_CIA = :idEmpleado")
-	Object [] findPMorDirector (@Param("idEmpleado") Integer idEmpleado);
+			" FROM EM_EMPLEADOS where idCiaEmpleado = :idCiaEmpleado")
+	Object [] findPMorDirector (@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 	@Modifying
 	@Transactional

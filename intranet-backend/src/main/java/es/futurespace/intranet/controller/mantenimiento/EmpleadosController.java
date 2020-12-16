@@ -15,7 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -148,18 +147,18 @@ public class EmpleadosController {
     /**
      * GET  /empleados/rol/
      *
-     * @param role the id of the empleado to retrieve
+     * @param idRol the id of the empleado to retrieve
      * @return the ResponseEntity with status 200 (OK) and with body the empleado, or with status 404 (Not Found)
      */
-    @RequestMapping(value = "/empleados/byRol/{role}",
+    @RequestMapping(value = "/empleados/byRol",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.ADMINIQA + "')")
-    public List<EmEmpleados> getEmpleadoWithRol(@PathVariable Integer role) {
+    public List<EmEmpleados> getEmpleadoWithRol(@RequestParam Integer idRol) {
         log.debug("REST request to get EmEmpleados by rol");
         List<EmEmpleados> empleado;
         try{
-            empleado = empleadosRepository.findEmpleadosWithRol(new Date(System.currentTimeMillis()), role);
+            empleado = empleadosRepository.findEmpleadosWithIdRol(idRol);
         } catch (Exception e){
             log.error(e);
             throw e;

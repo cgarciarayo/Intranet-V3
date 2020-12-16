@@ -8,6 +8,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -33,6 +34,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 
 	@Autowired
 	private UnidadEjecucionRepository unidadEjecucionRepository;
+
+	@Autowired
+	private EmpleadosRepository empleadosRepository;
 
 	/**
 	 * Metodo para dar de alta una nueva unidad de ejecucion
@@ -345,8 +349,8 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 */
 	@Override
 	public EmpleadoUnidadesEjecucionDTO findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn){
-		Integer idPM = u.getIdCiaPM();
-		Object [] empleado= unidadEjecucionRepository.findPMorDirector(idPM);
+		Integer idCiaPM = u.getIdCiaPM();
+		Object [] empleado= unidadEjecucionRepository.findPMorDirector(idCiaPM);
 		return new EmpleadoUnidadesEjecucionDTO(empleado);
 	}
 
@@ -359,8 +363,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 */
 	@Override
 	public EmpleadoUnidadesEjecucionDTO findEmpleadoDirector(UnidadesEjecucionDTO u, String userLoggedIn) {
-		Integer idDirector = u.getIdCiaDirector();
-		Object [] empleado =  unidadEjecucionRepository.findPMorDirector(idDirector);
+		Integer idCiaDirector = u.getIdCiaDirector();
+		Object [] empleado = unidadEjecucionRepository.findPMorDirector(idCiaDirector) ;
+//		EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleadoLimited(idCiaDirector) ;
 		return new EmpleadoUnidadesEjecucionDTO(empleado);
 	}
 

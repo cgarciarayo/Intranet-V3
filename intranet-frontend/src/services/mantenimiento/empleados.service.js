@@ -3,7 +3,8 @@ import { AXIOS } from '@/plugins/axios'
 export const empleadosService = {
   getAllEmpleados,
   getEmpleadosPM,
-  getDirectores
+  getDirectores,
+  getEmployeesByIdRol
 }
 
 function  getAllEmpleados (actives) {
@@ -35,6 +36,18 @@ function getDirectores () {
     method: 'get',
     url: '/api/empleados/byRol/4',
     headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeesByIdRol (idRol) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/byRol',
+    params: {idRol: idRol},
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
     }
   })
