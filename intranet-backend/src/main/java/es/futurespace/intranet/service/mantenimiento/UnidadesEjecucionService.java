@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.dto.mantenimiento.EmpleadoUnidadesEjecucionDTO;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -105,20 +104,20 @@ public interface UnidadesEjecucionService {
     /**
      * Metodo que encuentra el empleado PM de una unidad de ejecucion
      * @param userLoggedIn String con el usuario logado
-     * @return listado de objetos EmpleadoUnidadesEjecucionDTO de la consulta
+     * @return listado de objetos EmEmpleado de la consulta
      * @throws IntranetException en el caso de que no pueda recuperarse el empleado
      */
-    EmpleadoUnidadesEjecucionDTO findEmpleadoPM (UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
+    EmEmpleados findEmpleadoPM (UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
     //Encuentra el empleado que es Director de una Unidad de ejecución
 
     /**
      * Metodo que obtiene el empleado ddirector de una unidad de ejecucion
      * @param u objeto UnidadesEjecucionDTO con la informacion de la unidad de ejecucion
      * @param userLoggedIn String con el usuario logado
-     * @return objeto EmpleadoUnidadesEjecucionDTO con la informacion del empleado director
+     * @return objeto EmEmpleado con la informacion del empleado director
      * @throws IntranetException en el caso de que no pueda recuperarse el empleado director
      */
-    EmpleadoUnidadesEjecucionDTO findEmpleadoDirector (UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
+    EmEmpleados findEmpleadoDirector (UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
 
     /**
      * Metodo que setea la informacion completa del empleado director y PM (si existe) en la unidad de ejecucion

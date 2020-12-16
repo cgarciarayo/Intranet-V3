@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
-import es.futurespace.intranet.dto.mantenimiento.EmpleadoUnidadesEjecucionDTO;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -344,29 +343,24 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	/**
 	 * Metodo que encuentra el empleado PM de una unidad de ejecucion
 	 * @param userLoggedIn String con el usuario logado
-	 * @return listado de objetos EmpleadoUnidadesEjecucionDTO de la consulta
-	 * @throws IntranetException en el caso de que no pueda recuperarse el empleado
+	 * @return listado de objetos EmEmpleado de la consulta
 	 */
 	@Override
-	public EmpleadoUnidadesEjecucionDTO findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn){
+	public EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn){
 		Integer idCiaPM = u.getIdCiaPM();
-		Object [] empleado= unidadEjecucionRepository.findPMorDirector(idCiaPM);
-		return new EmpleadoUnidadesEjecucionDTO(empleado);
+		return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaPM);
 	}
 
 	/**
 	 * Metodo que obtiene el empleado ddirector de una unidad de ejecucion
 	 * @param u objeto UnidadesEjecucionDTO con la informacion de la unidad de ejecucion
 	 * @param userLoggedIn String con el usuario logado
-	 * @return objeto EmpleadoUnidadesEjecucionDTO con la informacion del empleado director
-	 * @throws IntranetException en el caso de que no pueda recuperarse el empleado director
+	 * @return objeto EmEmpleado con la informacion del empleado director
 	 */
 	@Override
-	public EmpleadoUnidadesEjecucionDTO findEmpleadoDirector(UnidadesEjecucionDTO u, String userLoggedIn) {
+	public EmEmpleados findEmpleadoDirector(UnidadesEjecucionDTO u, String userLoggedIn) {
 		Integer idCiaDirector = u.getIdCiaDirector();
-		Object [] empleado = unidadEjecucionRepository.findPMorDirector(idCiaDirector) ;
-//		EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleadoLimited(idCiaDirector) ;
-		return new EmpleadoUnidadesEjecucionDTO(empleado);
+		return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaDirector) ;
 	}
 
 	/**
