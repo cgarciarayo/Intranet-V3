@@ -44,7 +44,12 @@
           </template>
 
           <template v-slot:[`item.idCiaPM`]="{ item }">
-            {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
+            <template v-if="item.empleadoPM">
+              {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
+            </template>
+            <template v-else>
+              -
+            </template>
           </template>
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->

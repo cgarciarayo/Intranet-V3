@@ -27,6 +27,8 @@ public class UnidadesEjecucionController {
 
     private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionController.class);
 
+    private static final String RESPONSE = "[{}] Response {}";
+
     @Autowired
     private UnidadesEjecucionService unidadesEjecucionService;
 
@@ -39,10 +41,8 @@ public class UnidadesEjecucionController {
      *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
      *         ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
 	 */
-	@RequestMapping(value = "/unidadesEjecucion",
-			method= RequestMethod.POST,
+	@PostMapping(value = "/unidadesEjecucion",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
 	public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
@@ -62,7 +62,7 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -75,10 +75,8 @@ public class UnidadesEjecucionController {
      *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
      *         ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
      */
-    @RequestMapping(value = "/unidadesEjecucion",
-            method= RequestMethod.PUT,
+    @PutMapping(value = "/unidadesEjecucion",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion (@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -98,7 +96,7 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", trid, httpStatus);
+            log.info(RESPONSE, trid, httpStatus);
         }
     }
 
@@ -113,8 +111,7 @@ public class UnidadesEjecucionController {
      */
     @GetMapping(value = "/unidadesEjecucion",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) throws IntranetException {
+    public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET unidadesEjecucion", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -141,7 +138,7 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -153,10 +150,8 @@ public class UnidadesEjecucionController {
      *          ResponseEntity con status 400 (Bad Request)
      *          ResponseEntity con status 500 (Internal Server Error)
      */
-	@RequestMapping(value = "/unidadesEjecucion/{id}",
-		method= RequestMethod.DELETE,
+	@DeleteMapping(value = "/unidadesEjecucion/{id}",
 		produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
 	public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -173,7 +168,7 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(RESPONSE, userLoggedIn, httpStatus);
         }
     }
 }

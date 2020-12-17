@@ -310,6 +310,9 @@ export default {
       console.log('aaaa')
       console.log(this.selectedCheckRoles)
       console.log(this.editedItem)
+      console.log('******************')
+      console.log(this.editedItem.idCiaEmpleado)
+      console.log('******************')
       let authorities = []
       for(let authority of this.editedItem.authorities){
         authorities.push(authority.idRol)
@@ -323,6 +326,7 @@ export default {
           insertRoles.push(idRole)
         }
       }
+
       console.log('cccc')
       console.log('Los roles a insertar son')
       console.log(insertRoles)
@@ -335,6 +339,44 @@ export default {
       console.log('dddd')
       console.log('Los roles a borrar son')
       console.log(deleteRoles)
+
+      var assignError = false
+      var deleteError = false
+
+      if(insertRoles.length > 0 || deleteRoles.length > 0){
+
+        rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
+            .then((response) => {
+              console.log('Respuesta de assignRolesToEmployee')
+              // this.getRoles()
+              // this.showSuccessMessage(this.$t('lEditAlert'))
+
+              rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
+                .then((response) => {
+                  console.log('Respuesta de assignRolesToEmployee')
+                  this.showSuccessMessage(this.$t('lEditAlert'))
+                  this.getRoles()
+                  // this.getRoles()
+                  // this.showSuccessMessage(this.$t('lEditAlert'))
+                })
+                .catch((error) => {
+                  console.log(error)
+                  this.showErrorMessage()
+                  this.getRoles()
+                  // this.showErrorMessage()
+                })
+
+            })
+            .catch((error) => {
+              console.log(error)
+              this.showErrorMessage()
+              // this.showErrorMessage()
+            })
+      }else{
+        this.showInfoMessage(this.$t('lNoChangesAlert'))
+      }
+      this.dialogEditRoles = false
+
     },
     getRoles () {
       console.log('Llamada a getRoles')
@@ -398,18 +440,6 @@ export default {
       }
       return 0;
     },
-    // getAllExistingRoles () {
-    //   console.log('Llamada a getAllExistingRoles')
-    //   rolesService.retrieveExistingRoles()
-    //     .then((response) => {
-    //       console.log('Respuesta de getAllExistingRoles')
-    //       console.log(response)
-    //       console.log(response.data)
-    //     })
-    //     .catch((error) => {
-    //       console.log(error)
-    //     })
-    // },
     showErrorMessage () {
       this.$swal({
         icon: 'error',
@@ -421,6 +451,13 @@ export default {
       this.$swal({
         icon: 'success',
         title: this.$t('tOkAlert'),
+        text: message
+      })
+    },
+    showInfoMessage (message) {
+      this.$swal({
+        icon: 'info',
+        title: this.$t('tInfoAlert'),
         text: message
       })
     }

@@ -15,7 +15,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 
 /**
@@ -23,10 +22,11 @@ import java.util.List;
  */
 @Controller
 @RequestMapping("/api")
-@CrossOrigin
 public class CompromisosController {
 
 	private static final Logger log = LogManager.getLogger(CompromisosController.class);
+
+	private static final String RESPONSE = "[{}] Response {}";
 
 	@Autowired
 	private CompromisosService compromisosService;
@@ -41,10 +41,8 @@ public class CompromisosController {
 	 *         ResponseEntity con status 400 (Bad Request) si el compromiso ya existe
 	 *         ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo crear
 	 */
-	@RequestMapping(value = "/compromiso",
-			method = RequestMethod.POST,
+	@PostMapping(value = "/compromiso",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
 	public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) {
 
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -65,28 +63,23 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
 
 	/**
 	 * GET  /compromiso : Devuelve todos los estados
-	 */
-	/**
-	 * GET  api/unidadesEjecucion
-	 * Metodo que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
-	 * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
-	 * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
+	 * Metodo que devuelve los compromisos activos o totales en funcion del parametro de entrada
+	 * @param filtroActivo Boolean indicativo de si se filtra por compromisos activos (true) o todos (false)
+	 * @return ResponseEntity con status 200 (OK) y body con compromisos activos/todos
 	 *         ResponseEntity con status 400 (Bad Request)
 	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
-	@RequestMapping(value = "/compromiso",
-			method = RequestMethod.GET,
+	@GetMapping(value = "/compromiso",
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	@ResponseBody
-	// @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
-	public ResponseEntity<List<CtCompromisos>> getCompromisos(boolean filtroActivo) throws IntranetException {
+	public ResponseEntity<List<CtCompromisos>> getCompromisos(boolean filtroActivo) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		log.info("[{}] {} - GET CtCompromisos", userLoggedIn, RequestMethod.GET);
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -106,7 +99,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -118,10 +111,8 @@ public class CompromisosController {
 	 *         ResponseEntity con status 400 (Bad Request) si el compromiso no es valido
 	 *         ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo actualizar
 	 */
-	@RequestMapping(value = "/compromiso",
-			method = RequestMethod.PUT,
+	@PutMapping(value = "/compromiso",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-//	@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
 	public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) {
 		String trid = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
@@ -141,7 +132,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", trid, httpStatus);
+			log.info(RESPONSE, trid, httpStatus);
 		}
 	}
 
@@ -153,10 +144,8 @@ public class CompromisosController {
 	 *         ResponseEntity con status 400 (Bad Request)
 	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
-	@RequestMapping(value = "/compromiso/{id}",
-			method = RequestMethod.GET,
+	@GetMapping(value = "/compromiso/{id}",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-//	@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
 	public ResponseEntity<CtCompromisos> getCompromisoProyecto(@PathVariable Integer id) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -172,7 +161,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -184,10 +173,8 @@ public class CompromisosController {
 	 *          ResponseEntity con status 400 (Bad Request)
 	 *          ResponseEntity con status 500 (Internal Server Error)
 	 */
-	@RequestMapping(value = "/compromiso/{id}",
-			method = RequestMethod.DELETE,
+	@DeleteMapping(value = "/compromiso/{id}",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-//	@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
 	public ResponseEntity<Void> bajaCompromiso(@PathVariable Integer id) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -204,7 +191,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 }

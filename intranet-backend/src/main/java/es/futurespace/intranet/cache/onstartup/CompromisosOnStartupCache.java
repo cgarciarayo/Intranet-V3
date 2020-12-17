@@ -19,8 +19,8 @@ public class CompromisosOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(CompromisosOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(CompromisosOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static CompromisosOnStartupCache instance = null;
@@ -70,7 +70,8 @@ public class CompromisosOnStartupCache implements ObserverInterface {
         }
 
         long endTime = System.currentTimeMillis();
-        log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
+        String mensaje = String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime);
+        log.info(mensaje);
     }
 
     private List<CtCompromisos> getCompromisoList(){
@@ -115,7 +116,7 @@ public class CompromisosOnStartupCache implements ObserverInterface {
     }
 
     @Override
-    public void reconfigure() throws Exception {
+    public void reconfigure() {
         log.info("Reconfiguration event for {}", CompromisosOnStartupCache.class.getSimpleName());
         initMaps();
     }

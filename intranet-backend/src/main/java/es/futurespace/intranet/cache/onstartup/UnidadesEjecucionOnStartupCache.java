@@ -19,8 +19,10 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(UnidadesEjecucionOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
+
+    private static final String KEY_VALUE_UE = "inserting <k={},v={}>";
 
     //instancia única de la clase
     private static UnidadesEjecucionOnStartupCache instance = null;
@@ -74,7 +76,8 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         }
 
         long endTime = System.currentTimeMillis();
-        log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
+        String mensaje = String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime);
+        log.info(mensaje);
     }
 
     private List<CtUnidadesEjecucion> getUnidadEjecucionList(){
@@ -87,7 +90,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     private HashMap<Integer, CtUnidadesEjecucion> getAllUnidadEjecucionById(List<CtUnidadesEjecucion> unidadEjecucionList) {
         HashMap<Integer, CtUnidadesEjecucion> map = new HashMap<>();
         unidadEjecucionList.forEach(unidadEjecucion -> {
-            log.trace("inserting <k={},v={}>", unidadEjecucion.getId(), unidadEjecucion);
+            log.trace(KEY_VALUE_UE, unidadEjecucion.getId(), unidadEjecucion);
             map.put(unidadEjecucion.getId(), unidadEjecucion);
         });
         return map;
@@ -96,7 +99,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     private HashMap<String, CtUnidadesEjecucion> getAllUnidadEjecucionByDesc(List<CtUnidadesEjecucion> unidadEjecucionList) {
         HashMap<String, CtUnidadesEjecucion> map = new HashMap<>();
         unidadEjecucionList.forEach(unidadEjecucion -> {
-            log.trace("inserting <k={},v={}>", unidadEjecucion.getId(), unidadEjecucion);
+            log.trace(KEY_VALUE_UE, unidadEjecucion.getId(), unidadEjecucion);
             map.put(unidadEjecucion.getNombre(), unidadEjecucion);
         });
         return map;
@@ -107,7 +110,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         unidadEjecucionAllIdList = new ArrayList<>();
 
         unidadEjecucionList.forEach(unidadEjecucion -> {
-            log.trace("inserting <k={},v={}>", unidadEjecucion.getId(), unidadEjecucion);
+            log.trace(KEY_VALUE_UE, unidadEjecucion.getId(), unidadEjecucion);
             unidadEjecucionAllIdList.add(unidadEjecucion.getId());
         });
         log.debug("UnidadEjecucionList size = {}", unidadEjecucionAllIdList.size());
@@ -170,7 +173,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     }
 
     @Override
-    public void reconfigure() throws Exception {
+    public void reconfigure()  {
         log.info("Reconfiguration event for {}", UnidadesEjecucionOnStartupCache.class.getSimpleName());
         initMaps();
     }

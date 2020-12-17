@@ -104,10 +104,10 @@ public class RolesController {
     /**
      * POST  /api/roles/assignRolesToAnEmployee
      */
-    @RequestMapping(value = "/roles/assignRolesToAnEmployee/{idCiaEmpleado}",
+    @RequestMapping(value = "/roles/assignRolesToEmployee/{idCiaEmpleado}",
             method = RequestMethod.POST,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmRolesEmpleado>> assignRolesToAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
+    public ResponseEntity<List<EmRolesEmpleado>> assignRolesToEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -127,10 +127,10 @@ public class RolesController {
 
 
     /**
-     * POST  /api/roles/deleteRolesFromAnEmpleado
+     * POST  /api/roles/deleteRolesFromEmployee
      */
-    @RequestMapping(value = "/roles/deleteRolesFromAnEmpleado/{idCiaEmpleado}",
-            method = RequestMethod.POST,
+    @RequestMapping(value = "/roles/deleteRolesFromEmployee/{idCiaEmpleado}",
+            method = RequestMethod.DELETE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

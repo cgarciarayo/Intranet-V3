@@ -15,7 +15,7 @@ import java.util.List;
 public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecucion, Integer> {
 
 	@Query(value = "SELECT p FROM CtUnidadesEjecucion p" +
-			" WHERE (p.fechaBaja is null OR p.fechaBaja > current_date ) ORDER BY p.nombre ASC")
+			" WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP ) ORDER BY p.nombre ASC")
 	List<CtUnidadesEjecucion> searchActives();
 
 	@Query (nativeQuery = true, value = "SELECT * " +

@@ -79,7 +79,7 @@ function assignRolesToEmployee (idCiaEmpleado, idRoles) {
 //aaaaaaaaaaaaaa
 function deleteRolesFromEmployee (idCiaEmpleado, idRoles) {
   return AXIOS({
-    method: 'post',
+    method: 'delete',
     url: '/api/roles/deleteRolesFromEmployee/' + idCiaEmpleado,
     data: JSON.stringify( idRoles ),
     headers: {

@@ -14,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
 
 
@@ -27,6 +26,8 @@ public class PuestosController {
 
 	private static final Logger log = FsLogManager.getLogger(PuestosController.class);
 
+	private static final String RESPONSE = "[{}] Response {}";
+
 	@Autowired
 	private PuestosService puestosService;
 
@@ -38,10 +39,8 @@ public class PuestosController {
 	 *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
 	 *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
 	 */
-	@RequestMapping(value = "/puestos",
-			method= RequestMethod.POST,
+	@PostMapping(value = "/puestos",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
 	public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puestos){
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
@@ -62,7 +61,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -74,10 +73,8 @@ public class PuestosController {
 	 *         ResponseEntity con status 400 (Bad Request) si el puesto no es valido
 	 *         ResponseEntity con status 500 (Internal Server Error) si el upesto no se pudo actualizar
 	 */
-	@RequestMapping(value = "/puestos",
-			method = RequestMethod.PUT,
+	@PutMapping(value = "/puestos",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
 	public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
@@ -96,7 +93,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -108,10 +105,8 @@ public class PuestosController {
 	 *         ResponseEntity con status 400 (Bad Request)
 	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
-	@RequestMapping(value = "/puestos",
-			method = RequestMethod.GET,
+	@GetMapping(value = "/puestos",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
 	public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) {
 		long startTime = System.currentTimeMillis();
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -134,7 +129,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -146,10 +141,8 @@ public class PuestosController {
 	 *         ResponseEntity con status 400 (Bad Request)
 	 *         ResponseEntity con status 500 (Internal Server Error)
 	 */
-	@RequestMapping(value = "/puestos/{id}",
-			method = RequestMethod.GET,
+	@GetMapping(value = "/puestos/{id}",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN+"')")
 	public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -165,7 +158,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -177,10 +170,8 @@ public class PuestosController {
 	 *          ResponseEntity con status 400 (Bad Request)
 	 *          ResponseEntity con status 500 (Internal Server Error)
 	 */
-	@RequestMapping(value = "/puestos/{id}",
-			method= RequestMethod.DELETE,
+	@DeleteMapping(value = "/puestos/{id}",
 			produces = MediaType.APPLICATION_JSON_VALUE)
-	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
 	public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id){
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
@@ -197,7 +188,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info("[{}] Response {}", userLoggedIn, httpStatus);
+			log.info(RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
