@@ -20,11 +20,11 @@ function getAllManager () {
 }
 
 // executes the request to add a new position
-function getAllEmpleadosManager (selected) {
+function getAllEmpleadosManager (Managerselected) {
     return AXIOS({
         method: 'get',
         url: '/api/empleadosDeManager',
-        params:{ manager : selected },
+        params:{ Managerselected : Managerselected },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
