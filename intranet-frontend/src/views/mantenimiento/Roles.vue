@@ -113,6 +113,8 @@
                       :headers="assignHeaders"
                       :items="assignElements"
                       :search="assignSearch"
+                      :loading="this.assignElements.length === 0?true:false"
+                      :loading-text="$t('lLoading')"
                       sort-by="idCiaEmpleado"
                       show-select
                       :single-select=false

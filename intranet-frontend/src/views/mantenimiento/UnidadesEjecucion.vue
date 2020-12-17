@@ -40,7 +40,12 @@
           :footer-props="footerProps"
         >
           <template v-slot:[`item.idCiaDirector`]="{ item }">
-            {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
+            <template v-if="item.empleadoDirector">
+              {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
+            </template>
+            <template v-else>
+              -
+            </template>
           </template>
 
           <template v-slot:[`item.idCiaPM`]="{ item }">

@@ -41,7 +41,7 @@ public class RolesServiceImpl implements RolesService{
         if(idRol == 8){
             return empleadosRepository.findEmpleadosNotOnlyUser();
         }else{
-            return empleadosRepository.findEmpleadosRolesExcept(idRol);
+            return empleadosRepository.findEmpleadosWithoutConsultedIdRol(idRol);
         }
     }
 

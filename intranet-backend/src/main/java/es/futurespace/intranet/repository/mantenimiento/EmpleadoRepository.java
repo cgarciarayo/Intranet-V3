@@ -74,7 +74,7 @@ public interface EmpleadoRepository extends JpaRepository<EmEmpleados, Long> {
           + " WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
           + " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (:idRol))"
           + " ORDER BY e.idCiaEmpleado ASC")
-  List<EmEmpleados> findEmpleadosRolesExcept(@Param("idRol") Integer idRol);
+  List<EmEmpleados> findEmpleadosWithoutConsultedIdRol(@Param("idRol") Integer idRol);
 
   /*@Query("SELECT DISTINCT er.idCiaEmpleado FROM EmRolesEmpleado er"
           + " WHERE er.idRol = 6 "

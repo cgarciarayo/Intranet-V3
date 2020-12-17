@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
-import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -46,14 +45,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Modifying
   @Query("UPDATE EmEmpleados e SET e.cuentaBancaria =:encriptada  WHERE e.idCiaEmpleado =:idEmpleadoCia")
   void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
-
-
-//
-//  @Query("SELECT new EmEmpleados (e) FROM EmEmpleados e "
-//          + " WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
-//          + " AND e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol not in (8))"
-//          + " ORDER BY e.idCiaEmpleado ASC")
-//  List<EmEmpleados> findEmpleadosRoles();
 
 
   ////SIRVE PARA OBTENER SOLO LOS MANAGERS
