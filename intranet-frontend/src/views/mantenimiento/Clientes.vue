@@ -85,25 +85,17 @@
                       </v-row>
                       <v-row>
                         <v-col cols="3">
-                          <v-country-select
-                              class = v-select
+                          <v-text-field
                               v-model.trim="editedItem.pais"
-                              :country="editedItem.pais"
                               :label="$t('lCountry')"
-                              countryName="true"
-                              :placeholder="$t('lRequiredPlaceholder')"
+                              type="text"
                           />
                         </v-col>
                         <v-col cols="3">
-                          <v-region-select
-                              className = v-select
+                          <v-text-field
                               v-model.trim="editedItem.provincia"
-                              :country="editedItem.pais"
-                              :region="editedItem.provincia"
                               :label="$t('lProvince')"
-                              countryName="true"
-                              regionName="true"
-                              defaultRegion="Madrid"
+                              type="text"
                           />
                         </v-col>
                         <v-col cols="6">
@@ -150,7 +142,7 @@
                               item-text="nombre"
                               v-model="editedItem.tipoCliente"
                               :items="tiposCliente"
-                              :label="$t('lType') + ' ' + $t('Cliente')"
+                              :label="$t('lType') + ' ' + $t('lClient')"
                               return-object
                           ></v-select>
                         </v-col>
@@ -172,7 +164,7 @@
                         </v-col>
                         <v-col cols="3">
                           <v-text-field
-                              v-model="editedItem.empleadoTAM.email"
+                              v-model="editedItem.empleadoTAM"
                               :label="$t('lEmployeeTam')"
                               type="text"
                               readonly
@@ -233,15 +225,11 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
-import {VCountrySelect} from '@timbouc/vuetify-country-region-input'
-import {VRegionSelect} from '@timbouc/vuetify-country-region-input'
 
 export default {
   name: 'clientes',
   components: {
     empleadoSelector,
-    VCountrySelect,
-    VRegionSelect
   },
   data () {
     return {
@@ -263,52 +251,51 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idCliente:'',
-        nombre:'',
-        cif: '',
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
-        provincia: '',
-        pais: '',
-        telf1: '',
-        telf2: '',
-        fax: '',
-        area: '',
-        web: '',
+        idCliente: -1,
+        nombre: null,
+        cif: null,
+        direccion: null,
+        codigoPostal: null,
+        localidad: null,
+        provincia: null,
+        pais: null,
+        telf1: null,
+        telf2: null,
+        fax: null,
+        area: null,
+        web: null,
         exCliente: false,
-        empleadoTAM: {idCiaEmpleado: null, email:''},
-        tipoCliente: {idTipoCliente: null, nombre:''},
-        sector: {idSector: null, nombre:''},
+        empleadoTAM: null,
+        tipoCliente: null,
+        sector: null,
       },
       defaultItem: {
-        idCliente:'',
-        nombre:'',
-        cif: '',
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
-        provincia: '',
-        pais: '',
-        telf1: '',
-        telf2: '',
-        fax: '',
-        area: '',
-        web: '',
+        idCliente: -1,
+        nombre: null,
+        cif: null,
+        direccion: null,
+        codigoPostal: null,
+        localidad: null,
+        provincia: null,
+        pais: null,
+        telf1: null,
+        telf2: null,
+        fax: null,
+        area: null,
+        web: null,
         exCliente: false,
-        empleadoTAM: {idCiaEmpleado: null, email:''},
-        tipoCliente: {idTipoCliente: null, nombre:''},
-        sector: {idSector: null, nombre:''},
+        empleadoTAM: null,
+        tipoCliente: null,
+        sector: null,
       },
-      // TODO: Cambiar value al terminar de refactorizar
       headers: [
-        { text: this.$t('lCode'), value: 'id', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'descripcion', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lArea'), value: 'area', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lType') + ' ' + this.$t('Cliente'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lSector'), value: 'subSector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lEmployeeTam'), value: 'empleadoTam.email', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lSector'), value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lEmployeeTam'), value: 'empleadoTAM.email', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
     }
@@ -322,6 +309,32 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
     },
+    /*
+    assignEditedItemFields(item){
+      this.editedItem.idCliente = item.idCliente
+      this.editedItem.nombre = item.nombre
+      this.editedItem.cif = item.cif
+      this.editedItem.direccion = item.direccion
+      this.editedItem.codigoPostal = item.codigoPostal
+      this.editedItem.localidad = item.localidad
+      this.editedItem.provincia = item
+          direccion: '',
+          codigoPostal: '',
+          localidad:'',
+          provincia: '',
+          pais: '',
+          telf1: '',
+          telf2: '',
+          fax: '',
+          area: '',
+          web: '',
+          exCliente: false,
+          empleadoTAM: {idCiaEmpleado: null, email:''},
+      tipoCliente: {idTipoCliente: null, nombre:''},
+      sector: {idSector: null, nombre:''},
+    }
+    ,
+     */
     close () {
       this.dialogSave = false
         this.editedItem = Object.assign({}, this.defaultItem)
@@ -340,19 +353,15 @@ export default {
     },
     retrieveClientes () {
       this.elements = []
-      clientesService.getClientes()
+      clientesService.getAllClientes()
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
+            console.log(response.data)
           })
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
           })
-    },
-    hideEmpleadoSelector(empleado){
-      console.log(empleado)
-      this.dialogEmpleadoSelector = false
     },
     retrieveSectores () {
       sectoresService.retrieveSectors(true)
@@ -376,6 +385,7 @@ export default {
             this.showErrorMessage()
           })
     },
+    /*
     dischargeCliente () {
       clientesService.deleteContact(this.editedItem.id)
           .then((response) => {
@@ -387,9 +397,11 @@ export default {
             this.showErrorMessage()
           })
     },
+     */
     saveCliente () {
-      if (this.editedItem.idPuesto === -1) {
-        clientesService.addContact(this.editedItem)
+      console.log(this.editedItem)
+      if (this.editedItem.idCliente === -1) {
+        clientesService.createCliente(this.editedItem)
             .then((response) => {
               this.retrieveClientes()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
@@ -399,7 +411,7 @@ export default {
               this.showErrorMessage()
             })
       } else {
-        clientesService.updateContact(this.editedItem)
+        clientesService.updateCliente(this.editedItem)
             .then((response) => {
               this.retrieveClientes()
               this.showSuccessMessage(this.$t('lEditAlert'))
@@ -443,7 +455,7 @@ export default {
       return this.$route.meta.title
     }
   },
-  mounted () {
+  created () {
     this.retrieveClientes()
     this.retrieveSectores()
     this.retrieveTiposCliente()

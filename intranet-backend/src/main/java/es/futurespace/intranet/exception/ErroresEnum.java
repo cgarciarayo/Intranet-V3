@@ -154,6 +154,13 @@ public enum ErroresEnum {
     //Calendario (1610 - 1619)
     INVALID_DAY("1611", "Invalid day"),
 
+    //Clientes (1620 - 1629)
+    CLIENT_NOT_FOUND("1620", "Client not found"),
+    CLIENT_ALREADY_EXISTS("1621", "Client already exists"),
+    INVALID_ID_CLIENT("1623", "Invalid client id"),
+    CLIENT_COUNTRY_NULL("1624", "Client country is null"),
+    CLIENT_REGION_NULL("1625", "Client region is null"),
+
     //Estados CtCompromisos (1630 - 1639)
     COMMITMENT_NOT_FOUND("1630", "Commitment not found"),
     COMMITMENT_ALREADY_EXISTS("1731", "Commitment already exists"),

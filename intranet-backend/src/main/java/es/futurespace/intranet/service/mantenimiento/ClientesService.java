@@ -9,7 +9,7 @@ public interface ClientesService {
 
     /**
      * Metodo que devuelve una lista de todos los clientes
-     * @return Lista de clientes almacenados
+     * @return List<CtClientes> Lista de clientes almacenados
      * @throws IntranetException
      */
     List<CtClientes> getAllClientes() throws IntranetException;
@@ -17,7 +17,7 @@ public interface ClientesService {
     /**
      * Metodo para dar de alta un nuevo cliente
      * @param cliente Objeto cliente a ser almacenado
-     * @retur Cliente que se ha dado de alta
+     * @retur CtClientes Objeto cliente que se ha dado de alta
      * @throws IntranetException
      */
     CtClientes createCliente(CtClientes cliente) throws IntranetException;
@@ -25,7 +25,7 @@ public interface ClientesService {
     /**
      * Metodo para actualizar un cliente
      * @param cliente Objeto cliente modificado para actualizar al anterior
-     * @return Cliente actualizddo
+     * @return CtClientes objeto cliente actualizddo
      * @throws IntranetException
      */
     CtClientes updateCliente(CtClientes cliente) throws IntranetException;

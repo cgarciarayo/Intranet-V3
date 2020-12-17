@@ -1,11 +1,12 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const clientesService = {
-    getClientes
+    getAllClientes,
+    createCliente,
+    updateCliente
 }
 
-// executes the request to get all Clientes
-function getClientes () {
+function getAllClientes () {
     return AXIOS({
         method: 'get',
         url: '/api/clientes',
@@ -14,3 +15,27 @@ function getClientes () {
         }
     })
 }
+function createCliente (cliente) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/clientes',
+        data: JSON.stringify(cliente),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function updateCliente (cliente) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/clientes',
+        data: JSON.stringify(cliente),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
