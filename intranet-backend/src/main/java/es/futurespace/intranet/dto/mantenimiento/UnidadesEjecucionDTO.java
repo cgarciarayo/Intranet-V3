@@ -1,5 +1,6 @@
 package es.futurespace.intranet.dto.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
 import java.util.Date;
 
@@ -13,9 +14,9 @@ public class UnidadesEjecucionDTO {
 
   private Integer idCiaPM;
 
-  public EmpleadoUnidadesEjecucionDTO empleadoPM;
+  private EmEmpleados empleadoPM;
 
-  public EmpleadoUnidadesEjecucionDTO empleadoDirector;
+  private EmEmpleados empleadoDirector;
 
   private Date fechaBaja;
 
@@ -24,8 +25,8 @@ public class UnidadesEjecucionDTO {
         this.nombre = unidadEjecucion.getNombre();
         this.idCiaPM = unidadEjecucion.getIdCiaPM();
         this.idCiaDirector = unidadEjecucion.getIdCiaDirector();
-        this.empleadoPM = new EmpleadoUnidadesEjecucionDTO();
-        this.empleadoDirector = new EmpleadoUnidadesEjecucionDTO();
+        this.empleadoPM = new EmEmpleados();
+        this.empleadoDirector = new EmEmpleados();
         this.fechaBaja = unidadEjecucion.getFechaBaja();
     }
 
@@ -61,19 +62,19 @@ public class UnidadesEjecucionDTO {
         this.idCiaPM = idCiaPM;
     }
 
-    public EmpleadoUnidadesEjecucionDTO getEmpleadoPM() {
+    public EmEmpleados getEmpleadoPM() {
         return empleadoPM;
     }
 
-    public void setEmpleadoPM(EmpleadoUnidadesEjecucionDTO empleadoPM) {
+    public void setEmpleadoPM(EmEmpleados empleadoPM) {
         this.empleadoPM = empleadoPM;
     }
 
-    public EmpleadoUnidadesEjecucionDTO getEmpleadoDirector() {
+    public EmEmpleados getEmpleadoDirector() {
         return empleadoDirector;
     }
 
-    public void setEmpleadoDirector(EmpleadoUnidadesEjecucionDTO empleadoDirector) {
+    public void setEmpleadoDirector(EmEmpleados empleadoDirector) {
         this.empleadoDirector = empleadoDirector;
     }
 

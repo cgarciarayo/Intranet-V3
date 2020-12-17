@@ -11,10 +11,7 @@ import javax.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
-/**
- * Esta clase es el repository de Empleados que sirve de interfaz para realizar operaciones con la base de datos y la tabla
- * EM_EMPLEADOS
- */
+
 @Repository
 @Transactional
 public interface EmpleadoRepository extends JpaRepository<EmEmpleados, Long> {
@@ -78,5 +75,16 @@ public interface EmpleadoRepository extends JpaRepository<EmEmpleados, Long> {
           + " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (:idRol))"
           + " ORDER BY e.idCiaEmpleado ASC")
   List<EmEmpleados> findEmpleadosRolesExcept(@Param("idRol") Integer idRol);
+
+  /*@Query("SELECT DISTINCT er.idCiaEmpleado FROM EmRolesEmpleado er"
+          + " WHERE er.idRol = 6 "
+          +"AND er.idCiaEmpleado IN(SELECT DISTINCT ere.idEmpleadoCia FROM Empleado ere WHERE ere.fechaBaja is NULL or ere.fechaBaja>= CURDATE())"
+          + " ORDER BY er.idCiaEmpleado ")
+  List<Integer> findIdManager();
+
+  //Devuelve todos los empleados correspondientes a un manager que recibe el id del manager o managers por parametro (para listado de empleados de manager)
+  @Query("SELECT e.idEmpleadoCia FROM Empleado  e WHERE e.empleadoResponsable.id IN (:ids) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= now())  ORDER BY e.idEmpleadoCia")
+  List<Integer> empleadosDeManagers(@Param("ids") List<Integer> ids);*/
+
 
 }

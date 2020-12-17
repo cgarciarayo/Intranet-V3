@@ -10,52 +10,90 @@
           {{menu.title}}
         </v-btn>
       </template>
-      <div v-if="!menu.multiMenu">
-        <v-list v-for="subMenu in menu.subMenu"
-                :key="subMenu.id">
-          <v-list-group v-if="subMenu.subOpcion.length > 0" style="margin-left: -15px;">
-            <template v-slot:activator>
-              <v-list-item dense>
+      <v-card>
+        <v-row>
+          <v-col v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id" v-show="key<5">
+              <v-list-item style="text-decoration-line: initial;background: white;" :to="{ name: subMenu.id }"
+                           v-if="subMenu.title != null && subMenu.sref!=='#'"
+                           dense>
                 <v-list-item-content>
-                  <v-list-item-title>{{ subMenu.title }}</v-list-item-title>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
-            </template>
-            <v-list-item v-for="subOption in subMenu.subOpcion"
-                         :key="subOption.id" :to="{ name: subOption.id }" dense style="background: white;">
-              <v-list-item-content>
-                <v-list-item-title style="margin-left: 30px;">{{ subOption.title }}</v-list-item-title>
-              </v-list-item-content>
-            </v-list-item>
-          </v-list-group>
-          <v-list-item v-else :to="{ name: subMenu.id }"
-                       dense style="background: white;">
-            <v-list-item-content>
-              <v-list-item-title>{{ subMenu.title }}</v-list-item-title>
-            </v-list-item-content>
-          </v-list-item>
-        </v-list>
-      </div>
-      <v-card v-if="menu.multiMenu">
-        <v-row>
-          <v-col>
-            <div v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id">
-              <v-list-item :to="{ name: subMenu.id }"
-                           v-if="key%2 == 0 && subMenu.title != null"
+            <v-list-item
+                           v-if="subMenu.title != null && subMenu.sref==='#'"
                            dense style="background: white;">
                 <v-list-item-content>
-                  <v-list-item-title>{{ subMenu.title }}</v-list-item-title>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            <div v-if="subMenu.sref ==='#'" style="background-color:#026fc1; height: 3.5px; width:90%;" class="ml-6"></div>
+            <v-row>
+                  <v-col v-for="(subOpcion) in subMenu.subOpcion" :key="subOpcion.id">
+                    <v-list-item :to="{ name: subOpcion.id }"
+                                 v-if="subMenu.title != null"
+                                 dense style="background: white;">
+                      <v-list-item-content>
+                        <v-list-item-title><h4>{{ subOpcion.title }}</h4></v-list-item-title>
+                      </v-list-item-content>
+                    </v-list-item>
+                  </v-col>
+                </v-row>
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id" v-show="key>=5 && key<10">
+              <v-list-item :to="{ name: subMenu.id }"
+                           v-if="subMenu.title != null && subMenu.sref!=='#'"
+                           dense style="background: white;">
+                <v-list-item-content>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item
+                v-if="subMenu.title != null && subMenu.sref==='#'"
+                dense style="background: white;">
+                <v-list-item-content>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id" v-show="key>=10&&key<15">
+            <div>
+              <v-list-item :to="{ name: subMenu.id }"
+                           v-if="subMenu.title != null && subMenu.sref!=='#'"
+                           dense style="background: white;">
+                <v-list-item-content>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item
+                v-if="subMenu.title != null && subMenu.sref==='#'"
+                dense style="background: white;">
+                <v-list-item-content>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </div>
           </v-col>
-          <v-col>
-            <div v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id">
+        </v-row>
+        <v-row>
+          <v-col v-for="(subMenu, key) in menu.subMenu" :key="subMenu.id" v-show="key>=15&&key<20">
+            <div>
               <v-list-item :to="{ name: subMenu.id }"
-                           v-if="key%2 == 1 && subMenu.title != null"
+                           v-if="subMenu.title != null && subMenu.sref!=='#'"
                            dense style="background: white;">
                 <v-list-item-content>
-                  <v-list-item-title>{{ subMenu.title }}</v-list-item-title>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item
+                v-if="subMenu.title != null && subMenu.sref==='#'"
+                dense style="background: white;">
+                <v-list-item-content>
+                  <v-list-item-title class="pa-2 text-center"><h3>{{ subMenu.title }}</h3></v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </div>

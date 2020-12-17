@@ -5,8 +5,8 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.service.mantenimiento.EmpleadosService;
-import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,8 +15,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.sql.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -29,7 +29,7 @@ public class EmpleadosController {
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
-    @Autowired(required = false)
+    @Autowired
     EmpleadosService empleadosService;
 
     @Autowired
@@ -37,6 +37,33 @@ public class EmpleadosController {
 
 
     //////////////////////////////////////////////////////////////////////////////////////
+
+    @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam Boolean actives)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} -  get all employees. Actives:{}", userLoggedIn, RequestMethod.GET, actives);
+
+        try{
+            List<EmEmpleados> empleados = empleadosService.getAllEmployees(actives);
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+
 
     @GetMapping(value = "/empleados/puesto",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -120,18 +147,18 @@ public class EmpleadosController {
     /**
      * GET  /empleados/rol/
      *
-     * @param role the id of the empleado to retrieve
+     * @param idRol the id of the empleado to retrieve
      * @return the ResponseEntity with status 200 (OK) and with body the empleado, or with status 404 (Not Found)
      */
-    @RequestMapping(value = "/empleados/byRol/{role}",
+    @RequestMapping(value = "/empleados/byRol",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.ADMINIQA + "')")
-    public List<EmEmpleados> getEmpleadoWithRol(@PathVariable Integer role) {
+    public List<EmEmpleados> getEmpleadoWithRol(@RequestParam Integer idRol) {
         log.debug("REST request to get EmEmpleados by rol");
         List<EmEmpleados> empleado;
         try{
-            empleado = empleadosRepository.findEmpleadosWithRol(new Date(System.currentTimeMillis()), role);
+            empleado = empleadosRepository.findEmpleadosWithIdRol(idRol);
         } catch (Exception e){
             log.error(e);
             throw e;
@@ -139,5 +166,107 @@ public class EmpleadosController {
         return empleado;
 
     }
+    //SIRVE PARA OBTENER SOLO LOS MANAGERS
+    @GetMapping(value = "/empleadosDeManager/manager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getAllManager() throws IntranetException {
+        try {
+            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+            log.info("[{}] {} - GET manager", userLoggedIn, RequestMethod.GET);
+            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            log.info("cogemos los managers");
+            List<EmEmpleados> manager = empleadosService.getAllManager();
+            log.info("el numero de managers es",manager.size());
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(
+                            "Manager"))
+                    .body(manager);
+
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        } finally {
+            log.info("[{}] Response {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
+        }
+    }
+    @GetMapping(value = "/empleadosDeManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String,List<EmEmpleados>>> getAllEmpleadosPorManager(List<EmEmpleados> manager) throws IntranetException {
+        try {
+            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+            log.info("[{}] {} - GET manager", userLoggedIn, RequestMethod.GET);
+            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            Map<String,List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(manager);
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(
+                            "Empleados"))
+                    .body(empleados);
+
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            log.info("[{}] Response {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
+        }
+    }
+    @GetMapping(value = "/empleadosDeManager/ManagerById",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosByIdManager(Integer manager) throws IntranetException {
+        try {
+            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+            log.info("[{}] {} - GET manager", userLoggedIn, RequestMethod.GET);
+            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            List<EmEmpleados> empleados = empleadosService.getAllEmpleadosManagerById(manager);
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(
+                            "Empleados"))
+                    .body(empleados);
+
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            log.info("[{}] Response {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
+        }
+    }
+
 
 }

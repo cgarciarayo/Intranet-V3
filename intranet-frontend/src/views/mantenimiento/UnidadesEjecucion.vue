@@ -40,11 +40,11 @@
           :footer-props="footerProps"
         >
           <template v-slot:[`item.idCiaDirector`]="{ item }">
-            {{item.empleadoDirector.idEmpleadoCia}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
+            {{item.empleadoDirector.idCiaEmpleado}} - {{item.empleadoDirector.nombre}} {{item.empleadoDirector.primerApellido}} {{item.empleadoDirector.segundoApellido}}
           </template>
 
           <template v-slot:[`item.idCiaPM`]="{ item }">
-            {{item.empleadoPM.idEmpleadoCia}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
+            {{item.empleadoPM.idCiaEmpleado}} - {{item.empleadoPM.nombre}} {{item.empleadoPM.primerApellido}} {{item.empleadoPM.segundoApellido}}
           </template>
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
@@ -114,7 +114,7 @@
                       <v-select
                         :items="directores"
                         :rules="[rules.validations.required]"
-                        item-value="idEmpleadoCia"
+                        item-value="idCiaEmpleado"
                         v-model.number="editedItem.idCiaDirector"
                         :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
                         :label="$t('lDirector')"
@@ -130,7 +130,7 @@
                     >
                       <v-select
                         :items="productManagers"
-                        item-value="idEmpleadoCia"
+                        item-value="idCiaEmpleado"
                         v-model.number="editedItem.idCiaPM"
                         :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
                         :label="$t('lProductManager')"
@@ -350,7 +350,7 @@ export default {
     },
     getDirectores () {
       console.log('Llamada a getDirectores')
-      empleadosService.getDirectores()
+      empleadosService.getEmployeesByIdRol(4)
         .then((response) => {
           console.log('Respuesta de getDirectores')
           console.log(response)

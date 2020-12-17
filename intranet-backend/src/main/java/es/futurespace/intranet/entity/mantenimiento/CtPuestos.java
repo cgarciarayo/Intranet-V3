@@ -26,7 +26,7 @@ public class CtPuestos implements Serializable {
     @Column(name = "abreviatura", length = 4)
     private String abreviatura;
 
-    @Column(name = "fechaAlta", nullable = true)
+    @Column(name = "fechaAlta")
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
@@ -41,7 +41,6 @@ public class CtPuestos implements Serializable {
     @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-	@Type(type = "big_decimal")
 	@Column(name = "costeHora", precision = 12, scale = 3)
 	private BigDecimal costeHora;
 

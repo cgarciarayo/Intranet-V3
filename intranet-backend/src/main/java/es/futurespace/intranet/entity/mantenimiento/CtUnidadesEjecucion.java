@@ -141,16 +141,16 @@ public class CtUnidadesEjecucion {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		CtUnidadesEjecucion that = (CtUnidadesEjecucion) o;
-		return id == that.id &&
-				idCiaDirector == that.idCiaDirector &&
-				idCiaPM == that.idCiaPM &&
-				idCiaUsuarioAlta == that.idCiaUsuarioAlta &&
-				idCiaUsuarioModi == that.idCiaUsuarioModi &&
-				idCiaUsuarioBaja == that.idCiaUsuarioBaja &&
+		return Objects.equals(id, that.id) &&
 				Objects.equals(nombre, that.nombre) &&
+				Objects.equals(idCiaDirector, that.idCiaDirector) &&
+				Objects.equals(idCiaPM, that.idCiaPM) &&
 				Objects.equals(fechaAlta, that.fechaAlta) &&
+				Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
 				Objects.equals(fechaModi, that.fechaModi) &&
+				Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
 				Objects.equals(fechaBaja, that.fechaBaja) &&
+				Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja) &&
 				Objects.equals(nombreResponsable, that.nombreResponsable);
 	}
 

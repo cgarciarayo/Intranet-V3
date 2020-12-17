@@ -6,10 +6,11 @@ export const solicitudCambioCuentaBancariaService = {
 }
 
 // executes the request to get all positions
-function retrieveActualAccount () {
+function retrieveActualAccount (idCiaEmpleado) {
   return AXIOS({
     method: 'get',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/mostrarCuentaBancariaEmpleado',
+    params: { idCiaEmpleado: idCiaEmpleado },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
