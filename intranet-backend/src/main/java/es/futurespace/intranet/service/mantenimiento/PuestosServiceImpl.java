@@ -225,7 +225,7 @@ public class PuestosServiceImpl implements PuestosService {
      */
     private void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando id [{}]",userLoggedIn, idPuesto);
-        if(idPuesto == null){
+        if(idPuesto == null || idPuesto < 0){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, 
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_PUESTOS);
