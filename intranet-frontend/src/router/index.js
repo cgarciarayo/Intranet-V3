@@ -366,7 +366,7 @@ const routes = [
         path: '/intranet/mantenimiento/valores',
         name: 'valores',
         component: Valores,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoValores') }
       },
       {
         path: '/intranet/mantenimiento/probabilidadVentas',
