@@ -17,7 +17,7 @@
       <Menu class="hidden-md-and-down"></Menu>
       <v-spacer></v-spacer>
       <h4 class="hidden-sm-and-down" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h4>
-      <v-btn icon @click="logout()">
+      <v-btn icon @click="logout()" style="color:white">
         <v-icon>mdi-logout</v-icon>
       </v-btn>
     </v-app-bar>
