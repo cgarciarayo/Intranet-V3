@@ -18,9 +18,9 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 			" WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP ) ORDER BY p.nombre ASC")
 	List<CtUnidadesEjecucion> searchActives();
 
-	@Query (nativeQuery = true, value = "SELECT * " +
-			" FROM EM_EMPLEADOS where idCiaEmpleado = :idCiaEmpleado")
-	Object [] findPMorDirector (@Param("idCiaEmpleado") Integer idCiaEmpleado);
+//	@Query (nativeQuery = true, value = "SELECT * " +
+//			" FROM EM_EMPLEADOS where idCiaEmpleado = :idCiaEmpleado")
+//	Object [] findPMorDirector (@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 	@Modifying
 	@Transactional

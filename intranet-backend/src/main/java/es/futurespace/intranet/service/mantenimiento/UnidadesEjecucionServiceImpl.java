@@ -31,6 +31,12 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionServiceImpl.class);
 	private static final Logger errorLog = FsLogManager.getErrorLog();
 
+	private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
+	private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+	private static final String LOG_DEBUG_IN = "[{}] {}";
+	private static final String LOG_DEBUG_OUT = "[{}] CtUnidadesEjecucion = {}";
+
+
 	@Autowired
 	private UnidadEjecucionRepository unidadEjecucionRepository;
 
@@ -49,7 +55,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 		try {
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
-			log.debug("[{}] {}", userLoggedIn, unidadEjecucion);
+			log.debug(LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
 			// validacion
 			String nombre = unidadEjecucion.getNombre();
 			validateNombre(nombre, userLoggedIn);
@@ -66,11 +72,11 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			unidadEjecucion = unidadEjecucionRepository.save(unidadEjecucion);
 			unidadesEjecucionCache.reconfigure();
 
-			log.debug("[{}] CtUnidadesEjecucion = {}", userLoggedIn, unidadEjecucion);
+			log.debug(LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
 			return unidadEjecucion;
 		} catch (Exception e) {
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 	}
@@ -87,7 +93,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 		try {
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
-			log.debug("[{}] {}", userLoggedIn, unidadEjecucion);
+			log.debug(LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
 			//validacion
 			validateNombre(unidadEjecucion.getNombre(), userLoggedIn);
 			CtUnidadesEjecucion result = unidadesEjecucionCache.getUnidadEjecucionById(unidadEjecucion.getId());
@@ -116,11 +122,11 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			unidadesEjecucionCache.reconfigure();
 			Optional<CtUnidadesEjecucion> unidadEjecucionReturn = unidadEjecucionRepository.findById(result.getId());
 
-			log.debug("[{}] CtUnidadesEjecucion = {}", userLoggedIn, unidadEjecucion);
+			log.debug(LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
 			return unidadEjecucionReturn.orElseGet(CtUnidadesEjecucion::new);
 		} catch (Exception e) {
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 	}
@@ -129,10 +135,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 * Metodo que obtiene todas las unidades de ejecucion activas
 	 * @param userLoggedIn String con el usuario logado
 	 * @return listado de objetos CtUnidadesEjecucion con las unidades de ejecucion activas
-	 * @throws IntranetException en el caso de que no pueda recuperarse el listado de unidades de ejecucion activas
 	 */
 	@Override
-	public List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn) throws IntranetException{
+	public List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn) {
 		try{
 			List<CtUnidadesEjecucion> unidadEjecucionActiveList = unidadEjecucionRepository.searchActives();
 			log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, unidadEjecucionActiveList.size());
@@ -140,8 +145,8 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			return unidadEjecucionActiveList;
 
 		} catch (Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw  e;
 		}
 	}
@@ -164,8 +169,8 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			}
 			return unidadEjecucionNoPage;
 		} catch(Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw  e;
 		}
 	}
@@ -192,8 +197,8 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			}
 			return returnList;
 		} catch (Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 	}
@@ -222,8 +227,8 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			}
 			return unidadEjecucion;
 		} catch (Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 	}
@@ -246,8 +251,8 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			}
 			return idsUnidadEjecucion;
 		} catch(Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw  e;
 		}
 	}
@@ -267,11 +272,11 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			if (unidadEjecucion == null) {
 				throw new IntranetException(ErroresEnum.EU_NOT_FOUND_BY_NAME);
 			}
-			log.debug("[{}] CtUnidadesEjecucion = {}", userLoggedIn, unidadEjecucion);
+			log.debug(LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
 			return unidadEjecucion;
 		} catch (Exception e) {
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 	}
@@ -296,12 +301,12 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 				throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
 			}
 			if(log.isTraceEnabled()){
-				unidadesEjecucion.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
+				unidadesEjecucion.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
 			}
 			return unidadesEjecucion;
 		}catch (Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 	}
@@ -334,8 +339,8 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 				   idUnidadEjecucion,deleteUnidadEjecucion.getIdCiaUsuarioBaja(), deleteUnidadEjecucion.getFechaBaja());
 			return deleteUnidadEjecucion;
 		} catch (Exception e){
-			log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-			errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 	}
@@ -391,9 +396,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 
 	/**
 	 * Metood auxiliar que valida que el nombre a asignar no este vacio y no supere la longitud maxima
-	 * @param nombre
-	 * @param userLoggedIn
-	 * @throws IntranetException
+	 * @param nombre campo nombre sobre el que se realiza la validacion
+	 * @param userLoggedIn usuario logado
+	 * @throws IntranetException error de validacion si la longitud supera el maximo establecido
 	 */
 	private void validateNombre(String nombre, String userLoggedIn) throws IntranetException{
 		log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
@@ -410,24 +415,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	}
 
 	/**
-	 * Metodo auxiliar que valida el campo id de tipo Long para el empleado
-	 * @param id
-	 * @param userLoggedIn
-	 * @throws IntranetException
-	 */
-	private void validateId(Long id, String userLoggedIn) throws IntranetException{
-		log.debug("[{}] Validando id [{}]",userLoggedIn, id);
-		if(id <= 0){
-			log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-			throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
-		}
-	}
-
-	/**
 	 * Metodo auxiliar que valida el campo id de tipo Integer de la unidad de ejecucion
-	 * @param id
-	 * @param userLoggedIn
-	 * @throws IntranetException
+	 * @param id id a validar
+	 * @param userLoggedIn usuario logado
+	 * @throws IntranetException excepcion si no pasa validacion
 	 */
 	private void validateId(Integer id, String userLoggedIn) throws IntranetException{
 		log.debug("[{}] Validando id [{}]",userLoggedIn, id);

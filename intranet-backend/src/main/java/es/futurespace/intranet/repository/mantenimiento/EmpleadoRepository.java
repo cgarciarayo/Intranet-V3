@@ -64,18 +64,6 @@ public interface EmpleadoRepository extends JpaRepository<EmEmpleados, Long> {
   @Query(nativeQuery = true, value = "SELECT ID_TIPOCAT FROM EM_EMPLEADOS_H WHERE ID_EMPLEADO_CIA=:idCia AND ID_TIPOCAT <> :categoriaActual AND F_MODI >= :fechaIa ORDER BY F_MODI ASC LIMIT 1")
   public Long findTipoCategoriaHistorico(@Param("idCia")Integer idCia, @Param("categoriaActual")Long categoriaActual, @Param("fechaIa")Date fechaIa);
 
-  @Query("SELECT e FROM EmEmpleados e WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
-          + " AND e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol not in (8))"
-          + " ORDER BY e.idCiaEmpleado ASC")
-  List<EmEmpleados> findEmpleadosNotOnlyUser();
-
-
-  @Query("SELECT e FROM EmEmpleados e "
-          + " WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
-          + " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (:idRol))"
-          + " ORDER BY e.idCiaEmpleado ASC")
-  List<EmEmpleados> findEmpleadosWithoutConsultedIdRol(@Param("idRol") Integer idRol);
-
   /*@Query("SELECT DISTINCT er.idCiaEmpleado FROM EmRolesEmpleado er"
           + " WHERE er.idRol = 6 "
           +"AND er.idCiaEmpleado IN(SELECT DISTINCT ere.idEmpleadoCia FROM Empleado ere WHERE ere.fechaBaja is NULL or ere.fechaBaja>= CURDATE())"

@@ -13,7 +13,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +26,10 @@ public class PuestosServiceImpl implements PuestosService {
     private static final Logger log = FsLogManager.getLogger(PuestosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
+    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String TRACE_LOG = "[{}] {}";
+
     @Autowired
     private PuestosRepository puestosRepository;
 
@@ -38,16 +41,16 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public List<CtPuestos> getAllPuestos(String userLoggedIn) {
         try {
-            PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
-            List<CtPuestos> puestosList = PuestosCache.getAllPuestos();
+            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
+            List<CtPuestos> puestosList = puestosCache.getAllPuestos();
             log.debug("[{}] puestosList.size = {}", userLoggedIn, puestosList.size());
             if(log.isTraceEnabled()){
-                puestosList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
+                puestosList.forEach(e -> log.trace(TRACE_LOG, userLoggedIn, e));
             }
             return puestosList;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -62,10 +65,10 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException{
         try {
-            PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
+            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             //validacion
             validateId(idPuesto, userLoggedIn);
-            CtPuestos puestos = PuestosCache.getPuestosById(idPuesto);
+            CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
             log.debug("[{}] puestos = ", puestos);
             if(puestos == null){
                 log.error("[{}] puestos con id[{}] = null. Lanzando {}", userLoggedIn, idPuesto,
@@ -74,8 +77,8 @@ public class PuestosServiceImpl implements PuestosService {
             }
             return puestos;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -91,14 +94,13 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public CtPuestos createPuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, puestos);
-            PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
+            log.debug(TRACE_LOG, userLoggedIn, puestos);
+            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
 
             String nombre = puestos.getNombre();
-            BigDecimal costPerHour = puestos.getCosteHora();
             validateNombre(nombre, userLoggedIn);
             log.debug("[{}] Buscando puestos con nombre=[{}]", userLoggedIn, nombre);
-            if (PuestosCache.getPuestosByDesc(nombre) != null){
+            if (puestosCache.getPuestosByDesc(nombre) != null){
                 log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, nombre, puestos.getIdPuesto(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
@@ -107,12 +109,12 @@ public class PuestosServiceImpl implements PuestosService {
 
             puestos = puestosRepository.save(puestos);
             log.debug("[{}] CtPuestos = {}",userLoggedIn, puestos);
-            PuestosCache.reconfigure();
+            puestosCache.reconfigure();
 
             return puestos;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -128,7 +130,7 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, puestos);
+            log.debug(TRACE_LOG, userLoggedIn, puestos);
             PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             int idPuesto = puestos.getIdPuesto();
             String nombre = puestos.getNombre();
@@ -153,8 +155,8 @@ public class PuestosServiceImpl implements PuestosService {
             log.debug("[{}] CtPuestos = {}",userLoggedIn, puestos);
             return puestosReturn.orElseGet(CtPuestos::new);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -169,8 +171,8 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public CtPuestos bajaPuestos(Integer idPuesto, String userLoggedIn) throws Exception {
         try {
-            PuestosOnStartupCache PuestosCache = PuestosOnStartupCache.getInstance();
-            CtPuestos puestos = PuestosCache.getPuestosById(idPuesto);
+            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
+            CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
             if (puestos == null) {
                 log.error("[{}] Intentando dar de baja un CtPuestos con id[{}] no existente. Lanzando {}",
                         userLoggedIn, idPuesto, IntranetException.class.getSimpleName());
@@ -185,12 +187,12 @@ public class PuestosServiceImpl implements PuestosService {
             log.debug("[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
                     userLoggedIn, idPuesto, puestos.getIdCiaUsuarioModi(), puestos.getFechaBaja());
 
-            PuestosCache.reconfigure();
+            puestosCache.reconfigure();
 
             return puestos;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -232,15 +234,15 @@ public class PuestosServiceImpl implements PuestosService {
 
     /**
      * Metodo para validar si la nombre de un puesto que se va a modificar ya existe en un puesto no dado de baja
-     * @param PuestosCache lista con todos los puestos en caché
+     * @param puestosCache lista con todos los puestos en caché
      * @param idPuesto id del puesto
      * @param nombre nombre del puesto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException
+     * @throws IntranetException excepcion por validacion de nombre de puesto existente
      */
-    private void validateNombreExists(PuestosOnStartupCache PuestosCache, int idPuesto, String nombre,
+    private void validateNombreExists(PuestosOnStartupCache puestosCache, int idPuesto, String nombre,
                                           String abreviatura, String userLoggedIn) throws IntranetException {
-        CtPuestos puestos = PuestosCache.getPuestosByDesc(nombre);
+        CtPuestos puestos = puestosCache.getPuestosByDesc(nombre);
         if(puestos != null && nombreExists(puestos, nombre, abreviatura, idPuesto)){
             log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, nombre, idPuesto, IntranetException.class.getSimpleName());
@@ -252,17 +254,16 @@ public class PuestosServiceImpl implements PuestosService {
      * Metodo para recuperar todos los puestos activos
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return listado de objetos Ctpuestos con los puestos activos
-     * @throws IntranetException en el caso de que no pueda recuperarse el listado de puestos activos
      */
     @Override
-    public List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException {
+    public List<CtPuestos> getPuestosActivosList(String userLoggedIn) {
         try{
             List<CtPuestos> puestosActiveList = puestosRepository.searchActives();
             log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, puestosActiveList.size());
             return puestosActiveList;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw  e;
         }
     }

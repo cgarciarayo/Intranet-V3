@@ -60,4 +60,16 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e.idCiaEmpleado from EmEmpleados e WHERE e.idCiaManager IN(:id) AND (e.fechaBajaCia is NULL)")
   List<Integer> findEmpleadoByIdCiaManager(@Param("id") Integer id);
 
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
+          + " AND e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol not in (8))"
+          + " ORDER BY e.idCiaEmpleado ASC")
+  List<EmEmpleados> findEmpleadosWithMoreThanUserRole();
+
+
+  @Query("SELECT e FROM EmEmpleados e "
+          + " WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
+          + " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (:idRol))"
+          + " ORDER BY e.idCiaEmpleado ASC")
+  List<EmEmpleados> findEmpleadosWithoutConsultedIdRol(@Param("idRol") Integer idRol);
+
 }

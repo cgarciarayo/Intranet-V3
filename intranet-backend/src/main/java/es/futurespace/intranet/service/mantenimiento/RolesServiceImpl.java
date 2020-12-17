@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -23,23 +23,21 @@ public class RolesServiceImpl implements RolesService{
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     @Autowired
-    private EmpleadoRepository empleadosRepository;
+    private EmpleadosRepository empleadosRepository;
 
     @Autowired
     private RolesRepository rolesRepository;
 
     @Override
     public List<EmEmpleados> getAllRolesEmpleados(String userLoggedIn) {
-        List<Integer> idCias = rolesRepository.findIdEmpleadosNotUser();
-        System.out.println(idCias);
-        return empleadosRepository.findEmpleadosNotOnlyUser();
+        return empleadosRepository.findEmpleadosWithMoreThanUserRole();
     }
 
     @Override
     public List<EmEmpleados> getAllRolesEmpleadosExcept(Integer idRol, String userLoggedIn) {
 
         if(idRol == 8){
-            return empleadosRepository.findEmpleadosNotOnlyUser();
+            return empleadosRepository.findEmpleadosWithMoreThanUserRole();
         }else{
             return empleadosRepository.findEmpleadosWithoutConsultedIdRol(idRol);
         }
@@ -83,14 +81,7 @@ public class RolesServiceImpl implements RolesService{
     public void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) {
 
         for(Integer idRol: idRoles){
-
-            EmRolesEmpleado rolEmpleado = new EmRolesEmpleado();
-
-//            rolEmpleado.setIdCiaEmpleado(idCiaEmpleado);
-//            rolEmpleado.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
             rolesRepository.deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
-
         }
 
     }

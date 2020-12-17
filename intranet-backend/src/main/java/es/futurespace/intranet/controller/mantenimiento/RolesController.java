@@ -27,31 +27,6 @@ public class RolesController {
     private RolesService rolesService;
 
     /**
-     * GET  api/rolesEmpleados
-     */
-    @RequestMapping(value = "/rolesEmpleados",
-            method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleados() {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try {
-            List<EmEmpleados> empleados = rolesService.getAllRolesEmpleados(userLoggedIn);
-                httpStatus = HttpStatus.OK;
-
-            return new ResponseEntity<>(empleados, httpStatus);
-        } catch(Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
-        }
-    }
-
-
-
-    /**
      * GET  api/rolesEmpleadosExcept
      */
     @RequestMapping(value = "/rolesEmpleadosExcept",
