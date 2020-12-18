@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * Clase Controller para gestionar los roles de los usuarios
+ * Clase Controller para gestionar los roles de los empleados
  */
 @RestController
 @RequestMapping("/api")
@@ -29,16 +29,21 @@ public class RolesController {
     private RolesService rolesService;
 
     /**
-     * GET  api/rolesEmpleadosExcept
+     * GET  api/rolesEmpleadosWithoutIdRol
+     * Metodo que devuelve todos aquellos empleados que no tienen el rol pasado por parametro
+     * @param idRol id del rol a partir del que se quieren obtener los empleados que no lo poseen
+     * @return ResponseEntity con status 200 (OK) y body con los roles deseados
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/rolesEmpleadosExcept",
+    @GetMapping(value = "/rolesEmpleadosWithoutIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<EmEmpleados> empleados = rolesService.getAllRolesEmpleadosExcept(idRol, userLoggedIn);
+            List<EmEmpleados> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(empleados, httpStatus);
@@ -53,8 +58,14 @@ public class RolesController {
 
 
     /**
-     * POST  /api/roles/assignRoleToEmployees
-     */
+     * POST  /api/roles/assignRoleToEmployees/:idRol
+	 * Metodo que asigna el rol especificado a los empleados pasadods por parametro
+	 * @param idCiasEmpleado ArrayList con los id de los empleados a los que asignar el rol
+     * @param idRol id del rol que se quiere asignar a los empleados
+	 * @return ResponseEntity con status 201 (Created) y body de los roles de empleados asignados
+	 *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
+	 *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
+	 */
     @PostMapping(value = "/roles/assignRoleToEmployees/{idRol}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado) {
@@ -77,7 +88,13 @@ public class RolesController {
 
 
     /**
-     * POST  /api/roles/assignRolesToAnEmployee
+     * POST  /api/roles/assignRolesToEmployee/:idCiaEmpleado
+     * Metodo que asigna los roles especificados al empleado pasado por parametro
+     * @param idCiaEmpleado id del empleado al que asignar los roles
+     * @param idRoles ArrayList con los id de los roles que se desean asignar al empleado
+     * @return ResponseEntity con status 201 (Created) y body de los roles de empleados asignados
+     *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
+     *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
     @PostMapping(value = "/roles/assignRolesToEmployee/{idCiaEmpleado}",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -101,7 +118,13 @@ public class RolesController {
 
 
     /**
-     * POST  /api/roles/deleteRolesFromEmployee
+     * DELETE  /api/roles/deleteRolesFromEmployee/:idCiaEmpleado
+     * Metodo que borra los roles especificados al empleado pasado por parametro
+     * @param idCiaEmpleado id del empleado del que se desaean borrar los roles
+     * @param idRoles ArrayList con los id de los roles que se desean borrar del empleado
+     * @return ResponseEntity con status 201 (Created) y body de los roles de empleados asignados
+     *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
+     *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
     @DeleteMapping(value = "/roles/deleteRolesFromEmployee/{idCiaEmpleado}",
             produces = MediaType.APPLICATION_JSON_VALUE)

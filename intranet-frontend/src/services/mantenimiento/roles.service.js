@@ -12,7 +12,7 @@ export const rolesService = {
 function retrieveRolesExcept (idRol) {
   return AXIOS({
     method: 'get',
-    url: 'api/rolesEmpleadosExcept',
+    url: 'api/rolesEmpleadosWithoutIdRol',
     params: { idRol: idRol },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -22,7 +22,7 @@ function retrieveRolesExcept (idRol) {
 }
 
 
-//aaaaaaaaaaaaaa
+// executes the request to set a specific role to several employees
 function assignRoleToEmployees (idRol, idCiasEmpleado) {
   return AXIOS({
     method: 'post',
@@ -36,7 +36,7 @@ function assignRoleToEmployees (idRol, idCiasEmpleado) {
 }
 
 
-//aaaaaaaaaaaaaa
+// executes the request to set one or several roles to an employee
 function assignRolesToEmployee (idCiaEmpleado, idRoles) {
   return AXIOS({
     method: 'post',
@@ -50,7 +50,7 @@ function assignRolesToEmployee (idCiaEmpleado, idRoles) {
 }
 
 
-//aaaaaaaaaaaaaa
+// executes the request to delete one or several roles from an employee
 function deleteRolesFromEmployee (idCiaEmpleado, idRoles) {
   return AXIOS({
     method: 'delete',

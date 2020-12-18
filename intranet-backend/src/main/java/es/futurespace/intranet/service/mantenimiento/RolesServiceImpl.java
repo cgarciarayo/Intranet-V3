@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles
+ * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados
  */
 @Service
 public class RolesServiceImpl implements RolesService{
@@ -33,13 +33,15 @@ public class RolesServiceImpl implements RolesService{
     @Autowired
     private RolesRepository rolesRepository;
 
+    /**
+     * Metodo para recoger todos los empleados que no tengan un determinado rol, y para el caso de rol de usuario, que
+     * tengan roles adicionales al de usuario
+     * @param idRol
+     * @param userLoggedIn
+     * @return
+     */
     @Override
-    public List<EmEmpleados> getAllRolesEmpleados(String userLoggedIn) {
-        return empleadosRepository.findEmpleadosWithMoreThanUserRole();
-    }
-
-    @Override
-    public List<EmEmpleados> getAllRolesEmpleadosExcept(Integer idRol, String userLoggedIn) {
+    public List<EmEmpleados> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn) {
         try{
             log.debug(TRACE_LOG, userLoggedIn, idRol);
             if(idRol == 8){

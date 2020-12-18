@@ -11,9 +11,7 @@ import java.util.List;
  */
 public interface RolesService {
 
-    List<EmEmpleados> getAllRolesEmpleados(String userLoggedIn);
-
-    List<EmEmpleados> getAllRolesEmpleadosExcept (Integer idRol, String userLoggedIn);
+    List<EmEmpleados> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn);
 
     List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn);
 
