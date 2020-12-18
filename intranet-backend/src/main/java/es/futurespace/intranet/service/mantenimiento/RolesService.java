@@ -15,7 +15,7 @@ public interface RolesService {
 
     List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn);
 
-    List<EmRolesEmpleado> addRolesToAnEmpleados(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn);
+    List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn);
 
     void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn);
 }

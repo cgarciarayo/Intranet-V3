@@ -198,14 +198,14 @@ export default {
       dialogAssignRoles: false,
       dialogEditRoles: false,
       rolesEmpleados: [
-        {label: 'ADMINISTRADOR', /*value: 'ROLE_ADMIN', */idRol:1},
-        {label: 'ADMINISTRADOR DE IQA', /*value: 'ROLE_ADMINIQA', */idRol:2},
-        {label: 'COMUNICACION', /*value: 'ROLE_COMUNICACION', */idRol:3},
-        {label: 'DIRECTOR', /*value: 'ROLE_DIRECTOR', */idRol:4},
-        {label: 'JEFE DE PROYECTO', /*value: 'ROLE_JEFE_PROYECTO', */idRol:5},
-        {label: 'MANAGER', /*value: 'ROLE_MANAGER', */idRol:6},
-        {label: 'RESPONSABLE COMERCIAL', /*value: 'ROLE_RESP_COMERCIAL', */idRol:7},
-        {label: 'VALIDADOR', /*value: 'ROLE_VALIDADOR', */idRol:9}
+        {label: this.$t('lRoleAdmin'), idRol:1},
+        {label: this.$t('lRoleAdminIQA'), idRol:2},
+        {label: this.$t('lRoleComunicacion'), idRol:3},
+        {label: this.$t('lRoleDirector'), idRol:4},
+        {label: this.$t('lRoleJefeProyecto'), idRol:5},
+        {label: this.$t('lRoleManager'), idRol:6},
+        {label: this.$t('lRoleRespComercial'), idRol:7},
+        {label: this.$t('lRoleValidador'), idRol:9}
       ],
       rules: {
         validations: validations,
