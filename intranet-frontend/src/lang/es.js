@@ -192,6 +192,7 @@ const messages = {
     tMantenimientoProyectState: 'Estados Proyecto',
     tMantenimientoPuestos: 'Mantenimiento Puestos',
     tMantenimientoProbabilidadVentas: 'Mantenimiento Probabilidad Ventas',
+    tMantenimientoRoles: 'Mantenimiento Roles',
     tMantenimientoSectores: 'Mantenimiento Sectores',
     tMantenimientoTipoActividad: 'Mantenimiento Tipos de Actividad',
     tMantenimientoTipoCliente: 'Mantenimiento Tipos Cliente',

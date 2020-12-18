@@ -179,6 +179,7 @@ const messages = {
     tManteniminetoEmpleadosManager: 'Employees for Manager',
     tMantenimientoPuestos: 'Positions Management',
     tMantenimientoProbabilidadVentas: 'Mantenimiento Sell Probability',
+    tMantenimientoRoles: 'Roles Management',
     tMantenimientoSectores: 'Sector Management',
     tMantenimientoTipoActividad: 'Activity Types Management',
     tMantenimientoTipoCliente: 'Client Types Management',

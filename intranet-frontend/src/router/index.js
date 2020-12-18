@@ -282,7 +282,7 @@ const routes = [
         path: '/intranet/mantenimiento/roles',
         name: 'roles',
         component: Roles,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoRoles') }
       },
       {
         path: '/intranet/mantenimiento/clientes',
