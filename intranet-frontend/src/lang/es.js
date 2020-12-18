@@ -127,6 +127,7 @@ const messages = {
     lRequired: 'Campo obligatorio',
     lRequiredPlaceholder: 'Requerido',
     lSeeActive: 'Ver Activas',
+    lSeeActives2: "Ver Activos",
     lSeeAll: 'Ver Todas',
     lStartDate: 'Fecha Inicio',
     lState: 'Estado',

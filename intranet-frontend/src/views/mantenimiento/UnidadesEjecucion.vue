@@ -346,7 +346,7 @@ export default {
     },
     getEmpleadosPM () {
       console.log('Llamada a getEmpleadosPM')
-      empleadosService.getEmpleadosPM()
+      empleadosService.getEployeesByIdPuesto(12)
         .then((response) => {
           console.log('Respuesta de getEmpleadosPM')
           console.log(response)

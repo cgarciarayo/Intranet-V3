@@ -15,7 +15,7 @@
         <v-checkbox
             v-model="filterActive"
             hide-details
-            :label="$t('lSeeActive')"
+            :label="$t('lSeeActives2')"
             @change="toggleFilterCheckbox"
         ></v-checkbox>
         <v-spacer></v-spacer>
@@ -42,7 +42,7 @@
         <template v-slot:[`item.actions`]="{ item }">
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
-              <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
+              <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item); getActualAccount(item.idCiaEmpleado)">mdi-pencil</v-icon>
             </template>
             <span>{{ $t('ttEdit') }}</span>
           </v-tooltip>
@@ -56,7 +56,7 @@
         </template>
 
         <template v-slot:top>
-          <v-dialog v-model="dialog" persistent>
+          <v-dialog v-model="dialog" persistent max-width="1140px">
             <v-form ref="form">
               <v-card tile>
                 <v-card-title>
@@ -176,13 +176,16 @@
                     <v-row>
                       <v-col>
                         <v-text-field
-                            v-model="editedItem.cuentaBancaria"
+                            v-model="decryptedActualBankAccountSliced"
                             label="Núm. Cuenta Bancaria"
                             append-icon="mdi-bank-outline"
+                            disabled
                         ></v-text-field>
                       </v-col>
 
-                      <v-col cols="auto" class="ml-10">
+                      <v-icon>mdi-content-copy</v-icon>
+
+                      <v-col cols="auto" class="ml-5">
                         <v-checkbox
                             v-model="editedItem.excluirNotificaciones"
                             label="Excluir de Notificaciones"
@@ -190,6 +193,7 @@
                         >
                         </v-checkbox>
                       </v-col>
+                      <v-spacer></v-spacer>
                     </v-row>
                     <v-divider class="my-3"></v-divider>
                     <v-row>
@@ -245,6 +249,9 @@ export default {
       defaultCoverValue: { portada: false },
       editedIndex: -1,
       editedItem: {},
+      encryptedActualBankAccount: '',
+      decryptedActualBankAccount: '',
+      decryptedActualBankAccountSliced: '',
       filterActive: true,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -303,17 +310,29 @@ export default {
             // this.showErrorMessage()
           })
     },
-    getActualAccount () {
-      solicitudCambioCuentaBancariaService.retrieveActualAccount()
+    getActualAccount (idCiaEmpleado) {
+      solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
           .then((response) => {
             this.encryptedActualBankAccount = response.data
             this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
+            console.log(this.decryptedActualBankAccount)
             this.splitAccountParts(this.decryptedActualBankAccount)
           })
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
           })
+    },
+    splitAccountParts (accountBank) {
+      let countryCode = accountBank.slice(0, 2)
+      let controlDigit = accountBank.slice(2, 4)
+      let bankCode = accountBank.slice(4, 8)
+      let bankOfficeCode = accountBank.slice(8, 12)
+      let bankControlDigit = accountBank.slice(12, 14)
+      let bankAccountNumber = accountBank.slice(14, 24)
+      this.decryptedActualBankAccountSliced = (countryCode+' '+controlDigit+' '+bankCode+' '+bankOfficeCode+' '
+                                                +bankControlDigit+' '+bankAccountNumber)
+      console.log(this.decryptedActualBankAccountSliced)
     },
     prueba (item) {
       console.log(item)
@@ -328,7 +347,7 @@ export default {
       if (this.$refs.form.validate()) {
         this.dialog = false
 
-        if (editedItem.idVideo != null) {
+        if (editedItem.idEmpleado != null) {
           this.updateVideo(editedItem)
         } else {
           this.newVideo(editedItem)
@@ -433,7 +452,7 @@ export default {
   },
   mounted () {
     this.getEmployees(this.filterActive)
-    this.getAllManagerList()
+    // this.getAllManagerList()
   }
 }
 </script>

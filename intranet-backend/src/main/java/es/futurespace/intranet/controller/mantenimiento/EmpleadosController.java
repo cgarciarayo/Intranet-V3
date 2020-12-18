@@ -39,7 +39,7 @@ public class EmpleadosController {
     //////////////////////////////////////////////////////////////////////////////////////
 
     @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam Boolean actives)
+    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam boolean actives)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -63,6 +63,8 @@ public class EmpleadosController {
 
     }
 
+//    @PostMapping(value = "/empleado/update",produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity
 
 
     @GetMapping(value = "/empleados/puesto",
@@ -77,7 +79,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] {} - all employees with position id:{}", userLoggedIn, idPuesto, RequestMethod.GET);
+        log.info("[{}] {} - all employees with position id:{}", userLoggedIn, RequestMethod.GET, idPuesto);
 
         try{
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
@@ -99,30 +101,30 @@ public class EmpleadosController {
 
 
 
-    /**
-     * GET /empleados/empleadosPM : Get al empleados that are PM
-     *  @return ResponseEntity with status 200 (OK) + list of empleadosPM
-     *          ResponseEntity with status 500 (Internal Server Error) or
-     * */
-    @RequestMapping(value = "/empleados/empleadosPM",
-            method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_MANAGER, ROLE_RESP_COMERCIAL, ROLE_VALIDADOR')")
-    public ResponseEntity<List<EmEmpleados>> getEmpleadosPM()  {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - all empleadosPM", trid, RequestMethod.GET);
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
-            List<EmEmpleados> empleadosPM = empleadosRepository.findEmpleadoByIdPuesto(12);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(empleadosPM, httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", trid, httpStatus);
-        }
-    }
+//    /**
+//     * GET /empleados/empleadosPM : Get al empleados that are PM
+//     *  @return ResponseEntity with status 200 (OK) + list of empleadosPM
+//     *          ResponseEntity with status 500 (Internal Server Error) or
+//     * */
+//    @RequestMapping(value = "/empleados/empleadosPM",
+//            method = RequestMethod.GET,
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    // @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_MANAGER, ROLE_RESP_COMERCIAL, ROLE_VALIDADOR')")
+//    public ResponseEntity<List<EmEmpleados>> getEmpleadosPM()  {
+//        String trid = SecurityUtils.getCurrentUserLogin();
+//        log.info("[{}] {} - all empleadosPM", trid, RequestMethod.GET);
+//        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+//        try{
+//            List<EmEmpleados> empleadosPM = empleadosRepository.findEmpleadoByIdPuesto(12);
+//            httpStatus = HttpStatus.OK;
+//            return new ResponseEntity<>(empleadosPM, httpStatus);
+//        } catch (Exception e){
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        } finally{
+//            log.info("[{}] Response {}", trid, httpStatus);
+//        }
+//    }
 
     /**
      * GET  /empleados/email/:email : get the "idEmpleadoCia" empleado.
@@ -144,16 +146,10 @@ public class EmpleadosController {
     }
 
 
-    /**
-     * GET  /empleados/rol/
-     *
-     * @param idRol the id of the empleado to retrieve
-     * @return the ResponseEntity with status 200 (OK) and with body the empleado, or with status 404 (Not Found)
-     */
-    @RequestMapping(value = "/empleados/byRol",
+    // TODO: REVISAR Y REORDENAR
+    @RequestMapping(value = "/empleados/rol",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.ADMINIQA + "')")
     public List<EmEmpleados> getEmpleadoWithRol(@RequestParam Integer idRol) {
         log.debug("REST request to get EmEmpleados by rol");
         List<EmEmpleados> empleado;

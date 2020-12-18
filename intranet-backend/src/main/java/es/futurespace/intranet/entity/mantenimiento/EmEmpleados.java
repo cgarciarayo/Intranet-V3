@@ -9,9 +9,6 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.*;
 
-/**
- * A EmEmpleados.
- */
 @Entity
 @Table(name = "EM_EMPLEADOS")
 public class EmEmpleados implements Serializable {
@@ -116,7 +113,6 @@ public class EmEmpleados implements Serializable {
 		this.segundoApellido = segundoApellido;
 		this.email = email;
 	}
-
 
 	public Integer getIdEmpleado() {
 		return idEmpleado;

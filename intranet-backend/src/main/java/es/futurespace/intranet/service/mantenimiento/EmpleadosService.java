@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
@@ -11,7 +10,7 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmployees (boolean actives);
 
-    EmEmpleados findEmpleadoByIdCia (Integer IdCiaEmpleado);
+    EmEmpleados findEmpleadoByIdCia (Integer idCiaEmpleado);
 
     List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto);
 

@@ -112,6 +112,7 @@ const messages = {
     lRequired: 'Required field',
     lRequiredPlaceholder: 'Required',
     lSeeActive: 'See Active',
+    lSeeActives2: "See Actives",
     lSeeAll: 'See All',
     lSelectRol: 'Select a Role',
     lStartDate: 'Start Date',

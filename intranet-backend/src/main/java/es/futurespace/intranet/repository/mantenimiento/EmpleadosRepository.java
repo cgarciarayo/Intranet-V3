@@ -14,13 +14,11 @@ import java.util.List;
 @Transactional
 public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer> {
 
-  @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE ")
-          List<EmEmpleados>getAllEmpleadosActives();
+  ////////////////////////////////////////////////Revisado\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-          " FROM EmEmpleados e JOIN e.authorities  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date)" +
-          " AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
-  List<EmEmpleados> findEmpleadosWithIdRol(@Param("idRol") Integer idRol);
+  // Obtiene la lista de empleados activos en el momento de la consulta
+  @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE ")
+  List<EmEmpleados> getAllEmpleadosActives();
 
   EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
 
@@ -30,13 +28,30 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
-  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
+  /////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\
 
   // Obtiene una lista de empleados en función del id del puesto
   @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           " FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado")
   List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
+
+  /////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\
+
+  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+          " FROM EmEmpleados e JOIN e.authorities  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
+          " AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
+  List<EmEmpleados> findEmpleadosWithIdRol(@Param("idRol") Integer idRol);
+
+  // Obtiene la lista de empleados que no contiene el idRol indicado
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idPuesto NOT IN (0,7,11)" +
+          " AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE )" +
+          " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere" +
+          " WHERE ere.idRol IN (:idRol)) ORDER BY e.idCiaEmpleado ASC")
+  List<EmEmpleados> findEmpleadosWithoutConsultedIdRol(@Param("idRol") Integer idRol);
+
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= current_date)")
   EmEmpleados findByEmailAndActive(@Param("email") String email);
@@ -67,10 +82,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<EmEmpleados> findEmpleadosWithMoreThanUserRole();
 
 
-  @Query("SELECT e FROM EmEmpleados e "
-          + " WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
-          + " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (:idRol))"
-          + " ORDER BY e.idCiaEmpleado ASC")
-  List<EmEmpleados> findEmpleadosWithoutConsultedIdRol(@Param("idRol") Integer idRol);
+
 
 }
