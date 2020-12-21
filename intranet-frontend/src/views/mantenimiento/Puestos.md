@@ -50,7 +50,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | clearValidations | Método que elimina las validaciones del formulario ||
 | toggleFilterCheckbox | Método que se activa al pulsar en el checkbox de filtro de puestos activos y llama al método que invoca la recuperación de puestos. ||
 | showErrorMessage | Método que muestra el mensaje de alerta de que ha habido un error en el proceso ||
-| showErrorMessage | Método que muestra el mensaje de alerta de que el proceso ha finalizado correctamente || |
+| showSuccessMessage | Método que muestra el mensaje de alerta de que el proceso ha finalizado correctamente || |
 
 ## Computed
 | Computed Name | Description | Parameters |

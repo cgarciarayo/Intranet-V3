@@ -20,7 +20,7 @@
             right
             hide-details
             color="primary"
-            @click="assignRoles()"
+            @click="dialogAssignRoles = true"
           >{{ $t('bAdd') }}
           </v-btn>
         </v-card-title>
@@ -189,9 +189,8 @@ export default {
     return {
       elements: [],
       assignElements: [],
-      editRoles: [],
-      assignSearch: '',
       search: '',
+      assignSearch: '',
       selectedRole: '',
       selectedEmployees: [],
       selectedCheckRoles: [],
@@ -208,10 +207,7 @@ export default {
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
       rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
-        },
+        validations: validations
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -244,9 +240,6 @@ export default {
     // this.getAllExistingRoles()
   },
   methods: {
-    assignRoles () {
-      this.dialogAssignRoles = true
-    },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
@@ -275,11 +268,11 @@ export default {
 
 
     },
-    close () {
-      this.dialogAssignRoles = false
-      //this.editedItem = Object.assign({}, this.defaultUE)
-      this.editedIndex = -1
-    },
+    // close () {
+    //   this.dialogAssignRoles = false
+    //   //this.editedItem = Object.assign({}, this.defaultUE)
+    //   this.editedIndex = -1
+    // },
     saveAssignRoles () {
       console.log(this.selectedRole)
       // console.log(this.selectedEmployees)
