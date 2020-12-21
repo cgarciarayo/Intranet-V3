@@ -182,7 +182,6 @@
 
 <script>
 import { rolesService } from '@/services/mantenimiento/roles.service'
-import validations from '@/mixins/validations'
 
 export default {
   data () {
@@ -206,9 +205,6 @@ export default {
         {label: this.$t('lRoleRespComercial'), idRol:7},
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
-      rules: {
-        validations: validations
-      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]

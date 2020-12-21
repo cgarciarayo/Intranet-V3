@@ -29,7 +29,6 @@ Al seleccionarse los roles que se desean reasignar al usuario y guardar, se real
 | dialogAssignRoles | Elemento que determina la visibilidad de la ventana dialog de asignación de un rol a varios empleados | boolean | true/false | false
 | dialogEditRoles | Elemento que determina la visibilidad de la ventana dialog de edición de roles de un empleado | boolean | true/false | false
 | rolesEmpleados | Elemento que recoge el listado de id de los roles que pueden venir desde el back y el label para su traducción asociado | Array | | [{label: this.$t('lRoleAdmin'), idRol:1},{label: this.$t('lRoleAdminIQA'), idRol:2},{label: this.$t('lRoleComunicacion'), idRol:3},{label: this.$t('lRoleDirector'), idRol:4},{label: this.$t('lRoleJefeProyecto'), idRol:5},{label: this.$t('lRoleManager'), idRol:6},{label: this.$t('lRoleRespComercial'), idRol:7},{label: this.$t('lRoleValidador'), idRol:9}] |
-| rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | Object | | {validations}
 | footerProps | Elemento que contiene la personalización de los elementos del pie de la tabla | Object | | { 'items-per-page-text': this.$t('lRowsPerPage'), 'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }] }, |
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
 | editedItem | Elemento que recoge la información del puesto a dar de alta, editar o dar de baja | Object | | {id: -1, nombre: ''},
