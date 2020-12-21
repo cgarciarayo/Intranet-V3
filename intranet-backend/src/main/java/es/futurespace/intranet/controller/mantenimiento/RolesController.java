@@ -103,7 +103,7 @@ public class RolesController {
         log.info("[{}] {} - assign roles to an Empleado", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<EmRolesEmpleado> rolesEmpleados = rolesService.addRolesToAnEmpleados(idCiaEmpleado, idRoles, userLoggedIn);
+            List<EmRolesEmpleado> rolesEmpleados = rolesService.addRolesToAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(rolesEmpleados, httpStatus);
