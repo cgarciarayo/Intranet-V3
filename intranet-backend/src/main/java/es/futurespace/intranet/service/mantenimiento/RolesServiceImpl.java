@@ -2,6 +2,9 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -40,11 +43,15 @@ public class RolesServiceImpl implements RolesService{
      * @param idRol id del rol para el que se desean buscar los usuarios que no lo tengan
      * @param userLoggedIn usuario logado
      * @return ArrayList de empleados que no poseen el rol pasado por parametro
+     * @throws IntranetException excepcion por validacion del campo idRol
      */
     @Override
-    public List<EmEmpleados> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn) {
+    public List<EmEmpleados> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn) throws IntranetException{
         try{
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRol);
+
+            validateIdRol(idRol, userLoggedIn);
+
             if(idRol == 8){
                 return empleadosRepository.findEmpleadosWithMoreThanUserRole();
             }else{
@@ -65,11 +72,15 @@ public class RolesServiceImpl implements RolesService{
      * @return Arraylist de roles de empleados resultante de la insercion
      */
     @Override
-    public List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) {
+    public List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException{
         try{
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRol);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiasEmpleado);
             List<EmRolesEmpleado> rolesEmpleadosReturn = new ArrayList<>();
+
+            validateIdRol(idRol, userLoggedIn);
+            validateidCiasEmpleadoList(idCiasEmpleado, userLoggedIn);
+            validateRoleAlreadyExistsInIdCiasEmpleadoList(idRol, idCiasEmpleado, userLoggedIn);
             for(Integer idCiaEmpleado: idCiasEmpleado){
 
                 EmRolesEmpleado rolEmpleado = new EmRolesEmpleado();
@@ -97,12 +108,15 @@ public class RolesServiceImpl implements RolesService{
      * @return Arraylist de roles de empleados resultante de la insercion
      */
     @Override
-    public List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) {
+    public List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException{
         try{
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRoles);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiaEmpleado);
             List<EmRolesEmpleado> rolesEmpleadosReturn = new ArrayList<>();
 
+            validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
+            validateIdRolesList(idRoles, userLoggedIn);
+            validateRoleAlreadyExistsInRoleList(idCiaEmpleado, idRoles, userLoggedIn);
             for(Integer idRol: idRoles){
                 EmRolesEmpleado rolEmpleado = new EmRolesEmpleado();
                 rolEmpleado.setIdRol(idRol);
@@ -127,10 +141,14 @@ public class RolesServiceImpl implements RolesService{
      * @param userLoggedIn usuario logado
      */
     @Override
-    public void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) {
+    public void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException{
         try {
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRoles);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiaEmpleado);
+
+            validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
+            validateIdRolesList(idRoles, userLoggedIn);
+            validateRoleIsNotFoundInRoleList(idCiaEmpleado, idRoles, userLoggedIn);
             for(Integer idRol: idRoles){
                 rolesRepository.deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
             }
@@ -138,6 +156,156 @@ public class RolesServiceImpl implements RolesService{
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
+        }
+    }
+
+
+    /**
+     * Metodo para validar que el id de un rol no sea nulo o menor que cero
+     * @param idRol id del rol
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si el id no existe
+     */
+    private void validateIdRol(Integer idRol, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idRol [{}]",userLoggedIn, idRol);
+        if(idRol == null || idRol < 0){
+            log.error("[{}] El campo idRol no puede ser menor que 0. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_ROLE_ID);
+        }
+    }
+
+    /**
+     * Metodo para validar que el id de un empleado no sea nulo o menor que cero
+     * @param idCiaEmpleado idCia del empleado
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si el id no existe
+     */
+    private void validateIdCiaEmpleado(Integer idCiaEmpleado, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idCiaEmpleado [{}]",userLoggedIn, idCiaEmpleado);
+        if(idCiaEmpleado == null || idCiaEmpleado < 0){
+            log.error("[{}] El campo idCiaEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_EMPLOYEE_CODE);
+        }
+    }
+
+    /**
+     * Metodo para validar que el listado de id Roles no es nulo y no contiene valores nulos en sus id
+     * @param idRoles listado de id Rol
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si el id no existe
+     */
+    private void validateIdRolesList (List<Integer> idRoles, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idRoles [{}]",userLoggedIn, idRoles);
+        if(idRoles == null){
+            log.error("[{}] El campo idRoles no puede ser nulo. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_ROLE_ID_LIST);
+        }
+
+        for(Integer idRol: idRoles){
+            validateIdRol(idRol, userLoggedIn);
+        }
+    }
+
+
+    /**
+     * Metodo para validar que el listado de idCias de empleados no es nulo y no contiene valores nulos en sus id
+     * @param idCiasEmpleado listado de idCias de empleados
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si el id no existe
+     */
+    private void validateidCiasEmpleadoList (List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idCiasEmpleado [{}]",userLoggedIn, idCiasEmpleado);
+        if(idCiasEmpleado == null){
+            log.error("[{}] El campo idCiasEmpleado no puede ser nulo. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_EMPLOYEE_CODE_LIST);
+        }
+
+        for(Integer idCia: idCiasEmpleado){
+            validateIdCiaEmpleado(idCia, userLoggedIn);
+        }
+    }
+
+    /**
+     * Metodo para validar si una relacion idRol - idCiaEmpleado ya existe
+     * @param idRol id del rol a validar
+     * @param idCiaEmpleado idCia del empleado del que se quiere validar la existencia del rol
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si el id no existe
+     */
+    private void validateRoleAlreadyExists (Integer idRol, Integer idCiaEmpleado, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idCiaEmpleado [{}]",userLoggedIn, idCiaEmpleado);
+
+        List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+
+        if (null != rolesEmpleados && !rolesEmpleados.isEmpty()){
+            log.error("[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.EM_ROLES_EMPLEADO_ALREADY_EXISTS);
+        }
+    }
+
+    /**
+     * Metodo para validar la existencia previa de los roles para un empleado dado
+     * @param idCiaEmpleado idCia del empleado
+     * @param idRoles listado de idRoles de los que se quiere validar su existencia
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si la relacion ya existe
+     */
+    private void validateRoleAlreadyExistsInRoleList (Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idRoles [{}]",userLoggedIn, idCiaEmpleado);
+        for(Integer idRol: idRoles){
+            validateRoleAlreadyExists(idRol, idCiaEmpleado, userLoggedIn);
+        }
+    }
+
+    /**
+     * Metodo para validar que el la existencia previa del rol para un listado de empleados
+     * @param idRol id del rol a validar su existencia
+     * @param idCiasEmpleado listado de idCias de empleados
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si la relacion ya existe
+     */
+    private void validateRoleAlreadyExistsInIdCiasEmpleadoList (Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idCiasEmpleado [{}]",userLoggedIn, idRol);
+        for(Integer idCiaEmpleado: idCiasEmpleado){
+            validateRoleAlreadyExists(idRol, idCiaEmpleado, userLoggedIn);
+        }
+    }
+
+    /**
+     * Metodo para validar que un rol no exista para un empleado dado
+     * @param idRol id del rol que se quiere comprobar que exista
+     * @param idCiaEmpleado idCia del empleado
+     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @throws IntranetException si el id del rol no existe para ese usuario
+     */
+    private void validateRoleIsFound (Integer idRol, Integer idCiaEmpleado, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando idRol [{}]",userLoggedIn, idRol);
+
+        List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+
+        if (null == rolesEmpleados || rolesEmpleados.isEmpty()){
+            log.error("[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.EM_ROLES_EMPLEADO_NOT_FOUND);
+        }
+    }
+
+    /**
+     * Metodo para comprobar que un empleado tiene los roles asignados y generar un error ni alguno de ellos no existe
+     * @param idCiaEmpleado idCia del empleado
+     * @param idRoles listado de id de roles de los que se quiere comprobar su existencia
+     * @param userLoggedIn usuario persistido en seseion (usuario logeado)
+     * @throws IntranetException si alguno de los ids no existen para el empleado
+     */
+    private void validateRoleIsNotFoundInRoleList (Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException{
+        log.debug("[{}] Validando existencia de idRoles en tablas [{}]",userLoggedIn, idRoles);
+        for(Integer idRol: idRoles){
+            validateRoleIsFound(idRol, idCiaEmpleado, userLoggedIn);
         }
     }
 

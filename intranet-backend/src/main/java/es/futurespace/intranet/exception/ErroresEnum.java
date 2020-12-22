@@ -21,6 +21,7 @@ public enum ErroresEnum {
     UNAUTHORIZED_ROL("1003", "Rol no autorizado"),
     NAME_NULL("1004", "null name"),
     MAX_LENGTH_FIELD_EXCEEDED("1005", "Maximum length exceeded"),
+    INVALID_EMPLOYEE_CODE("1006", "Employee code not valid"),
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
     INVALID_PROJECT_CODE("1100", "Código de proyecto no válido"),
@@ -28,12 +29,11 @@ public enum ErroresEnum {
     NOT_IMPUTATIONS_IN_PERIOD("1102", "No existen imputaciones para la consulta seleccionada"),
     NOT_EXECUTION_UNIT_ASSOCIATED("1103", "No tiene unidad de ejecución asociada"),
     NOT_EMPLOYEE_ASSOCIATED("1104", "No tiene empleados asociados como manager"),
-    INVALID_EMPLOYEE_CODE("1105", "Código de empleado no válido"),
-    INVALID_EXECUTION_UNIT("1106", "Código de unidad de ejecución no válido"),
-    INVALID_ASSOCIATED_PROJECT_CODE("1107", "Código de proyecto asociado no válido"),
-    INVALID_ASSOCIATED_EMPLOYEE_CODE("1108","Código de empleado asociado no válido"),
-    INVALID_RT_ID("1109","Código de responsable técnico no válido"),
-    INVALID_MANAGER_ID("1110","Código de manager no válido"),
+    INVALID_EXECUTION_UNIT("1105", "Código de unidad de ejecución no válido"),
+    INVALID_ASSOCIATED_PROJECT_CODE("1106", "Código de proyecto asociado no válido"),
+    INVALID_ASSOCIATED_EMPLOYEE_CODE("1107","Código de empleado asociado no válido"),
+    INVALID_RT_ID("1108","Código de responsable técnico no válido"),
+    INVALID_MANAGER_ID("1109","Código de manager no válido"),
 
     //Modulo Vacaciones (1200 - 1299)
 
@@ -193,6 +193,13 @@ public enum ErroresEnum {
     PUESTO_ALREADY_EXISTS("1711", "Position already exists"),
     PUESTO_NOT_FOUND_TO_UPDATE("1712", "Modifying non-existing position"),
     INVALID_ID_PUESTOS("1713", "Invalid position id"),
+
+    //Modulo EmRolesEmpleado (1720 - 1729)
+    INVALID_ROLE_ID("1720", "Invalid role id"),
+    INVALID_ROLE_ID_LIST("1721", "Invalid role id list"),
+    INVALID_EMPLOYEE_CODE_LIST("1722", "Invalid employee code list"),
+    EM_ROLES_EMPLEADO_ALREADY_EXISTS("1723", "Rol-Empleado relation already exits"),
+    EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),

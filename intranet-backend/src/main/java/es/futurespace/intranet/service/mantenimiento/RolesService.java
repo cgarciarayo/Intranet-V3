@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
+import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.List;
 
@@ -11,11 +12,11 @@ import java.util.List;
  */
 public interface RolesService {
 
-    List<EmEmpleados> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn);
+    List<EmEmpleados> getAllEmpleadosWithoutIdRol(Integer idRol, String userLoggedIn) throws IntranetException;
 
-    List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn);
+    List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException;
 
-    List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn);
+    List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException;
 
-    void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn);
+    void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException;
 }
