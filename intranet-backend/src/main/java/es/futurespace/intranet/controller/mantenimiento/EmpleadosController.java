@@ -1,6 +1,8 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
+import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -13,11 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import javax.servlet.http.HttpServletResponse;
+import java.net.URISyntaxException;
+import java.sql.Date;
+import java.util.*;
 
 /**
  * REST controller for managing EmEmpleados.
@@ -34,6 +39,9 @@ public class EmpleadosController {
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
+
+    @Autowired
+    private es.futurespace.intranet.excel.EmpleadosPorManagerExcelView EmpleadosPorManagerExcelView;
 
 
     //////////////////////////////////////////////////////////////////////////////////////
@@ -162,7 +170,12 @@ public class EmpleadosController {
         return empleado;
 
     }
-    //SIRVE PARA OBTENER SOLO LOS MANAGERS
+
+    /**
+     * GET / empleadosDeManager / Manager
+     * @return Manager de la base de datos
+     * @throws IntranetException
+     */
     @GetMapping(value = "/empleadosDeManager/manager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAllManager() throws IntranetException {
@@ -198,38 +211,49 @@ public class EmpleadosController {
                     HttpStatus.OK);
         }
     }
-    @GetMapping(value = "/empleadosDeManager",
+
+    /**
+     * GET/empleadosDeManager
+     * @param idManager Array con los manager seleccionados para obtener sus empleados
+     * @return Empleados de los managers
+     * @throws IntranetException
+     */
+    @PostMapping(value = "/empleadosDeManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<String,List<EmEmpleados>>> getAllEmpleadosPorManager(List<EmEmpleados> manager) throws IntranetException {
+    public ResponseEntity<Map<Integer,List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager){
+        log.info("[{}]" ,idManager);
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String RESPONSE = "[{}] Response {}";
+        String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
             log.info("[{}] {} - GET manager", userLoggedIn, RequestMethod.GET);
-            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-            String userLogin = SecurityUtils.getCurrentUserLogin();
             if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+                httpStatus= HttpStatus.UNAUTHORIZED;
+                return new ResponseEntity<>(httpStatus);
             }
-            Map<String,List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(manager);
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(
-                            "Empleados"))
-                    .body(empleados);
+            Map<Integer,List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
+            httpStatus= HttpStatus.OK;
+            return new ResponseEntity<>(empleados, httpStatus);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
+            e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
         } finally {
-            log.info("[{}] Response {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+            log.info(RESPONSE, userLogin, httpStatus);
         }
     }
+
+    /**
+     * GET/empleadosDeManager/ManagerId
+     * @param manager del que quedemos obtener los empleados
+     * @return  empleados de manager
+     * @throws IntranetException
+     */
     @GetMapping(value = "/empleadosDeManager/ManagerById",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosByIdManager(Integer manager) throws IntranetException {
@@ -264,5 +288,29 @@ public class EmpleadosController {
         }
     }
 
+    /**
+     * GET/empleadosdeManager/exportarInforme
+     * @param response
+     * @param rol rol del emleado que quiere exportar
+     * @param elementsEmpleados empleados de manager
+     * @return excel con los datos de los empleados que queremos en funcion de los managers
+     * @throws URISyntaxException
+     */
 
-}
+    @RequestMapping(value = "/empleadosDeManager/exportarInforme",
+                method = RequestMethod.GET,
+                produces = MediaType.APPLICATION_JSON_VALUE)
+        public ModelAndView getEmpleadosDeManager(HttpServletResponse response,
+        @RequestParam("elementsEmpleados")  List<EmEmpleados> elementsEmpleados) throws
+        URISyntaxException {
+
+
+            Map<String, Object> mapa = new HashMap<>();
+            mapa.put("Empleados", elementsEmpleados);
+
+            response.setHeader("Content-Disposition", "attachment; filename=\"Informe empleados por manager" + ".xlsx\""); //formato XLSX
+
+            return new ModelAndView(EmpleadosPorManagerExcelView, mapa);
+        }
+
+    }

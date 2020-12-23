@@ -32,6 +32,40 @@
           >{{ $t('bExport') }}
           </v-btn>
         </v-card-title>
+        <template>
+          <v-card v-model="managerExsist">
+            <v-tabs v-model="tab">
+              <v-tab
+                  v-for="n in managerSelected"
+                  :key="n.tab"
+              >
+                 {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
+
+              </v-tab>
+            </v-tabs>
+            <v-tabs-items v-model="tab">
+              <v-tab-item
+                  v-for="item in elementsMap"
+                  :key="item.tab"
+              >
+                <v-card flat>
+                  <v-card-text>
+                    <v-data-table
+                        :headers="headers"
+                        :v-loading="listLoading"
+                        :items="item"
+                        :loading="item.length === 0"
+                        :loading-text="$t('lLoading')"
+                        sort-by="idCiaEmpleado"
+                        :footer-props="footerProps"
+                    >
+                    </v-data-table>
+                  </v-card-text>
+                </v-card>
+              </v-tab-item>
+            </v-tabs-items>
+          </v-card>
+        </template>
         <v-data-table
             v-show="dialogManagerUno"
             :headers="headers"
@@ -223,9 +257,8 @@
               </v-form>
             </v-dialog>
           </template>
-
-
-          <template v-slot:top>
+        </v-data-table>
+          <template>
             <v-dialog v-model="dialogManager" persistent max-width="1000px">
               <v-form ref="form">
                 <v-card tile>
@@ -244,7 +277,7 @@
                   <v-card-text>
                     <v-container>
                         <v-data-table
-                            v-model="Managerselected"
+                            v-model="managerSelected"
                             :headers="headersManager"
                             :items="elementsManager"
                             :search="searchManager"
@@ -267,11 +300,9 @@
               </v-form>
             </v-dialog>
           </template>
-
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
           </template>
-        </v-data-table>
       </v-card>
   </div>
 </template>
@@ -296,10 +327,13 @@ export default {
       bookType: 'xlsx',
       managerExsist: false,
       model: 'tab-2',
+      tab: null,
       elements: [],
       elementsManager:[],
-      Managerselected:[],
+      managerSelected:[],
       positions: [],
+      i:0,
+      idManager:[],
       offices: [],
       employees: [],
       managers: [],
@@ -377,15 +411,17 @@ export default {
           })
     },
     searchEmployeesManagerByMap(){
-      if(this.Managerselected.length !=0){
+      if(this.managerSelected.size !=0){
         this.managerExsist = true
         this.manager = ''
-        empleadosManager.getAllEmpleadosManager(this.Managerselected)
+        for(let manager of this.managerSelected){
+          this.idManager.push(manager.idCiaEmpleado)
+        }
+        console.log(this.idManager)
+        empleadosManager.getAllEmpleadosManager(this.idManager)
             .then((response) => {
+              console.log(response.data)
               this.elementsMap = response.data
-              for(var [key,value] of this.elementsMap){
-                console.log(key + "=" +value)
-              }
               console.log(this.elementsMap)
             })
             .catch((error) => {
@@ -398,7 +434,9 @@ export default {
       console.log(this.manager)
       if(this.manager !=null){
         this.dialogManagerUno = true
-        this.Managerselected =[]
+        this.managerExsist=true
+        this.idManager = this.manager.idCiaEmpleado
+        this.managerSelected =[]
         empleadosManager.getAllEmpleadosManagerById(this.manager)
             .then((response) => {
               this.elements = response.data
@@ -432,30 +470,11 @@ export default {
         text: message
       })
     },
-    fetchData() {
-      this.listLoading = true
-      fetchList().then(response => {
-        this.list = response.data.items
-        this.listLoading = false
-      })
+   Export(){
+      if(this.manager != null){
+        empleadosManager.exportEmpleadosManager(this.elements);
+      }
     },
-   // Export(){
-      //this.downloadLoading = true
-      //import('@/vendor/Export2Excel').then(excel => {
-        //const tHeader = ['Id', 'Title', 'Author', 'Readings', 'Date']
-        //const filterVal = ['id', 'title', 'author', 'pageviews', 'display_time']
-        //const list = this.list
-        //const data = this.formatJson(filterVal, list)
-        //excel.export_json_to_excel({
-          //header: tHeader,
-          //data,
-          //filename: this.filename,
-          //autoWidth: this.autoWidth,
-          //bookType: this.bookType
-        //})
-        //this.downloadLoading = false
-      //})
-    //},
     //formatJson(filterVal, jsonData) {
       //return jsonData.map(v => filterVal.map(j => {
         //if (j === 'timestamp') {
