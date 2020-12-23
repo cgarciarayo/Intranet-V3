@@ -914,7 +914,7 @@ export default {
           idAlarma: 2,
           nombre: this.$t('lModifiedProject'),
           consulta: 'Consulta 2',
-          descripcion: this.$t('lDescriptionEvent1'),
+          descripcion: this.$t('lDescriptionEventModifiedProject'),
           tipoNotificacion: 'Mailmail',
           periodicidad: 28,
           idCiaUsuarioAlta: 1,
