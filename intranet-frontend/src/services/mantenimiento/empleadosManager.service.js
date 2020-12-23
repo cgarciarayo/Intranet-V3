@@ -3,7 +3,7 @@ import {AXIOS} from "@/plugins/axios";
 export const empleadosManager = {
     getAllManager,
     getAllEmpleadosManager,
-    updateEmpleadosManager,
+    exportEmpleadosManager,
     getAllEmpleadosManagerById
 }
 
@@ -20,11 +20,13 @@ function getAllManager () {
 }
 
 // executes the request to add a new position
-function getAllEmpleadosManager (Managerselected) {
+function getAllEmpleadosManager (idManager) {
+    console.log("Entramos a service")
     return AXIOS({
-        method: 'get',
+        method: 'post',
         url: '/api/empleadosDeManager',
-        params:{ Managerselected : Managerselected },
+        data:JSON.stringify(idManager),
+        //params: {idManager : idManager},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -45,11 +47,11 @@ function getAllEmpleadosManagerById(manager){
 }
 
 // executes the request to add a new position
-function updateEmpleadosManager (empleadoManager) {
+function exportEmpleadosManager (elements) {
     return AXIOS({
-        method: 'put',
-        url: '/api/empleadosManager',
-        data: JSON.stringify(empleadoManager),
+        method: 'get',
+        url: '/api/empleadosManager/exportarInforme',
+        data: JSON.stringify(elements),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

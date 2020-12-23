@@ -96,29 +96,22 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
 
-    //SIRVE PARA OBTENER SOLO LOS MANAGERS
+    /**
+     * Obtenemos
+     * @return
+     * @throws IntranetException
+     */
     public List<EmEmpleados> getAllManager() throws IntranetException {
         try {
-            List<Integer> idCias = empleadosRepository.findIdManager();
-            System.out.println(idCias);
-            List<EmEmpleados> resultado = new ArrayList<>();
-            List<EmEmpleados> aux = new ArrayList<>();
-
-            for (Integer cadena : idCias) {
-                aux.add(empleadosRepository.findByIdCiaEmpleado(cadena));
-            }
-            for(EmEmpleados em:aux){
-                if(em.getFechaBaja()==null){
-                    resultado.add(em);
-                }
-            }
+            List<EmEmpleados> managers = empleadosRepository.findEmpleadosWithIdRol(6);
+            System.out.println(managers);
             log.debug("[{}] Managers.size = {}",
                     SecurityUtils.getCurrentUserLogin(),
-                    resultado.size());
+                    managers.size());
             if (log.isTraceEnabled()) {
-                resultado.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
+                managers.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
             }
-            return resultado;
+            return managers;
         }catch (Exception e) {
             log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
@@ -150,32 +143,36 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     @Override
-    public Map<String,List<EmEmpleados>> getAllEmpleadoPorManager(List<EmEmpleados> Manager) throws IntranetException {
+    public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idManager) throws IntranetException {
         try {
-            List<Integer> idManager = new ArrayList<>();
-            List<Integer> idsEmpleadoManager = new ArrayList<>();
+            List<Integer> idEmpleado= new ArrayList<>();
             List<EmEmpleados> empleados = new ArrayList<>();
-            for (EmEmpleados e : Manager) {
-                idManager.add(e.getIdCiaEmpleado());
+            List<Integer> todosEmpleados =new ArrayList();
+
+            for(Integer idManagers: idManager ){
+                idEmpleado=empleadosRepository.findEmpleadoByIdCiaManager(idManagers);
+                for(Integer idUnManager: idEmpleado){
+                    todosEmpleados.add(idUnManager);
+                }
             }
-            idsEmpleadoManager = empleadosRepository.empleadosDeManagers(idManager);
+            //cargamos los id de los managers
+            for(Integer id: todosEmpleados){
+                empleados.add(empleadosRepository.findByIdCiaEmpleado(id));
+            }
             //Map to separate the employees for managers
-            Map<String, List<EmEmpleados>> mapEmpleados = new TreeMap<>();
-            List<EmEmpleados> resultado = new ArrayList<>();
+            Map<Integer, List<EmEmpleados>> mapEmpleados = new TreeMap<>();
+            List<EmEmpleados> resultado=new ArrayList<>();
+            List<EmEmpleados> aux=new ArrayList<>();
 
             //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
-            for (Integer ciaMan : idsEmpleadoManager) {
+            for (Integer ciaMan : idManager) {
                 for (EmEmpleados emp : empleados) {
-                    if (ciaMan.equals(emp.getIdCiaManager())) {
-                        resultado.add(emp);
+                    if (emp.getIdCiaManager().equals(ciaMan)) {
+                        aux.add(emp);
                     }
                 }
-                //clave del mapa, que es el manager
-                String auxmanager = ciaMan.toString() + " - " + empleadosRepository.findByIdCiaEmpleado(ciaMan).getNombre()
-                        + " " + empleadosRepository.findByIdCiaEmpleado(ciaMan).getPrimerApellido()
-                        + " " + empleadosRepository.findByIdCiaEmpleado(ciaMan).getSegundoApellido();
-                mapEmpleados.put(auxmanager, resultado);
-                resultado = new ArrayList<>();
+                mapEmpleados.put(ciaMan, aux);
+                aux= new ArrayList<>();
             }
             return mapEmpleados;
         }catch (Exception e) {

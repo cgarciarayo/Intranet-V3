@@ -62,17 +62,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
 
 
-  ////SIRVE PARA OBTENER SOLO LOS MANAGERS
-  @Query("SELECT DISTINCT er.idCiaEmpleado FROM EmRolesEmpleado er"
-          + " WHERE er.idRol = 6 "
-          + "AND er.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmEmpleados ere WHERE ere.fechaBajaCia is NULL)"
-          + " ORDER BY er.idCiaEmpleado ")
-  List<Integer> findIdManager();
-
-  //Devuelve todos los empleados correspondientes a un manager que recibe el id del manager o managers por parametro (para listado de empleados de manager)
-  @Query("SELECT e.idCiaEmpleado FROM EmEmpleados  e WHERE e.idCiaManager IN (:ids) AND e.fechaBajaCia is NULL ORDER BY e.idCiaEmpleado")
-  List<Integer> empleadosDeManagers(@Param("ids") List<Integer> ids);
-
   @Query("SELECT e.idCiaEmpleado from EmEmpleados e WHERE e.idCiaManager IN(:id) AND (e.fechaBajaCia is NULL)")
   List<Integer> findEmpleadoByIdCiaManager(@Param("id") Integer id);
 
