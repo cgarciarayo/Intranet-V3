@@ -27,6 +27,9 @@ public class EmRolesEmpleado {
     @Column(name="fechaAlta")
     private Date fechaAlta;
 
+    @Column(name="idCiaUsuarioBorrado")
+    private Integer idCiaUsuarioBorrado;
+
     @ManyToOne
     @JoinColumn(name= "idRol", nullable = false,
             referencedColumnName = "idRol", insertable = false, updatable = false)
@@ -80,6 +83,14 @@ public class EmRolesEmpleado {
         this.authority = authority;
     }
 
+    public Integer getIdCiaUsuarioBorrado() {
+        return idCiaUsuarioBorrado;
+    }
+
+    public void setIdCiaUsuarioBorrado(Integer idCiaUsuarioBorrado) {
+        this.idCiaUsuarioBorrado = idCiaUsuarioBorrado;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -90,14 +101,14 @@ public class EmRolesEmpleado {
                 Objects.equals(idRol, that.idRol) &&
                 Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
                 Objects.equals(fechaAlta, that.fechaAlta) &&
+                Objects.equals(idCiaUsuarioBorrado, that.idCiaUsuarioBorrado) &&
                 Objects.equals(authority, that.authority);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idRolEmpleado, idCiaEmpleado, idRol, idCiaUsuarioAlta, fechaAlta, authority);
+        return Objects.hash(idRolEmpleado, idCiaEmpleado, idRol, idCiaUsuarioAlta, fechaAlta, idCiaUsuarioBorrado, authority);
     }
-
 
     @Override
     public String toString() {
@@ -107,6 +118,7 @@ public class EmRolesEmpleado {
                 ", idRol=" + idRol +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioBorrado=" + idCiaUsuarioBorrado +
                 ", authority=" + authority +
                 '}';
     }

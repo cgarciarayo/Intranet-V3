@@ -150,6 +150,10 @@ public class RolesServiceImpl implements RolesService{
             validateIdRolesList(idRoles, userLoggedIn);
             validateRoleIsNotFoundInRoleList(idCiaEmpleado, idRoles, userLoggedIn);
             for(Integer idRol: idRoles){
+                List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+                EmRolesEmpleado rolEmpleado = rolesEmpleados.get(0);
+                rolEmpleado.setIdCiaUsuarioBorrado(SecurityUtils.getCurrentUserUidCia());
+                rolesRepository.save(rolEmpleado);
                 rolesRepository.deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
             }
         }catch (Exception e){
@@ -288,7 +292,7 @@ public class RolesServiceImpl implements RolesService{
 
         List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
 
-        if (null == rolesEmpleados || rolesEmpleados.isEmpty()){
+        if (null == rolesEmpleados || rolesEmpleados.size() != 1){
             log.error("[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EM_ROLES_EMPLEADO_NOT_FOUND);
