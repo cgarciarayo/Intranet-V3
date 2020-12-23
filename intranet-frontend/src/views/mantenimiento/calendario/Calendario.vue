@@ -17,124 +17,132 @@
                   item-value="id"
                   label="Seleccionar Oficina"
                   outlined
-                  @change="retrieveCalendario"
               >
               </v-select>
             </v-col>
             <v-col cols="8 pb-0" md="10" align="center">
-              <p style="color:red; font-size:20px; font-family:Arial"> RECUERDE QUE DEBE INTRODUCIR UNA JORNADA A TODOS LOS DÍAS, EXCEPTO FINES DE SEMANA</p>
+              <p style="color:red; font-size:20px; font-family:Arial,serif"> RECUERDE QUE DEBE INTRODUCIR UNA JORNADA A TODOS LOS DÍAS, EXCEPTO FINES DE SEMANA</p>
             </v-col>
           </div>
         </v-card-title>
         <hr class="mx-5 mb-3">
 
-        <v-row style="width:95%; margin:auto" align="center">
-          <v-col cols="2">
-            <label class="">Tipo de día</label>
-            <v-select
-                class="pt-3 text-left"
-                v-model="dia"
-                :items="nombre"
-                label="Días"
-                outlined
-                single-line
-            >
-            </v-select>
-          </v-col>
-          <v-col cols="2">
-            <label class="">Número de horas</label>
-            <v-text-field
-                v-model="numeroHoras"
-                class="pt-3"
-                outlined
-                label="Horas"
-            >
-            </v-text-field>
-          </v-col>
+        <div v-show="oficina !== ''">
+          <v-row style="width:95%; margin:auto" align="center">
+            <v-col cols="2">
+              <label class="">Tipo de día</label>
+              <v-select
+                  class="pt-3 text-left"
+                  v-model="tipoDeDiaSeleccionado"
+                  :items="tipoDeDia"
+                  item-text="nombre"
+                  item-value="color"
+                  :rules="[v => !!v || 'Item is required']"
+                  label="Días"
+                  return-object
+                  outlined
+                  single-line
+              >
+              </v-select>
+            </v-col>
+            <v-col cols="2">
+              <label class="">Número de horas</label>
+              <v-text-field
+                  v-model="numeroHoras"
+                  :rules="[rules.validations.required, rules.validations.maxLength2]"
+                  class="pt-3"
+                  outlined
+                  label="Horas"
+              >
+              </v-text-field>
+            </v-col>
 
-          <v-col class="text-center pa-3" >
-            Jornada Normal
-            <span style="background-color:#D7BDE2; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pa-3">
-            Jornada Intensiva
-            <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pa-3">
-            Jornada Reducida
-            <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pr-0">
-            Días Future
-            <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col  class="text-center pl-0 pr-0">
-            Días Festivos
-            <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-          </v-col>
-          <v-col class="text-center pl-0 pr-0">
-            Caducidad
-            <span id="span" style="background-color:white; border: 1px solid #000000; padding-left:19px; margin-left:5px" ></span>
-          </v-col>
-        </v-row>
+            <v-col class="text-center pa-3" >
+              Jornada Normal
+              <span style="background-color:#E3DAF7; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pa-3">
+              Jornada Intensiva
+              <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pa-3">
+              Jornada Reducida
+              <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pr-0">
+              Días Future
+              <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col  class="text-center pl-0 pr-0">
+              Días Festivos
+              <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pl-0 pr-0">
+              Caducidad
+              <span id="span" style="background-color:white; border: 1px solid #000000; padding-left:19px; margin-left:5px" ></span>
+            </v-col>
+          </v-row>
 
-        <div class="ma-5 mt-0">
-        <v-card elevation="5">
-          <div v-show="oficina === '1'">
-            <div class="text-h5 pa-3">Madrid</div>
-            <Calendar
-                style="height: 500px"
-                :data-source="dataSourceMadrid"
-                :language="language"
-                :min-date="minDate"
-                :max-date="maxDate"
-                :enable-range-selection="true"
-                render-style="background"
-                :round-range-limits="true"
-                :enable-context-menu="true"
-                @click-day="diaSeleccionado"
-            >
-            </Calendar>
+          <div class="ma-5 mt-0">
+          <v-card elevation="5">
+            <div v-show="oficina === '1'">
+              <div class="text-h5 pa-3">Madrid</div>
+              <Calendar
+                  style="height: 500px"
+                  :data-source="dataSourceMadrid"
+                  :language="language"
+                  :min-date="previusYear"
+                  :max-date="nextYear"
+                  :disabled-week-days="[0,6]"
+                  :enable-range-selection="true"
+                  render-style="background"
+                  :enable-context-menu="true"
+                  @click-day="clickDay"
+              >
+              </Calendar>
+            </div>
+            <div v-show="oficina === '2'">
+              <div class="text-h5 pa-3">Cuenca</div>
+              <Calendar
+                  style="height: 500px"
+                  :data-source="dataSourceCuenca"
+                  :language="language"
+                  :min-date="previusYear"
+                  :max-date="nextYear"
+                  :disabled-week-days="[0,6]"
+                  render-style="background"
+                  @click-day="clickDay"
+              >
+              </Calendar>
+            </div>
+          </v-card>
           </div>
-          <div v-show="oficina === '2'">
-            <div class="text-h5 pa-3">Cuenca</div>
-            <Calendar
-                style="height: 500px"
-                :data-source="dataSourceCuenca"
-                :language="language"
-                :min-date="minDate"
-                :max-date="maxDate"
-                render-style="background"
-                :round-range-limits="true"
-                @click-day="diaSeleccionado"
-            >
-            </Calendar>
-          </div>
-        </v-card>
+          <v-row>
+            <v-col align="left">
+              <v-btn
+                  class="ma-5"
+              >
+                Cancelar
+              </v-btn>
+            </v-col>
+            <v-col align="right">
+              <v-btn
+                  class="ma-5 mr-0"
+                  color="error"
+                  @click="eliminar"
+              >
+                Eliminar
+              </v-btn>
+              <v-btn
+                  class="ma-5"
+                  color="primary"
+                  @click="validateGuardar"
+              >
+                Guardar
+              </v-btn>
+            </v-col>
+          </v-row>
         </div>
-        <v-row>
-          <v-col align="left">
-            <v-btn
-                class="ma-5"
-            >
-              Cancelar
-            </v-btn>
-          </v-col>
-          <v-col align="right">
-            <v-btn
-                class="ma-5 mr-0"
-                color="error"
-            >
-              Eliminar
-            </v-btn>
-            <v-btn
-                class="ma-5"
-                color="primary"
-            >
-              Guardar
-            </v-btn>
-          </v-col>
-        </v-row>
       </v-card>
     </div>
   </div>
@@ -142,13 +150,12 @@
 
 <script>
 import Calendar from 'v-year-calendar';
-import '@/views/mantenimiento/calendario/Language'
+import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {calendarioService} from "@/services/mantenimiento/calendario.service";
+import validations from '@/mixins/validations'
 
 var currentYear = new Date().getFullYear();
-
-console.log(Calendar);
-console.log(currentYear);
+// console.log(Calendar);
 
 export default {
   components: {
@@ -156,13 +163,18 @@ export default {
   },
   data () {
     return {
+      longitudSeleccion: 0,
       currentDay: new Date().getDay(),
-      minDate: new Date(currentYear-1,0,1),
-      maxDate:  new Date(currentYear+1,11,31),
+      previusYear: new Date(currentYear-1,0,1),
+      nextYear:  new Date(currentYear+1,11,31),
       eventStartDate: null,
       eventEndDate: null,
       language: "es",
       numeroHoras: null,
+      editedIndex: -1,
+      rules: {
+        validations: validations,
+      },
       day: {
         color: "#9E9E9E",
         startDate: null,
@@ -176,7 +188,7 @@ export default {
         numeroHoras: ''
       },
       defaultDay: {
-        color: "#9E9E9E",
+        color: "#9e9e9e",
         startDate: null,
         endDate: null,
         nombre: '',
@@ -187,24 +199,10 @@ export default {
         idCiaUsuarioModi: '',
         numeroHoras: ''
       },
-      dataSourceMadrid: [
-        {
-          color: "#3498DB",
-          // nombre: "evento 1",
-          startDate: new Date(currentYear, 4, 28),
-          endDate: new Date(2020, 4, 31)
-        },
-        {
-          id: "1",
-          color: "#2ECC71",
-          nombre: "evento 2",
-          startDate: new Date(2020, 1, 28),
-          endDate: new Date(2020, 1, 29)
-        },
-      ],
+      dataSourceMadrid: [],
       dataSourceCuenca: [],
-      events: [],
-      defaultEvents: [],
+      diasSeleccionados: [],
+      defaultDiasSeleccionados: [],
       oficina: '',
       oficinas: [
         {
@@ -216,14 +214,32 @@ export default {
           id: '2'
         }
       ],
-      dia: [],
-      nombre: [
-          'Jornada Normal',
-          'Jornada Intensiva',
-          'Jornada Reducida',
-          'Días Future',
-          'Días Festivos',
-          'Caducidad'
+      tipoDeDiaSeleccionado: [],
+      tipoDeDia: [
+        {
+          nombre: 'Jornada Normal',
+          color: '#E3DAF7'
+        },
+        {
+          nombre: 'Jornada Intensiva',
+          color: '#2ECC71'
+        },
+        {
+          nombre: 'Jornada Reducida',
+          color: '#F4D03F',
+        },
+        {
+          nombre: 'Dia Future',
+          color: '#5DADE2',
+        },
+        {
+          nombre: 'Dia Festivo',
+          color: '#D98880',
+        },
+        {
+          nombre: 'Caducidad',
+          color: '#000000',
+        }
       ],
       // contextMenuItems: [
       //   {
@@ -248,94 +264,241 @@ export default {
     }
   },
   methods: {
-    diaSeleccionado: function (date) {
-      console.log(this.day)
-      this.day.startDate = date.date
-      this.day.endDate = date.date
-      this.events.push(this.day)
-      console.log(this.events)
-      this.day = this.defaultDay
-      console.log(this.day)
-      for (let i=0 ; i<this.events.length ; i++){
-        console.log(i)
-        // this.dataSourceMadrid.push(i)
+    clickDay (diaSeleccionado) {
+      this.day.startDate = diaSeleccionado.date
+      this.day.endDate = diaSeleccionado.date
+      this.day.nombre = 'seleccionado'
+      let insertar = true;
+      //si el datasource está vacio inserto el elemento para seleccionarlo
+      if (this.dataSourceMadrid.length === 0) {
+        this.dataSourceMadrid.push(this.day)
+        this.diasSeleccionados.push(this.day)
+        this.longitudSeleccion += 1
+        insertar = false
       }
+      //si no esta vacio compruebo que no este el elemento antes de seleccionarlo
+      else {
+        for (let i = 0; i < this.dataSourceMadrid.length; i++) {
+          if (this.dataSourceMadrid[i].startDate.getTime() === this.day.startDate.getTime() && this.dataSourceMadrid[i].nombre === 'seleccionado') {
+            this.dataSourceMadrid.splice(i, 1)
+            this.editedIndex = this.diasSeleccionados.indexOf(this.day)
+            this.diasSeleccionados.splice(this.editedIndex, 1)
+            insertar = false
+            this.longitudSeleccion -= 1
+            break
+          }
+        }
+      }
+      //si no está el elemento lo inserto
+      if (insertar === true ){
+        this.dataSourceMadrid.push(this.day)
+        this.diasSeleccionados.push(this.day)
+        this.longitudSeleccion += 1
+      }
+      this.day = Object.assign({}, this.defaultDay)
+      this.editedIndex = -1
     },
 
-    insertar(response, i) {
-      this.day.startDate = new Date(response.data[i].calendarioPK.fechaInicio)
-      this.day.endDate = new Date(response.data[i].calendarioPK.fechaFin)
-      this.day.nombre = response.data[i].calendarioPK.nombre
-      this.day.idOficina = response.data[i].calendarioPK.idOficina
-      this.day.fechaAlta = response.data[i].fechaAlta
-      this.day.fechaModi = response.data[i].fechaModi
-      this.day.idCiaUsuarioAlta = response.data[i].idCiaUsuarioAlta
-      this.day.idCiaUsuarioModi = response.data[i].idCiaUsuarioModi
-      this.day.numeroHoras = response.data[i].numeroHoras
-      if (this.day.idOficina === 1) {
-        this.dataSourceMadrid.push(this.day)
+    quitarSeleccionados () {
+      let numeroDeDiasSeleccionados = this.diasSeleccionados.length
+      this.editedIndex = this.dataSourceMadrid.length - this.diasSeleccionados.length
+      this.dataSourceMadrid.splice(this.editedIndex, numeroDeDiasSeleccionados)
+      this.diasSeleccionados = Object.assign([], this.defaultDiasSeleccionados)
+      this.longitudSeleccion = 0
+    },
+
+    validateGuardar () {
+      if (this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' && this.longitudSeleccion === 2){
+        this.guardarJornada()
+      }
+      else if (this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' && this.longitudSeleccion === 2){
+        this.guardarJornada()
+      }
+      else if (this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida' && this.longitudSeleccion === 2) {
+        this.guardarJornada()
+      }
+      else if ((this.tipoDeDiaSeleccionado.nombre === 'Dia Future' ||
+          this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo' ||
+          this.tipoDeDiaSeleccionado.nombre === 'Caducidad') && this.numeroHoras !== null) {
+        this.guardarDias()
       }
       else {
+        this.showErrorMessage()
+      }
+    },
+    guardarDias () {
+      // let contador = 0
+      console.log(this.longitudSeleccion)
+      for (let i = 0 ; i < this.diasSeleccionados.length ; i++){
+        this.diasSeleccionados[i].color = this.tipoDeDiaSeleccionado.color
+        this.diasSeleccionados[i].nombre = this.tipoDeDiaSeleccionado.nombre
+        this.diasSeleccionados[i].idOficina = this.oficina
+        this.diasSeleccionados[i].numeroHoras = this.numeroHoras
+        this.diasSeleccionados[i].fechaInicio = this.diasSeleccionados[i].startDate
+        this.diasSeleccionados[i].fechaFin = this.diasSeleccionados[i].endDate
+      }
+      console.log(this.diasSeleccionados)
+      calendarioService.addDay(this.diasSeleccionados)
+          .then((response) => {
+            console.log("Día añadido")
+              this.showSuccessMessage(this.$t('lRegisterAlert'))
+              this.retrieveCalendario(this.oficina)
+              this.quitarSeleccionados()
+          })
+          .catch((error) => {
+            this.showErrorMessage()
+          })
+    },
+    guardarJornada () {
+      let dia1 = this.dataSourceMadrid.length - 2
+      let dia2 = this.dataSourceMadrid.length - 1
+      //comprobamos cual de las dos fechas es mayor
+      if (this.dataSourceMadrid[dia1].startDate < this.dataSourceMadrid[dia2].endDate){
+        this.day.startDate = this.dataSourceMadrid[dia1].startDate
+        this.day.endDate = this.dataSourceMadrid[dia2].endDate
+      }
+      else {
+        this.day.startDate = this.dataSourceMadrid[dia2].startDate
+        this.day.endDate = this.dataSourceMadrid[dia1].endDate
+      }
+      this.day.color = this.tipoDeDiaSeleccionado.color
+      this.day.nombre = this.tipoDeDiaSeleccionado.nombre
+      this.day.idOficina = this.oficina
+      this.day.numeroHoras = this.numeroHoras
+      this.dataSourceMadrid.splice(dia1, 2)
+      calendarioService.addJornada(this.day)
+          .then((response) => {
+            console.log("Jornada añadida")
+            this.quitarSeleccionados()
+            this.retrieveCalendario(this.oficina)
+            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            this.day = Object.assign({}, this.defaultDay)
+          })
+          .catch((error) => {
+            this.showErrorMessage()
+          })
+    },
+
+    eliminar() {
+      debugger
+      console.log(this.dataSourceMadrid)
+      console.log(this.longitudSeleccion)
+      let diasEliminados = 0
+      while (this.longitudSeleccion !== diasEliminados) {
+        let i = 0
+        let dia = this.dataSourceMadrid.length - this.longitudSeleccion
+        console.log(this.dataSourceMadrid[84].startDate.getTime())
+        console.log(this.dataSourceMadrid[dia].startDate.getTime())
+        for (i ; i < this.dataSourceMadrid.length && this.longitudSeleccion > 0; i++) {
+          if (this.dataSourceMadrid[i].startDate.getTime() === this.dataSourceMadrid[dia].startDate.getTime()) {
+            debugger
+            this.dataSourceMadrid.splice(84, 1)
+            console.log(this.dataSourceMadrid)
+            console.log(this.longitudSeleccion)
+            diasEliminados += 1
+            if (this.longitudSeleccion === diasEliminados)
+              break
+          }
+        }
+      }
+      this.dataSourceMadrid.splice(dia, this.longitudSeleccion)
+      this.retrieveCalendario(this.oficina)
+      console.log(this.dataSourceMadrid)
+    },
+
+    insertar(objeto) {
+      this.day.startDate = new Date(objeto.fechaInicio)
+      this.day.endDate = new Date(objeto.fechaFin)
+      this.day.nombre = objeto.nombre
+      this.day.idOficina = objeto.idOficina
+      this.day.fechaAlta = objeto.fechaAlta
+      this.day.fechaModi = objeto.fechaModi
+      this.day.idCiaUsuarioAlta = objeto.idCiaUsuarioAlta
+      this.day.idCiaUsuarioModi = objeto.idCiaUsuarioModi
+      this.day.numeroHoras = objeto.numeroHoras
+      if (this.day.idOficina === 1) {
+        this.dataSourceMadrid.push(this.day)
+      } else {
         this.dataSourceCuenca.push(this.day)
       }
       this.day = Object.assign({}, this.defaultDay)
-      console.log(this.day)
-      console.log(this.dataSourceMadrid)
-      console.log(this.defaultDay)
+    },
+    colorear (dia) {
+      console.log(dia)
+      if (dia.nombre === 'Jornada Normal'){
+        dia.color = '#E3DAF7'
+      }
+      console.log(dia)
     },
 
-    retrieveCalendario () {
-      console.log('Dias de la oficina',this.oficina, this.oficinas)
-      calendarioService.retrieveCalendario(this.oficina)
-      .then((response) => {
-        console.log(response.data)
-        console.log(response.data.length)
-        console.log(response.data[0].calendarioPK.nombre)
-        for (let i=0 ; i<response.data.length ; i++){
-          console.log(this.defaultDay)
-          if(response.data[i].calendarioPK.nombre === "Jornada Normal") {
-            this.day.color = '#D7BDE2'
-            this.insertar(response, i)
-          }
-          if(response.data[i].calendarioPK.nombre === "Jornada Intensiva") {
-            this.day.color = '#2ECC71'
-            this.insertar(response, i)
-          }
-          if(response.data[i].calendarioPK.nombre === "Jornada Reducida") {
-            this.day.color = '#F4D03F'
-            this.insertar(response, i)
-          }
-          if(response.data[i].calendarioPK.nombre === "Dia Future") {
-            this.day.color = '#5DADE2'
-            this.insertar(response, i)
-          }
-          if(response.data[i].calendarioPK.nombre === "Dia Festivo") {
-            this.day.color = '#D98880'
-            console.log(this.defaultDay)
-            this.insertar(response, i)
-            console.log(this.defaultDay)
-          }
-          if(response.data[i].calendarioPK.nombre === "Caducidad") {
-            this.day.color = '#000000'
-            this.insertar(response, i)
-          }
-        }
-        console.log(this.dataSourceMadrid)
+    retrieveCalendario(id) {
+      this.dataSourceMadrid = Object.assign([], this.defaultEvents)
+      this.dataSourceCuenca = Object.assign([], this.defaultEvents)
+      calendarioService.retrieveCalendario(id)
+          .then((response) => {
+            for (let i = 0; i < response.data['listaJornadas'].length; i++) {
+              if (response.data['listaJornadas'][i].nombre === "Jornada Normal") {
+                this.day.color = '#E3DAF7'
+                let objeto = response.data['listaJornadas'][i]
+                this.insertar(objeto)
+              }
+              if (response.data['listaJornadas'][i].nombre === "Jornada Intensiva") {
+                this.day.color = '#2ECC71'
+                let objeto = response.data['listaJornadas'][i]
+                this.insertar(objeto)
+              }
+              if (response.data['listaJornadas'][i].nombre === "Jornada Reducida") {
+                this.day.color = '#F4D03F'
+                let objeto = response.data['listaJornadas'][i]
+                this.insertar(objeto)
+              }
+            }
+            for (let i = 0; i < response.data['listaDias'].length; i++) {
+              if (response.data['listaDias'][i].nombre === "Dia Future") {
+                this.day.color = '#5DADE2'
+                let objeto = response.data['listaDias'][i]
+                this.insertar(objeto)
+              }
+              if (response.data['listaDias'][i].nombre === "Dia Festivo") {
+                this.day.color = '#D98880'
+                let objeto = response.data['listaDias'][i]
+                this.insertar(objeto)              }
+              if (response.data['listaDias'][i].nombre === "Caducidad") {
+                this.day.color = '#000000'
+                let objeto = response.data['listaDias'][i]
+                this.insertar(objeto)              }
+            }
+            console.log(response.data)
+          })
+    },
+    validate () {
+      return this.$refs.form.validate()
+    },
+    showErrorMessage () {
+      this.$swal({
+        icon: 'error',
+        title: this.$t('tErrorAlert'),
+        text: this.$t('lErrorAlert')
       })
-    }
+    },
+    showSuccessMessage (message) {
+      this.$swal({
+        icon: 'success',
+        title: this.$t('tOkAlert'),
+        text: message
+      })
+    },
   },
   computed: {
     pageTitle () {
       return this.$route.meta.title
     },
   },
-  mounted() {
-    // console.log(this.dataSourceMadrid)
-    // console.log(this.events)
-    // console.log(this.day)
-  }
+    created () {
+      this.retrieveCalendario(1)
+      this.retrieveCalendario(2)
+    }
 }
-
 </script>
 
 <style scoped>

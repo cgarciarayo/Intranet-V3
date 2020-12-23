@@ -20,7 +20,7 @@
             right
             hide-details
             color="primary"
-            @click="assignRoles()"
+            @click="dialogAssignRoles = true"
           >{{ $t('bAdd') }}
           </v-btn>
         </v-card-title>
@@ -182,16 +182,14 @@
 
 <script>
 import { rolesService } from '@/services/mantenimiento/roles.service'
-import validations from '@/mixins/validations'
 
 export default {
   data () {
     return {
       elements: [],
       assignElements: [],
-      editRoles: [],
-      assignSearch: '',
       search: '',
+      assignSearch: '',
       selectedRole: '',
       selectedEmployees: [],
       selectedCheckRoles: [],
@@ -207,12 +205,6 @@ export default {
         {label: this.$t('lRoleRespComercial'), idRol:7},
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
-      rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
-        },
-      },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -222,11 +214,6 @@ export default {
         id: -1,
         nombre: null,
       },
-      // defaultUE: {
-      //   id: -1,
-      //   nombre: null,
-      //   fechaBaja: null,
-      // },
       headers: [
         { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '35%' },
@@ -241,56 +228,28 @@ export default {
   },
   mounted () {
     this.getRoles()
-    // this.getAllExistingRoles()
   },
   methods: {
-    assignRoles () {
-      this.dialogAssignRoles = true
-    },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogEditRoles = true
       this.selectedCheckRoles = []
-      console.log(item)
-      console.log(item)
-      console.log(item.authorities)
       var authorities = item.authorities
       for (let authority of authorities){
-        console.log(authority)
-        console.log(authority.idRol)
         if(authority.idRol != 8){
           this.selectedCheckRoles.push(authority.idRol)
         }
       }
-
-      // for (let value of item) {
-      //   for (let i = 0; i < this.rolesEmpleados.length; i++) {
-      //     var rol = this.rolesEmpleados[i].value;
-      //     if(rol === value.nombre){
-      //       salida.push(this.rolesEmpleados[i].label)
-      //     }
-      //   }
-      // }
-
-
-    },
-    close () {
-      this.dialogAssignRoles = false
-      //this.editedItem = Object.assign({}, this.defaultUE)
-      this.editedIndex = -1
     },
     saveAssignRoles () {
       console.log(this.selectedRole)
-      // console.log(this.selectedEmployees)
       let idCiasEmpleado = []
       for(let employee of this.selectedEmployees){
         idCiasEmpleado.push(employee.idCiaEmpleado)
       }
       console.log(idCiasEmpleado)
       if(this.selectedRole && idCiasEmpleado.length > 0){
-        console.log(this.selectedRole)
-        console.log(idCiasEmpleado.length)
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
           .then((response) => {
             console.log('Respuesta de assignRoles')
@@ -309,18 +268,12 @@ export default {
       }
     },
     saveChecksRoles () {
-      console.log('aaaa')
       console.log(this.selectedCheckRoles)
       console.log(this.editedItem)
-      console.log('******************')
-      console.log(this.editedItem.idCiaEmpleado)
-      console.log('******************')
       let authorities = []
       for(let authority of this.editedItem.authorities){
         authorities.push(authority.idRol)
       }
-      console.log('bbbb')
-      console.log(this.selectedCheckRoles)
       console.log(authorities)
       let insertRoles = []
       for(let idRole of this.selectedCheckRoles){
@@ -329,50 +282,40 @@ export default {
         }
       }
 
-      console.log('cccc')
-      console.log('Los roles a insertar son')
+      console.log('roles to insert')
       console.log(insertRoles)
       let deleteRoles = []
       for(let authority of authorities){
-        if(!this.selectedCheckRoles.includes(authority)){ //&& authority != 8){
+        if(!this.selectedCheckRoles.includes(authority)) { 
           deleteRoles.push(authority)
         }
       }
-      console.log('dddd')
-      console.log('Los roles a borrar son')
-      console.log(deleteRoles)
 
-      var assignError = false
-      var deleteError = false
+      console.log('roles to delete')
+      console.log(deleteRoles)
 
       if(insertRoles.length > 0 || deleteRoles.length > 0){
 
         rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
             .then((response) => {
-              console.log('Respuesta de assignRolesToEmployee')
-              // this.getRoles()
-              // this.showSuccessMessage(this.$t('lEditAlert'))
+              console.log('assignRolesToEmployee response')
 
               rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
                 .then((response) => {
-                  console.log('Respuesta de assignRolesToEmployee')
+                  console.log('deleteRolesFromEmployee response')
                   this.showSuccessMessage(this.$t('lEditAlert'))
                   this.getRoles()
-                  // this.getRoles()
-                  // this.showSuccessMessage(this.$t('lEditAlert'))
                 })
                 .catch((error) => {
                   console.log(error)
                   this.showErrorMessage()
                   this.getRoles()
-                  // this.showErrorMessage()
                 })
 
             })
             .catch((error) => {
               console.log(error)
               this.showErrorMessage()
-              // this.showErrorMessage()
             })
       }else{
         this.showInfoMessage(this.$t('lNoChangesAlert'))
@@ -381,39 +324,37 @@ export default {
 
     },
     getRoles () {
-      console.log('Llamada a getRoles')
+      console.log('getRoles')
       this.elements = []
       rolesService.retrieveRolesExcept(8)
         .then((response) => {
-          console.log('Respuesta de getRoles')
-          console.log(response)
+          console.log('getRoles response')
           this.elements = this.transformData(response.data)
           console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
+          this.showErrorMessage()
         })
     },
     returnEmpleadosForSelected(){
-      console.log('Llamada a returnEmpleadosForSelected para tener los empleados a los que aplicar el rol')
+      console.log('returnEmpleadosForSelected')
       console.log(this.selectedRole)
       this.assignElements = []
       rolesService.retrieveRolesExcept(this.selectedRole)
           .then((response) => {
-          console.log('Respuesta de getRoles')
-          console.log(response)
+          console.log('returnEmpleadosForSelected response')
           this.assignElements = this.transformData(response.data)
           console.log(this.assignElements)
         })
         .catch((error) => {
           console.log(error)
+          this.showErrorMessage()
         }) 
     },
     getAuthorities(authorities){
       let salida = [];
-      // console.log(authorities)
       for (let authority of authorities) {
-        // console.log(authority)
         for (let i = 0; i < this.rolesEmpleados.length; i++) {
           var rol = this.rolesEmpleados[i].idRol;
           if(rol === authority.idRol){
@@ -423,10 +364,9 @@ export default {
       }
       return salida;
     },
-    transformData (resultados) {
+    transformData (data) {
       let resultado = [] 
-      console.log(resultados)
-      for (let registro of resultados) {
+      for (let registro of data) {
         registro.nombre = registro.nombre + ' ' + registro.primerApellido + ' ' + registro.segundoApellido
         registro.authorities = registro.authorities.filter(authority => authority.idRol != 8).sort(this.compare)       
         resultado.push(registro)

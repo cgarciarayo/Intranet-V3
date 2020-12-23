@@ -1,7 +1,6 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 import es.futurespace.intranet.entity.Authority;
-import es.futurespace.intranet.entity.oficinas.CtOficinas;
 
 import javax.persistence.*;
 import java.util.Date;

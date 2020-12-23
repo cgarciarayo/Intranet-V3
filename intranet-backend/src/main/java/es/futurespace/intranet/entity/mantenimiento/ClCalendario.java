@@ -1,9 +1,6 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
-import javax.persistence.Column;
-import javax.persistence.EmbeddedId;
-import javax.persistence.Entity;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Objects;
@@ -12,10 +9,23 @@ import java.util.Objects;
 @Table(name="CL_CALENDARIO")
 public class ClCalendario {
 
-    //Fecha de inicio, fecha de fin, nombre y id de la oficina
-    //Cuadruple ID
-    @EmbeddedId
-    private CalendarioPK calendarioPK;
+    //id del calendario
+    @Id
+    @Column(name = "idCalendario", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer idCalendario;
+    //
+    @Column(name = "fechaInicio", nullable = false)
+    private java.sql.Date fechaInicio;
+    //@Temporal(TemporalType.DATE)
+    @Column(name = "fechaFin", nullable = false)
+    private java.sql.Date fechaFin;
+    //Nombre de los dias
+    @Column(name = "nombre", nullable = false)
+    private String nombre;
+    //Id de la oficina de procedencia
+    @Column(name="idOficina", nullable = false)
+    private Integer idOficina;
     //numero de horas correspondientes a ese dia/s
     @Column(name = "numeroHoras", precision = 5, scale = 2)
     private BigDecimal numeroHoras;
@@ -24,34 +34,50 @@ public class ClCalendario {
     private Date fechaAlta;
     //usuario que da de alta el/los dia/s
     @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private String idCiaUsuarioAlta;
+    private Integer idCiaUsuarioAlta;
     //Ultima fecha en que se modifico el dia/s
     @Column(name = "fechaModi")
     private Date fechaModi;
     //Ultimo usuario que modifico el dia/s
     @Column(name = "idCiaUsuarioModi")
-    private String idCiaUsuarioModi;
+    private Integer idCiaUsuarioModi;
 
-    //CONSTRUCTORES
-    public ClCalendario() {
-    }
-
-    public ClCalendario(CalendarioPK calendarioPK, BigDecimal numeroHoras, Date fechaAlta, String idCiaUsuarioAlta, Date fechaModi, String idCiaUsuarioModi) {
-        this.calendarioPK = calendarioPK;
-        this.numeroHoras = numeroHoras;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
 
     //GETTERS Y SETTERS
 
-    public CalendarioPK getCalendarioPK() {
-        return calendarioPK;
+    public Integer getIdCalendario() {
+        return idCalendario;
     }
-    public void setCalendarioPK(CalendarioPK calendarioPK) {
-        this.calendarioPK = calendarioPK;
+    public void setIdCalendario(Integer idCalendario) {
+        this.idCalendario = idCalendario;
+    }
+
+    public java.sql.Date getFechaInicio() {
+        return fechaInicio;
+    }
+    public void setFechaInicio(java.sql.Date fechaInicio) {
+        this.fechaInicio = fechaInicio;
+    }
+
+    public java.sql.Date getFechaFin() {
+        return fechaFin;
+    }
+    public void setFechaFin(java.sql.Date fechaFin) {
+        this.fechaFin = fechaFin;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
+    }
+
+    public Integer getIdOficina() {
+        return idOficina;
+    }
+    public void setIdOficina(Integer idOficina) {
+        this.idOficina = idOficina;
     }
 
     public BigDecimal getNumeroHoras() {
@@ -68,10 +94,10 @@ public class ClCalendario {
         this.fechaAlta = fechaAlta;
     }
 
-    public String getIdCiaUsuarioAlta() {
+    public Integer getIdCiaUsuarioAlta() {
         return idCiaUsuarioAlta;
     }
-    public void setIdCiaUsuarioAlta(String idCiaUsuarioAlta) {
+    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
     }
 
@@ -82,17 +108,34 @@ public class ClCalendario {
         this.fechaModi = fechaModi;
     }
 
-    public String getIdCiaUsuarioModi() {
+    public Integer getIdCiaUsuarioModi() {
         return idCiaUsuarioModi;
     }
-    public void setIdCiaUsuarioModi(String idCiaUsuarioModi) {
+    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof ClCalendario)) return false;
+        ClCalendario that = (ClCalendario) o;
+        return Objects.equals(getIdCalendario(), that.getIdCalendario()) && Objects.equals(getFechaInicio(), that.getFechaInicio()) && Objects.equals(getFechaFin(), that.getFechaFin()) && Objects.equals(getNombre(), that.getNombre()) && Objects.equals(getIdOficina(), that.getIdOficina()) && Objects.equals(getNumeroHoras(), that.getNumeroHoras()) && Objects.equals(getFechaAlta(), that.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), that.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getIdCalendario(), getFechaInicio(), getFechaFin(), getNombre(), getIdOficina(), getNumeroHoras(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
     }
 
     @Override
     public String toString() {
         return "ClCalendario{" +
-                "calendarioPK=" + calendarioPK +
+                "idCalendario=" + idCalendario +
+                ", fechaInicio=" + fechaInicio +
+                ", fechaFin=" + fechaFin +
+                ", nombre='" + nombre + '\'' +
+                ", idOficina=" + idOficina +
                 ", numeroHoras=" + numeroHoras +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
@@ -101,21 +144,4 @@ public class ClCalendario {
                 '}';
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof ClCalendario)) return false;
-        ClCalendario that = (ClCalendario) o;
-        return calendarioPK.equals(that.calendarioPK) &&
-                getNumeroHoras().equals(that.getNumeroHoras()) &&
-                Objects.equals(getFechaAlta(), that.getFechaAlta()) &&
-                getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
-                Objects.equals(getFechaModi(), that.getFechaModi()) &&
-                Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(calendarioPK, getNumeroHoras(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
-    }
 }

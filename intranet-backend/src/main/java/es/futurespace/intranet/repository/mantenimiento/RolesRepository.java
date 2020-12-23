@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.List;
 
 /**
  * Esta clase es el repository de EmRoles que sirve de interfaz para realizar operaciones con la base de datos y la tabla
@@ -21,5 +22,6 @@ public interface RolesRepository extends JpaRepository<EmRolesEmpleado, Integer>
   @Query(value = "DELETE FROM EmRolesEmpleado er WHERE er.idRol = :idRol AND er.idCiaEmpleado = :idCiaEmpleado")
   void deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(@Param("idRol")Integer idRol, @Param("idCiaEmpleado")Integer idCiaEmpleado);
 
+  List<EmRolesEmpleado> findByIdRolAndIdCiaEmpleado(Integer idRol, Integer idCiaEmpleado);
 
 }

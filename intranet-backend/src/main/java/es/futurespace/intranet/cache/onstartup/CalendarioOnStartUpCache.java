@@ -3,16 +3,12 @@ package es.futurespace.intranet.cache.onstartup;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
-import es.futurespace.intranet.entity.mantenimiento.CalendarioPK;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
-import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 public class CalendarioOnStartUpCache implements ObserverInterface {
@@ -29,8 +25,10 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
 
     //estructuras donde se almacenarán los datos cacheados
     //NOTA: varía según los requisitos de cada caché
-//    private List<ClCalendario> diasList;
+    //private List<ClCalendario> diasList;
+    private List<ClCalendario> jornadasMadrid;
     private List<ClCalendario> diasMadrid;
+    private List<ClCalendario> jornadasCuenca;
     private List<ClCalendario> diasCuenca;
 
     //constructor oculto
@@ -56,10 +54,23 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         return instance;
     }
 
+    //Metodos privados que llaman al repositorio
+    private List<ClCalendario> getJornadasMadridList() {
+        List<ClCalendario> jornadasMadrid = calendarioRepository.getJornadasMadrid();
+        log.trace("jornadasMadridList size = {}", jornadasMadrid.size());
+        return jornadasMadrid;
+    }
+
     private List<ClCalendario> getDiasMadridList() {
         List<ClCalendario> diasMadrid = calendarioRepository.getDiasMadrid();
         log.trace("DiasMadridList size = {}", diasMadrid.size());
         return diasMadrid;
+    }
+
+    private List<ClCalendario> getJornadasCuencaList() {
+        List<ClCalendario> jornadasCuenca = calendarioRepository.getJornadasCuenca();
+        log.trace("JornadasCuencaList size = {}", jornadasCuenca.size());
+        return jornadasCuenca;
     }
 
     private List<ClCalendario> getDiasCuencaList() {
@@ -73,14 +84,16 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
-//        List<ClCalendario> diasListAux = getDiasList();
+        List<ClCalendario> jornadasMadridListAux = getJornadasMadridList();
         List<ClCalendario> diasMadridListAux = getDiasMadridList();
+        List<ClCalendario> jornadasCuencaListAux = getJornadasCuencaList();
         List<ClCalendario> diasCuencaListAux = getDiasCuencaList();
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
-//            diasList = diasListAux;
+            jornadasMadrid = jornadasMadridListAux;
             diasMadrid = diasMadridListAux;
+            jornadasCuenca = jornadasCuencaListAux;
             diasCuenca = diasCuencaListAux;
         }
 
@@ -88,9 +101,22 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
+    //Metodos públicos para hacer las llamadas desde el service
+    public List<ClCalendario> getJornadasMadrid(){
+        synchronized (lock) {
+            return jornadasMadrid;
+        }
+    }
+
     public List<ClCalendario> getDiasMadrid(){
         synchronized (lock) {
             return diasMadrid;
+        }
+    }
+
+    public List<ClCalendario> getJornadasCuenca(){
+        synchronized (lock) {
+            return jornadasCuenca;
         }
     }
 
@@ -100,6 +126,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         }
     }
 
+    //Metodos privados
     @Override
     public void reconfigure() throws Exception {
         log.info("Reconfiguration event for {}", CalendarioOnStartUpCache.class.getSimpleName());

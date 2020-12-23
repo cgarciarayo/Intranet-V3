@@ -3,6 +3,7 @@ import { AXIOS } from '@/plugins/axios'
 export const calendarioService = {
     retrieveCalendario,
     addDay,
+    addJornada,
     updateDay,
     deleteDay,
 }
@@ -20,17 +21,43 @@ function retrieveCalendario (idOficina) {
     })
 }
 
-// executes the request to add a new Sector
-function addDay (calendario) {
-
+// executes the request to add a new Day
+function addDay (dias) {
+    console.log(dias)
+    return AXIOS({
+        method: 'post',
+        url: '/api/calendarioDia',
+        // params: {}
+        data: JSON.stringify( dias ),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
 
-// executes the request to add a new Sector
+// executes the request to add a new Jornada
+function addJornada (dia) {
+    console.log(dia)
+    return AXIOS({
+        method: 'post',
+        url: '/api/calendarioJornada',
+        // params: {}
+        data: JSON.stringify({fechaInicio: dia.startDate, fechaFin: dia.endDate,
+            nombre: dia.nombre, idOficina: dia.idOficina, numeroHoras: dia.numeroHoras }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to add a new Day
 function updateDay (calendario) {
 
 }
 
-// executes the request to update a Sector
+// executes the request to update a Day
 function deleteDay (calendario) {
 
 }
