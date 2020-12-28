@@ -97,8 +97,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
 
     /**
-     * Obtenemos
-     * @return
+     * Obtenemos todos los manager de la base de datos
+     * @return empleados manager
      * @throws IntranetException
      */
     public List<EmEmpleados> getAllManager() throws IntranetException {
@@ -119,6 +119,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Devuelve todos los empleados de un manager por el id de manager
+     * @param idManager idCia del maanger
+     * @return lista de empleados de ese manager
+     * @throws IntranetException
+     */
     @Override
     public List<EmEmpleados> getAllEmpleadosManagerById(Integer idManager) throws IntranetException {
         try {
@@ -141,6 +147,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw e;
         }
     }
+
+    /**
+     * devuelve todos los empleados de los manager seleccionados
+     * @param idManager lista de los ids de los managers
+     * @return lista de todos los empleados de esos managers
+     * @throws IntranetException
+     */
 
     @Override
     public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idManager) throws IntranetException {

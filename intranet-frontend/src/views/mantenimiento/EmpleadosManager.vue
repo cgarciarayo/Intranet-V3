@@ -59,6 +59,22 @@
                         sort-by="idCiaEmpleado"
                         :footer-props="footerProps"
                     >
+                      <template v-slot:[`item.actions`]="{ item }">
+                        <v-tooltip top>
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-icon
+                                class="mr-2"
+                                v-bind="attrs"
+                                v-on="on"
+                                color="primary"
+                                @click="editItem(item)"
+                            >
+                              mdi-pencil
+                            </v-icon>
+                          </template>
+                          <span>{{ $t('ttEdit') }}</span>
+                        </v-tooltip>
+                      </template>
                     </v-data-table>
                   </v-card-text>
                 </v-card>
@@ -473,6 +489,9 @@ export default {
    Export(){
       if(this.manager != null){
         empleadosManager.exportEmpleadosManager(this.elements);
+      }
+      if(this.elementsMap.size !=0){
+        empleadosManager.exportEmpleadosManager(this.elementsMap);
       }
     },
     //formatJson(filterVal, jsonData) {
