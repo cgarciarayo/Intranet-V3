@@ -118,7 +118,7 @@ public class SectoresOnStartupCache implements ObserverInterface {
                         listaResultado.add(ctSectores);
                 }
                 return listaResultado;
-            } else
+            }
             return ctSectoresList;
         }
     }

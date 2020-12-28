@@ -98,7 +98,6 @@ public class CalendarioController {
     @PostMapping(value = "/calendarioJornada",
         produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClCalendario> createJornada(@RequestBody ClCalendario calendario) throws IntranetException{
-        log.info("{}", calendario);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -135,49 +134,36 @@ public class CalendarioController {
         return null;
     }
 
-//    /**
-//     *
-//     * @param idCalendario id del dia que se va a eliminar
-//     * @return
-//     * @throws IntranetException
-//     */
-//    @ResponseBody
-//    @PutMapping(value = "/calendario",
-//            produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity<ClCalendario> deleteDay(@RequestBody Integer idCalendario, Integer idOficina) throws IntranetException{
-//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-//        if (userLoggedIn == null) {
-//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-//        }
-//        HttpStatus httpStatus = HttpStatus.OK;
-//        log.info("[{}] {} dia a eliminar: {}", userLoggedIn, RequestMethod.DELETE, idCalendario);
-//        try{
-////            ClCalendario clCalendario = calendarioService.eliminarDia(idCalendario, idOficina, userLoggedIn);
-//            httpStatus = HttpStatus.OK;
-//            return null;
-////            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("dia especial", clCalendario.toString())).build();
-//        } catch (IntranetException e) {
-//            httpStatus = HttpStatus.BAD_REQUEST;
-//            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-//                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-//        } catch (Exception e) {
-//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-//            return new ResponseEntity<>(httpStatus);
-//        } finally {
-//            log.info("[{}] Response {}", userLoggedIn, httpStatus);
-//        }
-//    }
-
     /**
      *
-     * @param idCalendario
+     * @param dias dias que se van a eliminar
      * @return
      * @throws IntranetException
      */
     @ResponseBody
-    @DeleteMapping(value = "/calendario",
+    @DeleteMapping(value = "/calendarioDelete",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> dischargeDay(@RequestBody Integer idCalendario) throws IntranetException{
-        return null;
+    public ResponseEntity<Void> deleteDay(@RequestBody List<Integer> dias) throws IntranetException{
+        log.info("{}", dias);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info("[{}] {} dias a eliminar: {}", userLoggedIn, RequestMethod.DELETE, dias);
+        try{
+            List<Integer> clCalendario = calendarioService.eliminarDias(dias, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("dia especial", clCalendario.toString())).build();
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
     }
 }

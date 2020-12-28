@@ -57,7 +57,16 @@ function updateDay (calendario) {
 
 }
 
-// executes the request to update a Day
-function deleteDay (calendario) {
-
+// executes the request to delete a Day
+function deleteDay (dias) {
+    console.log(dias)
+    return AXIOS({
+        method: 'delete',
+        url: '/api/calendarioDelete',
+        data: JSON.stringify( dias ),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }

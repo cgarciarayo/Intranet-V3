@@ -109,10 +109,27 @@ public class CalendarioServiceImpl implements CalendarioService{
     }
 
     @Override
-    public ClCalendario eliminarDia(Integer idCalendario, Integer idOficina, String userLoggedIn) throws Exception {
-
-            return null;
-
+    public List<Integer> eliminarDias(List<Integer> idDias, String userLoggedIn) throws Exception {
+        try {
+            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+            ClCalendario diaEliminado;
+            for (int i = 0; i < idDias.size(); i++) {
+                log.info("{}", idDias.get(i));
+                diaEliminado = calendarioCache.getDiasById(idDias.get(i));
+                validateDia(diaEliminado, userLoggedIn);
+                diaEliminado.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+                calendarioRepository.save(diaEliminado);
+                calendarioRepository.deleteDia(diaEliminado.getIdCalendario());
+                log.debug("[{}] Dia con id[{}] elimiado. Usuario_baja=[{}], fBaja=[{}]",
+                        userLoggedIn, idDias.get(i), diaEliminado.getIdCiaUsuarioModi(), diaEliminado.getFechaModi());
+            }
+            calendarioCache.reconfigure();
+            return idDias;
+        } catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
