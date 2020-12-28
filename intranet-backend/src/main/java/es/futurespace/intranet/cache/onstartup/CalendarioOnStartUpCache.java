@@ -9,6 +9,7 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 
+import java.util.HashMap;
 import java.util.List;
 
 public class CalendarioOnStartUpCache implements ObserverInterface {
@@ -25,11 +26,11 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
 
     //estructuras donde se almacenarán los datos cacheados
     //NOTA: varía según los requisitos de cada caché
-    //private List<ClCalendario> diasList;
     private List<ClCalendario> jornadasMadrid;
     private List<ClCalendario> diasMadrid;
     private List<ClCalendario> jornadasCuenca;
     private List<ClCalendario> diasCuenca;
+    private HashMap<Integer, ClCalendario> diasCalendarioHashMapById;
 
     //constructor oculto
     private CalendarioOnStartUpCache() {
@@ -55,6 +56,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
     }
 
     //Metodos privados que llaman al repositorio
+
     private List<ClCalendario> getJornadasMadridList() {
         List<ClCalendario> jornadasMadrid = calendarioRepository.getJornadasMadrid();
         log.trace("jornadasMadridList size = {}", jornadasMadrid.size());
@@ -79,22 +81,33 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         return diasCuenca;
     }
 
+    private HashMap<Integer, ClCalendario> getDiasCalendarioById(List<ClCalendario> diaCalendario){
+        HashMap<Integer, ClCalendario> map = new HashMap<>();
+        diaCalendario.forEach (dia -> {
+            log.trace("inserting <k={},v={}>", dia.getIdCalendario(), dia);
+            map.put(dia.getIdCalendario(), dia);
+        });
+        return map;
+    }
+
     private synchronized void initMaps(){
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
-        List<ClCalendario> jornadasMadridListAux = getJornadasMadridList();
-        List<ClCalendario> diasMadridListAux = getDiasMadridList();
-        List<ClCalendario> jornadasCuencaListAux = getJornadasCuencaList();
-        List<ClCalendario> diasCuencaListAux = getDiasCuencaList();
+        List<ClCalendario> jornadasMadridAux = getJornadasMadridList();
+        List<ClCalendario> diasMadridAux = getDiasMadridList();
+        List<ClCalendario> jornadasCuencaAux = getJornadasCuencaList();
+        List<ClCalendario> diasCuencaAux = getDiasCuencaList();
+        HashMap<Integer, ClCalendario> diasCalendarioHashMapByIdAux = getDiasCalendarioById(diasMadridAux);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
-            jornadasMadrid = jornadasMadridListAux;
-            diasMadrid = diasMadridListAux;
-            jornadasCuenca = jornadasCuencaListAux;
-            diasCuenca = diasCuencaListAux;
+            jornadasMadrid = jornadasMadridAux;
+            diasMadrid = diasMadridAux;
+            jornadasCuenca = jornadasCuencaAux;
+            diasCuenca = diasCuencaAux;
+            diasCalendarioHashMapById = diasCalendarioHashMapByIdAux;
         }
 
         long endTime = System.currentTimeMillis();
@@ -102,6 +115,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
     }
 
     //Metodos públicos para hacer las llamadas desde el service
+
     public List<ClCalendario> getJornadasMadrid(){
         synchronized (lock) {
             return jornadasMadrid;
@@ -123,6 +137,12 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
     public List<ClCalendario> getDiasCuenca(){
         synchronized (lock) {
             return diasCuenca;
+        }
+    }
+
+    public ClCalendario getDiasById(Integer idCalendario) {
+        synchronized (lock) {
+            return diasCalendarioHashMapById.get(idCalendario);
         }
     }
 

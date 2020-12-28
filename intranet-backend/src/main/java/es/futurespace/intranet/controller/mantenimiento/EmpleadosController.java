@@ -297,8 +297,7 @@ public class EmpleadosController {
      * @throws URISyntaxException
      */
 
-    @RequestMapping(value = "/empleadosDeManager/exportarInforme",
-                method = RequestMethod.GET,
+    @PostMapping(value = "/empleadosDeManager/exportarInforme",
                 produces = MediaType.APPLICATION_JSON_VALUE)
         public ModelAndView getEmpleadosDeManager(HttpServletResponse response,
         @RequestParam("elementsEmpleados")  List<EmEmpleados> elementsEmpleados) throws

@@ -18,5 +18,5 @@ public interface CalendarioService {
     //Modifica una jornada ya existente
     ClCalendario updateDay(ClCalendario clCalendario, String userLoggedIn) throws Exception;
     //Da de baja una jornada
-    ClCalendario eliminarDia(Integer idCalendario, Integer idOficina, String userLoggedIn) throws Exception;
+    List<Integer> eliminarDias(List<Integer> dias, String userLoggedIn) throws Exception;
 }

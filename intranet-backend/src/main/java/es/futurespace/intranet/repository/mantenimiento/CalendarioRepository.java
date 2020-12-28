@@ -14,8 +14,6 @@ import java.util.List;
 @Transactional
 public interface CalendarioRepository extends JpaRepository<ClCalendario, Integer> {
 
-//    List<ClCalendario> findAllByIdCalendario();
-
     @Query(value = "SELECT dia FROM ClCalendario dia WHERE dia.idOficina = 1 AND " +
             "(dia.nombre= 'Jornada Normal' " +
             "OR dia.nombre= 'Jornada Reducida' " +
@@ -39,4 +37,16 @@ public interface CalendarioRepository extends JpaRepository<ClCalendario, Intege
             "OR dia.nombre= 'Dia Festivo' " +
             "OR dia.nombre= 'Caducidad')")
     List<ClCalendario> getDiasCuenca();
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE ClCalendario cl SET cl.idCiaUsuarioModi = :idCiaUsuarioModi " +
+            "WHERE cl.idCalendario = :idCalendario ")
+    void updateDia(@Param("idCalendario")Integer idCalendario,
+                   @Param("idCiaUsuarioModi")Integer idCiaUsuarioModi);
+
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM ClCalendario cl WHERE cl.idCalendario = :idCalendario ")
+    void deleteDia(@Param("idCalendario")Integer idCalendario);
 }
