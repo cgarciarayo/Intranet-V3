@@ -29,7 +29,8 @@
               <v-btn
                   right
                   hide-details
-                  color="primary"
+                  color="#026fc1"
+                  class="white--text"
                   v-bind="attrs"
                   @click="editedIndex = -1; clearValidations(); dialogAdd = true; "
               >{{ $t('bAdd') }}
@@ -157,7 +158,7 @@
                             <v-date-picker v-model="editedAlarm.fechaInicio" scrollable show-current>
                               <v-spacer></v-spacer>
                               <v-btn text color="primary" @click="modalDate = false">{{ $t('bCancel') }}</v-btn>
-                              <v-btn text color="primary" @click="$refs.dialogFecha.save(editedAlarm.fechaInicio)">{{ $t('bSave') }}</v-btn>
+                              <v-btn text color="#026fc1" @click="$refs.dialogFecha.save(editedAlarm.fechaInicio)">{{ $t('bSave') }}</v-btn>
                             </v-date-picker>
                           </v-dialog>
                         </v-col>
@@ -191,7 +192,7 @@
                           >
                             <v-spacer></v-spacer>
                             <v-btn text color="primary" @click="modalTime = false">{{ $t('bCancel') }}</v-btn>
-                            <v-btn text color="primary" @click="$refs.dialogTiempo.save(editedAlarm.tiempoInicio)">{{ $t('bSave') }}</v-btn>
+                            <v-btn text color="#026fc1" @click="$refs.dialogTiempo.save(editedAlarm.tiempoInicio)">{{ $t('bSave') }}</v-btn>
                           </v-time-picker>
                         </v-dialog>
                         </v-col>
@@ -256,7 +257,7 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="primary" @click=" editedAlarm.tipoAlarma = false; saveItemConfirm; dialogAdd = false;">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click=" editedAlarm.tipoAlarma = false; saveItemConfirm; dialogAdd = false;">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -333,7 +334,7 @@
                         >
                           {{ $t('bCancel') }}
                         </v-btn>
-                        <v-btn color="primary" @click="editedAlarm.tipoAlarma = false; saveItemConfirm(); dialogAdd = false;">{{ $t('bSave') }}</v-btn>
+                        <v-btn color="#026fc1" @click="editedAlarm.tipoAlarma = false; saveItemConfirm(); dialogAdd = false;">{{ $t('bSave') }}</v-btn>
                       </v-card-actions>
                     </v-card>
                   </v-form>
@@ -413,7 +414,7 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm(); dialogEventEdit = false;">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click="saveItemConfirm(); dialogEventEdit = false;">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -608,7 +609,7 @@
                       dialogPeriodicEdit = false"
                     >
                       {{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="editItemConfirm(); dialogPeriodicEdit = false;">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click="editItemConfirm(); dialogPeriodicEdit = false;">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -641,20 +642,11 @@
           </template>
 <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
           <template v-slot:[`item.estado`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-btn
-                    :color="item.estado? 'primary':'error'"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="item.estado = !item.estado"
+                <v-switch
+                    v-model="item.estado"
+                    @change="changeEstado(item)"
                 >
-                  {{ item.estado? 'ON':'OFF' }}
-                </v-btn>
-              </template>
-              <span>{{ $t('ttAlarmSwitch') }}</span>
-            </v-tooltip>
+                </v-switch>
           </template>
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
@@ -843,6 +835,12 @@ export default {
         this.editedAlarm.descripcion = this.$t('lDescriptionEventRejectedIA')
     },
     /**
+     * Metodo que cambia el estado de la alarma en la BBDD
+     */
+    changeEstado(item){
+      console.log(item)
+    },
+    /**
      * Cierra el dialogo de guardar/editar un registro
      */
     close () {
@@ -907,7 +905,7 @@ export default {
           columnasEmail: 1,
           asunto: 'Asunto 1',
           plantilla: 'Plantilla 1',
-          estado: true, //Si esta on o off
+          estado: false, //Si esta on o off
           tipoAlarma: true, //True es periodica, false es evento
         },
         {
