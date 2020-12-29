@@ -79,25 +79,25 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         Font fontVacio = workbook.createFont();
         fontVacio.setColor(IndexedColors.GREY_25_PERCENT.getIndex());
 
-        styleVacio.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
+        styleVacio.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
         styleVacio.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
 
         Font fontValido = workbook.createFont();
         fontValido.setColor(IndexedColors.LIGHT_GREEN.getIndex());
 
-        styleValido.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
+        styleValido.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
         styleValido.setFillForegroundColor(IndexedColors.BRIGHT_GREEN.getIndex());
 
         Font fontNoValido = workbook.createFont();
         fontNoValido.setColor(IndexedColors.RED.getIndex());
 
-        styleNoValido.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
+        styleNoValido.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
         styleNoValido.setFillForegroundColor(IndexedColors.RED.getIndex());
 
         Font fontRegular = workbook.createFont();
         fontRegular.setColor(IndexedColors.YELLOW.getIndex());
 
-        styleRegular.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
+        styleRegular.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
         styleRegular.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
 
 
@@ -202,23 +202,23 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         cNew.setCellStyle( cOld.getCellStyle() );
 
         switch ( cNew.getCellType() ){
-            case Cell.CELL_TYPE_BOOLEAN:{
+            case BOOLEAN:{
                 cNew.setCellValue( cOld.getBooleanCellValue() );
                 break;
             }
-            case Cell.CELL_TYPE_NUMERIC:{
+            case NUMERIC:{
                 cNew.setCellValue( cOld.getNumericCellValue() );
                 break;
             }
-            case Cell.CELL_TYPE_STRING:{
+            case STRING:{
                 cNew.setCellValue( cOld.getStringCellValue() );
                 break;
             }
-            case Cell.CELL_TYPE_ERROR:{
+            case ERROR:{
                 cNew.setCellValue( cOld.getErrorCellValue() );
                 break;
             }
-            case Cell.CELL_TYPE_FORMULA:{
+            case FORMULA:{
                 cNew.setCellFormula( cOld.getCellFormula() );
                 break;
             }
