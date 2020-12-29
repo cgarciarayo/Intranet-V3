@@ -14,6 +14,13 @@ import java.util.List;
 @Transactional
 public interface CalendarioRepository extends JpaRepository<ClCalendario, Integer> {
 
+    @Query(value = "SELECT dias FROM ClCalendario dias WHERE dias.nombre= 'Jornada Normal'" +
+            "OR dias.nombre= 'Jornada Reducida'" +
+            "OR dias.nombre= 'Jornada Intensiva'")
+    List<ClCalendario> getAllDias();
+
+//    List<ClCalendario> findAllByNombre();
+
     @Query(value = "SELECT dia FROM ClCalendario dia WHERE dia.idOficina = 1 AND " +
             "(dia.nombre= 'Jornada Normal' " +
             "OR dia.nombre= 'Jornada Reducida' " +
