@@ -139,7 +139,7 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
         Font fontVacio = workbook.createFont();
         fontVacio.setColor(IndexedColors.GREY_25_PERCENT.getIndex());
 
-        styleVacio.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
+        styleVacio.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
         styleVacio.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
 
         List<RtEjecuciones> lista = listaRentabilidadEjecucion ;
