@@ -360,7 +360,7 @@ const routes = [
         path: '/intranet/mantenimiento/estadosProyecto',
         name: 'estadosProyecto',
         component: EstadosProyecto,
-        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProyectState') }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoEstadosProyecto') }
       },
       {
         path: '/intranet/mantenimiento/valores',
