@@ -50,12 +50,14 @@
                           <v-text-field
                               v-model.trim="editedItem.nombre"
                               :label="$t('lName')"
+                              :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLength100]"
                               type="text"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.cif"
+                              :rules="[rules.validations.alphanumeric, rules.maxLength9]"
                               :label="$t('lCif')"
                               type="text"
                           ></v-text-field>
@@ -71,6 +73,7 @@
                         <v-col cols="8">
                           <v-text-field
                               v-model.trim="editedItem.direccion"
+                              :rules="[rules.maxLength100]"
                               :label="$t('lAddress')"
                               type="text"
                           ></v-text-field>
@@ -78,6 +81,7 @@
                         <v-col cols="4">
                           <v-text-field
                               v-model.trim="editedItem.codigoPostal"
+                              :rules="[rules.validations.alphanumeric, rules.maxLength5]"
                               :label="$t('lPostalCode')"
                               type="text"
                           ></v-text-field>
@@ -87,6 +91,7 @@
                         <v-col cols="3">
                           <v-text-field
                               v-model.trim="editedItem.pais"
+                              :rules="[rules.maxLength30]"
                               :label="$t('lCountry')"
                               type="text"
                           />
@@ -94,6 +99,7 @@
                         <v-col cols="3">
                           <v-text-field
                               v-model.trim="editedItem.provincia"
+                              :rules="[rules.maxLength30]"
                               :label="$t('lProvince')"
                               type="text"
                           />
@@ -101,6 +107,7 @@
                         <v-col cols="6">
                           <v-text-field
                               v-model.trim="editedItem.localidad"
+                              :rules="[rules.maxLength30]"
                               :label="$t('lCity')"
                               type="text"
                           ></v-text-field>
@@ -109,14 +116,16 @@
                       <v-row>
                         <v-col cols="2">
                           <v-text-field
-                              v-model.trim="editedItem.telf1"
+                              v-model.trim="editedItem.telefono1"
+                              :rules="[rules.validations.alphanumericPlus, rules.maxLength12]"
                               :label="$t('lPhoneNumber1')"
                               type="text"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="2">
                           <v-text-field
-                              v-model.trim="editedItem.telf2"
+                              v-model.trim="editedItem.telefono2"
+                              :rules="[rules.validations.alphanumericPlus, rules.maxLength12]"
                               :label="$t('lPhoneNumber2')"
                               type="text"
                           ></v-text-field>
@@ -124,6 +133,7 @@
                         <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.fax"
+                              :rules="[rules.validations.alphanumericPlus, rules.maxLength12]"
                               :label="$t('lFaxNumber')"
                               type="text"
                           ></v-text-field>
@@ -131,6 +141,7 @@
                         <v-col cols="6">
                           <v-text-field
                               v-model.trim="editedItem.web"
+                              :rules="[rules.maxLength100]"
                               :label="$t('lWeb')"
                               type="text"
                           ></v-text-field>
@@ -155,16 +166,9 @@
                               return-object
                           ></v-select>
                         </v-col>
-                        <v-col cols="3">
+                        <v-col cols="6">
                           <v-text-field
-                              v-model.trim="editedItem.area"
-                              :label="$t('lArea')"
-                              type="text"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col cols="3">
-                          <v-text-field
-                              v-model="editedItem.empleadoTAM"
+                              v-model="editedItem.empleadoTAM.email"
                               :label="$t('lEmployeeTam')"
                               type="text"
                               readonly
@@ -187,7 +191,8 @@
             <!-- Dialog de seleccion de empleadoTAM-->
             <empleado-selector
                 :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                @closeDialog="closeEmpleadoSelector"
+                @cancel="cancelEmpleadoSelector"
+                @save="saveEmpleadoSelector"
                 class="elevation-2" />
             <!---->
           </template>
@@ -241,8 +246,20 @@ export default {
       search: '',
       rules: {
         validations: validations,
-        maxLengthName: value => {
-          return ((!value || (value) && (value.trim().length <= 50))) || this.$t('lMaxLengthDefault')
+        maxLength100: value => {
+          return (!value || (value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength30: value => {
+          return (!value || (value) && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength12: value => {
+          return (!value || (value) && (value.trim().length <= 12)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength9: value => {
+          return (!value || (value) && (value.trim().length <= 9)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength5: value => {
+          return (!value || (value) && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
         },
       },
       footerProps: {
@@ -259,13 +276,12 @@ export default {
         localidad: null,
         provincia: null,
         pais: null,
-        telf1: null,
-        telf2: null,
+        telefono1: null,
+        telefono2: null,
         fax: null,
-        area: null,
         web: null,
         exCliente: false,
-        empleadoTAM: null,
+        empleadoTAM: {email: null},
         tipoCliente: null,
         sector: null,
       },
@@ -278,13 +294,12 @@ export default {
         localidad: null,
         provincia: null,
         pais: null,
-        telf1: null,
-        telf2: null,
+        telefono1: null,
+        telefono2: null,
         fax: null,
-        area: null,
         web: null,
         exCliente: false,
-        empleadoTAM: null,
+        empleadoTAM: {email: null},
         tipoCliente: null,
         sector: null,
       },
@@ -292,7 +307,6 @@ export default {
         { text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lArea'), value: 'area', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lSector'), value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lEmployeeTam'), value: 'empleadoTAM.email', align: 'start', sortable: true, filterable: true, width: '20%' },
@@ -305,45 +319,28 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem (item) {
+      if(item.empleadoTAM == null){
+        item.empleadoTAM = {email: null}
+      }
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
     },
-    /*
-    assignEditedItemFields(item){
-      this.editedItem.idCliente = item.idCliente
-      this.editedItem.nombre = item.nombre
-      this.editedItem.cif = item.cif
-      this.editedItem.direccion = item.direccion
-      this.editedItem.codigoPostal = item.codigoPostal
-      this.editedItem.localidad = item.localidad
-      this.editedItem.provincia = item
-          direccion: '',
-          codigoPostal: '',
-          localidad:'',
-          provincia: '',
-          pais: '',
-          telf1: '',
-          telf2: '',
-          fax: '',
-          area: '',
-          web: '',
-          exCliente: false,
-          empleadoTAM: {idCiaEmpleado: null, email:''},
-      tipoCliente: {idTipoCliente: null, nombre:''},
-      sector: {idSector: null, nombre:''},
-    }
-    ,
-     */
     close () {
       this.dialogSave = false
         this.editedItem = Object.assign({}, this.defaultItem)
       this.editedIndex = -1
       this.clearValidations()
     },
-    closeEmpleadoSelector(empleado){
+    cancelEmpleadoSelector(){
       this.dialogEmpleadoSelector = false
-      this.editedItem.empleadoTAM = empleado[0];
+    },
+    saveEmpleadoSelector(empleado){
+      this.dialogEmpleadoSelector = false
+
+      empleado != null ?
+          Object.assign(this.editedItem.empleadoTAM, empleado):
+          Object.assign(this.editedItem.empleadoTAM, {email: null})
     },
     saveItemConfirm () {
       if (this.validate()) {
@@ -356,7 +353,6 @@ export default {
       clientesService.getAllClientes()
           .then((response) => {
             this.elements = response.data
-            console.log(response.data)
           })
           .catch((error) => {
             console.log(error)
@@ -367,7 +363,6 @@ export default {
       sectoresService.retrieveSectors(true)
           .then((response) => {
             this.sectores = response.data
-            console.log(this.sectores)
           })
           .catch((error) => {
             console.log(error)
@@ -378,31 +373,20 @@ export default {
       tipoclientesService.getAllTipoCliente(true)
           .then((response) => {
             this.tiposCliente = response.data
-            console.log(this.tiposCliente)
           })
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
           })
     },
-    /*
-    dischargeCliente () {
-      clientesService.deleteContact(this.editedItem.id)
-          .then((response) => {
-            this.retrieveClientes()
-            this.showSuccessMessage(this.$t('lDeactivateAlert'))
-          })
-          .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
-          })
-    },
-     */
     saveCliente () {
-      console.log(this.editedItem)
+      if(this.editedItem.empleadoTAM.email == null){
+        this.editedItem.empleadoTAM = null
+      }
+
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
-            .then((response) => {
+            .then(() => {
               this.retrieveClientes()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
@@ -412,7 +396,7 @@ export default {
             })
       } else {
         clientesService.updateCliente(this.editedItem)
-            .then((response) => {
+            .then(() => {
               this.retrieveClientes()
               this.showSuccessMessage(this.$t('lEditAlert'))
             })

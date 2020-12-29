@@ -16,6 +16,7 @@ public class CtClientes {
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
 	private Integer idCliente;
 
+	@NotNull
 	@Type(type = "string")
 	@Column(name = "nombre", length = 100, nullable = false)
     private String nombre;

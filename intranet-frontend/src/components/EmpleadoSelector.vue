@@ -45,7 +45,7 @@
           <v-spacer></v-spacer>
           <v-btn
               color="secondary"
-              @click="close"
+              @click="cancel"
           >
             {{ $t('bCancel') }}
           </v-btn>
@@ -80,16 +80,8 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
-      selectedEmpleado: {
-        idEmpleado: null,
-        idCiaEmpleado: null,
-        email: ''
-      },
-      defaultEmpleado: {
-        idEmpleado: null,
-        idCiaEmpleado: null,
-        email: ''
-      },
+      selectedEmpleado: [{}],
+      defaultEmpleado: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
@@ -101,24 +93,21 @@ export default {
   },
   methods: {
     retrieveEmpleados () {
-      empleadosService.getEmpleadosPM()
+      empleadosService.getAllEmpleados(true)
           .then((response) => {
             this.empleados = response.data
-            console.log(this.empleados)
           })
           .catch((error) => {
             console.log(error)
           })
     },
-    close(){
-      this.$emit('closeDialog')
+    cancel(){
+      this.$emit('cancel')
       this.selectedEmpleado = this.defaultEmpleado
-      this.$refs.form.reset()
     },
     save(){
-      this.$emit('closeDialog', this.selectedEmpleado)
+      this.$emit('save', this.selectedEmpleado[0])
       this.selectedEmpleado = this.defaultEmpleado
-      this.$refs.form.reset()
     }
   },
   computed: {
