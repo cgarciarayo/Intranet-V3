@@ -31,6 +31,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
     private List<ClCalendario> jornadasCuenca;
     private List<ClCalendario> diasCuenca;
     private HashMap<Integer, ClCalendario> diasCalendarioHashMapById;
+    private List<ClCalendario> allDias;
 
     //constructor oculto
     private CalendarioOnStartUpCache() {
@@ -90,6 +91,12 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         return map;
     }
 
+    private List<ClCalendario> getAllDiasList(){
+        List<ClCalendario> diasCalendario = calendarioRepository.findAll();
+        log.trace("AllDiasList size = {}", diasCalendario.size());
+        return diasCalendario;
+    }
+
     private synchronized void initMaps(){
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
@@ -99,7 +106,8 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         List<ClCalendario> diasMadridAux = getDiasMadridList();
         List<ClCalendario> jornadasCuencaAux = getJornadasCuencaList();
         List<ClCalendario> diasCuencaAux = getDiasCuencaList();
-        HashMap<Integer, ClCalendario> diasCalendarioHashMapByIdAux = getDiasCalendarioById(diasMadridAux);
+        List<ClCalendario> allDiasAux = getAllDiasList();
+        HashMap<Integer, ClCalendario> diasCalendarioHashMapByIdAux = getDiasCalendarioById(allDiasAux);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
@@ -108,6 +116,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
             jornadasCuenca = jornadasCuencaAux;
             diasCuenca = diasCuencaAux;
             diasCalendarioHashMapById = diasCalendarioHashMapByIdAux;
+            allDias = allDiasAux;
         }
 
         long endTime = System.currentTimeMillis();
@@ -137,6 +146,12 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
     public List<ClCalendario> getDiasCuenca(){
         synchronized (lock) {
             return diasCuenca;
+        }
+    }
+
+    public List<ClCalendario> getAllDias(){
+        synchronized (lock) {
+            return allDias;
         }
     }
 
