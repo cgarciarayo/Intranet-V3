@@ -1,121 +1,62 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
-import org.apache.poi.hssf.usermodel.HSSFFont;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.view.document.AbstractXlsxView;
+import org.springframework.web.servlet.view.document.AbstractXlsView;
+//import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
-import java.util.Map;
-
-
 @Component
-public class EmpleadosPorManagerExcelView extends AbstractXlsxView {
+public class EmpleadosPorManagerExcelView {
 
 
-    @Override
-    protected void buildExcelDocument(Map<String, Object> map, Workbook workbook,
-                                      HttpServletRequest httpServletRequest,
-                                      HttpServletResponse httpServletResponse) throws Exception {
+    public static ByteArrayInputStream buildExcelDocument(List<EmEmpleados> empleados) throws IOException{
+        String[] columns={"Manager","Codigo Empleado","Nombre","Primer Apellido", "Segundo Apellido","Email" };
+                try(
+                        Workbook workbook = new HSSFWorkbook() ;
+                        ByteArrayOutputStream out = new ByteArrayOutputStream();
+                ){
+                    CreationHelper createHelper = workbook.getCreationHelper();
 
-        Sheet sheet = workbook.createSheet("Consulta de empleados por Manager" );
+                    Sheet sheet = workbook.createSheet("Empleados de manager");
 
-        List<EmEmpleados> empleadosList = (List<EmEmpleados>) map.get("Empleados");
+                    Font headerFont = workbook.createFont();
+                    headerFont.setBold(true);
+                    headerFont.setColor(IndexedColors.BLUE.getIndex());
 
-        if(empleadosList.isEmpty()){
-            pintarExcelVacio(workbook,workbook.createSheet());
+                    CellStyle headerCellStyle = workbook.createCellStyle();
+                    headerCellStyle.setFont(headerFont);
+
+                    // Row for Header
+                    Row headerRow = sheet.createRow(0);
+
+                    // Header
+                    for (int col = 0; col < columns.length; col++) {
+                        Cell cell = headerRow.createCell(col);
+                        cell.setCellValue(columns[col]);
+                        cell.setCellStyle(headerCellStyle);
+                    }
+
+                    int rowIdx = 1;
+                    for (EmEmpleados e : empleados) {
+                        Row row = sheet.createRow(rowIdx++);
+
+                        row.createCell(0).setCellValue(e.getIdCiaManager());
+                        row.createCell(1).setCellValue(e.getNombre());
+                        row.createCell(2).setCellValue(e.getPrimerApellido());
+                        row.createCell(3).setCellValue(e.getSegundoApellido());
+                        row.createCell(4).setCellValue(e.getEmail());
+
+                    }
+
+                    workbook.write(out);
+                    workbook.close();
+                    return new ByteArrayInputStream(out.toByteArray());
+                }
+            }
         }
-        else{
-            setExcelHeader(sheet, workbook);
-            setExcelRowsPro(sheet, empleadosList, workbook );
-        }
-
-    }
-
-    public void setExcelHeader(Sheet excelSheet, Workbook workbook) {
-
-        CellStyle style = workbook.createCellStyle();
-        Font fontValido = workbook.createFont();
-        fontValido.setFontName(HSSFFont.FONT_ARIAL);
-        fontValido.setFontHeightInPoints((short)10);
-        fontValido.setBold(true);
-        style.setFont(fontValido);
-
-        workbook.setSheetName(0,"Empleados Con Manager");
-        Row excelHeader = excelSheet.createRow(0);
-
-        excelHeader.createCell(0).setCellValue("Manager");
-        excelHeader.createCell(1).setCellValue("Codigo Empleado");
-        excelHeader.createCell(2).setCellValue("Nombre");
-        excelHeader.createCell(3).setCellValue("Primer Apellido");
-        excelHeader.createCell(4).setCellValue("Segundo Apellido");
-        excelHeader.createCell(5).setCellValue("Email");
-
-        for(int j = 0; j<=9; j++)
-            excelHeader.getCell(j).setCellStyle(style);
-    }
-
-    public void setExcelRowsPro(Sheet excelSheet,List<EmEmpleados> listaEmpleados, Workbook workbook) {
-
-        int fila = 0;
-
-        // Colores Excel
-        CellStyle styleValido = workbook.createCellStyle();
-        CellStyle styleNoValido = workbook.createCellStyle();
-        CellStyle styleRegular = workbook.createCellStyle();
-        CellStyle styleVacio = workbook.createCellStyle();
-
-
-        Font fontVacio = workbook.createFont();
-        fontVacio.setColor(IndexedColors.GREY_25_PERCENT.getIndex());
-
-        styleVacio.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
-        styleVacio.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
-
-        Font fontValido = workbook.createFont();
-        fontValido.setColor(IndexedColors.LIGHT_GREEN.getIndex());
-
-        styleValido.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
-        styleValido.setFillForegroundColor(IndexedColors.BRIGHT_GREEN.getIndex());
-
-        Font fontNoValido = workbook.createFont();
-        fontNoValido.setColor(IndexedColors.RED.getIndex());
-
-        styleNoValido.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
-        styleNoValido.setFillForegroundColor(IndexedColors.RED.getIndex());
-
-        Font fontRegular = workbook.createFont();
-        fontRegular.setColor(IndexedColors.YELLOW.getIndex());
-
-        styleRegular.setFillPattern(PatternFormatting.SOLID_FOREGROUND); /*para que el color de fondo sea solido */
-        styleRegular.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
-
-
-        for(EmEmpleados em : listaEmpleados){
-            Row excelRow = excelSheet.createRow(fila + 1);
-
-            excelRow.createCell(0).setCellValue(em.getIdCiaManager()); /* idCiaManager*/
-            excelRow.createCell(1).setCellValue(em.getIdCiaEmpleado()); /* Codigo Empleado */
-            excelRow.createCell(2).setCellValue(em.getNombre()); /* Nombre*/
-            excelRow.createCell(3).setCellValue(em.getPrimerApellido()); /* Nombre*/
-            excelRow.createCell(4).setCellValue(em.getSegundoApellido()); /* Nombre*/
-            excelRow.createCell(5).setCellValue(em.getEmail()); /* Email */
-
-            fila++;
-        }
-
-    }
-
-    private void pintarExcelVacio(Workbook workbook,Sheet hojaExcel) {
-        workbook.setSheetName(0, "Consulta vacia");
-        Row filaH = hojaExcel.createRow(0);
-        filaH.createCell(0).setCellValue("El manager no tiene empleados a su cargo ");
-    }
-
-}

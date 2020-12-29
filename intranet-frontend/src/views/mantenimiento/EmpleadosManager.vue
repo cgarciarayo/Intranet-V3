@@ -354,6 +354,7 @@ export default {
       employees: [],
       managers: [],
       elementsMap:new Map(),
+      elementsExcel: new Map(),
       dialogSave: false,
       dialog:false,
       dialog2: false,
@@ -487,22 +488,26 @@ export default {
       })
     },
    Export(){
-      if(this.manager != null){
-        empleadosManager.exportEmpleadosManager(this.elements);
-      }
+      //if(this.manager != null){
+        //empleadosManager.exportEmpleadosManager(this.elements);
+      //}
       if(this.elementsMap.size !=0){
-        empleadosManager.exportEmpleadosManager(this.elementsMap);
+        console.log(this.elementsMap)
+        empleadosManager.exportEmpleadosManager(this.elementsMap)
+            .then((response) => {
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'EmpleadosDeManager.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            })
+            .catch((error) => {
+              console.log(error)
+              this.showErrorMessage()
+            })
       }
     },
-    //formatJson(filterVal, jsonData) {
-      //return jsonData.map(v => filterVal.map(j => {
-        //if (j === 'timestamp') {
-          //return parseTime(v[j])
-        //} else {
-          //return v[j]
-        //}
-      //}))
-    //}
   },
   computed: {
     itemDialogTitle() {
