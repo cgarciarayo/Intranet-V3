@@ -47,11 +47,13 @@ function getAllEmpleadosManagerById(manager){
 }
 
 // executes the request to add a new position
-function exportEmpleadosManager (elements) {
+function exportEmpleadosManager (elementsMap) {
     return AXIOS({
         method: 'post',
         url: '/api/empleadosDeManager/exportarInforme',
-        data: JSON.stringify(elements),
+        //params: {elementsMap : elementsMap},
+        data: JSON.stringify(elementsMap),
+        responseType: 'blob',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
