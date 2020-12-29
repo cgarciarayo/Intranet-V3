@@ -38,10 +38,6 @@ public class SectoresServiceImpl implements SectoresService{
         try{
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             List<CtSectores> ctSectoresList = sectoresCache.getAllSectores(filterActive);
-            log.debug("[{}] ctSectoresList.size = {}", userLoggedIn, ctSectoresList.size());
-            if(log.isTraceEnabled()){
-                ctSectoresList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
-            }
             return ctSectoresList;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -64,7 +60,6 @@ public class SectoresServiceImpl implements SectoresService{
             //Validamos el id
             validateIdSector(idSector, userLoggedIn);
             CtSectores ctSectores = sectoresCache.getSectoresById(idSector);
-            log.debug("[{}] ctSectores", ctSectores);
             if(ctSectores == null){
                 log.error("[{}] ctSectores con id[{}] = null. Lanzando {}", userLoggedIn, idSector,
                         IntranetException.class.getSimpleName());
@@ -88,7 +83,6 @@ public class SectoresServiceImpl implements SectoresService{
     @Override
     public CtSectores createSector(CtSectores ctSectores, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, ctSectores);
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             String nombre = ctSectores.getNombre();
             //validacion
@@ -97,7 +91,6 @@ public class SectoresServiceImpl implements SectoresService{
             //añadimos el usuario creación al objeto
             ctSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             ctSectores = sectoresRepository.save(ctSectores);
-            log.debug("[{}] CtSectores = {}",userLoggedIn, ctSectores);
             sectoresCache.reconfigure();
 
             return ctSectores;
@@ -118,7 +111,6 @@ public class SectoresServiceImpl implements SectoresService{
     @Override
     public CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, ctSectores);
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             Integer idSector = ctSectores.getIdSector();
             String nombre = ctSectores.getNombre();
@@ -130,17 +122,13 @@ public class SectoresServiceImpl implements SectoresService{
             validateIdSector(idSector, userLoggedIn);
             validateNameSector(nombre, userLoggedIn);
             validateNameSectorNotExists(sectoresCache, nombre, userLoggedIn);
-            log.debug("[{}] Actualizando ctSectores con id[{}]", userLoggedIn, ctSectores.getIdSector());
-
             //setteamos el id del usuario de modificación
             ctSectores.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             sectoresRepository.updateSector(
                     ctSectores.getIdSector(),
                     ctSectores.getNombre(),
                     ctSectores.getIdCiaUsuarioModi());
-            log.debug("[{}] CtSectores = {}",userLoggedIn, ctSectores);
             sectoresCache.reconfigure();
-
             return ctSectores;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -166,8 +154,6 @@ public class SectoresServiceImpl implements SectoresService{
                         userLoggedIn, idSector, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND);
             }
-            log.debug("[{}] Dando de baja Sector con id[{}]", userLoggedIn, idSector);
-
             validateIdSector(idSector, userLoggedIn);
             ctSectores.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctSectores.setFechaBaja(new Date(System.currentTimeMillis()));
@@ -175,10 +161,7 @@ public class SectoresServiceImpl implements SectoresService{
                     ctSectores.getIdSector(),
                     ctSectores.getFechaBaja(),
                     ctSectores.getIdCiaUsuarioBaja());
-            log.debug("[{}] Sector con id[{}] dado de baja. Usuario_baja=[{}], fBaja=[{}]",
-                    userLoggedIn, idSector, ctSectores.getIdCiaUsuarioModi(), ctSectores.getFechaBaja());
             sectoresCache.reconfigure();
-
             return ctSectores;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -194,7 +177,6 @@ public class SectoresServiceImpl implements SectoresService{
      * @throws IntranetException si el nombre es nulo
      */
     private void validateNameSector(String nombre, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
         if(nombre == null){
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
@@ -214,7 +196,6 @@ public class SectoresServiceImpl implements SectoresService{
      * @throws IntranetException si el id no existe
      */
     private void validateIdSector(Integer idSector, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando id [{}]",userLoggedIn, idSector);
         if(idSector == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());

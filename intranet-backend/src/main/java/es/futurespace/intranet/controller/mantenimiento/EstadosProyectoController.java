@@ -47,33 +47,10 @@ public class EstadosProyectoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - all estados proyecto", userLoggedIn, RequestMethod.GET);
         List<CtEstadosProyecto> resultList = estadosProyectoService.getAllEstadosProyecto(userLoggedIn, filterActive);
-        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] resultList.size = {}", userLoggedIn, resultList.size());
         return resultList;
     }
 
-    /**
-     * GET  /estadosProyecto/:id :Devuelve un estado
-     */
-/*
-    @RequestMapping(value = "/estadosProyecto/{id}",
-            method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "')")
-    public ResponseEntity<EstadosProyecto> getEstadoOfertaProyecto(@PathVariable Long id) {
-
-        EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
-
-        EstadosProyecto estadosOfertaAux = estadosProyectoCache.getEstadosProyectoById(id);
-        return Optional.ofNullable(estadosOfertaAux)
-                .map(result -> new ResponseEntity<>(
-                        result,
-                        HttpStatus.OK))
-                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
-    }
-*/
 
     /**
      * POST  /estadosProyecto :Crear un nuevo estado de proyecto
@@ -92,7 +69,6 @@ public class EstadosProyectoController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - create ctEstadosProyecto", userLoggedIn, RequestMethod.POST);
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.createEstadosProyecto(estadosProyecto, userLoggedIn);
             return ResponseEntity.created(new URI("/api/ctEstadosProyecto/" + retrievedES.getIdEstadosProyecto()))
@@ -105,8 +81,6 @@ public class EstadosProyectoController {
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Responde {}", userLoggedIn, httpStatus);
         }
     }
 
@@ -141,8 +115,6 @@ public class EstadosProyectoController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
@@ -164,7 +136,6 @@ public class EstadosProyectoController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         HttpStatus httpStatus = HttpStatus.OK;
-        log.debug("[{}] {} baja ctEstadosProyecto : {}", userLoggedIn, RequestMethod.DELETE, idEstadoProyecto);
         try {
             CtEstadosProyecto ctEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(idEstadoProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -177,8 +148,6 @@ public class EstadosProyectoController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 }

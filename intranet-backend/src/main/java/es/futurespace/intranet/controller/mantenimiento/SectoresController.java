@@ -48,10 +48,7 @@ public class SectoresController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - all sectores", userLoggedIn, RequestMethod.GET);
         List<CtSectores> resultList = sectoresService.getAllSectores(userLoggedIn, filterActive);
-        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] resultList.size = {}", userLoggedIn, resultList.size());
         return resultList;
     }
 
@@ -74,7 +71,6 @@ public class SectoresController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] sectores {}", userLoggedIn, RequestMethod.GET, idSector);
             CtSectores sector = sectoresService.getSector(idSector, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(sector, httpStatus);
@@ -107,7 +103,6 @@ public class SectoresController {
         }
         Integer userLoggedId = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - create ctSectores", userLoggedId, RequestMethod.POST);
         try {
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
             return ResponseEntity.created(new URI("/api/ctSectores/" + retrievedSector.getIdSector()))
@@ -120,8 +115,6 @@ public class SectoresController {
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Responde {}", userLoggedIn, httpStatus);
         }
     }
 
@@ -143,7 +136,6 @@ public class SectoresController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         HttpStatus httpStatus = HttpStatus.OK;
-        log.debug("REST request to update CtSectores : {}", userLoggedIn, RequestMethod.PUT);
         try {
             CtSectores retrievedSector = sectoresService.updateSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores", ctSectores.getIdSector()
@@ -156,8 +148,6 @@ public class SectoresController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
@@ -178,7 +168,6 @@ public class SectoresController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         HttpStatus httpStatus = HttpStatus.OK;
-        log.debug("[{}] {} baja sector : {}", userLoggedIn, RequestMethod.DELETE, idSector);
         try {
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -191,8 +180,6 @@ public class SectoresController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 }

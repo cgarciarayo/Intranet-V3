@@ -36,7 +36,6 @@ public class SectoresOnStartupCache implements ObserverInterface {
         try {
             initMaps();
         } catch (Exception e) {
-            log.debug("Fallo al inicializar {}", SectoresOnStartupCache.class.getSimpleName());
             logError.error(Utilities.printStackTrace(e));
         }
     }
@@ -54,7 +53,6 @@ public class SectoresOnStartupCache implements ObserverInterface {
     }
 
     private synchronized void initMaps(){
-        log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
@@ -70,20 +68,17 @@ public class SectoresOnStartupCache implements ObserverInterface {
         }
 
         long endTime = System.currentTimeMillis();
-        log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
     private List<CtSectores> getSectoresList(){
         SectoresRepository sectoresRepository = ApplicationContextHolder.getContext().getBean(SectoresRepository.class);
         List<CtSectores> ctSectoresList = sectoresRepository.findByOrderByNombreAsc();
-        log.debug("SectoresList size = {}", ctSectoresList.size());
         return ctSectoresList;
     }
 
     private HashMap<Integer, CtSectores> getAllSectoresById(List<CtSectores> ctSectoresList) {
         HashMap<Integer, CtSectores> map = new HashMap<>();
         ctSectoresList.forEach(sectores -> {
-            log.trace("inserting <k={},v={}>", sectores.getIdSector(), sectores.toString());
             map.put(sectores.getIdSector(), sectores);
         });
         return map;
@@ -92,7 +87,6 @@ public class SectoresOnStartupCache implements ObserverInterface {
     private HashMap<String, CtSectores> getAllSectoresByName(List<CtSectores> ctSectoresList) {
         HashMap<String, CtSectores> map = new HashMap<>();
         ctSectoresList.forEach(sectores -> {
-            log.trace("inserting <k={},v={}>", sectores.getIdSector(), sectores.toString());
             map.put(sectores.getNombre(), sectores);
         });
         return map;
@@ -126,7 +120,6 @@ public class SectoresOnStartupCache implements ObserverInterface {
 
     @Override
     public void reconfigure() throws Exception {
-        log.info("Reconfiguration event for {}", SectoresOnStartupCache.class.getSimpleName());
         initMaps();
     }
 

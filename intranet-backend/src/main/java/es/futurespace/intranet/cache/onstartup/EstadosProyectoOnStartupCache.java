@@ -36,7 +36,6 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
         try {
             initMaps();
         } catch (Exception e) {
-            log.debug("Fallo al inicializar {}", EstadosProyectoOnStartupCache.class.getSimpleName());
             logError.error(Utilities.printStackTrace(e));
         }
     }
@@ -54,7 +53,6 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
     }
 
     private synchronized void initMaps(){
-        log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
@@ -70,20 +68,17 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
         }
 
         long endTime = System.currentTimeMillis();
-        log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
     private List<CtEstadosProyecto> getEstadosProyectoList(){
         EstadosProyectoRepository estadosProyectoRepository = ApplicationContextHolder.getContext().getBean(EstadosProyectoRepository.class);
         List<CtEstadosProyecto> ctEstadosProyectoList = estadosProyectoRepository.findByOrderByNombreAsc();
-        log.debug("EstadosProyectoList size = {}", ctEstadosProyectoList.size());
         return ctEstadosProyectoList;
     }
 
     private HashMap<Integer, CtEstadosProyecto> getAllEstadosProyectoById(List<CtEstadosProyecto> ctEstadosProyectoList) {
         HashMap<Integer, CtEstadosProyecto> map = new HashMap<>();
         ctEstadosProyectoList.forEach(estadosProyecto -> {
-            log.trace("inserting <k={},v={}>", estadosProyecto.getIdEstadosProyecto(), estadosProyecto.toString());
             map.put(estadosProyecto.getIdEstadosProyecto(), estadosProyecto);
         });
         return map;
@@ -92,7 +87,6 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
     private HashMap<String, CtEstadosProyecto> getAllEstadosProyectoByName(List<CtEstadosProyecto> ctEstadosProyectoList) {
         HashMap<String, CtEstadosProyecto> map = new HashMap<>();
         ctEstadosProyectoList.forEach(estadosProyecto -> {
-            log.trace("inserting <k={},v={}>", estadosProyecto.getIdEstadosProyecto(), estadosProyecto.toString());
             map.put(estadosProyecto.getNombre(), estadosProyecto);
         });
         return map;
@@ -126,7 +120,6 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
 
     @Override
     public void reconfigure() throws Exception {
-        log.info("Reconfiguration event for {}", EstadosProyectoOnStartupCache.class.getSimpleName());
         initMaps();
     }
 

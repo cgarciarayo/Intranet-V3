@@ -38,10 +38,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         try{
             EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
             List<CtEstadosProyecto> ctEstadosProyectoList = estadosProyectoCache.getAllEstadosProyecto(filterActive);
-            log.debug("[{}] CtEstadosProyectoList.size = {}", userLoggedIn, ctEstadosProyectoList.size());
-            if(log.isTraceEnabled()){
-                ctEstadosProyectoList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
-            }
             return ctEstadosProyectoList;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -60,19 +56,15 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     @Override
     public CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, ctEstadosProyecto);
             EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
             String nombre = ctEstadosProyecto.getNombre();
             //validacion
             validateNameEstadosProyecto(nombre, userLoggedIn);
             validateNameEstadosProyectoNotExists(estadosProyectoCache, nombre, userLoggedIn);
-            log.debug("[{}] Buscando CtEstadosProyecto con nombre =[{}]", userLoggedIn, nombre);
             //añadimos el usuario creación al objeto
             ctEstadosProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             ctEstadosProyecto = estadosProyectoRepository.save(ctEstadosProyecto);
-            log.debug("[{}] CtEstadosProyecto = {}",userLoggedIn, ctEstadosProyecto);
             estadosProyectoCache.reconfigure();
-
             return ctEstadosProyecto;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -91,7 +83,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     @Override
     public CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, ctEstadosProyecto);
             EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
             Integer idEstadosProyecto = ctEstadosProyecto.getIdEstadosProyecto();
             String nombre = ctEstadosProyecto.getNombre();
@@ -103,17 +94,13 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             validateIdEstadosProyecto(idEstadosProyecto, userLoggedIn);
             validateNameEstadosProyecto(nombre, userLoggedIn);
             validateNameEstadosProyectoNotExists(estadosProyectoCache, nombre, userLoggedIn);
-            log.debug("[{}] Actualizando CtEstadosProyecto con id[{}]", userLoggedIn, ctEstadosProyecto.getIdEstadosProyecto());
-
             //setteamos el id del usuario de modificación
             ctEstadosProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             estadosProyectoRepository.updateEstadosProyecto(
                     ctEstadosProyecto.getIdEstadosProyecto(),
                     ctEstadosProyecto.getNombre(),
                     ctEstadosProyecto.getIdCiaUsuarioBaja());
-            log.debug("[{}] CtEstadosProyecto = {}",userLoggedIn, ctEstadosProyecto);
             estadosProyectoCache.reconfigure();
-
             return ctEstadosProyecto;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -139,8 +126,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                         userLoggedIn, idEstadosProyecto, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
             }
-            log.debug("[{}] Dando de baja estadosProyecto con id[{}]", userLoggedIn, idEstadosProyecto);
-
             validateIdEstadosProyecto(idEstadosProyecto, userLoggedIn);
             ctEstadosProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctEstadosProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
@@ -148,10 +133,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                     ctEstadosProyecto.getIdEstadosProyecto(),
                     ctEstadosProyecto.getFechaBaja(),
                     ctEstadosProyecto.getIdCiaUsuarioBaja());
-            log.debug("[{}] estadosProyecto con id[{}] dado de baja. Usuario_baja=[{}], fBaja=[{}]",
-                    userLoggedIn, idEstadosProyecto, ctEstadosProyecto.getIdCiaUsuarioModi(), ctEstadosProyecto.getFechaBaja());
             estadosProyectoCache.reconfigure();
-
             return ctEstadosProyecto;
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -167,7 +149,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @throws IntranetException si el nombre es nulo
      */
    private void validateNameEstadosProyecto(String nombre, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
         if(nombre == null){
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
@@ -187,7 +168,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @throws IntranetException si el id no existe
      */
     private void validateIdEstadosProyecto(Integer idEstadosProyecto, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando id [{}]",userLoggedIn, idEstadosProyecto);
         if(idEstadosProyecto == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
