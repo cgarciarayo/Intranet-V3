@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
-import es.futurespace.intranet.entity.mantenimiento.CtClientes;
+import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -59,7 +59,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         contacto.setCliente(cliente);
 
         //When
@@ -88,7 +88,7 @@ public class ContactosServiceImplTest {
         //Given
         CtContactos contacto = new CtContactos();
         contacto.setIdContacto(ID);
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
         contacto.setCliente(cliente);
 
@@ -114,7 +114,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         contacto.setCliente(cliente);
 
         //When
@@ -171,7 +171,7 @@ public class ContactosServiceImplTest {
         //Given
         CtContactos contacto = new CtContactos();
         contacto.setIdContacto(ID);
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
         contacto.setCliente(cliente);
 
@@ -198,7 +198,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         contacto.setCliente(cliente);
         cliente.setIdCliente(1);
         contacto.setIdContacto(ID);
@@ -234,7 +234,7 @@ public class ContactosServiceImplTest {
 
         //Given
         CtContactos contacto = new CtContactos();
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         contacto.setCliente(cliente);
         cliente.setIdCliente(1);
         contacto.setIdContacto(ID);

@@ -1,12 +1,11 @@
 package es.futurespace.intranet.service.proyectos.rentabilidad;
 
-import com.google.inject.Inject;
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
 import es.futurespace.intranet.controller.proyectos.Rentabilidad.RentabilidadResource;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.ia.ImputacionHoras;
-import es.futurespace.intranet.entity.mantenimiento.CtClientes;
+import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
@@ -568,7 +567,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
 
-                CtClientes datosCliente = new CtClientes();
+                CltClientes datosCliente = new CltClientes();
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
                 datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
@@ -698,7 +697,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             for (Object[] fields : data) {
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
-                CtClientes datosCliente = new CtClientes();
+                CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
@@ -888,7 +887,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
 
-                CtClientes datosCliente = new CtClientes();
+                CltClientes datosCliente = new CltClientes();
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
                 datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
@@ -1067,7 +1066,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             for (Object[] fields : data) {
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
-                CtClientes datosCliente = new CtClientes();
+                CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);

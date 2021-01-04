@@ -1,9 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
-import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtClientes;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -13,12 +11,9 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.*;
-import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
-
-import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -48,7 +43,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNullNameWhenCreateClienteThrowException() throws Exception {
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
 
         when(clientesRepository.save(any())).thenReturn(null);
@@ -69,11 +64,11 @@ public class ClientesServiceImplTest {
     @Test
     public void givenExistingNameWhenCreateClienteThenTrowException() throws Exception {
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
         cliente.setNombre(NAME);
 
-        CtClientes clienteAux = new CtClientes();
+        CltClientes clienteAux = new CltClientes();
         clienteAux.setIdCliente(ID+1);
         clienteAux.setNombre(NAME);
 
@@ -96,7 +91,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenValidNotExistingNameWhenCreateClienteThenOk() throws Exception {
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
         cliente.setNombre(NAME);
 
@@ -105,7 +100,7 @@ public class ClientesServiceImplTest {
         when(clientesRepository.getOne(any())).thenReturn(cliente);
 
         //When
-        CtClientes createdCliente = clientesService.createCliente(cliente);
+        CltClientes createdCliente = clientesService.createCliente(cliente);
 
         //Then
         Assert.assertEquals(cliente, createdCliente);
@@ -115,7 +110,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNullIdWhenUpdateClienteThrowException(){
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
 
         when(clientesRepository.getOne(any())).thenReturn(null);
 
@@ -134,7 +129,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNullNameWhenUpdateClienteThrowException(){
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
 
         when(clientesRepository.getOne(any())).thenReturn(null);
@@ -154,7 +149,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNotExistingIdWhenUpdateClienteThrowException(){
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
 
         when(clientesRepository.getOne(any())).thenReturn(null);
         when(clientesRepository.findByIdCliente(any())).thenReturn(null);
@@ -173,11 +168,11 @@ public class ClientesServiceImplTest {
     @Test
     public void givenExistingNameWhenUpdateClienteThrowException(){
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
         cliente.setNombre(NAME);
 
-        CtClientes clienteAux = new CtClientes();
+        CltClientes clienteAux = new CltClientes();
         clienteAux.setIdCliente(ID+1);
         clienteAux.setNombre(NAME);
 
@@ -199,7 +194,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNotExistingNameWhenUpdateClienteOk() throws IntranetException {
         //Given
-        CtClientes cliente = new CtClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID);
         cliente.setNombre(NAME);
 
@@ -208,7 +203,7 @@ public class ClientesServiceImplTest {
         when(clientesRepository.findByNombreLike(any())).thenReturn(null);
 
         //When
-        CtClientes clienteUpdated = clientesService.updateCliente(cliente);
+        CltClientes clienteUpdated = clientesService.updateCliente(cliente);
 
         //Then
         Assert.assertEquals(clienteUpdated, cliente);

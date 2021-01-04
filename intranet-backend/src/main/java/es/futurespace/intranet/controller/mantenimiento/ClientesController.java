@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtClientes;
+import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -24,7 +24,7 @@ import java.util.List;
 public class ClientesController {
 
     private static final Logger log = LogManager.getLogger(ClientesController.class);
-    private static final String ENTITY_NAME = "CtClientes";
+    private static final String ENTITY_NAME = "CltClientes";
     private static final String URI_BASE = "/api/clientes/";
 
     @Autowired
@@ -40,7 +40,7 @@ public class ClientesController {
      */
     @GetMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtClientes>> getAllClientes() {
+    public ResponseEntity<List<CltClientes>> getAllClientes() {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -52,7 +52,7 @@ public class ClientesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            List<CtClientes> clientesList = clientesService.getAllClientes();
+            List<CltClientes> clientesList = clientesService.getAllClientes();
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME))
@@ -87,7 +87,7 @@ public class ClientesController {
      */
     @PostMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtClientes> createCliente(@RequestBody CtClientes cliente) {
+    public ResponseEntity<CltClientes> createCliente(@RequestBody CltClientes cliente) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
@@ -99,7 +99,7 @@ public class ClientesController {
             }
 
             cliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            CtClientes clienteCreated = clientesService.createCliente(cliente);
+            CltClientes clienteCreated = clientesService.createCliente(cliente);
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -135,7 +135,7 @@ public class ClientesController {
      */
     @PutMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtClientes> updateCliente(@RequestBody CtClientes cliente) {
+    public ResponseEntity<CltClientes> updateCliente(@RequestBody CltClientes cliente) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
@@ -147,7 +147,7 @@ public class ClientesController {
             }
 
             cliente.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            CtClientes clienteCreated = clientesService.updateCliente(cliente);
+            CltClientes clienteCreated = clientesService.updateCliente(cliente);
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
