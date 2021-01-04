@@ -40,7 +40,6 @@ public class RolesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAlRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - GET roles", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<EmEmpleados> empleados = rolesService.getAllEmpleadosWithoutIdRol(idRol, userLoggedIn);

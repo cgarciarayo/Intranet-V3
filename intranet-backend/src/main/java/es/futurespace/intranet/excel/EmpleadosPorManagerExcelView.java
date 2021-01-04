@@ -3,28 +3,29 @@ package es.futurespace.intranet.excel;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
 //import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+
 @Component
-public class EmpleadosPorManagerExcelView {
+public class EmpleadosPorManagerExcelView extends AbstractXlsView{
 
-
-    public static ByteArrayInputStream buildExcelDocument(List<EmEmpleados> empleados) throws IOException{
+    @Override
+    protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
         String[] columns={"Manager","Codigo Empleado","Nombre","Primer Apellido", "Segundo Apellido","Email" };
-                try(
-                        Workbook workbook = new HSSFWorkbook() ;
-                        ByteArrayOutputStream out = new ByteArrayOutputStream();
-                ){
-                    CreationHelper createHelper = workbook.getCreationHelper();
+
 
                     Sheet sheet = workbook.createSheet("Empleados de manager");
-
+                    List<EmEmpleados> listaEmpleados = (List<EmEmpleados>) map.get("empleados");
                     Font headerFont = workbook.createFont();
                     headerFont.setBold(true);
                     headerFont.setColor(IndexedColors.BLUE.getIndex());
@@ -43,20 +44,20 @@ public class EmpleadosPorManagerExcelView {
                     }
 
                     int rowIdx = 1;
-                    for (EmEmpleados e : empleados) {
+                    for (EmEmpleados e : listaEmpleados) {
                         Row row = sheet.createRow(rowIdx++);
 
                         row.createCell(0).setCellValue(e.getIdCiaManager());
-                        row.createCell(1).setCellValue(e.getNombre());
-                        row.createCell(2).setCellValue(e.getPrimerApellido());
-                        row.createCell(3).setCellValue(e.getSegundoApellido());
-                        row.createCell(4).setCellValue(e.getEmail());
+                        row.createCell(1).setCellValue(e.getIdCiaEmpleado());
+                        row.createCell(2).setCellValue(e.getNombre());
+                        row.createCell(3).setCellValue(e.getPrimerApellido());
+                        row.createCell(4).setCellValue(e.getSegundoApellido());
+                        row.createCell(5).setCellValue(e.getEmail());
 
                     }
 
-                    workbook.write(out);
-                    workbook.close();
-                    return new ByteArrayInputStream(out.toByteArray());
+                    //workbook.close();
+
                 }
             }
-        }
+

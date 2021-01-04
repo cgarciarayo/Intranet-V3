@@ -50,7 +50,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<EmEmpleados> findEmpleadosWithoutConsultedIdRol(@Param("idRol") Integer idRol);
 
 
-  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  ///////////////////////////////////////////Empleados de Manager//////////////////////////////////////////////////////
 
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= current_date)")

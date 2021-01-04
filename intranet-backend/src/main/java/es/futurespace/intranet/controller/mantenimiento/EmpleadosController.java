@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import com.sun.mail.iap.Response;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.excel.EmpleadosPorManagerExcel;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -20,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.View;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
@@ -45,8 +47,7 @@ public class EmpleadosController {
     private EmpleadosRepository empleadosRepository;
 
     @Autowired
-    private es.futurespace.intranet.excel.EmpleadosPorManagerExcelView EmpleadosPorManagerExcelView;
-
+    private EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
     //////////////////////////////////////////////////////////////////////////////////////
 
@@ -288,46 +289,82 @@ public class EmpleadosController {
 
     /**
      * GET/empleadosdeManager/exportarInforme
-     * @param elementsMap empleados de manager
+     * @param idsEmpleadosManager empleados de manager
      * @return excel con los datos de los empleados que queremos en funcion de los managers
      * @throws URISyntaxException
      */
 
     @PostMapping(value = "/empleadosDeManager/exportarInforme",
-                produces = MediaType.APPLICATION_JSON_VALUE)
-        public ResponseEntity<InputStreamResource> getEmpleadosDeManager(@RequestBody Map<Integer,List<EmEmpleados>> elementsMap) {
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        String RESPONSE = "[{}] Response {}";
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        try {
-            if (userLogin == null) {
-                httpStatus= HttpStatus.UNAUTHORIZED;
-                return new ResponseEntity<>(httpStatus);
-            }
-            List<EmEmpleados> mapa = new ArrayList<>();
-            List<EmEmpleados> aux;
-            for(Integer manager: elementsMap.keySet()){
-                aux=elementsMap.get(manager);
-                for(EmEmpleados e: aux){
-                    mapa.add(e);
-                }
-            }
-            ByteArrayInputStream in= es.futurespace.intranet.excel.EmpleadosPorManagerExcelView.buildExcelDocument(mapa);
-            //ModelAndView resultado= new ModelAndView(EmpleadosPorManagerExcelView.buildExcelDocument(),mapa);
-            httpStatus= HttpStatus.OK;
-            HttpHeaders headers = new HttpHeaders();
-            headers.add("Content-Disposition", "attachment; filename=\"Informe empleados por manager" + ".xlsx\""); //formato XLSX
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    //@ResponseBody
+    public ModelAndView getEmpleadosIdDeManagerExcelView(@RequestBody List<Integer> idsEmpleadosManager, HttpServletResponse response) {
+        log.debug("REST request to get list  Empleado with Manager id ");
 
+        List<Integer> idMan = new ArrayList<>();
+        List<Integer> idsEmpManager=new ArrayList<>();
+        List<EmEmpleados> listaTodosManager;
+
+        Integer user = SecurityUtils.getCurrentUserUidCia();
+
+        if (user == null) {
+            return null;
+        }
+
+        if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
+            for (Integer id : idsEmpleadosManager) {
+                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de los manager
+            }
+        }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
+            listaTodosManager = empleadosRepository.findEmpleadosWithIdRol(6); //Carga los idCia de todos los manager
+            for(EmEmpleados e: listaTodosManager){
+                idsEmpManager.add(e.getIdCiaEmpleado());
+            }
+            for (Integer id : idsEmpManager) {
+                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de todos los manager
+            }
+        }
+        List <Integer> idEmpleadosaux;
+        List <Integer> idEmpleados= new ArrayList<>();
+        List<EmEmpleados> empleados = new ArrayList<>() ;
+        for(Integer id: idMan){
+            idEmpleadosaux=empleadosRepository.findEmpleadoByIdCiaManager(id);
+            for(Integer idEmpleado: idEmpleadosaux){
+                idEmpleados.add(idEmpleado);
+            }
+        }
+        for(Integer idEmpleado: idEmpleados){
+            empleados.add(empleadosRepository.findByIdCiaEmpleado(idEmpleado));
+        }
+        Map<String, Object> mapa = new HashMap<>();
+        mapa.put("manager", idMan);
+        mapa.put("empleados", empleados);
+
+        response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xls\"");
+        return new ModelAndView(empleadosDeManagerExcelView, mapa);
+    }
+
+    @PostMapping(value = "/empleadosDeManager/managerById",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getManagerById(@RequestBody Integer manager) throws IntranetException {
+        try {
+            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            EmEmpleados managers=empleadosRepository.findByIdCiaEmpleado(manager);
             return ResponseEntity.ok()
-                                .headers(headers)
-                                .body(new InputStreamResource(in));
+                    .headers(HeaderUtil.createAlert(
+                            "Manager"))
+                    .body(managers);
 
         } catch (Exception e) {
-            e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 
         } finally {
-            log.info(RESPONSE, userLogin, httpStatus);
+            log.info("[{}] Response {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
         }
     }
 
