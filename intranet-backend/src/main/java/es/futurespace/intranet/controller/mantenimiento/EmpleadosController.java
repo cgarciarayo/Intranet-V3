@@ -2,7 +2,6 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import com.sun.mail.iap.Response;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.excel.EmpleadosPorManagerExcel;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;

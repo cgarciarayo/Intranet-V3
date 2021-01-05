@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -160,10 +161,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     @Override
     public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idManager) throws IntranetException {
         try {
-            List<Integer> idEmpleado= new ArrayList<>();
+            List<Integer> idEmpleado;
             List<EmEmpleados> empleados = new ArrayList<>();
             List<Integer> todosEmpleados =new ArrayList();
-
+            validateidManager(idManager);
             for(Integer idManagers: idManager ){
                 idEmpleado=empleadosRepository.findEmpleadoByIdCiaManager(idManagers);
                 for(Integer idUnManager: idEmpleado){
@@ -194,6 +195,17 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
+        }
+    }
+
+    private void validateidManager(List<Integer> idManager) throws IntranetException{
+        for(Integer id: idManager){
+            if (id == null || id <0) {
+                log.error("[{}] El id no puede ser null ni menor que 0. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
+            }
         }
     }
 }
