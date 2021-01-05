@@ -102,7 +102,7 @@ public class ClientesServiceImpl implements ClientesService {
             clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
                     cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(), cliente.getProvincia(), cliente.getPais(),
                     cliente.getTelefono1(), cliente.getTelefono2(), cliente.getFax(),
-                    cliente.getArea(), cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
+                    cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
 
             return clienteRepository.getOne(cliente.getIdCliente());
