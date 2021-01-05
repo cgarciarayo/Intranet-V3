@@ -69,6 +69,9 @@ public class EmEmpleados implements Serializable {
 	@Column(name = "tarjeta")
 	private String tarjeta;
 
+	@Column(name = "excluidoNotificaciones")
+	private boolean excluidoNotificaciones;
+
 	@Column(name = "fechaAlta")
 	private java.util.Date fechaAlta;
 
@@ -258,6 +261,14 @@ public class EmEmpleados implements Serializable {
 		this.tarjeta = tarjeta;
 	}
 
+	public boolean isExcluidoNotificaciones() {
+		return excluidoNotificaciones;
+	}
+
+	public void setExcluidoNotificaciones(boolean excluidoNotificaciones) {
+		this.excluidoNotificaciones = excluidoNotificaciones;
+	}
+
 	public java.util.Date getFechaAlta() {
 		return fechaAlta;
 	}
@@ -323,7 +334,8 @@ public class EmEmpleados implements Serializable {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		EmEmpleados empleados = (EmEmpleados) o;
-		return Objects.equals(idEmpleado, empleados.idEmpleado)
+		return excluidoNotificaciones == empleados.excluidoNotificaciones
+				&& Objects.equals(idEmpleado, empleados.idEmpleado)
 				&& Objects.equals(idCiaEmpleado, empleados.idCiaEmpleado)
 				&& Objects.equals(idCiaManager, empleados.idCiaManager)
 				&& Objects.equals(nombre, empleados.nombre)
@@ -356,8 +368,8 @@ public class EmEmpleados implements Serializable {
 	public int hashCode() {
 		return Objects.hash(idEmpleado, idCiaEmpleado, idCiaManager, nombre, primerApellido, segundoApellido, email,
 				idPuesto, horasSemanales, fechaAltaCia, fechaBajaCia, diasVacacionesPasado, diasVacaciones,
-				diasVacacionesFuturo, diasVacacionesTotal, cuentaBancaria, idOficina, tarjeta, fechaAlta,
-				idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja, oficina, puesto,
+				diasVacacionesFuturo, diasVacacionesTotal, cuentaBancaria, idOficina, tarjeta, excluidoNotificaciones,
+				fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja, oficina, puesto,
 				authorities);
 	}
 
@@ -382,6 +394,7 @@ public class EmEmpleados implements Serializable {
 				", cuentaBancaria='" + cuentaBancaria + '\'' +
 				", idOficina=" + idOficina +
 				", tarjeta='" + tarjeta + '\'' +
+				", excluidoNotificaciones=" + excluidoNotificaciones +
 				", fechaAlta=" + fechaAlta +
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
 				", fechaModi=" + fechaModi +

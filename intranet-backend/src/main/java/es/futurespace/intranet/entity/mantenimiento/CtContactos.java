@@ -70,7 +70,7 @@ public class CtContactos {
 
 	@ManyToOne
 	@JoinColumn(name="idCliente", nullable = false)
-	private CtClientes cliente;
+	private CltClientes cliente;
 
 	@Column(name="fechaAlta")
 	@Temporal(TemporalType.TIMESTAMP)
@@ -199,11 +199,11 @@ public class CtContactos {
 	public void setCodigoPostal(String codigoPostal) {
 		this.codigoPostal = codigoPostal;
 	}
-	public CtClientes getCliente() {
+	public CltClientes getCliente() {
 		return cliente;
 	}
 
-	public void setCliente(CtClientes empresa) {
+	public void setCliente(CltClientes empresa) {
 		this.cliente = empresa;
 	}
 

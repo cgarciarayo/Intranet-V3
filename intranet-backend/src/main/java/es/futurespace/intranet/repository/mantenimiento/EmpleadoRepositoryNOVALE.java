@@ -14,26 +14,12 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface EmpleadoRepository extends JpaRepository<EmEmpleados, Long> {
+public interface EmpleadoRepositoryNOVALE extends JpaRepository<EmEmpleados, Long> {
 
   EmEmpleados findByIdCiaEmpleado(Integer idEmpleadoCia);
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= CURDATE())")
   EmEmpleados findByEmailAndActive(@Param("email") String email);
-
-
-  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e JOIN e.authorities  ea "
-          + " WHERE (e.fechaBajaCia is NULL or e.fechaBajaCia >= :fechaActual) and (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
-  List<EmEmpleados> findEmpleadosWithRol(@Param("fechaActual") Date fechaActual, @Param("idRol") Integer idRol);
-
-  /**
-   * Query para actualiar el numero de cuenta de un empleado
-   * @param idEmpleadoCia - idEmpleadoCia del empleado al que se le quiere actualizar la cuenta
-   * @param encriptada - Numero de cuenta del empleado encritpado con el algoritmo de encriptado para bbdd
-   */
-  @Modifying
-  @Query("UPDATE EmEmpleados e SET e.cuentaBancaria =:encriptada  WHERE e.idCiaEmpleado =:idEmpleadoCia")
-  void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
 
   @Query("SELECT e FROM EmEmpleados  e WHERE e.idEmpleado IN (:ids)")
   public List<EmEmpleados> empleadosPorIds(@Param("ids") List<Long> ids);
@@ -61,16 +47,6 @@ public interface EmpleadoRepository extends JpaRepository<EmEmpleados, Long> {
 
   @Query(nativeQuery = true, value = "SELECT ID_TIPOCAT FROM EM_EMPLEADOS_H WHERE ID_EMPLEADO_CIA=:idCia AND ID_TIPOCAT <> :categoriaActual AND F_MODI >= :fechaIa ORDER BY F_MODI ASC LIMIT 1")
   public Long findTipoCategoriaHistorico(@Param("idCia")Integer idCia, @Param("categoriaActual")Long categoriaActual, @Param("fechaIa")Date fechaIa);
-
-  /*@Query("SELECT DISTINCT er.idCiaEmpleado FROM EmRolesEmpleado er"
-          + " WHERE er.idRol = 6 "
-          +"AND er.idCiaEmpleado IN(SELECT DISTINCT ere.idEmpleadoCia FROM Empleado ere WHERE ere.fechaBaja is NULL or ere.fechaBaja>= CURDATE())"
-          + " ORDER BY er.idCiaEmpleado ")
-  List<Integer> findIdManager();
-
-  //Devuelve todos los empleados correspondientes a un manager que recibe el id del manager o managers por parametro (para listado de empleados de manager)
-  @Query("SELECT e.idEmpleadoCia FROM Empleado  e WHERE e.empleadoResponsable.id IN (:ids) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= now())  ORDER BY e.idEmpleadoCia")
-  List<Integer> empleadosDeManagers(@Param("ids") List<Integer> ids);*/
 
 
 }

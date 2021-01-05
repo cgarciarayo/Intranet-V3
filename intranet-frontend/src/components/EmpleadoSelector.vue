@@ -85,8 +85,8 @@ export default {
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lLastName1'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lLastName2'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto' }
       ],
     }

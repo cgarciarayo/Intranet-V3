@@ -1,7 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 
-import es.futurespace.intranet.entity.mantenimiento.CtClientes;
+import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -17,19 +17,19 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface ClienteRepository extends JpaRepository<CtClientes, Integer> {
+public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
 
-    CtClientes findByIdCliente(Integer idCliente);
-    CtClientes findByNombreLike(String nombre);
+    CltClientes findByIdCliente(Integer idCliente);
+    CltClientes findByNombreLike(String nombre);
 
-    @Query(value = "SELECT c.idCliente FROM CtClientes c")
+    @Query(value = "SELECT c.idCliente FROM CltClientes c")
     List<Long> findAllIdsCliente();
 
     @Modifying
-    @Query(value = "UPDATE CtClientes ct SET " +
+    @Query(value = "UPDATE CltClientes ct SET " +
             "ct.nombre = :nombre, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
             "ct.codigoPostal=:codigoPostal, ct.provincia=:provincia, ct.pais=:pais, " +
-            "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.fax=:fax, ct.area=:area, ct.web=:web, " +
+            "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.fax=:fax, ct.web=:web, " +
             "ct.tipoCliente=:idTipoCliente, ct.sector=:idSector, ct.empleadoTAM=:idCiaEmpleadoTAM, " +
             "ct.exCliente=:exCliente, ct.idCiaUsuarioModi=:idCiaUsuarioModi " +
             "WHERE ct.idCliente=:idCliente")
@@ -44,7 +44,6 @@ public interface ClienteRepository extends JpaRepository<CtClientes, Integer> {
                        @Param("telefono1") String telefono1,
                        @Param("telefono2") String telefono2,
                        @Param("fax") String fax,
-                       @Param("area") String area,
                        @Param("web") String web,
                        @Param("idTipoCliente") CtTipoCliente idTipoCliente,
                        @Param("idSector") CtSectores idSector,

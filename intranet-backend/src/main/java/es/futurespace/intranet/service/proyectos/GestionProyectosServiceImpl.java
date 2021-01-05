@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtClientes;
+import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
@@ -80,7 +80,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
             StringBuilder queryBuilder = new StringBuilder();
             queryBuilder.append("SELECT p.ID_PROYECTO,p.TX_NOMBRE,p.F_INICIO,p.F_FIN,c.nombre AS nombrecliente,p.ID_PROYECTO_PADRE,p.F_GARANTIA,ep.idEstadosProyecto," +
                     "ep.nombre,p.ID_RESPONSABLE_PR,p.ID_RESPONSABLE_CM")
-                    .append(" FROM PR_PROYECTOS p,CT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
+                    .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
                     .append(" WHERE p.ID_CLIENTE = c.idCliente")
                     .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
 
@@ -101,7 +101,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
             } else if (rol == rolPM_TAM) {
                 if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
+                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
                     } else {
                         queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
@@ -195,7 +195,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
             for (Object[] fields : data) {
                 Proyecto datosProyecto = new Proyecto();
                 Proyecto datosProyectoPadre = new Proyecto();
-                CtClientes datosCliente = new CtClientes();
+                CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
@@ -272,7 +272,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
 
         // Validamos que los ids de cliente existen:
 
-        Query query = em.createNativeQuery("SELECT idCliente FROM CT_CLIENTES ORDER BY idCliente ASC");
+        Query query = em.createNativeQuery("SELECT idCliente FROM CLT_CLIENTES ORDER BY idCliente ASC");
         List <Integer> resultList = query.getResultList();
         List <Long> validIds = resultList.stream().map(Long::valueOf).collect(Collectors.toList()); // Lista codigos de cliente validos
 
@@ -294,7 +294,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
         }
 
         if ((empleado.getIdPuesto()  == PuestosEnum.TAM.getIdPuesto())) {
-            query = em.createNativeQuery("SELECT idCliente FROM CT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado());
+            query = em.createNativeQuery("SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado());
             resultList = query.getResultList();
             List <Long> clientesUsuario = resultList.stream().map(Long::valueOf).collect(Collectors.toList());
 

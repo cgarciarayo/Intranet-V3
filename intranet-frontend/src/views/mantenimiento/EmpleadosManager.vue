@@ -18,7 +18,7 @@
               right
               hide-details
               color="primary"
-              @click="searchEmployeesManager()"
+              @click="searchEmployeesManagerByMap()"
           >{{ $t('bSearch') }}
           </v-btn>
           <v-spacer></v-spacer>
@@ -343,6 +343,7 @@ export default {
       bookType: 'xlsx',
       managerExsist: false,
       model: 'tab-2',
+      managerAux:0,
       tab: null,
       elements: [],
       elementsManager:[],
@@ -359,7 +360,7 @@ export default {
       dialog:false,
       dialog2: false,
       dialogManager: false,
-      manager:'',
+      manager:0,
       search: '',
       searchManager: '',
       rules: validations,
@@ -399,6 +400,7 @@ export default {
     close() {
       if(this.dialogManager){
         this.dialogManager = false
+        //this.getAllManagerList()
       }else{
         this.dialogSave = false
       }
@@ -417,23 +419,46 @@ export default {
       this.getAllManagerList()
     },
     getAllManagerList () {
+      this.elementsManager=[]
+      this.managerSelected=[]
+      this.manager=0
       empleadosManager.getAllManager()
           .then((response) => {
-            this.elementsManager = response.data
+            this.elementsManager=response.data
             console.log(this.elementsManager)
           })
           .catch((error) => {
-            console.log(error)
             this.showErrorMessage()
           })
     },
     searchEmployeesManagerByMap(){
-      if(this.managerSelected.size !=0){
+      if(this.managerSelected.size !=0) {
         this.managerExsist = true
-        this.manager = ''
-        for(let manager of this.managerSelected){
+        this.idManager=[]
+        this.elementsMap=[]
+        this.managerAux=0
+        for (let manager of this.managerSelected) {
           this.idManager.push(manager.idCiaEmpleado)
         }
+      }
+      if(this.manager !=0){
+        console.log(this.manager)
+        this.managerExsist = true
+        this.idManager=[]
+        this.elementsMap=[]
+        this.managerSelected=[]
+        this.idManager.push(this.manager)
+        empleadosManager.getManagerById(this.manager)
+            .then((response) => {
+              console.log(response.data)
+              this.managerSelected.push(response.data)
+              console.log(this.managerSelected)
+            })
+            .catch((error) => {
+              console.log(error)
+              this.showErrorMessage()
+            })
+      }
         console.log(this.idManager)
         empleadosManager.getAllEmpleadosManager(this.idManager)
             .then((response) => {
@@ -445,25 +470,6 @@ export default {
               console.log(error)
               this.showErrorMessage()
             })
-      }
-    },
-    searchEmployeesManager(){
-      console.log(this.manager)
-      if(this.manager !=null){
-        this.dialogManagerUno = true
-        this.managerExsist=true
-        this.idManager = this.manager.idCiaEmpleado
-        this.managerSelected =[]
-        empleadosManager.getAllEmpleadosManagerById(this.manager)
-            .then((response) => {
-              this.elements = response.data
-              console.log(this.elements)
-            })
-            .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
-            })
-      }
     },
     validate() {
       return this.$refs.form.validate()
@@ -488,22 +494,17 @@ export default {
       })
     },
    Export(){
-      //if(this.manager != null){
-        //empleadosManager.exportEmpleadosManager(this.elements);
-      //}
       if(this.elementsMap.size !=0){
-        console.log(this.elementsMap)
-        empleadosManager.exportEmpleadosManager(this.elementsMap)
+        empleadosManager.exportEmpleadosManager(this.idManager)
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'EmpleadosDeManager.xlsx');
+              link.setAttribute('download', 'EmpleadosDeManager.xls');
               document.body.appendChild(link);
               link.click();
             })
             .catch((error) => {
-              console.log(error)
               this.showErrorMessage()
             })
       }
@@ -519,7 +520,7 @@ export default {
   },
   mounted () {
     this.getAllManagerList()
-  }
+  },
 }
 </script>
 <style>

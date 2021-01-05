@@ -1,0 +1,53 @@
+package es.futurespace.intranet.controller.oficinas;
+
+import es.futurespace.intranet.controller.mantenimiento.EmpleadosController;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.oficinas.OficinasService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api")
+public class OficinasController {
+
+    private static final Logger log = LogManager.getLogger(OficinasController.class);
+    private static final String FINALLY_RESPONSE = "[{}] Response {}";
+
+    @Autowired
+    private OficinasService oficinasService;
+
+    @GetMapping(value = "/oficinas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtOficinas>> getAllOffices (String vistaOrigen)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} -  get all offices from {}", userLoggedIn, RequestMethod.GET, vistaOrigen);
+
+        try{
+            List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
+            return new ResponseEntity<>(oficinas, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+}

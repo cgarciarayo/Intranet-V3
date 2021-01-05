@@ -243,21 +243,17 @@ export default {
       }
     },
     saveAssignRoles () {
-      console.log(this.selectedRole)
       let idCiasEmpleado = []
       for(let employee of this.selectedEmployees){
         idCiasEmpleado.push(employee.idCiaEmpleado)
       }
-      console.log(idCiasEmpleado)
       if(this.selectedRole && idCiasEmpleado.length > 0){
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
           .then((response) => {
-            console.log('Respuesta de assignRoles')
             this.getRoles()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            console.log(error)
             this.showErrorMessage()
           })
         
@@ -268,53 +264,39 @@ export default {
       }
     },
     saveChecksRoles () {
-      console.log(this.selectedCheckRoles)
-      console.log(this.editedItem)
       let authorities = []
       for(let authority of this.editedItem.authorities){
         authorities.push(authority.idRol)
       }
-      console.log(authorities)
       let insertRoles = []
       for(let idRole of this.selectedCheckRoles){
         if(!authorities.includes(idRole)){
           insertRoles.push(idRole)
         }
       }
-
-      console.log('roles to insert')
-      console.log(insertRoles)
       let deleteRoles = []
       for(let authority of authorities){
         if(!this.selectedCheckRoles.includes(authority)) { 
           deleteRoles.push(authority)
         }
       }
-
-      console.log('roles to delete')
-      console.log(deleteRoles)
-
       if(insertRoles.length > 0 || deleteRoles.length > 0){
 
         rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
             .then((response) => {
-              console.log('assignRolesToEmployee response')
 
               rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
                 .then((response) => {
-                  console.log('deleteRolesFromEmployee response')
                   this.showSuccessMessage(this.$t('lEditAlert'))
                   this.getRoles()
                 })
                 .catch((error) => {
-                  console.log(error)
                   this.showErrorMessage()
                   this.getRoles()
                 })
 
             })
             .catch((error) => {
-              console.log(error)
               this.showErrorMessage()
             })
       }else{
@@ -324,31 +306,22 @@ export default {
 
     },
     getRoles () {
-      console.log('getRoles')
       this.elements = []
       rolesService.retrieveRolesExcept(8)
         .then((response) => {
-          console.log('getRoles response')
           this.elements = this.transformData(response.data)
-          console.log(this.elements)
         })
         .catch((error) => {
-          console.log(error)
           this.showErrorMessage()
         })
     },
     returnEmpleadosForSelected(){
-      console.log('returnEmpleadosForSelected')
-      console.log(this.selectedRole)
       this.assignElements = []
       rolesService.retrieveRolesExcept(this.selectedRole)
           .then((response) => {
-          console.log('returnEmpleadosForSelected response')
           this.assignElements = this.transformData(response.data)
-          console.log(this.assignElements)
         })
         .catch((error) => {
-          console.log(error)
           this.showErrorMessage()
         }) 
     },

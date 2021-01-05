@@ -57,7 +57,7 @@
                           <v-col cols="auto">
                             <v-text-field
                                 v-model.trim="editedItem.apellido1"
-                                :label="$t('lLastName1')"
+                                :label="$t('lSurname')"
                                 type="text"
                                 :rules="[rules.length60ValidationMax]"
                             ></v-text-field>
@@ -65,7 +65,7 @@
                           <v-col cols="auto">
                             <v-text-field
                                 v-model.trim="editedItem.apellido2"
-                                :label="$t('lLastName2')"
+                                :label="$t('lSecondSurname')"
                                 type="text"
                                 :rules="[rules.length60ValidationMax]"
                             ></v-text-field>
@@ -312,8 +312,8 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '15%' },
-        { text: this.$t('lLastName1'), value: 'apellido1', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lLastName2'), value: 'apellido2', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lSurname'), value: 'apellido1', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lSecondSurname'), value: 'apellido2', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lClient'), value: 'cliente.nombre', align: 'start', sortable: true, filterable: true, width: '45%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],

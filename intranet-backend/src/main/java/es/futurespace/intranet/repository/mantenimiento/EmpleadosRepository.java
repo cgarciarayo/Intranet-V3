@@ -8,6 +8,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.math.BigDecimal;
+import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -26,6 +28,33 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query(value = "Select new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
   EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  @Modifying
+  @Query(value = "UPDATE EmEmpleados e SET e.tarjeta = :tarjeta, e.horasSemanales = :horasSemanales," +
+          " e.fechaAltaCia = :fechaAltaCia, e.fechaBajaCia = :fechaBajaCia, e.nombre = :nombre," +
+          " e.primerApellido = :primerApellido, e.segundoApellido = :segundoApellido, e.email = :email," +
+          " e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones," +
+          " e.idCiaManager = :idCiaManager, e.diasVacaciones = :diasVacaciones," +
+          " e.diasVacacionesPasado = :diasVacacionesPasado, e.diasVacacionesFuturo = :diasVacacionesFuturo," +
+          " e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.idCiaEmpleado = :idCiaEmpleado")
+  void updateEmployee(@Param("idCiaEmpleado") Integer idDocumento,
+                      @Param("tarjeta") String tarjeta,
+                      @Param("horasSemanales") BigDecimal horasSemanales,
+                      @Param("fechaAltaCia") Date fechaAltaCia,
+                      @Param("fechaBajaCia") Date fechaBajaCia,
+                      @Param("nombre") String nombre,
+                      @Param("primerApellido") String primerApellido,
+                      @Param("segundoApellido") String segundoApellido,
+                      @Param("email") String email,
+                      @Param("idPuesto") Integer idPuesto,
+                      @Param("idOficina") Integer idOficina,
+                      @Param("excluidoNotificaciones") boolean excluidoNotificaciones,
+                      @Param("idCiaManager") Integer idCiaManager,
+                      @Param("diasVacaciones") Integer diasVacaciones,
+                      @Param("diasVacacionesPasado") Integer diasVacacionesPasado,
+                      @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
+                      @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
 
 
   /////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\
@@ -70,7 +99,13 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           + " ORDER BY e.idCiaEmpleado ASC")
   List<EmEmpleados> findEmpleadosWithMoreThanUserRole();
 
+  @Query(value = "SELECT e.diasVacacionesTotales FROM EM_EMPLEADOS e " +
+          "WHERE(idCiaEmpleado = :idCiaEmpleado);", nativeQuery = true)
+  Integer findVacationsTotalAvailableEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+  @Query(value = "SELECT e.diasVacaciones FROM EM_EMPLEADOS e " +
+          "WHERE(idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
+  Integer findNumPendingVacationsEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
 }
