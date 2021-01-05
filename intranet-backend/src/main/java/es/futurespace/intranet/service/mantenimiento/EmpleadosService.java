@@ -32,4 +32,8 @@ public interface EmpleadosService {
     List<EmEmpleados> getAllEmpleadosManagerById(Integer idManager) throws IntranetException;
 
     Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> Manager) throws IntranetException;
+
+    Integer findNumTotalVacationsAvailableByEmpleado();
+
+    Integer findNumPendingVacationsByEmpleado();
 }

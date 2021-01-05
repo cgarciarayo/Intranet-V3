@@ -318,6 +318,30 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     }
 
+    public Integer findNumTotalVacationsAvailableByEmpleado() {
+        Integer numVacationsAvailable;
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        try {
+            numVacationsAvailable = empleadosRepository.findVacationsTotalAvailableEmployee(idCiaEmpleado);
+        } catch (Exception e) {
+            log.error("Error getting num vacations available employees");
+            throw e;
+        }
+        return numVacationsAvailable;
+    }
+
+    public Integer findNumPendingVacationsByEmpleado() {
+        Integer pendinVacations;
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        try {
+            pendinVacations = empleadosRepository.findNumPendingVacationsEmployee(idCiaEmpleado);
+        } catch (Exception e) {
+            log.error("Error getting num vacations consumed employees");
+            throw e;
+        }
+        return pendinVacations;
+    }
+
     private void validateidManager(List<Integer> idManager) throws IntranetException{
         for(Integer id: idManager){
             if (id == null || id <0) {

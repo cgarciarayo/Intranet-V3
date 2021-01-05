@@ -394,4 +394,47 @@ public class EmpleadosController {
         }
     }
 
+    /**
+     * GET /empleados/vacacionesDisponibles
+     *
+     * @return vacationsTotalAvailable el numero de vacaciones total disponible anualmente por el empleado
+     */
+    @RequestMapping(value = "/empleados/vacacionesDisponibles",
+            method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public Integer getNumTotalVacationsAvailable() {
+        long startTime = System.currentTimeMillis();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - all numTotalVacacionesAvailable", userLoggedIn, RequestMethod.GET);
+        Integer vacationsTotalAvailable;
+        vacationsTotalAvailable = empleadosService.findNumTotalVacationsAvailableByEmpleado();
+        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
+        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        return vacationsTotalAvailable;
+    }
+
+    /**
+     * GET /empleados/vacacionesConsumidas
+     *
+     * @return vacationsConsumed el numero de vacaciones consumidas por el empleado
+     */
+    @RequestMapping(value = "/empleados/vacacionesConsumidas",
+            method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public Integer getNumVacationsConsumed() {
+        long startTime = System.currentTimeMillis();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - all numVacacionesAvailable", userLoggedIn, RequestMethod.GET);
+        Integer vacationsConsumed;
+        Integer vacationsTotalAvailable;
+        Integer pendingVacations;
+        vacationsTotalAvailable = empleadosService.findNumTotalVacationsAvailableByEmpleado();
+        pendingVacations = empleadosService.findNumPendingVacationsByEmpleado();
+        vacationsConsumed = vacationsTotalAvailable - pendingVacations;
+        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
+        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        return vacationsConsumed;
+    }
+
+
 }

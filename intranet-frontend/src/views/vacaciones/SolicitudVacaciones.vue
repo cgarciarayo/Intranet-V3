@@ -15,7 +15,7 @@
                   <v-card-title>
                     <v-icon large>event</v-icon>
                     <v-card-title style="font-size:3ex">
-                      <span>{{ $t('tListRequests') }} - {{this.elements[0].idCiaEmpleado}}</span>
+                      <span>{{ $t('tListRequests') }}</span>
                   </v-card-title>
                   <v-spacer></v-spacer>
                   <v-btn 
@@ -63,11 +63,19 @@
               </v-card-text>
             </v-card-title>
             <v-card-text align="center">
-            <v-progress-circular justify="center"
+              <template v-if="this.totalDays==-1">
+                <v-progress-circular justify="center"
                   :size="60"
                   color="primary"
                   indeterminate
-            ></v-progress-circular>
+                ></v-progress-circular>
+              </template>
+              <template v-else>
+                <span style="color:black">
+                  <span style="font-size:10ex">{{ this.consumedDays }}</span>
+                </span>
+                <span style="font-size:5ex">/{{ this.totalDays }}</span>
+              </template>
             </v-card-text>
           </v-card>
         </v-col>
@@ -75,7 +83,71 @@
       </template>
       <!-- Calendario para solicitar los días de vacaciones -->
       <template v-else>
-        
+        <v-row>
+          <v-col cols="12" md="12">
+            <v-card tile elevation="4" align="right">
+              <div class="ma-5" style="font-size:3ex" align="center">
+                <span>{{ "Días especiales" }}</span>
+              </div>
+              <v-row style="width:100%; margin:auto" align="center">
+                <v-col class="text-center pa-3">
+                  Días Validados/Disfrutados
+                  <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+                </v-col>
+                <v-col class="text-center pa-3">
+                  Días solicitados
+                  <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+                </v-col>
+                <v-col class="text-center pr-0">
+                  Días Future
+                  <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+                </v-col>
+                <v-col  class="text-center pl-0 pr-0">
+                  Días Festivos
+                  <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+                </v-col>
+                <v-col class="text-center pl-0 pr-0">
+                  Caducidad
+                  <span id="span" style="background-color:white; border: 1px solid #000000; padding-left:19px; margin-left:5px" ></span>
+                </v-col>
+              </v-row>
+              <div class="ma-5 mt-0">
+                <v-card elevation="5">
+                  <div v-show="oficina === '1'">
+                    <div class="text-h5 pa-3">Madrid</div>
+                      <Calendar
+                        style="height: 500px"
+                        :data-source="dataSourceMadrid"
+                        :language="language"
+                        :min-date="minDate"
+                        :max-date="maxDate"
+                        :enable-range-selection="true"
+                        render-style="background"
+                        :round-range-limits="true"
+                        :enable-context-menu="true"
+                        @click-day="diaSeleccionado"
+                      >
+                      </Calendar>
+                  </div>
+                  <div v-show="oficina === '2'">
+                    <div class="text-h5 pa-3">Cuenca</div>
+                      <Calendar
+                        style="height: 500px"
+                        :data-source="dataSourceCuenca"
+                        :language="language"
+                        :min-date="minDate"
+                        :max-date="maxDate"
+                        render-style="background"
+                        :round-range-limits="true"
+                        @click-day="diaSeleccionado"
+                      >
+                      </Calendar>
+                  </div>
+                </v-card>
+              </div>
+            </v-card>
+          </v-col>
+        </v-row>
       </template>
       <v-card>
         <!-- Personalización de footer de tabla para locale -->
@@ -96,6 +168,8 @@ export default {
     return {
       elements: [],
       datesArray: [],
+      totalDays: -1,
+      consumedDays: -1,
       search: '',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -135,6 +209,30 @@ export default {
       }
       return this.datesArray
     },
+    getTotalVacations () {
+      this.totalDays = -1
+      solicitudVacacionesService.getTotalVacations()
+        .then((response) => {
+          this.totalDays = response.data
+          console.log(this.totalDays)
+        })
+        .catch((error) => {
+          console.log(error)
+          this.showErrorMessage()
+        })
+    },
+    getConsumedVacations () {
+      this.consumedDays = -1
+      solicitudVacacionesService.getConsumedVacations()
+        .then((response) => {
+          this.consumedDays = response.data
+          console.log(this.consumedDays)
+        })
+        .catch((error) => {
+          console.log(error)
+          this.showErrorMessage()
+        })
+    },
     showErrorMessage () {
       this.$swal({
         icon: 'error',
@@ -150,6 +248,8 @@ export default {
   },
   mounted () {
       this.getRequest()
+      this.getTotalVacations()
+      this.getConsumedVacations()
   }
 }
 </script>

@@ -99,7 +99,13 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           + " ORDER BY e.idCiaEmpleado ASC")
   List<EmEmpleados> findEmpleadosWithMoreThanUserRole();
 
+  @Query(value = "SELECT e.diasVacacionesTotales FROM EM_EMPLEADOS e " +
+          "WHERE(idCiaEmpleado = :idCiaEmpleado);", nativeQuery = true)
+  Integer findVacationsTotalAvailableEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+  @Query(value = "SELECT e.diasVacaciones FROM EM_EMPLEADOS e " +
+          "WHERE(idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
+  Integer findNumPendingVacationsEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
 
 }
