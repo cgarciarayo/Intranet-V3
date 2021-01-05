@@ -3,7 +3,6 @@ package es.futurespace.intranet.controller.proyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoServiceNOVALE;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.service.proyectos.ProyectosEmpleadosService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -41,9 +40,6 @@ public class ProyectosEmpleadosResource {
 
     @Autowired
     private ProyectosEmpleadosService proyectosEmpleadosService;
-
-    @Autowired
-    private EmpleadoServiceNOVALE empleadoServiceNOVALE;
 
     @Autowired
     private ProyectoService proyectoService;

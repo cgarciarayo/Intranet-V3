@@ -6,17 +6,15 @@ import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.ProyectosEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectosEmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoServiceNOVALE;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.Mail;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.stereotype.Service;
 
@@ -40,10 +38,7 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
     private ProyectoRepository proyectoRepo;
 
     @Inject
-    private EmpleadoRepository empleadoRepository;
-
-    @Autowired
-    private EmpleadoServiceNOVALE empleadoServiceNOVALE;
+    private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
 
 
     /**
@@ -137,7 +132,7 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
             listAuxLong.add(Long.parseLong(equipoTrabajo.get(i)));
         }
 
-        List<EmEmpleados> empleadosNuevos = empleadoRepository.empleadosPorIds(listAuxLong);
+        List<EmEmpleados> empleadosNuevos = empleadoRepositoryNOVALE.empleadosPorIds(listAuxLong);
         List<ProyectosEmpleados> empleadosProyecto = proyectosEmpleadosRepository.findByIdProyecto(idProyecto);
         List<EmEmpleados> empleadosAnteriores = proyectosEmpleadosRepository.findByIdEmpleadosDelProyecto(idProyecto);
         Proyecto proyecto = proyectoRepo.findProyectoById(idProyecto);
@@ -211,9 +206,9 @@ public class ProyectosEmpleadosServiceImpl implements ProyectosEmpleadosService 
         //Carga en la lista los empleados que no han imputado al proyecto
         for (Long idemp : empleadosEnProyecto) {
             //Si la lista de empleados que no han imputado al proyecto no contiene a los empleados que pertenecen al proyecto, se agregan a la lista de pendientes.
-            if (!empNoHanImputadoprImputado.contains(empleadoServiceNOVALE.findEmpleadoById(idemp))) {
-                empDeProyectoSinImputar.add(empleadoServiceNOVALE.findEmpleadoById(idemp));
-            }
+//            if (!empNoHanImputadoprImputado.contains(empleadoServiceNOVALE.findEmpleadoById(idemp))) {
+//                empDeProyectoSinImputar.add(empleadoServiceNOVALE.findEmpleadoById(idemp));
+//            }
         }
 
         return empDeProyectoSinImputar;

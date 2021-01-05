@@ -11,7 +11,7 @@ import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -57,7 +57,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     private PedidoRepository pedidoRepository;
 
     @Inject
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
 
     @Inject
     private ProyectoRepository proyectoRepository;
@@ -107,7 +107,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
 
                     Pedido pedidoAGuardar = new Pedido();
-                    pedidoAGuardar.setAutor(empleadoRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia()));
+                    pedidoAGuardar.setAutor(empleadoRepositoryNOVALE.findByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia()));
 
                     //Obteción de los datos del proyecto
                     Proyecto proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);

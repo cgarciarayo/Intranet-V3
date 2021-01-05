@@ -59,7 +59,9 @@
                         <v-col cols="auto">
                           <v-select
                             v-model="editedItem.idOficina"
-                            :items="oficinas"
+                            :items="offices"
+                            :item-text="item => item.nombre"
+                            item-value="idOficina"
                             :label="$t('lOffice')"
                             append-icon="mdi-office-building-marker-outline"
                           ></v-select>
@@ -119,7 +121,10 @@
 
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
+import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
+
+const originView = 'cmDocumentos'
 
 export default {
   name: 'documents',
@@ -143,7 +148,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', sortable: false }
       ],
       rules: validations,
-      oficinas: [{ text: this.$t('lAll'), value: 0 }, { text: 'Madrid', value: 1 }, { text: 'Cuenca', value: 2 }],
+      offices: [],
       search: ''
     }
   },
@@ -157,7 +162,6 @@ export default {
   },
   methods: {
     getDocuments () {
-      const originView = 'cmDocumentos'
 
       comunicacionService.getDocuments(originView)
         .then((response) => {
@@ -167,6 +171,16 @@ export default {
         .catch((error) => {
           console.log(error)
         })
+    },
+    getAllOffices() {
+      oficinasService.getAllOffices(originView)
+          .then((response) => {
+            console.log(response)
+            this.offices = response.data
+          })
+          .catch((error) =>{
+            console.log(error)
+          })
     },
     parseDate (date) {
       if (!date) return null
@@ -278,6 +292,7 @@ export default {
   },
   mounted () {
     this.getDocuments()
+    this.getAllOffices()
   }
 }
 </script>

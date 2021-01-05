@@ -18,7 +18,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectosEmpleadosRepository;
@@ -79,7 +79,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     private ImputacionHorasRepository imputacionHorasRepository;
 
     @Inject
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadoRepositoryNOVALE empleadoRepository;
 
     @Inject
     private ProyectoRepository proyectoRepo;

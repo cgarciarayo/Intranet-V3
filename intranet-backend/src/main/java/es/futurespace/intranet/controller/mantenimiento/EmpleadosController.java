@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import com.sun.mail.iap.Response;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -12,21 +11,16 @@ import es.futurespace.intranet.service.mantenimiento.EmpleadosService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.InputStreamResource;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.View;
 
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
+import java.net.URI;
 import java.net.URISyntaxException;
-import java.sql.Date;
 import java.util.*;
 
 /**
@@ -38,17 +32,19 @@ public class EmpleadosController {
 
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
+    private static final String EMPLOYEES = "EmEmpleados";
 
     @Autowired
     EmpleadosService empleadosService;
 
     @Autowired
-    private EmpleadosRepository empleadosRepository;
+    EmpleadosRepository empleadosRepository;
 
     @Autowired
     private EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
-    //////////////////////////////////////////////////////////////////////////////////////
+
+    //////////////////////////////////////////////// Revisado //////////////////////////////////////
 
     @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam boolean actives)
@@ -75,8 +71,42 @@ public class EmpleadosController {
 
     }
 
-//    @PostMapping(value = "/empleado/update",produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity
+    @PostMapping(value = "/empleado/update",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity <EmEmpleados> updateEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
+
+        if (userUidCia == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            log.info("[{}] {} - update employee with idCia:{}", userLoggedIn, RequestMethod.POST, idCiaEmpleado);
+
+            EmEmpleados result = empleadosService.updateEmployee(empleado, userUidCia, userLoggedIn);
+
+            return ResponseEntity.created(new URI("/api/empleado/update" + result.getIdCiaEmpleado()))
+                    .headers(HeaderUtil.createEntityUpdateAlert
+                            (EMPLOYEES, result.getIdCiaEmpleado().toString()))
+                    .body(result);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
 
 
     @GetMapping(value = "/empleados/puesto",
@@ -91,7 +121,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] {} - all employees with position id:{}", userLoggedIn, RequestMethod.GET, idPuesto);
+        log.info("[{}] {} - get all employees with position id:{}", userLoggedIn, RequestMethod.GET, idPuesto);
 
         try{
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
@@ -105,38 +135,33 @@ public class EmpleadosController {
         }
     }
 
+    @GetMapping(value = "/empleados/managers",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getAllManagers() throws IntranetException {
 
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info("[{}] {} -  get all managers", userLoggedIn, RequestMethod.GET);
+
+        try {
+            List<EmEmpleados> managers = empleadosService.getAllManager();
+            return  new ResponseEntity<>(managers,httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
 
     /////////////////////////////////////////////////////////////////////////////////////
 
-
-
-
-//    /**
-//     * GET /empleados/empleadosPM : Get al empleados that are PM
-//     *  @return ResponseEntity with status 200 (OK) + list of empleadosPM
-//     *          ResponseEntity with status 500 (Internal Server Error) or
-//     * */
-//    @RequestMapping(value = "/empleados/empleadosPM",
-//            method = RequestMethod.GET,
-//            produces = MediaType.APPLICATION_JSON_VALUE)
-//    // @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_MANAGER, ROLE_RESP_COMERCIAL, ROLE_VALIDADOR')")
-//    public ResponseEntity<List<EmEmpleados>> getEmpleadosPM()  {
-//        String trid = SecurityUtils.getCurrentUserLogin();
-//        log.info("[{}] {} - all empleadosPM", trid, RequestMethod.GET);
-//        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-//        try{
-//            List<EmEmpleados> empleadosPM = empleadosRepository.findEmpleadoByIdPuesto(12);
-//            httpStatus = HttpStatus.OK;
-//            return new ResponseEntity<>(empleadosPM, httpStatus);
-//        } catch (Exception e){
-//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-//            return new ResponseEntity<>(httpStatus);
-//        } finally{
-//            log.info("[{}] Response {}", trid, httpStatus);
-//        }
-//    }
 
     /**
      * GET  /empleados/email/:email : get the "idEmpleadoCia" empleado.
@@ -175,6 +200,8 @@ public class EmpleadosController {
 
     }
 
+
+    // ELIMINAR, SE SUSTITUYE por 'getAllManagers' ESTÁ EN REVISADOS
     /**
      * GET / empleadosDeManager / Manager
      * @return Manager de la base de datos

@@ -4,7 +4,6 @@ import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleado.EmpleadoServiceNOVALE;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -31,10 +30,6 @@ public class ProyectoResource {
 
     @Autowired
     private ProyectoService proyectoService;
-
-    @Autowired
-    private EmpleadoServiceNOVALE empleadoServiceNOVALE;
-
 
     public ProyectoResource() {
     }

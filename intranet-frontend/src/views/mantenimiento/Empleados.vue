@@ -127,7 +127,7 @@
                         <v-text-field
                             v-model="editedItem.primerApellido"
                             :rules="[rules.required,rules.notEmptyText]"
-                            label="Primer Apellido"
+                            :label="$t('lSurname')"
                             :placeholder="$t('lRequiredPlaceholder')"
                             append-icon="mdi-account-outline"
                         ></v-text-field>
@@ -136,7 +136,7 @@
                       <v-col>
                         <v-text-field
                             v-model="editedItem.segundoApellido"
-                            label="Segundo Apellido"
+                            :label="$t('lSecondSurname')"
                             append-icon="mdi-account-outline"
                         ></v-text-field>
                       </v-col>
@@ -157,8 +157,11 @@
                         <v-select
                             v-model="editedItem.idPuesto"
                             :items="positions"
+                            :item-text="item => item.nombre"
+                            item-value="idPuesto"
                             :label="$t('lPosition')"
                             :placeholder="$t('lRequiredPlaceholder')"
+                            :rules="[rules.required]"
                             append-icon="mdi-graph-outline"
                         ></v-select>
                       </v-col>
@@ -167,14 +170,17 @@
                         <v-select
                             v-model="editedItem.idOficina"
                             :items="offices"
+                            :item-text="item => item.nombre"
+                            item-value="idOficina"
                             :label="$t('lOffice')"
                             :placeholder="$t('lRequiredPlaceholder')"
+                            :rules="[rules.required]"
                             append-icon="mdi-office-building-marker-outline"
                         ></v-select>
                       </v-col>
                     </v-row>
                     <v-row>
-                      <v-col>
+                      <v-col cols="4">
                         <v-text-field
                             v-model="decryptedActualBankAccountSliced"
                             label="Núm. Cuenta Bancaria"
@@ -187,7 +193,7 @@
 
                       <v-col cols="auto" class="ml-5">
                         <v-checkbox
-                            v-model="editedItem.excluirNotificaciones"
+                            v-model="editedItem.excluidoNotificaciones"
                             label="Excluir de Notificaciones"
                             append-icon="mdi-bell-remove-outline"
                         >
@@ -197,18 +203,21 @@
                     </v-row>
                     <v-divider class="my-3"></v-divider>
                     <v-row>
-                      <v-col cols="auto" class="">
+                      <v-col>
                         <v-select
-                            :rules="[rules.required]"
                             v-model="editedItem.idCiaManager"
-                            :item-text="item => item.idCiaEmpleado+'-'+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                            :items="managers"
+                            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                            item-value="idCiaEmpleado"
                             label="Manager"
                             type="number"
-                            :items="managers"
                             :placeholder="$t('lRequiredPlaceholder')"
+                            :rules="[rules.required]"
                         >
                         </v-select>
                       </v-col>
+                      <v-spacer></v-spacer>
+                      <v-spacer></v-spacer>
                     </v-row>
                   </v-container>
                 </v-card-text>
@@ -236,6 +245,8 @@
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import { empleadosManager } from '@/services/mantenimiento/empleadosManager.service'
+import { puestosService } from '@/services/mantenimiento/puestos.service'
+import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from "@/mixins/CryptoUtilsAES";
 
@@ -290,7 +301,7 @@ export default {
   },
   methods: {
     getEmployees (actives) {
-      empleadosService.getAllEmpleados(actives)
+      empleadosService.getAllEmployees(actives)
           .then((response) => {
             console.log(response)
             this.employees = response.data
@@ -299,8 +310,8 @@ export default {
             console.log(error)
           })
     },
-    getAllManagerList () {
-      empleadosManager.getAllEmpleadosManager()
+    getManagers () {
+      empleadosService.getAllManagers()
           .then((response) => {
             console.log(response)
             this.managers = response.data
@@ -321,6 +332,27 @@ export default {
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
+          })
+    },
+    getPositions() {
+      puestosService.retrievePositions(false)
+          .then((response) => {
+            console.log(response)
+            this.positions = response.data
+          })
+          .catch((error) =>{
+            console.log(error)
+          })
+    },
+    getAllOffices() {
+      let originView = 'empleados'
+      oficinasService.getAllOffices(originView)
+          .then((response) => {
+            console.log(response)
+            this.offices = response.data
+          })
+          .catch((error) =>{
+            console.log(error)
           })
     },
     splitAccountParts (accountBank) {
@@ -347,8 +379,8 @@ export default {
       if (this.$refs.form.validate()) {
         this.dialog = false
 
-        if (editedItem.idEmpleado != null) {
-          this.updateVideo(editedItem)
+        if (editedItem.idCiaEmpleado != null) {
+          this.updateEmployee(editedItem)
         } else {
           this.newVideo(editedItem)
         }
@@ -406,26 +438,26 @@ export default {
     //         })
     //       })
     // },
-    // updateVideo (editedItem) {
-    //   comunicacionService.updateVideo(editedItem)
-    //       .then((response) => {
-    //         console.log(response)
-    //         this.getVideos()
-    //         this.$swal({
-    //           icon: 'success',
-    //           title: this.$t('tOkAlert'),
-    //           text: this.$t('lEditAlert')
-    //         })
-    //       })
-    //       .catch((error) => {
-    //         console.log(error)
-    //         this.$swal({
-    //           icon: 'error',
-    //           title: this.$t('tErrorAlert'),
-    //           text: this.$t('lErrorAlert')
-    //         })
-    //       })
-    // },
+    updateEmployee (editedItem) {
+      empleadosService.updateEmployee(editedItem)
+          .then((response) => {
+            console.log(response)
+            this.getEmployees(this.filterActive)
+            this.$swal({
+              icon: 'success',
+              title: this.$t('tOkAlert'),
+              text: this.$t('lEditAlert')
+            })
+          })
+          .catch((error) => {
+            console.log(error)
+            this.$swal({
+              icon: 'error',
+              title: this.$t('tErrorAlert'),
+              text: this.$t('lErrorAlert')
+            })
+          })
+    },
     // deleteVideo (item) {
     //   const idVideo = item.idVideo
     //
@@ -452,6 +484,9 @@ export default {
   },
   mounted () {
     this.getEmployees(this.filterActive)
+    this.getManagers()
+    this.getPositions()
+    this.getAllOffices()
     // this.getAllManagerList()
   }
 }

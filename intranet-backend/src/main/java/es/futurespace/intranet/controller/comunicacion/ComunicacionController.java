@@ -26,7 +26,7 @@ public class ComunicacionController {
 
     private static final Logger log = LogManager.getLogger(ComunicacionController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String DOCUMENTS = "CmDocuments";
+    private static final String DOCUMENTS = "CmDocumentos";
     private static final String VIDEOS = "CmVideos";
 
 

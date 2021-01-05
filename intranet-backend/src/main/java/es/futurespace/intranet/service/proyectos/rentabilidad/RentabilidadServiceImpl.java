@@ -13,7 +13,7 @@ import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEjecucionesRepository;
@@ -70,7 +70,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     private EntityManager em;
 
     @Autowired
-    private EmpleadoRepository empleadoRepository;
+    private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
 
     @Autowired
     private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
@@ -269,10 +269,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getCategoriaEnFechaIAS", trid);
 
-        Long categoriaActual = empleadoRepository.findTipoCategoria(idCiaEmpleado);
+        Long categoriaActual = empleadoRepositoryNOVALE.findTipoCategoria(idCiaEmpleado);
 
         //Buscar en histórico cambio en tipo categoria con fecha modificación menor a la fecha de la ia
-        Long categoriaHistorico = empleadoRepository.findTipoCategoriaHistorico(idCiaEmpleado, categoriaActual, fechaActividad);
+        Long categoriaHistorico = empleadoRepositoryNOVALE.findTipoCategoriaHistorico(idCiaEmpleado, categoriaActual, fechaActividad);
 
         if(categoriaHistorico != null){
             return categoriaHistorico;
@@ -370,7 +370,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         if(hijoBDD != null) {
             if (hijoBDD.getValorOferta() != proyectoDTO.getEstadosRentabilidad().getValorOferta() && !ofertaHijosTotal.equals(ofertaPadre)) {
                 Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
-                EmEmpleados directorUnidadEjecucion = empleadoRepository.findByIdCiaEmpleado(idCiaDirector);
+                EmEmpleados directorUnidadEjecucion = empleadoRepositoryNOVALE.findByIdCiaEmpleado(idCiaDirector);
                 String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
                         proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
                 String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
@@ -380,7 +380,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             }
         } else if(!ofertaHijosTotal.equals(ofertaPadre)){
             Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
-            EmEmpleados directorUnidadEjecucion = empleadoRepository.findEmpleadoById(idCiaDirector);
+            EmEmpleados directorUnidadEjecucion = empleadoRepositoryNOVALE.findEmpleadoById(idCiaDirector);
             String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
                     proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
             String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),

@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -12,12 +13,9 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.util.*;
 
 @Service
 public class EmpleadosServiceImpl implements EmpleadosService{
@@ -97,6 +95,63 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw e;
         }
     }
+
+    public EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn)
+            throws IntranetException {
+        try{
+            Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
+            EmEmpleados employeeToUdpate = getEmployeeToUpdate(idCiaEmpleado);
+
+            if(employeeToUdpate != null){
+
+                //validateEmployee(empleado,userLoggedIn);
+
+                String tarjeta = empleado.getTarjeta();
+                BigDecimal horasSemanales = empleado.getHorasSemanales();
+                Date fechaAltaCia = empleado.getFechaAltaCia();
+                Date fechaBajaCia = empleado.getFechaBajaCia();
+                String nombre = empleado.getNombre();
+                String primerApellido = empleado.getPrimerApellido();
+                String segundoApellido = empleado.getSegundoApellido();
+                String email = empleado.getEmail();
+                Integer idPuesto = empleado.getIdPuesto();
+                Integer idOficina = empleado.getIdOficina();
+                boolean excluidoNotificaciones = empleado.isExcluidoNotificaciones();
+                Integer idCiaManager = empleado.getIdCiaManager();
+                Integer diasVacaciones = empleado.getDiasVacaciones();
+                Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+                Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
+
+                empleadosRepository.updateEmployee(idCiaEmpleado, tarjeta, horasSemanales, fechaAltaCia, fechaBajaCia,
+                        nombre, primerApellido, segundoApellido, email, idPuesto, idOficina, excluidoNotificaciones,
+                        idCiaManager, diasVacaciones, diasVacacionesPasado, diasVacacionesFuturo, userUidCia);
+
+                log.info("Employee updated");
+            }
+            return empleado;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    private EmEmpleados getEmployeeToUpdate(Integer idCiaEmpleado) throws IntranetException {
+        EmEmpleados employeeAux;
+        EmEmpleados employeeToUpdate = null;
+        try {
+            employeeAux = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            if (employeeAux != null){
+                employeeToUpdate = employeeAux;
+            }
+        } catch (Exception e){
+            log.error("Employee not found. Send ID:{}", idCiaEmpleado, e);
+            throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
+        }
+        return employeeToUpdate;
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
     /**
@@ -196,6 +251,71 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    // Pendiente de implementar
+    private void validateEmployee (EmEmpleados empleado, String userLoggedIn) throws IntranetException{
+
+        String tarjeta = empleado.getTarjeta();
+        BigDecimal horasSemanales = empleado.getHorasSemanales();
+        Date fechaAltaCia = empleado.getFechaAltaCia();
+        Date fechaBajaCia = empleado.getFechaBajaCia();
+        String nombre = empleado.getNombre();
+        String primerApellido = empleado.getPrimerApellido();
+        String email = empleado.getEmail();
+        Integer idPuesto = empleado.getIdPuesto();
+        Integer idOficina = empleado.getIdOficina();
+        Integer idCiaManager = empleado.getIdCiaManager();
+
+        if(tarjeta == null && fechaBajaCia != null){
+            log.error("[{}] card is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+
+        if(horasSemanales == null){
+            log.error("[{}] card is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+
+        if(fechaAltaCia == null){
+            log.error("[{}] card is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+        if(nombre == null){
+            log.error("[{}] name is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+        if(primerApellido == null){
+            log.error("[{}] surname is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+
+        if(email == null){
+            log.error("[{}] email is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+
+        if(idPuesto == null){
+            log.error("[{}] position id is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+
+        if(idOficina == null){
+            log.error("[{}] office id is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+
+
     }
 
     private void validateidManager(List<Integer> idManager) throws IntranetException{
