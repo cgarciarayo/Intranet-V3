@@ -93,7 +93,7 @@ export default {
   },
   methods: {
     retrieveEmpleados () {
-      empleadosService.getAllEmpleados(true)
+      empleadosService.getAllEmployees(true)
           .then((response) => {
             this.empleados = response.data
           })
