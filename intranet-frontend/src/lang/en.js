@@ -69,6 +69,7 @@ const messages = {
     lHours: 'Hours',
     lInitialDate: 'Initial Date',
     lInitialHour: 'Initial Hour',
+    lInvalidForm: 'Invalid Form',
     lKey: 'Key',
     lLastName: 'Last Name',
     lLastName1: 'First Lastname',
