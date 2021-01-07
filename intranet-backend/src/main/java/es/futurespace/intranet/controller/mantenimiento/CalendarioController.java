@@ -73,9 +73,6 @@ public class CalendarioController {
         try{
             List<ClCalendario> createdCalendario = calendarioService.createDia(dias, userLoggedIn);
             return new ResponseEntity<>(createdCalendario, httpStatus);
-//                    .created(new URI("/api/clCalendario/" + createdCalendario))
-//                    .headers(HeaderUtil.createEntityCreationAlert("clCalendario",
-//                            createdCalendario.toString())).body(createdCalendario);
         } catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),

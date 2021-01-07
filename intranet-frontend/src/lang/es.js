@@ -75,6 +75,7 @@ const messages = {
     lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
     lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
     lFooterOf: 'de',
+    lHolidayExpiration: 'fecha límite de solicitud vacaciones',
     lHours: 'Horas',
     lInitialDate: 'Fecha de Inicio',
     lInitialHour: 'Hora de Inicio',

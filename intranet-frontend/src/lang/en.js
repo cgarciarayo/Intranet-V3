@@ -66,6 +66,7 @@ const messages = {
     lFilterRequest: 'Filter by init date, end date, description or state',
     lFilerValores: 'Filter by Descripction o el Type',
     lFooterOf: 'of',
+    lHolidayExpiration: 'limit date of holiday application',
     lHours: 'Hours',
     lInitialDate: 'Initial Date',
     lInitialHour: 'Initial Hour',

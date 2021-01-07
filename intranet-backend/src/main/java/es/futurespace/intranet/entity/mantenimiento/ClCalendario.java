@@ -14,10 +14,10 @@ public class ClCalendario {
     @Column(name = "idCalendario", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCalendario;
-    //
+    //@Temporal(TemporalType.DATE) Fecha de inicio de las jornadas/dias
     @Column(name = "fechaInicio", nullable = false)
     private java.sql.Date fechaInicio;
-    //@Temporal(TemporalType.DATE)
+    //@Temporal(TemporalType.DATE) Fecha de fin de las jornadas/dias
     @Column(name = "fechaFin", nullable = false)
     private java.sql.Date fechaFin;
     //Nombre de los dias
@@ -41,7 +41,6 @@ public class ClCalendario {
     //Ultimo usuario que modifico el dia/s
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
 
     //GETTERS Y SETTERS
 

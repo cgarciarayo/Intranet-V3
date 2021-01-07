@@ -26,134 +26,135 @@
             </v-col>
           </div>
         </v-card-title>
-        <hr class="mx-5 mb-3">
+<!--        <hr class="mx-5 mb-3">-->
 
-        <div v-show="oficinaSeleccionada !== ''">
-          <v-row style="width:95%; margin:auto" align="center">
-            <v-col cols="2">
-              <label class="">Tipo de día</label>
-              <v-select
-                  class="pt-3 text-left"
-                  v-model="tipoDeDiaSeleccionado"
-                  :items="tipoDeDia"
-                  item-text="nombre"
-                  item-value="color"
-                  :rules="[v => !!v || 'Item is required']"
-                  :label="$t('lDay')"
-                  return-object
-                  outlined
-                  single-line
-              >
-              </v-select>
-            </v-col>
-            <v-col cols="2">
-              <label class="">{{ $t('lNumberOfHours') }}</label>
-              <v-text-field
-                  v-model="numeroHoras"
-                  :rules="[rules.validations.required, rules.validations.maxLength2]"
-                  class="pt-3"
-                  outlined
-                  :label="$t('lHours')"
-              >
-              </v-text-field>
-            </v-col>
+          <v-form ref="form" v-show="oficinaSeleccionada !== ''">
+            <v-row style="width:95%; margin:auto" align="center">
+              <v-col>
+                <label class="">{{ $t('lTypeOfDay') }}</label>
+                <v-select
+                    class="pt-3 text-left"
+                    v-model="tipoDeDiaSeleccionado"
+                    :items="tipoDeDia"
+                    item-text="nombre"
+                    item-value="color"
+                    :label="$t('lDay')"
+                    return-object
+                    outlined
+                    single-line
+                    required
+                >
+                </v-select>
+              </v-col>
+              <v-col>
+                <label class="">{{ $t('lNumberOfHours') }}</label>
+                <v-text-field
+                    v-model="numeroHoras"
+                    class="pt-3"
+                    outlined
+                    :label="$t('lHours')"
+                >
+                </v-text-field>
+              </v-col>
 
-            <v-col class="text-center pa-3" >
-              {{  $t('lWorkingScheduleNormal') }}
-              <span style="background-color:#E3DAF7; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center pa-3">
-              {{  $t('lWorkingScheduleIntensive') }}
-              <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center pa-3">
-              {{  $t('lWorkingScheduleReduced') }}
-              <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center pr-0">
-              {{ $t('lDayFuture') }}
-              <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col  class="text-center pl-0 pr-0">
-              {{ $t('lDayFestive') }}
-              <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center pl-0 pr-0">
-              {{ $t('lExpiration') }}
-              <span id="span" style="background-color:white; border: 1px solid #000000; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-          </v-row>
+              <v-col class="text-center pa-3" >
+                {{  $t('lWorkingScheduleNormal') }}
+                <span style="background-color:#E3DAF7; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pa-3">
+                {{  $t('lWorkingScheduleIntensive') }}
+                <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pa-3">
+                {{  $t('lWorkingScheduleReduced') }}
+                <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pr-0">
+                {{ $t('lDayFuture') }}
+                <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col  class="text-center pl-0 pr-0">
+                {{ $t('lDayFestive') }}
+                <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pl-0 pr-0">
+                {{ $t('lExpiration') }}
+                <span id="span" style="background-color:white; border: 1px solid #546E7A; padding-left:19px; margin-left:5px" ></span>
+              </v-col>
+            </v-row>
 
-          <div class="ma-5 mt-0">
-          <v-card elevation="5">
-            <div v-show="oficinaSeleccionada === '1'">
-              <div class="text-h5 pa-3">{{ $t('tMadrid') }}</div>
-              <Calendar
-                  style="height: 500px"
-                  :data-source="dataSource"
-                  :language="language"
-                  :min-date="previusYear"
-                  :max-date="nextYear"
-                  :disabled-week-days="[0,6]"
-                  :enable-range-selection="true"
-                  render-style="background"
-                  :enable-context-menu="true"
-                  @click-day="clickDay"
-              >
-              </Calendar>
+
+
+            <div class="ma-5 mt-0">
+              <v-card elevation="5">
+                <div v-show="oficinaSeleccionada === '1'">
+                  <div class="text-h5 pa-3">{{ $t('tMadrid') }}</div>
+                  <Calendar
+                      style="height: 500px"
+                      :data-source="dataSource"
+                      :language="language"
+                      :min-date="previusYear"
+                      :max-date="nextYear"
+                      :disabled-week-days="[0,6]"
+                      :enable-range-selection="true"
+                      render-style="background"
+                      :enable-context-menu="true"
+                      @click-day="clickDay"
+                  >
+                  </Calendar>
+                </div>
+                <div v-show="oficinaSeleccionada === '2'">
+                  <div class="text-h5 pa-3">{{ $t('tCuenca') }}</div>
+                  <Calendar
+                      style="height: 500px"
+                      :data-source="dataSource"
+                      :language="language"
+                      :min-date="previusYear"
+                      :max-date="nextYear"
+                      :disabled-week-days="[0,6]"
+                      render-style="background"
+                      @click-day="clickDay"
+                  >
+                  </Calendar>
+                </div>
+              </v-card>
             </div>
-            <div v-show="oficinaSeleccionada === '2'">
-              <div class="text-h5 pa-3">Cuenca</div>
-              <Calendar
-                  style="height: 500px"
-                  :data-source="dataSource"
-                  :language="language"
-                  :min-date="previusYear"
-                  :max-date="nextYear"
-                  :disabled-week-days="[0,6]"
-                  render-style="background"
-                  @click-day="clickDay"
-              >
-              </Calendar>
-            </div>
-          </v-card>
-          </div>
-          <v-row>
-            <v-col align="left">
-              <v-btn
-                  class="ma-5"
-              >
-                Cancelar
-              </v-btn>
-            </v-col>
-            <v-col align="right">
-              <v-btn
-                  class="ma-5 mr-0"
-                  color="error"
-                  @click="eliminar"
-              >
-                Eliminar
-              </v-btn>
-              <v-btn
-                  class="ma-5"
-                  color="primary"
-                  @click="validateGuardar"
-              >
-                Guardar
-              </v-btn>
-            </v-col>
-          </v-row>
-        </div>
+            <v-row>
+              <v-col class="col-6">
+                <v-btn
+                    class="ma-5"
+                >
+                  {{ $t('bCancel') }}
+                </v-btn>
+              </v-col>
+              <v-col class="col-6 text-right">
+                <v-btn
+                    class="ma-5 mr-0"
+                    color="error"
+                    @click="eliminar"
+                >
+                  {{ $t('ttDelete') }}
+                </v-btn>
+                <v-btn
+                    class="ma-5"
+                    color="primary"
+                    @click="saveItemConfirm"
+                >
+                  {{ $t('bSave') }}
+                </v-btn>
+              </v-col>
+            </v-row>
+          </v-form>
       </v-card>
     </div>
   </div>
 </template>
 
 <script>
-import Calendar from 'v-year-calendar';
-import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {calendarioService} from "@/services/mantenimiento/calendario.service";
 import validations from '@/mixins/validations'
+import Calendar from 'v-year-calendar';
+import '@/views/mantenimiento/calendario/CalendarioLanguage'
 
 var currentYear = new Date().getFullYear();
 // console.log(Calendar);
@@ -170,10 +171,16 @@ export default {
       eventStartDate: null,
       eventEndDate: null,
       language: "es",
-      numeroHoras: null,
+      numeroHoras: '',
       editedIndex: -1,
+      diasVacaciones: null,
+      dialogCaducidad: false,
+      valido: false,
       rules: {
-        validations: validations,
+        val: validations,
+        // caducidad: value => {
+        //   return (this.valido || this.$t('lInvalidForm'))
+        // },
       },
       day: {
         idCalendario: '',
@@ -240,7 +247,7 @@ export default {
         },
         {
           nombre: 'Caducidad',
-          color: '#000000',
+          color: '#546E7A',
         }
       ],
       // contextMenuItems: [
@@ -268,6 +275,7 @@ export default {
 
   methods: {
     clickDay (diaSeleccionado) {
+      console.log(diaSeleccionado.events)
       let eventos = diaSeleccionado.events
       //compruebo si el dia seleccionado tiene algún evento
       if (eventos.length !== 0) {
@@ -299,7 +307,7 @@ export default {
         }
       }
       //si no está el elemento en el datasource lo inserto
-      if (insertar === true ){
+      if (insertar === true){
         this.dataSource.push(this.day)
         this.diasSeleccionados.push(this.day)
         this.longitudSeleccion += 1
@@ -317,18 +325,23 @@ export default {
     },
 
     validateGuardar () {
+      console.log(this.numeroHoras)
+      console.log(this.numeroHoras.length)
       if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
-          this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') && this.longitudSeleccion === 2 && this.numeroHoras !== null){
+          this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') &&
+          (this.longitudSeleccion===1 || this.longitudSeleccion===2) && this.numeroHoras !== ''){
         this.guardarJornada()
       }
       else if ((this.tipoDeDiaSeleccionado.nombre === 'Dia Future' ||
-          this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo' ||
-          this.tipoDeDiaSeleccionado.nombre === 'Caducidad') && this.numeroHoras !== null) {
+          this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo') && this.numeroHoras !== '') {
         this.guardarDias()
       }
+      else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.longitudSeleccion===1 && this.numeroHoras === ''){
+        this.guardarCaducidad()
+      }
       else {
-        this.showErrorMessage()
+        this.showErrorMessage(this.$t('lErrorAlert'))
       }
     },
 
@@ -350,21 +363,26 @@ export default {
               this.quitarSeleccionados()
           })
           .catch(() => {
-            this.showErrorMessage()
+            this.showErrorMessage(this.$t('lErrorAlert'))
           })
     },
 
     guardarJornada () {
-      console.log(this.diasSeleccionados)
       let dia1 = this.diasSeleccionados[0]
-      let dia2 = this.diasSeleccionados[1]
-      //comprobamos cual de las dos fechas es mayor
-      if (dia1.startDate < dia2.endDate){
-        this.day.startDate = dia1.startDate
-        this.day.endDate = dia2.endDate
+      if (this.longitudSeleccion === 2){
+        let dia2 = this.diasSeleccionados[1]
+        //comprobamos cual de las dos fechas es mayor
+        if (dia1.startDate <= dia2.endDate){
+          this.day.startDate = dia1.startDate
+          this.day.endDate = dia2.endDate
+        }
+        else {
+          this.day.startDate = dia2.startDate
+          this.day.endDate = dia1.endDate
+        }
       }
-      else {
-        this.day.startDate = dia2.startDate
+      else{
+        this.day.startDate = dia1.startDate
         this.day.endDate = dia1.endDate
       }
       this.day.color = this.tipoDeDiaSeleccionado.color
@@ -372,43 +390,70 @@ export default {
       this.day.idOficina = this.oficinaSeleccionada
       this.day.numeroHoras = this.numeroHoras
       calendarioService.addJornada(this.day)
-          .then((response) => {
+          .then(() => {
             console.log("Jornada añadida")
             this.quitarSeleccionados()
             this.retrieveCalendario()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
             this.day = Object.assign({}, this.defaultDay)
           })
-          .catch((error) => {
-            this.showErrorMessage()
+          .catch(() => {
+            this.showErrorMessage(this.$t('lErrorAlert'))
           })
+    },
+
+    guardarCaducidad() {
+      for (let i = 0 ; i < this.dataSource.length ; i++) {
+        if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '1') {
+          calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario+1])
+          break
+        }
+        else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '2') {
+          calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario-1])
+          break
+        }
+      }
+      this.diasSeleccionados.push(this.day)
+      for (let i = 0 ; i < this.diasSeleccionados.length ; i++){
+        this.diasSeleccionados[i].color = this.tipoDeDiaSeleccionado.color
+        this.diasSeleccionados[i].nombre = this.tipoDeDiaSeleccionado.nombre
+        this.diasSeleccionados[i].idOficina = i+1
+        this.diasSeleccionados[i].numeroHoras = 0
+        this.diasSeleccionados[i].fechaInicio = this.diasSeleccionados[0].startDate
+        this.diasSeleccionados[i].fechaFin = this.diasSeleccionados[0].endDate
+      }
+      calendarioService.addDay(this.diasSeleccionados)
+          .then((response) => {
+            console.log("Día añadido")
+            console.log(response.data)
+            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            this.retrieveCalendario()
+            this.quitarSeleccionados()
+          })
+          .catch(() => {
+            this.showErrorMessage(this.$t('lErrorAlert'))
+          })
+    },
+
+    actualizarJornada(){
     },
 
     eliminar() {
       let ids = []
+      console.log(this.ids)
       for (let i=0 ; i < this.longitudSeleccion; i++) {
+        console.log(this.diasSeleccionados[i].nombre)
         ids.push(this.diasSeleccionados[i].idCalendario)
       }
       calendarioService.deleteDay(ids)
           .then(() => {
-            this.showSuccessMessage()
+            this.showSuccessMessage(this.$t('lRegisterAlert'))
             this.quitarSeleccionados()
             this.retrieveCalendario()
           })
       .catch(() =>{
-        this.showErrorMessage()
+        this.showErrorMessage(this.$t('lErrorAlert'))
       })
-    },
-
-    insertar(diaInsertado) {
-      this.day.idCalendario = diaInsertado.idCalendario
-      this.day.startDate = new Date(diaInsertado.fechaInicio)
-      this.day.endDate = new Date(diaInsertado.fechaFin)
-      this.day.nombre = diaInsertado.nombre
-      this.day.idOficina = diaInsertado.idOficina
-      this.day.numeroHoras = diaInsertado.numeroHoras
-      this.dataSource.push(this.day)
-      this.day = Object.assign({}, this.defaultDay)
     },
 
     retrieveCalendario() {
@@ -436,26 +481,59 @@ export default {
               }
               if (response.data['listaDias'][i].nombre === "Dia Festivo") {
                 this.day.color = '#D98880'
-                this.insertar(response.data['listaDias'][i])              }
-              if (response.data['listaDias'][i].nombre === "Caducidad") {
-                this.day.color = '#000000'
                 this.insertar(response.data['listaDias'][i])
               }
             }
-            console.log(response.data)
+            for (let i = 0; i < response.data['listaDias'].length; i++) {
+              if (response.data['listaDias'][i].nombre === "Caducidad") {
+                this.day.color = '#546E7A'
+                this.insertar(response.data['listaDias'][i])
+              }
+            }
+            // console.log(response.data)
           })
           .catch(() =>{
-            this.showErrorMessage()
+            this.showErrorMessage(this.$t('lErrorAlert'))
           })
     },
-    validate () {
-      return this.$refs.form.validate()
+
+    insertar(diaInsertado) {
+      this.day.idCalendario = diaInsertado.idCalendario
+      this.day.startDate = new Date(diaInsertado.fechaInicio)
+      this.day.endDate = new Date(diaInsertado.fechaFin)
+      this.day.nombre = diaInsertado.nombre
+      this.day.idOficina = diaInsertado.idOficina
+      this.day.numeroHoras = diaInsertado.numeroHoras
+      this.dataSource.push(this.day)
+      this.day = Object.assign({}, this.defaultDay)
     },
-    showErrorMessage () {
+
+    saveItemConfirm () {
+      // if (this.validate()) {
+        this.validateGuardar()
+      // }
+    },
+
+    validate () {
+      // debugger
+      // console.log(this.numeroHoras)
+      // console.log(this.numeroHoras.length)
+      // console.log(this.tipoDeDiaSeleccionado.nombre)
+      // if ((this.tipoDeDiaSeleccionado === 'Caducidad' && this.numeroHoras === '') || (this.tipoDeDiaSeleccionado.nombre !== 'Caducidad' && 0 < this.numeroHoras.length < 3)){
+      //   this.valido = true
+      //   return this.$refs.form.validate()
+      // }
+      // else {
+      //   this.$refs.form.validate()
+      // }
+      // console.log(this.$refs.form.validate())
+      // this.valido = false
+    },
+    showErrorMessage (message) {
       this.$swal({
         icon: 'error',
         title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
+        text: message
       })
     },
     showSuccessMessage (message) {
