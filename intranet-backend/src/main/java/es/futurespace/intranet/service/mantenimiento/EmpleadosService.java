@@ -2,7 +2,10 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
@@ -20,18 +23,13 @@ public interface EmpleadosService {
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    /////////////////////////////////////////////7
-
-    /**
-     * Clase que devuelve todos los Managers de la BDD
-     * @return Una lista con todos los Manager del momento
-     * @throws IntranetException
-     */
     List<EmEmpleados> getAllManager() throws IntranetException;
 
-    List<EmEmpleados> getAllEmpleadosManagerById(Integer idManager) throws IntranetException;
+    List<EmEmpleados> getAllEmpleadosManagerById(List<Integer> idManager) throws IntranetException;
 
     Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> Manager) throws IntranetException;
+
+    ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response);
 
     Integer findNumTotalVacationsAvailableByEmpleado();
 

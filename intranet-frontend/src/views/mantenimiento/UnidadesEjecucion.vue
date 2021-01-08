@@ -17,15 +17,16 @@
           <v-checkbox
             v-model="filterActive"
             hide-details
+            color="#026fc1"
             :label="$t('lSeeActive')"
             @change="toggleFilterCheckbox"
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-          <v-btn
+          <v-btn class="white--text"
             right
             hide-details
-            color="primary"
+            color="#026fc1"
             @click="addItem()"
           >{{ $t('bAdd') }}
           </v-btn>
@@ -62,7 +63,7 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                  :color="item.fechaBaja? 'secondary':'primary'"
+                  :color="item.fechaBaja? 'secondary':'#026fc1'"
                   :disabled="item.fechaBaja?true:false"
                   class="mr-2"
                   v-bind="attrs"
@@ -155,7 +156,7 @@
               <v-card-actions>
                 <v-spacer></v-spacer>
                   <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  <v-btn class="white--text" color="#026fc1" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
                 <v-spacer></v-spacer>
               </v-card-actions>
             </v-card>

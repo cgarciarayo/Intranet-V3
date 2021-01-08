@@ -22,6 +22,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE ")
   List<EmEmpleados> getAllEmpleadosActives();
 
+  @Query("SELECT e FROM EmEmpleados  e WHERE e.idCiaEmpleado IN(:idCiaEmpleado)")
   EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
 
   // Obtiene el un empleado capado a través de su id Cia
@@ -90,6 +91,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("UPDATE EmEmpleados e SET e.cuentaBancaria =:encriptada  WHERE e.idCiaEmpleado =:idEmpleadoCia")
   void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
 
+  @Query("SELECT e FROM EmEmpleados e JOIN e.authorities  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
+          " AND (ea.idRol = :idRol)"+
+          "ORDER BY e.idCiaEmpleado ")
+  List<EmEmpleados> findManagersWithEmployees(@Param("id") Integer id);
 
   @Query("SELECT e.idCiaEmpleado from EmEmpleados e WHERE e.idCiaManager IN(:id) AND (e.fechaBajaCia is NULL)")
   List<Integer> findEmpleadoByIdCiaManager(@Param("id") Integer id);

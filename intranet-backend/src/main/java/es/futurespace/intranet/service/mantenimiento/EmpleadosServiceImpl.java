@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -12,7 +13,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.*;
@@ -27,6 +30,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
+
+    @Autowired
+    private  EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
     //////////////////////////////////////////////////revisado\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -151,7 +157,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return employeeToUpdate;
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////Empleados de manager////////////////////////////////////////////////////////
 
 
     /**
@@ -184,11 +190,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @throws IntranetException
      */
     @Override
-    public List<EmEmpleados> getAllEmpleadosManagerById(Integer idManager) throws IntranetException {
+    public List<EmEmpleados> getAllEmpleadosManagerById(List<Integer> idManager) throws IntranetException {
         try {
             List<EmEmpleados> resultado = new ArrayList<>();
-            List<Integer> idCias = empleadosRepository.findEmpleadoByIdCiaManager(idManager);
-            for(Integer id:idCias){
+            for(Integer id:idManager){
                 resultado.add(empleadosRepository.findByIdCiaEmpleado(id));
             }
 
@@ -219,7 +224,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             List<Integer> idEmpleado;
             List<EmEmpleados> empleados = new ArrayList<>();
             List<Integer> todosEmpleados =new ArrayList();
-            validateidManager(idManager);
+            //validateidManager(idManager);
             for(Integer idManagers: idManager ){
                 idEmpleado=empleadosRepository.findEmpleadoByIdCiaManager(idManagers);
                 for(Integer idUnManager: idEmpleado){
@@ -252,6 +257,51 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw e;
         }
     }
+
+    public ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response){
+        List<Integer> idMan = new ArrayList<>();
+        List<Integer> idsEmpManager=new ArrayList<>();
+        List<EmEmpleados> listaTodosManager;
+
+        Integer user = SecurityUtils.getCurrentUserUidCia();
+
+        if (user == null) {
+            return null;
+        }
+
+        if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
+            for (Integer id : idsEmpleadosManager) {
+                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de los manager
+            }
+        }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
+            listaTodosManager = empleadosRepository.findEmpleadosWithIdRol(6); //Carga los idCia de todos los manager
+            for(EmEmpleados e: listaTodosManager){
+                idsEmpManager.add(e.getIdCiaEmpleado());
+            }
+            for (Integer id : idsEmpManager) {
+                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de todos los manager
+            }
+        }
+        List <Integer> idEmpleadosaux;
+        List <Integer> idEmpleados= new ArrayList<>();
+        List<EmEmpleados> empleados = new ArrayList<>() ;
+        for(Integer id: idMan){
+            idEmpleadosaux=empleadosRepository.findEmpleadoByIdCiaManager(id);
+            for(Integer idEmpleado: idEmpleadosaux){
+                idEmpleados.add(idEmpleado);
+            }
+        }
+        for(Integer idEmpleado: idEmpleados){
+            empleados.add(empleadosRepository.findByIdCiaEmpleado(idEmpleado));
+        }
+        Map<String, Object> mapa = new HashMap<>();
+        mapa.put("manager", idMan);
+        mapa.put("empleados", empleados);
+
+        response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xls\"");
+        return new ModelAndView(empleadosDeManagerExcelView, mapa);
+    }
+
 
     ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -342,14 +392,4 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return pendinVacations;
     }
 
-    private void validateidManager(List<Integer> idManager) throws IntranetException{
-        for(Integer id: idManager){
-            if (id == null || id <0) {
-                log.error("[{}] El id no puede ser null ni menor que 0. Lanzando {}",
-                        SecurityUtils.getCurrentUserLogin(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
-            }
-        }
-    }
 }

@@ -200,45 +200,6 @@ public class EmpleadosController {
 
     }
 
-
-    // ELIMINAR, SE SUSTITUYE por 'getAllManagers' ESTÁ EN REVISADOS
-    /**
-     * GET / empleadosDeManager / Manager
-     * @return Manager de la base de datos
-     * @throws IntranetException
-     */
-    @GetMapping(value = "/empleadosDeManager/manager",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllManager() throws IntranetException {
-        try {
-            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-            String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
-            List<EmEmpleados> manager = empleadosService.getAllManager();
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(
-                            "Manager"))
-                    .body(manager);
-
-        } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-
-        } finally {
-            log.info("[{}] Response {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
-        }
-    }
-
     /**
      * GET/empleadosDeManager
      * @param idManager Array con los manager seleccionados para obtener sus empleados
@@ -279,9 +240,9 @@ public class EmpleadosController {
      * @return  empleados de manager
      * @throws IntranetException
      */
-    @GetMapping(value = "/empleadosDeManager/ManagerById",
+    @PostMapping(value = "/empleadosDeManager/ManagerById",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmpleadosByIdManager(Integer manager) throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosByIdManager(@RequestBody List<Integer> manager) throws IntranetException {
         try {
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
             log.info("[{}] {} - GET manager", userLoggedIn, RequestMethod.GET);
@@ -325,74 +286,11 @@ public class EmpleadosController {
     //@ResponseBody
     public ModelAndView getEmpleadosIdDeManagerExcelView(@RequestBody List<Integer> idsEmpleadosManager, HttpServletResponse response) {
         log.debug("REST request to get list  Empleado with Manager id ");
+        return empleadosService.getEmpleadosIdDeManagerExcelView(idsEmpleadosManager,response);
 
-        List<Integer> idMan = new ArrayList<>();
-        List<Integer> idsEmpManager=new ArrayList<>();
-        List<EmEmpleados> listaTodosManager;
-
-        Integer user = SecurityUtils.getCurrentUserUidCia();
-
-        if (user == null) {
-            return null;
-        }
-
-        if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
-            for (Integer id : idsEmpleadosManager) {
-                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de los manager
-            }
-        }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
-            listaTodosManager = empleadosRepository.findEmpleadosWithIdRol(6); //Carga los idCia de todos los manager
-            for(EmEmpleados e: listaTodosManager){
-                idsEmpManager.add(e.getIdCiaEmpleado());
-            }
-            for (Integer id : idsEmpManager) {
-                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de todos los manager
-            }
-        }
-        List <Integer> idEmpleadosaux;
-        List <Integer> idEmpleados= new ArrayList<>();
-        List<EmEmpleados> empleados = new ArrayList<>() ;
-        for(Integer id: idMan){
-            idEmpleadosaux=empleadosRepository.findEmpleadoByIdCiaManager(id);
-            for(Integer idEmpleado: idEmpleadosaux){
-                idEmpleados.add(idEmpleado);
-            }
-        }
-        for(Integer idEmpleado: idEmpleados){
-            empleados.add(empleadosRepository.findByIdCiaEmpleado(idEmpleado));
-        }
-        Map<String, Object> mapa = new HashMap<>();
-        mapa.put("manager", idMan);
-        mapa.put("empleados", empleados);
-
-        response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xls\"");
-        return new ModelAndView(empleadosDeManagerExcelView, mapa);
     }
 
-    @PostMapping(value = "/empleadosDeManager/managerById",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getManagerById(@RequestBody Integer manager) throws IntranetException {
-        try {
-            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-            String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
-            EmEmpleados managers=empleadosRepository.findByIdCiaEmpleado(manager);
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(
-                            "Manager"))
-                    .body(managers);
 
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-
-        } finally {
-            log.info("[{}] Response {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
-        }
-    }
 
     /**
      * GET /empleados/vacacionesDisponibles
