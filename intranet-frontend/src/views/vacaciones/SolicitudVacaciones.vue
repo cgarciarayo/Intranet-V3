@@ -111,40 +111,23 @@
                   <span id="span" style="background-color:white; border: 1px solid #000000; padding-left:19px; margin-left:5px" ></span>
                 </v-col>
               </v-row>
-              <div class="ma-5 mt-0">
-                <v-card elevation="5">
-                  <div v-show="oficina === '1'">
-                    <div class="text-h5 pa-3">Madrid</div>
-                      <Calendar
-                        style="height: 500px"
-                        :data-source="dataSourceMadrid"
-                        :language="language"
-                        :min-date="minDate"
-                        :max-date="maxDate"
-                        :enable-range-selection="true"
-                        render-style="background"
-                        :round-range-limits="true"
-                        :enable-context-menu="true"
-                        @click-day="diaSeleccionado"
-                      >
-                      </Calendar>
-                  </div>
-                  <div v-show="oficina === '2'">
-                    <div class="text-h5 pa-3">Cuenca</div>
-                      <Calendar
-                        style="height: 500px"
-                        :data-source="dataSourceCuenca"
-                        :language="language"
-                        :min-date="minDate"
-                        :max-date="maxDate"
-                        render-style="background"
-                        :round-range-limits="true"
-                        @click-day="diaSeleccionado"
-                      >
-                      </Calendar>
-                  </div>
-                </v-card>
-              </div>
+            <div class="ma-5 mt-0">
+              <v-card elevation="5">
+                <Calendar
+                      style="height: 500px"
+                      :data-source="dataSource"
+                      :language="language"
+                      :min-date="previusYear"
+                      :max-date="nextYear"
+                      :disabled-week-days="[0,6]"
+                      :enable-range-selection="true"
+                      render-style="background"
+                      :enable-context-menu="true"
+                      @click-day="clickDay"
+                  >
+                  </Calendar>
+              </v-card>
+            </div>
             </v-card>
           </v-col>
         </v-row>
@@ -162,8 +145,15 @@
 <script>
 
 import { solicitudVacacionesService } from '@/services/vacaciones/solicitudVacaciones.service'
+import Calendar from 'v-year-calendar'
+import '@/views/mantenimiento/calendario/CalendarioLanguage'
+
+var currentYear = new Date().getFullYear();
 
 export default {
+  components: {
+    Calendar
+  },
   data () {
     return {
       elements: [],
