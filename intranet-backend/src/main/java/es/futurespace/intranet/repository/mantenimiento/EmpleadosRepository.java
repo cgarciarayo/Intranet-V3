@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.lang.annotation.Native;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
@@ -91,13 +92,22 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("UPDATE EmEmpleados e SET e.cuentaBancaria =:encriptada  WHERE e.idCiaEmpleado =:idEmpleadoCia")
   void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
 
-  @Query("SELECT e FROM EmEmpleados e JOIN e.authorities  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
-          " AND (ea.idRol = :idRol)"+
-          "ORDER BY e.idCiaEmpleado ")
-  List<EmEmpleados> findManagersWithEmployees(@Param("id") Integer id);
+  @Query(value="SELECT * FROM EM_EMPLEADOS WHERE idCiaEmpleado IN"+
+          "(SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS WHERE idCiaManager IS NOT NULL)"+
+          "AND (fechaBajaCia IS NULL OR (fechaBajaCia IS NOT NULL AND fechaBajaCia >= current_date()))",nativeQuery = true)
+  List<EmEmpleados> findManagersWithEmployees();
 
-  @Query("SELECT e.idCiaEmpleado from EmEmpleados e WHERE e.idCiaManager IN(:id) AND (e.fechaBajaCia is NULL)")
-  List<Integer> findEmpleadoByIdCiaManager(@Param("id") Integer id);
+
+  @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND e.fechaBajaCia is NULL " +
+          "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)")
+  List<EmEmpleados> findEmpleadosManagerByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
+
+  @Query("SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)")
+  List<EmEmpleados> findEmpleadoByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
+
+  @Query(value="SELECT DISTINCT e.idCiaManager FROM EmEmpleados e WHERE e.idCiaManager IS NOT NULL " +
+          "AND e.fechaBajaCia is NULL OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)")
+  List<Integer> findAllIdCiaManagersActive();
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.idPuesto not in (0,7,11) AND (e.fechaBajaCia is NULL or e.fechaBajaCia >= CURDATE())"
           + " AND e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol not in (8))"

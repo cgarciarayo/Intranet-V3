@@ -167,7 +167,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      */
     public List<EmEmpleados> getAllManager() throws IntranetException {
         try {
-            List<EmEmpleados> managers = empleadosRepository.findEmpleadosWithIdRol(6);
+            List<EmEmpleados> managers = empleadosRepository.findManagersWithEmployees();
             System.out.println(managers);
             log.debug("[{}] Managers.size = {}",
                     SecurityUtils.getCurrentUserLogin(),
@@ -213,35 +213,23 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     /**
      * devuelve todos los empleados de los manager seleccionados
-     * @param idManager lista de los ids de los managers
+     * @param idCiaManagers lista de los ids de los managers
      * @return lista de todos los empleados de esos managers
      * @throws IntranetException
      */
 
     @Override
-    public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idManager) throws IntranetException {
+    public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
         try {
-            List<Integer> idEmpleado;
-            List<EmEmpleados> empleados = new ArrayList<>();
-            List<Integer> todosEmpleados =new ArrayList();
-            //validateidManager(idManager);
-            for(Integer idManagers: idManager ){
-                idEmpleado=empleadosRepository.findEmpleadoByIdCiaManager(idManagers);
-                for(Integer idUnManager: idEmpleado){
-                    todosEmpleados.add(idUnManager);
-                }
-            }
-            //cargamos los id de los managers
-            for(Integer id: todosEmpleados){
-                empleados.add(empleadosRepository.findByIdCiaEmpleado(id));
-            }
+            List<EmEmpleados> empleados;
+            empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaManagers);
             //Map to separate the employees for managers
             Map<Integer, List<EmEmpleados>> mapEmpleados = new TreeMap<>();
             List<EmEmpleados> resultado=new ArrayList<>();
             List<EmEmpleados> aux=new ArrayList<>();
 
             //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
-            for (Integer ciaMan : idManager) {
+            for (Integer ciaMan : idCiaManagers) {
                 for (EmEmpleados emp : empleados) {
                     if (emp.getIdCiaManager().equals(ciaMan)) {
                         aux.add(emp);
@@ -259,44 +247,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     public ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response){
-        List<Integer> idMan = new ArrayList<>();
-        List<Integer> idsEmpManager=new ArrayList<>();
-        List<EmEmpleados> listaTodosManager;
-
-        Integer user = SecurityUtils.getCurrentUserUidCia();
-
-        if (user == null) {
-            return null;
-        }
+        List<Integer> idsCiaManagers = new ArrayList<>();
+        List<EmEmpleados> listaEmpleados;
 
         if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
-            for (Integer id : idsEmpleadosManager) {
-                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de los manager
-            }
+            listaEmpleados=empleadosRepository.findEmpleadoByIdCiaManager(idsEmpleadosManager);
         }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
-            listaTodosManager = empleadosRepository.findEmpleadosWithIdRol(6); //Carga los idCia de todos los manager
-            for(EmEmpleados e: listaTodosManager){
-                idsEmpManager.add(e.getIdCiaEmpleado());
-            }
-            for (Integer id : idsEmpManager) {
-                idMan.add(empleadosRepository.findByIdCiaEmpleado(id).getIdCiaEmpleado()); // carga los ID de todos los manager
-            }
+            idsCiaManagers=empleadosRepository.findAllIdCiaManagersActive();
+            listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idsCiaManagers); //Carga los idCia de todos los manag
         }
-        List <Integer> idEmpleadosaux;
-        List <Integer> idEmpleados= new ArrayList<>();
-        List<EmEmpleados> empleados = new ArrayList<>() ;
-        for(Integer id: idMan){
-            idEmpleadosaux=empleadosRepository.findEmpleadoByIdCiaManager(id);
-            for(Integer idEmpleado: idEmpleadosaux){
-                idEmpleados.add(idEmpleado);
-            }
-        }
-        for(Integer idEmpleado: idEmpleados){
-            empleados.add(empleadosRepository.findByIdCiaEmpleado(idEmpleado));
-        }
+
         Map<String, Object> mapa = new HashMap<>();
-        mapa.put("manager", idMan);
-        mapa.put("empleados", empleados);
+        mapa.put("empleados", listaEmpleados);
 
         response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xls\"");
         return new ModelAndView(empleadosDeManagerExcelView, mapa);

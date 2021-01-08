@@ -325,6 +325,7 @@ export default {
     getAllManagerList () {
       this.managerSelected=[]
       this.manager=''
+      this.elementsMap=[]
       empleadosService.getAllManagers()
           .then((response) => {
             this.elementsManager=response.data
@@ -336,13 +337,12 @@ export default {
     },
     searchEmployeesManagerByMap(){
       if(this.managerSelected.size !=0) {
-        console.log(this.managerSelected)
+        this.menu=[]
         this.managerExsist = true
         this.idManager=[]
         this.elementsMap=[]
         empleadosService.getAllEmpleadosManager(this.managerSelected)
             .then((response) => {
-              console.log(response.data)
               this.elementsMap = response.data
               console.log(this.elementsMap)
               console.log('manager selected')
@@ -395,12 +395,10 @@ export default {
     getManagers () {
       empleadosService.getAllManagers()
           .then((response) => {
-            console.log(response)
             this.managers = response.data
           })
           .catch((error) => {
-            console.log(error)
-            // this.showErrorMessage()
+            this.showErrorMessage()
           })
     },
     getActualAccount (idCiaEmpleado) {
@@ -408,7 +406,6 @@ export default {
           .then((response) => {
             this.encryptedActualBankAccount = response.data
             this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
-            console.log(this.decryptedActualBankAccount)
             this.splitAccountParts(this.decryptedActualBankAccount)
           })
           .catch((error) => {
@@ -419,7 +416,6 @@ export default {
     getPositions() {
       puestosService.retrievePositions(false)
           .then((response) => {
-            console.log(response)
             this.positions = response.data
           })
           .catch((error) =>{
@@ -430,7 +426,6 @@ export default {
       let originView = 'empleados'
       oficinasService.getAllOffices(originView)
           .then((response) => {
-            console.log(response)
             this.offices = response.data
           })
           .catch((error) =>{
@@ -485,7 +480,6 @@ export default {
             })
           })
           .catch((error) => {
-            console.log(error)
             this.$swal({
               icon: 'error',
               title: this.$t('tErrorAlert'),
