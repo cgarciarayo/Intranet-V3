@@ -6,6 +6,10 @@ export const empleadosService = {
   getEmployeesByIdPuesto,
   getEmployeesByIdRol,
   updateEmployee,
+  exportEmpleadosManager,
+  getAllEmpleadosManagerById,
+  getManagerById,
+  getAllEmpleadosManager,
 }
 
 // executes the request to get all employees actives
@@ -85,4 +89,55 @@ function getEmployeesByIdRol (idRol) {
       }
     })
   }
+
+function getAllEmpleadosManagerById(manager){
+  return AXIOS({
+    method: 'post',
+    url:'/api/empleadosDeManager/ManagerById',
+    params: { manager : manager },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to add a new position
+function exportEmpleadosManager (idManager) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleadosDeManager/exportarInforme',
+    //params: {idManager : idManager},
+    data: JSON.stringify(idManager),
+    responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getManagerById(manager) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleadosDeManager/managerById',
+    data: JSON.stringify(manager),
+    //params: {manager : manager},
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getAllEmpleadosManager (idManager) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleadosDeManager',
+    data:JSON.stringify(idManager),
+    //params: {idManager : idManager},
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
