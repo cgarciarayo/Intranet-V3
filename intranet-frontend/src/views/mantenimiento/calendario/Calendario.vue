@@ -83,7 +83,33 @@
               </v-col>
             </v-row>
 
-
+            <v-dialog v-model="dialogCaducidad" persistent max-width="500px">
+              <v-form ref="form">
+                <v-card tile>
+                  <v-card-title>
+                    <span class="headline"> {{this.fechaCaducidad.toLocaleDateString()}} {{ $t('lHolidayExpiration') }} {{ this.previusYear.getFullYear() }}</span>
+                  </v-card-title>
+                  <v-card-text>
+                    <v-container>
+                      <v-row justify="space-between">
+                        <v-text-field
+                            v-model="diasVacaciones"
+                            :rules="[rules.val.required]"
+                            :label="$t('lHolidayDays')"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                        ></v-text-field>
+                      </v-row>
+                    </v-container>
+                  </v-card-text>
+                  <v-card-actions>
+                    <v-spacer></v-spacer>
+                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
+                  </v-card-actions>
+                </v-card>
+              </v-form>
+            </v-dialog>
 
             <div class="ma-5 mt-0">
               <v-card elevation="5">
@@ -138,7 +164,7 @@
                 <v-btn
                     class="ma-5"
                     color="primary"
-                    @click="saveItemConfirm"
+                    @click="validateGuardar"
                 >
                   {{ $t('bSave') }}
                 </v-btn>
@@ -166,21 +192,24 @@ export default {
   data () {
     return {
       currentDay: new Date().getDay(),
+      currentDate: new Date().getDate(),
       previusYear: new Date(currentYear-1,0,1),
       nextYear:  new Date(currentYear+1,11,31),
+      fechaCaducidad: new Date,
       eventStartDate: null,
       eventEndDate: null,
       language: "es",
       numeroHoras: '',
       editedIndex: -1,
-      diasVacaciones: null,
       dialogCaducidad: false,
-      valido: false,
+      diasVacaciones: null,
       rules: {
         val: validations,
-        // caducidad: value => {
-        //   return (this.valido || this.$t('lInvalidForm'))
-        // },
+      },
+      fechaDeCaducidad: {
+        descripcion: '',
+        numVacaciones: null,
+        fecha: null,
       },
       day: {
         idCalendario: '',
@@ -275,7 +304,6 @@ export default {
 
   methods: {
     clickDay (diaSeleccionado) {
-      console.log(diaSeleccionado.events)
       let eventos = diaSeleccionado.events
       //compruebo si el dia seleccionado tiene algún evento
       if (eventos.length !== 0) {
@@ -322,27 +350,6 @@ export default {
       this.diasSeleccionados = Object.assign([], this.arrayVacio)
       this.longitudSeleccion = 0
       this.editedIndex = -1
-    },
-
-    validateGuardar () {
-      console.log(this.numeroHoras)
-      console.log(this.numeroHoras.length)
-      if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
-          this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
-          this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') &&
-          (this.longitudSeleccion===1 || this.longitudSeleccion===2) && this.numeroHoras !== ''){
-        this.guardarJornada()
-      }
-      else if ((this.tipoDeDiaSeleccionado.nombre === 'Dia Future' ||
-          this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo') && this.numeroHoras !== '') {
-        this.guardarDias()
-      }
-      else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.longitudSeleccion===1 && this.numeroHoras === ''){
-        this.guardarCaducidad()
-      }
-      else {
-        this.showErrorMessage(this.$t('lErrorAlert'))
-      }
     },
 
     guardarDias () {
@@ -405,7 +412,11 @@ export default {
     guardarCaducidad() {
       for (let i = 0 ; i < this.dataSource.length ; i++) {
         if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '1') {
+          console.log([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario+1])
           calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario+1])
+          .then(() => {
+            console.log()
+          })
           break
         }
         else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '2') {
@@ -422,17 +433,32 @@ export default {
         this.diasSeleccionados[i].fechaInicio = this.diasSeleccionados[0].startDate
         this.diasSeleccionados[i].fechaFin = this.diasSeleccionados[0].endDate
       }
+      console.log(this.diasSeleccionados[0].startDate)
+      let descripcion = [this.diasSeleccionados[0].startDate.toLocaleDateString(), this.$t('lHolidayExpiration'), this.previusYear.getFullYear()]
+      this.fechaDeCaducidad.descripcion = descripcion[0].toString() + ' ' + descripcion[1].toString() + ' ' + descripcion[2].toString()
+      this.fechaDeCaducidad.numVacaciones = this.diasVacaciones
+      this.fechaDeCaducidad.fecha = this.diasSeleccionados[0].startDate
+      console.log(this.fechaDeCaducidad)
       calendarioService.addDay(this.diasSeleccionados)
-          .then((response) => {
-            console.log("Día añadido")
-            console.log(response.data)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
-            this.retrieveCalendario()
-            this.quitarSeleccionados()
-          })
-          .catch(() => {
-            this.showErrorMessage(this.$t('lErrorAlert'))
-          })
+      .then(() => {
+        this.retrieveCalendario()
+        calendarioService.addCaducidad(this.fechaDeCaducidad)
+            .then((response) => {
+              console.log("Caducidad añadida")
+              console.log(response.data)
+              console.log("Dias vacaciones:", this.diasVacaciones)
+              this.showSuccessMessage(this.$t('lRegisterAlert'))
+              this.retrieveCalendario()
+              this.quitarSeleccionados()
+              this.close()
+            }).catch(() => {
+              this.showErrorMessage(this.$t('fallo cad')) //'lErrorAlert'))
+              this.close()
+            })
+      }).catch(() => {
+        this.showErrorMessage(this.$t('fallo dia')) //'lErrorAlert'))
+        this.close()
+      })
     },
 
     actualizarJornada(){
@@ -508,27 +534,48 @@ export default {
       this.day = Object.assign({}, this.defaultDay)
     },
 
+    validateGuardar () {
+      if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
+          this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
+          this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') &&
+          (this.longitudSeleccion===1 || this.longitudSeleccion===2) && this.numeroHoras !== ''){
+        this.guardarJornada()
+      }
+      else if ((this.tipoDeDiaSeleccionado.nombre === 'Dia Future' ||
+          this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo') && this.numeroHoras !== '') {
+        this.guardarDias()
+      }
+      else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.longitudSeleccion===1 && this.numeroHoras === ''){
+        this.fechaCaducidad = this.diasSeleccionados[0].startDate
+        this.dialogCaducidad = true
+      }
+      else {
+        this.showErrorMessage(this.$t('lErrorAlert'))
+        this.quitarSeleccionados()
+      }
+    },
+
     saveItemConfirm () {
-      // if (this.validate()) {
-        this.validateGuardar()
-      // }
+      if (this.validate()) {
+        this.guardarCaducidad()
+      }
     },
 
     validate () {
-      // debugger
-      // console.log(this.numeroHoras)
-      // console.log(this.numeroHoras.length)
-      // console.log(this.tipoDeDiaSeleccionado.nombre)
-      // if ((this.tipoDeDiaSeleccionado === 'Caducidad' && this.numeroHoras === '') || (this.tipoDeDiaSeleccionado.nombre !== 'Caducidad' && 0 < this.numeroHoras.length < 3)){
-      //   this.valido = true
-      //   return this.$refs.form.validate()
-      // }
-      // else {
-      //   this.$refs.form.validate()
-      // }
-      // console.log(this.$refs.form.validate())
-      // this.valido = false
+      return this.$refs.form.validate()
     },
+
+    close () {
+      this.dialogCaducidad = false
+      this.clearValidations()
+    },
+
+    clearValidations () {
+      if (this.$refs.form) {
+        return this.$refs.form.reset()
+      }
+    },
+
     showErrorMessage (message) {
       this.$swal({
         icon: 'error',

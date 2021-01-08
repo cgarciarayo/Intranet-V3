@@ -270,7 +270,6 @@ export default {
       }
     },
     validate () {
-      debugger
       return this.$refs.form.validate()
     },
     clearValidations () {

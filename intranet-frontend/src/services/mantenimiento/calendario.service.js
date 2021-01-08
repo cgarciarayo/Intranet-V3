@@ -4,6 +4,7 @@ export const calendarioService = {
     retrieveCalendario,
     addDay,
     addJornada,
+    addCaducidad,
     updateDay,
     deleteDay,
 }
@@ -45,6 +46,20 @@ function addJornada (dia) {
         // params: {}
         data: JSON.stringify({fechaInicio: dia.startDate, fechaFin: dia.endDate,
             nombre: dia.nombre, idOficina: dia.idOficina, numeroHoras: dia.numeroHoras }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function addCaducidad ( fechaCaducidad ) {
+    console.log('fechaCaducidad',fechaCaducidad)
+    return AXIOS({
+        method: 'post',
+        url: '/api/calendarioCaducidad',
+        // params: {}
+        data: JSON.stringify( {descripcion: fechaCaducidad.descripcion, fechaCaducidad: fechaCaducidad.fecha, numVacaciones: fechaCaducidad.numVacaciones} ),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

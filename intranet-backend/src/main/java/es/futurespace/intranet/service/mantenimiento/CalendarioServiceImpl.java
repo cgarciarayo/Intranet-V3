@@ -3,10 +3,12 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
+import es.futurespace.intranet.entity.vacaciones.EmVacacionesAdmin;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
+import es.futurespace.intranet.repository.vacaciones.EmVacacionesAdminRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -25,6 +27,9 @@ public class CalendarioServiceImpl implements CalendarioService{
 
     @Autowired
     private CalendarioRepository calendarioRepository;
+
+    @Autowired
+    private EmVacacionesAdminRepository emVacacionesAdminRepository;
 
     /**
      * Método que devuelve todos los dias del calendrio que hay en bbdd
@@ -88,7 +93,7 @@ public class CalendarioServiceImpl implements CalendarioService{
             log.debug("[{}] {}", userLoggedIn, calendario);
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             //Validacion
-            validateJornada(calendario, userLoggedIn);
+            validateDia(calendario, userLoggedIn);
             //añadimos el usuario creación al objeto y lo insertamos
             calendario.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             log.info("{}", calendario);
@@ -96,6 +101,20 @@ public class CalendarioServiceImpl implements CalendarioService{
             log.debug("[{}] {} Calendario", userLoggedIn, calendario);
             calendarioCache.reconfigure();
             return calendario;
+        } catch (Exception e) {
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws Exception {
+        try {
+            log.debug("[{}] {} {}", userLoggedIn, fechaCaducidad);
+            validateCaducidad(fechaCaducidad, userLoggedIn);
+            emVacacionesAdminRepository.save(fechaCaducidad);
+            return fechaCaducidad;
         } catch (Exception e) {
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
@@ -132,23 +151,23 @@ public class CalendarioServiceImpl implements CalendarioService{
         }
     }
 
-    /**
-     * Método para validar que una jornada no sea nula
-     * @param calendario
-     * @param userLoggedIn
-     */
-    private void validateJornada(ClCalendario calendario, String userLoggedIn) throws IntranetException{
-        log.debug("Validando jornada [{}] [{}]",calendario, userLoggedIn);
-        Date fechaInicio = calendario.getFechaInicio();
-        Date fechaFin = calendario.getFechaFin();
-        String nombre = calendario.getNombre();
-        Integer idOficina = calendario.getIdOficina();
-        if(fechaInicio == null || fechaFin == null || nombre == null || idOficina == null){
-            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_DAY);
-        }
-    }
+//    /**
+//     * Método para validar que una jornada no sea nula
+//     * @param calendario
+//     * @param userLoggedIn
+//     */
+//    private void validateJornada(ClCalendario calendario, String userLoggedIn) throws IntranetException{
+//        log.debug("Validando jornada [{}] [{}]",calendario, userLoggedIn);
+//        Date fechaInicio = calendario.getFechaInicio();
+//        Date fechaFin = calendario.getFechaFin();
+//        String nombre = calendario.getNombre();
+//        Integer idOficina = calendario.getIdOficina();
+//        if(fechaInicio == null || fechaFin == null || nombre == null || idOficina == null){
+//            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
+//                    IntranetInvalidParamException.class.getSimpleName());
+//            throw new IntranetException(ErroresEnum.INVALID_DAY);
+//        }
+//    }
 
     /**
      * Método para validar que una jornada no sea nula
@@ -162,6 +181,18 @@ public class CalendarioServiceImpl implements CalendarioService{
         String nombre = dia.getNombre();
         Integer idOficina = dia.getIdOficina();
         if(fechaInicio == null || fechaFin == null || nombre == null || idOficina == null){
+            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_DAY);
+        }
+    }
+
+    private void validateCaducidad(EmVacacionesAdmin caducidad, String userLoggedIn) throws IntranetException{
+        log.debug("Validando dia [{}] [{}]",caducidad, userLoggedIn);
+        String descripcion = caducidad.getDescripcion();
+        Integer diasVacaciones = caducidad.getNumVacaciones();
+        Date fechaCaducidad = caducidad.getFechaCaducidad();
+        if(descripcion == null || diasVacaciones == null || fechaCaducidad == null){
             log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DAY);

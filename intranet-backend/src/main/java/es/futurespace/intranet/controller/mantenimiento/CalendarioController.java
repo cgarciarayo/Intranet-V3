@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
+import es.futurespace.intranet.entity.vacaciones.EmVacacionesAdmin;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.sql.Date;
 import java.util.List;
 
 /**
@@ -106,6 +108,32 @@ public class CalendarioController {
             return ResponseEntity.created(new URI("/api/clCalendario/" + createdCalendario.getIdCalendario()))
                     .headers(HeaderUtil.createEntityCreationAlert("clCalendario",
                             createdCalendario.getIdCalendario().toString())).body(createdCalendario);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    @ResponseBody
+    @PostMapping(value = "/calendarioCaducidad",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmVacacionesAdmin> createCaducidad(@RequestBody EmVacacionesAdmin fechaCaducidad) throws IntranetException{
+        log.info("{}", fechaCaducidad);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info("[{}] {}", userLoggedIn, RequestMethod.POST);
+        try{
+            EmVacacionesAdmin createdCaducidad = calendarioService.createCaducidad(fechaCaducidad, userLoggedIn);
+            return new ResponseEntity<>(createdCaducidad, httpStatus);
         } catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
