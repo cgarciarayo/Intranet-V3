@@ -193,10 +193,8 @@ export default {
       solicitudVacacionesService.getRequest()
         .then((response) => {
           this.elements = this.transformData(response.data)
-          console.log(this.elements)
         })
         .catch((error) => {
-          console.log(error)
           this.showErrorMessage()
         })
     },
@@ -213,8 +211,8 @@ export default {
       this.totalDays = -1
       solicitudVacacionesService.getTotalVacations()
         .then((response) => {
+          console.log('totalVacations:' + this.totalDays + 'response:' + response)
           this.totalDays = response.data
-          console.log(this.totalDays)
         })
         .catch((error) => {
           console.log(error)
@@ -225,8 +223,8 @@ export default {
       this.consumedDays = -1
       solicitudVacacionesService.getConsumedVacations()
         .then((response) => {
+          console.log('consumedVacations:' + this.consumedDays + 'response:' + response)
           this.consumedDays = response.data
-          console.log(this.consumedDays)
         })
         .catch((error) => {
           console.log(error)
