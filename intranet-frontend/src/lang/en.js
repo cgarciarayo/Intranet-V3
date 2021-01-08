@@ -21,6 +21,7 @@ const messages = {
     lCode: 'Code',
     lCodeFather: 'Father Code',
     lCommitment: 'Commitment',
+    lConnectionTime: 'Connection Time',
     lCountryCode: 'C.P.',
     lControlDigit: 'D.C.',
     lCountry:'Country',
@@ -228,6 +229,7 @@ const messages = {
     tNewVideo: 'New Video',
     tOkAlert: 'Ok',
     tRegisterEmployee: 'Register Employee',
+    tTimeRegistration: 'Time Registration',
     tSelectClient:'Select Client',
     tSelectEmployee:'Select Employee',
     tSolicitudCambioCuentaBancaria: '',
@@ -250,6 +252,8 @@ const messages = {
     bSearch: 'Search',
     bExport: 'Export',
     bRequest: 'Request',
+    bConnect: 'Connect',
+    bDisconnect: 'Disconnect',
 }
 
 export default messages

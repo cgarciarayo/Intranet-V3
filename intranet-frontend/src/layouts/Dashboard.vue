@@ -16,6 +16,19 @@
       <v-spacer></v-spacer>
       <Menu class="hidden-md-and-down"></Menu>
       <v-spacer></v-spacer>
+
+      <FichajesOnline :dialog-fichaje-online.sync="dialogFichajeOnline" @click="toogleFichajeOnline"
+                      :estadoFichaje="estadoFichaje"
+                      @close="refresh">
+      </FichajesOnline>
+
+      <v-btn icon @click="toogleFichajeOnline">
+        <v-icon v-if = estadoFichaje large color="red darken-2">mdi-history </v-icon>
+        <v-icon v-if = !estadoFichaje  large color="green darken-2">mdi-history </v-icon>
+      </v-btn>
+
+      <v-spacer></v-spacer>
+
       <h4 class="hidden-sm-and-down" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h4>
       <v-btn icon @click="logout()" style="color:white">
         <v-icon>mdi-logout</v-icon>
@@ -36,18 +49,23 @@ import LateralMenu from '@/components/LateralMenu.vue'
 import Menu from '@/components/Menu.vue'
 import Footer from '@/components/Footer.vue'
 import { menuService } from '@/services/menu.service'
+import FichajesOnline from "@/views/fichaje/FichajesOnline";
+import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
 
 export default {
   name: 'dashboard',
   components: {
     LateralMenu,
     Menu,
-    Footer
+    Footer,
+    FichajesOnline
   },
   data () {
     return {
       drawer: false,
-      user: []
+      user: [],
+      dialogFichajeOnline: false,
+      estadoFichaje: false,
     }
   },
   props: {
@@ -63,15 +81,36 @@ export default {
       })
       .catch(() => {
       })
+    this.getEstadoFichaje()
   },
   methods: {
+    refresh(){
+      this.dialogFichajeOnline = false
+      this.getEstadoFichaje();
+    },
+    getEstadoFichaje(){
+      fichajesOnlineService.statusEmpleado()
+          .then((response) => {
+            response.data?this.estadoFichaje = true:
+                this.estadoFichaje= false
+          })
+          .catch(() => {
+          })
+    },
     toHome () {
       this.$router.push('/intranet/inicio')
     },
     logout () {
       this.$router.push('/')
-    }
-  }
+    },
+    toogleFichajeOnline () {
+      if(this.dialogFichajeOnline == false){
+        this.dialogFichajeOnline= true;
+      }else{
+        this.dialogFichajeOnline= false;
+      }
+    },
+  },
 }
 </script>
 <style>

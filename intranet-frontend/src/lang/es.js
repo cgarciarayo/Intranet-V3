@@ -29,6 +29,7 @@ const messages = {
     lCiaCode: 'Código Cia',
     lCode: 'Código',
     lCodeFather: 'Código Padre',
+    lConnectionTime: 'Tiempo de conexión',
     lCommitment: 'Compromiso',
     lCountryCode: 'C.P.',
     lControlDigit: 'D.C.',
@@ -194,6 +195,7 @@ const messages = {
     tEditVideo: 'Editar Vídeo',
     tError: 'Se ha producido un error',
     tErrorAlert: 'Error',
+    tFichajeOnline: 'Fichaje Online',
     tGestionProyectos:'Gestion de Proyectos',
     tGestionProyectosProyecto:'Proyecto',
     tInfoAlert: 'Info',
@@ -239,6 +241,7 @@ const messages = {
     tNewVideo: 'Alta Vídeo',
     tOkAlert: 'Ok',
     tRegisterEmployee: 'Alta Empleado',
+    tTimeRegistration: 'Registro Horario',
     tSelectClient:'Seleccionar Cliente',
     tSelectEmployee:'Seleccionar Empleado',
     tSolicitudCambioCuentaBancaria: 'Solicitud Cambio Cuenta Bancaria',
@@ -261,6 +264,8 @@ const messages = {
     bSearch: 'Buscar',
     bExport: 'Exportar',
     bRequest: 'Solicitar',
+    bConnect: 'Realizar Conexión',
+    bDisconnect: 'Realizar Desconexión',
 }
 
 export default messages

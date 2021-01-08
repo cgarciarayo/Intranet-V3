@@ -1,0 +1,109 @@
+package es.futurespace.intranet.service.fichajes;
+
+import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
+import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+
+/**
+ * Esta clase contiene los métodos para la gestión de las operaciones relacionadas con los fichajes
+ * online. Implementa la interfaz FichajeOnlineService.
+ */
+
+@Service
+public class FichajeOnlineServiceImpl implements FichajeOnlineService {
+
+    private static final Logger log = FsLogManager.getLogger(FichajeOnlineServiceImpl.class);
+    private static final Logger errorLog = FsLogManager.getErrorLog();
+
+    @Autowired
+    private AcFichajesRepository acFichajesRepository;
+    @Autowired
+    private FichajeOnlineService fichajeOnlineService;
+
+
+    /**
+     * Método para dar de alta un nuevo fichaje
+     * @return el accessFichaje que se da de alta
+     */
+
+    public AcFichajes createFichaje (AcFichajes acFichajes)throws IntranetException{
+
+        java.util.Date date = new java.util.Date();
+
+        acFichajes.setHoraFichaje(date);
+
+        try{
+            acFichajesRepository.save(acFichajes);
+        }catch (Exception e){
+            log.error("[{}] {}", e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}]", Utilities.printStackTrace(e));
+            throw e;
+        }
+
+        return acFichajes;
+    }
+
+    /**
+     * Método para obtener la ultima conexion del empleado
+     * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
+     */
+
+    public AcFichajes getLastConnexion(Integer id, Integer idProcedencia){
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] getLastConnexion", userLoggedIn);
+
+        AcFichajes acFichajes = new AcFichajes();
+        try{
+            List<AcFichajes> acFichajesList;
+            acFichajesList = acFichajesRepository.getUltimaConexion(id, idProcedencia);
+            if(!acFichajesList.isEmpty()){
+                acFichajes = acFichajesList.get(0);
+            }
+        }catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return acFichajes;
+    }
+
+    /**
+     * Método para obtener la fecha de la conexion ultima
+     * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
+     */
+
+    public Date getTimeConnexion(Integer id){
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] getLastConnexion", userLoggedIn);
+
+        Date horaConexion = new Date();
+        List<AcFichajes> fichajesList;
+        int idProcedencia = 0;
+        int tipoConexion = 0;
+
+        try{
+            fichajesList = acFichajesRepository.getHoraConexion(id, idProcedencia, tipoConexion);
+            if(!fichajesList.isEmpty()) {
+                horaConexion = fichajesList.get(0).getHoraFichaje();
+            }
+        }catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return horaConexion;
+    }
+
+
+}

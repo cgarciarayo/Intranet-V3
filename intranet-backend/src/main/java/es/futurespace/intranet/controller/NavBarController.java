@@ -223,6 +223,7 @@ public class NavBarController {
         consultasVacaciones.subOpcion.clear();
         consultas.subOpcion.clear();
         consultasProyectos.subOpcion.clear();
+        menuFichaje.subMenu.clear();
     }
 
     private void setDirectorMenu() {

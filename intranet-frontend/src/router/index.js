@@ -30,6 +30,7 @@ import Alarmas from '@/views/mantenimiento/Alarmas'
 import EmpleadosManager from "@/views/mantenimiento/EmpleadosManager";
 import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
 import Proyecto from "@/views/proyectos/Proyecto";
+import FichajesOnline from "@/views/fichaje/FichajesOnline";
 
 Vue.use(VueRouter)
 
@@ -373,6 +374,12 @@ const routes = [
         name: 'probabilidadVentas',
         component: ProbVentas,
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadVentas')}
+      },
+      {
+        path: '/intranet/fichaje/fichajeOnline',
+        name: 'fichajeOnline',
+        component: FichajesOnline,
+        meta: { requiresAuth: true, title: i18n.t('tFichajeOnline') }
       },
       {
         path: '/intranet/fichaje/fichajes',
