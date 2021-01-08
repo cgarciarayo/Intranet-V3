@@ -327,8 +327,11 @@ public class EmpleadosController {
         Integer vacationsTotalAvailable;
         Integer pendingVacations;
         vacationsTotalAvailable = empleadosService.findNumTotalVacationsAvailableByEmpleado();
+        log.info("numTotalVacations: " + vacationsTotalAvailable);
         pendingVacations = empleadosService.findNumPendingVacationsByEmpleado();
+        log.info("numPendingVacations: " + pendingVacations);
         vacationsConsumed = vacationsTotalAvailable - pendingVacations;
+        log.info("vacationsConsumed: " + vacationsConsumed);
         log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
         log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
         return vacationsConsumed;
