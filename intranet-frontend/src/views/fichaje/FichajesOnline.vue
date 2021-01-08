@@ -3,7 +3,7 @@
       v-model="dialogFichajeOnline"
       max-width="1500px"
       hide-overlay
-      transition="dialog-bottom-transition">
+      >
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitle>
