@@ -35,8 +35,7 @@ public enum ErroresEnum {
     INVALID_ASSOCIATED_PROJECT_CODE("1106", "Código de proyecto asociado no válido"),
     INVALID_ASSOCIATED_EMPLOYEE_CODE("1107","Código de empleado asociado no válido"),
     INVALID_RT_ID("1108","Código de responsable técnico no válido"),
-    INVALID_MANAGER_ID("1109","Código de manager no válido"),
-
+    INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
     //Modulo Vacaciones (1200 - 1299)
 
 

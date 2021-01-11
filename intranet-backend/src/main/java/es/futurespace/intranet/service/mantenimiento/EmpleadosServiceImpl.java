@@ -239,6 +239,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     @Override
     public List<EmEmpleados> getAllEmpleadosManagerById(List<Integer> idManager) throws IntranetException {
         try {
+            String user=SecurityUtils.getCurrentUserLogin();
+            validateExistingManager(idManager,user);
             List<EmEmpleados> resultado = new ArrayList<>();
             for(Integer id:idManager){
                 resultado.add(empleadosRepository.findByIdCiaEmpleado(id));
@@ -268,6 +270,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     @Override
     public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
         try {
+            String user=SecurityUtils.getCurrentUserLogin();
+            validateExistingManager(idCiaManagers,user);
             List<EmEmpleados> empleados;
             empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaManagers);
             //Map to separate the employees for managers
@@ -405,5 +409,21 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
         }
+    }
+    private void validateExistingManager(List<Integer> idsCiaManagers, String userLoggedIn) throws IntranetException{
+        List<Integer> todosManagers= empleadosRepository.findAllIdCiaManagersActive();
+        if(idsCiaManagers == null){
+            log.error("[{}] manager id is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
+        }
+        for(Integer id: idsCiaManagers){
+            if(!todosManagers.contains(id)){
+                log.error("[{}] manager id is not valid. Throwing {}",
+                        userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_ID_MANAGER);
+            }
+        }
+
     }
 }
