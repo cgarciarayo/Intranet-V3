@@ -52,10 +52,20 @@ export default {
   data () {
     return {
       hora: new Date(),
-      tiempoConexion: new Date()
+      tiempoConexion: new Date(),
+      polling: null
     }
   },
   methods: {
+    pollData(){
+      this.polling = setInterval(()=>{
+        this.horaConexion()
+        this.tiempoTranscurrido()
+        this.getFormato()
+        this.getFormatoAux()
+        this.secondsToString()
+      },300)
+    },
     getFormato(hora){
       return moment(hora).format('h:mm:ss a')
     },
@@ -108,12 +118,11 @@ export default {
       return this.$route.meta.title
     }
   },
-  beforeUpdate () {
-    this.horaConexion()
-    this.tiempoTranscurrido()
-    this.getFormato()
-    this.getFormatoAux()
-    this.secondsToString()
+  created() {
+    this.pollData()
+  },
+  beforeDestroy() {
+    clearInterval(this.polling)
   }
 }
 </script>
