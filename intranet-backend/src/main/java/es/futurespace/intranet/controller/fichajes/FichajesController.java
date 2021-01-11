@@ -115,7 +115,7 @@ public class FichajesController {
     @ResponseBody
     public ResponseEntity<Integer> estadoConexionOnline () {
 
-        log.info("[{}] - Consulta estado conexion", RequestMethod.GET);
+//        log.info("[{}] - Consulta estado conexion", RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.OK;
 
         AcFichajes ultimoFichaje;
@@ -148,7 +148,7 @@ public class FichajesController {
     @ResponseBody
     public ResponseEntity<Integer> tiempoConexion () {
 
-        log.info("[{}] - Consulta estado conexion", RequestMethod.GET);
+        //log.info("[{}] - Consulta estado conexion", RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.OK;
 
         int registroHora;
@@ -175,7 +175,7 @@ public class FichajesController {
     @ResponseBody
     public ResponseEntity<Date> horaConexion () {
 
-        log.info("[{}] - Consulta estado conexion", RequestMethod.GET);
+//        log.info("[{}] - Consulta estado conexion", RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.OK;
 
         Date registroHora;

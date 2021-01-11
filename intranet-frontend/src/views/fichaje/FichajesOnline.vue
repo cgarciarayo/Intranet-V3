@@ -64,7 +64,7 @@ export default {
         this.getFormato()
         this.getFormatoAux()
         this.secondsToString()
-      },300)
+      },1000)
     },
     getFormato(hora){
       return moment(hora).format('h:mm:ss a')

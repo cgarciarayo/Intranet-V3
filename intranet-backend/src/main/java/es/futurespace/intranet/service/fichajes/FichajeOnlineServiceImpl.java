@@ -60,7 +60,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public AcFichajes getLastConnexion(Integer id, Integer idProcedencia){
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getLastConnexion", userLoggedIn);
+//        log.info("[{}] getLastConnexion", userLoggedIn);
 
         AcFichajes acFichajes = new AcFichajes();
         try{
@@ -85,7 +85,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public Date getTimeConnexion(Integer id){
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getLastConnexion", userLoggedIn);
+//        log.info("[{}] getLastConnexion", userLoggedIn);
 
         Date horaConexion = new Date();
         List<AcFichajes> fichajesList;
