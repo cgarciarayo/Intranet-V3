@@ -23,7 +23,7 @@
         <v-btn
             right
             color="primary"
-            @click="editItem()">{{ $t('bAdd') }}</v-btn>
+            @click="editItem(); getHolidaysTitles(); idCiaEditable = true">{{ $t('bAdd') }}</v-btn>
       </v-card-title>
       <v-data-table
           :headers="headers"
@@ -42,7 +42,10 @@
         <template v-slot:[`item.actions`]="{ item }">
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
-              <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item); getActualAccount(item.idCiaEmpleado)">mdi-pencil</v-icon>
+              <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item);
+              getActualAccount(item.idCiaEmpleado);
+              getHolidaysTitles();
+              idCiaEditable = false">mdi-pencil</v-icon>
             </template>
             <span>{{ $t('ttEdit') }}</span>
           </v-tooltip>
@@ -56,7 +59,7 @@
         </template>
 
         <template v-slot:top>
-          <v-dialog v-model="dialog" persistent max-width="1140px">
+          <v-dialog v-model="dialog" persistent max-width="1150px">
             <v-form ref="form">
               <v-card tile>
                 <v-card-title>
@@ -64,13 +67,14 @@
                 <v-card-text>
                   <v-container>
                     <v-row>
-                      <v-col cols="auto" class="">
+                      <v-col cols="auto">
                         <v-text-field
                             v-model="editedItem.idCiaEmpleado"
                             :rules="[rules.required]"
                             :label="$t('lCode')"
                             type="number"
                             append-icon="mdi-numeric"
+                            :disabled="!idCiaEditable"
                         ></v-text-field>
                       </v-col>
 
@@ -78,7 +82,7 @@
                         <v-text-field
                             v-model="editedItem.tarjeta"
                             :rules="[rules.required]"
-                            label="Núm. Tarjeta"
+                            :label="$t('lCard')"
                             append-icon="mdi-smart-card-outline"
                         ></v-text-field>
                       </v-col>
@@ -97,7 +101,7 @@
                         <v-text-field
                             v-model="editedItem.fechaAltaCia"
                             :rules="[rules.required]"
-                            label="Fecha de Alta"
+                            :label="$t('lEmployeeJoiningDate')"
                             type="date"
                         >
                         </v-text-field>
@@ -106,8 +110,9 @@
                       <v-col cols="auto" class="">
                         <v-text-field
                             v-model="editedItem.fechaBajaCia"
-                            :label="$t('lLeavingDate')"
+                            :label="$t('lEmployeeLeavingDate')"
                             type="date"
+                            clearable
                         >
                         </v-text-field>
                       </v-col>
@@ -189,7 +194,13 @@
                         ></v-text-field>
                       </v-col>
 
-                      <v-icon>mdi-content-copy</v-icon>
+                      <v-icon
+                          type="button"
+                          v-clipboard:copy="decryptedActualBankAccountSliced"
+                          v-clipboard:success="onCopy"
+                          v-clipboard:error="onError"
+                          :disabled="bankAccountNumberIsEmpty"
+                      >mdi-content-copy</v-icon>
 
                       <v-col cols="auto" class="ml-5">
                         <v-checkbox
@@ -204,10 +215,47 @@
                     <v-divider class="my-3"></v-divider>
                     <v-row>
                       <v-col>
+                        <h3>Vacaciones</h3>
+                      </v-col>
+                    </v-row>
+                    <v-row>
+                      <v-col>
+                        <v-text-field
+                            v-model="editedItem.diasVacaciones"
+                            :label="holidaysDaysTitle"
+                            type="number"
+                            item-value="diasVacaciones"
+                        >
+                        </v-text-field>
+                      </v-col>
+                      <v-col>
+                        <v-text-field
+                            v-model="editedItem.diasVacacionesPasado"
+                            :label="pastHolidaysDaysTitle"
+                            type="number"
+                            v-show="editedItem.diasVacacionesPasado > 0"
+                        >
+                        </v-text-field>
+                      </v-col>
+                      <v-col>
+                        <v-text-field
+                            v-model="editedItem.diasVacacionesFuturo"
+                            :label="futureHolidaysDaysTitle"
+                            type="number"
+                            v-show="editedItem.diasVacacionesFuturo > 0"
+                        >
+                        </v-text-field>
+                      </v-col>
+                      <v-spacer></v-spacer>
+                      <v-spacer></v-spacer>
+                    </v-row>
+                    <v-divider class="my-3"></v-divider>
+                    <v-row>
+                      <v-col>
                         <v-select
                             v-model="editedItem.idCiaManager"
                             :items="managers"
-                            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
                             item-value="idCiaEmpleado"
                             label="Manager"
                             type="number"
@@ -224,7 +272,9 @@
 
                 <v-card-actions>
                   <v-spacer></v-spacer>
-                  <v-btn color="secondary" @click="dialog = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
+                  <v-btn color="secondary"
+                         @click="dialog = false;
+                         $refs.form.reset(); bankAccountNumberIsEmpty = true; decryptedActualBankAccountSliced = ''">{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                   <v-spacer></v-spacer>
                 </v-card-actions>
@@ -244,30 +294,35 @@
 <script>
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
-import { empleadosManager } from '@/services/mantenimiento/empleadosManager.service'
 import { puestosService } from '@/services/mantenimiento/puestos.service'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
-import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from "@/mixins/CryptoUtilsAES";
+import Vue from 'vue'
+import VueClipboard from 'vue-clipboard2'
+import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/CryptoUtilsAES'
+
+Vue.use(VueClipboard)
+VueClipboard.config.autoSetContainer = true
+const originView = 'empleados'
 
 export default {
   name: 'empleados',
   data () {
     return {
-      selected: [],
+      bankAccountNumberIsEmpty: true,
+      decryptedActualBankAccountSliced: '',
       dialog: false,
-      dialog2: false,
-      defaultCoverValue: { portada: false },
       editedIndex: -1,
       editedItem: {},
+      employees: [],
       encryptedActualBankAccount: '',
       decryptedActualBankAccount: '',
-      decryptedActualBankAccountSliced: '',
       filterActive: true,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
+      futureHolidaysDaysTitle: '',
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '5%' },
         { text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '15%' },
@@ -283,12 +338,15 @@ export default {
         { text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '10%' },
         { text: this.$t('lSurnames'), value: 'apellidos', align: 'left', sortable: false, width: '15%' }
       ],
+      holidaysDaysTitle: '',
+      idCiaEditable: true,
+      managers: [],
+      offices: [],
+      pastHolidaysDaysTitle: '',
+      positions: [],
       rules: validations,
       search: '',
-      positions: [],
-      offices: [],
-      employees: [],
-      managers: [],
+      selected: [],
     }
   },
   computed: {
@@ -297,11 +355,11 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
   },
   methods: {
     getEmployees (actives) {
-      empleadosService.getAllEmployees(actives)
+      empleadosService.getAllEmployees(actives, originView)
           .then((response) => {
             console.log(response)
             this.employees = response.data
@@ -324,17 +382,21 @@ export default {
     getActualAccount (idCiaEmpleado) {
       solicitudCambioCuentaBancariaService.retrieveActualAccount(idCiaEmpleado)
           .then((response) => {
-            this.encryptedActualBankAccount = response.data
-            this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
-            console.log(this.decryptedActualBankAccount)
-            this.splitAccountParts(this.decryptedActualBankAccount)
+            if(response.data !== '' || null){
+              this.encryptedActualBankAccount = response.data
+              this.decryptedActualBankAccount =
+                  Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
+              console.log(this.decryptedActualBankAccount)
+              this.splitAccountParts(this.decryptedActualBankAccount)
+              this.bankAccountNumberIsEmpty = false
+            }
           })
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
           })
     },
-    getPositions() {
+    getPositions () {
       puestosService.retrievePositions(false)
           .then((response) => {
             console.log(response)
@@ -344,8 +406,7 @@ export default {
             console.log(error)
           })
     },
-    getAllOffices() {
-      let originView = 'empleados'
+    getOffices () {
       oficinasService.getAllOffices(originView)
           .then((response) => {
             console.log(response)
@@ -354,6 +415,21 @@ export default {
           .catch((error) =>{
             console.log(error)
           })
+    },
+    getHolidaysTitles (){
+      let date = new Date()
+      let year = date.getFullYear()
+      let pastYear = year-1
+      let nextYear = year+1
+      this.holidaysDaysTitle = 'Días pendientes en '+year
+      this.pastHolidaysDaysTitle = 'Días pendientes en '+pastYear
+      this.futureHolidaysDaysTitle = 'Días pendientes en '+nextYear
+    },
+    onCopy: function (e) {
+      alert('Número de cuenta copiado: ' + e.text)
+    },
+    onError: function (e) {
+      alert('Fallo al copiar el número de cuenta '+e.text)
     },
     splitAccountParts (accountBank) {
       let countryCode = accountBank.slice(0, 2)
@@ -366,8 +442,17 @@ export default {
                                                 +bankControlDigit+' '+bankAccountNumber)
       console.log(this.decryptedActualBankAccountSliced)
     },
-    prueba (item) {
-      console.log(item)
+    actionSelection (editedItem) {
+      if (this.$refs.form.validate()) {
+        this.dialog = false
+        this.bankAccountNumberIsEmpty = true
+        if (editedItem.idEmpleado != null) {
+          this.updateEmployee(editedItem)
+        } else {
+          this.newEmployee(editedItem)
+        }
+        this.$refs.form.reset()
+      }
     },
     toggle (isSelected, select, e) {
       select(!isSelected)
@@ -375,69 +460,31 @@ export default {
     toggleFilterCheckbox () {
       this.getEmployees(this.filterActive)
     },
-    actionSelection (editedItem) {
-      if (this.$refs.form.validate()) {
-        this.dialog = false
-
-        if (editedItem.idCiaEmpleado != null) {
-          this.updateEmployee(editedItem)
-        } else {
-          this.newVideo(editedItem)
-        }
-        this.$refs.form.reset()
-      }
-    },
     editItem (item) {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialog = true
     },
-    editItem2 (item) {
-      this.selected.push({ idCiaEmpleado: item })
-      console.log(this.selected)
-      this.dialog2 = true
+    newEmployee (editedItem) {
+      empleadosService.newEmployee(editedItem)
+          .then((response) => {
+            console.log(response)
+            this.getEmployees(this.filterActive)
+            this.$swal({
+              icon: 'success',
+              title: this.$t('tOkAlert'),
+              text: this.$t('lEditAlert')
+            })
+          })
+          .catch((error) => {
+            console.log(error)
+            this.$swal({
+              icon: 'error',
+              title: this.$t('tErrorAlert'),
+              text: this.$t('lErrorAlert')
+            })
+          })
     },
-    // deleteItem (item) {
-    //   this.editedIndex = this.videos.indexOf(item)
-    //   this.editedItem = Object.assign({}, item)
-    //   this.$swal({
-    //     title: this.$t('tDeleteItem'),
-    //     text: this.$t('lDeleteVideo'),
-    //     icon: 'question',
-    //     showCancelButton: true,
-    //     cancelButtonText: this.$t('bCancel').toUpperCase(),
-    //     confirmButtonText: this.$t('bAccept').toUpperCase(),
-    //     buttonsStyling: false,
-    //     reverseButtons: true,
-    //     focusCancel: false,
-    //     focusConfirm: false,
-    //     allowOutsideClick: true
-    //   }).then((result) => {
-    //     if (result.isConfirmed) {
-    //       this.deleteVideo(item)
-    //     }
-    //   })
-    // },
-    // newVideo (editedItem) {
-    //   comunicacionService.newVideo(editedItem)
-    //       .then((response) => {
-    //         console.log(response)
-    //         this.getVideos()
-    //         this.$swal({
-    //           icon: 'success',
-    //           title: this.$t('tOkAlert'),
-    //           text: this.$t('lEditAlert')
-    //         })
-    //       })
-    //       .catch((error) => {
-    //         console.log(error)
-    //         this.$swal({
-    //           icon: 'error',
-    //           title: this.$t('tErrorAlert'),
-    //           text: this.$t('lErrorAlert')
-    //         })
-    //       })
-    // },
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then((response) => {
@@ -458,36 +505,12 @@ export default {
             })
           })
     },
-    // deleteVideo (item) {
-    //   const idVideo = item.idVideo
-    //
-    //   comunicacionService.deleteVideo(idVideo)
-    //       .then((response) => {
-    //         console.log(response)
-    //         this.getVideos()
-    //         this.$swal({
-    //           icon: 'success',
-    //           title: this.$t('tOkAlert'),
-    //           text: this.$t('lEditAlert')
-    //         })
-    //       })
-    //       .catch((error) => {
-    //         console.log(error)
-    //         this.$swal({
-    //           icon: 'error',
-    //           title: this.$t('tErrorAlert'),
-    //           text: this.$t('lErrorAlert')
-    //         })
-    //       })
-    //   this.$refs.form.reset()
-    // }
   },
   mounted () {
     this.getEmployees(this.filterActive)
     this.getManagers()
     this.getPositions()
-    this.getAllOffices()
-    // this.getAllManagerList()
+    this.getOffices()
   }
 }
 </script>

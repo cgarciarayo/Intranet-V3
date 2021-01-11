@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
@@ -13,21 +12,23 @@ public interface EmpleadosService {
 
     ////////////////// REVISADOS \\\\\\\\\\\
 
-    List<EmEmpleados> getAllEmployees (boolean actives);
+    List<EmEmpleados> getAllEmployees (boolean actives, String originView);
 
     EmEmpleados findEmpleadoByIdCia (Integer idCiaEmpleado);
 
     List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto);
 
-    EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn );
+    EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn ) throws IntranetException;
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
+
+    /////////////////////////////////////////////
 
     List<EmEmpleados> getAllManager() throws IntranetException;
 
     List<EmEmpleados> getAllEmpleadosManagerById(List<Integer> idManager) throws IntranetException;
 
-    Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> Manager) throws IntranetException;
+    Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
     ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response);
 

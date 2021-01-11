@@ -63,6 +63,7 @@
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
+const originView = 'selectorEmpleados'
 
 export default {
   name:'empleadoSelector',
@@ -93,8 +94,9 @@ export default {
   },
   methods: {
     retrieveEmpleados () {
-      empleadosService.getAllEmployees(true)
+      empleadosService.getAllEmployees(true, originView)
           .then((response) => {
+            console.log(response)
             this.empleados = response.data
           })
           .catch((error) => {

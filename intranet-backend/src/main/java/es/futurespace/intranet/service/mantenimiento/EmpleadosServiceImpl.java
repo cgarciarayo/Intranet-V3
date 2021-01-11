@@ -27,6 +27,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String CREATE = "create";
+    private static final String UPDATE = "update";
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
@@ -36,14 +38,29 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     //////////////////////////////////////////////////revisado\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    public List<EmEmpleados> getAllEmployees (boolean actives){
+    /**
+     * Método que obtiene la lista de empleados activos o no activos dependiendo se la vista*
+     * (*) En caso de que la llamada se haga desde una vista diferente al panel de "mantenimiento de empleados",
+     * los datos que se mandan de un empleado son: idCia, nombre, apellidos e email
+     * @param actives indica si se deben mostrar solo los activos
+     * @param originView vista desde la que se realiza la petición
+     * @return devuelve una lista de empleados según las condiciones de la petición
+     */
+    public List<EmEmpleados> getAllEmployees (boolean actives, String originView){
 
         List<EmEmpleados> empleados;
 
         try{
-            if(actives){
+            // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
+            if(actives && originView.equals("empleados")){
                 empleados = empleadosRepository.getAllEmpleadosActives();
-            }else {
+
+            // Obtiene los empleados activos con campos campados desde cualquier otra vista
+            } else if(actives) {
+                empleados = empleadosRepository.getAllEmpleadosActivesLimited();
+
+            // Obtiene todos los empleados, activos y no activos
+            } else {
                 empleados = empleadosRepository.findAll();
             }
         }catch (Exception e){
@@ -88,12 +105,26 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
-    public EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn ){
+    /**
+     * Método para dar de alta un nuevo empleado
+     * @param empleado objeto con los datos del empleado
+     * @param userUidCia idCia del usuario que realiza la petición
+     * @param userLoggedIn nombre de usuario que realiza la petición
+     * @return devuelve el empleado guardado
+     * @throws IntranetException excepción que salta cuando se validan los campos del empleado
+     */
+    public EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn )
+            throws IntranetException {
         try {
-            empleado.setIdCiaUsuarioAlta(userUidCia);
-            empleadosRepository.save(empleado);
+            boolean empleadoExiste = employeeExists(empleado.getIdCiaEmpleado(), CREATE);
 
-            log.info("Employee created");
+            if(!empleadoExiste){
+                validateEmployee(empleado, userLoggedIn);
+                empleado.setIdCiaUsuarioAlta(userUidCia);
+                empleadosRepository.save(empleado);
+
+                log.info("Employee created");
+            }
             return empleado;
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -102,15 +133,25 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Método para actualizar los datos de un empleado
+     * @param empleado Objeto con los datos a actualizar
+     * @param userUidCia idCia del usuario que realiza la petición
+     * @param userLoggedIn nombre de usuario que realiza la petición
+     * @return devuelve el empleado actualizado
+     * @throws IntranetException excepción que se lanza en las validaciones de los campos de empleado
+     */
     public EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn)
             throws IntranetException {
         try{
-            Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
-            EmEmpleados employeeToUdpate = getEmployeeToUpdate(idCiaEmpleado);
+            // idCia del empleado que se va a actualizar
+            Integer idCiaEmpleadoActualizado = empleado.getIdCiaEmpleado();
+            // Comprueba que el empleado a actualizar exista
+            boolean empleadoExiste = employeeExists(idCiaEmpleadoActualizado, UPDATE);
 
-            if(employeeToUdpate != null){
-
-                //validateEmployee(empleado,userLoggedIn);
+            if(empleadoExiste){
+                // Valida que no haya nulos en los campos obligatorios
+                validateEmployee(empleado,userLoggedIn);
 
                 String tarjeta = empleado.getTarjeta();
                 BigDecimal horasSemanales = empleado.getHorasSemanales();
@@ -128,7 +169,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
                 Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
 
-                empleadosRepository.updateEmployee(idCiaEmpleado, tarjeta, horasSemanales, fechaAltaCia, fechaBajaCia,
+                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, horasSemanales, fechaAltaCia, fechaBajaCia,
                         nombre, primerApellido, segundoApellido, email, idPuesto, idOficina, excluidoNotificaciones,
                         idCiaManager, diasVacaciones, diasVacacionesPasado, diasVacacionesFuturo, userUidCia);
 
@@ -142,19 +183,25 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
-    private EmEmpleados getEmployeeToUpdate(Integer idCiaEmpleado) throws IntranetException {
-        EmEmpleados employeeAux;
-        EmEmpleados employeeToUpdate = null;
+    private boolean employeeExists(Integer idCiaEmpleado, String operation) throws IntranetException {
+        EmEmpleados empleadoExistente;
+        boolean empleadoExiste = false;
         try {
-            employeeAux = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
-            if (employeeAux != null){
-                employeeToUpdate = employeeAux;
+            empleadoExistente = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            if (empleadoExistente != null && operation.equals(UPDATE)) {
+                empleadoExiste = true;
+                log.info("employee to update found");
             }
         } catch (Exception e){
-            log.error("Employee not found. Send ID:{}", idCiaEmpleado, e);
-            throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
+            if(operation.equals(UPDATE)){
+                log.error("employee not found. Send ID:{}", idCiaEmpleado, e);
+                throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
+            } else{
+                log.error("employee company id:{} already exists", idCiaEmpleado, e);
+                throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
+            }
         }
-        return employeeToUpdate;
+        return empleadoExiste;
     }
 
     ////////////////////////////////////////////////Empleados de manager////////////////////////////////////////////////////////
@@ -177,8 +224,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             }
             return managers;
         }catch (Exception e) {
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -205,19 +252,19 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             }
             return resultado;
         }catch (Exception e) {
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
 
+    // TODO: repasar método, hay una variable que nunca se usa. Repasar si son necesarios los bucles for
     /**
      * devuelve todos los empleados de los manager seleccionados
      * @param idCiaManagers lista de los ids de los managers
      * @return lista de todos los empleados de esos managers
      * @throws IntranetException
      */
-
     @Override
     public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
         try {
@@ -240,21 +287,22 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             }
             return mapEmpleados;
         }catch (Exception e) {
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
 
+    // TODO: Encapsularlo en un try/catch y controlar las excepciones
     public ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response){
-        List<Integer> idsCiaManagers = new ArrayList<>();
+        List<Integer> idsCiaManagers;
         List<EmEmpleados> listaEmpleados;
 
         if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
             listaEmpleados=empleadosRepository.findEmpleadoByIdCiaManager(idsEmpleadosManager);
         }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
             idsCiaManagers=empleadosRepository.findAllIdCiaManagersActive();
-            listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idsCiaManagers); //Carga los idCia de todos los manag
+            listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idsCiaManagers);
         }
 
         Map<String, Object> mapa = new HashMap<>();
@@ -264,72 +312,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return new ModelAndView(empleadosDeManagerExcelView, mapa);
     }
 
-
-    ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-    // Pendiente de implementar
-    private void validateEmployee (EmEmpleados empleado, String userLoggedIn) throws IntranetException{
-
-        String tarjeta = empleado.getTarjeta();
-        BigDecimal horasSemanales = empleado.getHorasSemanales();
-        Date fechaAltaCia = empleado.getFechaAltaCia();
-        Date fechaBajaCia = empleado.getFechaBajaCia();
-        String nombre = empleado.getNombre();
-        String primerApellido = empleado.getPrimerApellido();
-        String email = empleado.getEmail();
-        Integer idPuesto = empleado.getIdPuesto();
-        Integer idOficina = empleado.getIdOficina();
-        Integer idCiaManager = empleado.getIdCiaManager();
-
-        if(tarjeta == null && fechaBajaCia != null){
-            log.error("[{}] card is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-
-        if(horasSemanales == null){
-            log.error("[{}] card is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-
-        if(fechaAltaCia == null){
-            log.error("[{}] card is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-        if(nombre == null){
-            log.error("[{}] name is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-        if(primerApellido == null){
-            log.error("[{}] surname is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-
-        if(email == null){
-            log.error("[{}] email is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-
-        if(idPuesto == null){
-            log.error("[{}] position id is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-
-        if(idOficina == null){
-            log.error("[{}] office id is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-        }
-
-
-    }
-
+    ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     public Integer findNumTotalVacationsAvailableByEmpleado() {
         Integer numVacationsAvailable;
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
@@ -354,4 +337,73 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return pendinVacations;
     }
 
+
+    ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    // Pendiente de implementar
+    private void validateEmployee (EmEmpleados empleado, String userLoggedIn) throws IntranetException{
+
+        String tarjeta = empleado.getTarjeta();
+        BigDecimal horasSemanales = empleado.getHorasSemanales();
+        Date fechaAltaCia = empleado.getFechaAltaCia();
+        Date fechaBajaCia = empleado.getFechaBajaCia();
+        String nombre = empleado.getNombre();
+        String primerApellido = empleado.getPrimerApellido();
+        String email = empleado.getEmail();
+        Integer idPuesto = empleado.getIdPuesto();
+        Integer idOficina = empleado.getIdOficina();
+        Integer idCiaManager = empleado.getIdCiaManager();
+
+        if(tarjeta == null && fechaBajaCia != null){
+            log.error("[{}] card is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.CARD_NULL);
+        }
+
+        if(horasSemanales == null){
+            log.error("[{}] hours per week is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.HOURS_PER_WEEK_NULL);
+        }
+
+        if(fechaAltaCia == null){
+            log.error("[{}] card is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.EMPLOYEE_JOINING_DATE_NULL);
+        }
+        if(nombre == null){
+            log.error("[{}] name is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NAME_NULL);
+        }
+        if(primerApellido == null){
+            log.error("[{}] surname is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.SURNAME_NULL);
+        }
+
+        if(email == null){
+            log.error("[{}] email is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.EMAIL_NULL);
+        }
+
+        if(idPuesto == null){
+            log.error("[{}] position id is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.POSITION_ID_NULL);
+        }
+
+        if(idOficina == null){
+            log.error("[{}] office id is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
+        }
+
+        if(idCiaManager == null){
+            log.error("[{}] office id is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
+        }
+    }
 }

@@ -2,7 +2,6 @@ package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -18,20 +17,8 @@ public interface EmpleadoRepositoryNOVALE extends JpaRepository<EmEmpleados, Lon
 
   EmEmpleados findByIdCiaEmpleado(Integer idEmpleadoCia);
 
-  @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= CURDATE())")
-  EmEmpleados findByEmailAndActive(@Param("email") String email);
-
   @Query("SELECT e FROM EmEmpleados  e WHERE e.idEmpleado IN (:ids)")
   public List<EmEmpleados> empleadosPorIds(@Param("ids") List<Long> ids);
-
-  // Consulta la procedencia actual del empleado
-  @Query("SELECT e.oficina.nombre FROM EmEmpleados e WHERE e.idEmpleado=:idCia")
-  String findProcedencia(@Param("idCia")Integer idCia);
-
-  // Consulta la procedencia de un empleado para una fecha
-  @Query(nativeQuery = true, value = "SELECT TX_PROCEDENCIA FROM EM_EMPLEADOS_H WHERE ID_EMPLEADO_CIA=:idCia " +
-          "AND F_MODI >= :fechaIa  AND TX_PROCEDENCIA IS NOT NULL ORDER BY F_MODI ASC LIMIT 1")
-  String findProcedenciaHistorico (@Param("idCia")Integer idCia,@Param("fechaIa")Date fechaIa);
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.idEmpleado = :id")
   public EmEmpleados findEmpleadoById(@Param("id") Integer id);

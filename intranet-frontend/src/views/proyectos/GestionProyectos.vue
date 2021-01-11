@@ -135,7 +135,7 @@ export default {
         { text: this.$t('lState'), value: 'proyecto.estadopro.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%' },
-        { text: this.$t('lOffert'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
+        { text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],

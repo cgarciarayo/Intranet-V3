@@ -65,7 +65,7 @@ function deleteDocument (idDocumento) {
 }
 
 /* Executes the request to get last announcement of
- RRHH and Systems Department from Future Comunica */
+ Human Resources and Systems Department from Future Comunica */
 function getVideos (originView) {
   return AXIOS({
     method: 'get',

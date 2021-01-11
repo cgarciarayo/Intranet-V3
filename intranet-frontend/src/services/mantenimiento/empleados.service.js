@@ -5,6 +5,7 @@ export const empleadosService = {
   getAllManagers,
   getEmployeesByIdPuesto,
   getEmployeesByIdRol,
+  newEmployee,
   updateEmployee,
   exportEmpleadosManager,
   getAllEmpleadosManagerById,
@@ -13,11 +14,11 @@ export const empleadosService = {
 }
 
 // executes the request to get all employees actives
-function  getAllEmployees (actives) {
+function  getAllEmployees (actives, originView) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados',
-    params: { actives: actives },
+    params: { actives: actives, originView: originView },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -61,34 +62,59 @@ function getEmployeesByIdRol (idRol) {
   })
 }
 
-  function updateEmployee (empleado) {
-    return AXIOS({
-      method: 'post',
-      url: '/api/empleado//update',
-      data: JSON.stringify({
-        idCiaEmpleado: empleado.idCiaEmpleado,
-        tarjeta: empleado.tarjeta,
-        horasSemanales: empleado.horasSemanales,
-        fechaAltaCia: empleado.fechaAltaCia,
-        fechaBajaCia: empleado.fechaBajaCia,
-        nombre: empleado.nombre,
-        primerApellido: empleado.primerApellido,
-        segundoApellido: empleado.segundoApellido,
-        email: empleado.email,
-        idPuesto: empleado.idPuesto,
-        idOficina: empleado.idOficina,
-        excluidoNotificaciones: empleado.excluidoNotificaciones,
-        idCiaManager: empleado.idCiaManager,
-        diasVacaciones: empleado.diasVacaciones,
-        diasVacacionesPasado: empleado.diasVacacionesPasado,
-        diasVacacionesFuturo: empleado.diasVacacionesFuturo,
-        idCiaUsuarioModi: empleado.idCiaUsuarioModi }),
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: sessionStorage.getItem('token')
-      }
-    })
-  }
+function newEmployee (empleado) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleados/new',
+    data: JSON.stringify({
+      idCiaEmpleado: empleado.idCiaEmpleado,
+      tarjeta: empleado.tarjeta,
+      horasSemanales: empleado.horasSemanales,
+      fechaAltaCia: empleado.fechaAltaCia,
+      fechaBajaCia: empleado.fechaBajaCia,
+      nombre: empleado.nombre,
+      primerApellido: empleado.primerApellido,
+      segundoApellido: empleado.segundoApellido,
+      email: empleado.email,
+      idPuesto: empleado.idPuesto,
+      idOficina: empleado.idOficina,
+      excluidoNotificaciones: empleado.excluidoNotificaciones,
+      idCiaManager: empleado.idCiaManager}),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to update an employee *** ¡¡¡ REVISAR SI LOS DIAS DE VACACIONES A FUTURO SON EDITABLES EN EMPLEADO DESDE MANTENIMIENTO !!! ***
+function updateEmployee (empleado) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleado/update',
+    data: JSON.stringify({
+      idCiaEmpleado: empleado.idCiaEmpleado,
+      tarjeta: empleado.tarjeta,
+      horasSemanales: empleado.horasSemanales,
+      fechaAltaCia: empleado.fechaAltaCia,
+      fechaBajaCia: empleado.fechaBajaCia,
+      nombre: empleado.nombre,
+      primerApellido: empleado.primerApellido,
+      segundoApellido: empleado.segundoApellido,
+      email: empleado.email,
+      idPuesto: empleado.idPuesto,
+      idOficina: empleado.idOficina,
+      excluidoNotificaciones: empleado.excluidoNotificaciones,
+      idCiaManager: empleado.idCiaManager,
+      diasVacaciones: empleado.diasVacaciones,
+      diasVacacionesPasado: empleado.diasVacacionesPasado,
+      diasVacacionesFuturo: empleado.diasVacacionesFuturo}),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
 function getAllEmpleadosManagerById(manager){
   return AXIOS({

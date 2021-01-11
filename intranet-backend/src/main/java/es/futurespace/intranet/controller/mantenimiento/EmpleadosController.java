@@ -47,8 +47,8 @@ public class EmpleadosController {
     //////////////////////////////////////////////// Revisado //////////////////////////////////////
 
     @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam boolean actives)
-            throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam boolean actives,
+                                                              @RequestParam String originView) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -56,10 +56,11 @@ public class EmpleadosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} -  get all employees. Actives:{}", userLoggedIn, RequestMethod.GET, actives);
+        log.info("[{}] {} - get all employees. Actives:{}, Origin View:{}",
+                userLoggedIn, RequestMethod.GET, actives, originView);
 
         try{
-            List<EmEmpleados> empleados = empleadosService.getAllEmployees(actives);
+            List<EmEmpleados> empleados = empleadosService.getAllEmployees(actives, originView);
             return new ResponseEntity<>(empleados, httpStatus);
 
         } catch (Exception e){
@@ -69,6 +70,43 @@ public class EmpleadosController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
+    }
+
+    @PostMapping(value = "/empleados/new",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity <EmEmpleados> newEmployee (@RequestBody EmEmpleados empleado) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String nuevoEmpleado = empleado.getNombre()+' '+empleado.getPrimerApellido()+' '+empleado.getSegundoApellido();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            log.info("[{}] {} - new employee: {}", userLoggedIn, RequestMethod.POST, nuevoEmpleado);
+
+            EmEmpleados result = empleadosService.newEmployee(empleado, userUidCia, userLoggedIn);
+
+            return ResponseEntity.created(new URI("/api/empleados/new" + result.getIdCiaEmpleado()))
+                    .headers(HeaderUtil.createEntityCreationAlert(EMPLOYEES, result.getIdCiaEmpleado().toString()))
+                    .body(result);
+
+        } catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
     }
 
     @PostMapping(value = "/empleado/update",produces = MediaType.APPLICATION_JSON_VALUE)
@@ -146,7 +184,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] {} -  get all managers", userLoggedIn, RequestMethod.GET);
+        log.info("[{}] {} - get all managers", userLoggedIn, RequestMethod.GET);
 
         try {
             List<EmEmpleados> managers = empleadosService.getAllManager();
