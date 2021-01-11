@@ -1,9 +1,14 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
+import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
+import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -21,6 +26,12 @@ public class ClientesServiceImpl implements ClientesService {
 
     @Autowired
     private ClienteRepository clienteRepository;
+
+    @Autowired
+    private PaisRepository paisRepository;
+
+    @Autowired
+    private ProvinciaRepository provinciaRepository;
 
     /**
      * Metodo que devuelve una lista con todos los clientes
@@ -50,6 +61,42 @@ public class ClientesServiceImpl implements ClientesService {
             throw e;
         }
     }
+
+    /**
+     * Metodo que devuelve una lista con todos los paises
+     * @return List<CtPaises> Lista de todos los paises
+     * @throws IntranetException Si no se pudo obtener la lista de paises
+     */
+    @Override
+    public UbicacionesDTO getUbicaciones() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] getAll Paises", userLoggedIn);
+
+        try {
+            UbicacionesDTO ubicaciones = new UbicacionesDTO();
+
+            List<CtPaises> paisesList = paisRepository.findAll();
+            List<CtProvincias> provinciasList = provinciaRepository.findAll();
+
+            ubicaciones.setPaisesList(paisesList);
+            ubicaciones.setProvinciasList(provinciasList);
+
+            log.debug("[{}] ubicaciones = {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    ubicaciones);
+            if (log.isTraceEnabled()) {
+                paisesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
+            }
+
+            return ubicaciones;
+        }
+        catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
 
     /**
      * Metodo para dar de alta un nuevo cliente
@@ -100,7 +147,8 @@ public class ClientesServiceImpl implements ClientesService {
 
             /* Updating cliente */
             clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
-                    cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(), cliente.getProvincia(), cliente.getPais(),
+                    cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(),
+                    cliente.getProvincia(), cliente.getPais(),
                     cliente.getTelefono1(), cliente.getTelefono2(), cliente.getFax(),
                     cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
@@ -224,20 +272,7 @@ public class ClientesServiceImpl implements ClientesService {
                 throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
-        if(cliente.getProvincia()!=null && cliente.getProvincia().length() > 30) {
-                log.error("[{}] El campo provincia del cliente no puede exceder 30 caracteres. Lanzando {}",
-                        SecurityUtils.getCurrentUserLogin(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
-        }
-        if(cliente.getPais()!=null && cliente.getPais().length() > 30) {
-                log.error("[{}] El campo pais del cliente no puede exceder 30 caracteres. Lanzando {}",
-                        SecurityUtils.getCurrentUserLogin(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-
-        }
         if(cliente.getTelefono1()!=null && cliente.getTelefono1().length() > 12) {
                 log.error("[{}] El campo telefono 1 del cliente no puede exceder 12 caracteres. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),

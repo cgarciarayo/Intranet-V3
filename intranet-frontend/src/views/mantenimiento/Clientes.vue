@@ -89,20 +89,24 @@
                       </v-row>
                       <v-row>
                         <v-col cols="3">
-                          <v-text-field
-                              v-model.trim="editedItem.pais"
-                              :rules="[rules.maxLength30]"
+                          <v-select
+                              item-text="nombre"
+                              v-model="editedItem.pais"
+                              :items="paises"
                               :label="$t('lCountry')"
-                              type="text"
-                          />
+                              @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
+                              return-object
+                          ></v-select>
                         </v-col>
                         <v-col cols="3">
-                          <v-text-field
-                              v-model.trim="editedItem.provincia"
-                              :rules="[rules.maxLength30]"
+                          <v-select
+                              item-text="nombre"
+                              v-model="editedItem.provincia"
+                              :items="provincias"
                               :label="$t('lProvince')"
-                              type="text"
-                          />
+                              :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
+                              return-object
+                          ></v-select>
                         </v-col>
                         <v-col cols="6">
                           <v-text-field
@@ -241,6 +245,8 @@ export default {
       elements: [],
       sectores: [],
       tiposCliente: [],
+      paises: [],
+      provincias: [],
       dialogSave: false,
       dialogEmpleadoSelector: false,
       search: '',
@@ -379,6 +385,17 @@ export default {
             this.showErrorMessage()
           })
     },
+    retrieveUbicaciones(){
+      clientesService.getUbicaciones()
+          .then((response) => {
+            this.paises = response.data.paisesList
+            this.provincias = response.data.provinciasList
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
+          })
+    },
     saveCliente () {
       if(this.editedItem.empleadoTAM.email == null){
         this.editedItem.empleadoTAM = null
@@ -437,12 +454,14 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
   },
+
   created () {
     this.retrieveClientes()
     this.retrieveSectores()
     this.retrieveTiposCliente()
+    this.retrieveUbicaciones()
   }
 }
 </script>

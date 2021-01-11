@@ -1,11 +1,11 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
-
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -39,8 +39,8 @@ public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
                        @Param("direccion") String direccion,
                        @Param("localidad") String localidad,
                        @Param("codigoPostal") String codigoPostal,
-                       @Param("provincia") String provincia,
-                       @Param("pais") String pais,
+                       @Param("provincia") CtProvincias provincia,
+                       @Param("pais") CtPaises pais,
                        @Param("telefono1") String telefono1,
                        @Param("telefono2") String telefono2,
                        @Param("fax") String fax,
