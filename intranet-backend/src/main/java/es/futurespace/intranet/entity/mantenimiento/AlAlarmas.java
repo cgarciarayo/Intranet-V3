@@ -7,7 +7,7 @@ import java.util.Objects;
 
 
 @Entity
-@Table(name = "AL_ALARMA")
+@Table(name = "AL_ALARMAS")
 public class AlAlarmas {
 
     @Id
