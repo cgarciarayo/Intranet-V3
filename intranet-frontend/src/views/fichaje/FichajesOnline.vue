@@ -1,42 +1,32 @@
 <template>
   <v-dialog
       v-model="dialogFichajeOnline"
-      max-width="1500px"
+      max-width="550px"
       hide-overlay
       >
     <div>
       <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitle>
+        <div v-if=this.pageTitle>
           <h1>{{this.pageTitle}}</h1>
         </div>
 
-        <v-card-title>
-            <h3> {{ $t('tTimeRegistration') }} </h3>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+        <v-card-title s>
+            <h2> {{ $t('tTimeRegistration') }} </h2>
         </v-card-title>
 
         <v-card-actions v-if = estadoFichaje >
-
-          <v-spacer></v-spacer>
-          <v-btn color="secondary" @click="closeFichajeSelection">{{ $t('bCancel') }}</v-btn>
-          <v-btn color="success" @click="saveFichaje">{{ $t('bConnect') }}</v-btn>
-          <v-spacer></v-spacer>
+          <v-flex text-center>
+            <v-btn style="margin: 10px" color="secondary" @click="closeFichajeSelection">{{ $t('bCancel')}}</v-btn>
+            <v-btn style="margin: 10px" color="success" @click="saveFichaje">{{ $t('bConnect')}}</v-btn>
+          </v-flex>
         </v-card-actions>
 
         <v-card-actions v-if = !estadoFichaje>
-
-          <v-card-title>
-            <br>
-            <v-spacer></v-spacer>
-            <h3> {{ $t('lConnectionTime') }}: {{getFormato(hora)}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon> {{ secondsToString(tiempoConexion)}} </h3>
-          </v-card-title>
-
-          <v-spacer></v-spacer>
-          <v-btn color="secondary" @click="closeFichajeSelection">{{ $t('bCancel') }}</v-btn>
-          <v-btn color="error" @click="saveFichaje">{{ $t('bDisconnect') }}</v-btn>
-
-          <v-spacer></v-spacer>
+          <v-flex text-center>
+            <h2> {{ $t('lConnectionTime') }}: {{getFormato(hora)}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon> {{ secondsToString(tiempoConexion)}} </h2>
+            <v-btn style="margin: 10px" color="secondary" @click="closeFichajeSelection">{{ $t('bCancel') }}</v-btn>
+            <v-btn style="margin: 10px" color="error" @click="saveFichaje">{{ $t('bDisconnect') }}</v-btn>
+          </v-flex>
         </v-card-actions>
       </v-card>
     </div>

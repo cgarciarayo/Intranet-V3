@@ -31,6 +31,7 @@ public class OnStartupCacheLoader {
         ProbabilidadVentasOnStartupCache.getInstance();
         TipoClienteOnStartupCache.getInstance();
         ValoresOnStartupCache.getInstance();
+        AlarmasOnStartUpCache.getInstance();
         //TODO: incluir los .getInstance() de las cachés que se quieran inicializar en arranque
     }
 }

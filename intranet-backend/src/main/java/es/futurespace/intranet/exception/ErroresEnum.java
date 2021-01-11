@@ -152,6 +152,14 @@ public enum ErroresEnum {
 
 
     //Modulo mantenimiento (1600 - 1799)
+    //Alarmas (1600 - 1609)
+    INVALID_ALARM_PARAMETERS("1600", "Invalid alarm parameters"),
+    INVALID_ALARM_ID("1601", "Invalid alarm Id"),
+    ALARM_NOT_FOUND("1602", "Alarm is not found"),
+    ALARM_NOT_FOUND_TO_UPDATE("1603", "Alarm is not found to update"),
+    ALARM_NOT_FOUND_TO_DELETE("1604", "Alarm is not found to delete"),
+    ALARM_ALREADY_EXISTS("1605", "Alarm already exists"),
+    ALARM_THREAD_NOT_FOUND("1606", "Thread of alarm is not found"),
 
     //Calendario (1610 - 1619)
     INVALID_DAY("1611", "Invalid day"),

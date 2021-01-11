@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -56,4 +57,12 @@ public interface CalendarioRepository extends JpaRepository<ClCalendario, Intege
     @Transactional
     @Query(value = "DELETE FROM ClCalendario cl WHERE cl.idCalendario = :idCalendario ")
     void deleteDia(@Param("idCalendario")Integer idCalendario);
+
+    @Query(value = "SELECT count(c) FROM ClCalendario c " +
+            " WHERE c.idOficina=:procedencia AND ((:fechaInicio BETWEEN c.fechaInicio AND c.fechaFin) " +
+            " OR (:fechaFin BETWEEN c.fechaInicio AND c.fechaFin) " +
+            " OR ((c.fechaInicio BETWEEN :fechaInicio AND :fechaFin) AND (c.fechaFin BETWEEN :fechaInicio AND :fechaFin)) ) " +
+            " AND c.nombre like 'Dia Future%'")
+    Integer getDiasEnUnIntervalo(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
+                                 @Param("procedencia")Integer procedencia);
 }

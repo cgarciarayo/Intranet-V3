@@ -108,6 +108,12 @@ public class CalendarioServiceImpl implements CalendarioService{
         }
     }
 
+    // Metodo hecho por dfblanco, hay que cambiarlo para que llame a la cache y esas cosas
+    @Override
+    public Integer getDiasFutureEnIntervalo(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer procedencia) throws IntranetException {
+        return calendarioRepository.getDiasEnUnIntervalo(fechaInicio, fechaFin, procedencia);
+    }
+
     @Override
     public EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws Exception {
         try {
