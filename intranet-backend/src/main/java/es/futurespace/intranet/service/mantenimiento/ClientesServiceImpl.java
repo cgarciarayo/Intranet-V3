@@ -63,9 +63,9 @@ public class ClientesServiceImpl implements ClientesService {
     }
 
     /**
-     * Metodo que devuelve una lista con todos los paises
-     * @return List<CtPaises> Lista de todos los paises
-     * @throws IntranetException Si no se pudo obtener la lista de paises
+     * Metodo que devuelve una DTO las listas de paises y provincias
+     * @return UbicacionesDTO objeto con ambas listas
+     * @throws IntranetException Si no se pudo obtener el DTO
      */
     @Override
     public UbicacionesDTO getUbicaciones() throws IntranetException {

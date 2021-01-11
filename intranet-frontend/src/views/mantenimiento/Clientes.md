@@ -19,6 +19,8 @@ En ambos casos (alta y modificación) se realiza una invocación al servicio bac
 | ---------:| :-----------| ----:| ---------------:| -------:| 
 | elements | Elemento que recoge el listado de Clientes resultante de la invocación al servicio de Clientes | Array | | vacío |
 | sectores | Elemento que recoge el listado de Sectores resultante de la invocación al servicio de Sectores | Array | | vacío |
+| paises | Elemento que recoge el listado de Paises resultante de la invocación al servicio de Clientes | Array | | vacío |
+| provincias | Elemento que recoge el listado de Provincias resultante de la invocación al servicio de Clientes | Array | | vacío |
 | tiposCliente | Elemento que recoge el listado de tiposCliente resultante de la invocación al servicio de tiposCliente | Array | | vacío |
 | dialogSave | Elemento que determina la visibilidad de la ventana dialog de guardado | boolean | true/false | false
 | dialogEmpleadoSelector | Elemento que determina la visibilidad de la ventana dialog de seleccion de empleado TAM | boolean | true/false | false
@@ -44,6 +46,7 @@ En ambos casos (alta y modificación) se realiza una invocación al servicio bac
 | retrieveClientes | Método que llama al servicio de obtener listado de Clientes. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
 | retrieveSectores | Método que llama al servicio de obtener listado de Sectores. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
 | retrieveTiposCliente | Método que llama al servicio de obtener listado de TiposCliente. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
+| retrieveUbicaciones | Método que llama al servicio de obtener listado de paises y provincias. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
 | saveCliente | Método que llama a los servicios de alta o edicion de Cliente segun la operacion seleccionada, mostrara mensaje de exito en caso de que la operacion de alta/edicion sea exitosa o un mensaje de error en caso contrario | editedItem |
 | validate | Método que valida el formulario ||
 | clearValidations | Método que elimina las validaciones del formulario ||
