@@ -225,7 +225,7 @@ public class ValoresServiceImpl implements ValoresService {
                         SecurityUtils.getCurrentUserLogin(),
                         idValores,
                         IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.VALORES_NOT_FOUND);
             }
 
             return valoresObtenido;
@@ -235,6 +235,22 @@ public class ValoresServiceImpl implements ValoresService {
             errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    @Override
+    public CtValores findValoresByClaveAndTipo(String clave, Integer tipo)
+            throws IntranetException{
+        ValoresOnStartupCache valoresOnStartupCache = ValoresOnStartupCache.getInstance();
+        CtValores resultado = valoresOnStartupCache.getByClaveByTipo(clave, tipo);
+        if(resultado == null){
+            log.error("[{}] valores con clave:{} y tipo:{} = null. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    clave,
+                    tipo,
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.VALORES_NOT_FOUND);
+        }
+        return resultado;
     }
 
     private void validateType(Integer type) throws  IntranetException{

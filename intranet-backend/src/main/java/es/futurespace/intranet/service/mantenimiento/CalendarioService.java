@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
 import es.futurespace.intranet.entity.vacaciones.EmVacacionesAdmin;
 import es.futurespace.intranet.exception.IntranetException;
 
+import java.sql.Date;
 import java.util.List;
 
 public interface CalendarioService {
@@ -22,4 +23,7 @@ public interface CalendarioService {
     ClCalendario updateDay(ClCalendario clCalendario, String userLoggedIn) throws Exception;
     //Da de baja días especiales
     List<Integer> eliminarDias(List<Integer> dias, String userLoggedIn) throws Exception;
+
+    //Dias future en un intervalo
+    Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer procedencia) throws IntranetException;
 }

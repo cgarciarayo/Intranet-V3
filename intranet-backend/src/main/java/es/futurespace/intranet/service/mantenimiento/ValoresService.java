@@ -27,5 +27,7 @@ public interface ValoresService {
 
     CtValores findValoresByIdValores (Integer idValores) throws IntranetException;
 
+    CtValores findValoresByClaveAndTipo(String clave, Integer tipo) throws IntranetException;
+
 }
 

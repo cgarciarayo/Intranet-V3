@@ -69,7 +69,7 @@
                 v-model="tab">
                 <!-- Tabulacion de alarma Periodica -->
                 <v-tab-item>
-              <v-form ref="formPeriodic">
+              <v-form ref="formPeriodic" v-model="validFormPeriodic">
                 <v-card tile>
                   <v-card-title>
                     <span class="headline">{{ $t('tNewPeriodicAlarm') }}</span></v-card-title>
@@ -257,14 +257,14 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click=" editedAlarm.tipoAlarma = false; saveItemConfirm; dialogAdd = false;">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click=" editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
                 </v-tab-item>
                 <!-- Tabulacion de alarma de evento -->
                 <v-tab-item>
-                  <v-form ref="formEvent">
+                  <v-form ref="formEvent" v-model="validFormEvent">
                     <v-card tile>
                       <v-card-title>
                         <span class="headline">{{ $t('tNewEventAlarm') }}</span></v-card-title>
@@ -334,7 +334,7 @@
                         >
                           {{ $t('bCancel') }}
                         </v-btn>
-                        <v-btn color="#026fc1" @click="editedAlarm.tipoAlarma = false; saveItemConfirm(); dialogAdd = false;">{{ $t('bSave') }}</v-btn>
+                        <v-btn color="#026fc1" @click="editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
                       </v-card-actions>
                     </v-card>
                   </v-form>
@@ -344,7 +344,7 @@
           <!-- Mismos formularios porque el sistema de tabulacion de Vue es una autentica ******-->
           <!-- Dialogo de edicion de eventos -->
             <v-dialog v-model="dialogEventEdit" persistent max-width="1500px">
-              <v-form ref="formEventEdit">
+              <v-form ref="formEventEdit" v-model="validFormEventEdit">
                 <v-card tile>
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
@@ -414,14 +414,14 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click="saveItemConfirm(); dialogEventEdit = false;">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click="saveItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
             </v-dialog>
           <!-- Dialogo de edicion de alarmas periodicas-->
             <v-dialog v-model="dialogPeriodicEdit" persistent max-width="1500px">
-              <v-form ref="formPeriodicEdit">
+              <v-form ref="formPeriodicEdit" v-model="validFormPeriodicEdit">
                 <v-card tile>
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
@@ -499,7 +499,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.fechaInicio"
-                                  :rules="[rules.required, rules.notBeforeCurrentDate]"
+                                  :rules="[rules.required]"
                                   :label="$t('lInitialDate')"
                                   prepend-icon="event"
                                   readonly
@@ -529,7 +529,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.tiempoInicio"
-                                  :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio)]"
+                                  :rules="[rules.required]"
                                   prepend-icon="access_time"
                                   :label="$t('lInitialHour')"
                                   readonly
@@ -609,7 +609,7 @@
                       dialogPeriodicEdit = false"
                     >
                       {{ $t('bCancel') }}</v-btn>
-                    <v-btn color="#026fc1" @click="editItemConfirm(); dialogPeriodicEdit = false;">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click="editItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -693,7 +693,7 @@
 </template>
 
 <script>
-import { tiposProyectosService } from '@/services/mantenimiento/tipoProyectos.service.js'
+import { alarmaService } from '@/services/mantenimiento/alarma.service.js'
 import validations from '@/mixins/validations'
 import VueTrix from 'vue-trix'
 
@@ -708,6 +708,10 @@ export default {
       dialogAdd: false,
       dialogEventEdit: false,
       dialogPeriodicEdit: false,
+      validFormEvent: false,
+      validFormPeriodic: false,
+      validFormPeriodicEdit: false,
+      validFormEventEdit: false,
       elements: [],
       modalTime: false,
       modalDate: false,
@@ -788,6 +792,9 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
+      let fechaAuxiliar = new Date(Date.parse(item.fechaInicio))
+      this.editedAlarm.fechaInicio = fechaAuxiliar.getFullYear() + '-' + (fechaAuxiliar.getMonth() + 1) +'-' + fechaAuxiliar.getDate()
+      this.editedAlarm.tiempoInicio = fechaAuxiliar.getHours() + ':' + fechaAuxiliar.getMinutes()
       if(this.editedAlarm.tipoAlarma)
         this.dialogPeriodicEdit = true
       else
@@ -873,65 +880,30 @@ export default {
         console.log(this.editedAlarm)
         this.sendAlarm()
         this.close()
+        this.closeDialogs()
       }
     },
     editItemConfirm() {
       if(this.validateEdit()){
         this.sendAlarm()
         this.close()
+        this.closeDialogs()
       }
+    },
+    /**
+     * Metodo que cerrara todos
+     */
+    closeDialogs(){
+      this.dialogAdd = false
+      this.dialogPeriodicEdit = false
+      this.dialogEventEdit = false
     },
     /**
      * Llama  al servicio de recoger todos los tipos de proyecto pasandole el filtro correspondiente
      * @param filterActive determina si entran todos los tipos de proyecto o no
      */
     getAlarms (filterActive) {
-      this.elements = [
-        {
-          idAlarma: 1,
-          nombre: 'Alarma 1',
-          consulta: 'Consulta 1',
-          descripcion: 'Descripcion 1',
-          tipoNotificacion: 'Mail',
-          periodicidad: 28,
-          idCiaUsuarioAlta: 1,
-          fechaAlta: new Date(),
-          idCiaUsuarioModi: 1,
-          fechaModi: 0,
-          idCiaUsuarioBaja: 0,
-          fechaBaja: null,
-          fechaInicio: '2020-01-01',
-          tiempoInicio: '21:00',
-          columnasEmail: 1,
-          asunto: 'Asunto 1',
-          plantilla: 'Plantilla 1',
-          estado: false, //Si esta on o off
-          tipoAlarma: true, //True es periodica, false es evento
-        },
-        {
-          idAlarma: 2,
-          nombre: this.$t('lModifiedProject'),
-          consulta: 'Consulta 2',
-          descripcion: this.$t('lDescriptionEventModifiedProject'),
-          tipoNotificacion: 'Mailmail',
-          periodicidad: 28,
-          idCiaUsuarioAlta: 1,
-          fechaAlta: '',
-          idCiaUsuarioModi: 1,
-          fechaModi: 0,
-          idCiaUsuarioBaja: 0,
-          fechaBaja: null,
-          fechaInicio: '2020-01-01',
-          tiempoInicio: '22:00',
-          columnasEmail: 1,
-          asunto: 'Asunto 2',
-          plantilla: 'Plantilla 2',
-          estado: true, //Si esta on o off
-          tipoAlarma: false, //True es periodica, false es evento
-        }
-      ]
-      /*
-      tiposProyectosService.retrieveTiposProyectos(filterActive)
+      alarmaService.retrieveAlarmas(filterActive)
           .then((response) => {
             this.elements = response.data
             console.log(this.elements)
@@ -939,16 +911,14 @@ export default {
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
-          })*/
+          })
     },
 
     /**
      * Metodo que llama al servicio de eliminar los tipos de proyecto, mostrando un mensaje si ha ido bien o mal
      */
     deleteAlarm () {
-      this.elements.splice(this.editedIndex, 1)
-      /*
-      tiposProyectosService.deleteTipoProyecto(this.editedAlarm.idTipoProyecto)
+      alarmaService.deleteAlarma(this.editedAlarm.idAlarma)
           .then((response) => {
             console.log(response)
             this.getAlarms(this.filterActive)
@@ -957,17 +927,16 @@ export default {
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
-          })*/
+          })
     },
     /**
      * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se esstá en la ventana de guardar o de editar
      */
     sendAlarm () {
+      let fechaAuxiliar = Date.parse(this.editedAlarm.fechaInicio + " " + this.editedAlarm.tiempoInicio)
+      this.editedAlarm.fechaInicio = fechaAuxiliar
       if (this.editedAlarm.idAlarma === -1) {
-        this.editedAlarm.idAlarma = this.elements + 1
-        this.elements.push(this.editedAlarm)
-        /*
-        tiposProyectosService.addTipoProyecto(this.editedAlarm)
+        alarmaService.addAlarma(this.editedAlarm)
             .then((response) => {
               console.log(response)
               this.getAlarms(this.filterActive)
@@ -976,11 +945,9 @@ export default {
             .catch((error) => {
               console.log(error)
               this.showErrorMessage()
-            })*/
+            })
       } else {
-        Object.assign(this.elements[this.editedIndex], this.editedAlarm)
-        /*
-        tiposProyectosService.updateTipoProyecto(this.editedAlarm)
+        alarmaService.updateAlarma(this.editedAlarm)
             .then((response) => {
               console.log(response)
               this.getAlarms(this.filterActive)
@@ -989,7 +956,7 @@ export default {
             .catch((error) => {
               console.log(error)
               this.showErrorMessage()
-            })*/
+            })
       }
       this.close()
     },
@@ -1012,24 +979,21 @@ export default {
      * @returns {*}
      */
     clearValidations () {
-      if (this.$refs.formPeriodic) {
-        return this.$refs.formPeriodic.reset()
-      }
-      if(this.$refs.formEvent) {
-        return this.$refs.formEvent.reset()
-      }
-      if(this.$refs.formEventEdit){
-        return this.$refs.formEventEdit.reset();
-      }
-      if(this.$refs.formPeriodicEdit){
-        return this.$refs.formPeriodicEdit.reset();
-      }
+      //If any of the forms is undefined (not written in yet) we reset it
+      if(this.$refs.formPeriodic)
+        this.$refs.formPeriodic.reset()
+      if(this.$refs.formEvent)
+        this.$refs.formEvent.reset()
+      if(this.$refs.formEventEdit)
+        this.$refs.formEventEdit.reset();
+      if(this.$refs.formPeriodicEdit)
+        this.$refs.formPeriodicEdit.reset();
     },
     /**
      * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
      */
-    toggleFilterCheckbox () {/*
-      this.getAlarms(this.filterActive)*/
+    toggleFilterCheckbox () {
+      this.getAlarms(this.filterActive)
     },
 
     /**
