@@ -102,6 +102,7 @@ const messages = {
     lModifiedIA: 'IA Modificado',
     lModifiedProject: 'Proyecto Modificado',
     lName: 'Nombre',
+    lNoNegativeValue: 'Valor negativo no permitido',
     lNotEmpty: 'Campo no vacío requerido',
     lNoChangesAlert: 'No se han detectado cambios',
     lNotificationTypeEmailSent: 'Enviar Email',
