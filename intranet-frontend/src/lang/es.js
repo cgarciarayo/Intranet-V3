@@ -267,8 +267,8 @@ const messages = {
     bSearch: 'Buscar',
     bExport: 'Exportar',
     bRequest: 'Solicitar',
-    bConnect: 'Realizar Conexión',
-    bDisconnect: 'Realizar Desconexión',
+    bConnect: 'Conexión',
+    bDisconnect: 'Desconexión',
 }
 
 export default messages
