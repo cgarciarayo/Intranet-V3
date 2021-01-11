@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.Objects;
 
 @Entity
-@Table(name="CL_CALENDARIO")
+@Table(name="CL_CALENDARIOS")
 public class ClCalendario {
 
     //id del calendario
