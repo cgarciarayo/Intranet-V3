@@ -6,171 +6,185 @@
     <div class="ma-5" >
       <v-card tile elevation="5">
         <v-card-title>
-          <div id="card-title" class="row pl-3">
-            <v-col cols="4 pb-0" md="2">
-              <label>Oficina</label>
+          <v-row>
+            <v-col class="col-12" align="center">
+              <span> {{ $t('lSelectOffice') }} </span>
+            </v-col>
+<!--          </v-row>-->
+<!--          <v-row >-->
+            <v-col align="right">
+              <v-img
+                  :src="require('@/assets/oficinaMadrid.png')"
+                  height="250"
+                  width="350"
+                  style="border-style: solid ; border-color: black ; border-radius: 50px"
+                  @click="retrieveCalendario(1)"
+              >
+              </v-img>
+              <span style="padding-right: 140px"> {{ $t('tMadrid') }} </span>
+            </v-col>
+            <v-col>
+              <v-img
+                  :src="require('@/assets/oficinaCuenca.png')"
+                  height="250"
+                  width="350"
+                  style="border-style: solid ; border-color: black ; border-radius: 50px"
+                  @click="retrieveCalendario(2)"
+              >
+              </v-img>
+              <span style="padding-left: 140px"> {{ $t('tCuenca') }} </span>
+            </v-col>
+          </v-row>
+        </v-card-title>
+
+        <v-form ref="form" v-show="oficinaSeleccionada !== ''">
+          <v-row>
+            <v-col align="center">
+              <p style="color:red; font-size:20px; font-family:Arial,serif">{{ $t('lCalendarInfo') }}</p>
+            </v-col>
+          </v-row>
+          <v-row style="width:95%; margin:auto" align="center">
+            <v-col>
+              <label class="">{{ $t('lTypeOfDay') }}</label>
               <v-select
-                  class="pt-3"
-                  v-model="oficinaSeleccionada"
-                  :items="oficinas"
+                  class="pt-3 text-left"
+                  v-model="tipoDeDiaSeleccionado"
+                  :items="tipoDeDia"
                   item-text="nombre"
-                  item-value="id"
-                  :label="$t('lSelectOffice')"
+                  item-value="color"
+                  :label="$t('lDay')"
+                  return-object
                   outlined
-                  @change="retrieveCalendario()"
+                  single-line
+                  required
               >
               </v-select>
             </v-col>
-            <v-col cols="8 pb-0" md="10" align="center">
-              <p style="color:red; font-size:20px; font-family:Arial,serif">{{ $t('lCalendarInfo') }}</p>
+            <v-col>
+              <label class="">{{ $t('lNumberOfHours') }}</label>
+              <v-text-field
+                  v-model="numeroHoras"
+                  class="pt-3"
+                  outlined
+                  :label="$t('lHours')"
+              >
+              </v-text-field>
             </v-col>
-          </div>
-        </v-card-title>
-        <!--        <hr class="mx-5 mb-3">-->
 
-          <v-form ref="form" v-show="oficinaSeleccionada !== ''">
-            <v-row style="width:95%; margin:auto" align="center">
-              <v-col>
-                <label class="">{{ $t('lTypeOfDay') }}</label>
-                <v-select
-                    class="pt-3 text-left"
-                    v-model="tipoDeDiaSeleccionado"
-                    :items="tipoDeDia"
-                    item-text="nombre"
-                    item-value="color"
-                    :label="$t('lDay')"
-                    return-object
-                    outlined
-                    single-line
-                    required
-                >
-                </v-select>
-              </v-col>
-              <v-col>
-                <label class="">{{ $t('lNumberOfHours') }}</label>
-                <v-text-field
-                    v-model="numeroHoras"
-                    class="pt-3"
-                    outlined
-                    :label="$t('lHours')"
-                >
-                </v-text-field>
-              </v-col>
+            <v-col class="text-center pa-3" >
+              {{  $t('lWorkingScheduleNormal') }}
+              <span style="background-color:#E3DAF7; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pa-3">
+              {{  $t('lWorkingScheduleIntensive') }}
+              <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pa-3">
+              {{  $t('lWorkingScheduleReduced') }}
+              <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pr-0">
+              {{ $t('lDayFuture') }}
+              <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col  class="text-center pl-0 pr-0">
+              {{ $t('lDayFestive') }}
+              <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center pl-0 pr-0">
+              {{ $t('lExpiration') }}
+              <span style="background-color:#546E7A; padding-left:19px; margin-left:5px" ></span>
+            </v-col>
+          </v-row>
 
-              <v-col class="text-center pa-3" >
-                {{  $t('lWorkingScheduleNormal') }}
-                <span style="background-color:#E3DAF7; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pa-3">
-                {{  $t('lWorkingScheduleIntensive') }}
-                <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pa-3">
-                {{  $t('lWorkingScheduleReduced') }}
-                <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pr-0">
-                {{ $t('lDayFuture') }}
-                <span style="background-color:#5DADE2;  padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col  class="text-center pl-0 pr-0">
-                {{ $t('lDayFestive') }}
-                <span style="background-color:#D98880; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center pl-0 pr-0">
-                {{ $t('lExpiration') }}
-                <span id="span" style="background-color:white; border: 1px solid #546E7A; padding-left:19px; margin-left:5px" ></span>
-              </v-col>
-            </v-row>
-
-            <v-dialog v-model="dialogCaducidad" persistent max-width="500px">
-              <v-form ref="form">
-                <v-card tile>
-                  <v-card-title>
-                    <span class="headline"> {{this.fechaCaducidad.toLocaleDateString()}} {{ $t('lHolidayExpiration') }} {{ this.previusYear.getFullYear() }}</span>
-                  </v-card-title>
-                  <v-card-text>
-                    <v-container>
-                      <v-row justify="space-between">
-                        <v-text-field
-                            v-model="diasVacaciones"
-                            :rules="[rules.val.required]"
-                            :label="$t('lHolidayDays')"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                        ></v-text-field>
-                      </v-row>
-                    </v-container>
-                  </v-card-text>
-                  <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
-                  </v-card-actions>
-                </v-card>
-              </v-form>
-            </v-dialog>
-
-            <div class="ma-5 mt-0">
-              <v-card elevation="5">
-                <div v-show="oficinaSeleccionada === '1'">
-                  <div class="text-h5 pa-3">{{ $t('tMadrid') }}</div>
-                  <Calendar
-                      style="height: 500px"
-                      :data-source="dataSource"
-                      :language="language"
-                      :min-date="previusYear"
-                      :max-date="nextYear"
-                      :disabled-week-days="[0,6]"
-                      :enable-range-selection="true"
-                      render-style="background"
-                      :enable-context-menu="true"
-                      @click-day="clickDay"
-                  >
-                  </Calendar>
-                </div>
-                <div v-show="oficinaSeleccionada === '2'">
-                  <div class="text-h5 pa-3">{{ $t('tCuenca') }}</div>
-                  <Calendar
-                      style="height: 500px"
-                      :data-source="dataSource"
-                      :language="language"
-                      :min-date="previusYear"
-                      :max-date="nextYear"
-                      :disabled-week-days="[0,6]"
-                      render-style="background"
-                      @click-day="clickDay"
-                  >
-                  </Calendar>
-                </div>
+          <v-dialog v-model="dialogCaducidad" persistent max-width="600px">
+            <v-form ref="form">
+              <v-card tile>
+                <v-card-title>
+                  <span class="headline"> {{this.fechaCaducidad.toLocaleDateString()}} {{ $t('lHolidayExpiration') }} {{ this.previusYear.getFullYear() }}</span>
+                </v-card-title>
+                <v-card-text>
+                  <v-container>
+                    <v-row justify="space-between">
+                      <v-text-field
+                          v-model="diasVacaciones"
+                          :rules="[rules.val.required]"
+                          :label="$t('lHolidayDays')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                      ></v-text-field>
+                    </v-row>
+                  </v-container>
+                </v-card-text>
+                <v-card-actions>
+                  <v-spacer></v-spacer>
+                  <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  <v-spacer></v-spacer>
+                </v-card-actions>
               </v-card>
-            </div>
-            <v-row>
-              <v-col class="col-6">
-                <v-btn
-                    class="ma-5"
+            </v-form>
+          </v-dialog>
+
+          <div class="ma-5 mt-0">
+            <v-card elevation="5">
+              <div v-show="oficinaSeleccionada === 1">
+                <div class="text-h5 pa-3">{{ $t('tMadrid') }}</div>
+                <Calendar
+                    style="height: 500px"
+                    :data-source="dataSource"
+                    :language="language"
+                    :min-date="previusYear"
+                    :max-date="nextYear"
+                    :disabled-week-days="[0,6]"
+                    :enable-range-selection="true"
+                    render-style="background"
+                    :enable-context-menu="true"
+                    @click-day="clickDay"
                 >
-                  {{ $t('bCancel') }}
-                </v-btn>
-              </v-col>
-              <v-col class="col-6 text-right">
-                <v-btn
-                    class="ma-5 mr-0"
-                    color="error"
-                    @click="validateEliminar"
+                </Calendar>
+              </div>
+              <div v-show="oficinaSeleccionada === 2">
+                <div class="text-h5 pa-3">{{ $t('tCuenca') }}</div>
+                <Calendar
+                    style="height: 500px"
+                    :data-source="dataSource"
+                    :language="language"
+                    :min-date="previusYear"
+                    :max-date="nextYear"
+                    :disabled-week-days="[0,6]"
+                    render-style="background"
+                    @click-day="clickDay"
                 >
-                  {{ $t('ttDelete') }}
-                </v-btn>
-                <v-btn
-                    class="ma-5"
-                    color="primary"
-                    @click="validateGuardar"
-                >
-                  {{ $t('bSave') }}
-                </v-btn>
-              </v-col>
-            </v-row>
-          </v-form>
+                </Calendar>
+              </div>
+            </v-card>
+          </div>
+          <v-row>
+            <v-col class="col-6">
+              <v-btn
+                  class="ma-5"
+              >
+                {{ $t('bCancel') }}
+              </v-btn>
+            </v-col>
+            <v-col class="col-6 text-right">
+              <v-btn
+                  class="ma-5 mr-0"
+                  color="error"
+                  @click="validateEliminar"
+              >
+                {{ $t('ttDelete') }}
+              </v-btn>
+              <v-btn
+                  class="ma-5"
+                  color="primary"
+                  @click="validateGuardar"
+              >
+                {{ $t('bSave') }}
+              </v-btn>
+            </v-col>
+          </v-row>
+        </v-form>
       </v-card>
     </div>
   </div>
@@ -182,8 +196,7 @@ import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 
-var currentYear = new Date().getFullYear();
-// console.log(Calendar);
+const currentYear = new Date().getFullYear();
 
 export default {
   components: {
@@ -355,7 +368,7 @@ export default {
         this.diasSeleccionados[i].idCalendario = ''
       }
       calendarioService.addDay(this.diasSeleccionados)
-          .then((response) => {
+          .then(() => {
             this.showSuccessMessage(this.$t('lRegisterAlert'))
             this.retrieveCalendario()
             this.quitarSeleccionados()
@@ -449,14 +462,13 @@ export default {
       })
     },
 
-    // actualizarJornada() {
-    //   console.log('JKDHSFKSDHF')
+    // actualizarJornada(idOficina) {
+    //   console.log('oficina:',this.oficinaSeleccionada, 'id:',idOficina)
     // },
 
     eliminar() {
       let ids = []
       for (let i = 0; i < this.longitudSeleccion; i++) {
-
         ids.push(this.diasSeleccionados[i].idCalendario)
       }
       calendarioService.deleteDay(ids)
@@ -470,7 +482,8 @@ export default {
           })
     },
 
-    retrieveCalendario() {
+    retrieveCalendario(idOficina) {
+      this.oficinaSeleccionada = idOficina
       this.quitarSeleccionados()
       this.dataSource = Object.assign([], this.arrayVacio)
       calendarioService.retrieveCalendario(this.oficinaSeleccionada)
