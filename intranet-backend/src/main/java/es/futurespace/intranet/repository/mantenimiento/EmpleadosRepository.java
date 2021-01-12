@@ -128,13 +128,15 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<EmEmpleados> findManagersWithEmployees();
 
   @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND e.fechaBajaCia is NULL " +
-          "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)")
+          "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +
+          " ORDER BY e.idCiaManager")
   List<EmEmpleados> findEmpleadosManagerByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
   @Query("SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)")
   List<EmEmpleados> findEmpleadoByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
   @Query(value="SELECT DISTINCT e.idCiaManager FROM EmEmpleados e WHERE e.idCiaManager IS NOT NULL " +
-          "AND e.fechaBajaCia is NULL OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)")
+          "AND e.fechaBajaCia is NULL OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +
+          "ORDER BY e.idCiaManager")
   List<Integer> findAllIdCiaManagersActive();
 }
