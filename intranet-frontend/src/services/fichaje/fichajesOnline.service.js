@@ -1,27 +1,14 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const fichajesOnlineService = {
-    empleadoLogueado,
-    newfichaje,
+    newFichaje,
     statusEmpleado,
     horaEmpleado,
     tiempoConexion
 }
 
-// executes the request to get employee logged
-function empleadoLogueado () {
-    return AXIOS({
-        method: 'get',
-        url: 'api/empleados/logeado',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
 // executes the request to save signing
-function newfichaje () {
+function newFichaje () {
     return AXIOS({
         method: 'get',
         url: '/api/fichajeOnline',
