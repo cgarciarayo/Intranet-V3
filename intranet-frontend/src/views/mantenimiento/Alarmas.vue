@@ -57,7 +57,7 @@
               <v-tabs
                 v-model="tab"
                 grow
-                background-color="primary">
+                >
                 <v-tab>
                   {{ $t('lPeriodicAlarm')}}
                 </v-tab>
@@ -611,7 +611,7 @@
                       dialogPeriodicEdit = false"
                     >
                       {{ $t('bCancel') }}</v-btn>
-                    <v-btn color="#026fc1" @click="editItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" class="white--text" @click="editItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
