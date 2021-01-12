@@ -181,6 +181,7 @@ public enum ErroresEnum {
     HOURS_PER_WEEK_NULL("1641","null hours per week"),
     EMPLOYEE_JOINING_DATE_NULL("1642","null employee joining date"),
     ID_CIA_MANAGER_NULL("1643","null company id of employee's manager"),
+    EMPLOYEE_NOT_FOUND("1644", "not found employee"),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),

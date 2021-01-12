@@ -49,9 +49,9 @@
 import LateralMenu from '@/components/LateralMenu.vue'
 import Menu from '@/components/Menu.vue'
 import Footer from '@/components/Footer.vue'
-import { menuService } from '@/services/menu.service'
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
-import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
+import { empleadosService } from '@/services/mantenimiento/empleados.service'
+import { fichajesOnlineService } from "@/services/fichaje/fichajesOnline.service";
 import moment from 'moment';
 
 export default {
@@ -78,7 +78,7 @@ export default {
     }
   },
   created () {
-    menuService.userLogeado()
+    empleadosService.getUserLoggedIn()
       .then((response) => {
         this.user = response.data
       })

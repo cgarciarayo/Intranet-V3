@@ -10,8 +10,6 @@ import java.util.Map;
 
 public interface EmpleadosService {
 
-    ////////////////// REVISADOS \\\\\\\\\\\
-
     List<EmEmpleados> getAllEmployees (boolean actives, String originView);
 
     EmEmpleados findEmpleadoByIdCia (Integer idCiaEmpleado);
@@ -21,8 +19,6 @@ public interface EmpleadosService {
     EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn ) throws IntranetException;
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
-
-    /////////////////////////////////////////////
 
     List<EmEmpleados> getAllManager() throws IntranetException;
 
