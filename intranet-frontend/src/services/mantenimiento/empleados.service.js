@@ -5,12 +5,25 @@ export const empleadosService = {
   getAllManagers,
   getEmployeesByIdPuesto,
   getEmployeesByIdRol,
+  getUserLoggedIn,
   newEmployee,
   updateEmployee,
   exportEmpleadosManager,
   getAllEmpleadosManagerById,
   getManagerById,
   getAllEmpleadosManager,
+}
+
+// executes the request to get the logged in employee
+function getUserLoggedIn () {
+  return AXIOS({
+    method: 'get',
+    url: 'api/empleados/loggedIn',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 // executes the request to get all employees actives
@@ -62,6 +75,7 @@ function getEmployeesByIdRol (idRol) {
   })
 }
 
+// executes the request to create a new employee
 function newEmployee (empleado) {
   return AXIOS({
     method: 'post',
