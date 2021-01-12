@@ -19,6 +19,7 @@
 
       <FichajesOnline :dialog-fichaje-online.sync="dialogFichajeOnline" @click="toogleFichajeOnline"
                       :estadoFichaje="estadoFichaje"
+                      :horaFichaje="horaFichaje"
                       @close="refresh">
       </FichajesOnline>
 
@@ -51,6 +52,7 @@ import Footer from '@/components/Footer.vue'
 import { menuService } from '@/services/menu.service'
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
+import moment from 'moment';
 
 export default {
   name: 'dashboard',
@@ -66,6 +68,7 @@ export default {
       user: [],
       dialogFichajeOnline: false,
       estadoFichaje: false,
+      horaFichaje: null
     }
   },
   props: {
@@ -82,17 +85,27 @@ export default {
       .catch(() => {
       })
     this.getEstadoFichaje()
+    this.getHoraFichaje()
   },
   methods: {
     refresh(){
       this.dialogFichajeOnline = false
-      this.getEstadoFichaje();
+      this.getEstadoFichaje()
+      this.getHoraFichaje()
     },
     getEstadoFichaje(){
       fichajesOnlineService.statusEmpleado()
           .then((response) => {
             response.data?this.estadoFichaje = true:
                 this.estadoFichaje= false
+          })
+          .catch(() => {
+          })
+    },
+    getHoraFichaje(){
+      fichajesOnlineService.horaEmpleado()
+          .then((response) => {
+            this.horaFichaje = moment(String(response.data)).format('MM/DD/YYYY hh:mm:ss a')
           })
           .catch(() => {
           })
