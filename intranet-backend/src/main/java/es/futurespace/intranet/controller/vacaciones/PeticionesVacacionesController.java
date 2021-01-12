@@ -1,6 +1,11 @@
 package es.futurespace.intranet.controller.vacaciones;
 
+import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
+import es.futurespace.intranet.dto.mantenimiento.EmpleadoDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.vacaciones.PeticionesVacacionesService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -39,6 +44,27 @@ public class PeticionesVacacionesController {
         resultList = peticionesVacacionesService.getAllRequestHollidayCurrentYear(userLoggedIn);
         log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
         log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        return resultList;
+    }
+
+    /**
+     * Metodo para traerse todos los dias del calendario de base de datos
+     * @return dto con dos listas, la de jornadas y la de dias especiales
+     * @throws IntranetException si el id del usuario loggeado es null
+     */
+    @ResponseBody
+    @GetMapping(value = "/vacaciones/calendario",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public CalendarioDTO getCalendario() throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = new EmEmpleados();
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - all days of calendar", userLoggedIn, RequestMethod.GET);
+        CalendarioDTO resultList = peticionesVacacionesService.getCalendario(userLoggedIn, empleado.getIdOficina());
+        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
+        log.debug("[{}] resultList.size = {}", userLoggedIn, resultList.getListaDias().size());
         return resultList;
     }
 }

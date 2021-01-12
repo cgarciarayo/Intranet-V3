@@ -1,5 +1,7 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import org.hibernate.annotations.Type;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -37,13 +39,13 @@ public class CltClientes {
 	@Column(name = "codigoPostal", length = 5)
     private String codigoPostal;
 
-	@Type(type = "string")
-	@Column(name = "provincia", length = 30)
-    private String provincia;
+	@ManyToOne
+	@JoinColumn(name= "provincia")
+	private CtProvincias provincia;
 
-	@Type(type = "string")
-	@Column(name = "pais", length = 30)
-    private String pais;
+	@ManyToOne
+	@JoinColumn(name= "pais")
+	private CtPaises pais;
 
 	@Type(type = "string")
 	@Column(name = "telefono1", length = 12)
@@ -142,19 +144,19 @@ public class CltClientes {
 		this.codigoPostal = codigoPostal;
 	}
 
-	public String getProvincia() {
+	public CtProvincias getProvincia() {
 		return provincia;
 	}
 
-	public void setProvincia(String provincia) {
+	public void setProvincia(CtProvincias provincia) {
 		this.provincia = provincia;
 	}
 
-	public String getPais() {
+	public CtPaises getPais() {
 		return pais;
 	}
 
-	public void setPais(String pais) {
+	public void setPais(CtPaises pais) {
 		this.pais = pais;
 	}
 
@@ -259,7 +261,7 @@ public class CltClientes {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		CltClientes that = (CltClientes) o;
-		return idCliente.equals(that.idCliente) && nombre.equals(that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && Objects.equals(provincia, that.provincia) && Objects.equals(pais, that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(web, that.web) && Objects.equals(tipoCliente, that.tipoCliente) && Objects.equals(sector, that.sector) && Objects.equals(empleadoTAM, that.empleadoTAM) && Objects.equals(exCliente, that.exCliente) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+		return idCliente.equals(that.idCliente) && Objects.equals(nombre, that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && Objects.equals(provincia, that.provincia) && Objects.equals(pais, that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(web, that.web) && Objects.equals(tipoCliente, that.tipoCliente) && Objects.equals(sector, that.sector) && Objects.equals(empleadoTAM, that.empleadoTAM) && Objects.equals(exCliente, that.exCliente) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
 	}
 
 	@Override
@@ -276,8 +278,8 @@ public class CltClientes {
 				", direccion='" + direccion + '\'' +
 				", localidad='" + localidad + '\'' +
 				", codigoPostal='" + codigoPostal + '\'' +
-				", provincia='" + provincia + '\'' +
-				", pais='" + pais + '\'' +
+				", provincia=" + provincia +
+				", pais=" + pais +
 				", telefono1='" + telefono1 + '\'' +
 				", telefono2='" + telefono2 + '\'' +
 				", fax='" + fax + '\'' +

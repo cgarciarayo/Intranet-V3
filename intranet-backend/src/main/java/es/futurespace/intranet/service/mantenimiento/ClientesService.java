@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -13,6 +14,14 @@ public interface ClientesService {
      * @throws IntranetException
      */
     List<CltClientes> getAllClientes() throws IntranetException;
+
+    /**
+     * Metodo que devuelve un DTO que contiene listas de paises y provincias
+     * @return UbicacionesDTO DTO con listas las listas
+     * @throws IntranetException
+     */
+    UbicacionesDTO getUbicaciones() throws IntranetException;
+
 
     /**
      * Metodo para dar de alta un nuevo cliente

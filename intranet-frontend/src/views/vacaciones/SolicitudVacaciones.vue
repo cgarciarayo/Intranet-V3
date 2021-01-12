@@ -127,11 +127,41 @@
                   >
                   </Calendar>
               </v-card>
+              <div class="m-5 mt-5">
+                <v-card>
+                  <v-card-text style="font-size:3ex">
+                    <div align="left">
+                      <span style="color:black">{{ $t('Vacaciones Pendientes 2020') }}: </span>
+                      <span>{{ this.consumedDays }}</span>
+                      <br><br>
+                      <span style="color:black">{{ $t('Vacaciones Pendientes 2021') }}: </span>
+                      <span>{{ this.consumedDays }}</span>
+                    </div>
+                    <br><br>
+                    <v-divider></v-divider>
+                    <div align="right">
+                      <v-btn 
+                        right 
+                        class="ma-5"
+                        @click="close">
+                        {{ $t('bCancel') }}
+                      </v-btn>
+                      <v-btn 
+                        class="ma-5" 
+                        color="primary"
+                        @click="validateGuardar"
+                      >
+                        {{ $t('bSave') }}
+                      </v-btn>
+                    </div>
+                  </v-card-text>
+                </v-card>
+              </div>
             </div>
-            </v-card>
-          </v-col>
-        </v-row>
-      </template>
+          </v-card>
+        </v-col>
+      </v-row>
+    </template>
       <v-card>
         <!-- Personalización de footer de tabla para locale -->
         <template v-slot:[`footer.page-text`]="props">
@@ -161,6 +191,9 @@ export default {
       totalDays: -1,
       consumedDays: -1,
       search: '',
+      language: "es",
+      previusYear: new Date(currentYear-1,0,1),
+      nextYear:  new Date(currentYear+1,11,31),
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -227,6 +260,9 @@ export default {
         title: this.$t('tErrorAlert'),
         text: this.$t('lErrorAlert')
       })
+    },
+    close (){
+      this.showCalendar=false
     },
   },
   computed: {
