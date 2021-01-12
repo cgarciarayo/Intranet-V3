@@ -1,12 +1,7 @@
 <template>
-  <v-dialog
-      v-model="dialogFichajeOnline"
-      max-width="600px"
-      hide-overlay
-      >
-    <div>
+  <v-dialog v-model="dialogFichajeOnline" max-width="600px" hide-overlay>
       <v-card>
-        <v-card-title s>
+        <v-card-title>
             <h2> {{ $t('tTimeRegistration') }} </h2>
         </v-card-title>
 
@@ -25,7 +20,6 @@
           </v-flex>
         </v-card-actions>
       </v-card>
-    </div>
   </v-dialog>
 </template>
 
