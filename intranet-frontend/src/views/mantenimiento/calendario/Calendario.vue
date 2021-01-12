@@ -412,11 +412,11 @@ export default {
 
     guardarCaducidad() {
       for (let i = 0; i < this.dataSource.length; i++) {
-        if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '1') {
+        if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === 1) {
           calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario + 1])
           break
         }
-        else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '2') {
+        else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === 2) {
           calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario - 1])
           break
         }
