@@ -157,7 +157,7 @@
                 <v-btn
                     class="ma-5 mr-0"
                     color="error"
-                    @click="eliminar"
+                    @click="validateEliminar"
                 >
                   {{ $t('ttDelete') }}
                 </v-btn>
@@ -196,10 +196,9 @@ export default {
       previusYear: new Date(currentYear-1,0,1),
       nextYear:  new Date(currentYear+1,11,31),
       fechaCaducidad: new Date,
-      eventStartDate: null,
-      eventEndDate: null,
       language: "es",
       numeroHoras: '',
+      idCalendarioSeleccionado: null,
       editedIndex: -1,
       dialogCaducidad: false,
       diasVacaciones: null,
@@ -239,6 +238,7 @@ export default {
       },
       dataSource: [],
       arrayVacio: [],
+      diaSeleccionado: '',
       longitudSeleccion: 0,
       diasSeleccionados: [],
       oficinaSeleccionada: '',
@@ -279,36 +279,22 @@ export default {
           color: '#546E7A',
         }
       ],
-      // contextMenuItems: [
-      //   {
-      //     text: "Update",
-      //     click: evt => {
-      //       this.currentId = evt.id;
-      //       this.eventStartDate = evt.startDate.toISOString().substring(0, 10);
-      //       this.eventEndDate = evt.endDate.toISOString().substring(0, 10);
-      //       this.currentName = evt.name;
-      //       // this.currentLocation = evt.location;
-      //       // this.show = true;
-      //       console.log(evt)
-      //     }
-      //   },
-      //   {
-      //     text: "Delete",
-      //     click: evt => {
-      //       this.dataSource = this.dataSource.filter(item => item.id != evt.id);
-      //     }
-      //   }
-      // ]
     }
   },
 
   methods: {
-    clickDay (diaSeleccionado) {
-      let eventos = diaSeleccionado.events
+    clickDay(diaSeleccionado) {
+      this.diaSeleccionado = diaSeleccionado
+      this.day = Object.assign({}, this.defaultDay)
+      this.idCalendarioSeleccionado = null
       //compruebo si el dia seleccionado tiene algún evento
-      if (eventos.length !== 0) {
-        this.day.idCalendario = eventos[eventos.length - 1].idCalendario
+      if (diaSeleccionado.events.length !== 0 && diaSeleccionado.events[diaSeleccionado.events.length-1].idCalendario !== '') {
+        console.log(diaSeleccionado.events[diaSeleccionado.events.length-1].idCalendario)
+        this.idCalendarioSeleccionado = diaSeleccionado.events[diaSeleccionado.events.length-1].idCalendario
+        this.day.idCalendario = this.idCalendarioSeleccionado
       }
+      // if (diaSeleccionado.events.length === 2)
+      //   this.idCalendarioSeleccionado = diaSeleccionado.events[1].idCalendario
       this.day.startDate = diaSeleccionado.date
       this.day.endDate = diaSeleccionado.date
       this.day.nombre = 'seleccionado'
@@ -326,25 +312,30 @@ export default {
         for (let i = 0; i < this.dataSource.length; i++) {
           if (this.dataSource[i].startDate.getTime() === this.day.startDate.getTime() && this.dataSource[i].nombre === 'seleccionado') {
             this.dataSource.splice(i, 1)
-            this.editedIndex = this.diasSeleccionados.indexOf(this.day)
-            this.diasSeleccionados.splice(this.editedIndex, 1)
-            insertar = false
-            this.longitudSeleccion -= 1
+            for (let j = 0; j < this.diasSeleccionados.length; j++) {
+              if (this.diasSeleccionados[j].startDate.getTime() === this.day.startDate.getTime()) {
+                this.diasSeleccionados.splice(j, 1)
+                insertar = false
+                this.longitudSeleccion -= 1
+                break
+              }
+            }
             break
           }
         }
       }
       //si no está el elemento en el datasource lo inserto
-      if (insertar === true){
+      if (insertar === true) {
         this.dataSource.push(this.day)
         this.diasSeleccionados.push(this.day)
         this.longitudSeleccion += 1
       }
-      this.day = Object.assign({}, this.defaultDay)
+      console.log(this.dataSource)
+      console.log(this.diasSeleccionados)
       this.editedIndex = -1
     },
 
-    quitarSeleccionados () {
+    quitarSeleccionados() {
       this.editedIndex = this.dataSource.length - this.diasSeleccionados.length
       this.dataSource.splice(this.editedIndex, this.longitudSeleccion)
       this.diasSeleccionados = Object.assign([], this.arrayVacio)
@@ -352,43 +343,50 @@ export default {
       this.editedIndex = -1
     },
 
-    guardarDias () {
-      for (let i = 0 ; i < this.diasSeleccionados.length ; i++){
+    guardarDias() {
+      if (this.diaSeleccionado.events.length >= 2) {
+        this.quitarSeleccionados()
+        return this.showErrorMessage(this.$t('lErrorAlert'))
+      }
+      for (let i = 0; i < this.diasSeleccionados.length; i++) {
         this.diasSeleccionados[i].color = this.tipoDeDiaSeleccionado.color
         this.diasSeleccionados[i].nombre = this.tipoDeDiaSeleccionado.nombre
         this.diasSeleccionados[i].idOficina = this.oficinaSeleccionada
         this.diasSeleccionados[i].numeroHoras = this.numeroHoras
         this.diasSeleccionados[i].fechaInicio = this.diasSeleccionados[i].startDate
         this.diasSeleccionados[i].fechaFin = this.diasSeleccionados[i].endDate
+        this.diasSeleccionados[i].idCalendario = ''
       }
       calendarioService.addDay(this.diasSeleccionados)
           .then((response) => {
             console.log("Día añadido")
             console.log(response.data)
-              this.showSuccessMessage(this.$t('lRegisterAlert'))
-              this.retrieveCalendario()
-              this.quitarSeleccionados()
+            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            this.retrieveCalendario()
+            this.quitarSeleccionados()
           })
           .catch(() => {
             this.showErrorMessage(this.$t('lErrorAlert'))
           })
     },
 
-    guardarJornada () {
+    guardarJornada() {
+      // if (this.diaSeleccionado.events.length !== 0)
+      //   return  this.actualizarJornada()
+
       let dia1 = this.diasSeleccionados[0]
-      if (this.longitudSeleccion === 2){
+      if (this.longitudSeleccion === 2) {
         let dia2 = this.diasSeleccionados[1]
         //comprobamos cual de las dos fechas es mayor
-        if (dia1.startDate <= dia2.endDate){
+        if (dia1.startDate <= dia2.endDate) {
           this.day.startDate = dia1.startDate
           this.day.endDate = dia2.endDate
-        }
-        else {
+        } else {
           this.day.startDate = dia2.startDate
           this.day.endDate = dia1.endDate
         }
       }
-      else{
+      else {
         this.day.startDate = dia1.startDate
         this.day.endDate = dia1.endDate
       }
@@ -396,6 +394,7 @@ export default {
       this.day.nombre = this.tipoDeDiaSeleccionado.nombre
       this.day.idOficina = this.oficinaSeleccionada
       this.day.numeroHoras = this.numeroHoras
+      this.day.idCalendario = ''
       calendarioService.addJornada(this.day)
           .then(() => {
             console.log("Jornada añadida")
@@ -410,65 +409,58 @@ export default {
     },
 
     guardarCaducidad() {
-      for (let i = 0 ; i < this.dataSource.length ; i++) {
+      for (let i = 0; i < this.dataSource.length; i++) {
         if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '1') {
-          console.log([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario+1])
-          calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario+1])
-          .then(() => {
-            console.log()
-          })
+          calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario + 1])
+              .then(() => {
+                console.log()
+              })
           break
-        }
-        else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '2') {
-          calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario-1])
+        } else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '2') {
+          calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario - 1])
           break
         }
       }
       this.diasSeleccionados.push(this.day)
-      for (let i = 0 ; i < this.diasSeleccionados.length ; i++){
+      for (let i = 0; i < this.diasSeleccionados.length; i++) {
         this.diasSeleccionados[i].color = this.tipoDeDiaSeleccionado.color
         this.diasSeleccionados[i].nombre = this.tipoDeDiaSeleccionado.nombre
-        this.diasSeleccionados[i].idOficina = i+1
+        this.diasSeleccionados[i].idOficina = i + 1
         this.diasSeleccionados[i].numeroHoras = 0
         this.diasSeleccionados[i].fechaInicio = this.diasSeleccionados[0].startDate
         this.diasSeleccionados[i].fechaFin = this.diasSeleccionados[0].endDate
       }
-      console.log(this.diasSeleccionados[0].startDate)
       let descripcion = [this.diasSeleccionados[0].startDate.toLocaleDateString(), this.$t('lHolidayExpiration'), this.previusYear.getFullYear()]
       this.fechaDeCaducidad.descripcion = descripcion[0].toString() + ' ' + descripcion[1].toString() + ' ' + descripcion[2].toString()
       this.fechaDeCaducidad.numVacaciones = this.diasVacaciones
       this.fechaDeCaducidad.fecha = this.diasSeleccionados[0].startDate
-      console.log(this.fechaDeCaducidad)
       calendarioService.addDay(this.diasSeleccionados)
-      .then(() => {
-        this.retrieveCalendario()
-        calendarioService.addCaducidad(this.fechaDeCaducidad)
-            .then((response) => {
-              console.log("Caducidad añadida")
-              console.log(response.data)
-              console.log("Dias vacaciones:", this.diasVacaciones)
-              this.showSuccessMessage(this.$t('lRegisterAlert'))
-              this.retrieveCalendario()
-              this.quitarSeleccionados()
-              this.close()
-            }).catch(() => {
-              this.showErrorMessage(this.$t('fallo cad')) //'lErrorAlert'))
+          .then(() => {
+            this.retrieveCalendario()
+            calendarioService.addCaducidad(this.fechaDeCaducidad)
+                .then(() => {
+                  this.showSuccessMessage(this.$t('lRegisterAlert'))
+                  this.retrieveCalendario()
+                  this.quitarSeleccionados()
+                  this.close()
+                }).catch(() => {
+              this.showErrorMessage(this.$t('lErrorAlert'))
               this.close()
             })
-      }).catch(() => {
-        this.showErrorMessage(this.$t('fallo dia')) //'lErrorAlert'))
+          }).catch(() => {
+        this.showErrorMessage(this.$t('lErrorAlert'))
         this.close()
       })
     },
 
-    actualizarJornada(){
-    },
+    // actualizarJornada() {
+    //   console.log('JKDHSFKSDHF')
+    // },
 
     eliminar() {
       let ids = []
-      console.log(this.ids)
-      for (let i=0 ; i < this.longitudSeleccion; i++) {
-        console.log(this.diasSeleccionados[i].nombre)
+      for (let i = 0; i < this.longitudSeleccion; i++) {
+
         ids.push(this.diasSeleccionados[i].idCalendario)
       }
       calendarioService.deleteDay(ids)
@@ -477,9 +469,9 @@ export default {
             this.quitarSeleccionados()
             this.retrieveCalendario()
           })
-      .catch(() =>{
-        this.showErrorMessage(this.$t('lErrorAlert'))
-      })
+          .catch(() => {
+            this.showErrorMessage(this.$t('lErrorAlert'))
+          })
     },
 
     retrieveCalendario() {
@@ -516,9 +508,8 @@ export default {
                 this.insertar(response.data['listaDias'][i])
               }
             }
-            // console.log(response.data)
           })
-          .catch(() =>{
+          .catch(() => {
             this.showErrorMessage(this.$t('lErrorAlert'))
           })
     },
@@ -534,56 +525,74 @@ export default {
       this.day = Object.assign({}, this.defaultDay)
     },
 
-    validateGuardar () {
+    validateGuardar() {
+      debugger
       if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') &&
-          (this.longitudSeleccion===1 || this.longitudSeleccion===2) && this.numeroHoras !== ''){
+          (this.longitudSeleccion === 1 || this.longitudSeleccion === 2) && this.numeroHoras !== '') {
         this.guardarJornada()
       }
       else if ((this.tipoDeDiaSeleccionado.nombre === 'Dia Future' ||
           this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo') && this.numeroHoras !== '') {
-        this.guardarDias()
+        if (this.idCalendarioSeleccionado !== null) {
+          this.guardarDias()
+        } else {
+          this.showErrorMessage(this.$t('lErrorAlert'))
+        }
       }
-      else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.longitudSeleccion===1 && this.numeroHoras === ''){
-        this.fechaCaducidad = this.diasSeleccionados[0].startDate
+      else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.longitudSeleccion === 1 && this.numeroHoras === '') {
+        this.fechaCaducidad = this.diasSeleccionados[this.diasSeleccionados.length - 1].startDate
         this.dialogCaducidad = true
       }
       else {
         this.showErrorMessage(this.$t('lErrorAlert'))
-        this.quitarSeleccionados()
       }
     },
 
-    saveItemConfirm () {
+    validateEliminar() {
+      for (let i = 0 ; i < this.longitudSeleccion ; i++) {
+        this.diasSeleccionados[i].nombre = this.diaSeleccionado.events[this.diaSeleccionado.events.length-1].nombre
+        if (this.diasSeleccionados[i].nombre === 'Dia Festivo' || this.diasSeleccionados[i].nombre === 'Dia Future') {
+          this.eliminar()
+        }
+        else {
+            this.showErrorMessage(this.$t('lErrorAlert'))
+            this.quitarSeleccionados()
+            break
+        }
+      }
+    },
+
+    saveItemConfirm() {
       if (this.validate()) {
         this.guardarCaducidad()
       }
     },
 
-    validate () {
+    validate() {
       return this.$refs.form.validate()
     },
 
-    close () {
+    close() {
       this.dialogCaducidad = false
       this.clearValidations()
     },
 
-    clearValidations () {
+    clearValidations() {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
     },
 
-    showErrorMessage (message) {
+    showErrorMessage(message) {
       this.$swal({
         icon: 'error',
         title: this.$t('tErrorAlert'),
         text: message
       })
     },
-    showSuccessMessage (message) {
+    showSuccessMessage(message) {
       this.$swal({
         icon: 'success',
         title: this.$t('tOkAlert'),
@@ -594,10 +603,10 @@ export default {
   computed: {
     pageTitle () {
       return this.$route.meta.title
-    },
-  },
-    created () {
     }
+  },
+  created () {
+  }
 }
 </script>
 
