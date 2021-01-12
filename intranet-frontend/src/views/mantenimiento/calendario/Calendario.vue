@@ -295,7 +295,6 @@ export default {
 
   methods: {
     clickDay(diaSeleccionado) {
-      debugger
       this.diaSeleccionado = diaSeleccionado
       this.day = Object.assign({}, this.defaultDay)
       this.idCalendarioSeleccionado = null
@@ -378,7 +377,6 @@ export default {
     guardarJornada() {
       // if (this.diaSeleccionado.events.length !== 0)
       //   return  this.actualizarJornada()
-      debugger
       let dia1 = this.diasSeleccionados[0]
       if (this.longitudSeleccion === 2) {
         let dia2 = this.diasSeleccionados[1]
@@ -480,7 +478,6 @@ export default {
     },
 
     retrieveCalendario(idOficina) {
-      debugger
       this.quitarSeleccionados()
       if(idOficina !== undefined)
         this.oficinaSeleccionada = idOficina
@@ -535,7 +532,6 @@ export default {
     },
 
     validateGuardar() {
-      debugger
       if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') &&
