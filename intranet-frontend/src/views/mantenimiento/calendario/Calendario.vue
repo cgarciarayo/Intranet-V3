@@ -10,8 +10,6 @@
             <v-col class="col-12" align="center">
               <span> {{ $t('lSelectOffice') }} </span>
             </v-col>
-<!--          </v-row>-->
-<!--          <v-row >-->
             <v-col align="right">
               <v-img
                   :src="require('@/assets/oficinaMadrid.png')"
@@ -305,8 +303,6 @@ export default {
         this.idCalendarioSeleccionado = diaSeleccionado.events[diaSeleccionado.events.length-1].idCalendario
         this.day.idCalendario = this.idCalendarioSeleccionado
       }
-      // if (diaSeleccionado.events.length === 2)
-      //   this.idCalendarioSeleccionado = diaSeleccionado.events[1].idCalendario
       this.day.startDate = diaSeleccionado.date
       this.day.endDate = diaSeleccionado.date
       this.day.nombre = 'seleccionado'
