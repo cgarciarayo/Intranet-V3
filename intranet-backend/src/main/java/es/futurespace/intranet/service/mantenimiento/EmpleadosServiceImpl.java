@@ -23,6 +23,7 @@ import java.util.*;
 @Service
 public class EmpleadosServiceImpl implements EmpleadosService{
 
+    // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
@@ -36,14 +37,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     @Autowired
     private  EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
-    //////////////////////////////////////////////////revisado\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
     /**
      * Método que obtiene la lista de empleados activos o no activos dependiendo se la vista*
      * (*) En caso de que la llamada se haga desde una vista diferente al panel de "mantenimiento de empleados",
      * los datos que se mandan de un empleado son: idCia, nombre, apellidos e email
      * @param actives indica si se deben mostrar solo los activos
-     * @param originView vista desde la que se realiza la petición
+     * @param originView indica desde que vista se realiza la petición para, en función de esta, mandar los datos
+     *                   de los empleados capados o no.
      * @return devuelve una lista de empleados según las condiciones de la petición
      */
     public List<EmEmpleados> getAllEmployees (boolean actives, String originView){
@@ -70,6 +70,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
+    /**
+     * Método para obtener un empleado a partir de su idCia
+     * @param idCiaEmpleado idCia del empleado que se quieres obtener
+     * @return devuelve el empleado solicitado
+     */
     public EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado){
 
         EmEmpleados empleado = null;
@@ -85,26 +90,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleado;
     }
 
-
-
-    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-    public List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto){
-
-        List<EmEmpleados> empleados;
-
-        try {
-            empleados = empleadosRepository.findEmpleadoByIdPuesto(idPuesto);
-
-        }catch (Exception e) {
-            log.error("Error getting list of employees with position id:{}",idPuesto, e);
-            throw e;
-        }
-
-        return empleados;
-    }
-
+    // TODO: Hacer método transaccional y añadir rol base. Rollback en caso de que algo falle.
     /**
      * Método para dar de alta un nuevo empleado
      * @param empleado objeto con los datos del empleado
@@ -183,6 +169,17 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Método que comprueba si un empleado ya existe y dependiendo de la operación, realiza una acción.
+     * Operación de alta: Si el idCia ya existe, lanza una excepción. Si no existe, devuelve "false" y continúa
+     *                    el proceso de alta
+     * Operación de actualización: Si el idCia ya existe, devuelve "true" y continúa con el proceso de actualización.
+     *                             En caso de que el idCia no exista, salta una excepción
+     * @param idCiaEmpleado idCia del Empleado que se da de alta o actualiza
+     * @param operation operación que se está realizando en la comprobación: alta o actualización de un empleado
+     * @return devuelve true o false en función del resultado y de la operación
+     * @throws IntranetException excepción que salta cuando no se encuentra
+     */
     private boolean employeeExists(Integer idCiaEmpleado, String operation) throws IntranetException {
         EmEmpleados empleadoExistente;
         boolean empleadoExiste = false;
@@ -195,7 +192,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         } catch (Exception e){
             if(operation.equals(UPDATE)){
                 log.error("employee not found. Send ID:{}", idCiaEmpleado, e);
-                throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             } else{
                 log.error("employee company id:{} already exists", idCiaEmpleado, e);
                 throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
@@ -204,8 +201,28 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleadoExiste;
     }
 
-    ////////////////////////////////////////////////Empleados de manager////////////////////////////////////////////////////////
+    //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+    /**
+     * Método para obtener los empleados con un puesto determinado
+     * @param idPuesto id del puesto por el que se ha filtrado
+     * @return devuelve una lista con los empleados que tienen ese puesto
+     */
+    public List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto){
+
+        List<EmEmpleados> empleados;
+
+        try {
+            empleados = empleadosRepository.findEmpleadoByIdPuesto(idPuesto);
+
+        }catch (Exception e) {
+            log.error("Error getting list of employees with position id:{}",idPuesto, e);
+            throw e;
+        }
+
+        return empleados;
+    }
+    /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
      * Obtenemos todos los manager de la base de datos
@@ -344,7 +361,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    // Pendiente de implementar
+    /**
+     * Método para comprobar que los campos obligatorios para dar de alta o actualizar un empleado no llegan nulos
+     * @param empleado objeto con los datos del empleado
+     * @param userLoggedIn nombre de usuario que realiza la petición
+     * @throws IntranetException excepción lanzada cuando un campo llega nulo
+     */
     private void validateEmployee (EmEmpleados empleado, String userLoggedIn) throws IntranetException{
 
         String tarjeta = empleado.getTarjeta();

@@ -50,12 +50,12 @@
             <span>{{ $t('ttEdit') }}</span>
           </v-tooltip>
 
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
-            </template>
-            <span>Eliminar</span>
-          </v-tooltip>
+<!--          <v-tooltip top>-->
+<!--            <template v-slot:activator="{ on, attrs }">-->
+<!--              <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>-->
+<!--            </template>-->
+<!--            <span>Eliminar</span>-->
+<!--          </v-tooltip>-->
         </template>
 
         <template v-slot:top>
@@ -150,7 +150,7 @@
                       <v-col>
                         <v-text-field
                             v-model="editedItem.email"
-                            :rules="[rules.required]"
+                            :rules="[rules.required,rules.email]"
                             :label="$t('lEmail')"
                             :placeholder="$t('lRequiredPlaceholder')"
                             type="Email"
@@ -369,7 +369,8 @@ export default {
           })
     },
     getManagers () {
-      empleadosService.getAllManagers()
+      let idRolManager = 6
+      empleadosService.getEmployeesByIdRol(idRolManager)
           .then((response) => {
             console.log(response)
             this.managers = response.data

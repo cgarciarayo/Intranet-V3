@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -18,7 +17,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
@@ -30,6 +28,7 @@ import java.util.*;
 @RequestMapping("/api")
 public class EmpleadosController {
 
+    // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String EMPLOYEES = "EmEmpleados";
@@ -40,12 +39,37 @@ public class EmpleadosController {
     @Autowired
     EmpleadosRepository empleadosRepository;
 
-    @Autowired
-    private EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
+    ////////////////////////////////////////////////// Login \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+    /**
+     * Método que obtiene el empleado conectado
+     * @return devuelve el empleado conectado
+     */
+    @GetMapping(value = "/empleados/loggedIn",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getLoggedInEmployee() {
+        log.debug("REST request to get the logged in employee");
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        return Optional.ofNullable(empleado)
+                .map(result -> new ResponseEntity<>(
+                        result,
+                        HttpStatus.OK))
+                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
 
-    //////////////////////////////////////////////// Revisado //////////////////////////////////////
+    //////////////////////////////////////////////// Empleados \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+    /**
+     * Método que obtiene la lista de empleados activos o no activos dependiendo se la vista*
+     * (*) En caso de que la llamada se haga desde una vista diferente al panel de "mantenimiento de empleados",
+     * los datos que se mandan de un empleado son: idCia, nombre, apellidos e email
+     * @param actives indica si se deben mostrar solo los activos
+     * @param originView indica desde que vista se realiza la petición para, en función de esta, mandar los datos
+     *                   de los empleados capados o no
+     * @return devuelve una lista de empleados según las condiciones de la petición
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
     @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam boolean actives,
                                                               @RequestParam String originView) throws IntranetException {
@@ -72,6 +96,13 @@ public class EmpleadosController {
 
     }
 
+    /**
+     * Método para dar de alta un nuevo empleado
+     * @param empleado objeto con los datos del empleado
+     * @return devuelve el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
     @PostMapping(value = "/empleados/new",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity <EmEmpleados> newEmployee (@RequestBody EmEmpleados empleado) throws IntranetException {
@@ -109,6 +140,13 @@ public class EmpleadosController {
         }
     }
 
+    /**
+     * Método para actualizar los datos de un empleado
+     * @param empleado Objeto con los datos a actualizar
+     * @return devuelve el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
     @PostMapping(value = "/empleado/update",produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity <EmEmpleados> updateEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
 
@@ -146,7 +184,15 @@ public class EmpleadosController {
         }
     }
 
+    //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+    /**
+     * Método para obtener los empleados con un puesto determinado
+     * @param idPuesto id del puesto por el que se ha filtrado
+     * @return la lista de empleados que tienen ese puesto y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
     @GetMapping(value = "/empleados/puesto",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuesto(@RequestParam Integer idPuesto)
@@ -173,9 +219,35 @@ public class EmpleadosController {
         }
     }
 
+    //////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    @RequestMapping(value = "/empleados/rol",
+            method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<EmEmpleados> getEmpleadoWithRol(@RequestParam Integer idRol) {
+        log.debug("REST request to get EmEmpleados by rol");
+        List<EmEmpleados> empleado;
+        try{
+            empleado = empleadosRepository.findEmpleadosWithIdRol(idRol);
+        } catch (Exception e){
+            log.error(e);
+            throw e;
+        }
+        return empleado;
+
+    }
+
+    /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     *Método que obtiene los empleados que son manager y tienen empleados asignados
+     * @return devuelve una lista de empleados que son manager y tienen empleados a su cargo
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
     @GetMapping(value = "/empleados/managers",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllManagers() throws IntranetException {
+    public ResponseEntity<List<EmEmpleados>> getAllManagersWithAssignedEmployees() throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -198,46 +270,6 @@ public class EmpleadosController {
         }
     }
 
-    /////////////////////////////////////////////////////////////////////////////////////
-
-
-    /**
-     * GET  /empleados/email/:email : get the "idEmpleadoCia" empleado.
-     *
-     * @return the ResponseEntity with status 200 (OK) and with body the empleado, or with status 404 (Not Found)
-     */
-    @RequestMapping(value = "/empleados/logeado",
-            method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
-    public ResponseEntity<EmEmpleados> getEmpleadoLogeado() {
-        log.debug("REST request to EmEmpleados get Logeado");
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        return Optional.ofNullable(empleado)
-                .map(result -> new ResponseEntity<>(
-                        result,
-                        HttpStatus.OK))
-                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
-    }
-
-
-    // TODO: REVISAR Y REORDENAR
-    @RequestMapping(value = "/empleados/rol",
-            method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<EmEmpleados> getEmpleadoWithRol(@RequestParam Integer idRol) {
-        log.debug("REST request to get EmEmpleados by rol");
-        List<EmEmpleados> empleado;
-        try{
-            empleado = empleadosRepository.findEmpleadosWithIdRol(idRol);
-        } catch (Exception e){
-            log.error(e);
-            throw e;
-        }
-        return empleado;
-
-    }
-
     /**
      * GET/empleadosDeManager
      * @param idManager Array con los manager seleccionados para obtener sus empleados
@@ -248,7 +280,6 @@ public class EmpleadosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer,List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager){
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        String RESPONSE = "[{}] Response {}";
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -268,7 +299,7 @@ public class EmpleadosController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 
         } finally {
-            log.info(RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -328,7 +359,7 @@ public class EmpleadosController {
 
     }
 
-
+    ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
      * GET /empleados/vacacionesDisponibles

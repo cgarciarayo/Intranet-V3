@@ -68,7 +68,7 @@ public class ComunicacionController {
      * Método para dar de alta un documento en Comunicación/Documentos
      * @param documento objeto con los datos para dar de alta un documento
      * @return devuelve el resultado de la operación
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                          o su sesión ha caducado.
      */
     @PostMapping(value = "/communication/documents/new",
@@ -112,7 +112,7 @@ public class ComunicacionController {
      * Meétodo para actualizar los datos de un documento
      * @param documento objeto que contiene los datos para actualizar un documento
      * @return devuelve el resultado de la opereación
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
     @PostMapping(value = "/communication/documents/update",
@@ -157,7 +157,7 @@ public class ComunicacionController {
      * Método para borrar un documento
      * @param idDocumento id del documento que se va a borrar
      * @return devuelve el resultado de la operación
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                          o su sesión ha caducado.
      */
     @DeleteMapping(value = "/communication/documents/delete")
@@ -199,7 +199,7 @@ public class ComunicacionController {
      * @param vistaOrigen vista desde la que se hace la petición
      * @return vista "home": devuelve una lista con los últimos 3 vídeos publicados.
      *         vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                          o su sesión ha caducado.
      */
     @GetMapping(value = "/communication/videos")
@@ -223,7 +223,7 @@ public class ComunicacionController {
     /**
      * Método para obtener el vídeo que se muestre en la portada de la pantalla home
      * @return Lista con el vídeo (en principio se muestra solo uno, pero se podría requerir más de uno)
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                          o su sesión ha caducado.
      */
     @GetMapping(value = "/communication/videos/home/cover")
@@ -248,7 +248,7 @@ public class ComunicacionController {
      * Método para dar de alta un video en Comunicación/Vídeos
      * @param video objeto con los datos para dar de alta un video
      * @return devuelve el resultado de la operqación
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                          o su sesión ha caducado
      */
     @PostMapping(value = "/communication/videos/new",
@@ -293,7 +293,7 @@ public class ComunicacionController {
      * Metodo para actualizar los datos de un vídeo
      * @param video id del vídeo que se va actualizar
      * @return devuelve el resultado de la operación
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                          o su sesión a caducado
      */
     @PostMapping(value = "/communication/videos/update",
@@ -339,7 +339,7 @@ public class ComunicacionController {
      * Metódo para borrar un vídeo
      * @param idVideo id del vídeo que se va a borrar
      * @return devuelve el resultado de la operación
-     * @throws IntranetException salta una excepción cuando el usuario no está logado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                          o su sesión ha caducado.
      */
     @DeleteMapping(value = "/communication/videos/delete")

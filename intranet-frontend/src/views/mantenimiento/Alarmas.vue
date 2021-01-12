@@ -57,7 +57,7 @@
               <v-tabs
                 v-model="tab"
                 grow
-                background-color="primary">
+                >
                 <v-tab>
                   {{ $t('lPeriodicAlarm')}}
                 </v-tab>
@@ -149,7 +149,7 @@
                                 v-model="editedAlarm.fechaInicio"
                                 :rules="[rules.required, rules.notBeforeCurrentDate]"
                                 :label="$t('lInitialDate')"
-                                prepend-icon="event"
+                                append-icon="event"
                                 readonly
                                 v-bind="attrs"
                                 v-on="on"
@@ -178,7 +178,7 @@
                             <v-text-field
                                 v-model="editedAlarm.tiempoInicio"
                                 :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio)]"
-                                prepend-icon="access_time"
+                                append-icon="access_time"
                                 :label="$t('lInitialHour')"
                                 readonly
                                 v-bind="attrs"
@@ -207,6 +207,7 @@
                         >
                           <v-textarea
                               :label="$t('lQuery')"
+                              rows="1"
                               v-model="editedAlarm.consulta"
                               :rules="[rules.required,rules.notEmptyText]"
                           ></v-textarea>
@@ -229,7 +230,7 @@
                         >
                           <v-text-field
                               :label="$t('lSubject')"
-                              :placeholder="$t('lSubjectPlaceholder')"
+                              :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
                               :rules="[rules.required,rules.notEmptyText]"
                           ></v-text-field>
@@ -305,7 +306,7 @@
                             >
                               <v-text-field
                                   :label="$t('lSubject')"
-                                  :placeholder="$t('lSubjectPlaceholder')"
+                                  :placeholder="$t('lRequiredPlaceholder')"
                                   v-model="editedAlarm.asunto"
                                   :rules="[rules.required,rules.notEmptyText]"
                               ></v-text-field>
@@ -385,7 +386,7 @@
                         >
                           <v-text-field
                               :label="$t('lSubject')"
-                              :placeholder="$t('lSubjectPlaceholder')"
+                              :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
                               :rules="[rules.required,rules.notEmptyText]"
                           ></v-text-field>
@@ -501,7 +502,7 @@
                                   v-model="editedAlarm.fechaInicio"
                                   :rules="[rules.required]"
                                   :label="$t('lInitialDate')"
-                                  prepend-icon="event"
+                                  append-icon="event"
                                   readonly
                                   v-bind="attrs"
                                   v-on="on"
@@ -530,7 +531,7 @@
                               <v-text-field
                                   v-model="editedAlarm.tiempoInicio"
                                   :rules="[rules.required]"
-                                  prepend-icon="access_time"
+                                  append-icon="access_time"
                                   :label="$t('lInitialHour')"
                                   readonly
                                   v-bind="attrs"
@@ -559,6 +560,7 @@
                         >
                           <v-textarea
                               :label="$t('lQuery')"
+                              rows="1"
                               v-model="editedAlarm.consulta"
                               :rules="[rules.required,rules.notEmptyText]"
                           ></v-textarea>
@@ -581,7 +583,7 @@
                         >
                           <v-text-field
                               :label="$t('lSubject')"
-                              :placeholder="$t('lSubjectPlaceholder')"
+                              :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
                               :rules="[rules.required,rules.notEmptyText]"
                           ></v-text-field>
@@ -609,7 +611,7 @@
                       dialogPeriodicEdit = false"
                     >
                       {{ $t('bCancel') }}</v-btn>
-                    <v-btn color="#026fc1" @click="editItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" class="white--text" @click="editItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
