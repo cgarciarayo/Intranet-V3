@@ -426,13 +426,13 @@ tbody tr:nth-of-type(odd) {
   font-size: 18px !important;
 }
 .titlefont{
-  font-family: 'Montserrat', sans-serif !important;;
+  font-family: 'Montserrat';
   font-size: 24px !important;
   font-weight: 400;
 }
 
 .filtro {
-  font-family:'Montserrat', sans-serif !important;
+  font-family:'Montserrat' !important;
   font-size: 15px !important;
 }
 

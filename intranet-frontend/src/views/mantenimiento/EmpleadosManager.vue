@@ -377,7 +377,6 @@ export default {
       empleadosService.getAllManagers()
           .then((response) => {
             this.elementsManager=response.data
-            console.log(this.elementsManager)
           })
           .catch((error) => {
             this.showErrorMessage()
@@ -389,15 +388,9 @@ export default {
         this.idManager=[]
         this.elementsMap=[]
         this.menu.splice(0,this.menu.length)
-        console.log(this.elementsMap)
-        console.log('eliminamos el menu')
-        console.log(this.menu)
         empleadosService.getAllEmpleadosManager(this.managerSelected)
             .then((response) => {
               this.elementsMap = response.data
-              console.log(this.elementsMap)
-              console.log('manager selected')
-              console.log(this.managerSelected)
             })
             .catch((error) => {
               console.log(error)
@@ -446,7 +439,6 @@ export default {
     getEmployees (actives) {
       empleadosService.getAllEmployees(actives, originView)
           .then((response) => {
-            console.log(response)
             this.employees = response.data
           })
           .catch((error) => {
@@ -456,7 +448,6 @@ export default {
     getManagers () {
       empleadosService.getAllManagers()
           .then((response) => {
-            console.log(response)
             this.managers = response.data
           })
           .catch((error) => {
@@ -471,7 +462,6 @@ export default {
               this.encryptedActualBankAccount = response.data
               this.decryptedActualBankAccount =
                   Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
-              console.log(this.decryptedActualBankAccount)
               this.splitAccountParts(this.decryptedActualBankAccount)
               this.bankAccountNumberIsEmpty = false
             }
@@ -484,7 +474,6 @@ export default {
     getPositions () {
       puestosService.retrievePositions(false)
           .then((response) => {
-            console.log(response)
             this.positions = response.data
           })
           .catch((error) =>{
@@ -494,7 +483,6 @@ export default {
     getOffices () {
       oficinasService.getAllOffices(originView)
           .then((response) => {
-            console.log(response)
             this.offices = response.data
           })
           .catch((error) =>{
@@ -525,7 +513,6 @@ export default {
       let bankAccountNumber = accountBank.slice(14, 24)
       this.decryptedActualBankAccountSliced = (countryCode+' '+controlDigit+' '+bankCode+' '+bankOfficeCode+' '
           +bankControlDigit+' '+bankAccountNumber)
-      console.log(this.decryptedActualBankAccountSliced)
     },
     actionSelection (editedItem) {
       if (this.$refs.form[0].validate()) {
@@ -550,7 +537,6 @@ export default {
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then((response) => {
-            console.log(response)
             this.getEmployees(this.filterActive)
             this.$swal({
               icon: 'success',

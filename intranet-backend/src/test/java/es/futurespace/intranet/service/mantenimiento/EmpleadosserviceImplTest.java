@@ -67,5 +67,4 @@ import static org.mockito.Mockito.when;
             Assert.assertEquals(IntranetException.class, exception.getClass());
         }
 
-
     }
