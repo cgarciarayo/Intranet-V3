@@ -289,7 +289,6 @@ export default {
       this.idCalendarioSeleccionado = null
       //compruebo si el dia seleccionado tiene algún evento
       if (diaSeleccionado.events.length !== 0 && diaSeleccionado.events[diaSeleccionado.events.length-1].idCalendario !== '') {
-        console.log(diaSeleccionado.events[diaSeleccionado.events.length-1].idCalendario)
         this.idCalendarioSeleccionado = diaSeleccionado.events[diaSeleccionado.events.length-1].idCalendario
         this.day.idCalendario = this.idCalendarioSeleccionado
       }
@@ -330,8 +329,6 @@ export default {
         this.diasSeleccionados.push(this.day)
         this.longitudSeleccion += 1
       }
-      console.log(this.dataSource)
-      console.log(this.diasSeleccionados)
       this.editedIndex = -1
     },
 
@@ -359,8 +356,6 @@ export default {
       }
       calendarioService.addDay(this.diasSeleccionados)
           .then((response) => {
-            console.log("Día añadido")
-            console.log(response.data)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
             this.retrieveCalendario()
             this.quitarSeleccionados()
@@ -397,7 +392,6 @@ export default {
       this.day.idCalendario = ''
       calendarioService.addJornada(this.day)
           .then(() => {
-            console.log("Jornada añadida")
             this.quitarSeleccionados()
             this.retrieveCalendario()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
@@ -412,23 +406,23 @@ export default {
       for (let i = 0; i < this.dataSource.length; i++) {
         if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '1') {
           calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario + 1])
-              .then(() => {
-                console.log()
-              })
           break
-        } else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '2') {
+        }
+        else if (this.dataSource[i].nombre === 'Caducidad' && this.oficinaSeleccionada === '2') {
           calendarioService.deleteDay([this.dataSource[i].idCalendario, this.dataSource[i].idCalendario - 1])
           break
         }
       }
+      this.day = Object.assign({}, this.defaultDay)
       this.diasSeleccionados.push(this.day)
-      for (let i = 0; i < this.diasSeleccionados.length; i++) {
-        this.diasSeleccionados[i].color = this.tipoDeDiaSeleccionado.color
-        this.diasSeleccionados[i].nombre = this.tipoDeDiaSeleccionado.nombre
-        this.diasSeleccionados[i].idOficina = i + 1
-        this.diasSeleccionados[i].numeroHoras = 0
-        this.diasSeleccionados[i].fechaInicio = this.diasSeleccionados[0].startDate
-        this.diasSeleccionados[i].fechaFin = this.diasSeleccionados[0].endDate
+      for (let j = 0; j < this.diasSeleccionados.length; j++) {
+        this.diasSeleccionados[j].color = this.tipoDeDiaSeleccionado.color
+        this.diasSeleccionados[j].nombre = this.tipoDeDiaSeleccionado.nombre
+        this.diasSeleccionados[j].idOficina = j + 1
+        this.diasSeleccionados[j].numeroHoras = 0
+        this.diasSeleccionados[j].fechaInicio = this.diasSeleccionados[0].startDate
+        this.diasSeleccionados[j].fechaFin = this.diasSeleccionados[0].endDate
+        this.diasSeleccionados[j].idCalendario = ''
       }
       let descripcion = [this.diasSeleccionados[0].startDate.toLocaleDateString(), this.$t('lHolidayExpiration'), this.previusYear.getFullYear()]
       this.fechaDeCaducidad.descripcion = descripcion[0].toString() + ' ' + descripcion[1].toString() + ' ' + descripcion[2].toString()
@@ -443,13 +437,15 @@ export default {
                   this.retrieveCalendario()
                   this.quitarSeleccionados()
                   this.close()
-                }).catch(() => {
-              this.showErrorMessage(this.$t('lErrorAlert'))
-              this.close()
+                })
+                .catch(() => {
+                  this.showErrorMessage(this.$t('lErrorAlert'))
+                  this.close()
             })
-          }).catch(() => {
-        this.showErrorMessage(this.$t('lErrorAlert'))
-        this.close()
+          })
+          .catch(() => {
+            this.showErrorMessage(this.$t('lErrorAlert'))
+            this.close()
       })
     },
 
@@ -475,6 +471,7 @@ export default {
     },
 
     retrieveCalendario() {
+      this.quitarSeleccionados()
       this.dataSource = Object.assign([], this.arrayVacio)
       calendarioService.retrieveCalendario(this.oficinaSeleccionada)
           .then((response) => {
@@ -536,13 +533,19 @@ export default {
           this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo') && this.numeroHoras !== '') {
         if (this.idCalendarioSeleccionado !== null) {
           this.guardarDias()
-        } else {
+        }
+        else {
           this.showErrorMessage(this.$t('lErrorAlert'))
         }
       }
       else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.longitudSeleccion === 1 && this.numeroHoras === '') {
-        this.fechaCaducidad = this.diasSeleccionados[this.diasSeleccionados.length - 1].startDate
-        this.dialogCaducidad = true
+        if (this.idCalendarioSeleccionado !== null) {
+          this.fechaCaducidad = this.diasSeleccionados[this.diasSeleccionados.length - 1].startDate
+          this.dialogCaducidad = true
+        }
+        else {
+          this.showErrorMessage(this.$t('lErrorAlert'))
+        }
       }
       else {
         this.showErrorMessage(this.$t('lErrorAlert'))
