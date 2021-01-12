@@ -26,7 +26,7 @@
             </v-col>
           </div>
         </v-card-title>
-<!--        <hr class="mx-5 mb-3">-->
+        <!--        <hr class="mx-5 mb-3">-->
 
           <v-form ref="form" v-show="oficinaSeleccionada !== ''">
             <v-row style="width:95%; margin:auto" align="center">
@@ -526,7 +526,6 @@ export default {
     },
 
     validateGuardar() {
-      debugger
       if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') &&
@@ -557,9 +556,9 @@ export default {
           this.eliminar()
         }
         else {
-            this.showErrorMessage(this.$t('lErrorAlert'))
-            this.quitarSeleccionados()
-            break
+          this.showErrorMessage(this.$t('lErrorAlert'))
+          this.quitarSeleccionados()
+          break
         }
       }
     },
