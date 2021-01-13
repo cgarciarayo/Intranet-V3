@@ -111,13 +111,12 @@ public class ClientesServiceImpl implements ClientesService {
 
         try {
             /* Check cliente is valid */
-            validateNombreCliente(cliente);
-            validateParamsLength(cliente);
+            validateCliente(cliente);
 
             /* Saving cliente */
             clienteRepository.save(cliente);
 
-            return clienteRepository.getOne(cliente.getIdCliente());
+            return clienteRepository.findByNombreLike(cliente.getNombre());
 
         }
         catch (Exception e){
@@ -140,10 +139,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         try {
             /* Check cliente is valid */
-            validateIdCliente(cliente);
-            validateExistClient(cliente);
-            validateNombreCliente(cliente);
-            validateParamsLength(cliente);
+            validateCliente(cliente);
 
             /* Updating cliente */
             clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
@@ -163,78 +159,66 @@ public class ClientesServiceImpl implements ClientesService {
     }
 
     ////////////////////Validaciones//////////////////////
-
     /**
-     * Comprueba que el id de cliente es valido
+     * Comprueba que los campos del cliente son validos
      * @param cliente Objeto cliente a validar
-     * @throws IntranetException INVALID_ID_CLIENT
+     * @throws IntranetException INVALID_ID_CLIENT, NAME_NULL, CLIENT_ALREADY_EXISTS, CLIENT_NOT_FOUND
      */
-    private void validateIdCliente (CltClientes cliente) throws IntranetException {
-        if (cliente.getIdCliente() == null) {
-            log.error("[{}] El id del cliente no puede ser null. Lanzando {}",
+    private void validateCliente (CltClientes cliente) throws IntranetException{
+        Integer idCiente = cliente.getIdCliente();
+        String nombre = cliente.getNombre();
+        CltClientes clienteAux;
+
+        // Check idCliente
+        if(idCiente == null || idCiente<-1){
+            log.error("[{}] El id del cliente no es valido [id={}]. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
+                    idCiente,
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
         }
-        if (cliente.getIdCliente() < 0) {
-            log.error("[{}] El id del cliente no puede ser menor a 0. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
-        }
 
-    }
-
-    /**
-     * Comprueba que el cliente existe
-     * @param cliente Objeto cliente a validar
-     * @throws IntranetException CLIENT_NOT_FOUND
-     */
-    private void validateExistClient(CltClientes cliente) throws IntranetException {
-
-        CltClientes clienteAux;
-        clienteAux = clienteRepository.findByIdCliente(cliente.getIdCliente());
-        if(clienteAux == null){
-            log.error("[{}] Cliente con nombre {} no existe existe. Id [{}] no encontrado. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    cliente.getNombre(),
-                    cliente.getIdCliente(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
-        }
-    }
-
-    /**
-     * Comprueba que el nombre del cliente no es null y no esta repetido
-     * @param cliente Objeto cliente a validar
-     * @throws IntranetException NAME_NULL, CLIENT_ALREADY_EXISTS
-     */
-    private void validateNombreCliente(CltClientes cliente) throws IntranetException {
-        CltClientes clienteAux;
-
-        if (cliente.getNombre() == null) {
+        // Check nombre
+        if (nombre == null) {
             log.error("[{}] El campo nombre del cliente no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
-
-        clienteAux = clienteRepository.findByNombreLike(cliente.getNombre());
-
-        if(clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())){
-            log.error("[{}] Cliente con nombre {} ya existe. Id [{}] encontrado. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    cliente.getNombre(),
-                    clienteAux.getIdCliente(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+        else{   // Check nombre not exist already
+            clienteAux = clienteRepository.findByNombreLike(nombre);
+            if(clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())){
+                log.error("[{}] Cliente con nombre {} ya existe. Id [{}] encontrado. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        clienteAux.getNombre(),
+                        clienteAux.getIdCliente(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
+            }
         }
+
+        /* Update validations */
+        if(idCiente > 0){
+            // Check that client exist
+            clienteAux = clienteRepository.findByIdCliente(idCiente);
+            if(clienteAux == null){
+                log.error("[{}] Cliente con nombre {} no existe existe. Id [{}] no encontrado. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        nombre,
+                        idCiente,
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
+            }
+        }
+
+        /* Common validations */
+        validateParamsLength(cliente);
     }
 
     /**
-     * Comprueba que el resto de parametor de cliente son validos
+     * Comprueba que la longitud de parametos de cliente son validos
      * @param cliente Objeto cliente a validar
-     * @throws IntranetException NAME_NULL
+     * @throws IntranetException MAX_LENGTH_FIELD_EXCEEDED
      */
     private void validateParamsLength(CltClientes cliente) throws IntranetException{
         if(cliente.getNombre()!=null && cliente.getNombre().length() > 100) {

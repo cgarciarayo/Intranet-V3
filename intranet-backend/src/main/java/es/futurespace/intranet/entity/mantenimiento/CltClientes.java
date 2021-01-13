@@ -71,8 +71,11 @@ public class CltClientes {
 	@JoinColumn(name= "idSector")
 	private CtSectores sector;
 
+	@Column(name = "idCiaEmpleadoTAM")
+	private Integer idCiaEmpleadoTAM;
+
 	@ManyToOne
-	@JoinColumn(name= "idCiaEmpleadoTAM", referencedColumnName = "idCiaEmpleado")
+	@JoinColumn(name= "idCiaEmpleadoTAM", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
 	private EmEmpleados empleadoTAM;
 
 	@Type(type = "boolean")
@@ -210,6 +213,14 @@ public class CltClientes {
 
 	public EmEmpleados getEmpleadoTAM() {
 		return empleadoTAM;
+	}
+
+	public Integer getIdCiaEmpleadoTAM() {
+		return idCiaEmpleadoTAM;
+	}
+
+	public void setIdCiaEmpleadoTAM(Integer idCiaEmpleadoTAM) {
+		this.idCiaEmpleadoTAM = idCiaEmpleadoTAM;
 	}
 
 	public void setEmpleadoTAM(EmEmpleados empleadoTAM) {

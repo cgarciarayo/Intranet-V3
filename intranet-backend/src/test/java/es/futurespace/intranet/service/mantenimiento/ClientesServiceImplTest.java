@@ -92,11 +92,11 @@ public class ClientesServiceImplTest {
     public void givenValidNotExistingNameWhenCreateClienteThenOk() throws Exception {
         //Given
         CltClientes cliente = new CltClientes();
-        cliente.setIdCliente(ID);
+        cliente.setIdCliente(-1);
         cliente.setNombre(NAME);
 
         when(clientesRepository.save(any())).thenReturn(cliente);
-        when(clientesRepository.findByNombreLike(any())).thenReturn(null);
+        when(clientesRepository.findByNombreLike(any())).thenReturn(cliente);
         when(clientesRepository.getOne(any())).thenReturn(cliente);
 
         //When
