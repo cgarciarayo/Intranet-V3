@@ -1,4 +1,4 @@
-# Comunicación:  Documentos
+# Comunicación: Documentos
 
 Pantalla para la gestión de los documentos en la pantalla Home de la Intranet
 
@@ -8,31 +8,31 @@ La pantalla de **Documentos** carga la lista de documentos que se comparten desd
 
 Mientras se está cargando el contenido, se mostrará una animación de carga que terminará una vez haya obtenido la lista con los elementos.
 
-El campo de búsqueda permite filtrar lo elementos que se muestran en la tabla, ya sea por su nombre o por la sede de visualización.
+El campo de búsqueda permite filtrar los elementos que se muestran en la tabla, ya sea por su nombre o por la sede de visualización.
 
-El botón de alta nos permitirar añadir un nuevo documento. Al pulsarlo, nos abrirá una ventana con el formulario necesario para el alta.  En este formulario contaremos con un botón de cancelar, por si queremos cancelar el alta; y el botón de guardar, que tras una validación previa,  mandará los datos del formulario para que sean guardados en la base de datos.
+El botón de alta nos permitirá añadir un nuevo documento. Al pulsarlo, nos abrirá una ventana con el formulario necesario para el alta.  En este formulario contaremos con un botón de cancelar, por si queremos cancelar el alta; y el botón de guardar, que tras una validación previa, mandará los datos del formulario para que sean guardados en la base de datos.
 
 Esta validación comprobará que se han rellenado todos los campos que están marcados como requeridos, no permitiendo guardar el documento si esto no se cumple.
 
-> En el caso de **Sede**, este campo viene seleccionado por defecto como ***Todas***  y habrá que elegir la sede que corresponda en caso de que un documento sea exclusivo de esa sede.
+> En el caso de **Sede**, este campo viene seleccionado por defecto como ***Todas*** y habrá que elegir la sede que corresponda en caso de que un documento sea exclusivo de esa sede.
 
 Cada documento se compone de los siguientes campos:
 - **Nombre**: nombre del documento (requerido)
 - **Sede**: sede de visualización del documento (requerido)
 - **Fecha de Publicación**: fecha en la que se da de alta el registro (requerido)
-- **Fecha  de Modificación**: fecha de la última vez que se editó el registro
+- **Fecha de Modificación**: fecha de la última vez que se editó el registro
 - **URL**: enlace al documento (requerido)
 
 Al final de cada fila hay dos iconos que realizan la función de botón para editar o eliminar el documento.
 
-- :fa-pencil: :   abre ventana con el formulario para editar los campos de los que se compone el documento.
-- :fa-trash: :  abre un cuadro de diálogo para cancelar o confirmar la eliminación del documento.
+- :fa-pencil: abre ventana con el formulario para editar los campos de los que se compone el documento.
+- :fa-trash: abre un cuadro de diálogo para cancelar o confirmar la eliminación del documento.
 
 Con el resultado de cada acción (alta, modificación o eliminación), se mostrará un mensaje indicando si el proceso se ha completado correctamente o por el contrario, se ha producido un error.
 
 
 
-## Atributes
+## Attributes
 
 | Attribute | Description | Type | Accepted Values | Default |
 | ---------:| :-----------| ----:| ---------------:| -------:|

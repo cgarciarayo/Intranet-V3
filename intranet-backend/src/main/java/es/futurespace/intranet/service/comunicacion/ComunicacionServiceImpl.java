@@ -5,8 +5,8 @@ import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.comunicacion.CmDocumentosRepository;
-import es.futurespace.intranet.repository.comunicacion.CmVideosRepository;
+import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
+import es.futurespace.intranet.repository.comunicacion.VideosRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -28,10 +28,10 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
     @Autowired
-     private CmVideosRepository cmVideosRepository;
+     private VideosRepository videosRepository;
 
     @Autowired
-     private CmDocumentosRepository cmDocumentosRepository;
+     private DocumentosRepository documentosRepository;
 
     /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -49,12 +49,12 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try{
             if (vistaOrigen.equals("cmDocumentos")) {
-                listDocumentos = cmDocumentosRepository.findAll();
+                listDocumentos = documentosRepository.findAll();
             }
             else if (vistaOrigen.equals("home")) {
-                Integer idOficina = cmDocumentosRepository.getIdOficina(oficina);
+                Integer idOficina = documentosRepository.getIdOficina(oficina);
 
-                listDocumentos = cmDocumentosRepository.getAllDocumentsHome(idOficina);
+                listDocumentos = documentosRepository.getAllDocumentsHome(idOficina);
             }
         } catch (Exception e) {
             log.error ("Error getting list of documents for {}", vistaOrigen, e);
@@ -77,7 +77,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             validateDocument(documento, userLoggedIn);
 
             documento.setIdCiaUsuarioAlta(userUidCia);
-            cmDocumentosRepository.save(documento);
+            documentosRepository.save(documento);
 
             log.info ("Document Created");
             return documento;
@@ -110,7 +110,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 Integer idOficina = documento.getIdOficina();
                 Date fechaPublicacion = documento.getFechaPublicacion();
                 String url = documento.getUrl();
-                cmDocumentosRepository.updateDocument(idDocumento,nombre,idOficina,url,fechaPublicacion,userUidCia);
+                documentosRepository.updateDocument(idDocumento,nombre,idOficina,url,fechaPublicacion,userUidCia);
 
                 log.info("Document updated");
             }
@@ -141,7 +141,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             else {
                 documentToDelete = getDocumentToUpdateOrDelete(idDocumento);
                 if (documentToDelete != null){
-                    cmDocumentosRepository.delete(documentToDelete);
+                    documentosRepository.delete(documentToDelete);
                 }
                 else {
                     throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
@@ -167,7 +167,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         Optional<CmDocumentos> documentAux;
         CmDocumentos documentToDelete = null;
         try {
-            documentAux = cmDocumentosRepository.findById(idDocumento);
+            documentAux = documentosRepository.findById(idDocumento);
             if (documentAux.isPresent()){
                 documentToDelete = documentAux.get();
             }
@@ -192,7 +192,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         List <CmVideos> listVideos;
 
         try{
-            listVideos = cmVideosRepository.getHomeCoverVideo();
+            listVideos = videosRepository.getHomeCoverVideo();
 
         } catch (Exception e) {
             log.error ("Error getting home cover video", e);
@@ -213,10 +213,10 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try{
             if (vistaOrigen.equals("cmVideos")) {
-                listVideos = cmVideosRepository.findAll();
+                listVideos = videosRepository.findAll();
             }
             else if (vistaOrigen.equals("home")) {
-                listVideos = cmVideosRepository.getAllVideosHome();
+                listVideos = videosRepository.getAllVideosHome();
             }
         } catch (Exception e) {
             log.error ("Error getting list of videos for {}", vistaOrigen, e);
@@ -239,7 +239,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         try {
             validateVideo(video,userLoggedIn);
             boolean portada = video.isPortada();
-            Integer idCoverVideo = cmVideosRepository.getIdCoverVideo();
+            Integer idCoverVideo = videosRepository.getIdCoverVideo();
 
             if ((idCoverVideo != null) && portada) {
                 beforeChangeCoverVideo(userUidCia, userLoggedIn);
@@ -249,7 +249,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 log.info ("[{}] sets cover video", userLoggedIn);
             }
             video.setIdCiaUsuarioAlta(userUidCia);
-            cmVideosRepository.save(video);
+            videosRepository.save(video);
 
             log.info("Video created");
             return video;
@@ -278,7 +278,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
             if (videoExist != null) {
 
-                Integer idCoverVideo = cmVideosRepository.getIdCoverVideo();
+                Integer idCoverVideo = videosRepository.getIdCoverVideo();
 
                 if ((idCoverVideo != null) && !idCoverVideo.equals(idVideo) && portada) {
                     log.info ("[{}] changes cover video", userLoggedIn);
@@ -296,7 +296,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 String descripcion = video.getDescripcion();
                 String url = video.getUrl();
 
-                cmVideosRepository.updateVideo(idVideo,nombre,descripcion,portada,url,fechaPublicacion,userUidCia);
+                videosRepository.updateVideo(idVideo,nombre,descripcion,portada,url,fechaPublicacion,userUidCia);
 
                 log.info ("video updated");
             }
@@ -316,7 +316,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     private void beforeChangeCoverVideo (Integer userUidCia, String userLoggedIn){
 
         try {
-            cmVideosRepository.updateBeforeChangeCoverVideo(userUidCia);
+            videosRepository.updateBeforeChangeCoverVideo(userUidCia);
 
             log.info ("Previous cover video eliminated");
         } catch (Exception e) {
@@ -344,7 +344,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             else {
                 videoToDelete = getVideoByID(idVideo);
                 if (videoToDelete != null){
-                    cmVideosRepository.delete(videoToDelete);
+                    videosRepository.delete(videoToDelete);
                 }
                 else{
                     throw new IntranetException(ErroresEnum.VIDEO_NOT_FOUND);
@@ -370,7 +370,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         Optional<CmVideos> videoAux;
         CmVideos videoToDelete = null;
         try {
-            videoAux= cmVideosRepository.findById(idVideo);
+            videoAux= videosRepository.findById(idVideo);
             if(videoAux.isPresent()){
                 videoToDelete = videoAux.get();
             }

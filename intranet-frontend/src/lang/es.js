@@ -109,7 +109,7 @@ const messages = {
     lNotificationType: 'Tipo Notificación',
     lNoVideoDescription: 'El vídeo no tiene descripción',
     lNumberOfHours: 'Número de Horas',
-    lNumeric: 'Valor Numerico Requerido',
+    lNumeric: 'Valor Numérico Requerido',
     lOffice: 'Oficina',
     lOffer: 'Oferta',
     lOrder: 'Pedido',
