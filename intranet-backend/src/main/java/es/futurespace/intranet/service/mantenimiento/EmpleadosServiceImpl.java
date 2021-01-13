@@ -296,21 +296,41 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             String user=SecurityUtils.getCurrentUserLogin();
             validateExistingManager(idCiaManagers,user);
             List<EmEmpleados> empleados;
-            empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaManagers);
+            List<Integer> idCiaMan=new ArrayList<>();
+            List<EmEmpleados> auxManagers;
             //Map to separate the employees for managers
             Map<Integer, List<EmEmpleados>> mapEmpleados = new TreeMap<>();
-            List<EmEmpleados> resultado=new ArrayList<>();
             List<EmEmpleados> aux=new ArrayList<>();
 
-            //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
-            for (Integer ciaMan : idCiaManagers) {
-                for (EmEmpleados emp : empleados) {
-                    if (emp.getIdCiaManager().equals(ciaMan)) {
-                        aux.add(emp);
-                    }
+            if(idCiaManagers.isEmpty()){
+                auxManagers=empleadosRepository.findManagersWithEmployees();
+                for(EmEmpleados e:auxManagers){
+                    idCiaMan.add(e.getIdCiaEmpleado());
                 }
-                mapEmpleados.put(ciaMan, aux);
-                aux= new ArrayList<>();
+                empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
+                //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
+                for (Integer id : idCiaMan) {
+                    for (EmEmpleados emp : empleados) {
+                        if (emp.getIdCiaManager().equals(id)) {
+                            aux.add(emp);
+                        }
+                    }
+                    mapEmpleados.put(id, aux);
+                    aux= new ArrayList<>();
+                }
+            }
+            else{
+                empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaManagers);
+                //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
+                for (Integer ciaMan : idCiaManagers) {
+                    for (EmEmpleados emp : empleados) {
+                        if (emp.getIdCiaManager().equals(ciaMan)) {
+                            aux.add(emp);
+                        }
+                    }
+                    mapEmpleados.put(ciaMan, aux);
+                    aux= new ArrayList<>();
+                }
             }
             return mapEmpleados;
         }catch (Exception e) {

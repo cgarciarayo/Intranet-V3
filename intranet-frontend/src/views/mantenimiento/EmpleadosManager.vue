@@ -383,27 +383,33 @@ export default {
           })
     },
     searchEmployeesManagerByMap(){
-      if(this.managerSelected.size !=0) {
         this.managerExsist = true
         this.idManager=[]
         this.elementsMap=[]
         this.menu.splice(0,this.menu.length)
+        if(this.managerSelected.length!==0){
+          for(let manager of this.managerSelected){
+            for(let todos of this.elementsManager){
+              if(manager==todos.idCiaEmpleado){
+                this.menu.push(todos)
+              }
+            }
+          }
+        }
+        else{
+          this.menu=this.elementsManager
+        }
         empleadosService.getAllEmpleadosManager(this.managerSelected)
             .then((response) => {
               this.elementsMap = response.data
+              this.managerSelected=[]
+              console.log('elementsmap')
+              console.log(this.elementsMap)
             })
             .catch((error) => {
               console.log(error)
               this.showErrorMessage()
             })
-        for(let manager of this.managerSelected){
-          for(let todos of this.elementsManager){
-            if(manager==todos.idCiaEmpleado){
-              this.menu.push(todos)
-            }
-          }
-        }
-      }
 
     },
     showErrorMessage() {
