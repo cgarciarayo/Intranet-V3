@@ -1,4 +1,4 @@
-package es.futurespace.intranet.service.mantenimiento.empleado;
+package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;

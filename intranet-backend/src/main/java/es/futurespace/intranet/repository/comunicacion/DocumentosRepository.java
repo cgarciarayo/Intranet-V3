@@ -13,7 +13,7 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface CmDocumentosRepository extends JpaRepository<CmDocumentos,Integer> {
+public interface DocumentosRepository extends JpaRepository<CmDocumentos,Integer> {
 
     // Obtiene el id de la sede a la que pertenece el empleado
     @Query(value = "SELECT o.idOficina FROM CtOficinas o WHERE o.nombre LIKE(:oficina)")

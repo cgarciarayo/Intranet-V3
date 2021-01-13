@@ -59,7 +59,7 @@
         </template>
 
         <template v-slot:top>
-          <v-dialog v-model="dialog" persistent max-width="1150px">
+          <v-dialog v-model="dialog" persistent max-width="1130px">
             <v-form ref="form">
               <v-card tile>
                 <v-card-title>
@@ -70,11 +70,12 @@
                       <v-col cols="auto">
                         <v-text-field
                             v-model="editedItem.idCiaEmpleado"
-                            :rules="[rules.required]"
+                            :rules="[rules.required, rules.numeric]"
                             :label="$t('lCode')"
                             type="number"
                             append-icon="mdi-numeric"
                             :disabled="!idCiaEditable"
+                            min="0"
                         ></v-text-field>
                       </v-col>
 
@@ -90,10 +91,11 @@
                       <v-col cols="auto" class="">
                         <v-text-field
                             v-model="editedItem.horasSemanales"
-                            :rules="[rules.required]"
+                            :rules="[rules.required, rules.numeric]"
                             label="Núm. Horas Semales"
                             type="number"
                             append-icon="mdi-calendar-clock"
+                            min="0"
                         ></v-text-field>
                       </v-col>
 
@@ -103,6 +105,7 @@
                             :rules="[rules.required]"
                             :label="$t('lEmployeeJoiningDate')"
                             type="date"
+                            :max="editedItem.fechaBajaCia"
                         >
                         </v-text-field>
                       </v-col>
@@ -112,7 +115,7 @@
                             v-model="editedItem.fechaBajaCia"
                             :label="$t('lEmployeeLeavingDate')"
                             type="date"
-                            clearable
+                            :min="editedItem.fechaAltaCia"
                         >
                         </v-text-field>
                       </v-col>
@@ -332,12 +335,6 @@ export default {
         { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'center', width: '30%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%' }
       ],
-      headersManagers: [
-        // { text: 'Asignar', value: 'asignar', align: 'center', width: '3%' },
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '10%' },
-        { text: this.$t('lSurnames'), value: 'apellidos', align: 'left', sortable: false, width: '15%' }
-      ],
       holidaysDaysTitle: '',
       idCiaEditable: true,
       managers: [],
@@ -346,7 +343,6 @@ export default {
       positions: [],
       rules: validations,
       search: '',
-      selected: [],
     }
   },
   computed: {
@@ -377,7 +373,6 @@ export default {
           })
           .catch((error) => {
             console.log(error)
-            // this.showErrorMessage()
           })
     },
     getActualAccount (idCiaEmpleado) {
@@ -445,18 +440,13 @@ export default {
     },
     actionSelection (editedItem) {
       if (this.$refs.form.validate()) {
-        this.dialog = false
         this.bankAccountNumberIsEmpty = true
         if (editedItem.idEmpleado != null) {
           this.updateEmployee(editedItem)
         } else {
           this.newEmployee(editedItem)
         }
-        this.$refs.form.reset()
       }
-    },
-    toggle (isSelected, select, e) {
-      select(!isSelected)
     },
     toggleFilterCheckbox () {
       this.getEmployees(this.filterActive)
@@ -471,6 +461,8 @@ export default {
           .then((response) => {
             console.log(response)
             this.getEmployees(this.filterActive)
+            this.$refs.form.reset()
+            this.dialog = false
             this.$swal({
               icon: 'success',
               title: this.$t('tOkAlert'),
@@ -491,6 +483,8 @@ export default {
           .then((response) => {
             console.log(response)
             this.getEmployees(this.filterActive)
+            this.$refs.form.reset()
+            this.dialog = false
             this.$swal({
               icon: 'success',
               title: this.$t('tOkAlert'),

@@ -18,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -188,15 +189,20 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             if (empleadoExistente != null && operation.equals(UPDATE)) {
                 empleadoExiste = true;
                 log.info("employee to update found");
+            } else if (empleadoExistente == null && operation.equals(CREATE)) {
+                log.info("the company id: {} is free", idCiaEmpleado);
+            } else if(empleadoExistente != null && operation.equals(CREATE)) {
+                throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
+            } else {
+                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
         } catch (Exception e){
             if(operation.equals(UPDATE)){
                 log.error("employee not found. Send ID:{}", idCiaEmpleado, e);
-                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             } else{
                 log.error("employee company id:{} already exists", idCiaEmpleado, e);
-                throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
             }
+            throw e;
         }
         return empleadoExiste;
     }
@@ -380,7 +386,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         Integer idOficina = empleado.getIdOficina();
         Integer idCiaManager = empleado.getIdCiaManager();
 
-        if(tarjeta == null && fechaBajaCia != null){
+        if(tarjeta == null && fechaBajaCia == null){
             log.error("[{}] card is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CARD_NULL);
@@ -397,6 +403,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EMPLOYEE_JOINING_DATE_NULL);
         }
+
+        if(fechaBajaCia != null){
+            LocalDate fechaBaja = fechaBajaCia.toLocalDate();
+            LocalDate fechaAlta = fechaAltaCia.toLocalDate();
+
+            if( fechaBaja.isBefore(fechaAlta)) {
+                log.error("[{}] company leaving date is before company joining date. Throwing {}",
+                        userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_COMPANY_LEAVING_DATE);
+            }
+        }
+
         if(nombre == null){
             log.error("[{}] name is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
