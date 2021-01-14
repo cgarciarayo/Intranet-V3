@@ -18,14 +18,16 @@
       <v-spacer></v-spacer>
 
       <FichajesOnline :dialog-fichaje-online.sync="dialogFichajeOnline" @click="toogleFichajeOnline"
-                      :estadoFichaje="estadoFichaje"
-                      :horaFichaje="horaFichaje"
+                      :estadoFichaje.sync="estadoFichaje"
+                      :horaFichaje.sync="horaFichaje"
+                      :horaPausa.sync="horaPausa"
                       @close="refresh">
       </FichajesOnline>
 
       <v-btn icon @click="toogleFichajeOnline">
-        <v-icon v-if = estadoFichaje large color="red darken-2">mdi-history </v-icon>
-        <v-icon v-if = !estadoFichaje  large color="green darken-2">mdi-history </v-icon>
+        <v-icon v-if = "estadoFichaje == 1" large color="red darken-2">mdi-history </v-icon>
+        <v-icon v-if = "estadoFichaje == 0" large color="green darken-2">mdi-history </v-icon>
+        <v-icon v-if = "estadoFichaje == 2"  large color="orange darken-2">mdi-history </v-icon>
       </v-btn>
 
       <v-spacer></v-spacer>
@@ -67,15 +69,16 @@ export default {
       drawer: false,
       user: [],
       dialogFichajeOnline: false,
-      estadoFichaje: false,
-      horaFichaje: null
+      estadoFichaje: 0,
+      horaFichaje: null,
+      horaPausa: null
     }
   },
   props: {
     title: {
       type: String,
       default: ''
-    }
+    },
   },
   created () {
     empleadosService.getUserLoggedIn()
@@ -86,18 +89,19 @@ export default {
       })
     this.getEstadoFichaje()
     this.getHoraFichaje()
+    this.getHoraPausa()
   },
   methods: {
     refresh(){
       this.dialogFichajeOnline = false
       this.getEstadoFichaje()
       this.getHoraFichaje()
+      this.getHoraPausa()
     },
     getEstadoFichaje(){
       fichajesOnlineService.statusEmpleado()
           .then((response) => {
-            response.data?this.estadoFichaje = true:
-                this.estadoFichaje= false
+            this.estadoFichaje = response.data
           })
           .catch(() => {
           })
@@ -106,6 +110,14 @@ export default {
       fichajesOnlineService.horaEmpleado()
           .then((response) => {
             this.horaFichaje = moment(String(response.data)).format('MM/DD/YYYY hh:mm:ss a')
+          })
+          .catch(() => {
+          })
+    },
+    getHoraPausa(){
+      fichajesOnlineService.horaPausa()
+          .then((response) => {
+            this.horaPausa = moment(String(response.data)).format('MM/DD/YYYY hh:mm:ss a')
           })
           .catch(() => {
           })

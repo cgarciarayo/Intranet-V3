@@ -46,6 +46,11 @@ public class AcFichajes {
             referencedColumnName = "idProcedencia", insertable = false, updatable = false)
     private AcTipoProcedencia acTipoProcedencia;
 
+    @ManyToOne
+    @JoinColumn(name= "tipoFichaje", nullable = false,
+            referencedColumnName = "tipoFichaje", insertable = false, updatable = false)
+    private AcTipoFichaje acTipoFichaje;
+
     public AcFichajes() {
     }
 

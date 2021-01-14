@@ -105,5 +105,33 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return horaConexion;
     }
 
+    /**
+     * Método para obtener la fecha de la conexion ultima
+     * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
+     */
+
+    public Date getTimePause(Integer id){
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] getTimePause", userLoggedIn);
+
+        Date horaConexion = new Date();
+        List<AcFichajes> fichajesList;
+        int idProcedencia = 0;
+        int tipoConexion = 2;
+
+        try{
+            fichajesList = acFichajesRepository.getHoraConexion(id, idProcedencia, tipoConexion);
+            if(!fichajesList.isEmpty()) {
+                horaConexion = fichajesList.get(0).getHoraFichaje();
+            }
+        }catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return horaConexion;
+    }
+
 
 }

@@ -1,17 +1,43 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const fichajesOnlineService = {
-    newFichaje,
+    newFichajeConexion,
+    newFichajeDesconexion,
+    newFichajePausa,
     statusEmpleado,
     horaEmpleado,
-    tiempoConexion
+    horaPausa
 }
 
 // executes the request to save signing
-function newFichaje () {
+function newFichajeConexion () {
     return AXIOS({
         method: 'get',
-        url: '/api/fichajeOnline',
+        url: '/api/fichajeOnline/fichajeConexion',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to save signing
+function newFichajeDesconexion () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/fichajeOnline/fichajeDesconexion',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to save signing
+function newFichajePausa () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/fichajeOnline/fichajePausa',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -44,10 +70,10 @@ function horaEmpleado () {
 }
 
 
-function tiempoConexion () {
+function horaPausa () {
     return AXIOS({
         method: 'get',
-        url: '/api/fichajesOnline/tiempoConexion',
+        url: '/api/fichajesOnline/horaPausa',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
