@@ -17,22 +17,22 @@ Esta validación comprobará que se han rellenado todos los campos que están ma
 
 Cada Empleado se compone de los siguientes campos:
 - **idCiaEmpleado**: id del empleado en la empresa (requerido)
-- **tarjeta**: código de la tarjeta de acceso a la empresa (requerido)
+- **tarjeta**: código de la tarjeta de acceso a la empresa
 - **horasSemanales**: número de horas que trabaja a la semana (requerido)
-- **fechaAltaCia**: fecha de alta en la compañía
+- **fechaAltaCia**: fecha de alta en la compañía (requerido)
 - **fechaBajaCia**: fecha de baja en la compañía
-- **nombre**: nombre del empleado
-- **primerApellido**: primer apellido del empleado
+- **nombre**: nombre del empleado (requerido)
+- **primerApellido**: primer apellido del empleado (requerido)
 - **segundoApellido**: segundo Apellido del empleado
-- **email**: email del empleado
-- **idPuesto**: id del puesto del empleado
-- **idOficina**: id de la oficina en la que trabaja
+- **email**: email del empleado (requerido)
+- **idPuesto**: id del puesto del empleado (requerido)
+- **idOficina**: id de la oficina en la que trabaja (requerido)
 - **cuentaBancaria**: número de cuenta (esta cuenta se guarda encriptada cuando el empleado solicita un cambio de cuenta y desde el mantenimiento de empleados solo puede ser consultada, no se puede editar)
 - **excluidoNotificaciones**: indica si el empleado está excluido de las notificaciones de la intranet
 - **diasVacacionesPasado**: días de vacaciones pendientes del año anterior
 - **diasVacaciones**: días de vacaciones pendientes del año en curso
 - **diasVacacionesFuturo**: días de vacaciones que se cargarán a futuro
-- **idCiaManager**: idCia del manager del empleado
+- **idCiaManager**: idCia del manager del empleado (requerido)
 
 Al final de cada fila hay un icono que realiza la función de botón para editar el empleado.
 

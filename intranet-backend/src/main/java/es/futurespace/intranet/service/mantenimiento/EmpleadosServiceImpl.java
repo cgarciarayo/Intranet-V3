@@ -115,7 +115,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             // Realiza la operación de guardado si el empleado no existe previamente
             if(!empleadoExiste){
                 // Valida que no haya nulos en los campos obligatorios
-                validateEmployee(empleado, userLoggedIn);
+                validateEmployee(empleado, CREATE, userLoggedIn);
                 // Añade el idCia del usuario que realiza el alta
                 empleado.setIdCiaUsuarioAlta(userUidCia);
                 empleadosRepository.save(empleado);
@@ -161,7 +161,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
             if(empleadoExiste){
                 // Valida que no haya nulos en los campos obligatorios
-                validateEmployee(empleado,userLoggedIn);
+                validateEmployee(empleado, UPDATE, userLoggedIn);
 
                 String tarjeta = empleado.getTarjeta();
                 BigDecimal horasSemanales = empleado.getHorasSemanales();
@@ -391,12 +391,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     /**
      * Método para comprobar que los campos obligatorios para dar de alta o actualizar un empleado no llegan nulos
      * @param empleado objeto con los datos del empleado
+     * @param operation indica si es la validación de un alta o una modificación
      * @param userLoggedIn nombre de usuario que realiza la petición
      * @throws IntranetException excepción lanzada cuando un campo llega nulo
      */
-    private void validateEmployee (EmEmpleados empleado, String userLoggedIn) throws IntranetException{
+    private void validateEmployee (EmEmpleados empleado, String operation, String userLoggedIn) throws IntranetException{
 
-        String tarjeta = empleado.getTarjeta();
+
         BigDecimal horasSemanales = empleado.getHorasSemanales();
         Date fechaAltaCia = empleado.getFechaAltaCia();
         Date fechaBajaCia = empleado.getFechaBajaCia();
@@ -406,12 +407,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         Integer idPuesto = empleado.getIdPuesto();
         Integer idOficina = empleado.getIdOficina();
         Integer idCiaManager = empleado.getIdCiaManager();
-
-        if(tarjeta == null && fechaBajaCia == null){
-            log.error("[{}] card is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CARD_NULL);
-        }
 
         if(horasSemanales == null){
             log.error("[{}] hours per week is null. Throwing {}",
@@ -451,7 +446,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             log.error("[{}] email is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EMAIL_NULL);
-        } else {
+        }
+
+        if (operation.equals(CREATE)) {
             List<Object> listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployees();
 
             boolean emailExiste = listaEmailsEmpleadosActivos.contains(email);

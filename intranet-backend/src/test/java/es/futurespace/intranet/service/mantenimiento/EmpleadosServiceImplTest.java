@@ -85,36 +85,6 @@ import static org.mockito.Mockito.when;
         }
 
         @Test
-        public void givenNullCardWhenCreateOrUpdateEmployeeThrowException() {
-            //Given
-            EmEmpleados empleado = new EmEmpleados();
-
-            empleado.setIdCiaEmpleado(ID_CIA_EMPLEADO);
-            empleado.setTarjeta(null);
-            empleado.setHorasSemanales(HORAS_SEMANALES);
-            empleado.setNombre(NOMBRE);
-            empleado.setPrimerApellido(PRIMER_APELLIDO);
-            empleado.setFechaAltaCia(FECHA_ALTA_CIA);
-            empleado.setFechaBajaCia(FECHA_BAJA_CIA);
-            empleado.setEmail(EMAIL);
-            empleado.setIdPuesto(ID_PUESTO);
-            empleado.setIdOficina(ID_OFICINA);
-            empleado.setIdCiaManager(ID_CIA_MANAGER);
-
-            //When
-            Exception exception = null;
-            try{
-                empleadosService.newEmployee(empleado,USER_ID_CIA,USER_LOGGED_IN);
-            } catch (Exception e){
-                exception = e;
-            }
-
-            //Then
-            assert exception != null;
-            Assert.assertEquals(IntranetException.class, exception.getClass());
-        }
-
-        @Test
         public void givenNullHoursPerWeekWhenCreateOrUpdateEmployeeThrowException() {
             //Given
             EmEmpleados empleado = new EmEmpleados();

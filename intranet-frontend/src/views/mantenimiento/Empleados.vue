@@ -228,7 +228,6 @@
                         <v-text-field
                             v-model="editedItem.diasVacacionesPasado"
                             :label="pastHolidaysDaysTitle"
-                            :rules="[rules.numeric]"
                             type="number"
                             min="0"
                         >
@@ -247,7 +246,6 @@
                         <v-text-field
                             v-model="editedItem.diasVacacionesPresente"
                             :label="holidaysDaysTitle"
-                            :rules="[rules.numeric]"
                             type="number"
                             min="0"
                             item-value="diasVacacionesPresente"
@@ -259,7 +257,6 @@
                         <v-text-field
                             v-model="editedItem.diasVacacionesFuturo"
                             :label="futureHolidaysDaysTitle"
-                            :rules="[rules.numeric]"
                             type="number"
                             min="0"
                         >
