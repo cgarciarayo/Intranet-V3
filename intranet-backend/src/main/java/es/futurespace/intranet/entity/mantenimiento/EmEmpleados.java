@@ -51,8 +51,11 @@ public class EmEmpleados implements Serializable {
 	@Column(name = "diasVacacionesPasado")
 	private Integer diasVacacionesPasado;
 
-	@Column(name = "diasVacaciones")
-	private Integer diasVacaciones;
+	@Column(name = "vacacionesPasadoNoCaducan")
+	private boolean vacacionesPasadoNoCaducan;
+
+	@Column(name = "diasVacacionesPresente")
+	private Integer diasVacacionesPresente;
 
 	@Column(name = "diasVacacionesFuturo")
 	private Integer diasVacacionesFuturo;
@@ -83,12 +86,6 @@ public class EmEmpleados implements Serializable {
 
 	@Column(name = "idCiaUsuarioModi")
 	private Integer idCiaUsuarioModi;
-
-	@Column(name = "fechaBaja")
-	private java.util.Date fechaBaja;
-
-	@Column(name = "idCiaUsuarioBaja")
-	private Integer idCiaUsuarioBaja;
 
 	@ManyToOne
 	@JoinColumn(name= "idOficina", nullable = false,
@@ -213,12 +210,20 @@ public class EmEmpleados implements Serializable {
 		this.diasVacacionesPasado = diasVacacionesPasado;
 	}
 
-	public Integer getDiasVacaciones() {
-		return diasVacaciones;
+	public boolean isVacacionesPasadoNoCaducan() {
+		return vacacionesPasadoNoCaducan;
 	}
 
-	public void setDiasVacaciones(Integer diasVacaciones) {
-		this.diasVacaciones = diasVacaciones;
+	public void setVacacionesPasadoNoCaducan(boolean vacacionesPasadoNoCaducan) {
+		this.vacacionesPasadoNoCaducan = vacacionesPasadoNoCaducan;
+	}
+
+	public Integer getDiasVacacionesPresente() {
+		return diasVacacionesPresente;
+	}
+
+	public void setDiasVacacionesPresente(Integer diasVacaciones) {
+		this.diasVacacionesPresente = diasVacaciones;
 	}
 
 	public Integer getDiasVacacionesFuturo() {
@@ -293,22 +298,6 @@ public class EmEmpleados implements Serializable {
 		this.idCiaUsuarioModi = idCiaUsuarioModi;
 	}
 
-	public java.util.Date getFechaBaja() {
-		return fechaBaja;
-	}
-
-	public void setFechaBaja(java.util.Date fechaBaja) {
-		this.fechaBaja = fechaBaja;
-	}
-
-	public Integer getIdCiaUsuarioBaja() {
-		return idCiaUsuarioBaja;
-	}
-
-	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-	}
-
 	public CtOficinas getOficina() {
 		return oficina;
 	}
@@ -347,7 +336,8 @@ public class EmEmpleados implements Serializable {
 				&& Objects.equals(fechaAltaCia, empleados.fechaAltaCia)
 				&& Objects.equals(fechaBajaCia, empleados.fechaBajaCia)
 				&& Objects.equals(diasVacacionesPasado, empleados.diasVacacionesPasado)
-				&& Objects.equals(diasVacaciones, empleados.diasVacaciones)
+				&& Objects.equals(vacacionesPasadoNoCaducan, empleados.vacacionesPasadoNoCaducan)
+				&& Objects.equals(diasVacacionesPresente, empleados.diasVacacionesPresente)
 				&& Objects.equals(diasVacacionesFuturo, empleados.diasVacacionesFuturo)
 				&& Objects.equals(diasVacacionesTotal, empleados.diasVacacionesTotal)
 				&& Objects.equals(cuentaBancaria, empleados.cuentaBancaria)
@@ -357,8 +347,6 @@ public class EmEmpleados implements Serializable {
 				&& Objects.equals(idCiaUsuarioAlta, empleados.idCiaUsuarioAlta)
 				&& Objects.equals(fechaModi, empleados.fechaModi)
 				&& Objects.equals(idCiaUsuarioModi, empleados.idCiaUsuarioModi)
-				&& Objects.equals(fechaBaja, empleados.fechaBaja)
-				&& Objects.equals(idCiaUsuarioBaja, empleados.idCiaUsuarioBaja)
 				&& Objects.equals(oficina, empleados.oficina)
 				&& Objects.equals(puesto, empleados.puesto)
 				&& Objects.equals(authorities, empleados.authorities);
@@ -367,9 +355,9 @@ public class EmEmpleados implements Serializable {
 	@Override
 	public int hashCode() {
 		return Objects.hash(idEmpleado, idCiaEmpleado, idCiaManager, nombre, primerApellido, segundoApellido, email,
-				idPuesto, horasSemanales, fechaAltaCia, fechaBajaCia, diasVacacionesPasado, diasVacaciones,
-				diasVacacionesFuturo, diasVacacionesTotal, cuentaBancaria, idOficina, tarjeta, excluidoNotificaciones,
-				fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja, oficina, puesto,
+				idPuesto, horasSemanales, fechaAltaCia, fechaBajaCia, diasVacacionesPasado, vacacionesPasadoNoCaducan,
+				diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotal, cuentaBancaria, idOficina, tarjeta,
+				excluidoNotificaciones, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, oficina, puesto,
 				authorities);
 	}
 
@@ -388,7 +376,8 @@ public class EmEmpleados implements Serializable {
 				", fechaAltaCia=" + fechaAltaCia +
 				", fechaBajaCia=" + fechaBajaCia +
 				", diasVacacionesPasado=" + diasVacacionesPasado +
-				", diasVacaciones=" + diasVacaciones +
+				", vacacionesPasadoNoCaducan=" + vacacionesPasadoNoCaducan +
+				", diasVacaciones=" + diasVacacionesPresente +
 				", diasVacacionesFuturo=" + diasVacacionesFuturo +
 				", diasVacacionesTotal=" + diasVacacionesTotal +
 				", cuentaBancaria='" + cuentaBancaria + '\'' +
@@ -399,8 +388,6 @@ public class EmEmpleados implements Serializable {
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
 				", fechaModi=" + fechaModi +
 				", idCiaUsuarioModi=" + idCiaUsuarioModi +
-				", fechaBaja=" + fechaBaja +
-				", idCiaUsuarioBaja=" + idCiaUsuarioBaja +
 				", oficina=" + oficina +
 				", puesto=" + puesto +
 				", authorities=" + authorities +

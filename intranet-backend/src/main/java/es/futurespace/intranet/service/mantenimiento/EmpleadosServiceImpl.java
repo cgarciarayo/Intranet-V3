@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import javax.transaction.Transactional;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
@@ -31,9 +32,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
     private static final String CREATE = "create";
     private static final String UPDATE = "update";
+    private static final String CONFIRM = "confirm";
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
+
+    @Autowired
+    private RolesService rolesService;
 
     @Autowired
     private  EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
@@ -91,27 +96,45 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleado;
     }
 
-    // TODO: Hacer método transaccional y añadir rol base. Rollback en caso de que algo falle.
     /**
-     * Método para dar de alta un nuevo empleado
+     * Método para dar de alta un nuevo empleado y asignarle el rol por defecto "ROLE_USER"
      * @param empleado objeto con los datos del empleado
      * @param userUidCia idCia del usuario que realiza la petición
      * @param userLoggedIn nombre de usuario que realiza la petición
      * @return devuelve el empleado guardado
      * @throws IntranetException excepción que salta cuando se validan los campos del empleado
      */
+    @Transactional
     public EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn )
             throws IntranetException {
         try {
-            boolean empleadoExiste = employeeExists(empleado.getIdCiaEmpleado(), CREATE);
+            Integer idCiaNuevoEmpleado = empleado.getIdCiaEmpleado();
+            // Comprueba que no exista previamente un empleado con ese idCia
+            boolean empleadoExiste = employeeExists(idCiaNuevoEmpleado, CREATE);
 
+            // Realiza la operación de guardado si el empleado no existe previamente
             if(!empleadoExiste){
+                // Valida que no haya nulos en los campos obligatorios
                 validateEmployee(empleado, userLoggedIn);
+                // Añade el idCia del usuario que realiza el alta
                 empleado.setIdCiaUsuarioAlta(userUidCia);
                 empleadosRepository.save(empleado);
 
                 log.info("Employee created");
             }
+            // Comprueba que el nuevo empleado ya se ha guardado
+            boolean empleadoCreado = employeeExists(idCiaNuevoEmpleado, CONFIRM);
+
+            if(empleadoCreado){
+                // Parámetros necesarios para asignarle el rol por defecto
+                Integer idRoleRoleUser = 8;
+                List<Integer> listaNuevoEmpleado = new ArrayList<>();
+                listaNuevoEmpleado.add(idCiaNuevoEmpleado);
+
+                // Le asigna el rol por defecto "ROLE_USER"
+                rolesService.addRoleToEmpleados(idRoleRoleUser,listaNuevoEmpleado,userLoggedIn);
+            }
+
             return empleado;
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -152,13 +175,15 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 Integer idOficina = empleado.getIdOficina();
                 boolean excluidoNotificaciones = empleado.isExcluidoNotificaciones();
                 Integer idCiaManager = empleado.getIdCiaManager();
-                Integer diasVacaciones = empleado.getDiasVacaciones();
                 Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+                boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
+                Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
                 Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
 
-                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, horasSemanales, fechaAltaCia, fechaBajaCia,
-                        nombre, primerApellido, segundoApellido, email, idPuesto, idOficina, excluidoNotificaciones,
-                        idCiaManager, diasVacaciones, diasVacacionesPasado, diasVacacionesFuturo, userUidCia);
+                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, horasSemanales, fechaAltaCia,
+                        fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina,
+                        excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan,
+                        diasVacacionesPresente, diasVacacionesFuturo, userUidCia);
 
                 log.info("Employee updated");
             }
@@ -186,9 +211,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         boolean empleadoExiste = false;
         try {
             empleadoExistente = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
-            if (empleadoExistente != null && operation.equals(UPDATE)) {
+            if (empleadoExistente != null && (operation.equals(UPDATE) || operation.equals(CONFIRM))) {
                 empleadoExiste = true;
-                log.info("employee to update found");
+                log.info("employee found");
             } else if (empleadoExistente == null && operation.equals(CREATE)) {
                 log.info("the company id: {} is free", idCiaEmpleado);
             } else if(empleadoExistente != null && operation.equals(CREATE)) {
@@ -335,6 +360,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     public Integer findNumTotalVacationsAvailableByEmpleado() {
         Integer numVacationsAvailable;
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
@@ -425,6 +451,16 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             log.error("[{}] email is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EMAIL_NULL);
+        } else {
+            List<Object> listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployees();
+
+            boolean emailExiste = listaEmailsEmpleadosActivos.contains(email);
+
+            if(emailExiste){
+                log.error("[{}] email already exists. Throwing {}",
+                        userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.EMAIL_ALREADY_EXISTS);
+            }
         }
 
         if(idPuesto == null){

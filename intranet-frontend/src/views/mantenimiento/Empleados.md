@@ -60,6 +60,7 @@ Con el resultado de cada acción (alta o modificación) se mostrará un mensaje 
 | headers | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío
 | holidaysDaysTitle | Elemento que recoge el título del campo "diasVacaciones" tras calcular el año que corresponde | String | | vacío |
 | idCiaEditable | boolean que indica si el idCia del empleado es editable ("true" para alta y "false" para edición) | boolean | true/false | true
+| isEditEmployee | boolean que indica si va a dar de alta un nuevo empleado o va a modificarse. Si es un alta nueva, se ocultan los contadores de vacaciones a pasado y futuro; si es una modificación, se mostrarán dichos contadores | boolean | true/false | true
 | managers | Elemento que recoge los empleados que son managers | Array | |vacío
 | offices | Elemento que recoge las oficinas en las que puede trabajar un empleado | Array | |vacío
 | pastHolidaysDaysTitle | Elemento que recoge el título del campo "diasVacacionesPasado" tras calcular el año que corresponde | String | | vacío |

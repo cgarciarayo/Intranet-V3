@@ -92,6 +92,7 @@ function newEmployee (empleado) {
       idPuesto: empleado.idPuesto,
       idOficina: empleado.idOficina,
       excluidoNotificaciones: empleado.excluidoNotificaciones,
+      diasVacacionesPresente: empleado.diasVacacionesPresente,
       idCiaManager: empleado.idCiaManager}),
     headers: {
       'Content-Type': 'application/json',
@@ -118,10 +119,11 @@ function updateEmployee (empleado) {
       idPuesto: empleado.idPuesto,
       idOficina: empleado.idOficina,
       excluidoNotificaciones: empleado.excluidoNotificaciones,
-      idCiaManager: empleado.idCiaManager,
-      diasVacaciones: empleado.diasVacaciones,
       diasVacacionesPasado: empleado.diasVacacionesPasado,
-      diasVacacionesFuturo: empleado.diasVacacionesFuturo}),
+      vacacionesPasadoNoCaducan: empleado.vacacionesPasadoNoCaducan,
+      diasVacacionesPresente: empleado.diasVacacionesPresente,
+      diasVacacionesFuturo: empleado.diasVacacionesFuturo,
+      idCiaManager: empleado.idCiaManager}),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

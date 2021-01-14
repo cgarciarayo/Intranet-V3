@@ -122,7 +122,7 @@
                         <v-text-field
                           v-model.trim="newBankAccount.bankAccountNumber"
                           :rules="[rules.validations.required,rules.numeric,rules.length10ValidationMax,rules.length10ValidationMin]"
-                          :label="$t('lBankAccountNumber')"
+                          :label="$t('lAccountNumber')"
                           type="text"
                           counter="10"
                           :maxlength="10"

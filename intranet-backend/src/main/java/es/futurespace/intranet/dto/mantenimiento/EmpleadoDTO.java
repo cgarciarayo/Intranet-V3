@@ -36,8 +36,6 @@ public class EmpleadoDTO {
 
     private Long fechaModificacion;
 
-    private Long fechaBaja;
-
     private Integer usuarioAlta;
 
     private Integer usuarioModificacion;
@@ -95,17 +93,13 @@ public class EmpleadoDTO {
         } catch (NullPointerException e) {
             this.fechaModificacion = null;
         }
-        try {
-            this.fechaBaja = empleado.getFechaBaja().getTime();
-        } catch (NullPointerException e) {
-            this.fechaBaja = null;
-        }
+
         this.usuarioAlta = empleado.getIdCiaUsuarioAlta();
         this.usuarioModificacion = empleado.getIdCiaUsuarioModi();
         this.numTarjeta = empleado.getTarjeta();
         this.numVacacionesFuturas = empleado.getDiasVacacionesFuturo();
         this.numVacacionesPasadas = empleado.getDiasVacacionesPasado();
-        this.numVacacionesPresentes = empleado.getDiasVacaciones();
+        this.numVacacionesPresentes = empleado.getDiasVacacionesPresente();
         try {
             this.nCuenta = empleado.getCuentaBancaria();
         } catch (NullPointerException e) {
@@ -122,7 +116,7 @@ public class EmpleadoDTO {
     public EmpleadoDTO(Integer id, Integer idEmpleadoCia, Integer empleadoResponsable, String nombre, String primerApellido,
                        String segundoApellido, String email, Long fechaAltaCia, Long fechaBajaCia,
                        BigDecimal horasContrato, Integer puestos, Long fechaAlta,
-                       Long fechaModificacion, Long fechaBaja, Integer usuarioAlta, Integer usuarioModificacion,
+                       Long fechaModificacion, Integer usuarioAlta, Integer usuarioModificacion,
                        String numTarjeta, Integer numVacacionesFuturas, Integer numVacacionesPasadas,
                        Integer numVacacionesPresentes, String nCuenta, String txProcedencia) {
         this.id = id;
@@ -138,7 +132,6 @@ public class EmpleadoDTO {
         this.puestos = puestos;
         this.fechaAlta = fechaAlta;
         this.fechaModificacion = fechaModificacion;
-        this.fechaBaja = fechaBaja;
         this.usuarioAlta = usuarioAlta;
         this.usuarioModificacion = usuarioModificacion;
         this.numTarjeta = numTarjeta;
@@ -249,14 +242,6 @@ public class EmpleadoDTO {
         this.fechaModificacion = fechaModificacion;
     }
 
-    public Long getFechaBaja() {
-        return fechaBaja;
-    }
-
-    public void setFechaBaja(Long fechaBaja) {
-        this.fechaBaja = fechaBaja;
-    }
-
     public Integer getUsuarioAlta() {
         return usuarioAlta;
     }
@@ -337,7 +322,6 @@ public class EmpleadoDTO {
                 ", puestos=" + puestos +
                 ", fechaAlta=" + fechaAlta +
                 ", fechaModificacion=" + fechaModificacion +
-                ", fechaBaja=" + fechaBaja +
                 ", usuarioAlta='" + usuarioAlta + '\'' +
                 ", usuarioModificacion='" + usuarioModificacion + '\'' +
                 ", numTarjeta='" + numTarjeta + '\'' +

@@ -23,7 +23,8 @@
         <v-btn
             right
             color="primary"
-            @click="editItem(); getHolidaysTitles(); idCiaEditable = true">{{ $t('bAdd') }}</v-btn>
+            @click="editItem(); getHolidaysTitles(); idCiaEditable = true; isEditEmployee = false"
+        >{{ $t('bAdd') }}</v-btn>
       </v-card-title>
       <v-data-table
           :headers="headers"
@@ -45,17 +46,12 @@
               <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item);
               getActualAccount(item.idCiaEmpleado);
               getHolidaysTitles();
-              idCiaEditable = false">mdi-pencil</v-icon>
+              idCiaEditable = false;
+              isEditEmployee = true"
+              >mdi-pencil</v-icon>
             </template>
             <span>{{ $t('ttEdit') }}</span>
           </v-tooltip>
-
-<!--          <v-tooltip top>-->
-<!--            <template v-slot:activator="{ on, attrs }">-->
-<!--              <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>-->
-<!--            </template>-->
-<!--            <span>Eliminar</span>-->
-<!--          </v-tooltip>-->
         </template>
 
         <template v-slot:top>
@@ -63,7 +59,7 @@
             <v-form ref="form">
               <v-card tile>
                 <v-card-title>
-                  <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                  <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span></v-card-title>
                 <v-card-text>
                   <v-container>
                     <v-row>
@@ -82,7 +78,6 @@
                       <v-col cols="auto" class="">
                         <v-text-field
                             v-model="editedItem.tarjeta"
-                            :rules="[rules.required]"
                             :label="$t('lCard')"
                             append-icon="mdi-smart-card-outline"
                         ></v-text-field>
@@ -92,7 +87,7 @@
                         <v-text-field
                             v-model="editedItem.horasSemanales"
                             :rules="[rules.required, rules.numeric]"
-                            label="Núm. Horas Semales"
+                            :label="$t('lHoursPerWeek')"
                             type="number"
                             append-icon="mdi-calendar-clock"
                             min="0"
@@ -191,24 +186,31 @@
                       <v-col cols="4">
                         <v-text-field
                             v-model="decryptedActualBankAccountSliced"
-                            label="Núm. Cuenta Bancaria"
+                            :label="$t('lBankAccountNumber')"
                             append-icon="mdi-bank-outline"
                             disabled
                         ></v-text-field>
                       </v-col>
 
-                      <v-icon
-                          type="button"
-                          v-clipboard:copy="decryptedActualBankAccountSliced"
-                          v-clipboard:success="onCopy"
-                          v-clipboard:error="onError"
-                          :disabled="bankAccountNumberIsEmpty"
-                      >mdi-content-copy</v-icon>
+                        <v-tooltip top>
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-icon
+                                v-bind="attrs"
+                                v-on="on"
+                                type="button"
+                                v-clipboard:copy="decryptedActualBankAccountSliced"
+                                v-clipboard:success="onCopy"
+                                v-clipboard:error="onError"
+                                :disabled="bankAccountNumberIsEmpty"
+                            >mdi-content-copy</v-icon>
+                          </template>
+                          <span>{{ $t('ttCopyBankAccountNumber') }}</span>
+                        </v-tooltip>
 
                       <v-col cols="auto" class="ml-5">
                         <v-checkbox
                             v-model="editedItem.excluidoNotificaciones"
-                            label="Excluir de Notificaciones"
+                            :label="$t('lExcludeNotifications')"
                             append-icon="mdi-bell-remove-outline"
                         >
                         </v-checkbox>
@@ -222,30 +224,44 @@
                       </v-col>
                     </v-row>
                     <v-row>
-                      <v-col>
-                        <v-text-field
-                            v-model="editedItem.diasVacaciones"
-                            :label="holidaysDaysTitle"
-                            type="number"
-                            item-value="diasVacaciones"
-                        >
-                        </v-text-field>
-                      </v-col>
-                      <v-col>
+                      <v-col v-show="isEditEmployee === true">
                         <v-text-field
                             v-model="editedItem.diasVacacionesPasado"
                             :label="pastHolidaysDaysTitle"
+                            :rules="[rules.numeric]"
                             type="number"
-                            v-show="editedItem.diasVacacionesPasado > 0"
+                            min="0"
                         >
                         </v-text-field>
                       </v-col>
+
+                      <v-col v-show="editedItem.diasVacacionesPasado > 0">
+                        <v-checkbox
+                            v-model="editedItem.vacacionesPasadoNoCaducan"
+                            label="No caducan"
+                        >
+                        </v-checkbox>
+                      </v-col>
+
                       <v-col>
+                        <v-text-field
+                            v-model="editedItem.diasVacacionesPresente"
+                            :label="holidaysDaysTitle"
+                            :rules="[rules.numeric]"
+                            type="number"
+                            min="0"
+                            item-value="diasVacacionesPresente"
+                        >
+                        </v-text-field>
+                      </v-col>
+
+                      <v-col v-show="isEditEmployee === true">
                         <v-text-field
                             v-model="editedItem.diasVacacionesFuturo"
                             :label="futureHolidaysDaysTitle"
+                            :rules="[rules.numeric]"
                             type="number"
-                            v-show="editedItem.diasVacacionesFuturo > 0"
+                            min="0"
                         >
                         </v-text-field>
                       </v-col>
@@ -260,7 +276,7 @@
                             :items="managers"
                             :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
                             item-value="idCiaEmpleado"
-                            label="Manager"
+                            :label="$t('lManager')"
                             type="number"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :rules="[rules.required]"
@@ -337,6 +353,7 @@ export default {
       ],
       holidaysDaysTitle: '',
       idCiaEditable: true,
+      isEditEmployee: true,
       managers: [],
       offices: [],
       pastHolidaysDaysTitle: '',
@@ -417,9 +434,9 @@ export default {
       let year = date.getFullYear()
       let pastYear = year-1
       let nextYear = year+1
-      this.holidaysDaysTitle = 'Días pendientes en '+year
-      this.pastHolidaysDaysTitle = 'Días pendientes en '+pastYear
-      this.futureHolidaysDaysTitle = 'Días pendientes en '+nextYear
+      this.holidaysDaysTitle = 'Días pendientes de '+year
+      this.pastHolidaysDaysTitle = 'Días pendientes de '+pastYear
+      this.futureHolidaysDaysTitle = 'Días pendientes de '+nextYear
     },
     onCopy: function (e) {
       alert('Número de cuenta copiado: ' + e.text)

@@ -39,15 +39,20 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
   EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+  // Obtiene una lista de correos de los empleados activos
+  @Query(value = "SELECT e.email FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL")
+  List<Object> getEmailsListOfActivesEmployees();
+
   // Actualiza los datos de un empleado
   @Modifying
   @Query(value = "UPDATE EmEmpleados e SET e.tarjeta = :tarjeta, e.horasSemanales = :horasSemanales," +
           " e.fechaAltaCia = :fechaAltaCia, e.fechaBajaCia = :fechaBajaCia, e.nombre = :nombre," +
           " e.primerApellido = :primerApellido, e.segundoApellido = :segundoApellido, e.email = :email," +
           " e.idPuesto = :idPuesto, e.idOficina = :idOficina, e.excluidoNotificaciones = :excluidoNotificaciones," +
-          " e.idCiaManager = :idCiaManager, e.diasVacaciones = :diasVacaciones," +
-          " e.diasVacacionesPasado = :diasVacacionesPasado, e.diasVacacionesFuturo = :diasVacacionesFuturo," +
-          " e.idCiaUsuarioModi = :idCiaUsuarioModi WHERE e.idCiaEmpleado = :idCiaEmpleado")
+          " e.idCiaManager = :idCiaManager, e.diasVacacionesPasado = :diasVacacionesPasado," +
+          " e.vacacionesPasadoNoCaducan = :vacacionesPasadoNoCaducan, e.diasVacacionesPresente = :diasVacacionesPresente," +
+          " e.diasVacacionesFuturo = :diasVacacionesFuturo, e.idCiaUsuarioModi = :idCiaUsuarioModi" +
+          " WHERE e.idCiaEmpleado = :idCiaEmpleado")
   void updateEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                       @Param("tarjeta") String tarjeta,
                       @Param("horasSemanales") BigDecimal horasSemanales,
@@ -61,8 +66,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                       @Param("idOficina") Integer idOficina,
                       @Param("excluidoNotificaciones") boolean excluidoNotificaciones,
                       @Param("idCiaManager") Integer idCiaManager,
-                      @Param("diasVacaciones") Integer diasVacaciones,
                       @Param("diasVacacionesPasado") Integer diasVacacionesPasado,
+                      @Param("vacacionesPasadoNoCaducan") boolean vacacionesPasadoNoCaducan,
+                      @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
                       @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 

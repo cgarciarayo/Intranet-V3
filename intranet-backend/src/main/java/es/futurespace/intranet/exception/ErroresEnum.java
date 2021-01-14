@@ -24,6 +24,7 @@ public enum ErroresEnum {
     MAX_LENGTH_FIELD_EXCEEDED("1005", "Maximum length exceeded"),
     INVALID_EMPLOYEE_CODE("1006", "Employee code not valid"),
     EMAIL_NULL("1007","null email"),
+    EMAIL_ALREADY_EXISTS("1008","email already exists"),
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
     INVALID_PROJECT_CODE("1100", "Código de proyecto no válido"),
