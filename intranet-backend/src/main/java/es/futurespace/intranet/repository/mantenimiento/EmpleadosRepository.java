@@ -43,6 +43,12 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query(value = "SELECT e.email FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL")
   List<Object> getEmailsListOfActivesEmployees();
 
+  // Obtiene una lista de correos de los empleados activos exceptuando el del empleado con el idCia que se indica
+  @Query(value = "SELECT e.email FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL " +
+          "AND e.idCiaEmpleado NOT IN (:idCiaEmpleado)")
+  List<Object> getEmailsListOfActivesEmployeesExceptIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
+
+
   // Actualiza los datos de un empleado
   @Modifying
   @Query(value = "UPDATE EmEmpleados e SET e.tarjeta = :tarjeta, e.horasSemanales = :horasSemanales," +

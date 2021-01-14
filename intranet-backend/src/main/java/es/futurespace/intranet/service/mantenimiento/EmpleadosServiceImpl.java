@@ -389,7 +389,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     * Método para comprobar que los campos obligatorios para dar de alta o actualizar un empleado no llegan nulos
+     * Método para comprobar que los campos obligatorios para dar de alta o actualizar un empleado no llegan nulos y
+     * que el email no esté siendo utilizado  en un empleado activo
      * @param empleado objeto con los datos del empleado
      * @param operation indica si es la validación de un alta o una modificación
      * @param userLoggedIn nombre de usuario que realiza la petición
@@ -397,7 +398,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      */
     private void validateEmployee (EmEmpleados empleado, String operation, String userLoggedIn) throws IntranetException{
 
-
+        Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
         BigDecimal horasSemanales = empleado.getHorasSemanales();
         Date fechaAltaCia = empleado.getFechaAltaCia();
         Date fechaBajaCia = empleado.getFechaBajaCia();
@@ -447,9 +448,23 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EMAIL_NULL);
         }
+        // Valida que el email no esté siendo utilizado en un empleado activo
+        else {
+            List<Object> listaEmailsEmpleadosActivos = new ArrayList<>();
 
-        if (operation.equals(CREATE)) {
-            List<Object> listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployees();
+            // Obtiene la lista de emails de empleados activos para el alta
+            if(operation.equals(CREATE)){
+                listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployees();
+            }
+            /* Obtiene la lista de emails de empleados activos para la actualización, excluyendo el que
+            hay  guardado previamente antes de la actualización.
+
+            Esto evita que se dé un falso positivo cuando se va a actualizar un empleado
+             */
+            else if (operation.equals(UPDATE)){
+                listaEmailsEmpleadosActivos =
+                        empleadosRepository.getEmailsListOfActivesEmployeesExceptIdCiaEmpleado(idCiaEmpleado);
+            }
 
             boolean emailExiste = listaEmailsEmpleadosActivos.contains(email);
 

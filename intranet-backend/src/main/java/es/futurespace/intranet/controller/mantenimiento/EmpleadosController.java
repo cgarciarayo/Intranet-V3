@@ -110,7 +110,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String nuevoEmpleado = empleado.getNombre()+' '+empleado.getPrimerApellido()+' '+empleado.getSegundoApellido();
+        String nuevoEmpleado = empleado.getNombre()+' '+empleado.getPrimerApellido();
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
