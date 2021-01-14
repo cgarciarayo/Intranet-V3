@@ -22,7 +22,6 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllManager() throws IntranetException;
 
-
     Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
     ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response);

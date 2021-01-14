@@ -1,7 +1,7 @@
 package es.futurespace.intranet.utils;
 
-import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.PrPedido;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -161,12 +161,12 @@ public class PathCreator {
      * desde un fichero externo que pueda ser editable desde fuera del código del proyecto.
      *://docs.oracle.com/javase/8/docs/api/java/io/File.html#mkdirs--
      */
-    public static String guardarFichero(PedidoDTO pedido, String nombreCliente, byte[] bytes) {
+    public static String guardarFichero(PrPedido prPedido, String nombreCliente, byte[] bytes) {
         // La url lleva esta composicion  idProyecto + "@@@"+ nombreCliente(Compañia) + "@@@" + nombreProyecto + "@@@" + nombreArchivo
 
-        String projectDescription = pedido.getProyecto().getDescripcion();
-        String projectID = pedido.getProyectoId().toString();
-        String fileName = pedido.getUrl();
+        String projectDescription = prPedido.getProyecto().getDescripcion();
+        String projectID = prPedido.getIdProyecto().toString();
+        String fileName = prPedido.getUri();
         Character firstCharRoot = nombreCliente.charAt(0);
 
         if (projectDescription.contains("/")) {
@@ -217,7 +217,7 @@ public class PathCreator {
 //                    "23 Plan de Calidad-Planificaci_n detallada",
                     "23 Plan de Calidad-Planificación detallada",
                     "24 Peticion de RRHH",
-                    "25 Pedido de Cliente"};
+                    "25 PrPedido de Cliente"};
 
     private static final String[] subDirectory3 = new String[]
             {"30 Documento no oficial",

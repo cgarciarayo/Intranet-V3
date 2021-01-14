@@ -1,12 +1,11 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.dto.proyectos.SavePedidoDTO;
-import es.futurespace.intranet.dto.proyectos.UpdatePedidoDTO;
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
-import es.futurespace.intranet.entity.proyectos.Pedido;
+import es.futurespace.intranet.entity.proyectos.PrPedido;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -348,13 +347,13 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
                 throw new IntranetException(ErroresEnum.projecAcuerdoNoOffer);
             }
         }
-        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==6)){//Pedido
+        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==6)){//PrPedido
             if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
-                log.error("[{}] Un proyecto en estado Pedido no tiene insertada oferta {}", trid, IntranetException.class.getSimpleName());
+                log.error("[{}] Un proyecto en estado PrPedido no tiene insertada oferta {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
             }
             if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
-                log.error("[{}] Un proyecto en estado Pedido tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", trid, IntranetException.class.getSimpleName());
+                log.error("[{}] Un proyecto en estado PrPedido tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
             }
         }
@@ -367,20 +366,20 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
         String trid = SecurityUtils.getCurrentUserLogin();
         log.debug("[{}] Validando Pedidos del Proyecto [{}]", trid, proyectoDTO);
 
-        List<SavePedidoDTO> newPedidos= proyectoDTO.getPedidosNuevos();
-        List<Long> deletePedidos = proyectoDTO.getPedidosAEliminar();
-        List<UpdatePedidoDTO> updatePedidos = proyectoDTO.getPedidosEditados();
+        List<PedidoDTO> newPedidos= proyectoDTO.getPedidosNuevos();
+        List<Integer> deletePedidos = proyectoDTO.getPedidosAEliminar();
+        List<PedidoDTO> updatePedidos = proyectoDTO.getPedidosEditados();
         if (updatePedidos == null){
             updatePedidos = new ArrayList<>();
         }
         if (newPedidos == null){
             newPedidos = new ArrayList<>();
         }
-        List<Pedido> pedidos = pedidoRepository.findActiveByIdPro(proyectoDTO.getProyecto().getId().longValue());
+        List<PrPedido> prPedidos = pedidoRepository.findActiveByIdPro(proyectoDTO.getProyecto().getId());
 
 
         if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==4)){//acuerdo
-            if((!pedidos.isEmpty()) && (deletePedidos.isEmpty())){
+            if((!prPedidos.isEmpty()) && (deletePedidos.isEmpty())){
                 log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.projecAcuerdoWithPedido);
             }
@@ -390,13 +389,13 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             }
         }
 
-        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==6)){//Pedido
-            if((pedidos==null || (pedidos.isEmpty()))  && (!updatePedidos.isEmpty()) && newPedidos.isEmpty()){
-                log.error("[{}] Un proyecto en estado Pedido no tiene insertada pedido {}", trid, IntranetException.class.getSimpleName());
+        if((proyectoDTO.getProyecto().getEstadopro().getIdEstadosProyecto()==6)){//PrPedido
+            if((prPedidos ==null || (prPedidos.isEmpty()))  && (!updatePedidos.isEmpty()) && newPedidos.isEmpty()){
+                log.error("[{}] Un proyecto en estado PrPedido no tiene insertada pedido {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
             }
-            if(pedidos!=null && (!pedidos.isEmpty()) && (!deletePedidos.isEmpty()) && updatePedidos.isEmpty() && newPedidos.isEmpty()){
-                log.error("[{}] Un proyecto en estado Pedido tiene pedido pero se le va a borrar y no hay otro insertado para actualizar {}", trid, IntranetException.class.getSimpleName());
+            if(prPedidos !=null && (!prPedidos.isEmpty()) && (!deletePedidos.isEmpty()) && updatePedidos.isEmpty() && newPedidos.isEmpty()){
+                log.error("[{}] Un proyecto en estado PrPedido tiene pedido pero se le va a borrar y no hay otro insertado para actualizar {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
             }
         }

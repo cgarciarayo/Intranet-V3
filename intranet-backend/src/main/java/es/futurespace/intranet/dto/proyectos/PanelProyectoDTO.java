@@ -38,13 +38,13 @@ public class PanelProyectoDTO {
     private List<Validadores> validadoresAEliminar;
 
     @JsonProperty("pedidosABorrar")
-    private List<Long> pedidosAEliminar;
+    private List<Integer> pedidosAEliminar;
 
     @JsonProperty("pedidosEditados")
-    private List<UpdatePedidoDTO> pedidosEditados;
+    private List<PedidoDTO> pedidosEditados;
 
     @JsonProperty("pedidosNuevos")
-    private List<SavePedidoDTO> pedidosNuevos;
+    private List<PedidoDTO> pedidosNuevos;
 
     @JsonProperty("estadosRentabilidad")
     private RtEstadosRentabilidad estadosRentabilidad;
@@ -82,8 +82,8 @@ public class PanelProyectoDTO {
     private boolean projectWithAnalysts;
 
     public PanelProyectoDTO(Map<String, List<String>> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
-                            List<Ofertas> ofertasNuevas, Proyecto proyecto, List<Validadores> validadores, List<Validadores> validadoresAEliminar, List<Long> pedidosAEliminar,
-                            List<UpdatePedidoDTO> pedidosEditados, List<SavePedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RentabilidadDTO> ofertas,
+                            List<Ofertas> ofertasNuevas, Proyecto proyecto, List<Validadores> validadores, List<Validadores> validadoresAEliminar, List<Integer> pedidosAEliminar,
+                            List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RentabilidadDTO> ofertas,
                             List<RentabilidadDTO> ejecuciones, boolean masPresupuesto, List<RentabilidadDTO> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
                             List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
         this.equipo = equipo;
@@ -185,27 +185,27 @@ public class PanelProyectoDTO {
         this.validadoresAEliminar = validadoresAEliminar;
     }
 
-    public List<Long> getPedidosAEliminar() {
+    public List<Integer> getPedidosAEliminar() {
         return pedidosAEliminar;
     }
 
-    public void setPedidosAEliminar(List<Long> pedidosABorrar) {
+    public void setPedidosAEliminar(List<Integer> pedidosABorrar) {
         this.pedidosAEliminar = pedidosABorrar;
     }
 
-    public List<UpdatePedidoDTO> getPedidosEditados() {
+    public List<PedidoDTO> getPedidosEditados() {
         return pedidosEditados;
     }
 
-    public void setPedidosEditados(List<UpdatePedidoDTO> pedidosEditados) {
+    public void setPedidosEditados(List<PedidoDTO> pedidosEditados) {
         this.pedidosEditados = pedidosEditados;
     }
 
-    public List<SavePedidoDTO> getPedidosNuevos() {
+    public List<PedidoDTO> getPedidosNuevos() {
         return pedidosNuevos;
     }
 
-    public void setPedidosNuevos(List<SavePedidoDTO> pedidosNuevos) {
+    public void setPedidosNuevos(List<PedidoDTO> pedidosNuevos) {
         this.pedidosNuevos = pedidosNuevos;
     }
 

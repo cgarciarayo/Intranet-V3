@@ -102,7 +102,7 @@ public class EmEmpleados implements Serializable {
 			name = "EM_ROLES_EMPLEADO",
 			joinColumns = {@JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado")},
 			inverseJoinColumns = {@JoinColumn(name = "idRol", referencedColumnName = "idRol")})
-	private final List<Authority> authorities = new ArrayList<>();
+	private List<Authority> authorities = new ArrayList<>();
 
 	public EmEmpleados(){}
 
@@ -316,6 +316,10 @@ public class EmEmpleados implements Serializable {
 
 	public List<Authority> getAuthorities() {
 		return authorities;
+	}
+
+	public void setAuthorities(List<Authority> authorities) {
+		this.authorities = authorities;
 	}
 
 	@Override

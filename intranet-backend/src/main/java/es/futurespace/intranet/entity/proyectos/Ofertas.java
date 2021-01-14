@@ -267,18 +267,6 @@ public class Ofertas {
         this.fechaBaja = fechaBaja;
     }
 
-    @PrePersist
-    public void prePersist() {
-        Date d = new Date(System.currentTimeMillis());
-        this.fechaAlta = d;
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        Date d = new Date(System.currentTimeMillis());
-        this.fechaModi = d;
-    }
-
     /**
      * Compara si dos ofertas son iguales, atendiendo a las ofertas que se crean a partir de un nombre de fichero.
      * Se comparan idPro, Versión y Revisión

@@ -102,25 +102,25 @@ public enum ErroresEnum {
     projecFatherFFinSmallerSonFFin("1341","La fecha de fin de un proyecto padre (Que no sea el 0) debe ser mayor o igual a la mayor fecha fin de sus hijos"),
     projecFatherFInicioSmallerSonFInicio2("1342","La fecha de inicio de un proyecto padre (Que no sea el 0) debe ser menor a la menor fecha inicio de sus hijos"),
     projecAcuerdoNoOffer("1343","Un Proyecto en estado Acuerdo siempre tiene que tener una oferta"),
-    projecPedidoNoOffer("1344","Un Proyecto en estado Pedido siempre tiene que tener una oferta"),
+    projecPedidoNoOffer("1344","Un Proyecto en estado PrPedido siempre tiene que tener una oferta"),
     projecAcuerdoWithPedido("1345","Un Proyecto en estado Acuerdo no puede tener pedido asociado"),
     projecPedidoNoPedido("1346","Un Proyecto en estado Acuerdo no puede tener pedido asociado"),
     projecTypeClientWithRentData("1347","Un proyecto de tipo cliente y con datos de rentabilidad, " +
             "únicamente puede modificar el tipo de proyecto Administración."),
     projecChangeRTValidation("1348","No se puede guardar el proyecto con cambios de Responsable " +
             "Técnico o Fecha Fin hasta que se validen las vacaciones de sus empleados"),
-    projecDeletePedidoPermitsValidation("1349","Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349","Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
-    projecDeletePedidoLoggedUserValidation("1350","Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350","Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
-    projecDeletePedidoGeneralError("1351","Error durante el guardado, No ha sido posible eliminar el pedido asociado"),
-    projecDeletePedidoDatesError("1352","Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351","Error durante el guardado, No ha sido posible eliminar el pedido asociado"),
+    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352","Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
-    projecDeletePedidoPermitsError("1353","Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353","Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
-    projecPedidoSaveGeneralError("1354","Se ha encontrado un error durante el guardado del pedido"),
+    PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354","Se ha encontrado un error durante el guardado del pedido"),
     projecOfertaLoggedUserError("1355","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
             " perteneciente al proyecto. Error Empleado logeado"),
     projecOfertaGeneralError("1356","Se ha encontrado un error durante el guardado de las ofertas"),

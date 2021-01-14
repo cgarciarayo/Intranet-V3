@@ -6,8 +6,7 @@ import com.google.gson.GsonBuilder;
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
-import es.futurespace.intranet.dto.proyectos.SavePedidoDTO;
-import es.futurespace.intranet.dto.proyectos.UpdatePedidoDTO;
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapter;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
@@ -233,7 +232,8 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.info("Validadores modificados correctamente");
 
                 /////// Pedidos ///////
-                pedidosProyectoService.controlPedidos(proyectoDTO);
+                pedidosProyectoService.controlPedidos(proyectoDTO.getPedidosNuevos(),proyectoDTO.getPedidosEditados(),
+                  proyectoDTO.getPedidosAEliminar(), proyectoDTO.getProyecto().getId());
 
                 /////// Equipo de trabajo ///////
                 log.info("pedidos modificados correctamente");
@@ -841,7 +841,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] - insertnewPedidos", trid);
 
         if(!proyectoDTO.getPedidosNuevos().isEmpty()){
-            for (SavePedidoDTO pedido : proyectoDTO.getPedidosNuevos()){
+            for (PedidoDTO pedido : proyectoDTO.getPedidosNuevos()){
                 for (Long i = 0L; fileMap.containsKey("newPedidos" + i); i++){
                     MultipartFile file = fileMap.get("newPedidos" + i);
                     if(file.getOriginalFilename().equals(pedido.getNombreFichero())){
@@ -864,7 +864,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] - insertUpdatedPedidos", trid);
 
         if(!proyectoDTO.getPedidosEditados().isEmpty()){
-            for (UpdatePedidoDTO pedido : proyectoDTO.getPedidosEditados()){
+            for (PedidoDTO pedido : proyectoDTO.getPedidosEditados()){
                 for (int i = 0; fileMap.containsKey("updatePedidos" + i); i++){
                     MultipartFile file = fileMap.get("updatePedidos" + i);
                     if(file.getOriginalFilename().equals(pedido.getNombreFichero())){
