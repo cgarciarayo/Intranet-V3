@@ -182,9 +182,8 @@ export default {
     },
     searchEmployeesManagerByMap(){
         this.managerExsist = true
-        this.idManager=[]
+        this.menu=[]
         this.elementsMap=[]
-        this.menu.splice(0,this.menu.length)
         if(this.managerSelected.length!==0){
           for(let manager of this.managerSelected){
             for(let todos of this.elementsManager){
