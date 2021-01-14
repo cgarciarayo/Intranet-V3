@@ -644,11 +644,19 @@
           </template>
 <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
           <template v-slot:[`item.estado`]="{ item }">
+            <v-row>
+              <v-col>
+                <span class="switch-estado">OFF</span>
+              </v-col>
                 <v-switch
                     v-model="item.estado"
                     @change="changeEstado(item)"
                 >
                 </v-switch>
+              <v-col>
+                <span class="switch-estado" >ON</span>
+              </v-col>
+            </v-row>
           </template>
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
@@ -753,8 +761,8 @@ export default {
         { text: this.$t('lDescription'), value: 'descripcion',  width: '30%' },
         { text: this.$t('lAlarmType'), value: 'tipoAlarma', sortable: false, width: '10%' },
         { text: this.$t('lPeriodicity'), value: 'periodicidad', width: '10%' },
-        { text: this.$t('lNotificationType'), value: 'tipoNotificacion', width: '15%' },
-        { text: this.$t('lState'), value: 'estado', width: '10%' },
+        { text: this.$t('lNotificationType'), value: 'tipoNotificacion', width: '12%' },
+        { text: this.$t('lState'), value: 'estado', align: 'center', width: '10%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultAlarm: {
@@ -1032,3 +1040,15 @@ export default {
   }
 }
 </script>
+<style>
+.switch-estado{
+  position: relative;
+  top: 10px;
+}
+
+@media  only screen and (min-width: 580px) and (max-width: 1527px) {
+  .switch-estado{
+    display: none;
+  }
+}
+</style>
