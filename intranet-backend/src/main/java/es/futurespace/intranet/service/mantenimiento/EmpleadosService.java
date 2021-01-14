@@ -22,7 +22,6 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllManager() throws IntranetException;
 
-    List<EmEmpleados> getAllEmpleadosManagerById(List<Integer> idManager) throws IntranetException;
 
     Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 

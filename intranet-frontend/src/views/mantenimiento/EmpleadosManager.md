@@ -28,11 +28,11 @@ Al pulsar sobre el icono de búsqueda, se abrirá una ventana dialog que contien
 |tab| Muestra las diferentes pestañas con los manager por empleados indicados|Objetct ||
 |elementsManager| Elemento que recoge todos los managers actualmente activos | Array|| Vacío
 |ManagerSelected|Elemento de todos los managers que escogemos para buscar los empleados relacionados con el |Array||Vacío
-|idManager| Lista con todos los id de los managers para buscar los empleados|Array||vacío
-|ElementsMap| Mapa con los empleados por manager, dónde la clave el el idCiaManager y el valor el empleado|Mapa||vacío
+|menu| Lista con todos los id de los managers para buscar los empleados|Array||vacío
+|elementsMap| Mapa con los empleados por manager, dónde la clave el el idCiaManager y el valor el empleado|Mapa||vacío
 |dialogManager| Booleano que permite abrir el diálogo de managers para seleccionar los que queramos| Array||Vacío
 |searchManager| Elemento que recoge el contenido del campo busqueda|String|| vacío
-| headersManager | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío
+|dialog| elemento que permite la visualización del dialogo para cambiar el manager de un empleado|Boolean | true/false | false
 
 ## Methods
 
@@ -42,7 +42,6 @@ Al pulsar sobre el icono de búsqueda, se abrirá una ventana dialog que contien
 | close | Método que cierra la ventana de dialog de alta/edición, carga en el editedItem el parámetro por defecto y resetea las validaciones que se hubieran hecho | |
 | saveItemConfirm | Método que valida si los parámetros del formulario son válidos para a continuación llamar a los métodos que invoca al servicio de alta/edición y cierran la ventana dialog. | |
 | getAllManager | Método que llama al servicio de recuperar los managers. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
-| getAllManagersList | Método que llama al servicio de obtener los empleados. ||
 | searchEmployeesManagerByMap | Método que llama al servicio de obtención de los empleados en función de los idmanagers ||
 | validate | Método que valida el formulario ||
 | clearValidations | Método que elimina las validaciones del formulario ||

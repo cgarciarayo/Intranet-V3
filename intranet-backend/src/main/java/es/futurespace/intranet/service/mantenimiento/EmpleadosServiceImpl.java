@@ -231,11 +231,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     * Obtenemos todos los manager de la base de datos
+     * Metodo para obtener todos los managers que tienen algun empleado a su cargo en ese momento
      * @return empleados manager
-     * @throws IntranetException
      */
-    public List<EmEmpleados> getAllManager() throws IntranetException {
+    public List<EmEmpleados> getAllManager()  {
         try {
             List<EmEmpleados> managers = empleadosRepository.findManagersWithEmployees();
             System.out.println(managers);
@@ -253,39 +252,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
-    /**
-     * Devuelve todos los empleados de un manager por el id de manager
-     * @param idManager idCia del maanger
-     * @return lista de empleados de ese manager
-     * @throws IntranetException
-     */
-    @Override
-    public List<EmEmpleados> getAllEmpleadosManagerById(List<Integer> idManager) throws IntranetException {
-        try {
-            String user=SecurityUtils.getCurrentUserLogin();
-            validateExistingManager(idManager,user);
-            List<EmEmpleados> resultado = new ArrayList<>();
-            for(Integer id:idManager){
-                resultado.add(empleadosRepository.findByIdCiaEmpleado(id));
-            }
 
-            log.debug("[{}] Empleado.size = {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    resultado.size());
-            if (log.isTraceEnabled()) {
-                resultado.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
-            }
-            return resultado;
-        }catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
-    // TODO: repasar método, hay una variable que nunca se usa. Repasar si son necesarios los bucles for
     /**
-     * devuelve todos los empleados de los manager seleccionados
+     * devuelve todos los empleados de los manager seleccionados, y en caso de no seleccionar niguno, de vuelve los empleados de todos los managers activos
      * @param idCiaManagers lista de los ids de los managers
      * @return lista de todos los empleados de esos managers
      * @throws IntranetException
@@ -307,30 +277,20 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 for(EmEmpleados e:auxManagers){
                     idCiaMan.add(e.getIdCiaEmpleado());
                 }
-                empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
-                //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
-                for (Integer id : idCiaMan) {
-                    for (EmEmpleados emp : empleados) {
-                        if (emp.getIdCiaManager().equals(id)) {
-                            aux.add(emp);
-                        }
-                    }
-                    mapEmpleados.put(id, aux);
-                    aux= new ArrayList<>();
-                }
             }
             else{
-                empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaManagers);
-                //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
-                for (Integer ciaMan : idCiaManagers) {
-                    for (EmEmpleados emp : empleados) {
-                        if (emp.getIdCiaManager().equals(ciaMan)) {
-                            aux.add(emp);
-                        }
+                idCiaMan=idCiaManagers;
+            }
+            empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
+            //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
+            for (Integer id : idCiaMan) {
+                for (EmEmpleados emp : empleados) {
+                    if (emp.getIdCiaManager().equals(id)) {
+                        aux.add(emp);
                     }
-                    mapEmpleados.put(ciaMan, aux);
-                    aux= new ArrayList<>();
                 }
+                mapEmpleados.put(id, aux);
+                aux= new ArrayList<>();
             }
             return mapEmpleados;
         }catch (Exception e) {
@@ -340,23 +300,38 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
-    // TODO: Encapsularlo en un try/catch y controlar las excepciones
+    /**
+     * Método que crea el excel para descargar con todos los empleados por manager
+     * @param idsEmpleadosManager Lista con los IdCia de lo managers que queremos obtener la información
+     * @param response respuesta del servidor al crear el excel
+     * @return Excel con una lista de los empleados por manager
+     */
     public ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response){
-        List<Integer> idsCiaManagers;
-        List<EmEmpleados> listaEmpleados;
+       try{
+           List<Integer> idMan = new ArrayList<>();
+           List<EmEmpleados> listaEmpleados;
 
-        if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
-            listaEmpleados=empleadosRepository.findEmpleadoByIdCiaManager(idsEmpleadosManager);
-        }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
-            idsCiaManagers=empleadosRepository.findAllIdCiaManagersActive();
-            listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idsCiaManagers);
+           if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
+               idMan=idsEmpleadosManager;
+               listaEmpleados=empleadosRepository.findEmpleadoByIdCiaManager(idsEmpleadosManager);
+           }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
+               idMan=empleadosRepository.findAllIdCiaManagersActive();
+               listaEmpleados = empleadosRepository.findEmpleadoByIdCiaManager(idMan);
+           }
+
+           Map<String, Object> mapa = new HashMap<>();
+           mapa.put("manager",idMan);
+           mapa.put("empleados", listaEmpleados);
+
+           response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xls\"");
+           return new ModelAndView(empleadosDeManagerExcelView, mapa);
+
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
         }
 
-        Map<String, Object> mapa = new HashMap<>();
-        mapa.put("empleados", listaEmpleados);
-
-        response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xls\"");
-        return new ModelAndView(empleadosDeManagerExcelView, mapa);
     }
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -475,11 +450,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         List<Integer> managers=new ArrayList<>();
         for(EmEmpleados e:todosManagers){
             managers.add(e.getIdCiaEmpleado());
-        }
-        if(idsCiaManagers == null){
-            log.error("[{}] manager id is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
         }
         for(Integer id: idsCiaManagers){
             if(!managers.contains(id)){

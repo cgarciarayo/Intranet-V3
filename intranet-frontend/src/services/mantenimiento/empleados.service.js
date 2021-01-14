@@ -10,7 +10,6 @@ export const empleadosService = {
   updateEmployee,
   exportEmpleadosManager,
   getAllEmpleadosManagerById,
-  getManagerById,
   getAllEmpleadosManager,
 }
 
@@ -156,18 +155,7 @@ function exportEmpleadosManager (idManager) {
     }
   })
 }
-function getManagerById(manager) {
-  return AXIOS({
-    method: 'post',
-    url: '/api/empleadosDeManager/managerById',
-    data: JSON.stringify(manager),
-    //params: {manager : manager},
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
+
 function getAllEmpleadosManager (idManager) {
   return AXIOS({
     method: 'post',

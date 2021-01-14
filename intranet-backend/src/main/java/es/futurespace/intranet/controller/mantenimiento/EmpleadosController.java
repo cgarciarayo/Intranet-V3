@@ -304,46 +304,6 @@ public class EmpleadosController {
     }
 
     /**
-     * GET/empleadosDeManager/ManagerId
-     * @param manager del que quedemos obtener los empleados
-     * @return  empleados de manager
-     * @throws IntranetException
-     */
-    @PostMapping(value = "/empleadosDeManager/ManagerById",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmpleadosByIdManager(@RequestBody List<Integer> manager) throws IntranetException {
-        try {
-            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info("[{}] {} - GET manager", userLoggedIn, RequestMethod.GET);
-            HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-            String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
-            List<EmEmpleados> empleados = empleadosService.getAllEmpleadosManagerById(manager);
-
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(
-                            "Empleados"))
-                    .body(empleados);
-
-        } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        } finally {
-            log.info("[{}] Response {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
-        }
-    }
-
-    /**
      * GET/empleadosdeManager/exportarInforme
      * @param idsEmpleadosManager empleados de manager
      * @return excel con los datos de los empleados que queremos en funcion de los managers
