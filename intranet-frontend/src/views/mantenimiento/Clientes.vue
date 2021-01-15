@@ -218,6 +218,18 @@
             </v-tooltip>
           </template>
 
+          <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [apellido2]-->
+          <template v-slot:[`item.empleadoTAM`]="{item}">
+            <v-container>
+              {{item.empleadoTAM != null ?
+                item.empleadoTAM.idCiaEmpleado + ' - ' +
+                item.empleadoTAM.nombre + ' ' +
+                item.empleadoTAM.primerApellido + ' ' +
+                item.empleadoTAM.segundoApellido
+                : ''}}
+            </v-container>
+          </template>
+
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
@@ -227,6 +239,8 @@
     </div>
   </div>
 </template>
+
+
 
 <script>
 import validations from '@/mixins/validations'
@@ -315,7 +329,7 @@ export default {
         { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lSector'), value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lEmployeeTam'), value: 'empleadoTAM.email', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lEmployeeTam'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
     }
@@ -359,6 +373,10 @@ export default {
       clientesService.getAllClientes()
           .then((response) => {
             this.elements = response.data
+            if(this.elements['empleadoTAM'] != null){
+              this.elements.empleadoTAM = String (this.elements.empleadoTAM.nombre + ' ' + this.elements.empleadoTAM.idCiaEmpleado)
+            }
+            console.log(this.elements)
           })
           .catch((error) => {
             console.log(error)
