@@ -81,7 +81,7 @@
                           >
                             <v-text-field
                               v-model.number="editedItem.costeHora"
-                              :rules="[rules.noNegativeValue]"
+                              :rules="[rules.validations.noNegativeValue]"
                               :label="$t('lCostpHour')"
                               reverse
                               type="number"
@@ -164,9 +164,6 @@ export default {
         },
         maxLengthName: value => {
           return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
-        },
-        noNegativeValue: value => {
-          return ((!value || (value) && (value >= 0))) || this.$t('lNoNegativeValue')
         },
       },
       footerProps: {

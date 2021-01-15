@@ -104,7 +104,8 @@ const validations = {
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
     notBeforeCurrentDate: value => checkDate(value) || i18n.t('lDateBeforeCurrent'),
-    notBeforeCurrentTime: (time, date) => checkTime(time, date) || i18n.t('lTimeBeforeCurrent')
+    notBeforeCurrentTime: (time, date) => checkTime(time, date) || i18n.t('lTimeBeforeCurrent'),
+    noNegativeValue: value => ((!value || (value) && (value >= 0))) || i18n.t('lNoNegativeValue')
 }
 
 export default validations
