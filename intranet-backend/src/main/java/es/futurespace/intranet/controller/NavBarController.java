@@ -5,7 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
-import es.futurespace.intranet.utils.PuestosEnum;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;

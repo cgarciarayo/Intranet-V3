@@ -1,4 +1,4 @@
-package es.futurespace.intranet.service.proyectos.rentabilidad;
+package es.futurespace.intranet.service.rentabilidad;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;

@@ -1,11 +1,11 @@
-package es.futurespace.intranet.utils;
+package es.futurespace.intranet.utils.enums;
 /**
  * Corresponde con los valores de las tablas CT_PUESTOS
  *
  * */
 public enum PuestosEnum
 {
-    NINGUNA(0,"Ninguna","XXX"),
+    NINGUNO(0,"Ninguno","XXX"),
     ADMINISTRATIVO(1, "Administrativo", "XXX"),
     ANALISTA_JUNIOR(2, "Analista Junior de Inteligencia","XXX"),
     ASISTENTE_MARKETING (3, "Asistente de Marketing y Comunicación","XXX"),

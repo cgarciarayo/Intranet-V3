@@ -24,8 +24,8 @@ import es.futurespace.intranet.repository.proyectos.ProyectosEmpleadosRepository
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.proyectos.rentabilidad.RentabilidadProyectoValidationsService;
-import es.futurespace.intranet.service.proyectos.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.service.rentabilidad.RentabilidadProyectoValidationsService;
+import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;

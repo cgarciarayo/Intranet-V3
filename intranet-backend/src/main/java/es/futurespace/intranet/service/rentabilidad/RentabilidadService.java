@@ -1,4 +1,4 @@
-package es.futurespace.intranet.service.proyectos.rentabilidad;
+package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;

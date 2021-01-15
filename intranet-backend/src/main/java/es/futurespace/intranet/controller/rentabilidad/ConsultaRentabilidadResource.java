@@ -1,4 +1,4 @@
-package es.futurespace.intranet.controller.proyectos.Rentabilidad;
+package es.futurespace.intranet.controller.rentabilidad;
 
 
 import es.futurespace.intranet.entity.Authority;
@@ -6,15 +6,13 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
 import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
-import es.futurespace.intranet.excel.ConsultasRentabilidadExcelView;
-import es.futurespace.intranet.excel.ConsultasRentabilidadIngresosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
-import es.futurespace.intranet.service.proyectos.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -71,7 +69,7 @@ public class ConsultaRentabilidadResource {
 
     // Consulta PM/TAM
 
-    @RequestMapping(value = "/consultaPmTam/getProyectosConRentabilidad",
+    @RequestMapping(value = "/rentabilidad/consultaPmTam/getProyectosConRentabilidad",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
@@ -108,7 +106,7 @@ public class ConsultaRentabilidadResource {
 
     }
 
-    @RequestMapping(value = "/consultaPmTam/getProyectosSinRentabilidad",
+    @RequestMapping(value = "/rentabilidad/consultaPmTam/getProyectosSinRentabilidad",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
@@ -148,7 +146,7 @@ public class ConsultaRentabilidadResource {
     }
 
 
-    @RequestMapping(value = "/consultaPmTam/exportarInforme",
+    @RequestMapping(value = "/rentabilidad/consultaPmTam/exportarInforme",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO', 'ROLE_DIRECTOR', 'ROLE_ADMINIQA')")
@@ -201,7 +199,7 @@ public class ConsultaRentabilidadResource {
 
     // Consulta RC/RT/Director
 
-    @RequestMapping(value = "/consultaRCRTD/getProyectosConRentabilidad",
+    @RequestMapping(value = "/rentabilidad/consultaRCRTD/getProyectosConRentabilidad",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
@@ -243,7 +241,7 @@ public class ConsultaRentabilidadResource {
     }
 
 
-    @RequestMapping(value = "/consultaRCRTD/getProyectosSinRentabilidad",
+    @RequestMapping(value = "/rentabilidad/consultaRCRTD/getProyectosSinRentabilidad",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
@@ -287,7 +285,7 @@ public class ConsultaRentabilidadResource {
 
 
     // Consultas Admin
-    @RequestMapping(value = "/consultaAdmin/getProyectosConRentabilidad",
+    @RequestMapping(value = "/rentabilidad/consultaAdmin/getProyectosConRentabilidad",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO', 'ROLE_DIRECTOR', 'ROLE_ADMINIQA')")
@@ -326,7 +324,7 @@ public class ConsultaRentabilidadResource {
 
     }
 
-    @RequestMapping(value = "/consultaAdmin/getProyectosSinRentabilidad",
+    @RequestMapping(value = "/rentabilidad/consultaAdmin/getProyectosSinRentabilidad",
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO', 'ROLE_DIRECTOR', 'ROLE_ADMINIQA')")

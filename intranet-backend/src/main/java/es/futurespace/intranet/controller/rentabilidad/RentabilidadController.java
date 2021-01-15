@@ -1,8 +1,8 @@
-package es.futurespace.intranet.controller.proyectos.Rentabilidad;
+package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.proyectos.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,13 +20,13 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
-public class RentabilidadResource {
+public class RentabilidadController {
 
     @Autowired
     private RentabilidadService rentabilidadService;
 
     private final Logger logError = FsLogManager.getErrorLog();
-    private static final Logger log = FsLogManager.getLogger(RentabilidadResource.class);
+    private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
 
     /**
      *  Metodo que devuelve las fechas para la tabla de ejecucion cuando se amplia la fecha fin de proyecto.

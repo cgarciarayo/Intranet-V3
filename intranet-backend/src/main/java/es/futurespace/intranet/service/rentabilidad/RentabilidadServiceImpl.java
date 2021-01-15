@@ -1,7 +1,7 @@
-package es.futurespace.intranet.service.proyectos.rentabilidad;
+package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
-import es.futurespace.intranet.controller.proyectos.Rentabilidad.RentabilidadResource;
+import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.ia.ImputacionHoras;
@@ -21,7 +21,7 @@ import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEstadosRentab
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.Mail;
-import es.futurespace.intranet.utils.PuestosEnum;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -91,7 +91,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     private ProyectoService proyectoService;
 
     @Autowired
-    private RentabilidadResource rentabilidadResource;
+    private RentabilidadController rentabilidadController;
 
     @Autowired
     private ProyectoRepository proyectoRepo;
@@ -407,7 +407,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal ingresos = new BigDecimal(0);
         try {
             //Obtenemos los costes por puesto: 0:specialist, 1:pl, 2:developer, 3:designer, 4:becario
-            ResponseEntity<List<BigDecimal>> responseCostesPuesto = rentabilidadResource.getCosteHora(Math.toIntExact(idP));
+            ResponseEntity<List<BigDecimal>> responseCostesPuesto = rentabilidadController.getCosteHora(Math.toIntExact(idP));
             List<BigDecimal> costesPuesto = responseCostesPuesto.getBody();
             //Obtenemos los ingresos que corresponen al valor Oferta
             ingresos = rtEstadosRentabilidadRepository.getValorOfertaNotNull(idProyecto);
