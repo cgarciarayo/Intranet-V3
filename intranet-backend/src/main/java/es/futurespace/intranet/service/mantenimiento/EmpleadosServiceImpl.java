@@ -494,7 +494,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
     private void validateExistingManager(List<Integer> idsCiaManagers, String userLoggedIn) throws IntranetException{
-        List<EmEmpleados> todosManagers= empleadosRepository.findManagersWithEmployees();
+        List<EmEmpleados> todosManagers= empleadosRepository.findEmpleadosWithIdRol(6);
         List<Integer> managers=new ArrayList<>();
         for(EmEmpleados e:todosManagers){
             managers.add(e.getIdCiaEmpleado());
@@ -506,6 +506,5 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 throw new IntranetException(ErroresEnum.INVALID_ID_MANAGER);
             }
         }
-
     }
 }

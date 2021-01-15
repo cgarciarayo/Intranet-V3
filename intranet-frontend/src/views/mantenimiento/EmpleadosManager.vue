@@ -16,12 +16,14 @@
             type="number"
         ></v-select>
         <v-btn
+            class="ml-2"
             right
             hide-details
             color="primary"
             @click="searchEmployeesManagerByMap()"
         >{{ $t('bSearch') }}
         </v-btn>
+        <v-spacer></v-spacer>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
         <v-btn
@@ -53,7 +55,6 @@
             <v-data-table
                 :headers="headers"
                 :items="item"
-                :loading="item.length === 0"
                 sort-by="idCiaEmpleado"
                 :footer-props="footerProps"
             >
@@ -83,7 +84,7 @@
                             <v-col>
                               <v-select
                                   v-model="editedItem.idCiaManager"
-                                  :items="elementsManager"
+                                  :items="allManagers"
                                   :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
                                   item-value="idCiaEmpleado"
                                   label="Manager"
@@ -140,9 +141,11 @@ export default {
       tab: null,
       elementsManager:[],
       managerSelected:[],
-      idmanager:[],
+      allManagers:[],
+      managersEdicion:[],
       menu:[],
       elementsMap:new Map(),
+      selectedManager:[],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
@@ -183,7 +186,6 @@ export default {
     searchEmployeesManagerByMap(){
         this.managerExsist = true
         this.menu=[]
-        this.elementsMap=[]
         if(this.managerSelected.length!==0){
           for(let todos of this.elementsManager){
             for(let manager of this.managerSelected){
@@ -222,6 +224,16 @@ export default {
         text: message
       })
     },
+    getAllManagers(){
+      let idRolManager = 6
+      empleadosService.getEmployeesByIdRol(idRolManager)
+          .then((response) => {
+            this.allManagers = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
     Export(){
         empleadosService.exportEmpleadosManager(this.managers)
             .then((response) => {
@@ -258,10 +270,16 @@ export default {
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then((response) => {
+            this.getAllManagers()
+            this.getAllManagerList()
+            console.log(this.managers)
+            this.managerSelected=this.managers
+            console.log(this.managerSelected)
+            this.searchEmployeesManagerByMap()
             this.$swal({
               icon: 'success',
               title: this.$t('tOkAlert'),
-              text: this.$t('lEditAlert')
+              text: this.$t('lEditAlert'),
             })
           })
           .catch((error) => {
@@ -280,10 +298,11 @@ export default {
     },
     pageTitle() {
       return this.$route.meta.title
-    }
+    },
   },
   mounted () {
     this.getAllManagerList()
+    this.getAllManagers()
   },
 }
 </script>

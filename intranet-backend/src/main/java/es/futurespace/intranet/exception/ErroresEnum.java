@@ -184,6 +184,7 @@ public enum ErroresEnum {
     ID_CIA_MANAGER_NULL("1643","null company id of employee's manager"),
     EMPLOYEE_NOT_FOUND("1644", "employee not found"),
     INVALID_COMPANY_LEAVING_DATE("1645","invalid company leaving date"),
+    MANAGER_WITHOUT_ASSOCIATED_EMPLOYEES("1646","manager without associated employees"),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
