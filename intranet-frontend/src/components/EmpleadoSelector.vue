@@ -96,7 +96,6 @@ export default {
     retrieveEmpleados () {
       empleadosService.getAllEmployees(true, originView)
           .then((response) => {
-            console.log(response)
             this.empleados = response.data
           })
           .catch((error) => {
