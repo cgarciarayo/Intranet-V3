@@ -185,9 +185,9 @@ export default {
         this.menu=[]
         this.elementsMap=[]
         if(this.managerSelected.length!==0){
-          for(let manager of this.managerSelected){
-            for(let todos of this.elementsManager){
-              if(manager==todos.idCiaEmpleado){
+          for(let todos of this.elementsManager){
+            for(let manager of this.managerSelected){
+              if(todos.idCiaEmpleado==manager){
                 this.menu.push(todos)
               }
             }
