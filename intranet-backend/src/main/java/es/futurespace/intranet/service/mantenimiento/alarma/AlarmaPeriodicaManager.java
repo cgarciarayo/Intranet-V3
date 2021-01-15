@@ -2,19 +2,15 @@ package es.futurespace.intranet.service.mantenimiento.alarma;
 
 import com.google.gson.Gson;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.TipoActividadRepository;
-import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 //import es.futurespace.intranet.service.mantenimiento.dummy.ImputacionesHoraService;
 import es.futurespace.intranet.service.mantenimiento.EmpleadosService;
-import es.futurespace.intranet.utils.ValoresEnum;
+import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -25,7 +21,6 @@ import org.apache.logging.log4j.Logger;
 
 import javax.annotation.PostConstruct;
 import javax.mail.MessagingException;
-import javax.naming.CommunicationException;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;

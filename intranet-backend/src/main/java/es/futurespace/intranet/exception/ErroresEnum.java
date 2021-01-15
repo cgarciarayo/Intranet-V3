@@ -1,7 +1,7 @@
 package es.futurespace.intranet.exception;
 
 
-import es.futurespace.intranet.utils.EstadoIAEnum;
+import es.futurespace.intranet.utils.enums.EstadoIAEnum;
 
 /**
  * Esta clase es un enumerado de los tipos de errores del back

@@ -1,4 +1,4 @@
-package es.futurespace.intranet.utils;
+package es.futurespace.intranet.utils.enums;
 
 /**
  * Estos valores corresponden con la tabla CM_VALORES y

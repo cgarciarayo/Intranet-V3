@@ -1,4 +1,4 @@
-package es.futurespace.intranet.utils;
+package es.futurespace.intranet.utils.enums;
 
 /**
  *  Corresponde con las actividaes de la tabla EM_TIPOS_ACTIVIDAD (Se usan al imputar)

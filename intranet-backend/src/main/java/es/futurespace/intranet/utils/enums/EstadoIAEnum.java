@@ -1,4 +1,4 @@
-package es.futurespace.intranet.utils;
+package es.futurespace.intranet.utils.enums;
 
 /**
  * Estados en los que puede estar una IA

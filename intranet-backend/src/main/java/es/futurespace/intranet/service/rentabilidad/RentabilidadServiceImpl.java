@@ -49,8 +49,8 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.EstadoIAEnum.PENDIENTE;
-import static es.futurespace.intranet.utils.EstadoIAEnum.RECHAZADO;
+import static es.futurespace.intranet.utils.enums.EstadoIAEnum.PENDIENTE;
+import static es.futurespace.intranet.utils.enums.EstadoIAEnum.RECHAZADO;
 
 @Service
 public class RentabilidadServiceImpl implements RentabilidadService {
