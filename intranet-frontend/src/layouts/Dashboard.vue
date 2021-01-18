@@ -90,7 +90,6 @@ export default {
     this.getEstadoFichaje()
     this.getHoraFichaje()
     this.getHoraPausa()
-    this.FichajesOnline.getTiemposPausa()
   },
   methods: {
     refresh(){
@@ -98,7 +97,6 @@ export default {
       this.getEstadoFichaje()
       this.getHoraFichaje()
       this.getHoraPausa()
-      this.FichajesOnline.getTiemposPausa()
     },
     getEstadoFichaje(){
       fichajesOnlineService.statusEmpleado()
