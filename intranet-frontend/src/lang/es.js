@@ -201,6 +201,7 @@ const messages = {
     tEditTypeClient: 'Editar Tipo de Cliente',
     tEditSector: 'Editar Sector',
     tEditVideo: 'Editar Vídeo',
+    tEmployeesMaintenance: 'Mantenimiento Empleados',
     tError: 'Se ha producido un error',
     tErrorAlert: 'Error',
     tFichajeOnline: 'Fichaje Online',

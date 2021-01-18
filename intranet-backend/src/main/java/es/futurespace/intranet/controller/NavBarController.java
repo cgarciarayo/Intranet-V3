@@ -129,6 +129,7 @@ public class NavBarController {
     private final SubMenu empleadosDeManager = new SubMenu("empleadosDeManager", "Empleados por Manager", false, "empleadosDeManager");
     private final SubMenu estadosOferta = new SubMenu("estadosOferta", "Estados Oferta", false, "estadosOferta");
     private final SubMenu estadosProyecto = new SubMenu("estadosProyecto", "Estados Proyecto", false, "estadosProyecto");
+    // todo: borrar?
     private final SubMenu tipoContrato = new SubMenu("tipoContrato", "Tipos Contrato", false, "tipoContrato");
     private final SubMenu probabilidadVentas = new SubMenu("probabilidadVentas", "Probabilidad ventas", false, "probabilidadVentas");
     private final SubMenu puestos = new SubMenu("puestos", "Puestos", false, "puestos");

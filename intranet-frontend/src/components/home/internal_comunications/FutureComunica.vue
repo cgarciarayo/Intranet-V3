@@ -13,11 +13,11 @@
         <h3 class="pa-6">
           <a style="text-decoration-line: initial;"
              href="http://comunicaciones.futurespace.es/"
-             target="_blank"><span id="t2">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span class="t2">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>
-    <div id="divider" style="background-color:#026fc1; height: 3.5px; width:11%;" class="ml-6"></div>
+    <div id="divider" style="background-color:#026fc1; height: 4px; width:11%;" class="ml-6"></div>
     <div class="ma-3">
       <v-row no-gutters>
         <v-col class="col-lg-4 col-md-4" v-for="(key, index) in communications" :key="index">

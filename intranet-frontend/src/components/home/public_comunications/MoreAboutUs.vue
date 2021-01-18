@@ -8,7 +8,7 @@
       </v-col>
       <v-spacer></v-spacer>
       <v-col  cols="auto" class="text-right">
-        <v-menu tile offset-y v-model="menuOpened">
+        <v-menu  id="menu" offset-y v-model="menuOpened">
           <template v-slot:activator="{ on, attrs }">
             <h3 class="pa-6">
               <span class="t2"
@@ -188,7 +188,7 @@ export default {
 #card-title {
   min-height: 56px;
 }
-#card {
+#menu {
   border-radius:5px;
 }
 .t1 {

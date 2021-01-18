@@ -5,7 +5,7 @@
         <h1 class="pl-6 py-3">
           <a style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span class="t1">Blog</span><span id="t2"> Future Bites</span></a>
+             target="_blank"><span class="t1">Blog</span><span class="t2"> Future Bites</span></a>
         </h1>
       </v-col>
       <v-spacer></v-spacer>
@@ -17,7 +17,7 @@
         </h3>
       </v-col>
     </v-row>
-    <div id="divider" style="background-color:#026fc1; height: 3.5px; width:11%;" class="ml-6"></div>
+    <div id="divider" style="background-color:#026fc1; height: 4px; width:11%;" class="ml-6"></div>
     <div class="ma-3">
       <v-row no-gutters>
         <v-col class="col-lg-4 col-md-4" v-for="(key, index) in futureBites" :key="index">

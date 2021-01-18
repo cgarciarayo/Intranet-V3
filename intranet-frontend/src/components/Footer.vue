@@ -1,61 +1,61 @@
 <template>
   <div>
-    <v-footer id="social-networks" padless dark>
-      <v-row>
-        <div class="col">
-          <v-row>
-            <v-spacer></v-spacer>
-            <h1>Síguenos en nuestras <strong>Redes Sociales</strong></h1>
-            <v-spacer></v-spacer>
-          </v-row>
-          <v-row>
-            <v-spacer></v-spacer>
-            <v-col cols="auto">
-              <v-img
-                class="icon"
-                v-on:click= "goTo('https://twitter.com/FutureSpaceES', '_blank')"
-                :src="require('@/assets/Twitter.png')"
-                style="width: 40px; height: 40px">
-              </v-img>
-            </v-col>
+<!--    <v-footer id="social-networks" padless dark>-->
+<!--      <v-row>-->
+<!--        <div class="col">-->
+<!--          <v-row>-->
+<!--            <v-spacer></v-spacer>-->
+<!--            <h1>Síguenos en nuestras <strong>Redes Sociales</strong></h1>-->
+<!--            <v-spacer></v-spacer>-->
+<!--          </v-row>-->
+<!--          <v-row>-->
+<!--            <v-spacer></v-spacer>-->
+<!--            <v-col cols="auto">-->
+<!--              <v-img-->
+<!--                class="icon"-->
+<!--                v-on:click= "goTo('https://twitter.com/FutureSpaceES', '_blank')"-->
+<!--                :src="require('@/assets/Twitter.png')"-->
+<!--                style="width: 40px; height: 40px">-->
+<!--              </v-img>-->
+<!--            </v-col>-->
 
-            <v-col cols="auto">
-              <v-img
-                  class="icon"
-                  v-on:click= "goTo('https://www.linkedin.com/company/future-space-s.a.', '_blank')"
-                  :src="require('@/assets/Linkedin.png')"
-                  style="width: 40px; height: 40px">
-              </v-img>
-            </v-col>
+<!--            <v-col cols="auto">-->
+<!--              <v-img-->
+<!--                  class="icon"-->
+<!--                  v-on:click= "goTo('https://www.linkedin.com/company/future-space-s.a.', '_blank')"-->
+<!--                  :src="require('@/assets/Linkedin.png')"-->
+<!--                  style="width: 40px; height: 40px">-->
+<!--              </v-img>-->
+<!--            </v-col>-->
 
-            <v-col cols="auto">
-              <v-img
-                  class="icon"
-                  v-on:click= "goTo('https://www.instagram.com/futurespace_es/', '_blank')"
-                  :src="require('@/assets/Instagram.png')"
-                  style="width: 40px; height: 40px">
-              </v-img>
-            </v-col>
+<!--            <v-col cols="auto">-->
+<!--              <v-img-->
+<!--                  class="icon"-->
+<!--                  v-on:click= "goTo('https://www.instagram.com/futurespace_es/', '_blank')"-->
+<!--                  :src="require('@/assets/Instagram.png')"-->
+<!--                  style="width: 40px; height: 40px">-->
+<!--              </v-img>-->
+<!--            </v-col>-->
 
-            <v-col cols="auto">
-              <v-img
-                  class="icon"
-                  v-on:click= "goTo('https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/', '_blank')"
-                  :src="require('@/assets/Youtube.png')"
-                  style="width: 40px; height: 40px">
-              </v-img>
-            </v-col>
-            <v-spacer></v-spacer>
-          </v-row>
-        </div>
-      </v-row>
-    </v-footer>
+<!--            <v-col cols="auto">-->
+<!--              <v-img-->
+<!--                  class="icon"-->
+<!--                  v-on:click= "goTo('https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/', '_blank')"-->
+<!--                  :src="require('@/assets/Youtube.png')"-->
+<!--                  style="width: 40px; height: 40px">-->
+<!--              </v-img>-->
+<!--            </v-col>-->
+<!--            <v-spacer></v-spacer>-->
+<!--          </v-row>-->
+<!--        </div>-->
+<!--      </v-row>-->
+<!--    </v-footer>-->
     <v-footer padless>
-      <v-row id="footer-future">
+      <v-row id="ftr-future">
         <div class="col pa-0">
           <v-img
               :src="require('@/assets/Footer_bombilla_FS.png')"
-              style="width: 230px; height: 130px">
+              style="width: 230px; height: 130px; position: absolute">
           </v-img>
         </div>
         <div class="col pt-5" align="center">
@@ -64,38 +64,33 @@
                  style="width: 250px; height: 70px">
           </v-img>
         </div>
-        <div class="col mt-5 mr-3">
-          <div class="row">
+        <div class="col  mt-5 mr-3">
+          <v-row>
             <v-spacer></v-spacer>
             <v-col cols="auto">
-              <v-img class="sgs-iso-9001"
-                     :src="require('@/assets/SGS-ISO-9001.png')"
-                     style="width: 40px; height: 40px">
+              <v-img class="iso-csq-icon"
+                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
               </v-img>
             </v-col>
-
             <v-col cols="auto">
-              <v-img class="sgs-iso-14001"
-                     :src="require('@/assets/SGS-ISO-14001.png')"
-                     style="width: 40px; height: 40px">
+              <v-img class="iso-csq-icon"
+                     :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
               </v-img>
             </v-col>
-
             <v-col cols="auto">
-              <v-img class="csq-itms"
-                     :src="require('@/assets/CSQ-ITMS.jpg')"
-                     style="width: 40px; height: 40px">
+              <v-img class="iso-csq-icon"
+                     :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
               </v-img>
             </v-col>
-          </div>
+          </v-row>
         </div>
       </v-row>
     </v-footer>
     <v-footer padless dark>
-      <v-row id="footer-future-version">
+      <v-row id="ftr-intranet-version">
         <v-col
             id="copyright"
-          class="text-center ml-3"
+          class="text-center ml-3 mr-3"
           cols="auto">
           Copyright © {{ new Date().getFullYear() }} — <strong>{{ $t('tIntranet') }}</strong>
           {{this.version}}
@@ -105,17 +100,58 @@
             vertical class="my-3"></v-divider>
         <v-col
             id="support"
-            class="text-center"
+            class="text-center pl-6"
             cols="auto">
           Si tienes alguna incidencia, no dudes en
           <a id="support-link" href="https://reporte.futurespace.es" target="_blank"><strong>reportárnosla</strong></a>
         </v-col>
+        <v-spacer></v-spacer>
+        <div>
+          <v-row>
+            <v-col cols="auto" class="text-center pl-9 pr-1">
+              <h5>Síguenos en nuestras <strong>Redes Sociales</strong></h5>
+            </v-col>
+            <v-col cols="auto" class="pa-0 pt-1">
+              <v-img
+                  class="social-network-icon"
+                  v-on:click= "goTo('https://twitter.com/FutureSpaceES', '_blank')"
+                  :src="require('@/assets/social_networks_icons/Twitter.png')">
+              </v-img>
+            </v-col>
+
+            <v-col cols="auto" class="pa-0 pt-1">
+              <v-img
+                  class="social-network-icon"
+                  v-on:click= "goTo('https://www.linkedin.com/company/future-space-s.a.', '_blank')"
+                  :src="require('@/assets/social_networks_icons/Linkedin.png')">
+              </v-img>
+            </v-col>
+
+            <v-col cols="auto" class="pa-0 pt-1">
+              <v-img
+                  class="social-network-icon"
+                  v-on:click= "goTo('https://www.instagram.com/futurespace_es/', '_blank')"
+                  :src="require('@/assets/social_networks_icons/Instagram.png')">
+              </v-img>
+            </v-col>
+
+            <v-col cols="auto" class="pa-0 pt-1">
+              <v-img
+                  class="social-network-icon"
+                  v-on:click= "goTo('https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/', '_blank')"
+                  :src="require('@/assets/social_networks_icons/Youtube.png')">
+              </v-img>
+            </v-col>
+          </v-row>
+        </div>
+        <v-spacer></v-spacer>
 
         <v-col
           class="text-center"
           cols="auto"
         >
           <v-btn
+            class="mb-6 mr-7"
             v-scroll="onScroll" small
             v-show="fab"
             fab
@@ -168,16 +204,28 @@ export default {
 }
 </script>
 <style scoped>
-#social-networks{
-  background: url("../assets/solcial-networks-background.jpg");
-}
-.icon :hover{
+/*#social-networks{*/
+/*  background: url("../assets/solcial-networks-background.jpg");*/
+/*}*/
+.social-network-icon :hover{
   cursor: pointer;
 }
-#footer-future {
-  background-color: #001021;
+.social-network-icon {
+  width: 33px;
+  height: 33px;
 }
-#footer-future-version {
+.iso-csq-icon {
+  width: 30px;
+  height: 30px;
+}
+.logo-future {
+  align-items: center;
+}
+#ftr-future {
+  background-color: #001021;
+  min-height: 130px;
+}
+#ftr-intranet-version {
   background-color: #00030F;
 }
 #copyright {

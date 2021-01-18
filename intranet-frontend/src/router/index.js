@@ -325,7 +325,7 @@ const routes = [
         path: '/intranet/mantenimiento/empleado',
         name: 'empleado',
         component: Empleados,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tEmployeesMaintenance') }
       },
       {
         path: '/intranet/mantenimiento/tipoDesarrollo',

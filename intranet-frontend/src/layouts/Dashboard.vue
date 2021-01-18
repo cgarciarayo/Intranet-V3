@@ -43,7 +43,7 @@
       <!-- En este area se pintaran las redirecciones que lancemos-->
       <router-view></router-view>
     </main>
-    <Footer></Footer>
+    <Footer id="ftr"></Footer>
   </v-container>
 </template>
 
@@ -139,11 +139,19 @@ export default {
 }
 </script>
 <style>
+main {
+  padding-bottom: 270px;
+}
 #go-home :hover{
   cursor: pointer;
 }
 .my-fixed-item {
   position: fixed;
 }
-
+#ftr {
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
 </style>

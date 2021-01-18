@@ -20,11 +20,13 @@
         ></v-checkbox>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
-        <v-btn
-            right
-            color="primary"
-            @click="editItem(); getHolidaysTitles(); idCiaEditable = true; isEditEmployee = false"
-        >{{ $t('bAdd') }}</v-btn>
+        <div class="pr-2">
+          <v-btn
+              right
+              color="primary"
+              @click="editItem(); getHolidaysTitles(); idCiaEditable = true; isEditEmployee = false"
+          >{{ $t('bAdd') }}</v-btn>
+        </div>
       </v-card-title>
       <v-data-table
           :headers="headers"
