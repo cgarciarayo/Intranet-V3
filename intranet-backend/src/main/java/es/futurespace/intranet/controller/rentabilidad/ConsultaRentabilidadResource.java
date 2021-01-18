@@ -9,7 +9,7 @@ import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;

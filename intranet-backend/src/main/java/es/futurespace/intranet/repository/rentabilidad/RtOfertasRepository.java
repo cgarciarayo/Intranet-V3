@@ -1,4 +1,4 @@
-package es.futurespace.intranet.repository.proyectos.rentabilidad;
+package es.futurespace.intranet.repository.rentabilidad;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.proyectos.RtOfertas;
 import es.futurespace.intranet.entity.proyectos.RtOfertasPk;

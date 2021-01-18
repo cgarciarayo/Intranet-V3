@@ -1,6 +1,6 @@
 package es.futurespace.intranet.excel;
 import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
-import es.futurespace.intranet.repository.proyectos.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.hssf.usermodel.*;
