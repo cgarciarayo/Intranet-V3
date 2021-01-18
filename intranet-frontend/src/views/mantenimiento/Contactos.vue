@@ -31,22 +31,22 @@
           :headers="headers"
           :items="elements"
           :search="search"
-          :loading="this.elements.length === 0?true:false"
+          :loading="this.elements.length === 0"
           :loading-text="$t('lLoading')"
           sort-by="id"
           :footer-props="footerProps"
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="750px">
+            <v-dialog v-model="dialogSave" persistent max-width="1000px">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
                     <v-card-text>
                       <v-container>
-                        <v-row justify="center">
-                          <v-col cols="auto">
+                        <v-row>
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.nombre"
                                 :label="$t('lName')"
@@ -54,7 +54,7 @@
                                 :rules="[rules.length30ValidationMax]"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto">
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.apellido1"
                                 :label="$t('lSurname')"
@@ -62,7 +62,7 @@
                                 :rules="[rules.length60ValidationMax]"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto">
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.apellido2"
                                 :label="$t('lSecondSurname')"
@@ -70,9 +70,7 @@
                                 :rules="[rules.length60ValidationMax]"
                             ></v-text-field>
                           </v-col>
-                        </v-row>
-                        <v-row justify="center">
-                          <v-col cols="auto">
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.email"
                                 :label="$t('lEmail')"
@@ -80,7 +78,9 @@
                                 :rules="[rules.length40ValidationMax,rules.validations.email]"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto">
+                        </v-row>
+                        <v-row>
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.telefono1"
                                 :rules="[rules.validations.alphanumeric, rules.length12ValidationMax]"
@@ -88,7 +88,7 @@
                                 type="text"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto">
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.telefono2"
                                 :rules="[rules.validations.alphanumeric, rules.length12ValidationMax]"
@@ -96,9 +96,7 @@
                                 type="text"
                             ></v-text-field>
                           </v-col>
-                        </v-row>
-                        <v-row justify="center">
-                          <v-col cols="auto">
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.departamento"
                                 :label="$t('lDepartment')"
@@ -106,7 +104,7 @@
                                 :rules="[rules.length25ValidationMax]"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto">
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.cargo"
                                 :label="$t('lPosition')"
@@ -114,17 +112,29 @@
                                 :rules="[rules.length100ValidationMax]"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto">
-                            <v-text-field
-                                v-model.trim="editedItem.direccion"
-                                :label="$t('lAddress')"
-                                type="text"
-                                :rules="[rules.length40ValidationMax]"
-                            ></v-text-field>
-                          </v-col>
                         </v-row>
-                        <v-row justify="center">
-                          <v-col cols="auto">
+                        <v-row>
+                          <v-col cols="3">
+                            <v-select
+                                item-text="nombre"
+                                v-model="editedItem.pais"
+                                :items="paises"
+                                :label="$t('lCountry')"
+                                @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
+                                return-object
+                            ></v-select>
+                          </v-col>
+                          <v-col cols="3">
+                            <v-select
+                                item-text="nombre"
+                                v-model="editedItem.provincia"
+                                :items="provincias"
+                                :label="$t('lProvince')"
+                                :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
+                                return-object
+                            ></v-select>
+                          </v-col>
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.localidad"
                                 :label="$t('lCity')"
@@ -132,25 +142,7 @@
                                 :rules="[rules.length30ValidationMax]"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto">
-                            <v-text-field
-                                v-model.trim="editedItem.provincia"
-                                :label="$t('lProvince')"
-                                type="text"
-                                :rules="[rules.length15ValidationMax]"
-                            ></v-text-field>
-                          </v-col>
-                          <v-col cols="auto">
-                            <v-text-field
-                                v-model.trim="editedItem.pais"
-                                :label="$t('lCountry')"
-                                type="text"
-                                :rules="[rules.length20ValidationMax]"
-                            ></v-text-field>
-                          </v-col>
-                        </v-row>
-                        <v-row>
-                          <v-col cols="auto" sm="auto" md="3">
+                          <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.codigoPostal"
                                 :label="$t('lPostalCode')"
@@ -158,7 +150,17 @@
                                 :rules="[rules.length5ValidationMax]"
                             ></v-text-field>
                           </v-col>
-                          <v-col cols="auto" sm="auto" md="9">
+                        </v-row>
+                        <v-row>
+                          <v-col cols="5">
+                            <v-text-field
+                                v-model.trim="editedItem.direccion"
+                                :label="$t('lAddress')"
+                                type="text"
+                                :rules="[rules.length40ValidationMax]"
+                            ></v-text-field>
+                          </v-col>
+                          <v-col cols="7">
                             <v-text-field
                                 v-model.trim="editedItem.cliente.nombre"
                                 :rules="[rules.validations.required]"
@@ -234,6 +236,7 @@
 import {contactosService} from '@/services/mantenimiento/contactos.service'
 import validations from '@/mixins/validations'
 import ClientsSelector from '@/components/ClientsSelector.vue'
+import {clientesService} from "@/services/mantenimiento/clientes.service";
 
 export default {
   name: 'contactos',
@@ -243,6 +246,8 @@ export default {
   data () {
     return {
       elements: [],
+      paises: [],
+      provincias: [],
       dialogSave: false,
       dialogListaClientes: false,
       search: '',
@@ -307,8 +312,8 @@ export default {
         direccion: '',
         codigoPostal: '',
         localidad:'',
-        provincia: '',
-        pais: ''
+        provincia: null,
+        pais: null
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '15%' },
@@ -334,8 +339,8 @@ export default {
         direccion: '',
         codigoPostal: '',
         localidad:'',
-        provincia: '',
-        pais: ''
+        provincia: null,
+        pais: null
       }
     }
   },
@@ -405,6 +410,17 @@ export default {
           console.log(error)
           this.showErrorMessage()
         })
+    },
+    retrieveUbicaciones(){
+      clientesService.getUbicaciones()
+          .then((response) => {
+            this.paises = response.data.paisesList
+            this.provincias = response.data.provinciasList
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
+          })
     },
     deleteContact () {
       contactosService.deleteContact(this.editedItem.idContacto,this.editedItem.cliente.id )
@@ -481,6 +497,7 @@ export default {
   },
   mounted () {
     this.getContacts()
+    this.retrieveUbicaciones()
   }
 }
 </script>

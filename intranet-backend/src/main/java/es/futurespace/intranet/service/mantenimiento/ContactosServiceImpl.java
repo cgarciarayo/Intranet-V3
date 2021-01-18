@@ -304,20 +304,6 @@ public class ContactosServiceImpl implements ContactosService {
                 throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
             }
         }
-        if((ctContactos.getProvincia() != null)){
-            if((ctContactos.getProvincia().length()>15)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
-                        IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
-        }
-        if((ctContactos.getPais() != null)){
-            if((ctContactos.getPais().length()>20)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
-                        IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
-        }
         if((ctContactos.getCodigoPostal() != null)){
             if((ctContactos.getCodigoPostal().length()>5)) {
                 log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
