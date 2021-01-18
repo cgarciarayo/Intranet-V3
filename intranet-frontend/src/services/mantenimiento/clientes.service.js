@@ -4,18 +4,8 @@ export const clientesService = {
     getAllClientes,
     createCliente,
     updateCliente,
-    getUbicaciones
 }
 
-function getUbicaciones () {
-    return AXIOS({
-        method: 'get',
-        url: '/api/clientes/ubicaciones',
-        headers: {
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
 function getAllClientes () {
     return AXIOS({
         method: 'get',

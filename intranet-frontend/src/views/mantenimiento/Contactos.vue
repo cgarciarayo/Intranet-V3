@@ -234,9 +234,10 @@
 
 <script>
 import {contactosService} from '@/services/mantenimiento/contactos.service'
+import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service"
 import validations from '@/mixins/validations'
 import ClientsSelector from '@/components/ClientsSelector.vue'
-import {clientesService} from "@/services/mantenimiento/clientes.service";
+
 
 export default {
   name: 'contactos',
@@ -389,7 +390,6 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteContact()
       this.closeDelete()
     },
@@ -404,7 +404,6 @@ export default {
       contactosService.retrieveContacts()
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
@@ -412,7 +411,7 @@ export default {
         })
     },
     retrieveUbicaciones(){
-      clientesService.getUbicaciones()
+      ubicacionesService.getUbicaciones()
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList

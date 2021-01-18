@@ -251,6 +251,7 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
+import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 
 export default {
   name: 'clientes',
@@ -399,7 +400,7 @@ export default {
           })
     },
     retrieveUbicaciones(){
-      clientesService.getUbicaciones()
+      ubicacionesService.getUbicaciones()
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList

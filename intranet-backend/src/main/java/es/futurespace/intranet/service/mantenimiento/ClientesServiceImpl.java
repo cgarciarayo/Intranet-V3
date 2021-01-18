@@ -63,42 +63,6 @@ public class ClientesServiceImpl implements ClientesService {
     }
 
     /**
-     * Metodo que devuelve una DTO las listas de paises y provincias
-     * @return UbicacionesDTO objeto con ambas listas
-     * @throws IntranetException Si no se pudo obtener el DTO
-     */
-    @Override
-    public UbicacionesDTO getUbicaciones() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Paises", userLoggedIn);
-
-        try {
-            UbicacionesDTO ubicaciones = new UbicacionesDTO();
-
-            List<CtPaises> paisesList = paisRepository.findAll();
-            List<CtProvincias> provinciasList = provinciaRepository.findAll();
-
-            ubicaciones.setPaisesList(paisesList);
-            ubicaciones.setProvinciasList(provinciasList);
-
-            log.debug("[{}] ubicaciones = {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    ubicaciones);
-            if (log.isTraceEnabled()) {
-                paisesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
-            }
-
-            return ubicaciones;
-        }
-        catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-
-    /**
      * Metodo para dar de alta un nuevo cliente
      * @param cliente Objeto cliente a ser almacenado
      * @return CltClientes Objeto cliente que se ha dado de alta

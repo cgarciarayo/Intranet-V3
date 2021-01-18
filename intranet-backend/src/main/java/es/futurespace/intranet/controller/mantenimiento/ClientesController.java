@@ -79,53 +79,6 @@ public class ClientesController {
     }
 
     /**
-     * GET  /clientes/ubicaciones: Devuelve DTO con listas de paises y provincias.
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con DTO de paises y provincias,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el DTO
-     */
-    @GetMapping(value = "/clientes/ubicaciones",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<UbicacionesDTO> getUbicaciones() {
-        HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-
-        try{
-            log.info("[{}] {} - getAll Ubicaciones", userLogin, RequestMethod.GET);
-
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-
-            UbicacionesDTO ubicaciones = clientesService.getUbicaciones();
-
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
-                    .body(ubicaciones);
-        }
-
-        catch (IntranetException e){
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        }
-        catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-        finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
-        }
-    }
-
-    /**
      * POST  /clientes: Crea un nuevo cliente
      * @return
      *  - ResponseEntity con status 201 (Created) y body con cliente creado,

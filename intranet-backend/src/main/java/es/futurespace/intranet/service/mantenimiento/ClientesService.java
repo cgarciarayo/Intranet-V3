@@ -16,14 +16,6 @@ public interface ClientesService {
     List<CltClientes> getAllClientes() throws IntranetException;
 
     /**
-     * Metodo que devuelve un DTO que contiene listas de paises y provincias
-     * @return UbicacionesDTO DTO con listas las listas
-     * @throws IntranetException IntranetException
-     */
-    UbicacionesDTO getUbicaciones() throws IntranetException;
-
-
-    /**
      * Metodo para dar de alta un nuevo cliente
      * @param cliente Objeto cliente a ser almacenado
      * @return CltClientes Objeto cliente que se ha dado de alta
