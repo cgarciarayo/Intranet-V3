@@ -145,7 +145,6 @@ export default {
             }
             this.intervalosPausaInicio= []
             this.intervalosPausaFin = []
-
             for(let data of response.data){
               if(!this.par){
                 this.intervalosPausaInicio.push(moment(data).format('HH:mm:ss a'))
@@ -155,18 +154,11 @@ export default {
                 this.par = false;
               }
             }
-
-            console.log(this.intervalosPausaFin)
-            console.log(this.intervalosPausaInicio)
-
             var longitud = this.intervalosPausaInicio.length
-
             this.intervalosPausa=[]
-
             for(var i = 0; i< longitud; i ++){
               this.intervalosPausa.push({fechaInicio: this.intervalosPausaInicio[i], fechaFin: this.intervalosPausaFin[i]})
             }
-            console.log(this.intervalosPausa)
           })
           .catch(() => {
           })
