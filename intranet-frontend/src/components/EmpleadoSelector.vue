@@ -71,7 +71,9 @@ export default {
     dialogEmpleadoSelector: {
       type: Boolean,
       default: false
-    }
+    },
+    empleadoSelected: null
+
   },
   data () {
     return {
@@ -114,6 +116,11 @@ export default {
   computed: {
     pageTitle () {
       return this.$t('tSelectEmployee')
+    }
+  },
+  watch: {
+    empleadoSelected: function(){
+      this.selectedEmpleado[0] = this.empleadoSelected
     }
   },
   mounted () {

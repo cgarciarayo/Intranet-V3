@@ -172,13 +172,19 @@
                         </v-col>
                         <v-col cols="6">
                           <v-text-field
-                              v-model="editedItem.empleadoTAM.email"
+                              :value="editedItem.empleadoTAM !== null ?
+                                      editedItem.empleadoTAM.idCiaEmpleado + ' - ' +
+                                      editedItem.empleadoTAM.nombre + ' ' +
+                                      editedItem.empleadoTAM.primerApellido + ' ' +
+                                      editedItem.empleadoTAM.segundoApellido
+                                    : ''"
                               :label="$t('lEmployeeTam')"
                               type="text"
                               readonly
                               append-icon="mdi-briefcase-search"
                               @click="dialogEmpleadoSelector = true"
-                          ></v-text-field>
+                          >
+                          </v-text-field>
                         </v-col>
                       </v-row>
                     </v-container>
@@ -195,6 +201,7 @@
             <!-- Dialog de seleccion de empleadoTAM-->
             <empleado-selector
                 :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                :empleadoSelected.sync="editedItem.empleadoTAM"
                 @cancel="cancelEmpleadoSelector"
                 @save="saveEmpleadoSelector"
                 class="elevation-2" />
@@ -220,14 +227,12 @@
 
           <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [apellido2]-->
           <template v-slot:[`item.empleadoTAM`]="{item}">
-            <v-container>
               {{item.empleadoTAM != null ?
                 item.empleadoTAM.idCiaEmpleado + ' - ' +
                 item.empleadoTAM.nombre + ' ' +
                 item.empleadoTAM.primerApellido + ' ' +
                 item.empleadoTAM.segundoApellido
                 : ''}}
-            </v-container>
           </template>
 
           <!-- footer de la tabla-->
@@ -239,8 +244,6 @@
     </div>
   </div>
 </template>
-
-
 
 <script>
 import validations from '@/mixins/validations'
@@ -301,7 +304,7 @@ export default {
         fax: null,
         web: null,
         exCliente: false,
-        empleadoTAM: {email: null},
+        empleadoTAM: null,
         tipoCliente: null,
         sector: null,
       },
@@ -319,7 +322,7 @@ export default {
         fax: null,
         web: null,
         exCliente: false,
-        empleadoTAM: {email: null},
+        empleadoTAM: null,
         tipoCliente: null,
         sector: null,
       },
@@ -339,16 +342,13 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      if(item.empleadoTAM == null){
-        item.empleadoTAM = {email: null}
-      }
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
     },
     close () {
       this.dialogSave = false
-        this.editedItem = Object.assign({}, this.defaultItem)
+      this.editedItem = Object.assign({}, this.defaultItem)
       this.editedIndex = -1
       this.clearValidations()
     },
@@ -357,10 +357,9 @@ export default {
     },
     saveEmpleadoSelector(empleado){
       this.dialogEmpleadoSelector = false
-
       empleado != null ?
-          Object.assign(this.editedItem.empleadoTAM, empleado):
-          Object.assign(this.editedItem.empleadoTAM, {email: null})
+          this.editedItem.empleadoTAM = empleado :
+          this.editedItem.empleadoTAM = null
     },
     saveItemConfirm () {
       if (this.validate()) {
@@ -373,10 +372,6 @@ export default {
       clientesService.getAllClientes()
           .then((response) => {
             this.elements = response.data
-            if(this.elements['empleadoTAM'] != null){
-              this.elements.empleadoTAM = String (this.elements.empleadoTAM.nombre + ' ' + this.elements.empleadoTAM.idCiaEmpleado)
-            }
-            console.log(this.elements)
           })
           .catch((error) => {
             console.log(error)
@@ -415,9 +410,6 @@ export default {
           })
     },
     saveCliente () {
-      if(this.editedItem.empleadoTAM.email == null){
-        this.editedItem.empleadoTAM = null
-      }
 
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
