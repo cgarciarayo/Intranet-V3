@@ -20,7 +20,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.sql.Time;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 
 @Controller
@@ -275,6 +277,28 @@ public class FichajesController {
         registroHora = fichajeOnlineService.getTimeConnexion(SecurityUtils.getCurrentUserUidCia());
 
         return new ResponseEntity<>(registroHora,httpStatus);
+
+    }
+
+    /**
+     * GET  /fichajesOnline/tiemposPausa :Metodo que obtiene las pausas de la jornada
+     * @return ResponseEntity with status 200 (Correcto)
+     *         ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
+     */
+
+    @GetMapping(value = "/fichajesOnline/tiemposPausa",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<Date>> tiemposPausa () {
+
+        log.info("[{}] - Consulta los tiempos de pausa del empleado en la jornada", RequestMethod.GET);
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        List<Date> tiemposPausa;
+
+        tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
+
+        return new ResponseEntity<>(tiemposPausa,httpStatus);
 
     }
 

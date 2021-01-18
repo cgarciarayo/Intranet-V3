@@ -10,6 +10,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -133,5 +134,53 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return horaConexion;
     }
 
+    /**
+     * Método para obtener las pausas del empleado
+     * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
+     */
+
+    public List<Date> getTimesPause(Integer id){
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] getTimesPause", userLoggedIn);
+
+        List<Date> fichajesPausa = new ArrayList<>();
+        List<AcFichajes>fichajesList;
+
+        AcFichajes fichajePausa = new AcFichajes();
+
+        int idProcedencia = 0;
+
+        boolean fichajeAnteriorPausa = false;
+
+        try{
+            fichajesList = acFichajesRepository.getFichajesOnDate(id, idProcedencia);
+            if(!fichajesList.isEmpty()) {
+                for(AcFichajes fichajes: fichajesList ){
+
+                    if(fichajes.getTipoConexion() == 2 && !fichajeAnteriorPausa){
+                        fichajePausa = fichajes;
+                        fichajeAnteriorPausa = true;
+                    }
+                    if(fichajeAnteriorPausa){
+                        if(fichajes.getTipoConexion()== 0){
+                            fichajesPausa.add(fichajePausa.getHoraFichaje());
+                            fichajesPausa.add(fichajes.getHoraFichaje());
+                            fichajeAnteriorPausa = false;
+                        }
+                        if(fichajes.getTipoConexion()== 1){
+                            fichajeAnteriorPausa = false;
+                        }
+                    }
+
+                }
+            }
+        }catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return fichajesPausa;
+    }
 
 }

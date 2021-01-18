@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 
 import java.util.Date;
+import java.util.List;
 
 public interface FichajeOnlineService {
 
@@ -13,5 +14,7 @@ public interface FichajeOnlineService {
     Date getTimeConnexion (Integer id);
 
     Date getTimePause (Integer id);
+
+    List<Date> getTimesPause (Integer id);
 
 }

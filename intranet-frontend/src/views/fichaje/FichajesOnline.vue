@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialogFichajeOnline" max-width="600px" hide-overlay>
+  <v-dialog v-model="dialogFichajeOnline" max-width="700px" hide-overlay>
       <v-card>
         <v-card-title>
             <h2> {{ $t('tTimeRegistration') }} </h2>
@@ -25,7 +25,15 @@
             <h2> {{ $t('lPauseTime') }}: {{getFormatoPausa()}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{this.tiempoPausa}}</h2>
             <v-btn style="margin: 10px" color="success" @click="saveFichajeConexion">{{ $t('bConnect') }}</v-btn>
             <v-btn style="margin: 10px" color="error" @click="saveFichajeDesconexion">{{ $t('bDisconnect') }}</v-btn>
+
+            <v-data-table v-if = !listaVacia
+                :headers="headers"
+                :items="intervalosPausa"
+            >
+            </v-data-table>
           </v-flex>
+
+
         </v-card-actions>
       </v-card>
   </v-dialog>
@@ -64,6 +72,16 @@ export default {
       tiempo: new Date(),
       tiempoAux: new Date(),
       tiempoPausa: new Date(),
+      intervalosPausa:[],
+      intervalosPausaInicio: [],
+      intervalosPausaFin:[],
+      listaVacia: false,
+      par: false,
+      headers: [
+        { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start', width: '50%' },
+        { text: this.$t('lEndPause'), value: 'fechaFin', width: '50%'  }
+
+      ],
     }
   },
   methods: {
@@ -114,13 +132,49 @@ export default {
       fichajesOnlineService.newFichajePausa()
           .then(() => {
             this.$emit('close')
+            this.getTiemposPausa()
           })
           .catch(() => {
           })
     },
+    getTiemposPausa(){
+      fichajesOnlineService.tiemposPausa()
+          .then((response) => {
+            if(response.data == null){
+              this.listaVacia = true;
+            }
+            this.intervalosPausaInicio= []
+            this.intervalosPausaFin = []
+
+            for(let data of response.data){
+              if(!this.par){
+                this.intervalosPausaInicio.push(moment(data).format('HH:mm:ss a'))
+                this.par = true;
+              }else{
+                this.intervalosPausaFin.push(moment(data).format('HH:mm:ss a'))
+                this.par = false;
+              }
+            }
+
+            console.log(this.intervalosPausaFin)
+            console.log(this.intervalosPausaInicio)
+
+            var longitud = this.intervalosPausaInicio.length
+
+            this.intervalosPausa=[]
+
+            for(var i = 0; i< longitud; i ++){
+              this.intervalosPausa.push({fechaInicio: this.intervalosPausaInicio[i], fechaFin: this.intervalosPausaFin[i]})
+            }
+            console.log(this.intervalosPausa)
+          })
+          .catch(() => {
+          })
+    }
   },
   mounted() {
     this.pollData()
+    this.getTiemposPausa()
   },
   beforeDestroy() {
     clearInterval(this.polling)

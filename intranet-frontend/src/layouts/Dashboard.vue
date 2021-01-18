@@ -17,10 +17,10 @@
       <Menu class="hidden-md-and-down"></Menu>
       <v-spacer></v-spacer>
 
-      <FichajesOnline :dialog-fichaje-online.sync="dialogFichajeOnline" @click="toogleFichajeOnline"
-                      :estadoFichaje.sync="estadoFichaje"
-                      :horaFichaje.sync="horaFichaje"
-                      :horaPausa.sync="horaPausa"
+      <FichajesOnline :dialog-fichaje-online.sync = "dialogFichajeOnline" @click="toogleFichajeOnline"
+                      :estadoFichaje.sync = "estadoFichaje"
+                      :horaFichaje.sync = "horaFichaje"
+                      :horaPausa.sync = "horaPausa"
                       @close="refresh">
       </FichajesOnline>
 
@@ -69,9 +69,9 @@ export default {
       drawer: false,
       user: [],
       dialogFichajeOnline: false,
-      estadoFichaje: 0,
+      estadoFichaje: 1,
       horaFichaje: null,
-      horaPausa: null
+      horaPausa: null,
     }
   },
   props: {
@@ -90,6 +90,7 @@ export default {
     this.getEstadoFichaje()
     this.getHoraFichaje()
     this.getHoraPausa()
+    this.FichajesOnline.getTiemposPausa()
   },
   methods: {
     refresh(){
@@ -97,6 +98,7 @@ export default {
       this.getEstadoFichaje()
       this.getHoraFichaje()
       this.getHoraPausa()
+      this.FichajesOnline.getTiemposPausa()
     },
     getEstadoFichaje(){
       fichajesOnlineService.statusEmpleado()

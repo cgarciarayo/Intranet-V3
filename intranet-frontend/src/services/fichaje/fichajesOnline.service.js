@@ -6,7 +6,8 @@ export const fichajesOnlineService = {
     newFichajePausa,
     statusEmpleado,
     horaEmpleado,
-    horaPausa
+    horaPausa,
+    tiemposPausa
 }
 
 // executes the request to save signing
@@ -74,6 +75,17 @@ function horaPausa () {
     return AXIOS({
         method: 'get',
         url: '/api/fichajesOnline/horaPausa',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function tiemposPausa () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/fichajesOnline/tiemposPausa',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
