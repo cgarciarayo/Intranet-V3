@@ -27,7 +27,6 @@ public class UbicacionesController {
     private static final Logger log = LogManager.getLogger(UbicacionesController.class);
     private static final String ENTITY_NAME_COUNTRY = "CtPaises";
     private static final String ENTITY_NAME_PROVINCE = "CtPaises";
-    private static final String URI_BASE = "/api/ubicaciones/";
 
     @Autowired
     private UbicacionesService ubicacionesService;

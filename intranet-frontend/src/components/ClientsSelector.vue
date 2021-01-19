@@ -2,7 +2,7 @@
   <v-dialog
       v-model="dialogListaClientes"
       persistent
-      max-width="1500px"
+      max-width="1000px"
       hide-overlay
       transition="dialog-bottom-transition">
     <div>
@@ -34,6 +34,7 @@
             :search="search"
             :footer-props="footerProps"
             item-key="idCliente"
+            return-object
         >
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
@@ -42,8 +43,18 @@
         </v-data-table>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn color="secondary" @click.native="closeClientSelection">{{ $t('bCancel') }}</v-btn>
-          <v-btn color="primary" @click.native="ClientSelectionConfirm">{{ $t('bSave') }}</v-btn>
+          <v-btn
+              color="secondary"
+              @click="cancel"
+          >
+            {{ $t('bCancel') }}
+          </v-btn>
+          <v-btn
+              color="primary"
+              @click="save"
+          >
+            {{ $t('bSave') }}
+          </v-btn>
           <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
@@ -59,7 +70,9 @@ export default {
     dialogListaClientes: {
       type: Boolean,
       default: false
-    }
+    },
+    clientSelected: null
+
   },
   data () {
     return {
@@ -69,10 +82,8 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
-      selectedClient: {
-        idCliente:null,
-        nombre:'',
-      },
+      selectedClient: [{}],
+      defalutClient: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCliente', align: 'center', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '35%' },
@@ -83,7 +94,6 @@ export default {
   },
   methods: {
     getClientes () {
-      console.log('Llamada a getClientes')
       clientesService.getAllClientes()
           .then((response) => {
             this.clientes = response.data
@@ -92,17 +102,22 @@ export default {
             console.log(error)
           })
     },
-    closeClientSelection () {
-      this.$emit('update:dialogListaClientes', false)
+    cancel(){
+      this.$emit('cancel')
     },
-    ClientSelectionConfirm () {
-      this.$emit('update:dialogListaClientes', false)
-      this.$emit('clientDialogClosed',this.selectedClient )
-    },
+    save(){
+      this.$emit('save', this.selectedClient[0])
+      this.selectedClient = this.defalutClient
+    }
   },
   computed: {
     pageTitle () {
       return this.$t('tSelectClient')
+    }
+  },
+  watch: {
+    clientSelected: function(){
+      this.selectedClient[0] = this.clientSelected
     }
   },
   mounted () {

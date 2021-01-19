@@ -106,7 +106,7 @@ export default {
     },
     cancel(){
       this.$emit('cancel')
-      this.selectedEmpleado = this.defaultEmpleado
+      this.$forceUpdate()
     },
     save(){
       this.$emit('save', this.selectedEmpleado[0])
@@ -121,7 +121,7 @@ export default {
   watch: {
     empleadoSelected: function(){
       this.selectedEmpleado[0] = this.empleadoSelected
-    }
+    },
   },
   mounted () {
     this.retrieveEmpleados()

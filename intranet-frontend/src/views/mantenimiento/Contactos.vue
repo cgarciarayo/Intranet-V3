@@ -162,7 +162,9 @@
                           </v-col>
                           <v-col cols="7">
                             <v-text-field
-                                v-model.trim="editedItem.cliente.nombre"
+                                :value="editedItem.cliente !== null ?
+                                      editedItem.cliente.nombre
+                                    : ''"
                                 :rules="[rules.validations.required]"
                                 :label="$t('lClient')"
                                 :placeholder="$t('lRequired')"
@@ -185,7 +187,11 @@
               </v-form>
             </v-dialog>
             <!-- Dialog de seleccion de clientes-->
-            <clientsSelector :dialogListaClientes.sync="dialogListaClientes" @clientDialogClosed="ClientSelectionConfirm" class="elevation-2" />
+            <clientsSelector :dialogListaClientes.sync="dialogListaClientes"
+                             :clientSelected.sync="editedItem.cliente"
+                             @cancel="cancelClientSelector"
+                             @save="saveClientSelector"
+                             class="elevation-2" />
             <!---->
           </template>
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
@@ -222,6 +228,12 @@
             </v-tooltip>
           </template>
 
+          <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [apellido2]-->
+          <template v-slot:[`item.cliente`]="{item}">
+            {{item.cliente != null ?
+              item.cliente.nombre
+              : ''}}
+          </template>
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
@@ -282,14 +294,6 @@ export default {
           if (!value) return true
           else return (value.toString().length <= 5 || this.$t('lMaxLengthDefault'))
         },
-        length20ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 20 || this.$t('lMaxLengthDefault'))
-        },
-        length15ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 15 || this.$t('lMaxLengthDefault'))
-        }
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -320,7 +324,7 @@ export default {
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '15%' },
         { text: this.$t('lSurname'), value: 'apellido1', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lSecondSurname'), value: 'apellido2', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lClient'), value: 'cliente.nombre', align: 'start', sortable: true, filterable: true, width: '45%' },
+        { text: this.$t('lClient'), value: 'cliente', align: 'start', sortable: true, filterable: true, width: '45%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultContact: {
@@ -482,9 +486,15 @@ export default {
       this.dialogListaClientes = true
     },
     /*Cuando se cierra el dialogo de elegir un asignamos el cliente al ctContactos*/
-    ClientSelectionConfirm (client) {
-      this.editedItem.cliente = Object.assign({}, client[0])
-    }
+    cancelClientSelector(){
+      this.dialogListaClientes = false
+    },
+    saveClientSelector(cliente){
+      this.dialogListaClientes = false
+      cliente != null ?
+          this.editedItem.cliente = cliente :
+          this.editedItem.cliente = null
+    },
   },
   computed: {
     itemDialogTitle () {

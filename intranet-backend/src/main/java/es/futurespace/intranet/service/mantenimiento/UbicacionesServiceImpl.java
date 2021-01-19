@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
 import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -31,10 +30,9 @@ public class UbicacionesServiceImpl implements UbicacionesService {
     /**
      * Metodo que devuelve una DTO las listas de paises y provincias
      * @return UbicacionesDTO objeto con ambas listas
-     * @throws IntranetException Si no se pudo obtener el DTO
      */
     @Override
-    public UbicacionesDTO getUbicaciones() throws IntranetException {
+    public UbicacionesDTO getUbicaciones() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getAll Paises y Provincias", userLoggedIn);
 
@@ -66,10 +64,9 @@ public class UbicacionesServiceImpl implements UbicacionesService {
     /**
      * Metodo que devuelve una lista con paises
      * @return List<CtPaises> lista con todos los paises
-     * @throws IntranetException IntranetException
      */
     @Override
-    public List<CtPaises> getPaises() throws IntranetException {
+    public List<CtPaises> getPaises() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getAll Paises", userLoggedIn);
 
@@ -91,12 +88,10 @@ public class UbicacionesServiceImpl implements UbicacionesService {
 
     /**
      * Metodo que devuelve una lista con las provincias de España
-     *
      * @return List<CtProvincias> Lista con todas las provincias de España
-     * @throws IntranetException IntranetException
      */
     @Override
-    public List<CtProvincias> getProvincias() throws IntranetException {
+    public List<CtProvincias> getProvincias()  {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getAll Provincias", userLoggedIn);
 
