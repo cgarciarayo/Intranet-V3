@@ -106,7 +106,6 @@ export default {
     },
     cancel(){
       this.$emit('cancel')
-      this.$forceUpdate()
     },
     save(){
       this.$emit('save', this.selectedEmpleado[0])

@@ -204,7 +204,8 @@
                 :empleadoSelected.sync="editedItem.empleadoTAM"
                 @cancel="cancelEmpleadoSelector"
                 @save="saveEmpleadoSelector"
-                class="elevation-2" />
+                class="elevation-2"
+            />
             <!---->
           </template>
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
@@ -411,7 +412,6 @@ export default {
           })
     },
     saveCliente () {
-
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
