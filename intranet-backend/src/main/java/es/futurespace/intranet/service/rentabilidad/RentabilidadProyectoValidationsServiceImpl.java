@@ -3,7 +3,7 @@ import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
-import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;

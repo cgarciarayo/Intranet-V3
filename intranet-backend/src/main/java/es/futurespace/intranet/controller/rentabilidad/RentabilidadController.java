@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
-import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.logging.FsLogManager;

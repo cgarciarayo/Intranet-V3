@@ -4,8 +4,8 @@ package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
-import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
-import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -15,6 +15,7 @@ import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONArray;
@@ -496,13 +497,13 @@ public class ConsultaRentabilidadResource {
                 JSONArray arrayGradoAvance = new JSONArray();
                 JSONArray arrayDistribucionIngresos = new JSONArray();
                 for(RtEjecuciones ejec : proyectos.getValue()){
-                    if(ejec.getRtEjecucionesPk().getIdTipoCal() == 1){
+                    if(ejec.getIdTipoCalculoRentabilidad() == RentabilidadEnum.GRADO_AVANCE.getIdTipoCal()){
                         arrayGradoAvance.put(ejec.getValor());
                     }
-                    else if(ejec.getRtEjecucionesPk().getIdTipoCal() == 2){
+                    else if(ejec.getIdTipoCalculoRentabilidad() == RentabilidadEnum.DISTRIBUCION_INGRESOS.getIdTipoCal()){
                         arrayDistribucionIngresos.put(ejec.getValor());
                     }
-                    listaMesesAux.add(ejec.getRtEjecucionesPk().getMes());
+                    listaMesesAux.add(ejec.getMes());
                 }
                 // Eliminamos los elementos repetidos de la lista
                 listaMesesAux = listaMesesAux.stream().distinct().collect(Collectors.toList());

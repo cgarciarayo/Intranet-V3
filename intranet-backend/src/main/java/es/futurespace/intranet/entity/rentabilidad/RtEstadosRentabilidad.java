@@ -1,7 +1,8 @@
-package es.futurespace.intranet.entity.proyectos;
+package es.futurespace.intranet.entity.rentabilidad;
 
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.Proyecto;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
@@ -46,12 +47,12 @@ public class RtEstadosRentabilidad {
     private Proyecto proyecto;
 
     @ManyToOne
-    @JoinColumn(name= "idUsuarioAlta", nullable = false,
+    @JoinColumn(name= "idCiaUsuarioAlta", nullable = false,
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleadoAlt;
 
     @ManyToOne
-    @JoinColumn(name= "idUsuarioModi", nullable = false,
+    @JoinColumn(name= "idCiaUsuarioModi", nullable = false,
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleadoMod;
 

@@ -8,8 +8,8 @@ import es.futurespace.intranet.entity.ia.ImputacionHoras;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
-import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
-import es.futurespace.intranet.entity.proyectos.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
@@ -418,7 +418,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             //Obtenemos los gastos: horas por puesto y otros costes
             List<RtEjecuciones> horasPuestoOtrosCostes = rtEjecucionesRepository.findGastosByProyecto(idProyecto);
             for (RtEjecuciones gasto : horasPuestoOtrosCostes) {
-                int idTipoCal = gasto.getRtEjecucionesPk().getIdTipoCal();
+                int idTipoCal = gasto.getIdTipoCalculoRentabilidad();
                 if (idTipoCal == 4) {
                     gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(0)));
                 } else if (idTipoCal == 5) {

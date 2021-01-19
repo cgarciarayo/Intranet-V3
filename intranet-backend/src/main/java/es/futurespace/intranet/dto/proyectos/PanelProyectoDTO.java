@@ -3,6 +3,7 @@ package es.futurespace.intranet.dto.proyectos;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import es.futurespace.intranet.entity.proyectos.*;
+import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 
 import java.math.BigDecimal;
 import java.util.List;

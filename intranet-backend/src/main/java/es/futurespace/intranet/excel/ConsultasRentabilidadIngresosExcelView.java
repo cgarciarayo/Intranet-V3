@@ -1,6 +1,7 @@
 package es.futurespace.intranet.excel;
-import es.futurespace.intranet.entity.proyectos.RtEjecuciones;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.hssf.usermodel.*;
@@ -37,7 +38,7 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
 
         List<RtEjecuciones> lista = listaRentabilidadEjecucion ;
 
-        List<Date> listaMesesAux = lista.stream().map(x -> x.getRtEjecucionesPk().getMes()).distinct().collect(Collectors.toList());
+        List<Date> listaMesesAux = lista.stream().map(x -> x.getMes()).distinct().collect(Collectors.toList());
         Collections.sort(listaMesesAux);
 
         if(listaRentabilidadEjecucion.isEmpty()){
@@ -144,7 +145,7 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
 
         List<RtEjecuciones> lista = listaRentabilidadEjecucion ;
 
-        List<Date> listaMeses = lista.stream().map(x -> x.getRtEjecucionesPk().getMes()).distinct().collect(Collectors.toList());
+        List<Date> listaMeses = lista.stream().map(x -> x.getMes()).distinct().collect(Collectors.toList());
         Collections.sort(listaMeses);
 
         listaMeses = listaMeses.stream().distinct().collect(Collectors.toList());
@@ -179,11 +180,11 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
                 DataFormat format = workbook.createDataFormat();
                 style.setDataFormat(HSSFDataFormat.getBuiltinFormat("#,##0.00"));
 
-                RtEjecuciones rtEjecucionesTipo1 = datosProyecto.stream().filter(x -> x.getRtEjecucionesPk().getIdTipoCal() == 1 &&
-                        x.getRtEjecucionesPk().getMes().equals(mes)).findFirst().orElse(null);
+                RtEjecuciones rtEjecucionesTipo1 = datosProyecto.stream().filter(x -> x.getIdTipoCalculoRentabilidad() == RentabilidadEnum.GRADO_AVANCE.getIdTipoCal() &&
+                        x.getMes().equals(mes)).findFirst().orElse(null);
 
-                RtEjecuciones rtEjecucionesTipo2 = datosProyecto.stream().filter(x -> x.getRtEjecucionesPk().getIdTipoCal() == 2 &&
-                        x.getRtEjecucionesPk().getMes().equals(mes)).findFirst().orElse(null);
+                RtEjecuciones rtEjecucionesTipo2 = datosProyecto.stream().filter(x -> x.getIdTipoCalculoRentabilidad() == RentabilidadEnum.DISTRIBUCION_INGRESOS.getIdTipoCal() &&
+                        x.getMes().equals(mes)).findFirst().orElse(null);
 
                 if (rtEjecucionesTipo1 !=null) {
                     Cell cell1= excelRow.createCell(6 + indice);
