@@ -1,7 +1,7 @@
 package es.futurespace.intranet.repository.rentabilidad;
-import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.proyectos.RtOfertas;
 import es.futurespace.intranet.entity.proyectos.RtOfertasPk;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -33,7 +33,7 @@ public interface RtOfertasRepository extends JpaRepository<RtOfertas, RtOfertasP
     //Obtener lso datos para enviar a FRONT
     @Query(value = "SELECT o.rtOfertasPk.idTipoCal, o.rtOfertasPk.mes, o.valor FROM RtOfertas o " +
             "WHERE o.rtOfertasPk.idProyecto = :idProyecto")
-    List<RentabilidadDTO> findAllById(@Param("idProyecto") int idProyecto);
+    List<RtEjecuciones> findAllById(@Param("idProyecto") int idProyecto);
 
     @Query(value = "SELECT o FROM RtOfertas o " +
             "WHERE o.rtOfertasPk.idProyecto = :idProyecto")

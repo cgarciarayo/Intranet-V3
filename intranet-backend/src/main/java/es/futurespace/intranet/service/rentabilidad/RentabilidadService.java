@@ -1,25 +1,26 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
 import java.math.BigDecimal;
 import java.text.ParseException;
-import java.util.*;
+import java.util.List;
 
 
 public interface RentabilidadService {
 
     /**Método para guardar los datos de la tabla ejecucion RtEjecuciones del proyecto pasado por parámetro*/
-    public void saveRtEjecuciones(List<RentabilidadDTO> ejecuciones, long idP) throws Exception;
+    public void saveRtEjecuciones(List<RtEjecuciones> ejecuciones, long idP) throws Exception;
 
     /**Eliminar los datos de la tabla ejecucion de rentabilidad borrados desde front*/
-    public void deleteRtEjecuciones(List<RentabilidadDTO> ejecucionesFront, List<RentabilidadDTO> ejecucionesBDD,
+    public void deleteRtEjecuciones(List<RtEjecuciones> ejecucionesFront, List<RtEjecuciones> ejecucionesBDD,
                                     int idProyecto) throws IntranetException;
 
     /** Metodo que se utiliza para guardar o editar los estados de rentabilidad de un proyecto
@@ -137,7 +138,7 @@ public interface RentabilidadService {
      * @param idP - ide del proyecto
      * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
      */
-    public List<RentabilidadDTO> getProyectoEjecucion(long idP);
+    public List<RtEjecuciones> getProyectoEjecucion(long idP);
 
     /**
      * Metodo que comprueba si el proyecto introducido por parametros tiene analistas

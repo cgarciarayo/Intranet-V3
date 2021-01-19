@@ -1,18 +1,20 @@
 package es.futurespace.intranet.service.proyectos;
 
 import com.google.gson.Gson;
-
 import com.google.gson.GsonBuilder;
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapter;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.*;
+import es.futurespace.intranet.entity.proyectos.EmpleadosProyectoId;
+import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.Validadores;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -24,10 +26,10 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectosEmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
+import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadProyectoValidationsService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
-import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.Mail;
@@ -256,7 +258,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 log.info("Oferta modificados correctamente");
 
                 /////// Tabla Ejecucion Rentabilidad ///////
-                List<RentabilidadDTO> tablaEjecucion = proyectoDTO.getEjecuciones();
+                List<RtEjecuciones> tablaEjecucion = proyectoDTO.getEjecuciones();
                 if(tablaEjecucion != null){
                     rentabilidadService.saveRtEjecuciones(tablaEjecucion,proyectoDTO.getProyecto().getId());
                 }
@@ -281,7 +283,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
             /////// Eliminar datos Tabla Ejecucion Rentabilidad cuando Director reduce fecha fin ///////
-            List<RentabilidadDTO> datosEjecucionEliminar = proyectoDTO.getEjecucionesEliminar();
+            List<RtEjecuciones> datosEjecucionEliminar = proyectoDTO.getEjecucionesEliminar();
             if(datosEjecucionEliminar != null){
                 deleteEjecuciones(proyectoDTO.getProyecto().getId(),datosEjecucionEliminar);
                 log.info("Datos Ejecución Eliminados correctamente");
@@ -775,14 +777,14 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /** Metodo que elimina los datos de rentabilidad de la tabla ejecucion de la base de datos*/
-    public ResponseEntity<?> deleteEjecuciones(long idP, List<RentabilidadDTO> datosEjecucionEliminar){
+    public ResponseEntity<?> deleteEjecuciones(long idP, List<RtEjecuciones> datosEjecucionEliminar){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - deleteEjecuciones", trid);
 
         int idProyecto = (int)idP;
-        for(RentabilidadDTO r : datosEjecucionEliminar){
-            Date mes = r.getfMes();
-            int idCalculo = r.getIdTipocal();
+        for(RtEjecuciones r : datosEjecucionEliminar){
+            Date mes = r.getMes();
+            int idCalculo = r.getIdTipoCalculoRentabilidad();
             try{
                 rtEjecucionesRepository.delete(idProyecto,idCalculo,mes);
             } catch (Exception e) {
@@ -818,7 +820,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] - createDTO", trid);
         log.debug("Traduciendo petición");
         Gson gson = new GsonBuilder()
-                .registerTypeAdapter(RentabilidadDTO.class, new RentabilidadEjecucionAdapter())
+                .registerTypeAdapter(RtEjecuciones.class, new RentabilidadEjecucionAdapter())
                 .registerTypeAdapter(java.util.Date.class, new DateTimeAdapter())
                 .registerTypeAdapter(Date.class, new DateTimeAdapterSQL())
                 .create();

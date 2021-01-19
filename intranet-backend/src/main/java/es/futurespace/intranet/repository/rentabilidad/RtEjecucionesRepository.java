@@ -1,6 +1,5 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -45,7 +44,7 @@ public interface RtEjecucionesRepository extends JpaRepository<RtEjecuciones, In
     //Obtener lso datos para enviar a FRONT
     @Query(value = "SELECT r.idTipoCalculoRentabilidad, r.mes, r.valor FROM RtEjecuciones r " +
             "WHERE r.idProyecto = :idProyecto")
-    List<RentabilidadDTO> findAllById(@Param("idProyecto") Integer idProyecto);
+    List<RtEjecuciones> findAllById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT DISTINCT r.idProyecto FROM RtEjecuciones r " +
             "WHERE r.idTipoCalculoRentabilidad = 1")

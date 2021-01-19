@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.rentabilidad;
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
 import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.ia.ImputacionHoras;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -21,8 +20,8 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.Mail;
-import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.definitions.MailConstants;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -102,7 +101,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     /**Método para guardar los datos de la tabla ejecucion RtEjecuciones del proyecto pasado por parámetro*/
     @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_RESP_COMERCIAL, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_ADMINIQA')")
     @Transactional(rollbackFor = Exception.class)
-    public void saveRtEjecuciones(List<RentabilidadDTO> ejecuciones, long idP) throws Exception{
+    public void saveRtEjecuciones(List<RtEjecuciones> ejecuciones, long idP) throws Exception{
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - saveRtEjecuciones", trid);
 
@@ -110,12 +109,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         RtEjecuciones aux = new RtEjecuciones();
         int idProyecto = (int) idP;
         try {
-            List<RentabilidadDTO> ejecucionesBDD = rtEjecucionesRepository.findAllById(idProyecto);
-            List<RentabilidadDTO> rentabilidadDTOBDD = new ArrayList<>();
-            List<RentabilidadDTO> ejecucionesComunes = new ArrayList<>();
-            for(RentabilidadDTO ej : ejecuciones){
-                java.sql.Date fMes = ej.getfMes();
-                int idTipocal = ej.getIdTipocal();
+            List<RtEjecuciones> ejecucionesBDD = rtEjecucionesRepository.findAllById(idProyecto);
+            List<RtEjecuciones> rentabilidadDTOBDD = new ArrayList<>();
+            List<RtEjecuciones> ejecucionesComunes = new ArrayList<>();
+            for(RtEjecuciones ej : ejecuciones){
+                java.sql.Date fMes = ej.getMes();
+                int idTipocal = ej.getIdTipoCalculoRentabilidad();
                 BigDecimal valor = ej.getValor();
                 //Rellenamos el usuario que da de alta el dato de la tabla oferta o que lo modifica
                 if( rtEjecucionesRepository.rentEjecucionByIds(idProyecto,idTipocal,fMes) == false) {
@@ -129,19 +128,19 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     Object[] fields = (Object[]) ejBDD;
                     int idTipocalBDD = Integer.parseInt(fields[0].toString());
                     java.sql.Date fMesBDD = (java.sql.Date) fields[1];
-                    RentabilidadDTO ejDTO = new RentabilidadDTO();
-                    ejDTO.setfMes(fMesBDD);
-                    ejDTO.setIdTipocal(idTipocalBDD);
+                    RtEjecuciones ejDTO = new RtEjecuciones();
+                    ejDTO.setMes(fMesBDD);
+                    ejDTO.setIdTipoCalculoRentabilidad(idTipocalBDD);
                     ejDTO.setValor(null);
                     if(!rentabilidadDTOBDD.contains(ejDTO)) {
                         rentabilidadDTOBDD.add(ejDTO);
                     }
-                    if(ej.getfMes().equals(fMesBDD)  && ej.getIdTipocal() == idTipocalBDD){
+                    if(ej.getMes().equals(fMesBDD)  && ej.getIdTipoCalculoRentabilidad() == idTipocalBDD){
                         ejecucionesComunes.add(ejDTO);
                     }
                 }
             }
-            deleteRtEjecuciones(ejecucionesComunes, rentabilidadDTOBDD, idProyecto);
+            deleteRtEjecuciones(ejecucionesComunes, ejecucionesBDD, idProyecto);
 
         } catch (Exception e) {
             log.error("[{}] {} : {}", trid, e.getClass().getSimpleName(), e.getMessage());
@@ -151,14 +150,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     /**Eliminar los datos de la tabla ejecucion de rentabilidad borrados desde front*/
     @Transactional(rollbackFor = Exception.class)
-    public void deleteRtEjecuciones(List<RentabilidadDTO> ejecucionesFront, List<RentabilidadDTO> ejecucionesBDD,
+    public void deleteRtEjecuciones(List<RtEjecuciones> ejecucionesFront, List<RtEjecuciones> ejecucionesBDD,
                                     int idProyecto) throws IntranetException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - deleteRtEjecuciones", trid);
         try{
-            for(RentabilidadDTO ejBDD: ejecucionesBDD){
+            for(RtEjecuciones ejBDD: ejecucionesBDD){
                 if(!ejecucionesFront.contains(ejBDD)){
-                    rtEjecucionesRepository.delete(idProyecto,ejBDD.getIdTipocal(),ejBDD.getfMes());
+                    rtEjecucionesRepository.delete(idProyecto,ejBDD.getIdTipoCalculoRentabilidad(),ejBDD.getMes());
                 }
             }
         } catch (Exception e) {
@@ -1591,13 +1590,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * @param idP - ide del proyecto
      * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
      */
-    public List<RentabilidadDTO> getProyectoEjecucion(long idP) {
+    public List<RtEjecuciones> getProyectoEjecucion(long idP) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getProyectoEjecucion", trid);
 
         int idProyecto = (int)idP;
         //Lista final que hay que pasarle al front
-        List<RentabilidadDTO> ejecucionesDTO = new ArrayList<>();
+        List<RtEjecuciones> ejecucionesDTO = new ArrayList<>();
         try{
             ejecucionesDTO = rtEjecucionesRepository.findAllById(idProyecto);
 

@@ -59,20 +59,6 @@ public class RtEjecuciones {
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleadoMod;
 
-
-//    public RtEjecuciones(){}
-
-
-//    public RtEjecuciones(RtEjecucionesPk rtEjecucionesPk, BigDecimal valor,
-//                         Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi){
-//
-//        this.rtEjecucionesPk= rtEjecucionesPk;
-//        this.valor = valor;
-//        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-//        this.idCiaUsuarioModi = idCiaUsuarioModi;
-//    }
-
-
     public Integer getIdEjecucion() {
         return idEjecucion;
     }

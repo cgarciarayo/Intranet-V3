@@ -3,6 +3,7 @@ package es.futurespace.intranet.dto.proyectos;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import es.futurespace.intranet.entity.proyectos.*;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 
 import java.math.BigDecimal;
@@ -51,16 +52,16 @@ public class PanelProyectoDTO {
     private RtEstadosRentabilidad estadosRentabilidad;
 
     @JsonProperty("ofertas")
-    private List<RentabilidadDTO> ofertas;
+    private List<RtEjecuciones> ofertas;
 
     @JsonProperty("ejecuciones")
-    private List<RentabilidadDTO> ejecuciones;
+    private List<RtEjecuciones> ejecuciones;
 
     @JsonProperty("masPresupuesto")
     private boolean masPresupuesto;
 
     @JsonProperty("ejecucionesEliminar")
-    private List<RentabilidadDTO> ejecucionesEliminar;
+    private List<RtEjecuciones> ejecucionesEliminar;
 
     /** Coste hora de los puestos. Necesario para calculos en Front de rentabilidad*/
     @JsonProperty("costeHora")
@@ -84,8 +85,8 @@ public class PanelProyectoDTO {
 
     public PanelProyectoDTO(Map<String, List<String>> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
                             List<Ofertas> ofertasNuevas, Proyecto proyecto, List<Validadores> validadores, List<Validadores> validadoresAEliminar, List<Integer> pedidosAEliminar,
-                            List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RentabilidadDTO> ofertas,
-                            List<RentabilidadDTO> ejecuciones, boolean masPresupuesto, List<RentabilidadDTO> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
+                            List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
+                            List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
                             List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
         this.equipo = equipo;
         this.equipoJson = equipoJson;
@@ -218,19 +219,19 @@ public class PanelProyectoDTO {
         this.estadosRentabilidad = estadosRentabilidad;
     }
 
-    public List<RentabilidadDTO> getOfertas() {
+    public List<RtEjecuciones> getOfertas() {
         return ofertas;
     }
 
-    public void setOfertas(List<RentabilidadDTO> ofertas) {
+    public void setOfertas(List<RtEjecuciones> ofertas) {
         this.ofertas = ofertas;
     }
 
-    public List<RentabilidadDTO> getEjecuciones() {
+    public List<RtEjecuciones> getEjecuciones() {
         return ejecuciones;
     }
 
-    public void setEjecuciones(List<RentabilidadDTO> ejecuciones) {
+    public void setEjecuciones(List<RtEjecuciones> ejecuciones) {
         this.ejecuciones = ejecuciones;
     }
 
@@ -242,11 +243,11 @@ public class PanelProyectoDTO {
         this.masPresupuesto = masPresupuesto;
     }
 
-    public List<RentabilidadDTO> getEjecucionesEliminar() {
+    public List<RtEjecuciones> getEjecucionesEliminar() {
         return ejecucionesEliminar;
     }
 
-    public void setEjecucionesEliminar(List<RentabilidadDTO> ejecucionesEliminar) {
+    public void setEjecucionesEliminar(List<RtEjecuciones> ejecucionesEliminar) {
         this.ejecucionesEliminar = ejecucionesEliminar;
     }
 

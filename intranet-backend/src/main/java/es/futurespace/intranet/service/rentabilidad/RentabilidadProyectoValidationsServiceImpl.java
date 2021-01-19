@@ -1,14 +1,15 @@
 package es.futurespace.intranet.service.rentabilidad;
-import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 import javax.inject.Inject;
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -34,7 +34,7 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
     private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
     /** Metodo que valida los datos de la tabla de datos de ejecucion */
-    public void validarEjecuacioRentabilidad(List<RentabilidadDTO> tablaEjecucion, Proyecto proyecto, String trid) throws IntranetException {
+    public void validarEjecuacioRentabilidad(List<RtEjecuciones> tablaEjecucion, Proyecto proyecto, String trid) throws IntranetException {
         log.info("[{}]  - validarEjecucionRentabilidad", trid);
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
@@ -47,31 +47,18 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
             // Las casilla de la tabla de ejecucion se bloquean a mes vencido, no puede editarse dato de un mes que no sea el actual
             long idProyectoLong=proyecto.getId();
             int idProyecto = (int)idProyectoLong;
-            List<RentabilidadDTO> tablaEjecucionBBDD=rtEjecucionesRepository.findAllById(idProyecto);
-            List<RentabilidadDTO> listabbddcasteada = new ArrayList<>();
-            for(Object aux: tablaEjecucionBBDD){
-                Object[] fields = (Object[]) aux;
-                int idTipocal = Integer.valueOf(fields[0].toString());
-                BigDecimal valor=(BigDecimal) fields[2];
-                Date mes = (Date) fields[1];
-                if(idTipocal!=0 && valor!= null && mes!=null) {
-                    listabbddcasteada.add(new RentabilidadDTO(idTipocal, valor, mes));
-                }
-            }
+            List<RtEjecuciones> tablaEjecucionBBDD=rtEjecucionesRepository.findAllById(idProyecto);
             Date actualMonth = getFirstDayofActualMonth();
             BigDecimal totalgradoAvance = new BigDecimal("0.00");
 
-            for(RentabilidadDTO ej : tablaEjecucion){
-                Date fMes = ej.getfMes();
-                int idTipocal = ej.getIdTipocal();
-                BigDecimal valor = ej.getValor();
-                if((!actualMonth.equals(fMes))&& (actualMonth.getTime() > fMes.getTime())){ // Solamente se puede inserta la ejecucion de meses presentes o futuros
-                    if(!listabbddcasteada.contains(new RentabilidadDTO(idTipocal,valor,fMes))){
+            for(RtEjecuciones ejecucionAValidar : tablaEjecucion){
+                if((!actualMonth.equals(ejecucionAValidar.getMes()))&& (actualMonth.getTime() > ejecucionAValidar.getMes().getTime())){ // Solamente se puede inserta la ejecucion de meses presentes o futuros
+                    if(!tablaEjecucionBBDD.contains(ejecucionAValidar)){
                         throw new IntranetException(ErroresEnum.RentValidationExecutionTable);
                     }
                 }
-                if(idTipocal==1){
-                    totalgradoAvance = totalgradoAvance.add(valor);
+                if(ejecucionAValidar.getIdTipoCalculoRentabilidad() == RentabilidadEnum.GRADO_AVANCE.getIdTipoCal()){
+                    totalgradoAvance = totalgradoAvance.add(ejecucionAValidar.getValor());
                 }
             }
             // El grado de avance del proyecto debe sumar 100 en total
@@ -84,7 +71,7 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
 
 
     /** Validar  ofertas de rentabilidad */
-    public void validarOfertaRentabilidad (List<RentabilidadDTO> tablaOferta, RtEstadosRentabilidad estadosRentabilidad, Proyecto proyecto, String trid) throws IntranetException{
+    public void validarOfertaRentabilidad (List<RtEjecuciones> tablaOferta, RtEstadosRentabilidad estadosRentabilidad, Proyecto proyecto, String trid) throws IntranetException{
         log.info("[{}]  - validarOfertaRentabilidad", trid);
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
@@ -97,12 +84,11 @@ public class RentabilidadProyectoValidationsServiceImpl implements RentabilidadP
             // Las casilla de la tabla de ejecucion se bloquean a mes vencido, no puede editarse dato de un mes que no sea el actual
             BigDecimal totalDistribucionIncialIngresos = new BigDecimal("0.00");
 
-            for(RentabilidadDTO ej : tablaOferta){
-                Date fMes = ej.getfMes();
-                int idTipocal = ej.getIdTipocal();
+            for(RtEjecuciones ej : tablaOferta){
+                int idTipocal = ej.getIdTipoCalculoRentabilidad();
                 BigDecimal valor = ej.getValor();
 
-                if(idTipocal==12){
+                if(idTipocal == RentabilidadEnum.DISTRIBUCION_INICIAL.getIdTipoCal()){
                     totalDistribucionIncialIngresos = totalDistribucionIncialIngresos.add(valor);
                 }
             }

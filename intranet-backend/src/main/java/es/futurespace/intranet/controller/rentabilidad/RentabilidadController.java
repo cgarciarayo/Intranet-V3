@@ -1,5 +1,5 @@
 package es.futurespace.intranet.controller.rentabilidad;
-import es.futurespace.intranet.dto.proyectos.RentabilidadDTO;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
@@ -174,7 +174,7 @@ public class RentabilidadController {
     @RequestMapping(value = "/rentabilidad/getProyectoEjecucion/{idP}",
             method= RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<RentabilidadDTO>> getProyectoEjecucion(@PathVariable long idP){
+    public ResponseEntity<List<RtEjecuciones>> getProyectoEjecucion(@PathVariable long idP){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getProyectoEjecucion", trid, RequestMethod.GET);
         return Optional.ofNullable(rentabilidadService.getProyectoEjecucion(idP))
