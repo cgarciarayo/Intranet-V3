@@ -29,16 +29,16 @@ public class RtEstadosRentabilidad {
     private BigDecimal rentabilidadActualFinal;
 
     @Column(name = "fechaAlta")
-    private Date fAlta;
+    private Date fechaAlta;
 
-    @Column(name = "idUsuarioAlta")
-    private Integer usualta;
+    @Column(name = "idCiaUsuarioAlta")
+    private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private Date fmodi;
+    private Date fechaModi;
 
-    @Column(name = "idUsuarioModi")
-    private Integer usumodi;
+    @Column(name = "idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
 
     @OneToOne
     @JoinColumn(name = "idProyecto", nullable = false,
@@ -57,17 +57,16 @@ public class RtEstadosRentabilidad {
 
     public RtEstadosRentabilidad(){}
 
-    public RtEstadosRentabilidad(Integer idProyecto,BigDecimal valorOferta,BigDecimal rentabilidadMinimaObjetivo,
-                                 BigDecimal rentabilidadInicial,BigDecimal rentabilidadActualFinal,
-                                 Integer usualta,Integer usumodi){
-
+    public RtEstadosRentabilidad(Integer idProyecto, BigDecimal valorOferta, BigDecimal rentabilidadMinimaObjetivo,
+                                 BigDecimal rentabilidadInicial, BigDecimal rentabilidadActualFinal,
+                                 Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi) {
         this.idProyecto = idProyecto;
         this.valorOferta = valorOferta;
         this.rentabilidadMinimaObjetivo = rentabilidadMinimaObjetivo;
         this.rentabilidadInicial = rentabilidadInicial;
         this.rentabilidadActualFinal = rentabilidadActualFinal;
-        this.usualta = usualta;
-        this.usumodi = usumodi;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
     public Integer getIdProyecto() {
@@ -110,28 +109,28 @@ public class RtEstadosRentabilidad {
         this.rentabilidadActualFinal = rentabilidadActualFinal;
     }
 
-    public Date getfAlta() {
-        return fAlta;
+    public Date getFechaAlta() {
+        return fechaAlta;
     }
 
-    public Integer getUsualta() {
-        return usualta;
+    public Integer getIdCiaUsuarioAlta() {
+        return idCiaUsuarioAlta;
     }
 
-    public void setUsualta(Integer usualta) {
-        this.usualta = usualta;
+    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
     }
 
-    public Date getFmodi() {
-        return fmodi;
+    public Date getFechaModi() {
+        return fechaModi;
     }
 
-    public Integer getUsumodi() {
-        return usumodi;
+    public Integer getIdCiaUsuarioModi() {
+        return idCiaUsuarioModi;
     }
 
-    public void setUsumodi(Integer usumodi) {
-        this.usumodi = usumodi;
+    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
+        this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
     public Proyecto getProyecto() {
@@ -161,25 +160,25 @@ public class RtEstadosRentabilidad {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof RtEstadosRentabilidad)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         RtEstadosRentabilidad that = (RtEstadosRentabilidad) o;
-        return Objects.equals(getIdProyecto(), that.getIdProyecto()) &&
-                Objects.equals(getValorOferta(), that.getValorOferta()) &&
-                Objects.equals(getRentabilidadMinimaObjetivo(), that.getRentabilidadMinimaObjetivo()) &&
-                Objects.equals(getRentabilidadInicial(), that.getRentabilidadInicial()) &&
-                Objects.equals(getRentabilidadActualFinal(), that.getRentabilidadActualFinal()) &&
-                Objects.equals(getfAlta(), that.getfAlta()) &&
-                Objects.equals(getUsualta(), that.getUsualta()) &&
-                Objects.equals(getFmodi(), that.getFmodi()) &&
-                Objects.equals(getUsumodi(), that.getUsumodi()) &&
-                Objects.equals(getProyecto(), that.getProyecto()) &&
-                Objects.equals(getEmpleadoAlt(), that.getEmpleadoAlt()) &&
-                Objects.equals(getEmpleadoMod(), that.getEmpleadoMod());
+        return Objects.equals(idProyecto, that.idProyecto) &&
+                Objects.equals(valorOferta, that.valorOferta) &&
+                Objects.equals(rentabilidadMinimaObjetivo, that.rentabilidadMinimaObjetivo) &&
+                Objects.equals(rentabilidadInicial, that.rentabilidadInicial) &&
+                Objects.equals(rentabilidadActualFinal, that.rentabilidadActualFinal) &&
+                Objects.equals(fechaAlta, that.fechaAlta) &&
+                Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
+                Objects.equals(fechaModi, that.fechaModi) &&
+                Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
+                Objects.equals(proyecto, that.proyecto) &&
+                Objects.equals(empleadoAlt, that.empleadoAlt) &&
+                Objects.equals(empleadoMod, that.empleadoMod);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdProyecto(), getValorOferta(), getRentabilidadMinimaObjetivo(), getRentabilidadInicial(), getRentabilidadActualFinal(), getfAlta(), getUsualta(), getFmodi(), getUsumodi(), getProyecto(), getEmpleadoAlt(), getEmpleadoMod());
+        return Objects.hash(idProyecto, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, proyecto, empleadoAlt, empleadoMod);
     }
 
     @Override
@@ -190,10 +189,10 @@ public class RtEstadosRentabilidad {
                 ", rentabilidadMinimaObjetivo=" + rentabilidadMinimaObjetivo +
                 ", rentabilidadInicial=" + rentabilidadInicial +
                 ", rentabilidadActualFinal=" + rentabilidadActualFinal +
-                ", fAlta=" + fAlta +
-                ", usualta=" + usualta +
-                ", fmodi=" + fmodi +
-                ", usumodi=" + usumodi +
+                ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+                ", fechaModi=" + fechaModi +
+                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 ", proyecto=" + proyecto +
                 ", empleadoAlt=" + empleadoAlt +
                 ", empleadoMod=" + empleadoMod +

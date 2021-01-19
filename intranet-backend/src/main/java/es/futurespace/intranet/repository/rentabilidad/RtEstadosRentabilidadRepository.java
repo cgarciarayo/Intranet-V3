@@ -41,10 +41,10 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     @Modifying
     @Query(value = "UPDATE RtEstadosRentabilidad r SET r.valorOferta= :valOfer," +
             "r.rentabilidadMinimaObjetivo= :rentMinObjetivo,r.rentabilidadInicial=:rentIni," +
-            "r.rentabilidadActualFinal=:rentActualFinal,r.usumodi=:idUsuModi WHERE r.idProyecto = :idProyecto")
+            "r.rentabilidadActualFinal=:rentActualFinal,r.idCiaUsuarioModi=:idCiaUsuarioModi WHERE r.idProyecto = :idProyecto")
     void updateEstadosRent(@Param("idProyecto") long idProyecto, @Param("valOfer") BigDecimal valOfer,
                            @Param("rentMinObjetivo") BigDecimal rentMinObjetivo, @Param("rentIni") BigDecimal rentIni,
-                           @Param("rentActualFinal") BigDecimal rentActualFinal, @Param("idUsuModi") int idUsuModi);
+                           @Param("rentActualFinal") BigDecimal rentActualFinal, @Param("idCiaUsuarioModi") int idCiaUsuarioModi);
 
     // Obtiene la lista de estados de rentabilidad de todos los proyectos (incluido inactivos)
     @Query(value = "SELECT r.proyecto.id, r.proyecto.descripcion, r.proyecto.finicio, r.proyecto.ffin, " +

@@ -191,14 +191,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
             aux= rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto.intValue());
             if(aux== null){
-                estadosRentabilidad.setUsualta(empleado.getIdCiaEmpleado());
-                int idUsualta= estadosRentabilidad.getUsualta();
+                estadosRentabilidad.setIdCiaUsuarioAlta(empleado.getIdCiaEmpleado());
+                int idUsualta= estadosRentabilidad.getIdCiaUsuarioAlta();
                 rtEstadosRentabilidadRepository.saveEstadosRent(idProyecto,valOfer,rentMinObjetivo,
                         rentIni,rentActualFinal,idUsualta);
 
             }else{
-                estadosRentabilidad.setUsumodi(empleado.getIdCiaEmpleado());
-                int idUsuModi=estadosRentabilidad.getUsumodi();
+                estadosRentabilidad.setIdCiaUsuarioModi(empleado.getIdCiaEmpleado());
+                int idUsuModi=estadosRentabilidad.getIdCiaUsuarioModi();
                 rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto,valOfer,rentMinObjetivo,rentIni,
                         rentActualFinal,idUsuModi);
             }
