@@ -32,7 +32,7 @@
                   color="#026fc1"
                   class="white--text"
                   v-bind="attrs"
-                  @click="editedIndex = -1; clearValidations(); dialogAdd = true; "
+                  @click="editedIndex = -1;plantillaEvent = ''; plantillaPeriodic = ''; clearValidations(); dialogAdd = true; "
               >{{ $t('bAdd') }}
               </v-btn>
             </template>
@@ -44,7 +44,7 @@
             :headers="headers"
             :items="elements"
             :search="search"
-            :loading="this.elements.length === 0?true:false"
+            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="nombre"
             :footer-props="footerProps"
@@ -147,7 +147,7 @@
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 v-model="editedAlarm.fechaInicio"
-                                :rules="[rules.required, rules.notBeforeCurrentDate]"
+                                :rules="[rules.required, rules.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
                                 :label="$t('lInitialDate')"
                                 append-icon="event"
                                 readonly
@@ -177,7 +177,7 @@
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 v-model="editedAlarm.tiempoInicio"
-                                :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio)]"
+                                :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, true)]"
                                 append-icon="access_time"
                                 :label="$t('lInitialHour')"
                                 readonly
@@ -219,7 +219,7 @@
                           <v-text-field
                               :label="$t('lEmailColumns')"
                               v-model="editedAlarm.columnasEmail"
-                              :rules="[rules.required,rules.numeric]"
+                              :rules="[rules.requiredNumeric,rules.numeric]"
                           ></v-text-field>
                         </v-col>
                       </v-row>
@@ -241,11 +241,13 @@
                             cols="12"
                             md="12"
                         >
-                          <VueTrix
-                              :label="$t('lTemplate')"
-                              v-model="editedAlarm.plantilla"
-                              :placeholder="$t('lTemplatePlaceholder')"
-                          ></VueTrix>
+                          {{$t('lTemplate')}}
+                          <div>
+                          <quill-editor
+                              ref="textEditorPeriodicCreate"
+                              v-model="plantillaPeriodic"
+                          ></quill-editor>
+                          </div>
                         </v-col>
                       </v-row>
                     </v-container>
@@ -258,7 +260,7 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click=" editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click=" editedAlarm.plantilla = plantillaPeriodic; editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -317,11 +319,14 @@
                                 cols="12"
                                 md="12"
                             >
-                              <VueTrix
-                                  :label="$t('lTemplate')"
-                                  v-model="editedAlarm.plantilla"
-                                  :placeholder="$t('lTemplatePlaceholder')"
-                              ></VueTrix>
+                              {{$t('lTemplate')}}
+                              <div>
+                              <quill-editor
+                                  ref="textEditorEventCreate"
+                                  v-model="plantillaEvent"
+                              ></quill-editor>
+                              </div>
+
                             </v-col>
                           </v-row>
                         </v-container>
@@ -335,7 +340,7 @@
                         >
                           {{ $t('bCancel') }}
                         </v-btn>
-                        <v-btn color="#026fc1" @click="editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                        <v-btn color="#026fc1" @click="editedAlarm.plantilla = plantillaEvent; editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
                       </v-card-actions>
                     </v-card>
                   </v-form>
@@ -397,11 +402,14 @@
                             cols="12"
                             md="12"
                         >
-                          <VueTrix
-                              :label="$t('lTemplate')"
-                              v-model="editedAlarm.plantilla"
-                              :placeholder="$t('lTemplatePlaceholder')"
-                          ></VueTrix>
+                          {{$t('lTemplate')}}
+                          <div>
+                          <quill-editor
+                              ref="textEditorEventEdit"
+                              v-model="plantillaEventEdit"
+                          ></quill-editor>
+
+                          </div>
                         </v-col>
                       </v-row>
                     </v-container>
@@ -415,7 +423,7 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click="saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" @click="editedAlarm.plantilla = plantillaEventEdit; editItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -500,7 +508,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.fechaInicio"
-                                  :rules="[rules.required]"
+                                  :rules="[rules.required, rules.notBeforeCurrentDate(editedAlarm.fechaInicio, dirtyTextField)]"
                                   :label="$t('lInitialDate')"
                                   append-icon="event"
                                   readonly
@@ -511,7 +519,7 @@
                             <v-date-picker v-model="editedAlarm.fechaInicio" scrollable show-current>
                               <v-spacer></v-spacer>
                               <v-btn text color="primary" @click="modalDate = false">{{ $t('bCancel') }}</v-btn>
-                              <v-btn text color="primary" @click="$refs.dialogFecha.save(editedAlarm.fechaInicio)">{{ $t('bSave') }}</v-btn>
+                              <v-btn text color="primary" @click="dirtyTextField = true; $refs.dialogFecha.save(editedAlarm.fechaInicio)">{{ $t('bSave') }}</v-btn>
                             </v-date-picker>
                           </v-dialog>
                         </v-col>
@@ -530,7 +538,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.tiempoInicio"
-                                  :rules="[rules.required]"
+                                  :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, dirtyTextField)]"
                                   append-icon="access_time"
                                   :label="$t('lInitialHour')"
                                   readonly
@@ -545,7 +553,7 @@
                             >
                               <v-spacer></v-spacer>
                               <v-btn text color="primary" @click="modalTime = false">{{ $t('bCancel') }}</v-btn>
-                              <v-btn text color="primary" @click="$refs.dialogTiempo.save(editedAlarm.tiempoInicio)">{{ $t('bSave') }}</v-btn>
+                              <v-btn text color="primary" @click="dirtyTextField = true; $refs.dialogTiempo.save(editedAlarm.tiempoInicio)">{{ $t('bSave') }}</v-btn>
                             </v-time-picker>
                           </v-dialog>
                         </v-col>
@@ -572,7 +580,7 @@
                           <v-text-field
                               :label="$t('lEmailColumns')"
                               v-model="editedAlarm.columnasEmail"
-                              :rules="[rules.required,rules.numeric]"
+                              :rules="[rules.requiredNumeric,rules.numeric]"
                           ></v-text-field>
                         </v-col>
                       </v-row>
@@ -594,11 +602,13 @@
                             cols="12"
                             md="12"
                         >
-                          <VueTrix
-                              :label="$t('lTemplate')"
-                              v-model="editedAlarm.plantilla"
-                              :placeholder="$t('lTemplatePlaceholder')"
-                          ></VueTrix>
+                          {{$t('lTemplate')}}
+                          <div>
+                          <quill-editor
+                              ref="textEditorPeriodicEdit"
+                              v-model="plantillaPeriodicEdit"
+                          ></quill-editor>
+                          </div>
                         </v-col>
                       </v-row>
                     </v-container>
@@ -608,10 +618,13 @@
                     <v-btn color="secondary" @click="
                       clearValidations()
                       editedAlarm = Object.assign({}, defaultAlarm)
-                      dialogPeriodicEdit = false"
+                      dialogPeriodicEdit = false
+                      dirtyTextField = false"
                     >
                       {{ $t('bCancel') }}</v-btn>
-                    <v-btn color="#026fc1" class="white--text" @click="editItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="#026fc1" class="white--text" @click="
+                    editedAlarm.plantilla = plantillaPeriodicEdit
+                    editItemConfirm()">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -664,7 +677,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="item.fechaBaja?true:false"
+                    :disabled="!!item.fechaBaja"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -679,7 +692,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'error'"
-                    :disabled="item.fechaBaja?true:false"
+                    :disabled="!!item.fechaBaja"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -703,13 +716,17 @@
 </template>
 
 <script>
+import 'quill/dist/quill.core.css'
+import 'quill/dist/quill.snow.css'
+import 'quill/dist/quill.bubble.css'
 import { alarmaService } from '@/services/mantenimiento/alarma.service.js'
 import validations from '@/mixins/validations'
-import VueTrix from 'vue-trix'
+import { quillEditor } from 'vue-quill-editor'
+
 
 export default {
   components: {
-    VueTrix
+    quillEditor
   },
   data () {
     return {
@@ -718,10 +735,22 @@ export default {
       dialogAdd: false,
       dialogEventEdit: false,
       dialogPeriodicEdit: false,
+
+      //Validations of the 4 forms
       validFormEvent: false,
       validFormPeriodic: false,
       validFormPeriodicEdit: false,
       validFormEventEdit: false,
+
+      // Templates of the 4 forms
+      plantillaPeriodic: '',
+      plantillaPeriodicEdit: '',
+      plantillaEvent: '',
+      plantillaEventEdit: '',
+
+      // Variable dirty in text-field in date
+      dirtyTextField: false,
+
       elements: [],
       modalTime: false,
       modalDate: false,
@@ -805,10 +834,14 @@ export default {
       let fechaAuxiliar = new Date(Date.parse(item.fechaInicio))
       this.editedAlarm.fechaInicio = fechaAuxiliar.getFullYear() + '-' + (fechaAuxiliar.getMonth() + 1) +'-' + fechaAuxiliar.getDate()
       this.editedAlarm.tiempoInicio = fechaAuxiliar.getHours() + ':' + fechaAuxiliar.getMinutes()
-      if(this.editedAlarm.tipoAlarma)
+      if(this.editedAlarm.tipoAlarma) {
+        this.plantillaPeriodicEdit = item.plantilla
         this.dialogPeriodicEdit = true
-      else
+      }
+      else {
+        this.plantillaEventEdit = item.plantilla
         this.dialogEventEdit = true
+      }
     },
     /**
      * Elimina un registro de la tabla y muestra un mensaje de error o de confirmacion de la eliminacion
@@ -855,7 +888,18 @@ export default {
      * Metodo que cambia el estado de la alarma en la BBDD
      */
     changeEstado(item){
-      console.log(item)
+      //console.log('Estado alarma', item.estado)
+      alarmaService.updateAlarma(item)
+          .then((response) => {
+            //console.log(response)
+            this.getAlarms(this.filterActive)
+            this.showSuccessMessage(this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
+          })
+
     },
     /**
      * Cierra el dialogo de guardar/editar un registro
@@ -878,7 +922,7 @@ export default {
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
     deleteItemConfirm () {
-      console.log(this.editedAlarm)
+      //console.log(this.editedAlarm)
       this.deleteAlarm()
       this.closeDelete()
     },
@@ -887,7 +931,7 @@ export default {
      */
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedAlarm)
+        //console.log(this.editedAlarm)
         this.sendAlarm()
         this.close()
         this.closeDialogs()
@@ -898,6 +942,7 @@ export default {
         this.sendAlarm()
         this.close()
         this.closeDialogs()
+        this.dirtyTextField = false
       }
     },
     /**
@@ -916,7 +961,7 @@ export default {
       alarmaService.retrieveAlarmas(filterActive)
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
+            //console.log(this.elements)
           })
           .catch((error) => {
             console.log(error)
@@ -930,7 +975,7 @@ export default {
     deleteAlarm () {
       alarmaService.deleteAlarma(this.editedAlarm.idAlarma)
           .then((response) => {
-            console.log(response)
+            //console.log(response)
             this.getAlarms(this.filterActive)
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
@@ -943,12 +988,11 @@ export default {
      * Metodo que llama al servicio de guardar o ediatr un tipo de proyecto en funcion de si se esstá en la ventana de guardar o de editar
      */
     sendAlarm () {
-      let fechaAuxiliar = Date.parse(this.editedAlarm.fechaInicio + " " + this.editedAlarm.tiempoInicio)
-      this.editedAlarm.fechaInicio = fechaAuxiliar
+      this.editedAlarm.fechaInicio = Date.parse(this.editedAlarm.fechaInicio + " " + this.editedAlarm.tiempoInicio)
       if (this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then((response) => {
-              console.log(response)
+              //console.log(response)
               this.getAlarms(this.filterActive)
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
@@ -959,12 +1003,12 @@ export default {
       } else {
         alarmaService.updateAlarma(this.editedAlarm)
             .then((response) => {
-              console.log(response)
+              //(response)
               this.getAlarms(this.filterActive)
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
             .catch((error) => {
-              console.log(error)
+             console.log(error)
               this.showErrorMessage()
             })
       }

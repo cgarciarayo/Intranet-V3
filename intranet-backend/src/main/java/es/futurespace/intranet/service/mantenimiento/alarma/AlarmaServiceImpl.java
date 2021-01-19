@@ -179,6 +179,7 @@ public class AlarmaServiceImpl implements AlarmaService{
         //We set the date and idCiaBaja to put it into the database
         alarma.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
         alarma.setFechaBaja(new Date(System.currentTimeMillis()));
+        alarma.setEstado(false);
         if(alarma.getTipoAlarma()){ //If the alarm is periodic
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it

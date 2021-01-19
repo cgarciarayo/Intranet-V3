@@ -15,7 +15,7 @@ import java.util.List;
 @Repository
 @Transactional
 public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
-    @Query("SELECT alarma FROM AlAlarmas alarma WHERE (alarma.fechaBaja IS NULL) AND (alarma.periodicidad > 0) AND (alarma.estado = true)")
+    @Query("SELECT alarma FROM AlAlarmas alarma WHERE (alarma.fechaBaja IS NULL) AND (alarma.periodicidad > 0)")
     List<AlAlarmas> findAllActiveHilo();
 
     @Modifying

@@ -208,6 +208,7 @@ public class AlarmaController {
         }
     }
 
+
     /**
      * Metodo que maneja la excepcion de IntranetExcepcion, y cambia el httpStatus en funcion de que error de, retornando la respuesta pertinente
      * @param e La IntranetExcepcion encontrada

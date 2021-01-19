@@ -6,9 +6,9 @@ import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
+import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
-//import es.futurespace.intranet.service.mantenimiento.dummy.ImputacionesHoraService;
 import es.futurespace.intranet.service.mantenimiento.EmpleadosService;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -72,8 +72,7 @@ public class AlarmaPeriodicaManager {
      */
     @PostConstruct
     public void init(){
-        //Comentado hasta comprobar que las alarmas envian correos
-      /*  String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+      String userLoggedIn = SecurityUtils.getCurrentUserLogin();
        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActiveHilo();
         if(alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()){
             for(AlAlarmas alarma : alarmasListEncendidas)
@@ -82,7 +81,6 @@ public class AlarmaPeriodicaManager {
         }
         else
             log.info("[{}] No hay alarmas activas",userLoggedIn);
-        */
     }
 
     /**
@@ -118,9 +116,10 @@ public class AlarmaPeriodicaManager {
         Calendar aux = Calendar.getInstance(); // Calendar used to give information to the log
         aux.setTimeInMillis(proximoEnvio);
 
-        log.info("\t\tEl proximo envio de \"{}\" se realizara el {}/{}/{} a las {}:{}",
-                alarma.getAsunto(), aux.get(Calendar.DAY_OF_MONTH), aux.get(Calendar.MONTH) + 1,
+        log.info("\t\tEl proximo envio de \"{}\" {} se realizara el {}/{}/{} a las {}:{}",
+                alarma.getAsunto(), alarma.getEstado()? "si" : "no" ,aux.get(Calendar.DAY_OF_MONTH), aux.get(Calendar.MONTH) + 1,
                 aux.get(Calendar.YEAR), aux.get(Calendar.HOUR), aux.get(Calendar.MINUTE));
+        log.info("Estado de la alarma {}: {}", alarma.getNombre(), alarma.getEstado());
 
         // Finally we put the thread to sleep
         try{
@@ -151,8 +150,9 @@ public class AlarmaPeriodicaManager {
                 long tiempoDormido = (diff > 0) ? periodoEnMilis - (diff % periodoEnMilis) : abs(diff);
                 log.debug("Activando alarma " + alarma.toString());
 
-                await(tiempoDormido, alarma); // We put to sleep the thread
-                    while (alarma.getFechaBaja() == null && alarma.getEstado() && alarma.getTipoAlarma()) {
+                while(alarma.getFechaBaja() == null) {
+                    await(tiempoDormido, alarma); // We put to sleep the thread
+                    while (alarma.getEstado()) {
                         String consultaStr = alarma.getConsulta();
                         log.info("Query que se ejecutará: " + consultaStr);
 
@@ -169,9 +169,10 @@ public class AlarmaPeriodicaManager {
                         } catch (Exception exception) {
                             log.error("Exeption", exception);
                         } finally {
-                            await(periodoEnMilis, alarma);
+                            await(periodoEnMilis, alarma); // We put the thread again to sleep
                         }
-                    }// End of the while, we repeat process until alarm is off, discharged or we terminate the thread
+                    }// End of the while, we repeat process until alarm is off or terminated
+                }// End of the outer while, we repeat until alarm is discharged or terminated
             }
         }.start();
     }
@@ -553,6 +554,7 @@ public class AlarmaPeriodicaManager {
                         mailSender.sendMassEmail(emails, "", alarma.getAsunto(), alarma.getPlantilla());
                         log.info("Enviado correctamente mail recordatorio rellenar IA a :" + emails);
                         emails = new ArrayList<>(); //Let the garbage collector take care of this memory leak
+                        // We dont reset count
                     }catch(MessagingException messagingException){
                         log.error( ERROR_IN_ALARM + alarma.getNombre());
                         throw new RuntimeException(messagingException);

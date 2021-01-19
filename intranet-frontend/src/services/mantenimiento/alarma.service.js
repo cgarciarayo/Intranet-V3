@@ -4,7 +4,7 @@ export const alarmaService = {
     retrieveAlarmas,
     addAlarma,
     deleteAlarma,
-    updateAlarma
+    updateAlarma,
 }
 
 // executes the request to get all Alarmas
