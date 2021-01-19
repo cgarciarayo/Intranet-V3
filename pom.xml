@@ -6,11 +6,7 @@
 
     <groupId>es.futurespace.intranet</groupId>
     <artifactId>Intranet</artifactId>
-    <version>1.0-SNAPSHOT</version>
-    <modules>
-        <module>intranet-frontend</module>
-        <module>intranet-backend</module>
-    </modules>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
 
     <name>Intranet-V3</name>
@@ -27,6 +23,10 @@
         <java.version>1.8</java.version>
     </properties>
 
+    <modules>
+        <module>intranet-frontend</module>
+        <module>intranet-backend</module>
+    </modules>
     <dependencies>
         <dependency>
             <groupId>org.apache.maven</groupId>
@@ -35,29 +35,6 @@
         </dependency>
     </dependencies>
 
-    <profiles>
-        <profile>
-            <id>dev</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <properties>
-                <activatedProperties>dev</activatedProperties>
-            </properties>
-        </profile>
-        <profile>
-            <id>pre</id>
-            <properties>
-                <activatedProperties>pre</activatedProperties>
-            </properties>
-        </profile>
-
-        <profile>
-            <id>pro</id>
-            <properties>
-                <activatedProperties>pro</activatedProperties>
-            </properties>
-        </profile>
-    </profiles>
-
+    <build>
+    </build>
 </project>
