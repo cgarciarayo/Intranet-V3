@@ -125,7 +125,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "WHERE(idCiaEmpleado = :idCiaEmpleado);", nativeQuery = true)
   Integer findVacationsTotalAvailableEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-  @Query(value = "SELECT e.diasVacaciones FROM EM_EMPLEADOS e " +
+  @Query(value = "SELECT e.diasVacacionesPresente FROM EM_EMPLEADOS e " +
           "WHERE(idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
   Integer findNumPendingVacationsEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
