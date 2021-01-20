@@ -219,11 +219,18 @@
                             cols="12"
                             md="4"
                         >
-                          <v-text-field
-                              :label="$t('lEmailColumn')"
-                              v-model="editedAlarm.columnasEmail"
-                              :rules="[rules.requiredNumeric,rules.numeric]"
-                          ></v-text-field>
+                          <v-tooltip max-width="600px" top>
+                            <template v-slot:activator="{ on, attrs}">
+                              <v-text-field
+                                  v-on="on"
+                                  v-bind="attrs"
+                                  :label="$t('lEmailColumn')"
+                                  v-model="editedAlarm.columnasEmail"
+                                  :rules="[rules.requiredNumeric,rules.numeric]"
+                              ></v-text-field>
+                            </template>
+                            <span>{{tooltipColumnaEmail}}</span>
+                          </v-tooltip>
                         </v-col>
                       </v-row>
                       <v-divider></v-divider>
@@ -614,11 +621,18 @@
                             cols="12"
                             md="4"
                         >
-                          <v-text-field
-                              :label="$t('lEmailColumn')"
-                              v-model="editedAlarm.columnasEmail"
-                              :rules="[rules.requiredNumeric,rules.numeric]"
-                          ></v-text-field>
+                          <v-tooltip max-width="600px" top>
+                            <template v-slot:activator="{ on, attrs}">
+                            <v-text-field
+                                v-on="on"
+                                v-bind="attrs"
+                                :label="$t('lEmailColumn')"
+                                v-model="editedAlarm.columnasEmail"
+                                :rules="[rules.requiredNumeric,rules.numeric]"
+                            ></v-text-field>
+                            </template>
+                            <span>{{tooltipColumnaEmail}}</span>
+                          </v-tooltip>
                         </v-col>
                       </v-row>
                       <v-divider></v-divider>
@@ -816,7 +830,7 @@ export default {
         consulta: '',
         descripcion: '',
         tipoNotificacion: '',
-        periodicidad: 0,
+        periodicidad: null,
         idCiaUsuarioAlta: 0,
         fechaAlta: '',
         idCiaUsuarioModi: 0,
@@ -825,7 +839,7 @@ export default {
         fechaBaja: null,
         fechaInicio: '',
         tiempoInicio: '',
-        columnasEmail: 0,
+        columnasEmail: null,
         asunto: '',
         plantilla: '',
         estado: false,
@@ -846,7 +860,7 @@ export default {
         consulta: '',
         descripcion: '',
         tipoNotificacion: '',
-        periodicidad: 0,
+        periodicidad: null,
         idCiaUsuarioAlta: 0,
         fechaAlta: '',
         idCiaUsuarioModi: 0,
@@ -855,7 +869,7 @@ export default {
         fechaBaja: null,
         fechaInicio: '',
         tiempoInicio: '',
-        columnasEmail: 0,
+        columnasEmail: null,
         asunto: '',
         plantilla: '',
         estado: false, //Si esta on o off
@@ -888,7 +902,10 @@ export default {
             ]
         },
         placeholder: ''
-      }
+      },
+
+      //Help toolTipo for EmailColumn
+      tooltipColumnaEmail : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si TX_EMAIL se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si TX_EMAIL se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente'
     }
   },
   methods: {
