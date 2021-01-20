@@ -254,6 +254,7 @@
                           {{$t('lEmailTemplate')}}
                           <div>
                           <quill-editor
+                              :options="quillOptions"
                               ref="textEditorPeriodicCreate"
                               v-model="plantillaPeriodic"
                           ></quill-editor>
@@ -342,6 +343,7 @@
                               {{$t('lEmailTemplate')}}
                               <div>
                               <quill-editor
+                                  :options="quillOptions"
                                   ref="textEditorEventCreate"
                                   v-model="plantillaEvent"
                               ></quill-editor>
@@ -435,6 +437,7 @@
                           {{$t('lEmailTemplate')}}
                           <div>
                           <quill-editor
+                              :options="quillOptions"
                               ref="textEditorEventEdit"
                               v-model="plantillaEventEdit"
                           ></quill-editor>
@@ -646,6 +649,7 @@
                           {{$t('lEmailTemplate')}}
                           <div>
                           <quill-editor
+                              :options="quillOptions"
                               ref="textEditorPeriodicEdit"
                               v-model="plantillaPeriodicEdit"
                           ></quill-editor>
@@ -862,7 +866,29 @@ export default {
         this.$t('lCreatedProject'),
         this.$t('lModifiedIA'),
         this.$t('lRejectedIA'),
-      ]
+      ],
+
+      // Custom toolbar for quilleditor
+      quillOptions: {
+        modules: {
+            toolbar: [
+              ['bold', 'italic', 'underline', 'strike'],
+              ['blockquote', 'code-block'],
+              [{ 'header': 1 }, { 'header': 2 }],
+              [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+              [{ 'script': 'sub' }, { 'script': 'super' }],
+              [{ 'indent': '-1' }, { 'indent': '+1' }],
+              [{ 'direction': 'rtl' }],
+              [{ 'size': ['small', false, 'large', 'huge'] }],
+              [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+              [{ 'color': [] }, { 'background': [] }],
+              [{ 'align': [] }],
+              ['clean'],
+              ['link']
+            ]
+        },
+        placeholder: ''
+      }
     }
   },
   methods: {
