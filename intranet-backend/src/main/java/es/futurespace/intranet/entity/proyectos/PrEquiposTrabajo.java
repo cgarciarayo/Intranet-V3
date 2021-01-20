@@ -1,0 +1,174 @@
+package es.futurespace.intranet.entity.proyectos;
+
+
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import org.hibernate.annotations.Type;
+
+import javax.persistence.*;
+import java.sql.Date;
+import java.util.Objects;
+
+
+import javax.validation.constraints.NotNull;
+import java.io.Serializable;
+
+
+
+@Entity
+@Table(name = "PR_EQUIPOS_TRABAJO")
+public class PrEquiposTrabajo implements Serializable{
+
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @Type(type = "integer")
+    @Column(name = "idEquipoTrabajo", length = 11, nullable = false)
+    @GeneratedValue(strategy=GenerationType.AUTO)
+    private Integer idEquipoTrabajo;
+
+    @ManyToOne
+    @JoinColumn(name="idCiaEmpleado",referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados empleado;
+
+    @ManyToOne
+    @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "ID_PROYECTO")
+    private Proyecto proyecto;
+
+    @Column (name="fechaInicio")
+    private Date fechaInicio;
+
+
+    @Column (name="fechaFin")
+    private Date fechaFin;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name="fechaAlta", nullable = false)
+    private java.util.Date fechaAlta;
+
+    @NotNull
+    @Type(type="integer")
+    @Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
+    private Integer idCiaUsuarioAlta;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name="fechaModi")
+    private java.util.Date fechaModi;
+
+    @Type(type="integer")
+    @Column(name="idCiaUsuarioModi", length = 4)
+    private Integer idCiaUsuarioModi;
+
+    @Type(type="integer")
+    @Column(name="dedicacion", length = 3)
+    private Integer dedicacion;
+
+
+
+    public PrEquiposTrabajo(){}
+
+    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, Proyecto proyecto, Date fechaInicio, Date fechaFin, java.util.Date fechaAlta, Integer idCiaUsuarioAlta,
+                            Date fechaModi, Integer idCiaUsuarioModi, Integer dedicacion){
+
+        this.idEquipoTrabajo=idEquipoTrabajo;
+        this.empleado=empleado;
+        this.proyecto=proyecto;
+        this.fechaInicio=fechaInicio;
+        this.fechaFin=fechaFin;
+        this.fechaAlta=fechaAlta;
+        this.idCiaUsuarioAlta=idCiaUsuarioAlta;
+        this.idCiaUsuarioModi=idCiaUsuarioModi;
+        this.fechaModi=fechaModi;
+        this.dedicacion=dedicacion;
+    }
+    public PrEquiposTrabajo (PrEquiposTrabajo cmproyectosEmpleados){
+        this.idEquipoTrabajo = cmproyectosEmpleados.idEquipoTrabajo;
+        this.empleado = cmproyectosEmpleados.empleado;
+        this.proyecto = cmproyectosEmpleados.proyecto;
+        this.fechaInicio = cmproyectosEmpleados.fechaInicio;
+        this.fechaFin = cmproyectosEmpleados.fechaFin;
+        this.dedicacion=cmproyectosEmpleados.dedicacion;
+        this.idCiaUsuarioAlta = cmproyectosEmpleados.idCiaUsuarioAlta;
+        this.idCiaUsuarioModi = cmproyectosEmpleados.idCiaUsuarioModi;
+        this.fechaAlta = cmproyectosEmpleados.fechaAlta;
+        this.fechaModi = cmproyectosEmpleados.fechaModi;
+    }
+
+    public Integer getIdEquipoTrabajo(){return idEquipoTrabajo;}
+
+    public void setIdProyectoEmpleado(Integer idProyectoEmpleado){ this.idEquipoTrabajo=idProyectoEmpleado;}
+
+    public EmEmpleados getEmpleado(){ return empleado; }
+
+    public void setEmpleado(EmEmpleados empleado){ this.empleado = empleado; }
+
+    public Proyecto getProyecto(){ return proyecto; }
+
+    public void setProyecto(Proyecto proyecto){ this.proyecto = proyecto; }
+
+    public Date getFechaInicio(){return fechaInicio;}
+
+    public void setFechaInicio(Date fechaInicio){this.fechaInicio=fechaInicio;}
+
+    public Date getFechaFin(){return fechaFin;}
+
+    public void setFechaFin(Date fechaFin){this.fechaFin=fechaFin;}
+
+    public java.util.Date getFechaAlta(){return fechaAlta;}
+
+    public void setFechaAlta(java.util.Date fechaAlta){this.fechaAlta=fechaAlta;}
+
+    public Integer getIdCiaUsuarioAlta(){return idCiaUsuarioAlta;}
+
+    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta){this.idCiaUsuarioAlta=idCiaUsuarioAlta;}
+
+    public java.util.Date getFechaModi(){return fechaModi;}
+
+    public void setFechaModi(java.util.Date fechaModi){this.fechaModi=fechaModi;}
+
+    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi){this.idCiaUsuarioModi=idCiaUsuarioModi;}
+
+    public Integer getIdCiaUsuarioModi(){return idCiaUsuarioModi;}
+
+    public Integer getDedicacion(){return dedicacion;}
+
+    public void setDedicacion(Integer dedicacion){this.dedicacion=dedicacion;}
+
+    public String toString(){
+
+        return "EmpleadosProyecto{"+
+                "idPoryecto empleado="+ idEquipoTrabajo+
+                "id_empleado=" + empleado.getIdEmpleado()+
+                ", id_proyecto=" + proyecto.getId() +
+                ",fecha inicio=" + fechaInicio+
+                ",fecha fin=" + fechaFin +
+                ",idCiausuarioAlta=" +idCiaUsuarioAlta+
+                ",fecha alta=" +fechaAlta+
+                ",idCiaUsuarioModi=" +idCiaUsuarioModi+
+                ",fechaModi=" + fechaModi+
+                ",porcentaje=" +dedicacion+
+                "}";
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getIdEquipoTrabajo(), getEmpleado(), getProyecto(), getFechaInicio(), getFechaFin(),
+                getIdCiaUsuarioAlta(), getIdCiaUsuarioModi(), getFechaAlta(), getFechaModi(),getDedicacion());
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {return true;}
+        if (!(obj instanceof PrEquiposTrabajo)) return false;
+        PrEquiposTrabajo that = (PrEquiposTrabajo) obj;
+        return getIdEquipoTrabajo().equals(that.getIdEquipoTrabajo()) &&
+                getEmpleado().equals(that.getEmpleado()) &&
+                getProyecto().equals(that.getProyecto()) &&
+                getFechaInicio().equals(that.getFechaInicio()) &&
+                getFechaFin().equals(that.getFechaFin()) &&
+                getFechaAlta().equals(that.getFechaAlta()) &&
+                getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
+                getFechaModi().equals(that.getFechaModi()) &&
+                getIdCiaUsuarioModi().equals(that.getIdCiaUsuarioModi()) &&
+                getDedicacion().equals(that.getDedicacion());
+    }
+}

@@ -23,7 +23,7 @@ import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.repository.proyectos.ProyectosEmpleadosRepository;
+import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
@@ -75,7 +75,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     private Environment env;
 
     @Autowired
-    private ProyectosEmpleadosRepository proyectosEmpleadosRepository;
+    private EquiposTrabajoRepository equiposTrabajoRepository;
 
     @Autowired
     private ImputacionHorasRepository imputacionHorasRepository;
@@ -90,7 +90,7 @@ public class ProyectoServiceImpl implements ProyectoService {
     private ValidadoresRepository validadoresRepository;
 
     @Autowired
-    private ProyectosEmpleadosService proyectosEmpleadosService;
+    private EquiposTrabajoService equiposTrabajoService;
 
 //    @Inject
 //    private AlarmaEventoManager alarmaEventoManager;
@@ -243,13 +243,13 @@ public class ProyectoServiceImpl implements ProyectoService {
                 Map<String, List<String>> equipo = proyectoDTO.getEquipo();
                 if(equipo.containsKey("0")){
                     for ( Map.Entry<String, List<String>> entry : equipo.entrySet()) {
-                       List<Mail> nuevosmpleadosEquipoTrabajoResponse = proyectosEmpleadosService.asignarEquipoTrabajo(entry.getValue(), proyectoDTO.getProyecto().getId());
-                       mapaCorreos.put("equipoTrabajo",nuevosmpleadosEquipoTrabajoResponse);
+                       //List<Mail> nuevosmpleadosEquipoTrabajoResponse = equiposTrabajoService.asignarEquipoTrabajo(entry.getValue(), proyectoDTO.getProyecto().getId());
+                       //mapaCorreos.put("equipoTrabajo",nuevosmpleadosEquipoTrabajoResponse);
                     }
                 } else {
                     for ( Map.Entry<String, List<String>> entry : equipo.entrySet()) {
-                        List<Mail> nuevosmpleadosEquipoTrabajoResponse = proyectosEmpleadosService.asignarEquipoTrabajo(entry.getValue(), parseInt(entry.getKey()));
-                        mapaCorreos.put("equipoTrabajo",nuevosmpleadosEquipoTrabajoResponse);
+                        //List<Mail> nuevosmpleadosEquipoTrabajoResponse = equiposTrabajoService.asignarEquipoTrabajo(entry.getValue(), parseInt(entry.getKey()));
+                        //mapaCorreos.put("equipoTrabajo",nuevosmpleadosEquipoTrabajoResponse);
                     }
                 }
 
@@ -800,7 +800,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] - projectWithAnalysts", trid);
 
         boolean hasAnalysts = false;
-        boolean projectWithAnalysts = proyectosEmpleadosRepository.areAnalystsInProject(puestosAnalysts, idP);
+        boolean projectWithAnalysts = equiposTrabajoRepository.areAnalystsInProject(puestosAnalysts, idP);
 
         boolean iaProjectWithAnalysts = imputacionHorasRepository.areAnalystsInProject(puestosAnalysts, idP);
 
