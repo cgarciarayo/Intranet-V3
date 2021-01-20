@@ -84,7 +84,7 @@ public interface ProyectoRepository extends JpaRepository<Proyecto, Integer> {
     @Query(value = "SELECT DISTINCT p.proyectopadre.id FROM Proyecto p")
     List<Integer> getIdsPadres();
 
-    @Query(value="SELECT p FROM Proyecto p WHERE p.id=:idP")
+    @Query(value="SELECT p FROM Proyecto p WHERE p.id=:idProyecto")
     Proyecto getProyectoById(@Param("idProyecto") Long idProyecto);
 
 
