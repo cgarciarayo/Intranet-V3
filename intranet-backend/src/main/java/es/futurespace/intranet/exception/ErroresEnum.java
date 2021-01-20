@@ -55,6 +55,11 @@ public enum ErroresEnum {
     N_REVISION_NOT_NULL("1310","NRevision no puede ser nulo"),
     ID_RESPONSABLE_COMERCIAL_NOT_NULL("1311","ID del responsable comercial no puede ser nulo"),
     OFERTA_NOT_FOUND("1312", "Oferta no encontrada"),
+    INVALID_ID_PROYECT("1313","invalid id proyect"),
+    ID_PROYECT_NULL("1314","id proyect null"),
+    FECHA_INICIO_NULL("1315","null start date"),
+    FECHA_FIN_NULL("1316","null end date"),
+    DEDICACION_NULL("1317","null percentage of dedication"),
 
     InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
     InvalidClientId("1301","Código de Cliente no válido"),
@@ -220,6 +225,8 @@ public enum ErroresEnum {
     INVALID_EMPLOYEE_CODE_LIST("1722", "Invalid employee code list"),
     EM_ROLES_EMPLEADO_ALREADY_EXISTS("1723", "Rol-Empleado relation already exits"),
     EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
+    ID_CIA_EMPLOYEE_NULL("1725","Id Cia employee null"),
+    INVALID_ID_EMPLOYEE("1726","invalid idCia employee"),
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),
