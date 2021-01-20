@@ -29,6 +29,7 @@ import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
+import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadProyectoValidationsService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -62,8 +63,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.sql.Date;
 import java.util.*;
-
-import static java.lang.Integer.parseInt;
 
 /** Clase que implementa los metodos de la interfaz ProyectoService (metodos relacionados con la interfaz de proyecto) */
 @Service
@@ -116,6 +115,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Autowired
     private RentabilidadService rentabilidadService;
+
+    @Autowired
+    private EstadosRentabilidadService estadosRentabilidadService;
 
     @Autowired
     private EjecucionesService ejecucionesService;
@@ -272,7 +274,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             /////// Guardado Estados Rentabilidad ///////
             if(estadosRentabilidad != null){
-                List<Mail> correosEstadosRentabilidad = rentabilidadService.saveEstadosRentabilidad(estadosRentabilidad,cambioEstado,proyectoDTO.getProyecto().getEstadopro().getNombre());
+                List<Mail> correosEstadosRentabilidad = estadosRentabilidadService.saveEstadosRentabilidad(estadosRentabilidad,cambioEstado,proyectoDTO.getProyecto().getEstadopro().getNombre());
                 mapaCorreos.put("EstadosRentabilidad",correosEstadosRentabilidad);
             }
             log.info("Estados de Rentabilidad modificados correctamente");
@@ -280,7 +282,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             //En el caso de que sea un proyecto hijo, calcular la rentabilidad actual-final del padre como la media de sus hijos */
             long idPadre = proyectoDTO.getProyecto().getProyectopadre().getId();
             if(idPadre!=0 && estadosRentabilidad != null){
-                List<Mail> correoPadre = rentabilidadService.rentabilidadActualFinalPadre(proyectoDTO);
+                List<Mail> correoPadre = estadosRentabilidadService.rentabilidadActualFinalPadre(proyectoDTO);
                 mapaCorreos.put("RentabilidadFinalPadre",correoPadre);
             }
             log.info("Rentabilidad Final del proyecto padre modificada correctamente");
@@ -1125,7 +1127,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         panelProyectoDTO.setCosteHora(rentabilidadService.getCosteHora(Long.valueOf(idProyecto)));
         panelProyectoDTO.setNumOfertas(ofertasService.findByProyecto(idProyecto, SecurityUtils.getCurrentUserLogin()));
         panelProyectoDTO.setGetPeriodo(rentabilidadService.getPeriodo(Long.valueOf(idProyecto)));
-        panelProyectoDTO.setPadre(rentabilidadService.getPadre(Long.valueOf(idProyecto)));
+        panelProyectoDTO.setPadre(estadosRentabilidadService.getPadre(Long.valueOf(idProyecto)));
         panelProyectoDTO.setTiposGestorDocumental(tiposGestorDocumentalService.getAllTiposGestorDocumental(trid));
         panelProyectoDTO.setProjectWithAnalysts(rentabilidadService.projectWithAnalysts(idProyecto));
         return panelProyectoDTO;

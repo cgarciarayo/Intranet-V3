@@ -2,15 +2,11 @@ package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
 import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.ia.ImputacionHoras;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.exception.ErroresEnum;
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
@@ -19,8 +15,6 @@ import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
-import es.futurespace.intranet.utils.Mail;
-import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -33,7 +27,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -43,13 +36,7 @@ import javax.persistence.Query;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
-import java.sql.Timestamp;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
-
-import static es.futurespace.intranet.utils.enums.EstadoIAEnum.PENDIENTE;
-import static es.futurespace.intranet.utils.enums.EstadoIAEnum.RECHAZADO;
 
 @Service
 public class RentabilidadServiceImpl implements RentabilidadService {
@@ -98,179 +85,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Autowired
     private Environment env;
 
-
-    /** Metodo que se utiliza para guardar o editar los estados de rentabilidad de un proyecto
-     * @ Return devuelve una lista del tipo correo con los correos que tiene que mandar el servicio de envio de correos*/
-    @Transactional(rollbackFor = Exception.class)
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_RESP_COMERCIAL, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_ADMINIQA')")
-    public List<Mail> saveEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad,
-                                              boolean cambioEstado, String estado) throws Exception {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - saveEstadosRentabilidad", trid);
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        RtEstadosRentabilidad aux;
-        List<Mail> correos = new ArrayList<>();
-
-        try {
-            Integer idProyecto = estadosRentabilidad.getIdProyecto();
-            BigDecimal valOfer = estadosRentabilidad.getValorOferta();
-            BigDecimal rentMinObjetivo = estadosRentabilidad.getRentabilidadMinimaObjetivo();
-            BigDecimal rentIni = estadosRentabilidad.getRentabilidadInicial();
-            BigDecimal rentActualFinal = estadosRentabilidad.getRentabilidadActualFinal();
-
-            //Rellenamos el usuario que da de alta el estado de rentabilidad o que lo modifica
-
-            aux= rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto);
-            if(aux== null){
-                estadosRentabilidad.setIdCiaUsuarioAlta(empleado.getIdCiaEmpleado());
-                int idUsualta= estadosRentabilidad.getIdCiaUsuarioAlta();
-                rtEstadosRentabilidadRepository.saveEstadosRent(idProyecto,valOfer,rentMinObjetivo,
-                        rentIni,rentActualFinal,idUsualta);
-
-            }else{
-                estadosRentabilidad.setIdCiaUsuarioModi(empleado.getIdCiaEmpleado());
-                int idUsuModi=estadosRentabilidad.getIdCiaUsuarioModi();
-                rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto,valOfer,rentMinObjetivo,rentIni,
-                        rentActualFinal,idUsuModi);
-            }
-
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(ErroresEnum.RenEjecucionDataValidation);
-        }
-
-        try {
-            Proyecto p = proyectoRepo.findById(estadosRentabilidad.getIdProyecto()).orElse(null);
-
-            /* Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
-            a la rentabilidad mínima objetivo
-             */
-            if(estadosRentabilidad.getRentabilidadMinimaObjetivo() != null
-                    && estadosRentabilidad.getRentabilidadActualFinal() != null){
-
-                if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
-                        (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0){
-                    correos.add(new Mail(env.getProperty("mail.rrhh"), "", "Rentabilidad del proyecto "
-                            +p.getId()+" - "+p.getDescripcion(),
-                            "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
-                                    + "%) del proyecto "+p.getDescripcion()
-                                    +" con ID: " +p.getId()+", cuyos responsables son "
-                                    +p.getEmpcomercial().getNombre()+" "+p.getEmpcomercial().getPrimerApellido()
-                                    +" "+p.getEmpcomercial().getSegundoApellido()+" y "
-                                    +p.getEmpresponsable().getNombre()+" "+p.getEmpresponsable().getPrimerApellido()
-                                    +p.getEmpresponsable().getSegundoApellido()
-                                    +", es inferior a la Rentabilidad Mínima Objetivo: "
-                                    +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
-                }
-
-                if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
-                        (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0
-                        && p.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado())){
-                    correos.add(new Mail(p.getEmpcomercial().getEmail(), "", "Rentabilidad del proyecto "
-                            +p.getId()+" - "+p.getDescripcion(),
-                            "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
-                                    +"%) del proyecto "
-                                    +p.getDescripcion()+" con ID: " +p.getId()
-                                    +", es inferior a la Rentabilidad Mínima Objetivo: "
-                                    +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
-                }
-            }
-            if(cambioEstado){
-                String text_subject = String.format(MailConstants.CAMBIO_ESTADO_SUBJECT, p.getId(), p.getDescripcion());
-                String text_Body = String.format(MailConstants.CAMBIO_ESTADO_BODY, p.getId(), p.getDescripcion(), estado);
-
-                correos.add(new Mail(p.getEmpresponsable().getEmail(), "", text_subject, text_Body));
-            }
-        } catch (Exception ex) {
-            log.info(ErroresEnum.SendingMailError.getValue());
-            throw new IntranetException(ErroresEnum.SendingMailError);
-        }
-        return correos;
-    }
-
-
-
-
-
-
-
-
-    /**
-     * Método que calcula la Rentabilidad Actual-Final de un proyecto padre al pasarle por parámetro uno de sus hijos
-     * @param proyectoDTO PanelProyectoDTO de un proyecto hijo
-     * @return lista de Mail enviado al proeycto padre en el caso de que aún no se haya actualizado su Rentabilidad
-     * Actual-Final
-     */
-    public List<Mail> rentabilidadActualFinalPadre(PanelProyectoDTO proyectoDTO){
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - rentabilidadActualFinalPadre", trid);
-
-        List<Mail> correos = new ArrayList<>();
-        long idPadre = proyectoDTO.getProyecto().getProyectopadre().getId();
-        //Variable para la rentabilidad final del padre
-        BigDecimal rentFinalPadre = new BigDecimal(0);
-        List<RtEstadosRentabilidad> hijos;
-        RtEstadosRentabilidad hijoBDD = null;
-        // Obtengo RtEstadoRentabilidad del padre
-        RtEstadosRentabilidad padre = rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(Math.toIntExact(idPadre));
-        //Obtengo el valor Oferta del padre
-        BigDecimal ofertaPadre = padre.getValorOferta();
-        //Obtengo la rentabilidad Actual-Final del padre
-        BigDecimal rentabilidadPadre = padre.getRentabilidadActualFinal();
-        //Obtengo el valor oferta de los hijos
-        hijos = rtEstadosRentabilidadRepository.getRtEstadosRentHijos(idPadre);
-        //Me creo dos variables auxiliares para la media de la rentabilidad
-        BigDecimal ofertaHijosTotal = proyectoDTO.getEstadosRentabilidad().getValorOferta();
-        for(RtEstadosRentabilidad r : hijos){
-            if(!r.getIdProyecto().equals(proyectoDTO.getProyecto().getId())){
-                ofertaHijosTotal = ofertaHijosTotal.add(r.getValorOferta());
-            }
-            else{
-                hijoBDD = r;
-            }
-        }
-        //Si no es igual la suma de ofertas de hijos a la del padre y además el padre tiene rentabilidad final en BDD, se elimina dato
-        if(!ofertaHijosTotal.equals(ofertaPadre) && rentabilidadPadre != null){
-            padre.setRentabilidadActualFinal(null);
-            rtEstadosRentabilidadRepository.save(padre);
-        }
-        //Si la suma de ofertas de hijos es igual a la del padre se realiza el cálculo de la rentabilidad del padre
-        if(ofertaHijosTotal.equals(ofertaPadre)){
-            //Recorro la lista de hijos para obtener (ingresos - gastos) y sumarlo a la rentabilidad del padre
-            for(RtEstadosRentabilidad hijo : hijos){
-                BigDecimal rentabilidadHijo = ingresosMenosGastos(hijo.getIdProyecto());
-                rentFinalPadre = rentFinalPadre.add(rentabilidadHijo);
-            }
-            rentFinalPadre = rentFinalPadre.divide(ofertaPadre,4, RoundingMode.HALF_UP);
-            rentFinalPadre = rentFinalPadre.multiply(new BigDecimal(100));
-            //Guardo la rentabilidad Actual-Final del padre en BDD
-            padre.setRentabilidadActualFinal(rentFinalPadre);
-            rtEstadosRentabilidadRepository.save(padre);
-        }
-        if(hijoBDD != null) {
-            if (hijoBDD.getValorOferta() != proyectoDTO.getEstadosRentabilidad().getValorOferta() && !ofertaHijosTotal.equals(ofertaPadre)) {
-                Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
-                EmEmpleados directorUnidadEjecucion = empleadoRepositoryNOVALE.findByIdCiaEmpleado(idCiaDirector);
-                String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
-                        proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
-                String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
-                        proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
-                correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectopadre().getEmpcomercial().getEmail(),
-                        texto_subject, texto_body));
-            }
-        } else if(!ofertaHijosTotal.equals(ofertaPadre)){
-            Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
-            EmEmpleados directorUnidadEjecucion = empleadoRepositoryNOVALE.findEmpleadoById(idCiaDirector);
-            String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
-                    proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
-            String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
-                    proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
-            correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectopadre().getEmpcomercial().getEmail(),
-                    texto_subject, texto_body));
-        }
-
-        return correos;
-    }
 
     /**
      * Método para calcular (ingresos - gastos) del proyecto pasado por parámetro
@@ -984,11 +798,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      */
     public List<Object[]> periodoFechaFinAmpliada(String fInicio, String fFin) {
         int totalDias = 0;
-        ArrayList<Date> diasLista = new ArrayList<Date>();
-        ArrayList<Date> diasOLista = new ArrayList<Date>();
-        ArrayList<Boolean> diasdLista = new ArrayList<Boolean>();
-        ArrayList<Boolean> diasdELista = new ArrayList<Boolean>();
-//        Object[] arrayResultado = new Object[4];
+        ArrayList<Date> diasLista = new ArrayList<>();
+        ArrayList<Date> diasOLista = new ArrayList<>();
+        ArrayList<Boolean> diasdLista = new ArrayList<>();
+        ArrayList<Boolean> diasdELista = new ArrayList<>();
         int contAux = 0;
         int contAux1 = 0;
         int contAux2 = 0;
@@ -997,13 +810,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         Date fechaInicio = java.sql.Date.valueOf(fInicio);
         Date fechaFin = java.sql.Date.valueOf(fFin);
 
-
-        //Proyecto proyecto = proyectoRepo.findByIdProAndIsActive(idP);
-
-        //Date fechaInicio = proyecto.getFinicio();
         Calendar finicio = Calendar.getInstance();
         finicio.setTime(fechaInicio);
-        //Date fechaFin = proyecto.getFfin();
+
         Calendar ffin = Calendar.getInstance();
         ffin.setTime(fechaFin);
         int ultimoDiaMes = ffin.getActualMaximum(Calendar.DAY_OF_MONTH);
@@ -1045,42 +854,39 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         }
         diasdLista.add(true);
         diasdELista.add(true);
-        int tamaño = diasLista.size();
-        Date [] dias = new Date[tamaño];
+
+        int tamanyo = diasLista.size();
+        Date [] dias = new Date[tamanyo];
         for(Date fecha : diasLista){
             dias[contAux] = fecha;
             contAux++;
         }
 
-        int tamaño1 = diasOLista.size();
-        Date [] diasO = new Date[tamaño1];
+        tamanyo = diasOLista.size();
+        Date [] diasO = new Date[tamanyo];
         for(Date fecha : diasOLista){
             diasO[contAux1] = fecha;
             contAux1++;
         }
 
-        int tamaño2 = diasdLista.size();
-        Boolean [] d = new Boolean[tamaño2];
+        tamanyo = diasdLista.size();
+        Boolean [] d = new Boolean[tamanyo];
         for(Boolean fecha : diasdLista){
             d[contAux2] = fecha;
             contAux2++;
         }
 
-        int tamaño3 = diasdELista.size();
-        Boolean [] dE = new Boolean[tamaño3];
+        tamanyo = diasdELista.size();
+        Boolean [] dE = new Boolean[tamanyo];
         for(Boolean fecha : diasdELista){
             dE[contAux3] = fecha;
             contAux3++;
         }
 
-//        vm.diasO.push("Total Proyecto ");
-//        vm.dias.push("Total Proyecto ");
-//        vm.dias.push("Horas Disponibles ");
-//        vm.dias.push("% Horas Disponibles ");
-        List<Object []> lista = new ArrayList<Object[]>();
+
+        List<Object []> lista = new ArrayList<>();
         lista.add(dias);
         lista.add(diasO);
-//        List<Date> periodo = diasLista;
         lista.add(d);
         lista.add(dE);
 
@@ -1096,10 +902,10 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         log.info("[{}] {} - getPeriodo", trid, RequestMethod.GET);
 
         int totalDias = 0;
-        ArrayList<Date> diasLista = new ArrayList<Date>();
-        ArrayList<Date> diasOLista = new ArrayList<Date>();
-        ArrayList<Boolean> diasdLista = new ArrayList<Boolean>();
-        ArrayList<Boolean> diasdELista = new ArrayList<Boolean>();
+        ArrayList<Date> diasLista = new ArrayList<>();
+        ArrayList<Date> diasOLista = new ArrayList<>();
+        ArrayList<Boolean> diasdLista = new ArrayList<>();
+        ArrayList<Boolean> diasdELista = new ArrayList<>();
         int contAux = 0;
         int contAux1 = 0;
         int contAux2 = 0;
@@ -1166,35 +972,37 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         }
         diasdLista.add(true);
         diasdELista.add(true);
-        int tamaño = diasLista.size();
-        Date [] dias = new Date[tamaño];
+
+        int tamanyo = diasLista.size();
+
+        Date [] dias = new Date[tamanyo];
         for(Date fecha : diasLista){
             dias[contAux] = fecha;
             contAux++;
         }
 
-        int tamaño1 = diasOLista.size();
-        Date [] diasO = new Date[tamaño1];
+        tamanyo = diasOLista.size();
+        Date [] diasO = new Date[tamanyo];
         for(Date fecha : diasOLista){
             diasO[contAux1] = fecha;
             contAux1++;
         }
 
-        int tamaño2 = diasdLista.size();
-        Boolean [] d = new Boolean[tamaño2];
+        tamanyo = diasdLista.size();
+        Boolean [] d = new Boolean[tamanyo];
         for(Boolean fecha : diasdLista){
             d[contAux2] = fecha;
             contAux2++;
         }
 
-        int tamaño3 = diasdELista.size();
-        Boolean [] dE = new Boolean[tamaño3];
+        tamanyo = diasdELista.size();
+        Boolean [] dE = new Boolean[tamanyo];
         for(Boolean fecha : diasdELista){
             dE[contAux3] = fecha;
             contAux3++;
         }
 
-        List<Object []> lista = new ArrayList<Object[]>();
+        List<Object []> lista = new ArrayList<>();
         lista.add(dias);
         lista.add(diasO);
         lista.add(d);
@@ -1203,77 +1011,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         return lista;
     }
 
-    /**
-     * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo
-     * @param idProyecto - Id del proyecto
-     * @param idProyectoPadre - Id del proyecto Padre
-     * @return - Devuelve una lista de datos de los proyectos Padre-Hijo
-     */
-    public List<Object> getDatosAsignarNuevoPadre(Long idProyecto, Long idProyectoPadre) {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - getDatosAsignarNuevoPadre", trid);
 
-        List<Long> hijos = null;
-        BigDecimal ofertaDisponible = null;
-        //Compruebo si el proyecto es padre
-        boolean esPadre = proyectoRepo.isProyectFather(idProyecto.intValue());
-        boolean esHijo = false;
-        //Compruebo si el proyecto es hijo
-        if(idProyectoPadre!=0){
-            esHijo=true;
-        }
-        if(esHijo){ // Si el padre es el 0 tiene disponible la oferta que le de la gana
-            ofertaDisponible = rtEstadosRentabilidadRepository.getValorOferta(idProyectoPadre);
-            hijos = proyectoRepo.getProyectosHijos(idProyectoPadre);
-            for(long id : hijos){
-                if(id != idProyecto){
-                    BigDecimal ofertaHijo = rtEstadosRentabilidadRepository.getValorOferta(id);
-                    if(ofertaHijo != null){
-                        ofertaDisponible = ofertaDisponible.subtract(ofertaHijo);
-                    }
-                }
-            }
-        }
-        List<Object> cosas = new ArrayList<>();
-        cosas.add(esPadre);
-        cosas.add(esHijo);
-        cosas.add(ofertaDisponible);
-        return cosas;
-    }
 
-    /**
-     * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo. Tambien devuelve si es padre o hijo
-     * @param idProyecto - Id del proyecto
-     * @return - Devuelve una lista de datos de los proyectos Padre-Hijo
-     */
-    public List<Object> getPadre(Long idProyecto) {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - getPadre", trid);
-        List<Long> hijos = null;
-        BigDecimal ofertaDisponible = null;
-        //Compruebo si el proyecto es padre
-        boolean esPadre = proyectoRepo.isProyectFather(idProyecto.intValue());
-        //Compruebo si el proyecto es hijo
-        boolean esHijo = proyectoRepo.isProyectHijo(idProyecto.intValue());
-        if(esHijo == true){
-            long idProyectoPadre = proyectoRepo.getPadre(idProyecto.intValue());
-            ofertaDisponible = rtEstadosRentabilidadRepository.getValorOfertaPadre(idProyectoPadre);
-            hijos = proyectoRepo.getProyectosHijos(idProyectoPadre);
-            for(long id : hijos){
-                if(id != idProyecto){
-                    BigDecimal ofertaHijo = rtEstadosRentabilidadRepository.getValorOfertaPadre(id);
-                    if(ofertaHijo != null && ofertaDisponible != null){
-                        ofertaDisponible = ofertaDisponible.subtract(ofertaHijo);
-                    }
-                }
-            }
-        }
-        List<Object> cosas = new ArrayList<>();
-        cosas.add(esPadre);
-        cosas.add(esHijo);
-        cosas.add(ofertaDisponible);
-        return cosas;
-    }
+
 
     /**
      * Metodo para obtener los costes hora de los puestos de un proyecto utilizando la tabla historico y master
@@ -1416,39 +1156,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         return costesMedio;
     }
 
-    /**
-     * Metodo para obtener los datos de la estados de rentabilidad de todos los proyectos
-     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad
-     */
-    public List<RtEstadosRentabilidad> getAllrentabilidadEstados() {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - getAllrentabilidadEstados", trid);
 
-        return rtEstadosRentabilidadRepository.proyectosRentabilidadGetAll();
-    }
-
-    /**
-     * Metodo para obtener los datos de la estados de rentabilidad de todos los proyectos activos
-     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad
-     */
-    public List<RtEstadosRentabilidad> getActivosrentabilidadEstados() {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - getActivosrentabilidadEstados", trid);
-
-        return rtEstadosRentabilidadRepository.proyectosRentabilidadGetActivos();
-    }
-
-    /**
-     * Metodo para obtener los datos de la estados de rentabilidad de un proyecto por su id
-     * @param idProyecto - ide del proyecto
-     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
-     */
-    public RtEstadosRentabilidad getProyectosRentabilidad(Integer idProyecto) {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - getDatosAsignarNuevoPadre", trid);
-
-        return rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto);
-    }
 
 
 
