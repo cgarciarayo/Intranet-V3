@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -24,6 +25,9 @@ public class RentabilidadController {
 
     @Autowired
     private RentabilidadService rentabilidadService;
+
+    @Autowired
+    private EjecucionesService ejecucionesService;
 
     private final Logger logError = FsLogManager.getErrorLog();
     private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
@@ -177,7 +181,7 @@ public class RentabilidadController {
     public ResponseEntity<List<RtEjecuciones>> getProyectoEjecucion(@PathVariable long idP){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getProyectoEjecucion", trid, RequestMethod.GET);
-        return Optional.ofNullable(rentabilidadService.getProyectoEjecucion(idP))
+        return Optional.ofNullable(ejecucionesService.getProyectoEjecucion(idP))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -220,7 +224,7 @@ public class RentabilidadController {
                                            @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - integrarIAsRentabilidad", trid, RequestMethod.GET);
-        rentabilidadService.integrarIAsRentabilidad(fechaInicioRango,fechaFinRango,idsProyecto);
+        ejecucionesService.integrarIAsRentabilidad(fechaInicioRango,fechaFinRango,idsProyecto);
     }
 
 
@@ -244,7 +248,7 @@ public class RentabilidadController {
     public void integrarIAsRentabilidadSemanal() {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - integrarIAsRentabilidadSemanal", trid, RequestMethod.GET);
-        rentabilidadService.integrarIAsRentabilidadSemanal();
+        ejecucionesService.integrarIAsRentabilidadSemanal();
     }
 
     /**

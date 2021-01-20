@@ -28,6 +28,7 @@ import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadProyectoValidationsService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -115,6 +116,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Autowired
     private RentabilidadService rentabilidadService;
+
+    @Autowired
+    private EjecucionesService ejecucionesService;
 
     @Autowired
     private OfertasService ofertasService;
@@ -260,7 +264,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 /////// Tabla Ejecucion Rentabilidad ///////
                 List<RtEjecuciones> tablaEjecucion = proyectoDTO.getEjecuciones();
                 if(tablaEjecucion != null){
-                    rentabilidadService.saveRtEjecuciones(tablaEjecucion,proyectoDTO.getProyecto().getId());
+                    ejecucionesService.saveRtEjecuciones(tablaEjecucion,proyectoDTO.getProyecto().getId());
                 }
                 log.info("Tabla Ejecucion modificada correctamente");
 
