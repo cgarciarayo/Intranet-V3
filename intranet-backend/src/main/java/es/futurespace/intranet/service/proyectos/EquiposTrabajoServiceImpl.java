@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
@@ -12,7 +11,6 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EmpleadosServiceImpl;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.Mail;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -216,7 +214,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                     equiposTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
                     equiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-                    log.info("sending message to Empleado " + nuevo.getNombre() + " with email: " + nuevo.getEmail());
                     String texto_subject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto.getId(),proyecto.getDescripcion());
                     String texto_body = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto.getDescripcion(),proyecto.getId());
 
@@ -236,7 +233,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @return - Lista de empleados*/
     public List<EmEmpleados> getEmpleadosNoHanImputadoAlProyecto (Integer idProyecto ,Date fechaInicio,Date fechaFin,String userLoggedIn) throws IntranetException {
         try{
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
         validateDates(fechaInicio,fechaFin,userLoggedIn);
         validateIdProyectoNotNull(idProyecto,userLoggedIn);
 
