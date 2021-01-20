@@ -44,7 +44,7 @@
                   :headers="headers"
                   :items="elements"
                   :search="search"
-                  :loading="this.elements.length === 0?true:false"
+                  :loading="elements.length !== 0"
                   :loading-text="$t('lLoading')"
                   sort-by="fechaAlta"
                   :footer-props="footerProps"
