@@ -53,7 +53,7 @@
             consulta, columnas mail y plantilla-->
           <!-- Dialog para alarmas periodicas-->
           <template v-slot:top>
-            <v-dialog v-model="dialogAdd" persistent max-width="1500px">
+            <v-dialog v-model="dialogAdd" persistent max-width="1200px">
               <v-tabs
                 v-model="tab"
                 grow
@@ -94,12 +94,14 @@
                             cols="12"
                             md="4"
                         >
-                          <v-text-field
+                          <v-textarea
+                              rows="1"
+                              :counter="150"
                               v-model.trim="editedAlarm.descripcion"
                               :rules="[rules.required,rules.notEmptyText]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lDescription')"
-                          ></v-text-field>
+                          ></v-textarea>
                         </v-col>
                         <!-- Cuadro de texto de tipo de notificacion-->
                         <v-col
@@ -207,6 +209,7 @@
                         >
                           <v-textarea
                               :label="$t('lQuery')"
+                              :counter="3000"
                               rows="1"
                               v-model="editedAlarm.consulta"
                               :rules="[rules.required,rules.notEmptyText]"
@@ -217,11 +220,18 @@
                             md="4"
                         >
                           <v-text-field
-                              :label="$t('lEmailColumns')"
+                              :label="$t('lEmailColumn')"
                               v-model="editedAlarm.columnasEmail"
                               :rules="[rules.requiredNumeric,rules.numeric]"
                           ></v-text-field>
                         </v-col>
+                      </v-row>
+                      <v-divider></v-divider>
+                      <v-row>
+                        <h3
+                            class="msg-divider">
+                          {{$t('tNotificationEmail')}}
+                        </h3>
                       </v-row>
                       <v-row>
                         <v-col
@@ -241,7 +251,7 @@
                             cols="12"
                             md="12"
                         >
-                          {{$t('lTemplate')}}
+                          {{$t('lEmailTemplate')}}
                           <div>
                           <quill-editor
                               ref="textEditorPeriodicCreate"
@@ -252,7 +262,8 @@
                       </v-row>
                     </v-container>
                   </v-card-text>
-                  <v-card-actions>
+                  <v-card-actions
+                      style="padding-bottom: 25px; padding-right: 28px;">
                     <v-spacer></v-spacer>
                     <v-btn color="secondary" @click="
                       editedAlarm = Object.assign({}, defaultAlarm)
@@ -293,13 +304,22 @@
                                 cols="12"
                                 md="8"
                             >
-                              <v-text-field
+                              <v-textarea
+                                  rows="1"
+                                  :counter="150"
                                   v-model="editedAlarm.descripcion"
                                   :rules="[rules.required,rules.notEmptyText]"
                                   :label="$t('lDescription')"
                                   readonly
-                              ></v-text-field>
+                              ></v-textarea>
                             </v-col>
+                          </v-row>
+                          <v-divider></v-divider>
+                          <v-row>
+                            <h3
+                                class="msg-divider">
+                              {{$t('tNotificationEmail')}}
+                            </h3>
                           </v-row>
                           <v-row>
                             <v-col
@@ -319,7 +339,7 @@
                                 cols="12"
                                 md="12"
                             >
-                              {{$t('lTemplate')}}
+                              {{$t('lEmailTemplate')}}
                               <div>
                               <quill-editor
                                   ref="textEditorEventCreate"
@@ -331,7 +351,8 @@
                           </v-row>
                         </v-container>
                       </v-card-text>
-                      <v-card-actions>
+                      <v-card-actions
+                          style="padding-bottom: 25px; padding-right: 28px;">
                         <v-spacer></v-spacer>
                         <v-btn color="secondary" @click="
                           clearValidations()
@@ -349,7 +370,7 @@
             </v-dialog>
           <!-- Mismos formularios porque el sistema de tabulacion de Vue es una autentica ******-->
           <!-- Dialogo de edicion de eventos -->
-            <v-dialog v-model="dialogEventEdit" persistent max-width="1500px">
+            <v-dialog v-model="dialogEventEdit" persistent max-width="1200px">
               <v-form ref="formEventEdit" v-model="validFormEventEdit">
                 <v-card tile>
                   <v-card-title>
@@ -376,13 +397,22 @@
                             cols="12"
                             md="8"
                         >
-                          <v-text-field
+                          <v-textarea
+                              :counter="150"
                               v-model="editedAlarm.descripcion"
+                              rows="1"
                               :rules="[rules.required,rules.notEmptyText]"
                               :label="$t('lDescription')"
                               readonly
-                          ></v-text-field>
+                          ></v-textarea>
                         </v-col>
+                      </v-row>
+                      <v-divider></v-divider>
+                      <v-row>
+                        <h3
+                            class="msg-divider">
+                          {{$t('tNotificationEmail')}}
+                        </h3>
                       </v-row>
                       <v-row>
                         <v-col
@@ -402,7 +432,7 @@
                             cols="12"
                             md="12"
                         >
-                          {{$t('lTemplate')}}
+                          {{$t('lEmailTemplate')}}
                           <div>
                           <quill-editor
                               ref="textEditorEventEdit"
@@ -414,7 +444,8 @@
                       </v-row>
                     </v-container>
                   </v-card-text>
-                  <v-card-actions>
+                  <v-card-actions
+                      style="padding-bottom: 25px; padding-right: 28px;">
                     <v-spacer></v-spacer>
                     <v-btn color="secondary" @click="
                     clearValidations();
@@ -429,7 +460,7 @@
               </v-form>
             </v-dialog>
           <!-- Dialogo de edicion de alarmas periodicas-->
-            <v-dialog v-model="dialogPeriodicEdit" persistent max-width="1500px">
+            <v-dialog v-model="dialogPeriodicEdit" persistent max-width="1200px">
               <v-form ref="formPeriodicEdit" v-model="validFormPeriodicEdit">
                 <v-card tile>
                   <v-card-title>
@@ -455,12 +486,14 @@
                             cols="12"
                             md="4"
                         >
-                          <v-text-field
+                          <v-textarea
+                              rows="1"
+                              :counter="150"
                               v-model.trim="editedAlarm.descripcion"
                               :rules="[rules.required,rules.notEmptyText]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lDescription')"
-                          ></v-text-field>
+                          ></v-textarea>
                         </v-col>
                         <!-- Cuadro de texto de tipo de notificacion-->
                         <v-col
@@ -568,6 +601,7 @@
                         >
                           <v-textarea
                               :label="$t('lQuery')"
+                              :counter="3000"
                               rows="1"
                               v-model="editedAlarm.consulta"
                               :rules="[rules.required,rules.notEmptyText]"
@@ -578,11 +612,18 @@
                             md="4"
                         >
                           <v-text-field
-                              :label="$t('lEmailColumns')"
+                              :label="$t('lEmailColumn')"
                               v-model="editedAlarm.columnasEmail"
                               :rules="[rules.requiredNumeric,rules.numeric]"
                           ></v-text-field>
                         </v-col>
+                      </v-row>
+                      <v-divider></v-divider>
+                      <v-row>
+                        <h3
+                        class="msg-divider">
+                          {{$t('tNotificationEmail')}}
+                        </h3>
                       </v-row>
                       <v-row>
                         <v-col
@@ -602,7 +643,7 @@
                             cols="12"
                             md="12"
                         >
-                          {{$t('lTemplate')}}
+                          {{$t('lEmailTemplate')}}
                           <div>
                           <quill-editor
                               ref="textEditorPeriodicEdit"
@@ -613,7 +654,8 @@
                       </v-row>
                     </v-container>
                   </v-card-text>
-                  <v-card-actions>
+                  <v-card-actions
+                      style="padding-bottom: 25px; padding-right: 28px;">
                     <v-spacer></v-spacer>
                     <v-btn color="secondary" @click="
                       clearValidations()
@@ -1088,6 +1130,11 @@ export default {
 .switch-estado{
   position: relative;
   top: 10px;
+}
+
+.msg-divider{
+  padding-left: 12px;
+  padding-top: 12px;
 }
 
 @media  only screen and (min-width: 580px) and (max-width: 1527px) {

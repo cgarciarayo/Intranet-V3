@@ -18,7 +18,7 @@ public class AlAlarmas {
     @Column(name = "nombre", length = 45, nullable = false)
     private String nombre;
 
-    @Column(name = "descripcion", length = 100, nullable = false)
+    @Column(name = "descripcion", length = 150, nullable = false)
     private String descripcion;
 
     @Column(name = "periodicidad", nullable = false)
