@@ -11,7 +11,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.awt.image.TileObserver;
 import java.util.*;
 
 @Service
@@ -32,7 +31,7 @@ public class AlarmaServiceImpl implements AlarmaService{
      * @param userLoggedIn el usuario que crea la alarma
      * @param alarma la alarma a crear
      * @return La alarma recien creada
-     * @throws IntranetException
+     * @throws IntranetException Cuando los paramteros de la alarma a crear son nulos, o la fechaInicio anterior a la actual
      */
     @Override
     public AlAlarmas createAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
@@ -40,6 +39,12 @@ public class AlarmaServiceImpl implements AlarmaService{
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         if(camposNoNulos(alarma)) {
             log.error("[{}] Alarma tiene campos nulos, lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
+        }
+        // If the alarm is periodic and its init date is before the current, we dismiss it
+        if(alarma.getTipoAlarma() && isFechaNotPosteriorALaActual(alarma.getFechaInicio())){
+            log.error("[{}] Alarma tiene la fechaInicio {} que es anterior a la actual, lanzando {}", userLoggedIn, alarma.getFechaInicio(),
+                    IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
         }
         AlAlarmas alarmaAux = alarmasOnStartUpCache.getAlarmaByNombre(alarma.getNombre());
@@ -125,7 +130,15 @@ public class AlarmaServiceImpl implements AlarmaService{
             log.error("[{}] Alarma con id {} no existe, lanzando {}",userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND_TO_UPDATE);
         }
+
         if(alarma.getTipoAlarma()){ //If the alarm is periodic
+            // If the alarm has been updated, we check if the new time is less than the actual
+            if((alarma.getFechaInicio().getTime() != alarmaAux.getFechaInicio().getTime())
+                    && isFechaNotPosteriorALaActual(alarma.getFechaInicio())){
+                log.error("[{}] Alarma tiene la fechaInicio (modificada) {} que es anterior a la actual, lanzando {}", userLoggedIn, alarma.getFechaInicio(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
+            }
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it
             log.info("[{}] Buscando hilos por la alarma {} ...", userLoggedIn, alarma.getIdAlarma());
@@ -208,11 +221,26 @@ public class AlarmaServiceImpl implements AlarmaService{
     }
 
     private boolean camposNoNulos(AlAlarmas alarma) {
-        return (alarma.getNombre() == null
-                || alarma.getDescripcion() == null
-                || alarma.getTipoNotificacion() == null
-                || alarma.getConsulta() == null
-                || alarma.getAsunto() == null
-                || alarma.getPlantilla() == null);
+        return (
+                alarma.getNombre() == null
+                        || alarma.getDescripcion() == null
+                        || alarma.getPeriodicidad() == null
+                        || alarma.getTipoNotificacion() == null
+                        || alarma.getConsulta() == null
+                        || alarma.getAsunto() == null
+                        || alarma.getPlantilla() == null
+                        || alarma.getEstado() == null
+                        || alarma.getTipoAlarma() == null);
+    }
+
+    private boolean isFechaNotPosteriorALaActual(Date fechaInicio){
+        Calendar fechaActual = Calendar.getInstance();
+        fechaActual.set(Calendar.SECOND, 0); // We clear the seconds and milliseconds
+        fechaActual.set(Calendar.MILLISECOND, 0);
+        Calendar fechaRecibida = Calendar.getInstance();
+        fechaRecibida.setTime(fechaInicio); // We get the calendar of the received date
+
+        //If the compare returns more than 0, it means fechaRecibida is after fechaActual
+        return fechaRecibida.compareTo(fechaActual) < 0;
     }
 }
