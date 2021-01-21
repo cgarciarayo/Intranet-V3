@@ -47,6 +47,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     @Autowired
     private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
 
+    private static final String CRON_VOLCADO_DATOS_IAS = "[CRON VOLCADO DE DATOS IAS] ";
+
     /**Método para guardar los datos de la tabla ejecucion RtEjecuciones del proyecto pasado por parámetro*/
     @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_RESP_COMERCIAL, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_ADMINIQA')")
     @Transactional(rollbackFor = Exception.class)
@@ -137,7 +139,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
             }
         } catch(Exception e){
-            log.error("[updateGradoAvance]"+e);
+            log.error("[updateGradoAvance]");
+            log.error(e);
         }
     }
 
@@ -166,8 +169,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     }
 
 
-
-
     /**
      * Metodo que vuelva los datos de las tablas de imputaciones en la tabla de ejecucion de rentabilidad
      * @param fechaInicioRango - fecha de inicio
@@ -178,9 +179,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - integrarIAsRentabilidad", trid);
 
-        Integer idCiaSistema = 0; //ID del usuario de alta o modificadión: 0
-        log.info("[CRON VOLCADO DE DATOS IAS] "+"HA COMENZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD");
-        log.info("[CRON VOLCADO DE DATOS IAS] "+"Fecha Inicio Rango: {}, Fecha Fin Rango: {}", fechaInicioRango, fechaFinRango);
+        int idCiaSistema = 0; //ID del usuario de alta o modificadión: 0
+        log.info(CRON_VOLCADO_DATOS_IAS+"HA COMENZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD");
+        log.info(CRON_VOLCADO_DATOS_IAS+"Fecha Inicio Rango: {}, Fecha Fin Rango: {}", fechaInicioRango, fechaFinRango);
         SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
         try{
             // Fecha a partir de la cual entra en Producción Rentabilidad
@@ -203,14 +204,14 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 ejecuciones = rtEjecucionesRepository.findHorasToUpdate(fActual, inicioRango, finRango);
             }
 
-            if(ejecuciones != null || !ejecuciones.isEmpty()) {
+            if(ejecuciones != null && !ejecuciones.isEmpty()) {
                 rtEjecucionesRepository.deleteInBatch(ejecuciones);
             }
             // Fecha actual
-            Calendar cActual = java.util.GregorianCalendar.getInstance();
+            Calendar cActual = Calendar.getInstance();
             //Obtenemos el primer viernes del mes en curso
             Calendar primerViernesMes = primerViernesMes();
-            log.info("[CRON VOLCADO DE DATOS IAS] "+"PRIMER VIERNES MES: "+primerViernesMes.get(GregorianCalendar.DATE));
+            log.info(CRON_VOLCADO_DATOS_IAS+ "PRIMER VIERNES MES: ",+primerViernesMes.get(Calendar.DATE));
             //Si es el primer viernes de mes debemos eliminar los datos de esta columna de mes para horas total, horas pl...
             boolean esPrimerViernes;
             if(primerViernesMes.get(Calendar.YEAR)==cActual.get(Calendar.YEAR)&&primerViernesMes.get(Calendar.MONTH)==cActual.get(Calendar.MONTH)
@@ -241,10 +242,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     ias = imputacionHorasRepository.imputacionesProyectoActivoByFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
                 }
 
-                log.info("[CRON VOLCADO DE DATOS IAS] "+"FIN OBTENCION IAS");
-                log.info("[CRON VOLCADO DE DATOS IAS] "+"NUMERO IAS A ANALIZAR: "+ias.size());
+                log.info(CRON_VOLCADO_DATOS_IAS+"FIN OBTENCION IAS");
+                log.info(CRON_VOLCADO_DATOS_IAS+"NUMERO IAS A ANALIZAR: "+ias.size());
             } catch (Exception e) {
-                log.error("[CRON VOLCADO DE DATOS IAS] "+"Error al obtener las IA's a analizar"+e);
+                log.error(CRON_VOLCADO_DATOS_IAS+"Error al obtener las IA's a analizar"+e);
             }
 
             for(ImputacionHoras ia : ias) {
@@ -261,7 +262,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     java.sql.Date mes = (java.sql.Date) new Date(fechaIACalendar.getTimeInMillis());
                     int idTipocal;
                     long categoria = getCategoriaEnFechaIAS(idEmpleadoCia,fechaIA);
-                    log.info("[CRON VOLCADO DE DATOS IAS] "+"IA numero: " + ias.indexOf(ia)+" idCiaEmpleado: "+ia.getImputacionHorasPK().
+                    log.info(CRON_VOLCADO_DATOS_IAS+"IA numero: " + ias.indexOf(ia)+" idCiaEmpleado: "+ia.getImputacionHorasPK().
                             getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado()+
                             " idProyecto: "+idProyecto+" Fecha Imputacion: "+fechaIA);
 
@@ -285,12 +286,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     else {
                         idTipocal = 4;
                     }
-                    if (rtEjecucionesRepository.rentEjecucionByIds(idProyecto, idTipocal, mes) == false) {
+                    if (!rtEjecucionesRepository.rentEjecucionByIds(idProyecto, idTipocal, mes)) {
                         try{
                             rtEjecucionesRepository.save(idProyecto, idTipocal, mes, valorIA, idCiaSistema);
                         } catch(Exception e){
-                            log.error("[CRON VOLCADO DE DATOS IAS] "+"Error al insertar la IA "+ias.indexOf(ia));
-                            logError.error("[CRON VOLCADO DE DATOS IAS] "+ Utilities.printStackTrace(e));
+                            log.error(CRON_VOLCADO_DATOS_IAS+"Error al insertar la IA "+ias.indexOf(ia));
+                            logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
                             throw e;
                         }
                     } else {
@@ -299,27 +300,27 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                         try{
                             rtEjecucionesRepository.update(idProyecto, idTipocal, mes, valorAux, idCiaSistema);
                         } catch(Exception e){
-                            log.error("[CRON VOLCADO DE DATOS IAS] "+"Error al hacer update de la IA "+ias.indexOf(ia));
-                            logError.error("[CRON VOLCADO DE DATOS IAS] "+ Utilities.printStackTrace(e));
+                            log.error(CRON_VOLCADO_DATOS_IAS+"Error al hacer update de la IA "+ias.indexOf(ia));
+                            logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
                             throw e;
                         }
 
                     }
                 }catch(Exception e){
-                    log.error("[CRON VOLCADO DE DATOS IAS] "+"Error al obtener los datos de la IA "+e);
-                    logError.error("[CRON VOLCADO DE DATOS IAS] "+ Utilities.printStackTrace(e));
+                    log.error(CRON_VOLCADO_DATOS_IAS+"Error al obtener los datos de la IA "+e);
+                    logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
                     throw e;
                 }
 
             }
 
         } catch (Exception e) {
-            log.error("[CRON VOLCADO DE DATOS IAS] "+"Error en cron Integración IA's con Rentabilidad"+e);
-            logError.error("[CRON VOLCADO DE DATOS IAS] "+ Utilities.printStackTrace(e));
+            log.error(CRON_VOLCADO_DATOS_IAS+"Error en cron Integración IA's con Rentabilidad"+e);
+            logError.error(CRON_VOLCADO_DATOS_IAS+ Utilities.printStackTrace(e));
             throw e;
         }
 
-        log.info("[CRON VOLCADO DE DATOS IAS] "+"HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD");
+        log.info(CRON_VOLCADO_DATOS_IAS+"HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD");
     }
 
 
@@ -333,7 +334,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         log.info("[CRON SEMANAL RENTABILIDAD]"+"INICIO INTEGRACION IAS");
         //ID del usuario de alta o modificadión: 0
-        Integer idCiaSistema = 0;
+        int idCiaSistema = 0;
         // Fecha actual
         Calendar cActual = java.util.GregorianCalendar.getInstance();
         //Obtener fecha de la semana anterior (lanzamiento del cron anterior) para saber qué IA's debemos tener en cuenta
@@ -348,11 +349,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             java.sql.Timestamp fechaInicioIAs = new Timestamp(c.getTimeInMillis());
             //Obtenemos el primer viernes del mes en curso
             Calendar primerViernesMes = primerViernesMes();
-            log.info("[CRON SEMANAL RENTABILIDAD]" + "PRIMER VIERNES MES: " + primerViernesMes.get(GregorianCalendar.DATE));
+            log.info("[CRON SEMANAL RENTABILIDAD]" + "PRIMER VIERNES MES: " + primerViernesMes.get(Calendar.DATE));
             //Si es el primer viernes de mes debemos eliminar los datos de esta columna de mes para horas total, horas pl...
             List<RtEjecuciones> ejecuciones;
             boolean esPrimerViernes = false;
-            String mesAnioAux = null;
             if (primerViernesMes.get(Calendar.YEAR) == cActual.get(Calendar.YEAR) && primerViernesMes.get(Calendar.MONTH) == cActual.get(Calendar.MONTH) && primerViernesMes.get(Calendar.DAY_OF_MONTH) == cActual.get(Calendar.DAY_OF_MONTH)) {
                 esPrimerViernes = true;
                 cActual.set(Calendar.DAY_OF_MONTH, 1);
@@ -522,14 +522,14 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         log.info("[{}] - primerViernesMes", trid);
 
         //Obtenemos el primer viernes del mes en curso
-        Calendar cActual=java.util.GregorianCalendar.getInstance();
-        int anioActual = cActual.get(GregorianCalendar.YEAR);
-        int mesActual = cActual.get(GregorianCalendar.MONTH);
-        Calendar primerViernesMes=java.util.GregorianCalendar.getInstance();
-        primerViernesMes.set(GregorianCalendar.YEAR,anioActual);
-        primerViernesMes.set(GregorianCalendar.MONTH,mesActual);
-        primerViernesMes.set(GregorianCalendar.DAY_OF_WEEK,GregorianCalendar.FRIDAY);
-        primerViernesMes.set(GregorianCalendar.DAY_OF_WEEK_IN_MONTH, 1);
+        Calendar cActual = Calendar.getInstance();
+        int anioActual = cActual.get(Calendar.YEAR);
+        int mesActual = cActual.get(Calendar.MONTH);
+        Calendar primerViernesMes = Calendar.getInstance();
+        primerViernesMes.set(Calendar.YEAR,anioActual);
+        primerViernesMes.set(Calendar.MONTH,mesActual);
+        primerViernesMes.set(Calendar.DAY_OF_WEEK,Calendar.FRIDAY);
+        primerViernesMes.set(Calendar.DAY_OF_WEEK_IN_MONTH, 1);
         return primerViernesMes;
     }
 }

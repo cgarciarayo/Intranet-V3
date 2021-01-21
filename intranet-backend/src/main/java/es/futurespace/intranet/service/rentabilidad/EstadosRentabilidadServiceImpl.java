@@ -10,10 +10,8 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.Mail;
 import es.futurespace.intranet.utils.definitions.MailConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +28,7 @@ import java.util.List;
 @Service
 public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadService {
 
-    private static final Logger log = LogManager.getLogger(EstadosRentabilidadService.class);
-    private final Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = LogManager.getLogger(EstadosRentabilidadServiceImpl.class);
 
     @Autowired
     private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
@@ -91,46 +88,51 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
 
         try {
-            Proyecto p = proyectoRepo.findById(estadosRentabilidad.getIdProyecto()).orElse(null);
+            Proyecto proyecto = proyectoRepo.findById(estadosRentabilidad.getIdProyecto()).orElse(null);
 
-            /* Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
-            a la rentabilidad mínima objetivo
-             */
-            if(estadosRentabilidad.getRentabilidadMinimaObjetivo() != null
-                    && estadosRentabilidad.getRentabilidadActualFinal() != null){
+            if(null != proyecto){
+                /* Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
+                a la rentabilidad mínima objetivo
+                 */
+                if(estadosRentabilidad.getRentabilidadMinimaObjetivo() != null
+                        && estadosRentabilidad.getRentabilidadActualFinal() != null){
 
-                if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
-                        (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0){
-                    correos.add(new Mail(env.getProperty("mail.rrhh"), "", "Rentabilidad del proyecto "
-                            +p.getId()+" - "+p.getDescripcion(),
-                            "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
-                                    + "%) del proyecto "+p.getDescripcion()
-                                    +" con ID: " +p.getId()+", cuyos responsables son "
-                                    +p.getEmpcomercial().getNombre()+" "+p.getEmpcomercial().getPrimerApellido()
-                                    +" "+p.getEmpcomercial().getSegundoApellido()+" y "
-                                    +p.getEmpresponsable().getNombre()+" "+p.getEmpresponsable().getPrimerApellido()
-                                    +p.getEmpresponsable().getSegundoApellido()
-                                    +", es inferior a la Rentabilidad Mínima Objetivo: "
-                                    +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
+                    if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
+                            (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0){
+                        correos.add(new Mail(env.getProperty("mail.rrhh"), "", "Rentabilidad del proyecto "
+                                +proyecto.getId()+" - "+proyecto.getDescripcion(),
+                                "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
+                                        + "%) del proyecto "+proyecto.getDescripcion()
+                                        +" con ID: " +proyecto.getId()+", cuyos responsables son "
+                                        +proyecto.getEmpcomercial().getNombre()+" "+proyecto.getEmpcomercial().getPrimerApellido()
+                                        +" "+proyecto.getEmpcomercial().getSegundoApellido()+" y "
+                                        +proyecto.getEmpresponsable().getNombre()+" "+proyecto.getEmpresponsable().getPrimerApellido()
+                                        +proyecto.getEmpresponsable().getSegundoApellido()
+                                        +", es inferior a la Rentabilidad Mínima Objetivo: "
+                                        +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
+                    }
+
+                    if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
+                            (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0
+                            && proyecto.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado())){
+                        correos.add(new Mail(proyecto.getEmpcomercial().getEmail(), "", "Rentabilidad del proyecto "
+                                +proyecto.getId()+" - "+proyecto.getDescripcion(),
+                                "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
+                                        +"%) del proyecto "
+                                        +proyecto.getDescripcion()+" con ID: " +proyecto.getId()
+                                        +", es inferior a la Rentabilidad Mínima Objetivo: "
+                                        +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
+                    }
                 }
+                if(cambioEstado){
+                    String textSubject = String.format(MailConstants.CAMBIO_ESTADO_SUBJECT, proyecto.getId(), proyecto.getDescripcion());
+                    String textBody = String.format(MailConstants.CAMBIO_ESTADO_BODY, proyecto.getId(), proyecto.getDescripcion(), estado);
 
-                if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
-                        (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0
-                        && p.getEmpresponsable().getIdEmpleado().equals(empleado.getIdEmpleado())){
-                    correos.add(new Mail(p.getEmpcomercial().getEmail(), "", "Rentabilidad del proyecto "
-                            +p.getId()+" - "+p.getDescripcion(),
-                            "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
-                                    +"%) del proyecto "
-                                    +p.getDescripcion()+" con ID: " +p.getId()
-                                    +", es inferior a la Rentabilidad Mínima Objetivo: "
-                                    +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
+                    correos.add(new Mail(proyecto.getEmpresponsable().getEmail(), "", textSubject, textBody));
                 }
-            }
-            if(cambioEstado){
-                String text_subject = String.format(MailConstants.CAMBIO_ESTADO_SUBJECT, p.getId(), p.getDescripcion());
-                String text_Body = String.format(MailConstants.CAMBIO_ESTADO_BODY, p.getId(), p.getDescripcion(), estado);
-
-                correos.add(new Mail(p.getEmpresponsable().getEmail(), "", text_subject, text_Body));
+            }else{
+                log.info(ErroresEnum.SendingMailError.getValue());
+                throw new IntranetException(ErroresEnum.SendingMailError);
             }
         } catch (Exception ex) {
             log.info(ErroresEnum.SendingMailError.getValue());
@@ -192,25 +194,25 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             rtEstadosRentabilidadRepository.save(padre);
         }
         if(hijoBDD != null) {
-            if (hijoBDD.getValorOferta() != proyectoDTO.getEstadosRentabilidad().getValorOferta() && !ofertaHijosTotal.equals(ofertaPadre)) {
-                Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
+            if (!hijoBDD.getValorOferta().equals(proyectoDTO.getEstadosRentabilidad().getValorOferta()) && !ofertaHijosTotal.equals(ofertaPadre)) {
+                Integer idCiaDirector = proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
                 EmEmpleados directorUnidadEjecucion = empleadoRepositoryNOVALE.findByIdCiaEmpleado(idCiaDirector);
-                String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
+                String textSubject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
                         proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
-                String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
+                String textBody = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
                         proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
                 correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectopadre().getEmpcomercial().getEmail(),
-                        texto_subject, texto_body));
+                        textSubject, textBody));
             }
         } else if(!ofertaHijosTotal.equals(ofertaPadre)){
-            Integer idCiaDirector = (int) (long) proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
+            Integer idCiaDirector = proyectoDTO.getProyecto().getProyectopadre().getUnidadEjecucion().getIdCiaDirector();
             EmEmpleados directorUnidadEjecucion = empleadoRepositoryNOVALE.findEmpleadoById(idCiaDirector);
-            String texto_subject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
+            String textSubject = String.format(MailConstants.RENTABILIDAD_PADRE_SUBJECT, proyectoDTO.getProyecto().getProyectopadre().getId(),
                     proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
-            String texto_body = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
+            String textBody = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getProyectopadre().getId(),
                     proyectoDTO.getProyecto().getProyectopadre().getDescripcion());
             correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectopadre().getEmpcomercial().getEmail(),
-                    texto_subject, texto_body));
+                    textSubject, textBody));
         }
 
         return correos;
@@ -226,7 +228,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getDatosAsignarNuevoPadre", trid);
 
-        List<Long> hijos = null;
         BigDecimal ofertaDisponible = null;
         //Compruebo si el proyecto es padre
         boolean esPadre = proyectoRepo.isProyectFather(idProyecto.intValue());
@@ -237,7 +238,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
         if(esHijo){ // Si el padre es el 0 tiene disponible la oferta que le de la gana
             ofertaDisponible = rtEstadosRentabilidadRepository.getValorOferta(idProyectoPadre);
-            hijos = proyectoRepo.getProyectosHijos(idProyectoPadre);
+            List<Long> hijos = proyectoRepo.getProyectosHijos(idProyectoPadre);
             for(long id : hijos){
                 if(id != idProyecto){
                     BigDecimal ofertaHijo = rtEstadosRentabilidadRepository.getValorOferta(id);
@@ -263,7 +264,6 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     public List<Object> getPadre(Long idProyecto) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getPadre", trid);
-        List<Long> hijos = null;
         BigDecimal ofertaDisponible = null;
         //Compruebo si el proyecto es padre
         boolean esPadre = proyectoRepo.isProyectFather(idProyecto.intValue());
@@ -272,7 +272,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         if(esHijo){
             long idProyectoPadre = proyectoRepo.getPadre(idProyecto.intValue());
             ofertaDisponible = rtEstadosRentabilidadRepository.getValorOfertaPadre(idProyectoPadre);
-            hijos = proyectoRepo.getProyectosHijos(idProyectoPadre);
+            List<Long> hijos = proyectoRepo.getProyectosHijos(idProyectoPadre);
             for(long id : hijos){
                 if(id != idProyecto){
                     BigDecimal ofertaHijo = rtEstadosRentabilidadRepository.getValorOfertaPadre(id);

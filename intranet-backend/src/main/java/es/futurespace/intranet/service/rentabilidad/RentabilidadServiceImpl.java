@@ -16,6 +16,7 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
+import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -112,28 +113,39 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             //Obtenemos los gastos: horas por puesto y otros costes
             List<RtEjecuciones> horasPuestoOtrosCostes = rtEjecucionesRepository.findGastosByProyecto(idProyecto);
             for (RtEjecuciones gasto : horasPuestoOtrosCostes) {
-                int idTipoCal = gasto.getIdTipoCalculoRentabilidad();
-                if (idTipoCal == 4) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(0)));
-                } else if (idTipoCal == 5) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(1)));
-                } else if (idTipoCal == 6) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(2)));
-                } else if (idTipoCal == 7) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(3)));
-                } else if (idTipoCal == 8) {
-                    gastos = gastos.add(gasto.getValor());
-                } else if (idTipoCal == 14) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(5)));
-                } else if (idTipoCal == 15) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(6)));
-                } else if (idTipoCal == 16) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(7)));
-                } else if (idTipoCal == 17) {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(8)));
-                } else {
-                    gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(4)));
+
+                switch (RentabilidadEnum.getValue(gasto.getIdTipoCalculoRentabilidad())){
+                    case HORAS_OTROS:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(0)));
+                        break;
+                    case HORAS_PL:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(0)));
+                        break;
+                    case HORAS_DESIGNER:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(2)));
+                        break;
+                    case HORAS_DEVELOPER:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(3)));
+                        break;
+                    case OTROS_COSTES:
+                        gastos = gastos.add(gasto.getValor());
+                        break;
+                    case HORAS_ANALISTA_INTELIGENCIA:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(5)));
+                        break;
+                    case HORAS_ANALISTA_JR_INTELIGENCIA:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(6)));
+                        break;
+                    case HORAS_ANALISTA_DATOS:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(7)));
+                        break;
+                    case HORAS_ANALISTA_JR_DATOS:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(8)));
+                        break;
+                    default:
+                        gastos = gastos.add(gasto.getValor().multiply(costesPuesto.get(4)));
                 }
+
                 log.info("[ingresosMenosGastos]" + "Gastos parciales del hijo: " + idProyecto + " son: " + gastos);
             }
         } catch (Exception e){
@@ -1025,133 +1037,28 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         log.info("[{}] - getCosteHora", trid);
         Integer i =  idP.intValue();
         java.util.Date fInicioProyecto = new Date(proyectoRepo.findFechaInicio(i).getTime());
-        Integer idSpecialist = 14;
-        Integer idPl = 13;
-        Integer idDesigner = 6;
-        Integer idDeveloper = 7;
-        Integer idBecario = 4;
-        Integer idAnalistaInteligencia = 16;
-        Integer idAnalistaJuniorInteligencia = 2;
-        Integer idAnalistaDatos = 18;
-        Integer idAnalistaJuniorDatos = 19;
-        BigDecimal specialist;
-        BigDecimal specialistMaster;
-        BigDecimal specialistHistorico;
-        specialistMaster = puestosRepository.costeHoraByCategoria(idSpecialist);
-        specialistHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto,idSpecialist);
-        if(specialistHistorico != null){
-            specialist = specialistHistorico;
-        }
-        else{
-            specialist = specialistMaster;
-        }
-
-        BigDecimal pl;
-        BigDecimal plMaster;
-        BigDecimal plHistorico;
-        plMaster = puestosRepository.costeHoraByCategoria(idPl);
-        plHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idPl);
-        if(plHistorico != null){
-            pl = plHistorico;
-        }
-        else{
-            pl = plMaster;
-        }
-
-        BigDecimal designer;
-        BigDecimal designerMaster;
-        BigDecimal designerHistorico;
-        designerMaster = puestosRepository.costeHoraByCategoria(idDesigner);
-        designerHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idDesigner);
-        if(designerHistorico != null){
-            designer = designerHistorico;
-        }
-        else{
-            designer = designerMaster;
-        }
-
-        BigDecimal developer;
-        BigDecimal developerMaster;
-        BigDecimal developerHistorico;
-        developerMaster = puestosRepository.costeHoraByCategoria(idDeveloper);
-        developerHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idDeveloper);
-        if(developerHistorico != null){
-            developer = developerHistorico;
-        }
-        else{
-            developer = developerMaster;
-        }
-
-        BigDecimal becario;
-        BigDecimal becarioMaster;
-        BigDecimal becarioHistorico;
-        becarioMaster = puestosRepository.costeHoraByCategoria(idBecario);
-        becarioHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idBecario);
-        if(becarioHistorico != null){
-            becario = becarioHistorico;
-        }
-        else{
-            becario = becarioMaster;
-        }
-
-        BigDecimal analistaInteligencia;
-        BigDecimal analistaInteligenciaMaster;
-        BigDecimal analistaInteligenciaHistorico;
-        analistaInteligenciaMaster = puestosRepository.costeHoraByCategoria(idAnalistaInteligencia);
-        analistaInteligenciaHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaInteligencia);
-        if(analistaInteligenciaHistorico != null){
-            analistaInteligencia = analistaInteligenciaHistorico;
-        }
-        else{
-            analistaInteligencia = analistaInteligenciaMaster;
-        }
-
-        BigDecimal analistaJuniorInteligencia;
-        BigDecimal analistaJuniorInteligenciaMaster;
-        BigDecimal analistaJuniorInteligenciaHistorico;
-        analistaJuniorInteligenciaMaster = puestosRepository.costeHoraByCategoria(idAnalistaJuniorInteligencia);
-        analistaJuniorInteligenciaHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaJuniorInteligencia);
-        if(analistaJuniorInteligenciaHistorico != null){
-            analistaJuniorInteligencia = analistaJuniorInteligenciaHistorico;
-        }
-        else{
-            analistaJuniorInteligencia = analistaJuniorInteligenciaMaster;
-        }
-
-        BigDecimal analistaDatos;
-        BigDecimal analistaDatosMaster;
-        BigDecimal analistaDatosHistorico;
-        analistaDatosMaster = puestosRepository.costeHoraByCategoria(idAnalistaDatos);
-        analistaDatosHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaDatos);
-        if(analistaJuniorInteligenciaHistorico != null){
-            analistaDatos = analistaDatosHistorico;
-        }
-        else{
-            analistaDatos = analistaDatosMaster;
-        }
-
-        BigDecimal analistaJuniorDatos;
-        BigDecimal analistaJuniorDatosMaster;
-        BigDecimal analistaJuniorDatosHistorico;
-        analistaJuniorDatosMaster = puestosRepository.costeHoraByCategoria(idAnalistaJuniorDatos);
-        analistaJuniorDatosHistorico = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto, idAnalistaJuniorDatos);
-        if(analistaJuniorInteligenciaHistorico != null){
-            analistaJuniorDatos = analistaJuniorDatosHistorico;
-        }
-        else{
-            analistaJuniorDatos = analistaJuniorDatosMaster;
-        }
+        List<Integer> idPuestos = new ArrayList<>();
+        idPuestos.add(PuestosEnum.SPECIALIST.getIdPuesto());
+        idPuestos.add(PuestosEnum.PROJECT_LEADER.getIdPuesto());
+        idPuestos.add(PuestosEnum.DESIGNER.getIdPuesto());
+        idPuestos.add(PuestosEnum.DEVELOPER.getIdPuesto());
+        idPuestos.add(PuestosEnum.BECARIO.getIdPuesto());
+        idPuestos.add(PuestosEnum.ANALISTA_INTELIGENCIA.getIdPuesto());
+        idPuestos.add(PuestosEnum.ANALISTA_JUNIOR.getIdPuesto());
+        idPuestos.add(PuestosEnum.ANALISTA_DATOS.getIdPuesto());
+        idPuestos.add(PuestosEnum.ANALISTA_JUNIOR_DATOS.getIdPuesto());
 
         List<BigDecimal> costesMedio = new ArrayList<>();
-        costesMedio.add(specialist);
-        costesMedio.add(pl);
-        costesMedio.add(designer);
-        costesMedio.add(developer);
-        costesMedio.add(becario);
-        costesMedio.add(analistaInteligencia);
-        costesMedio.add(analistaJuniorInteligencia);
-        costesMedio.add(analistaDatos);
-        costesMedio.add(analistaJuniorDatos);
+        BigDecimal costeHora;
+
+        for(int idPuesto: idPuestos){
+            costeHora = puestosRepository.costeHoraBycategoriaHistorico(fInicioProyecto,idPuesto);
+            if(costeHora != null){
+                costesMedio.add(costeHora);
+            }else{
+                costesMedio.add(puestosRepository.costeHoraByCategoria(idPuesto));
+            }
+        }
 
         return costesMedio;
     }
@@ -1174,8 +1081,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         puestosAnalysts.add(PuestosEnum.ANALISTA_DATOS.getIdPuesto());
         puestosAnalysts.add(PuestosEnum.ANALISTA_JUNIOR.getIdPuesto());
 
-        boolean hasAnalysts = proyectoService.projectWithAnalysts(idP, puestosAnalysts);
-        return hasAnalysts;
+        return proyectoService.projectWithAnalysts(idP, puestosAnalysts);
     }
 
 
