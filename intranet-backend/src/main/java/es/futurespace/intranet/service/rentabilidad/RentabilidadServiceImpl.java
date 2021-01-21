@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
-import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
@@ -27,7 +26,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -78,9 +76,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     private ProyectoService proyectoService;
 
     @Autowired
-    private RentabilidadController rentabilidadController;
-
-    @Autowired
     private ProyectoRepository proyectoRepo;
 
     @Autowired
@@ -102,8 +97,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         BigDecimal ingresos = new BigDecimal(0);
         try {
             //Obtenemos los costes por puesto: 0:specialist, 1:pl, 2:developer, 3:designer, 4:becario
-            ResponseEntity<List<BigDecimal>> responseCostesPuesto = rentabilidadController.getCosteHora(Math.toIntExact(idP));
-            List<BigDecimal> costesPuesto = responseCostesPuesto.getBody();
+            List<BigDecimal> costesPuesto = getCosteHora(idP);
             //Obtenemos los ingresos que corresponen al valor Oferta
             ingresos = rtEstadosRentabilidadRepository.getValorOfertaNotNull(idProyecto);
             if(ingresos == null){
@@ -615,8 +609,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         } catch (Exception e) {
             e.printStackTrace();
         }
-        Page<RtEstadosRentabilidad> page = new PageImpl<>(proyectos,pageable,resultsNumber);
-        return page;
+        return new PageImpl<>(proyectos,pageable,resultsNumber);
     }
 
     /**
@@ -791,9 +784,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             e.printStackTrace();
         }
 
-        Page<Proyecto> page = new PageImpl<>(proyectos,pageable,resultsNumber);
-
-        return page;
+        return new PageImpl<>(proyectos,pageable,resultsNumber);
     }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -809,7 +800,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * @return - Lista de dias
      */
     public List<Object[]> periodoFechaFinAmpliada(String fInicio, String fFin) {
-        int totalDias = 0;
         ArrayList<Date> diasLista = new ArrayList<>();
         ArrayList<Date> diasOLista = new ArrayList<>();
         ArrayList<Boolean> diasdLista = new ArrayList<>();
@@ -832,7 +822,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         int mesFin = ffin.get(Calendar.MONTH);
         ffin.set(anioFin,mesFin,ultimoDiaMes);
         Calendar fechaAux = Calendar.getInstance();
-        Date fAux = null;
         Calendar cActual = Calendar.getInstance();
         cActual.set(Calendar.HOUR_OF_DAY, 0);
         cActual.set(Calendar.MINUTE, 0);
@@ -856,7 +845,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
                 finicio.add(Calendar.DAY_OF_YEAR, 1);
                 fechaInicio = (new java.sql.Date(finicio.getTimeInMillis()));
-                totalDias++;
             } else {
                 finicio.add(Calendar.DAY_OF_YEAR, 1);
                 fechaInicio = (new java.sql.Date(finicio.getTimeInMillis()));
@@ -913,7 +901,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPeriodo", trid, RequestMethod.GET);
 
-        int totalDias = 0;
         ArrayList<Date> diasLista = new ArrayList<>();
         ArrayList<Date> diasOLista = new ArrayList<>();
         ArrayList<Boolean> diasdLista = new ArrayList<>();
@@ -937,7 +924,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         int mesFin = ffin.get(Calendar.MONTH);
         ffin.set(anioFin,mesFin,ultimoDiaMes);
         Calendar fechaAux = Calendar.getInstance();
-        Date fAux = null;
         Calendar cActual = Calendar.getInstance();
         cActual.set(Calendar.HOUR_OF_DAY, 0);
         cActual.set(Calendar.MINUTE, 0);
@@ -974,7 +960,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
                 finicio.add(Calendar.DAY_OF_YEAR, 1);
                 fechaInicio = (new java.sql.Date(finicio.getTimeInMillis()));
-                totalDias++;
             } else {
                 finicio.add(Calendar.DAY_OF_YEAR, 1);
                 fechaInicio = (new java.sql.Date(finicio.getTimeInMillis()));
@@ -1093,16 +1078,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getProyectosHijosToUpdateProyectoPadre", trid);
 
-        List<Proyecto> proyectosActualizarPadre = new ArrayList<>();
-        List<Integer> proyectosActualizarRent = new ArrayList<>();
+        List<Proyecto> proyectosActualizarPadre;
+        List<Integer> proyectosActualizarRent;
         BigDecimal cero = new BigDecimal(0);
         try{
             proyectosActualizarRent = rtEjecucionesRepository.getProyectosUpdateRent();
             for(int idProyecto : proyectosActualizarRent){
-                long idProyectoLong = (long) idProyecto;
-                RtEstadosRentabilidad estadosRentabilidad = new RtEstadosRentabilidad();
-                estadosRentabilidad = rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(Math.toIntExact(idProyectoLong));
-                BigDecimal ingresosMenosGastos = ingresosMenosGastos(idProyectoLong);
+                RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto);
+                BigDecimal ingresosMenosGastos = ingresosMenosGastos(idProyecto);
                 if(estadosRentabilidad != null && ingresosMenosGastos!=null) {
                     BigDecimal valorOferta = estadosRentabilidad.getValorOferta();
                     if (valorOferta != null){
@@ -1145,7 +1128,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             //Variable para la rentabilidad final del padre
             BigDecimal rentFinalPadre = new BigDecimal(0);
             List<RtEstadosRentabilidad> hijos;
-            RtEstadosRentabilidad hijoBDD = null;
             // Obtengo RtEstadoRentabilidad del padre
             RtEstadosRentabilidad padre = rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(Math.toIntExact(idPadre));
             if (padre != null) {
@@ -1160,8 +1142,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 for (RtEstadosRentabilidad r : hijos) {
                     if (!r.getIdProyecto().equals(p.getId())) {
                         ofertaHijosTotal = ofertaHijosTotal.add(r.getValorOferta());
-                    } else {
-                        hijoBDD = r;
                     }
                 }
                 log.info("[rentabilidadPadre]"+" Oferta del padre: " +ofertaPadre+" Oferta hijos: "+ofertaHijosTotal);
