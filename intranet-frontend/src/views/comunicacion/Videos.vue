@@ -33,7 +33,7 @@
       </template>
 
       <template v-slot:[`item.nombre`]="{ item }">
-        <v-tooltip top>
+        <v-tooltip max-width="600" top>
           <template v-slot:activator="{ on, attrs }">
           <p v-bind="attrs" v-on="on">{{ item.nombre }}</p>
           </template>

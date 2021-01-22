@@ -1,7 +1,8 @@
 package es.futurespace.intranet.repository.proyectos;
 
-import es.futurespace.intranet.entity.proyectos.EmpleadosProyectoId;
-import es.futurespace.intranet.entity.proyectos.Validadores;
+
+import es.futurespace.intranet.entity.proyectos.EquipoTrabajoId;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,25 +15,17 @@ import java.util.Optional;
 
 @Repository
 @Transactional
-public interface ValidadoresRepository extends JpaRepository<Validadores, Long> {
+public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long> {
 
-	Validadores findByEpid(EmpleadosProyectoId epid);
 
-    @Query("SELECT ep.epid.proyecto.id FROM Validadores ep WHERE ep.epid.empleado.id = :id")
-    List<Long> findProyectosByIdValidador(@Param("id") Long id);
 
-	@Query("SELECT ep.epid.proyecto.id FROM Validadores ep WHERE ep.epid.empleado.id = :id")
-	Optional <List<Long>> findProyectosByIdValidadorOptional(@Param("id") Long id);
+	//SE UTILIZA
+	@Query("SELECT v FROM PrValidadores v WHERE v.equipoTrabajoId.proyecto.id = :idProyecto")
+	List<PrValidadores> findByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
-	@Query("SELECT DISTINCT ep.epid.empleado.id FROM Validadores ep")
-	List<Long> getIdValidadores();
+	@Query("SELECT v FROM PrValidadores v WHERE v.equipoTrabajoId.empleado.idCiaEmpleado = :idCiaEmpleado")
+	List<PrValidadores> findByIdValidador(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-	@Query("SELECT ep FROM Validadores ep WHERE ep.epid.proyecto.id = :id")
-	List<Validadores> findByIdProyecto(@Param("id") Long id);
-
-	@Query("SELECT ep FROM Validadores ep WHERE ep.epid.empleado.id = :id")
-	List<Validadores> findByIdValidador(@Param("id") Long id);
-
-	@Query("SELECT ep FROM Validadores ep WHERE ep.epid.proyecto.id = :id")
-	Validadores findValidadorById(@Param("id") Long id);
+	@Query("SELECT v FROM PrValidadores v WHERE v.equipoTrabajoId.proyecto.id = :idProyecto")
+	PrValidadores findValidadorById(@Param("idProyecto") Integer idProyecto);
 }

@@ -68,7 +68,7 @@
                       <v-col cols="auto">
                         <v-text-field
                             v-model="editedItem.idCiaEmpleado"
-                            :rules="[rules.required, rules.numeric]"
+                            :rules="[rules.required, rules.noNegativeValue]"
                             :label="$t('lCode')"
                             type="number"
                             append-icon="mdi-numeric"
@@ -88,7 +88,7 @@
                       <v-col cols="auto" class="">
                         <v-text-field
                             v-model="editedItem.horasSemanales"
-                            :rules="[rules.required, rules.numeric]"
+                            :rules="[rules.required, rules.noNegativeValue]"
                             :label="$t('lHoursPerWeek')"
                             type="number"
                             append-icon="mdi-calendar-clock"
@@ -222,7 +222,7 @@
                     <v-divider class="my-3"></v-divider>
                     <v-row>
                       <v-col>
-                        <h3>Vacaciones</h3>
+                        <h3>{{ $t('tHolidays') }}</h3>
                       </v-col>
                     </v-row>
                     <v-row>
@@ -433,9 +433,9 @@ export default {
       let year = date.getFullYear()
       let pastYear = year-1
       let nextYear = year+1
-      this.holidaysDaysTitle = 'Días pendientes de '+year
-      this.pastHolidaysDaysTitle = 'Días pendientes de '+pastYear
-      this.futureHolidaysDaysTitle = 'Días pendientes de '+nextYear
+      this.holidaysDaysTitle = this.$t('lPendingDays')+year
+      this.pastHolidaysDaysTitle = this.$t('lPendingDays')+pastYear
+      this.futureHolidaysDaysTitle = this.$t('lPendingDays')+nextYear
     },
     onCopy: function (e) {
       alert('Número de cuenta copiado: ' + e.text)

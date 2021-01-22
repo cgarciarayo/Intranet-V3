@@ -14,7 +14,7 @@
               <v-img
                   class="social-network-icon"
                   v-on:click= "goTo('https://jenkins.futurespace.es', '_blank')"
-                  :src="require('@/assets/future_space_tools_icons/prueba.png')"
+                  :src="require('@/assets/future_space_tools_icons/jenkins.png')"
                   style="width: 50px; height: 50px">
                 </v-img>
               </span>
