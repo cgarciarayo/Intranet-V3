@@ -3,6 +3,7 @@ import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
+import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,6 +29,10 @@ public class RentabilidadController {
 
     @Autowired
     private EjecucionesService ejecucionesService;
+
+
+    @Autowired
+    private EstadosRentabilidadService estadosRentabilidadService;
 
     private final Logger logError = FsLogManager.getErrorLog();
     private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
@@ -77,7 +82,7 @@ public class RentabilidadController {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getDatosAsignarNuevoPadre", trid, RequestMethod.GET);
 
-        return Optional.ofNullable( rentabilidadService.getDatosAsignarNuevoPadre(idProyecto,idProyectoPadre))
+        return Optional.ofNullable( estadosRentabilidadService.getDatosAsignarNuevoPadre(idProyecto,idProyectoPadre))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -93,7 +98,7 @@ public class RentabilidadController {
     public ResponseEntity<List<Object>> getPadre(@PathVariable Integer idProyecto) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPadre", trid, RequestMethod.GET);
-        return Optional.ofNullable(rentabilidadService.getPadre(Long.valueOf(idProyecto)))
+        return Optional.ofNullable(estadosRentabilidadService.getPadre(Long.valueOf(idProyecto)))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -131,7 +136,7 @@ public class RentabilidadController {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getAllrentabilidadEstados", trid, RequestMethod.GET);
 
-        return Optional.ofNullable(rentabilidadService.getAllrentabilidadEstados())
+        return Optional.ofNullable(estadosRentabilidadService.getAllrentabilidadEstados())
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -148,7 +153,7 @@ public class RentabilidadController {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getActivosrentabilidadEstados", trid, RequestMethod.GET);
 
-        return Optional.ofNullable(rentabilidadService.getActivosrentabilidadEstados())
+        return Optional.ofNullable(estadosRentabilidadService.getActivosrentabilidadEstados())
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -165,7 +170,7 @@ public class RentabilidadController {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getProyectosRentabilidad", trid, RequestMethod.GET);
 
-        return Optional.ofNullable(rentabilidadService.getProyectosRentabilidad(Math.toIntExact(idProyecto)))
+        return Optional.ofNullable(estadosRentabilidadService.getProyectosRentabilidad(Math.toIntExact(idProyecto)))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))

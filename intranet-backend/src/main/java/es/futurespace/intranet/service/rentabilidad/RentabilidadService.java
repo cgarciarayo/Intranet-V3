@@ -1,60 +1,35 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.Mail;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.util.List;
 
 
 public interface RentabilidadService {
 
 
-
-
-    /** Metodo que se utiliza para guardar o editar los estados de rentabilidad de un proyecto
-     * @ Return devuelve una lista del tipo correo con los correos que tiene que mandar el servicio de envio de correos*/
-    public List<Mail> saveEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad,
-                                              boolean cambioEstado, String estado) throws Exception;
-
-
-
-
-
-
-    /**
-     * Método que calcula la Rentabilidad Actual-Final de un proyecto padre al pasarle por parámetro uno de sus hijos
-     * @param proyectoDTO PanelProyectoDTO de un proyecto hijo
-     * @return lista de Mail enviado al proeycto padre en el caso de que aún no se haya actualizado su Rentabilidad
-     * Actual-Final
-     */
-    public List<Mail> rentabilidadActualFinalPadre(PanelProyectoDTO proyectoDTO);
-
     /**
      * Método para calcular (ingresos - gastos) del proyecto pasado por parámetro
      * @param idP el id del proyecto hijo
      * @return BigDecimal de (ingresos - gastos) del hijo pasado por parámetro
      */
-    public BigDecimal ingresosMenosGastos(long idP);
+    BigDecimal ingresosMenosGastos(long idP);
 
 
-    public List<RtEstadosRentabilidad>  getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
+    List<RtEstadosRentabilidad>  getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
                                                               List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos);
 
     /**
      * Obtiene todos los proyectos que no tienen datos de rentabilidad. Se usa para la consulta de rentabilidad
      */
-    public List<Proyecto>  getAllSinRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
+    List<Proyecto>  getAllSinRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
                                                  List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos);
 
-    public Page<RtEstadosRentabilidad> getAllConRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
+    Page<RtEstadosRentabilidad> getAllConRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
                                                                      List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos);
 
     /**
@@ -77,20 +52,6 @@ public interface RentabilidadService {
      */
      List<Object[]> getPeriodo(Long idP);
 
-    /**
-     * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo
-     * @param idProyecto - Id del proyecto
-     * @param idProyectoPadre - Id del proyecto Padre
-     * @return - Devuelve una lista de datos de los proyectos Padre-Hijo
-     */
-     List<Object> getDatosAsignarNuevoPadre(Long idProyecto, Long idProyectoPadre);
-
-    /**
-     * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo. Tambien devuelve si es padre o hijo
-     * @param idProyecto - Id del proyecto
-     * @return - Devuelve una lista de datos de los proyectos Padre-Hijo
-     */
-     List<Object> getPadre(Long idProyecto);
 
     /**
      * Metodo para obtener los costes hora de los puestos de un proyecto utilizando la tabla historico y master
@@ -99,40 +60,19 @@ public interface RentabilidadService {
      */
      List<BigDecimal> getCosteHora(Long idP);
 
-    /**
-     * Metodo para obtener los datos de la estados de rentabilidad de todos los proyectos
-     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad
-     */
-     List<RtEstadosRentabilidad> getAllrentabilidadEstados();
-    /**
-     * Metodo para obtener los datos de la estados de rentabilidad de todos los proyectos activos
-     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad
-     */
-     List<RtEstadosRentabilidad> getActivosrentabilidadEstados();
-
-    /**
-     * Metodo para obtener los datos de la estados de rentabilidad de un proyecto por su id
-     * @param idProyecto - ide del proyecto
-     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
-     */
-    public RtEstadosRentabilidad getProyectosRentabilidad(Integer idProyecto);
-
 
     /**
      * Metodo que comprueba si el proyecto introducido por parametros tiene analistas
      * @param idP - ide del proyecto a comprobar
      * @return Boolean indicando si contiene empleados con puesto de analista
      */
-    public Boolean projectWithAnalysts(Integer idP);
-
-
-
+    Boolean projectWithAnalysts(Integer idP);
 
 
     /**
      * Metodo para calcular la rentabilidad de los proyectos padre en funcion del los hijos
      */
-    public void getProyectosHijosToUpdateProyectoPadre();
+    void getProyectosHijosToUpdateProyectoPadre();
 
 
 

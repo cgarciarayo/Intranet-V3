@@ -40,7 +40,7 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
         try{
             initMaps();
         }catch(Exception e){
-            log.debug("Fallo al incializar {}", ProbabilidadVentasOnStartupCache.class.getSimpleName());
+            log.debug("Fallo al incializar {}", AlarmasOnStartUpCache.class.getSimpleName());
             logError.error(Utilities.printStackTrace(e));
         }
     }

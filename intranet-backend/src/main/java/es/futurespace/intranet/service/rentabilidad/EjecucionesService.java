@@ -11,12 +11,9 @@ public interface EjecucionesService {
     /**Método para guardar los datos de la tabla ejecucion RtEjecuciones del proyecto pasado por parámetro*/
     void saveRtEjecuciones(List<RtEjecuciones> ejecuciones, long idP) throws Exception;
 
-
-
     /**Eliminar los datos de la tabla ejecucion de rentabilidad borrados desde front*/
     void deleteRtEjecuciones(List<RtEjecuciones> ejecucionesFront, List<RtEjecuciones> ejecucionesBDD,
                                     int idProyecto) throws IntranetException;
-
 
     /**
      * Este método actualiza el grado de avance y la distribución de ingresos mensual a 0 del mes pasado
@@ -47,7 +44,6 @@ public interface EjecucionesService {
      * Metodo que integra las ias con la tabla ejecucion semana a semana y realiza los correspondientes calculos
      */
     void integrarIAsRentabilidadSemanal();
-
 
     /**
      * Método para consultar el puesto de un empleado en una fecha determinada

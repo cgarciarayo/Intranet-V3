@@ -21,7 +21,8 @@ public enum RentabilidadEnum {
     HORAS_ANALISTA_INTELIGENCIA (14, "Horas Analista de Inteligencia"),
     HORAS_ANALISTA_JR_INTELIGENCIA (15, "Horas Analista Junior de Inteligencia"),
     HORAS_ANALISTA_DATOS (16, "Horas Analista de Datos"),
-    HORAS_ANALISTA_JR_DATOS (17, "Horas Analista Junior de Datos");
+    HORAS_ANALISTA_JR_DATOS (17, "Horas Analista Junior de Datos"),
+    NO_ENCONTRADO(-1,"No encontrado");
 
     private final int idTipoCal;
     private final String descripcion;
@@ -45,5 +46,14 @@ public enum RentabilidadEnum {
                 "idTipoCal=" + idTipoCal +
                 ", descripcion='" + descripcion + '\'' +
                 '}';
+    }
+
+    public static RentabilidadEnum getValue(int value) {
+        for (RentabilidadEnum e : RentabilidadEnum.values()) {
+            if (e.idTipoCal == value) {
+                return e;
+            }
+        }
+        return RentabilidadEnum.NO_ENCONTRADO;
     }
 }
