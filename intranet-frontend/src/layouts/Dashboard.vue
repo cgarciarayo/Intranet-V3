@@ -4,7 +4,7 @@
       <v-navigation-drawer v-model="drawer" app temporary>
         <LateralMenu></LateralMenu>
       </v-navigation-drawer>
-      <v-app-bar-nav-icon class="hidden-sm-and-up" @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
+      <v-app-bar-nav-icon class="hidden-sm-and-up" @click.stop="drawer = !drawer" style="color: white"></v-app-bar-nav-icon>
       <v-img
           id="go-home"
           :src="require('../assets/logo_fs_sinfondo_blanco.png')"
@@ -14,7 +14,7 @@
       >
       </v-img>
       <v-spacer></v-spacer>
-      <Menu class="hidden-md-and-down"></Menu>
+      <Menu class="hidden-sm-and-down"></Menu>
       <v-spacer></v-spacer>
 
       <FichajesOnline :dialog-fichaje-online.sync = "dialogFichajeOnline" @click="toogleFichajeOnline"

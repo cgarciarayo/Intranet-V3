@@ -70,13 +70,13 @@ const routes = [
         meta: { requiresAuth: true }
       },
       {
-        path: '/intranet/ia/consulta/responsableComercial',
+        path: '/intranet/ia/consulta/responsable_comercial',
         name: 'consultaRC',
         component: PaginaEnDesarrollo,
         meta: { requiresAuth: true }
       },
       {
-        path: '/intranet/ia/consulta/responsableTecnico',
+        path: '/intranet/ia/consulta/responsable_tecnico',
         name: 'consultaPL',
         component: PaginaEnDesarrollo,
         meta: { requiresAuth: true }
@@ -105,12 +105,12 @@ const routes = [
         component: PaginaEnDesarrollo,
         meta: { requiresAuth: true }
       },
-      {
-        path: '/intranet/ia/validacionManager',
-        name: 'validacionManager',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
-      },
+      // {
+      //   path: '/intranet/ia/validacionManager',
+      //   name: 'validacionManager',
+      //   component: PaginaEnDesarrollo,
+      //   meta: { requiresAuth: true }
+      // },
       {
         path: '/intranet/ia/administracion',
         name: 'administracion',

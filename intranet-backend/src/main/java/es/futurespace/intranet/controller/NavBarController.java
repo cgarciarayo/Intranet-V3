@@ -2,22 +2,19 @@ package es.futurespace.intranet.controller;
 
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 
 @Controller
@@ -27,31 +24,34 @@ public class NavBarController {
 
     private final Logger log = LogManager.getLogger(NavBarController.class);
 
+    // TODO: SUSTITUIR POR ENUM DE ROLES
     /*Conjunto de Roles*/
-    private static final Authority ROLE_VALIDADOR = new Authority(9, AuthoritiesConstants.VALIDADOR);
-    private static final Authority ROLE_JEFE_PROYECTO = new Authority(5, AuthoritiesConstants.JEFE_PROYECTO);
-    private static final Authority ROLE_RESP_COMERCIAL = new Authority(7, AuthoritiesConstants.COMERCIAL);
     private static final Authority ROLE_ADMIN = new Authority(1, AuthoritiesConstants.ADMIN);
-    private static final Authority ROLE_MANAGER = new Authority(6, AuthoritiesConstants.MANAGER);
-    private static final Authority ROLE_DIRECTOR = new Authority(4, AuthoritiesConstants.DIRECTOR);
-    private static final Authority ROLE_USER = new Authority(8, AuthoritiesConstants.USER);
     private static final Authority ROLE_COMUNICACION = new Authority(3, AuthoritiesConstants.COMUNICACION);
+    private static final Authority ROLE_DIRECTOR = new Authority(4, AuthoritiesConstants.DIRECTOR);
+    private static final Authority ROLE_JEFE_PROYECTO = new Authority(5, AuthoritiesConstants.JEFE_PROYECTO);
+    private static final Authority ROLE_MANAGER = new Authority(6, AuthoritiesConstants.MANAGER);
+    private static final Authority ROLE_RESP_COMERCIAL = new Authority(7, AuthoritiesConstants.COMERCIAL);
+    private static final Authority ROLE_VALIDADOR = new Authority(9, AuthoritiesConstants.VALIDADOR);
 
-    /*Conjunto de Menus*/
+    /*Conjunto de Menús*/
     private final HeaderMenu menuIA = new HeaderMenu("menuIA", "IA", true);
     private final HeaderMenu menuVacaciones = new HeaderMenu("menuVacaciones", "Vacaciones", true);
     private final HeaderMenu menuProyectos = new HeaderMenu("menuProyectos", "Gestión Proyectos", true);
     private final HeaderMenu menuMantenimiento = new HeaderMenu("menuMantenimiento", "Mantenimiento", true, true);
     private final HeaderMenu menuComunicaciones = new HeaderMenu("menuComunicaciones", "Comunicación", true);
-    private final HeaderMenu menuSolicitudes = new HeaderMenu("menuGestionCuentaBancaria", "Solicitudes", true);
-    private final HeaderMenu menuFichaje = new HeaderMenu("menuFichaje", "Fichaje", true);
+    private final HeaderMenu menuSolicitudes = new HeaderMenu("menuSolicitudes", "Solicitudes", true);
+    private final HeaderMenu menuFichaje = new HeaderMenu("menuFichaje", "Fichajes", true);
 
-    /*Conjunto SubMenus*/
-    /*  IA*/
+    /*Conjunto SubMenús*/
+    //////////////////////////////////////////////////////// IA \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     /*Semanal*/
     private final SubMenu semanalIA = new SubMenu("semanalIA", "Semanal", false, "actividadLaboral");
+
     /*Consulta*/
     private final SubMenu consultaIA = new SubMenu("consultaIA", "Consulta", false, "consultas.consultaEmpleadoIA");
+
     /*Consultas*/
     private final SubMenu consultas = new SubMenu("consultas", "Consultas", true, "#", "dropdown-submenu");
     private final SubMenu consultaAdmin = new SubMenu("consultaAdmin", "Administración", false, "consultas.consultaAdminIA");
@@ -61,17 +61,19 @@ public class NavBarController {
     private final SubMenu consultaPL = new SubMenu("consultaPL", "Responsable Técnico", false, "consultas.consultaIA");
     private final SubMenu consultaValidador = new SubMenu("consultaValidador", "Validador", false, "consultas.consultaValidadorIA");
     private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "EmEmpleados", false, "consultas.consultaEmpleadoIA");
+
     /*Validacion*/
     private final SubMenu validacion = new SubMenu("validacion", "Validación", false, "proyectoImputado");
-    /*Validacion manager*/
-    private final SubMenu validacionManager = new SubMenu("validacionManager", "Validación Manager", false, "proyectoImputadoManager");
+
     /*Administración*/
     private final SubMenu administracion = new SubMenu("administracion", "Administración", false, "listaImputaciones");
+
     /*Largo plazo*/
     private final SubMenu largoPlazo = new SubMenu("largoPlazo", "Largo Plazo", false, "imputacionesLargoPlazo");
 
-    /*Consulta Estado EmEmpleados*/
+    /*Consulta Estado Empleados*/
     private final SubMenu consultaEstado = new SubMenu("consultaEstado", "Consulta Estado", false, "consultas.consultaEstadoIA");
+
     /*Consulta Estado Validación*/
     private final SubMenu consultaEstadoValidacion = new SubMenu("consultaEstadoValidacion", "Consulta Estado Validación", false, "consultas.consultaEstadoIAValidacion");
 
@@ -79,34 +81,40 @@ public class NavBarController {
     /*Informe Productividad*/
     private final SubMenu informeProductividad = new SubMenu("informeProductividad", "Informe Productividad", false, "consultas.informeProductividad");
 
-    /*Vacaciones*/
+    /////////////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     /*Solicitudes*/
     private final SubMenu solicitudVacaciones = new SubMenu("solicitudVacaciones", "Solicitudes", false, "consultasVacaciones");
+
     /*Consulta*/
     private final SubMenu consultaVacacionesManager = new SubMenu("consultaVacacionesManager", "Consulta", false, "consultasVacaciones.informeVacacionesManager");
-    private final SubMenu consultaVacacionesPL_Val = new SubMenu("consultaVacacionesPL_Val", "Consulta", false, "consultasVacaciones.informeVacacionesPL");
+    private final SubMenu consultaVacacionesPLVal = new SubMenu("consultaVacacionesPL_Val", "Consulta", false, "consultasVacaciones.informeVacacionesPL");
+
     /*Consultas*/
     private final SubMenu consultasVacaciones = new SubMenu("consultasVacaciones", "Consultas", true, "#", "dropdown-submenu ");
     private final SubMenu consultasVacacionesAdmin = new SubMenu("consultaVacacionesAdmin", "Administración", false, "consultasVacaciones.informeVacaciones");
     private final SubMenu consultasVacacionesDirector = new SubMenu("consultaVacacionesDirector", "Director", false, "consultasVacaciones.informeVacacionesDirector");
     private final SubMenu consultasVacacionesManager = new SubMenu("consultasVacacionesManager", "Manager", false, "consultasVacaciones.informeVacacionesManager");
-    private final SubMenu consultasVacacionesPL_Val = new SubMenu("consultasVacacionesPL_Val", "Responsable Técnico", false, "consultasVacaciones.informeVacacionesPL");
+    private final SubMenu consultasVacacionesPLVal = new SubMenu("consultasVacacionesPL_Val", "Responsable Técnico", false, "consultasVacaciones.informeVacacionesPL");
+
     /*Validación*/
     private final SubMenu validacionVacaciones = new SubMenu("validacionVacaciones", "Validación", false, "vacacionesImputadas");
     private final SubMenu validacionVacacionesManager = new SubMenu("validacionVacacionesManager", "Validación Manager", false, "vacacionesImputadasManager");
     private final SubMenu validacionVacacionesRRHH = new SubMenu("validacionVacacionesRRHH", "Validación RRHH", false, "vacacionesImputadasRRHH");
 
-    /*Cuenta Bancaria*/
+    /////////////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     /*Modificación de la Cuenta*/
     private final SubMenu modificacionCuentaBancaria = new SubMenu("modificacionCuentaBancaria", "Cambio Cuenta Bancaria", false, "cuentaBancaria");
 
-    /*  Gestión de proyectos*/
+    /////////////////////////////////////////////////// Gestión de Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     /*Proyectos*/
     private final SubMenu proyectos = new SubMenu("proyectos", "Proyectos", false, "proyecto");
+
     /*Consultas*/
     private final SubMenu consultasProyectos = new SubMenu("consultasProyectos","Consultas",true,"#", "dropdown-submenu ");
     private final SubMenu consultasProyectosCalidad = new SubMenu("consultasProyectosCalidad","Calidad",false,"consultasProyectos-consultaCalidad");
-
     private final SubMenu consultasProyectosResponsableComercialRentabilidad = new SubMenu("consultasProyectosResponsableComercialRentabilidad","Rentabilidad Responsable Comercial",false,"consultasProyectos-consultasProyectosResponsableComercialRentabilidad");
     private final SubMenu consultasProyectosResponsableTecnicoRentabilidad = new SubMenu("consultasProyectosResponsableTecnicoRentabilidad","Rentabilidad Responsable Técnico",false,"consultasProyectos-consultasProyectosResponsableTecnicoRentabilidad");
     private final SubMenu consultasProyectosDirectorRentabilidad = new SubMenu("consultasProyectosDirectorRentabilidad","Rentabilidad Director",false,"consultasProyectos-consultasProyectosDirectorRentabilidad");
@@ -115,11 +123,13 @@ public class NavBarController {
     private final SubMenu consultasProyectosPmTamRentabilidad = new SubMenu("consultasProyectosPmTamRentabilidad","Rentabilidad PM / TAM",false,"consultasProyectos-consultasProyectosPmTamRentabilidad");
 
 
-    /*Comunicacion*/
+    ////////////////////////////////////////////////////// Comunicación \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     private final SubMenu videos = new SubMenu("videos", "Videos", false, "comunicacion-videos");
     private final SubMenu documentos = new SubMenu("documentos", "Documentos", false, "comunicacion-documentos");
 
-    /*Mantenimiento*/
+    ////////////////////////////////////////////////////// Mantenimiento \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     private final SubMenu alarmas = new SubMenu("alarmas", "Alarmas", false, "alarma");
     private final SubMenu calendario = new SubMenu("calendario", "Calendario", false, "calendario");
     private final SubMenu clientes = new SubMenu("clientes", "Clientes", false, "cliente");
@@ -129,8 +139,6 @@ public class NavBarController {
     private final SubMenu empleadosDeManager = new SubMenu("empleadosDeManager", "Empleados por Manager", false, "empleadosDeManager");
     private final SubMenu estadosOferta = new SubMenu("estadosOferta", "Estados Oferta", false, "estadosOferta");
     private final SubMenu estadosProyecto = new SubMenu("estadosProyecto", "Estados Proyecto", false, "estadosProyecto");
-    // todo: borrar?
-    private final SubMenu tipoContrato = new SubMenu("tipoContrato", "Tipos Contrato", false, "tipoContrato");
     private final SubMenu probabilidadVentas = new SubMenu("probabilidadVentas", "Probabilidad ventas", false, "probabilidadVentas");
     private final SubMenu puestos = new SubMenu("puestos", "Puestos", false, "puestos");
     private final SubMenu roles = new SubMenu("roles", "Roles", false, "rolEmpleados");
@@ -140,23 +148,17 @@ public class NavBarController {
     private final SubMenu tipoDesarrollo = new SubMenu("tipoDesarrollo", "Tipo Desarrollo", false, "tipoDesarrollo");
     private final SubMenu tipoProyecto = new SubMenu("tipoProyecto", "Tipo Proyecto", false, "tipoProyecto");
     private final SubMenu unidadesEjecucion = new SubMenu("unidadesEjecucion", "Unidades de Ejecución", false, "unidadEjecucion");
-//    private final SubMenu vacacionesAdmin = new SubMenu("vacacionesAdmin", "Vacaciones", false, "vacacionesAdmin");
     private final SubMenu valores = new SubMenu("valores", "Valores", false, "valores");
 
-    /*Fichaje*/
+    //////////////////////////////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     private final SubMenu fichajes = new SubMenu("fichajes", "Consulta Fichajes", false, "fichajes");
-    private final SubMenu tarjetas = new SubMenu("tarjetas", "Gestion Tarjetas", false, "tarjetas");
+    private final SubMenu tarjetas = new SubMenu("tarjetas", "Gestión Tarjetas", false, "tarjetas");
     private final SubMenu horasTotales = new SubMenu("horasTotales", "Consulta Horas Totales", false, "horasTotales");
 
-    /**
-     * Este SubMenu inserta una entrada que tuviese que pintarse vacia.
-     */
-    private final SubMenu _null = new SubMenu("null", null, false, "#");
+    /////////////////////////////////////////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    @Autowired
-    EmpleadosRepository empleadosRepository;
-
-    private LinkedHashSet<HeaderMenu> navBar = new LinkedHashSet<>();
+    private final LinkedHashSet<HeaderMenu> navBar = new LinkedHashSet<>();
 
     private LinkedHashSet<Authority> listaRoles;
 
@@ -170,15 +172,13 @@ public class NavBarController {
      * <li><b>500   </b><i>Si el usuario no está logado</i></li>
      * </ul>
      */
-//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
-    @RequestMapping(method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<LinkedHashSet<HeaderMenu>> getNavbar() {
 
-        EmEmpleados empleadoLogado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoConectado = SecurityUtils.getCurrentUser();
 
-        if (empleadoLogado != null) {
-            listaRoles = new LinkedHashSet<>(empleadoLogado.getAuthorities());
+        if (empleadoConectado != null) {
+            listaRoles = new LinkedHashSet<>(empleadoConectado.getAuthorities());
             clear();
         } else
             return new ResponseEntity<>(HttpStatus.FORBIDDEN);
@@ -186,22 +186,21 @@ public class NavBarController {
         if (!listaRoles.isEmpty()) {
             setUserMenu();
             if (listaRoles.contains(ROLE_ADMIN)) {
-                setAdminMenu();
+                setAdminMenu(empleadoConectado);
             } else {
                 if (listaRoles.contains(ROLE_DIRECTOR))
-                    setDirectorMenu();
+                    setDirectorMenu(empleadoConectado);
                 if (listaRoles.contains(ROLE_MANAGER))
                     setManagerMenu();
                 if (listaRoles.contains(ROLE_JEFE_PROYECTO))
-                    setPLMenu();
+                    setPLMenu(empleadoConectado);
                 if (listaRoles.contains(ROLE_RESP_COMERCIAL))
-                    setRCMenu();
+                    setRCMenu(empleadoConectado);
                 if (listaRoles.contains(ROLE_VALIDADOR))
                     setValidadorMenu();
                 if (listaRoles.contains(ROLE_COMUNICACION))
                     setComunicacionMenu();
             }
-
 
             log.debug(listaRoles);
 
@@ -227,7 +226,22 @@ public class NavBarController {
         menuFichaje.subMenu.clear();
     }
 
-    private void setDirectorMenu() {
+    private void setUserMenu() {
+        // Menu IA
+        menuIA.subMenu.add(semanalIA);
+        // Solo aparecera esta opcion si solo eres user
+        if (listaRoles.size() == 1)
+            menuIA.subMenu.add(consultaIA);
+        navBar.add(menuIA);
+
+        menuVacaciones.subMenu.add(solicitudVacaciones);
+        navBar.add(menuVacaciones);
+
+        menuSolicitudes.subMenu.add(modificacionCuentaBancaria);
+        navBar.add(menuSolicitudes);
+    }
+
+    private void setDirectorMenu(EmEmpleados empleadoConectado) {
 
         //Menu IA
         consultas.subOpcion.add(consultaDirector);
@@ -247,8 +261,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosDirectorRentabilidad);
 
         // Para consultas PM/TAM
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -259,13 +273,12 @@ public class NavBarController {
         navBar.add(menuProyectos);
         //Menu Mantenimiento
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(_null);
         menuMantenimiento.subMenu.add(contactos);
 
         navBar.add(menuMantenimiento);
     }
 
-    private void setPLMenu() {
+    private void setPLMenu(EmEmpleados empleadoConectado) {
         //Menu IA
         consultas.subOpcion.add(consultaEmpleado);
         if (listaRoles.contains(ROLE_RESP_COMERCIAL))
@@ -279,10 +292,10 @@ public class NavBarController {
 
         //Menu Vacaciones
         if (listaRoles.contains(ROLE_MANAGER)) {
-            consultasVacaciones.subOpcion.add(consultasVacacionesPL_Val);
+            consultasVacaciones.subOpcion.add(consultasVacacionesPLVal);
             menuVacaciones.subMenu.add(consultasVacaciones);
         } else {
-            menuVacaciones.subMenu.add(consultaVacacionesPL_Val);
+            menuVacaciones.subMenu.add(consultaVacacionesPLVal);
         }
 
         menuVacaciones.subMenu.add(validacionVacaciones);
@@ -297,8 +310,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para consultas PM/TAM
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -309,54 +322,57 @@ public class NavBarController {
         navBar.add(menuProyectos);
     }
 
-    private void setRCMenu() {
-        //        Menu IA
+    private void setRCMenu(EmEmpleados empleadoConectado) {
+        // Menu IA
+        menuIA.subMenu.add(consultas);
+
         consultas.subOpcion.add(consultaEmpleado);
         consultas.subOpcion.add(consultaRC);
-        menuIA.subMenu.add(consultas);
 
         navBar.add(menuIA);
 
-//        Menu Proyectos
+        // Menu Proyectos
         consultasProyectos.subOpcion.add(consultasProyectosResponsableComercialRentabilidad);
 
         // Para consultas PM/TAM
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
-            //Proyectos > consultas > Rentabilidad PM TAM
+        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+
+            // Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
-
-        consultasProyectos.subOpcion.add(consultasProyectosCalidad);
         menuProyectos.subMenu.add(proyectos);
         menuProyectos.subMenu.add(consultasProyectos);
 
+        consultasProyectos.subOpcion.add(consultasProyectosCalidad);
+
         navBar.add(menuProyectos);
 
-//        Menu Mantenimiento
+        //Menu Mantenimiento
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(_null);
         menuMantenimiento.subMenu.add(contactos);
 
         navBar.add(menuMantenimiento);
     }
 
     private void setManagerMenu() {
-        //        Menu IA
+        // Menu IA
+        menuIA.subMenu.add(consultas);
         consultas.subOpcion.add(consultaEmpleado);
         consultas.subOpcion.add(consultaManager);
-        menuIA.subMenu.add(consultas);
+
         if (listaRoles.contains(ROLE_JEFE_PROYECTO))
             menuIA.subMenu.add(validacion);
-        menuIA.subMenu.add(validacionManager);
 
         navBar.add(menuIA);
 
-//        Menu Vacaciones
+        // Menu Vacaciones
         if (listaRoles.contains(ROLE_JEFE_PROYECTO)) {
-            consultasVacaciones.subOpcion.add(consultasVacacionesManager);
             menuVacaciones.subMenu.add(consultasVacaciones);
             menuVacaciones.subMenu.add(validacionVacaciones);
+
+            consultasVacaciones.subOpcion.add(consultasVacacionesManager);
+
         } else {
             menuVacaciones.subMenu.add(consultaVacacionesManager);
         }
@@ -367,23 +383,23 @@ public class NavBarController {
     }
 
     private void setValidadorMenu() {
-//        Menu IA
+        // Menu IA
+        menuIA.subMenu.add(consultas);
         consultas.subOpcion.add(consultaEmpleado);
         consultas.subOpcion.add(consultaValidador);
-        menuIA.subMenu.add(consultas);
 
         menuIA.subMenu.add(validacion);
 
         navBar.add(menuIA);
 
-//        Menu Vacaciones
+        // Menu Vacaciones
         menuVacaciones.subMenu.add(validacionVacaciones);
 
         navBar.add(menuVacaciones);
     }
 
     private void setComunicacionMenu() {
-//        Menu Comunicacion
+        // Menu Comunicacion
         menuComunicaciones.subMenu.add(videos);
         menuComunicaciones.subMenu.add(documentos);
 
@@ -391,8 +407,9 @@ public class NavBarController {
     }
 
 
-    private void setAdminMenu() {
-//        Menu IA
+    private void setAdminMenu( EmEmpleados empleadoConectado) {
+        // Menu IA
+        menuIA.subMenu.add(consultas);
         consultas.subOpcion.add(consultaAdmin);
         consultas.subOpcion.add(consultaDirector);
         consultas.subOpcion.add(consultaEmpleado);
@@ -400,9 +417,8 @@ public class NavBarController {
         consultas.subOpcion.add(consultaRC);
         consultas.subOpcion.add(consultaPL);
         consultas.subOpcion.add(consultaValidador);
-        menuIA.subMenu.add(consultas);
+
         menuIA.subMenu.add(validacion);
-        menuIA.subMenu.add(validacionManager);
         menuIA.subMenu.add(administracion);
         menuIA.subMenu.add(largoPlazo);
         menuIA.subMenu.add(consultaEstado);
@@ -411,51 +427,50 @@ public class NavBarController {
 
         navBar.add(menuIA);
 
-//        Menu Vacaciones
+        // Menu Vacaciones
+        menuVacaciones.subMenu.add(consultasVacaciones);
         consultasVacaciones.subOpcion.add(consultasVacacionesAdmin);
         consultasVacaciones.subOpcion.add(consultasVacacionesDirector);
         consultasVacaciones.subOpcion.add(consultasVacacionesManager);
-        consultasVacaciones.subOpcion.add(consultasVacacionesPL_Val);
-        menuVacaciones.subMenu.add(consultasVacaciones);
+        consultasVacaciones.subOpcion.add(consultasVacacionesPLVal);
+
         menuVacaciones.subMenu.add(validacionVacaciones);
         menuVacaciones.subMenu.add(validacionVacacionesManager);
         menuVacaciones.subMenu.add(validacionVacacionesRRHH);
 
         navBar.add(menuVacaciones);
 
-//        Menu Proyectos
+        // Menu Proyectos
+        menuProyectos.subMenu.add(proyectos);
+        menuProyectos.subMenu.add(consultasProyectos);
         consultasProyectos.subOpcion.add(consultasProyectosAdminRentabilidad);
         consultasProyectos.subOpcion.add(consultasProyectosDirectorRentabilidad);
         consultasProyectos.subOpcion.add(consultasProyectosResponsableComercialRentabilidad);
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para la consulta PM/TAM
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())||(empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
-
         consultasProyectos.subOpcion.add(consultaRentabilidad);
-
         consultasProyectos.subOpcion.add(consultasProyectosCalidad);
-        menuProyectos.subMenu.add(proyectos);
-        menuProyectos.subMenu.add(consultasProyectos);
 
         navBar.add(menuProyectos);
 
-//        Menu Comunicacion
+        // Menu Comunicacion
         menuComunicaciones.subMenu.add(videos);
         menuComunicaciones.subMenu.add(documentos);
 
         navBar.add(menuComunicaciones);
 
-//        Menu Mantenimiento
+        // Menu Mantenimiento
         construirMenuMantenimientoAdmin();
 
         navBar.add(menuMantenimiento);
 
-//        Menu Fichaje
+        // Menu Fichaje
         menuFichaje.subMenu.add(fichajes);
         menuFichaje.subMenu.add(horasTotales);
         menuFichaje.subMenu.add(tarjetas);
@@ -463,183 +478,30 @@ public class NavBarController {
         navBar.add(menuFichaje);
     }
 
-    /**
-     * Carga por orden los elementos del menú mantenimiento
-     * En el caso de que haya mas elementos en un lado que en otro, añade tantos elementos _null como sean necesarios.
-     */
+
     private void construirMenuMantenimientoAdmin() {
-        ArrayList<SubMenu> columnaIzda = cargarColumnaIzda();
-        ArrayList<SubMenu> columnaDcha = cargarColumnaDcha();
 
-        int numeroFilas = Math.max(columnaIzda.size(), columnaDcha.size());
-        for (int fila = 0; fila < numeroFilas; fila++) {
-            try {
-                menuMantenimiento.subMenu.add(columnaIzda.get(fila));
-            } catch (IndexOutOfBoundsException npe) {
-                //Si hay mas elementos en la columna derecha
-                menuMantenimiento.subMenu.add(_null);
-            }
-            try {
-                menuMantenimiento.subMenu.add(columnaDcha.get(fila));
-            } catch (IndexOutOfBoundsException npe) {
-                //Si hay mas elementos en la columna izquierda
-                menuMantenimiento.subMenu.add(_null);
-            }
-        }
+        menuMantenimiento.subMenu.add(alarmas);
+        menuMantenimiento.subMenu.add(calendario);
+        menuMantenimiento.subMenu.add(clientes);
+        menuMantenimiento.subMenu.add(compromisos);
+        menuMantenimiento.subMenu.add(contactos);
+        menuMantenimiento.subMenu.add(empleado);
+        menuMantenimiento.subMenu.add(empleadosDeManager);
+        menuMantenimiento.subMenu.add(estadosOferta);
+        menuMantenimiento.subMenu.add(estadosProyecto);
+        menuMantenimiento.subMenu.add(probabilidadVentas);
+        menuMantenimiento.subMenu.add(puestos);
+        menuMantenimiento.subMenu.add(roles);
+        menuMantenimiento.subMenu.add(sectores);
+        menuMantenimiento.subMenu.add(tipoActividad);
+        menuMantenimiento.subMenu.add(tipoCliente);
+        menuMantenimiento.subMenu.add(tipoDesarrollo);
+        menuMantenimiento.subMenu.add(tipoProyecto);
+        menuMantenimiento.subMenu.add(unidadesEjecucion);
+        menuMantenimiento.subMenu.add(valores);
     }
 
-    /**
-     * Carga por orden las opciones de la columna derecha del menú mantenimiento
-     */
-    private ArrayList<SubMenu> cargarColumnaDcha() {
-        ArrayList<SubMenu> columna = new ArrayList<>();
-
-        columna.add(puestos);
-        columna.add(roles);
-        columna.add(sectores);
-        columna.add(tipoActividad);
-        columna.add(tipoCliente);
-        columna.add(tipoDesarrollo);
-        columna.add(tipoProyecto);
-        columna.add(unidadesEjecucion);
-        //columna.add(vacacionesAdmin);
-        columna.add(valores);
-
-        return columna;
-    }
-
-    /**
-     * Carga por orden las opciones de la columna izquierda del menú mantenimiento
-     */
-    private ArrayList<SubMenu> cargarColumnaIzda() {
-        ArrayList<SubMenu> columna = new ArrayList<>();
-
-        columna.add(alarmas);
-        columna.add(calendario);
-        columna.add(clientes);
-        columna.add(compromisos);
-        columna.add(contactos);
-        columna.add(empleado);
-        columna.add(empleadosDeManager);
-        columna.add(estadosOferta);
-        columna.add(estadosProyecto);
-        columna.add(probabilidadVentas);
-
-        return columna;
-    }
-
-    private void setUserMenu() {
-//        Menu IA
-        menuIA.subMenu.add(semanalIA);
-//        Solo aparecera esta opcion si solo eres user
-        if (listaRoles.size() == 1)
-            menuIA.subMenu.add(consultaIA);
-        navBar.add(menuIA);
-
-        menuVacaciones.subMenu.add(solicitudVacaciones);
-        navBar.add(menuVacaciones);
-
-        menuSolicitudes.subMenu.add(modificacionCuentaBancaria);
-        navBar.add(menuSolicitudes);
-    }
-
-    /**
-     * Devuelve una lista con los roles del usuario logado
-     */
-    private LinkedHashSet<Authority> getRolesUsuarioLogado() {
-
-        EmEmpleados empleadoLogado = SecurityUtils.getCurrentUser();
-        if (empleadoLogado != null) {
-            LinkedHashSet<Authority> listaRoles = new LinkedHashSet<>(empleadoLogado.getAuthorities());
-            return listaRoles;
-        } else
-            return new LinkedHashSet<>();
-    }
-
-    private class SubMenu extends Menu {
-        /*identifica el <a ui-sref="">*/
-        private String sref;
-        private String style = "";
-        private LinkedHashSet<SubMenu> subOpcion = new LinkedHashSet<>();
-
-        public SubMenu(String id, String title, boolean desplegable, String sref) {
-            super(id, title, desplegable);
-            this.sref = sref;
-        }
-
-        public SubMenu(String id, String title, boolean desplegable, String sref, String style) {
-            super(id, title, desplegable);
-            this.sref = sref;
-            this.style = style;
-        }
-
-        public SubMenu(String id, String title, boolean desplegable, String sref, LinkedHashSet<SubMenu> subMenu) {
-            super(id, title, desplegable);
-            this.sref = sref;
-            this.subOpcion = subMenu;
-        }
-
-        public String getSref() {
-            return sref;
-        }
-
-        public void setSref(String sref) {
-            this.sref = sref;
-        }
-
-        public String getStyle() {
-            return style;
-        }
-
-        public void setStyle(String style) {
-            this.style = style;
-        }
-
-        public LinkedHashSet<SubMenu> getSubOpcion() {
-            return subOpcion;
-        }
-
-        public void setSubOpcion(LinkedHashSet<SubMenu> subOpcion) {
-            this.subOpcion = subOpcion;
-        }
-    }
-
-    private class HeaderMenu extends Menu {
-        /*Cada una de las opciones del menu*/
-        private LinkedHashSet<SubMenu> subMenu = new LinkedHashSet<>();
-
-        private boolean multiMenu = false;
-
-        public HeaderMenu(String id, String title, boolean desplegable) {
-            super(id, title, desplegable);
-        }
-
-        public HeaderMenu(String id, String title, boolean desplegable, boolean multiMenu) {
-            super(id, title, desplegable);
-            this.multiMenu = multiMenu;
-        }
-
-        public HeaderMenu(String id, String title, boolean desplegable, LinkedHashSet<SubMenu> subMenu) {
-            super(id, title, desplegable);
-            this.subMenu = subMenu;
-        }
-
-        public LinkedHashSet<SubMenu> getSubMenu() {
-            return subMenu;
-        }
-
-        public void setSubMenu(LinkedHashSet<SubMenu> subMenu) {
-            this.subMenu = subMenu;
-        }
-
-        public boolean getMultiMenu() {
-            return multiMenu;
-        }
-
-        public void setMultiMenu(boolean multiMenu) {
-            this.multiMenu = multiMenu;
-        }
-    }
 
     private class Menu {
         /*id de la <li> correspondiente del menú
@@ -691,6 +553,91 @@ public class NavBarController {
 
         public void setDesplegable(boolean desplegable) {
             this.desplegable = desplegable;
+        }
+    }
+
+    private class HeaderMenu extends Menu {
+        /*Cada una de las opciones del menu*/
+        private LinkedHashSet<SubMenu> subMenu = new LinkedHashSet<>();
+
+        private boolean multiMenu = false;
+
+        public HeaderMenu(String id, String title, boolean desplegable) {
+            super(id, title, desplegable);
+        }
+
+        public HeaderMenu(String id, String title, boolean desplegable, boolean multiMenu) {
+            super(id, title, desplegable);
+            this.multiMenu = multiMenu;
+        }
+
+        public HeaderMenu(String id, String title, boolean desplegable, LinkedHashSet<SubMenu> subMenu) {
+            super(id, title, desplegable);
+            this.subMenu = subMenu;
+        }
+
+        public LinkedHashSet<SubMenu> getSubMenu() {
+            return subMenu;
+        }
+
+        public void setSubMenu(LinkedHashSet<SubMenu> subMenu) {
+            this.subMenu = subMenu;
+        }
+
+        public boolean getMultiMenu() {
+            return multiMenu;
+        }
+
+        public void setMultiMenu(boolean multiMenu) {
+            this.multiMenu = multiMenu;
+        }
+    }
+
+    private class SubMenu extends Menu {
+        /*identifica el <a ui-sref="">*/
+        private String sref;
+        private String style = "";
+        private LinkedHashSet<SubMenu> subOpcion = new LinkedHashSet<>();
+
+        public SubMenu(String id, String title, boolean desplegable, String sref) {
+            super(id, title, desplegable);
+            this.sref = sref;
+        }
+
+        public SubMenu(String id, String title, boolean desplegable, String sref, String style) {
+            super(id, title, desplegable);
+            this.sref = sref;
+            this.style = style;
+        }
+
+        public SubMenu(String id, String title, boolean desplegable, String sref, LinkedHashSet<SubMenu> subMenu) {
+            super(id, title, desplegable);
+            this.sref = sref;
+            this.subOpcion = subMenu;
+        }
+
+        public String getSref() {
+            return sref;
+        }
+
+        public void setSref(String sref) {
+            this.sref = sref;
+        }
+
+        public String getStyle() {
+            return style;
+        }
+
+        public void setStyle(String style) {
+            this.style = style;
+        }
+
+        public LinkedHashSet<SubMenu> getSubOpcion() {
+            return subOpcion;
+        }
+
+        public void setSubOpcion(LinkedHashSet<SubMenu> subOpcion) {
+            this.subOpcion = subOpcion;
         }
     }
 }

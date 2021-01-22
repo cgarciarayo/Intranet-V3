@@ -68,7 +68,7 @@
                       <v-col cols="auto">
                         <v-text-field
                             v-model="editedItem.idCiaEmpleado"
-                            :rules="[rules.required, rules.numeric]"
+                            :rules="[rules.required, rules.noNegativeValue]"
                             :label="$t('lCode')"
                             type="number"
                             append-icon="mdi-numeric"
@@ -88,7 +88,7 @@
                       <v-col cols="auto" class="">
                         <v-text-field
                             v-model="editedItem.horasSemanales"
-                            :rules="[rules.required, rules.numeric]"
+                            :rules="[rules.required, rules.noNegativeValue]"
                             :label="$t('lHoursPerWeek')"
                             type="number"
                             append-icon="mdi-calendar-clock"
