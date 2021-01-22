@@ -347,7 +347,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
     private boolean checkEquipoTrabajo(Proyecto proyecto, String trid){
         log.debug("[{}] checkEquipoTrabajo [{}]", trid, proyecto);
         boolean tieneEquipoTrabajo = false;
-        String queryAux = "SELECT * FROM CM_PROYECTO_EMPLEADO WHERE ID_PROYECTO = "+ proyecto.getId();
+        String queryAux = "SELECT * FROM PR_EQUIPOS_TRABAJO WHERE idProyecto = "+ proyecto.getId();
         Query query = em.createNativeQuery("SELECT COUNT(*) FROM ("+ queryAux +") AS total;");
         Long resultado = ((BigInteger) query.getSingleResult()).longValue();
         if(resultado>1){ // Si tiene algun empleado aparte del PL, se considera que tiene equipo de trabajo
