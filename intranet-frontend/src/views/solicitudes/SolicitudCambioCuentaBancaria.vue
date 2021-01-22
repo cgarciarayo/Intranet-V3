@@ -168,6 +168,7 @@
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import validations from '@/mixins/validations'
 import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/CryptoUtilsAES.js'
+import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 const numericRegex = /^[0-9]*$/
 
 export default {
@@ -240,7 +241,7 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status));
         })
     },
     splitAccountParts (accountBank) {
@@ -264,12 +265,12 @@ export default {
           console.log(response)
           this.getActualAccount()
           this.overlay = false
-          this.showSuccessMessage(this.$t('lRegisterBankAccount'))
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'));
         })
         .catch((error) => {
           console.log(error)
           this.overlay = false
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },
     saveItemConfirm () {
@@ -279,11 +280,8 @@ export default {
           this.sendNewAccount()
           this.close()
         } else {
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlertBankAccountValidation')
-          })
+          console.log('error');
+          gestionarAvisos('error',this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'));
         }
       }
     },

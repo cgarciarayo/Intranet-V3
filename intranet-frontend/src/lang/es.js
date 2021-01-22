@@ -283,6 +283,138 @@ const messages = {
     bRequest: 'Solicitar',
     bConnect: 'Conexión',
     bDisconnect: 'Desconexión',
+    // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
+    // ====== Módulo Solicitudes (1400 - 1499) ======
+    e1401:'Error al actualizar la cuenta del empleado',
+    e1402:'Error al mostrar la cuenta del emplead',
+    e1403:'Error al enviar el correo de actualizacion de cuenta bancaria',
+    e1404:'Error al encriptarCuentaBancariaBBDD la cuenta bancaria',
+    e1405:'Error al encriptarCuentaBancariaBBDD la cuenta bancaria',
+    e1406:'Error al crear la clave de encriptado y desencriptado',
+    e1407:'La cuenta bancaria introducida es nula',
+    e1408:'La cuenta bancaria introducida esta vacia',
+    e1409:'La cuenta bancaria no es valida',    
+    e1410:'Error al cifrar/descifrar la cuenta bancaria',  
+    // ====== Módulo comunicacion (1500 - 1599) ======
+    e1501:'null description',
+    e1502:'document not found',
+    e1503:'null video id"',
+    e1504:'null document id',
+    e1505:'null publication date',
+    e1506:'null url',
+    e1507:'video not found',
+    e1508:'null office id',
+    // ====== Módulo mantenimiento (1600 - 1799) ======
+    // ====== Alarmas (1600 - 1609) ======
+    e1600:'Invalid alarm parameters',
+    e1601:'Invalid alarm Id',
+    e1602:'Alarm is not found',
+    e1603:'Alarm is not found to update',
+    e1604:'Alarm is not found to update',
+    e1605:'Alarm already exists',
+    e1606:'Thread of alarm is not found',    
+    // ====== Calendario (1610 - 1619) ======
+    e1611:'Invalid day',
+    // ====== Clientes (1620 - 1629) ======
+    e1620:'Client not found',
+    e1621:'Client already exists',
+    e1623:'Invalid client id',
+    e1624:'Client country is null',
+    e1625:'Client region is null',   
+    // ====== Estados CtCompromisos (1630 - 1639) ======
+    e1630:'Commitment not found',
+    e1631:'Commitment already exists',
+    e1632:'Modifying non-existing commitment',
+    e1633:'Invalid commitment id',
+    // ====== Empleados (1640-1649) ======
+    e1640:'company id already exists',
+    e1641:'null hours per week',
+    e1642:'null employee joining date',
+    e1643:'null company id of employee\'s manager',
+    e1644:'employee not found',
+    e1645:'invalid company leaving date', 
+    e1646:'manager without associated employees',
+    // ====== Estados Oferta (1670 - 1679) ====== 
+    e1670:'Offer status not found',
+    e1671:'Offer status already exist',
+    e1672:'Id of offer status cannot be null',
+    // ====== Módulo CtEstadosProyecto (1680-1689) ======
+    e1680:'Proyect state not found',
+    e1681:'Proyect state already exists',
+    e1682:'Modifying non-existing Proyect state',
+    e1683:'Proyect states name is null',
+    e1684:'Invalid Proyect state id',
+    // ====== Módulo CtProbabilidadVentas (1690-1699) ======
+    e1690:'Sell Probability not found',
+    e1691:'Sell Probability already exists',
+    e1692:'Mdifying non-existing Sell Probability',
+    e1693:'Sell Probability probability is null',
+    e1694:'Sell Probability probability is not a number',
+    e1695:'Invalid Sell Probability id', 
+    e1696:'Sell Probability above 100%',
+    // ====== Módulo CtPuestos (1710 - 1719) ======
+    e1710:'Position not found',
+    e1711:'Position already exists',
+    e1712:'Modifying non-existing position',
+    e1713:'Invalid position id',
+    e1714:'null position id',
+    // ====== Módulo EmRolesEmpleado (1720 - 1729) ======
+    e1720:'Invalid role id',
+    e1721:'Invalid role id list',
+    e1722:'Invalid employee code list',
+    e1723:'Rol-Empleado relation already exits',
+    e1724:'Rol-Empleado relation not found',
+    e1725:'Id Cia employee null',
+    e1726:'invalid idCia employee',
+    // ====== CtSectores (1730 - 1739) ======
+    e1730:'Sector not found',
+    e1731:'Sector already exists',
+    e1732:'Modifying non-existing sector',
+    e1733:'Sectors name is null',
+    e1734:'Invalid sector id',
+    // ====== CtSectores (1730 - 1739) ======
+    e1740:'Activity already exists',
+    e1741:'Activity not found to update',
+    e1742:'Activity not found',
+    e1743:'Invalid Activity id',
+    // ====== TipoCliente(1750-1759) ======
+    e1750:'TipoCliente no encontrado',
+    e1751:'El tipo Cliente ya existe',
+    e1752:'Modificando tipo cliente inexistente',
+    e1753:'Nombre del tipo cliente nula',
+    e1754:'Id de tipo cliente inválido',
+    // ====== Mantenimiento tipo desarrollo (1760- 1769) ======
+    e1760:'Development type not found',
+    e1761:'Development type already exist',
+    e1762:'Id of development type cannot be null',
+    // ====== Tipos de Proyecto (1770 - 1779) ======
+    e1770:'The Project Type already exists',
+    e1771:'The Project Type is not found',
+    e1772:'Modifying non existing Project Type',
+    e1773:'Null Project Type Name',
+    e1775:'Inavlid Project Type ID',
+    // ====== Unidades Ejecución (1780 - 1789) ======
+    e1780:'Execution Unit already exists',
+    e1781:'Execution Unit not found',
+    e1782:'Execution Unit not found by name',
+    e1783:'Null director idCia code',
+    e1784:'Director not found',
+    e1785:'Invalid Execution Unit id',
+    e1786:'Modifying non existing Project Type',
+    // ====== Contactos (1790 - 1799) ======
+    e1790:'CtContactos not found',
+    e1791:'CtContactos already exists',
+    e1792:'Modifying non-existing CtContactos',
+    e1793:'Invalid CtContactos id',
+    e1794:'Invalid id Cliente on CtContactos',
+    // ====== Contactos (1790 - 1799) ======
+    e1800:'CtValores not found',
+    e1801:'CtValores already exists',
+    e1802:'CtValores id is null',
+    e1803:'CTValores type is null',
+    e1804:'CtValores value is null',
+    // ====== Módulo fichajes (1810 - 1899) ======
+    e1810:'null card',
 }
 
 export default messages

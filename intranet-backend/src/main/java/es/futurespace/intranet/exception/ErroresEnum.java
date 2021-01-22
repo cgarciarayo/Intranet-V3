@@ -48,7 +48,7 @@ public enum ErroresEnum {
     NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
     PROJECT_OFERTA_GENERAL_ERROR("1305","Se ha encontrado un error durante el guardado de las ofertas"),
     PROJECT_OFERTA_LOGGED_USER_ERROR("1306","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
-      " perteneciente al proyecto. Error EmEmpleados logeado"),
+            " perteneciente al proyecto. Error EmEmpleados logeado"),
     ID_PROJECT_NULL("1307","Id del proyecto no puede ser nulo"),
     N_OFERTA_NOT_NULL("1308","NOferta no puede ser nulo"),
     N_VERSION_NOT_NULL("1309","NVersion no puede ser nulo"),
@@ -178,9 +178,9 @@ public enum ErroresEnum {
 
     //Estados CtCompromisos (1630 - 1639)
     COMMITMENT_NOT_FOUND("1630", "Commitment not found"),
-    COMMITMENT_ALREADY_EXISTS("1731", "Commitment already exists"),
-    COMMITMENT_NOT_FOUND_TO_UPDATE("1732", "Modifying non-existing commitment"),
-    INVALID_ID_COMMITMENT("1733", "Invalid commitment id"),
+    COMMITMENT_ALREADY_EXISTS("1631", "Commitment already exists"),
+    COMMITMENT_NOT_FOUND_TO_UPDATE("1632", "Modifying non-existing commitment"),
+    INVALID_ID_COMMITMENT("1633", "Invalid commitment id"),
 
     //Empleados (1640-1649)
     ID_CIA_ALREADY_EXISTS("1640","company id already exists"),
@@ -194,7 +194,7 @@ public enum ErroresEnum {
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
     ESTADO_OFERTA_ALREADY_EXIST("1671", "Offer status already exist"),
-    ID_ESTADO_OFERTA_NULL("1622","Id of offer status cannot be null"),
+    ID_ESTADO_OFERTA_NULL("1672","Id of offer status cannot be null"),
 
     //Modulo CtEstadosProyecto (1680-1689)
     ESTADOS_PROYECTO_NOT_FOUND("1680", "Proyect state not found"),
@@ -285,7 +285,7 @@ public enum ErroresEnum {
 
 
     //Modulo fichajes (1810 - 1899)
-    CARD_NULL("1800","null card");
+    CARD_NULL("1810","null card");
 
 
     private final String code;
