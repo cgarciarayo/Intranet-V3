@@ -383,7 +383,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
     private boolean checkPedido(Proyecto proyecto, String trid){
         log.debug("[{}] checkPedido [{}]", trid, proyecto);
         boolean tienePedido = false;
-        String queryAux = "SELECT * FROM PR_PEDIDOS WHERE ID_PROYECTO = "+ proyecto.getId();
+        String queryAux = "SELECT * FROM PR_PEDIDOS WHERE idProyecto = "+ proyecto.getId();
         Query query = em.createNativeQuery("SELECT COUNT(*) FROM ("+ queryAux +") AS total;");
         Long resultado = ((BigInteger) query.getSingleResult()).longValue();
         if(resultado>0){
