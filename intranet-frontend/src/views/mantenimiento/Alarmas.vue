@@ -229,7 +229,7 @@
                                   :rules="[rules.requiredNumeric,rules.numeric]"
                               ></v-text-field>
                             </template>
-                            <span>{{tooltipColumnaEmail}}</span>
+                            <span>{{$t('ttEmailColumn')}}</span>
                           </v-tooltip>
                         </v-col>
                       </v-row>
@@ -631,7 +631,7 @@
                                 :rules="[rules.requiredNumeric,rules.numeric]"
                             ></v-text-field>
                             </template>
-                            <span>{{tooltipColumnaEmail}}</span>
+                            <span>{{$t('ttEmailColumn')}}</span>
                           </v-tooltip>
                         </v-col>
                       </v-row>
@@ -903,9 +903,6 @@ export default {
         },
         placeholder: ''
       },
-
-      //Help toolTipo for EmailColumn
-      tooltipColumnaEmail : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si TX_EMAIL se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si TX_EMAIL se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente'
     }
   },
   methods: {

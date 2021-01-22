@@ -258,6 +258,7 @@ const messages = {
     ttDeactivate: 'Deactivate',
     ttDelete: 'Delete',
     ttEdit: 'Edit',
+    ttEmailColumn : 'This field is the position of the e-mail\'s column in the query inserted in the "Query"\'s field. If the email is in the first position, the field will have a 0, if it\'s in the second, it will have a 1 and so on',
     ttModify: 'Modify',
     // ====== BUTTONS ======
     bAccept: 'Accept',
