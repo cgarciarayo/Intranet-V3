@@ -10,10 +10,10 @@ import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.EmpleadosProyectoId;
+import es.futurespace.intranet.entity.proyectos.EquipoTrabajoId;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
-import es.futurespace.intranet.entity.proyectos.Validadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -741,20 +741,20 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @param newValidadores validadores a añadir
      * @param deleteValidadores validadores a eliminar
      */
-    public void saveOrDeleteValidadores(List<Validadores> newValidadores, List<Validadores> deleteValidadores, PanelProyectoDTO proyectoDTO) throws Exception{
+    public void saveOrDeleteValidadores(List<PrValidadores> newValidadores, List<PrValidadores> deleteValidadores, PanelProyectoDTO proyectoDTO) throws Exception{
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - saveOrDeleteValidadores", trid);
 
         ResponseEntity responseProyecto = new ResponseEntity(HttpStatus.OK);
         if(!newValidadores.isEmpty()){
             for (int i =0; i<newValidadores.size();i++){
-                EmpleadosProyectoId empleadosProyectoId = new EmpleadosProyectoId();
+                EquipoTrabajoId empleadosProyectoId = new EquipoTrabajoId();
                 empleadosProyectoId.setEmpleado(newValidadores.get(i).getEpid().getEmpleado());
                 empleadosProyectoId.setProyecto(proyectoDTO.getProyecto());
                 newValidadores.get(i).setEpid(empleadosProyectoId);
             }
             try{
-                ValidadoresService.setValidador(newValidadores);
+                ValidadoresService.setValidador(newValidadores,trid);
             } catch(Exception e){
                 throw new IntranetException(ErroresEnum.projecValidadoresGeneralError);
             }
@@ -762,7 +762,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         if(!deleteValidadores.isEmpty()){
             try{
-                ValidadoresService.deleteValidadores(deleteValidadores);
+                ValidadoresService.deleteValidadores(deleteValidadores,trid);
             } catch(Exception e){
                 log.info("error al eliminar validadores");
                 throw new IntranetException(ErroresEnum.projecValidadoresGeneralError);

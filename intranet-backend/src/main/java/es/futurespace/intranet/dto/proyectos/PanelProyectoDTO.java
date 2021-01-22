@@ -34,10 +34,10 @@ public class PanelProyectoDTO {
     private Proyecto proyecto;
 
     @JsonProperty("validadores")
-    private List<Validadores> validadores;
+    private List<PrValidadores> validadores;
 
     @JsonProperty("validadoresAEliminar")
-    private List<Validadores> validadoresAEliminar;
+    private List<PrValidadores> validadoresAEliminar;
 
     @JsonProperty("pedidosABorrar")
     private List<Integer> pedidosAEliminar;
@@ -84,7 +84,7 @@ public class PanelProyectoDTO {
     private boolean projectWithAnalysts;
 
     public PanelProyectoDTO(Map<String, List<String>> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
-                            List<Ofertas> ofertasNuevas, Proyecto proyecto, List<Validadores> validadores, List<Validadores> validadoresAEliminar, List<Integer> pedidosAEliminar,
+                            List<Ofertas> ofertasNuevas, Proyecto proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<Integer> pedidosAEliminar,
                             List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
                             List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
                             List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
@@ -171,19 +171,19 @@ public class PanelProyectoDTO {
         this.proyecto = proyecto;
     }
 
-    public List<Validadores> getValidadores() {
+    public List<PrValidadores> getValidadores() {
         return validadores;
     }
 
-    public void setValidadores(List<Validadores> validadores) {
+    public void setValidadores(List<PrValidadores> validadores) {
         this.validadores = validadores;
     }
 
-    public List<Validadores> getValidadoresAEliminar() {
+    public List<PrValidadores> getValidadoresAEliminar() {
         return validadoresAEliminar;
     }
 
-    public void setValidadoresAEliminar(List<Validadores> validadoresAEliminar) {
+    public void setValidadoresAEliminar(List<PrValidadores> validadoresAEliminar) {
         this.validadoresAEliminar = validadoresAEliminar;
     }
 

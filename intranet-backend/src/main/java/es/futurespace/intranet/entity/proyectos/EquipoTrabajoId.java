@@ -1,18 +1,16 @@
 package es.futurespace.intranet.entity.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import org.hibernate.annotations.Type;
 
-import javax.persistence.Column;
 import javax.persistence.Embeddable;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
-import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import java.util.Objects;
 
 
 @Embeddable
-public class EmpleadosProyectoId implements Serializable{
+public class EquipoTrabajoId implements Serializable{
 	
 	private static final long serialVersionUID = 1L;
 
@@ -24,9 +22,9 @@ public class EmpleadosProyectoId implements Serializable{
 	@JoinColumn(name="ID_PROYECTO", nullable = false)
 	private Proyecto proyecto;
 	
-	public EmpleadosProyectoId(){}
+	public EquipoTrabajoId(){}
 	
-	public EmpleadosProyectoId(EmEmpleados empleado, Proyecto proyecto){
+	public EquipoTrabajoId(EmEmpleados empleado, Proyecto proyecto){
 		this.empleado = empleado;
 		this.proyecto = proyecto;
 	}	
@@ -66,23 +64,10 @@ public class EmpleadosProyectoId implements Serializable{
 
 	@Override
 	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		EmpleadosProyectoId other = (EmpleadosProyectoId) obj;
-		if (empleado == null) {
-			if (other.empleado != null)
-				return false;
-		} else if (!empleado.equals(other.empleado))
-			return false;
-		if (proyecto == null) {
-			if (other.proyecto != null)
-				return false;
-		} else if (!proyecto.equals(other.proyecto))
-			return false;
-		return true;
+		if (this == obj) return true;
+		if (!(obj instanceof EquipoTrabajoId)) return false;
+		EquipoTrabajoId that = (EquipoTrabajoId) obj;
+		return Objects.equals(getEmpleado(), that.getEmpleado()) &&
+				Objects.equals(getProyecto(), that.getProyecto());
 	}
 }
