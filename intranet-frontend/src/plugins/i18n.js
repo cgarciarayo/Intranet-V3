@@ -1,6 +1,6 @@
 import Vue from 'vue'
 import VueI18n from 'vue-i18n'
-import messages from '@/lang/en'
+import messages from '@/lang/es'
 import axios from 'axios'
 
 Vue.use(VueI18n)
