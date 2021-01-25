@@ -34,7 +34,8 @@ function addAlarma (alarma) {
             plantilla: alarma.plantilla,
             asunto: alarma.asunto,
             columnasEmail: alarma.columnasEmail,
-            tipoAlarma: alarma.tipoAlarma}),
+            tipoAlarma: alarma.tipoAlarma,
+            estado: alarma.estado}),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
