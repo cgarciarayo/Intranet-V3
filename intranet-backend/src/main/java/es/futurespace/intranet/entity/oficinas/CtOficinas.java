@@ -6,7 +6,6 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "CT_OFICINAS")
-
 public class CtOficinas implements Serializable {
 
     @Id

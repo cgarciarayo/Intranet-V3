@@ -1,4 +1,4 @@
-package es.futurespace.intranet.service.mantenimiento;
+package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
