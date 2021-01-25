@@ -88,4 +88,57 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
             throw e;
         }
     }
+
+    @Override
+    public List<EmPeticionesVacaciones> saveHollidayRequests(List<EmPeticionesVacaciones> hollidayRequestsList) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] save HollidayRequests", userLoggedIn);
+
+        try {
+
+            /* Repeat operations for every holliday day requested */
+            EmPeticionesVacaciones requestAux;
+            for(int i=0; i<hollidayRequestsList.size(); i++){
+
+                requestAux = hollidayRequestsList.get(i);
+
+                /* Setting params */
+                requestAux.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                requestAux.setIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
+                requestAux.setIdEstadoVacaciones(10);
+
+                /* Validate requested day */
+                validateRequest(requestAux);
+
+                /* Save day requested*/
+                peticionesVacacionesRepository.save(requestAux);
+            }
+            return peticionesVacacionesRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
+        }
+        catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public List<EmPeticionesVacaciones> getUserHollidayRequests(Integer idCiaEmpleado) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] get UserHollidayRequests", userLoggedIn);
+
+        try {
+            return peticionesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
+        }
+        catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+
+    private void validateRequest (EmPeticionesVacaciones request){
+
+    }
 }

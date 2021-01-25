@@ -13,4 +13,12 @@ public interface PeticionesVacacionesService {
 
     //Obtiene todas las jornadas del calendario
     CalendarioDTO getCalendario(String userLoggedIn, Integer idOficina) throws IntranetException;
+
+    //Metodo que almacena las solicitudes de vacaciones
+    List<EmPeticionesVacaciones> saveHollidayRequests(List<EmPeticionesVacaciones> peticionesVacacionesList);
+
+    //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
+    List<EmPeticionesVacaciones> getUserHollidayRequests(Integer idCiaEmpleado);
+
+
 }

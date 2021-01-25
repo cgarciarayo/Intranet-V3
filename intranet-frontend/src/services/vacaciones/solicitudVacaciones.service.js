@@ -1,18 +1,29 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const solicitudVacacionesService = {
-    getRequest,
+    saveRequests,
+    getRequests,
     getTotalVacations,
     getConsumedVacations,
     retrieveCalendario,
 }
-
-function getRequest () {
+function saveRequests (peticionesList) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/peticionesVacaciones',
+        data: JSON.stringify(peticionesList),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getRequests () {
     return AXIOS({
         method: 'get',
         url: '/api/peticionesVacaciones',
         headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })

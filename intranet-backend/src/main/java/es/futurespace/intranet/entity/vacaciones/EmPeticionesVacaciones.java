@@ -3,12 +3,13 @@ package es.futurespace.intranet.entity.vacaciones;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.sql.Date;
 import java.util.Objects;
 
 @Entity
 @Table(name="EM_PETICIONES_VACACIONES")
-public class EmPeticionesVacaciones {
+public class EmPeticionesVacaciones implements Serializable {
 
     @Id
     @Column(name = "idPeticionesVacaciones", nullable = false)
@@ -27,24 +28,10 @@ public class EmPeticionesVacaciones {
     private EmEstadosVacaciones estadoVacaciones;
 
     @Column(name = "fechaInicio")
-    private Date fechaInicio;
+    private java.sql.Date fechaInicio;
 
     @Column(name = "fechaFin")
-    private Date fechaFin;
-
-    @Column(name = "fechaAlta")
-    private Date fechaAlta;
-
-    @Type(type = "integer")
-    @Column(name = "idCiaUsuarioAlta", nullable = false)
-    private Integer idCiaUsuarioAlta;
-
-    @Column(name = "fechaModi")
-    private Date fechaModi;
-
-    @Type(type = "integer")
-    @Column(name = "idCiaUsuarioModi")
-    private Integer idCiaUsuarioModi;
+    private java.sql.Date fechaFin;
 
     @Type(type = "string")
     @Column(name = "descripcion", length = 300)
@@ -54,7 +41,19 @@ public class EmPeticionesVacaciones {
     @Column(name = "proyectosAsignados", length = 300)
     private String proyectosAsignados;
 
-    public EmPeticionesVacaciones(){}
+    @Column(name = "fechaAlta")
+    private java.util.Date fechaAlta;
+
+    @Type(type = "integer")
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    private Integer idCiaUsuarioAlta;
+
+    @Column(name = "fechaModi")
+    private java.util.Date fechaModi;
+
+    @Type(type = "integer")
+    @Column(name = "idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
 
     public Integer getIdPeticionesVacaciones() {
         return idPeticionesVacaciones;
@@ -104,7 +103,7 @@ public class EmPeticionesVacaciones {
         this.fechaFin = fechaFin;
     }
 
-    public Date getFechaAlta() {
+    public java.util.Date getFechaAlta() {
         return fechaAlta;
     }
 
@@ -120,7 +119,7 @@ public class EmPeticionesVacaciones {
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
     }
 
-    public Date getFechaModi() {
+    public java.util.Date getFechaModi() {
         return fechaModi;
     }
 

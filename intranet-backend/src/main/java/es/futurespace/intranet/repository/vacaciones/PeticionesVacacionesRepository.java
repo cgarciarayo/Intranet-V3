@@ -16,4 +16,6 @@ public interface PeticionesVacacionesRepository extends JpaRepository<EmPeticion
     @Query(value = "SELECT * FROM EM_PETICIONES_VACACIONES " +
             "WHERE(idCiaEmpleado = :idCiaEmpleado) AND YEAR(fechaAlta) = :year", nativeQuery = true)
     List<EmPeticionesVacaciones> findRequestHollidayCurrentYear(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("year") String year);
+
+    List<EmPeticionesVacaciones> findByIdCiaEmpleado(Integer idCiaEmpleado);
 }
