@@ -30,7 +30,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
 
     //Comentario
     @Modifying
-    @Query(nativeQuery = true, value = "INSERT INTO INTRANET_INT.RT_ESTADOS_RENTABILIDAD (idProyecto,valorOferta," +
+    @Query(nativeQuery = true, value = "INSERT INTO RT_ESTADOS_RENTABILIDAD (idProyecto,valorOferta," +
             "rentMinObjetivo,rentInicial,rentActualFinal,idUsuarioAlta) " +
             "VALUES(:idProyecto,:valOfer,:rentMinObjetivo,:rentIni,:rentActualFinal,:idUsualta)")
     void saveEstadosRent(@Param("idProyecto") long idProyecto, @Param("valOfer") BigDecimal valOfer,
