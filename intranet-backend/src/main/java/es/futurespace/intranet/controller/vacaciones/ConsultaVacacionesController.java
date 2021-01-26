@@ -6,7 +6,6 @@ import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
-import es.futurespace.intranet.utils.vacaciones.PeticionesVacacionesExcelView;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.vacaciones.ConsultaVacacionesService;
 
@@ -58,9 +57,6 @@ public class ConsultaVacacionesController {
 
     @Autowired
     private ConsultaVacacionesService consultaVacacionesService;
-
-    @Inject
-    PeticionesVacacionesExcelView peticionesVacacionesExcelView;
 
 
 
