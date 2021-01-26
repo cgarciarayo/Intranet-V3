@@ -1,5 +1,6 @@
 package es.futurespace.intranet.entity.vacaciones;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -26,6 +27,13 @@ public class EmPeticionesVacaciones implements Serializable {
     @JoinColumn(name = "idEstadoVacaciones",
             referencedColumnName = "idEstadoVacaciones", insertable = false, updatable = false)
     private EmEstadosVacaciones estadoVacaciones;
+
+
+
+    @ManyToOne
+    @JoinColumn(name = "idCiaEmpleado",
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleado;
 
     @Column(name = "fechaInicio")
     private java.sql.Date fechaInicio;
@@ -150,6 +158,10 @@ public class EmPeticionesVacaciones implements Serializable {
     public void setProyectosAsignados(String proyectosAsignados) {
         this.proyectosAsignados = proyectosAsignados;
     }
+
+    public EmEmpleados getEmpleado() { return empleado;  }
+
+    public void setEmpleado(EmEmpleados empleado) { this.empleado = empleado; }
 
     @Override
     public boolean equals(Object o) {

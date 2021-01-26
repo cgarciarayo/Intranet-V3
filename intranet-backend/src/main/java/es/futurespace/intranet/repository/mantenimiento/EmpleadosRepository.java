@@ -17,8 +17,9 @@ import java.util.List;
 public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer> {
 
   //////////////////////////////////////////////// Empleados \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
+  Long findByIdEmpleadoCia(Integer idEmpleadoCia);
   // Obtiene la lista de empleados activos en el momento de la consulta
+
   @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllEmpleadosActives();
 
@@ -157,4 +158,15 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
           "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idEquipoTrabajo IN(:idEquipostrabajo))")
   List<EmEmpleados> findEmpleadosfromWorkTeam(@Param("idEquipostrabajo") List<Integer> idEquipostrabajo);
+
+
+  /* Obtiene la lista de empleados en funcion de la cia
+   */
+  @Query("SELECT e.id FROM Empleado e WHERE e.idEmpleadoCia IN (:ids)")
+  List<Long> empleadosPorIdsCia(@Param("ids") List<Integer> ids);
+
+  @Query("SELECT e.id FROM Empleado e WHERE e.empleadoResponsable.id = :id")
+  public List<Long> findIdByempleadoResponsable(@Param("id") Long id);
+
+
 }
