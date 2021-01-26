@@ -20,6 +20,8 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+
+@Service
 public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService {
 
     private static final Logger log = FsLogManager.getLogger(ConsultaVacacionesServiceImpl.class);
