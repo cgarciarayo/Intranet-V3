@@ -103,15 +103,9 @@ public class ConsultaVacacionesController {
 
         List<EmPeticionesVacaciones> peticiones = consultaVacacionesService.getPeticionesVacaciones(periodo, idsEmpleados, idsEmpleadosManager, estadoAbrev);
 
-        Map<String, Object> mapa = new HashMap<>();
-
-        mapa.put(FINICIO, Date.valueOf(fechas[0]));
-        mapa.put(FFIN, Date.valueOf(fechas[1]));
-        mapa.put(ESTADO, estadoAbrev);
-        mapa.put(VALORES, peticiones);
 
         response.setHeader("Content-Disposition", "attachment; filename=\"peticionesVacaciones" + fechas[0] + "-" + fechas[1] + ".xlsx\"");
-       // return new ModelAndView(peticionesVacacionesExcelView, mapa);
+       //return new ModelAndView(peticionesVacacionesExcelView, mapa);
          return consultaVacacionesService.RetornarModelAndView(peticiones);
     }*/
 

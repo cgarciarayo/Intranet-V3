@@ -19,18 +19,13 @@ public interface PeticionesVacacionesRepository extends JpaRepository<EmPeticion
 
     List<EmPeticionesVacaciones> findByIdCiaEmpleado(Integer idCiaEmpleado);
 
-    @Query(value = "SELECT pa from PeticionesVacaciones pa WHERE " +
+    @Query(value = "SELECT pa from EmPeticionesVacaciones pa WHERE " +
             "pa.fechaInicio >= :fInicio AND pa.fechaFin <= :fFin " +
-            "AND pa.empleado.id IN (:idsEmpleados)" +
-            "AND pa.estadosVacaciones.id IN (:idsEstados) " +
-            "ORDER BY pa.empleado.idEmpleadoCia, pa.fechaInicio")
-    List<EmPeticionesVacaciones> findPeticionesPorFechasYEmpleados(@Param("idsEmpleados")List<Long> idsEmpleados, @Param("fInicio") java.sql.Date fInicio, @Param("fFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
+            "AND pa.idCiaEmpleado IN (:idsCiaEmpleado)" +
+            "AND pa.idEstadoVacaciones.id IN (:idsEstados) " +
+            "ORDER BY pa.empleado.idCiaEmpleado, pa.fechaInicio")
+    List<EmPeticionesVacaciones> findPeticionesPorFechasYEmpleados(@Param("idsCiaEmpleado")List<Integer> idsCiaEmpleado, @Param("fInicio") java.sql.Date fInicio, @Param("fFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
-    @Query(value = "SELECT pa from PeticionesVacaciones pa WHERE " +
-            "pa.fechaInicio >= :fInicio AND pa.fechaFin <= :fFin " +
-            "AND pa.estadosVacaciones.id IN (:idsEstados) " +
-            "ORDER BY pa.empleado.idEmpleadoCia, pa.fechaInicio")
-    List<EmPeticionesVacaciones> findPeticionesPorFechas(@Param("fInicio") java.sql.Date fInicio, @Param("fFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
 
 }
