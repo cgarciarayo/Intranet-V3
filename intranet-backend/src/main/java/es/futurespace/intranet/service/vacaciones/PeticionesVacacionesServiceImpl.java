@@ -126,10 +126,27 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
     @Override
     public List<EmPeticionesVacaciones> getUserHollidayRequests(Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] get UserHollidayRequests", userLoggedIn);
+        log.info("[{}] getUserHollidayRequests", userLoggedIn);
 
         try {
             return peticionesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
+        }
+        catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public EmPeticionesVacaciones deleteHollidayRequest(Integer idPeticionesVacaciones) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] deleteHollidayRequest", userLoggedIn);
+
+        try {
+            EmPeticionesVacaciones deletedHollidayRequest = peticionesVacacionesRepository.getOne(idPeticionesVacaciones);
+            peticionesVacacionesRepository.deleteById(idPeticionesVacaciones);
+            return deletedHollidayRequest;
         }
         catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
