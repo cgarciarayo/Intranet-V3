@@ -165,7 +165,7 @@
               <v-btn
                   class="ma-5"
                   color="primary"
-                  @click="guardarSolicitud"
+                  @click="saveHollidayRequests"
               >
                 {{ $t('bSave') }}
               </v-btn>
@@ -256,7 +256,7 @@ export default {
       this.showCalendar = false
 
     },
-    guardarSolicitud(){
+    saveHollidayRequests(){
       this.showCalendar = false
 
       solicitudVacacionesService.saveRequests(this.peticionesVacacionesArray)
@@ -264,13 +264,15 @@ export default {
             this.showCalendar = false
             this.peticionesVacacionesArray = []
             this.dataSource = []
-            this.elements = response.data()
+            this.elements = response.data
+            this.showSuccessMessage("Peticion de vacaciones realizada correctamente")
+            this.getHollydayRequests()
           })
           .catch((error) => {
             this.showErrorMessage()
           })
     },
-    obtenerSolicitudes () {
+    getHollydayRequests () {
       this.elements = []
       solicitudVacacionesService.getRequests()
         .then((response) => {
@@ -281,15 +283,7 @@ export default {
           this.showErrorMessage()
         })
     },
-    transformData (list) {
-      this.peticionesVacacionesArray = []
-      for (let dates of list) {
-        dates.fechaInicio = dates.fechaInicio.split('-').reverse().join('/')
-        dates.fechaFin = dates.fechaFin.split('-').reverse().join('/')
-        this.peticionesVacacionesArray.push(dates)
-      }
-      return this.peticionesVacacionesArray
-    },
+
     getTotalVacations () {
       this.totalDays = -1
       solicitudVacacionesService.getTotalVacations()
@@ -321,6 +315,13 @@ export default {
         text: this.$t('lErrorAlert')
       })
     },
+    showSuccessMessage (message) {
+      this.$swal({
+        icon: 'success',
+        title: this.$t('tOkAlert'),
+        text: message
+      })
+    },
   },
   computed: {
     pageTitle: function () {
@@ -328,7 +329,7 @@ export default {
     }
   },
   mounted () {
-      this.obtenerSolicitudes()
+      this.getHollydayRequests()
       //this.getTotalVacations()
       //this.getConsumedVacations()
   }

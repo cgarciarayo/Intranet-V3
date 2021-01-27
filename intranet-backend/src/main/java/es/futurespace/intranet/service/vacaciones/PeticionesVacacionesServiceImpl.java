@@ -92,6 +92,7 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
     @Override
     public List<EmPeticionesVacaciones> saveHollidayRequests(List<EmPeticionesVacaciones> hollidayRequestsList) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         log.info("[{}] save HollidayRequests", userLoggedIn);
 
         try {
@@ -103,8 +104,8 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
                 requestAux = hollidayRequestsList.get(i);
 
                 /* Setting params */
-                requestAux.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                requestAux.setIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
+                requestAux.setIdCiaUsuarioAlta(userUidCia);
+                requestAux.setIdCiaEmpleado(userUidCia);
                 requestAux.setIdEstadoVacaciones(10);
 
                 /* Validate requested day */
@@ -113,7 +114,7 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
                 /* Save day requested*/
                 peticionesVacacionesRepository.save(requestAux);
             }
-            return peticionesVacacionesRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
+            return peticionesVacacionesRepository.findByIdCiaEmpleado(userUidCia);
         }
         catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

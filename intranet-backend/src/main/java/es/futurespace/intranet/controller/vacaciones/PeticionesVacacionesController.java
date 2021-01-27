@@ -152,7 +152,7 @@ public class PeticionesVacacionesController {
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            result.toString()))
+                            String.valueOf(result.size())))
                     .body(null);
         }
         catch (IntranetException e){
