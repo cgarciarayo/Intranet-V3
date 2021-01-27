@@ -169,7 +169,7 @@ public class UnidadesEjecucionServiceImplTest {
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
         unidadEjecucion.setNombre("una descripcion");
-        unidadEjecucion.setId(1);
+        unidadEjecucion.setIdUnidadEjecucion(1);
         unidadEjecucion.setIdCiaDirector(null);
         String trid = "id";
 
@@ -220,7 +220,7 @@ public class UnidadesEjecucionServiceImplTest {
         PowerMockito.mockStatic(SecurityUtils.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setId(1);
+        unidadEjecucion.setIdUnidadEjecucion(1);
         unidadEjecucion.setIdCiaDirector(1);
         unidadEjecucion.setIdCiaPM(1);
         unidadEjecucion.setNombre("descripcion");
@@ -246,16 +246,16 @@ public class UnidadesEjecucionServiceImplTest {
 
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setId(1);
+        unidadEjecucion.setIdUnidadEjecucion(1);
         String trid = "id";
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionById(unidadEjecucion.getId())).thenReturn(null);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionById(unidadEjecucion.getIdUnidadEjecucion())).thenReturn(null);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         //when
         Exception exception = null;
         try {
-            CtUnidadesEjecucion deletedUnidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(unidadEjecucion.getId(), trid);
+            CtUnidadesEjecucion deletedUnidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(unidadEjecucion.getIdUnidadEjecucion(), trid);
         } catch (Exception e) {
             exception = e;
         }
@@ -274,7 +274,7 @@ public class UnidadesEjecucionServiceImplTest {
         PowerMockito.mockStatic(SecurityUtils.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setId(1);
+        unidadEjecucion.setIdUnidadEjecucion(1);
         unidadEjecucion.setIdCiaUsuarioBaja(2);
         unidadEjecucion.setFechaBaja(new Date(System.currentTimeMillis()));
         String trid = "id";
@@ -286,7 +286,7 @@ public class UnidadesEjecucionServiceImplTest {
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         //when
-        CtUnidadesEjecucion deletedUnidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(unidadEjecucion.getId(), trid);
+        CtUnidadesEjecucion deletedUnidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(unidadEjecucion.getIdUnidadEjecucion(), trid);
 
         //then
         Assert.assertEquals(deletedUnidadEjecucion, unidadEjecucion);
@@ -407,14 +407,14 @@ public class UnidadesEjecucionServiceImplTest {
 
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setId(1);
+        unidadEjecucion.setIdUnidadEjecucion(1);
         String trid = "id";
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionById(unidadEjecucion.getId())).thenReturn(unidadEjecucion);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionById(unidadEjecucion.getIdUnidadEjecucion())).thenReturn(unidadEjecucion);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         //when
-        CtUnidadesEjecucion obtainedUnidadEjecucion = unidadesEjecucionService.getUnidadEjecucionById(unidadEjecucion.getId(), trid);
+        CtUnidadesEjecucion obtainedUnidadEjecucion = unidadesEjecucionService.getUnidadEjecucionById(unidadEjecucion.getIdUnidadEjecucion(), trid);
 
         //then
         Assert.assertEquals(obtainedUnidadEjecucion, unidadEjecucion);
@@ -472,8 +472,8 @@ public class UnidadesEjecucionServiceImplTest {
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
         String trid = "id";
-        unidadEjecucion.setId(1);
-        unidadEjecucion1.setId(2);
+        unidadEjecucion.setIdUnidadEjecucion(1);
+        unidadEjecucion1.setIdUnidadEjecucion(2);
         unidadEjecucionList.add(unidadEjecucion);
         unidadEjecucionList.add(unidadEjecucion1);
         idsUnidadesEjecucion.add(1);

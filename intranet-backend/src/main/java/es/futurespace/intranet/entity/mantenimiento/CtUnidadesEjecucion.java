@@ -14,7 +14,7 @@ public class CtUnidadesEjecucion {
 	@Id
 	@Column(name="idUnidadEjecucion", length = 5, nullable = false)
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Integer id;
+	private Integer idUnidadEjecucion;
 
 	@Type(type = "string")
 	@Column(name="nombre", length = 60, nullable = false)
@@ -48,12 +48,12 @@ public class CtUnidadesEjecucion {
 	private String nombreResponsable;
 
 
-    public Integer getId() {
-		return id;
+    public Integer getIdUnidadEjecucion() {
+		return idUnidadEjecucion;
 	}
 
-	public void setId(Integer id) {
-		this.id = id;
+	public void setIdUnidadEjecucion(Integer idUnidadEjecucion) {
+		this.idUnidadEjecucion = idUnidadEjecucion;
 	}
 
 	public String getNombre() {
@@ -141,7 +141,7 @@ public class CtUnidadesEjecucion {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		CtUnidadesEjecucion that = (CtUnidadesEjecucion) o;
-		return Objects.equals(id, that.id) &&
+		return Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) &&
 				Objects.equals(nombre, that.nombre) &&
 				Objects.equals(idCiaDirector, that.idCiaDirector) &&
 				Objects.equals(idCiaPM, that.idCiaPM) &&
@@ -156,12 +156,12 @@ public class CtUnidadesEjecucion {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(id, nombre, idCiaDirector, idCiaPM, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja, nombreResponsable);
+		return Objects.hash(idUnidadEjecucion, nombre, idCiaDirector, idCiaPM, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja, nombreResponsable);
 	}
 
 	@Override
 	public String toString() {
-		return "CtUnidadesEjecucion [id=" + id + ", nombre=" + nombre + ", fechaAlta=" + fechaAlta + ", idCiaUsuarioAlta="
+		return "CtUnidadesEjecucion [idUnidadEjecucion=" + idUnidadEjecucion + ", nombre=" + nombre + ", fechaAlta=" + fechaAlta + ", idCiaUsuarioAlta="
 				+ idCiaUsuarioAlta + ", fechaModi=" + fechaModi + ", idCiaUsuarioModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja
 				+ ", idCiaUsuarioBaja=" + idCiaUsuarioBaja+ "]";
 	}

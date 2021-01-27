@@ -534,7 +534,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
         }
 
-        if (proyecto.getUnidadEjecucion() != null && proyecto.getUnidadEjecucion().getId() == null) {
+        if (proyecto.getUnidadEjecucion() != null && proyecto.getUnidadEjecucion().getIdUnidadEjecucion() == null) {
             proyecto.setUnidadEjecucion(null);
         }
 

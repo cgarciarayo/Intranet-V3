@@ -46,7 +46,7 @@ function updateEU (eu) {
   return AXIOS({
     method: 'put',
     url: '/api/unidadesEjecucion/',
-    data: JSON.stringify({ id: eu.id, nombre: eu.nombre, idCiaDirector: eu.idCiaDirector, idCiaPM: eu.idCiaPM }),
+    data: JSON.stringify({ idUnidadEjecucion: eu.idUnidadEjecucion, nombre: eu.nombre, idCiaDirector: eu.idCiaDirector, idCiaPM: eu.idCiaPM }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

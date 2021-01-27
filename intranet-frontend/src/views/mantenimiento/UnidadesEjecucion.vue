@@ -200,13 +200,13 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        id: -1,
+        idUnidadEjecucion: -1,
         nombre: null,
         idCiaDirector: null,
         idCiaPM: null
       },
       defaultUE: {
-        id: -1,
+        idUnidadEjecucion: -1,
         nombre: null,
         fechaBaja: null,
         idCiaDirector: null,
@@ -283,7 +283,7 @@ export default {
       }
     },
     deleteEU () {
-      unidadesEjecucionService.deleteEU(this.editedItem.id)
+      unidadesEjecucionService.deleteEU(this.editedItem.idUnidadEjecucion)
         .then((response) => {
           console.log(response)
           this.getEU(this.filterActive)
@@ -295,9 +295,9 @@ export default {
         })
     },
     saveEU () {
-      if (this.editedItem.id === -1) {
+      if (this.editedItem.idUnidadEjecucion === -1) {
         console.log('new EU')
-        console.log(this.editedItem.id)
+        console.log(this.editedItem.idUnidadEjecucion)
         unidadesEjecucionService.addEU(this.editedItem)
           .then((response) => {
             console.log(response)
@@ -310,7 +310,7 @@ export default {
           })
       } else {
         console.log('update EU')
-        console.log(this.editedItem.id)
+        console.log(this.editedItem.idUnidadEjecucion)
         console.log(this.editedItem)
         unidadesEjecucionService.updateEU(this.editedItem)
           .then((response) => {

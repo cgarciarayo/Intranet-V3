@@ -4,7 +4,8 @@ export const rolesService = {
   retrieveRolesExcept,
   assignRoleToEmployees,
   assignRolesToEmployee,
-  deleteRolesFromEmployee
+  deleteRolesFromEmployee,
+  getFilterOptionsForRoles
 }
 
 
@@ -58,6 +59,19 @@ function deleteRolesFromEmployee (idCiaEmpleado, idRoles) {
     data: JSON.stringify( idRoles ),
     headers: {
       'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+
+
+function getFilterOptionsForRoles (){
+  return AXIOS({
+    method: 'get',
+    url: 'api/filterOptionsForRoles',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
     }
   })

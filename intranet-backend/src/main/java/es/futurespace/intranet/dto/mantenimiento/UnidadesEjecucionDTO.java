@@ -6,7 +6,7 @@ import java.util.Date;
 
 public class UnidadesEjecucionDTO {
 
-  private Integer id;
+  private Integer idUnidadEjecucion;
 
   private String nombre;
 
@@ -21,7 +21,7 @@ public class UnidadesEjecucionDTO {
   private Date fechaBaja;
 
     public UnidadesEjecucionDTO(CtUnidadesEjecucion unidadEjecucion) {
-        this.id = unidadEjecucion.getId();
+        this.idUnidadEjecucion = unidadEjecucion.getIdUnidadEjecucion();
         this.nombre = unidadEjecucion.getNombre();
         this.idCiaPM = unidadEjecucion.getIdCiaPM();
         this.idCiaDirector = unidadEjecucion.getIdCiaDirector();
@@ -30,12 +30,12 @@ public class UnidadesEjecucionDTO {
         this.fechaBaja = unidadEjecucion.getFechaBaja();
     }
 
-    public Integer getId() {
-        return id;
+    public Integer getIdUnidadEjecucion() {
+        return idUnidadEjecucion;
     }
 
-    public void setId(Integer id) {
-        this.id = id;
+    public void setIdUnidadEjecucion(Integer id) {
+        this.idUnidadEjecucion = id;
     }
 
     public String getNombre() {
@@ -89,7 +89,7 @@ public class UnidadesEjecucionDTO {
     @Override
     public String toString() {
         return "UnidadesEjecucionDTO{" +
-                "id=" + id +
+                "idUnidadEjecucion=" + idUnidadEjecucion +
                 ", nombre='" + nombre + '\'' +
                 ", idCiaDirector=" + idCiaDirector +
                 ", idCiaPM=" + idCiaPM +

@@ -62,11 +62,11 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			log.debug("[{}] Buscando unidadEjecucion con nombre=[{}]", userLoggedIn, nombre);
 			if (unidadesEjecucionCache.getUnidadEjecucionByDesc(nombre) != null) {
 				log.error("[{}] unidad de ejecucion con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
-						userLoggedIn, nombre, unidadEjecucion.getId(), IntranetException.class.getSimpleName());
+						userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion(), IntranetException.class.getSimpleName());
 				throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
 			} else if (unidadEjecucion.getIdCiaDirector() == null) {
 				log.error("[{}] La unidad de ejecucion [{}] debe incluir un director. Lanzando {}",
-						userLoggedIn, nombre, unidadEjecucion.getId());
+						userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion());
 				throw new IntranetException(ErroresEnum.ID_CIA_DIRECTOR_NULL);
 			}
 			unidadEjecucion = unidadEjecucionRepository.save(unidadEjecucion);
@@ -96,13 +96,13 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			log.debug(LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
 			//validacion
 			validateNombre(unidadEjecucion.getNombre(), userLoggedIn);
-			CtUnidadesEjecucion result = unidadesEjecucionCache.getUnidadEjecucionById(unidadEjecucion.getId());
+			CtUnidadesEjecucion result = unidadesEjecucionCache.getUnidadEjecucionById(unidadEjecucion.getIdUnidadEjecucion());
 			if (result == null) {
 				log.error("[{}] Trying to update non existent CtUnidadesEjecucion. Throwing {}", userLoggedIn,
 						IntranetInvalidParamException.class.getSimpleName());
 				throw new IntranetException(ErroresEnum.EU_NOT_FOUND_TO_UPDATE);
 			}
-			log.debug("[{}] Actualizando unidadEjecucion con id[{}]", userLoggedIn, unidadEjecucion.getId());
+			log.debug("[{}] Actualizando unidadEjecucion con id[{}]", userLoggedIn, unidadEjecucion.getIdUnidadEjecucion());
 
 			if(!unidadEjecucion.getNombre().equals(result.getNombre())){
 				result.setNombre(unidadEjecucion.getNombre());
@@ -117,10 +117,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			//insertamos última fecha de modificación y el usuario que la está realizando
 			result.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-			unidadEjecucionRepository.updateUnidadEjecucion(result.getId(), result.getNombre(),
+			unidadEjecucionRepository.updateUnidadEjecucion(result.getIdUnidadEjecucion(), result.getNombre(),
 					result.getIdCiaDirector(), result.getIdCiaPM(), result.getIdCiaUsuarioModi());
 			unidadesEjecucionCache.reconfigure();
-			Optional<CtUnidadesEjecucion> unidadEjecucionReturn = unidadEjecucionRepository.findById(result.getId());
+			Optional<CtUnidadesEjecucion> unidadEjecucionReturn = unidadEjecucionRepository.findById(result.getIdUnidadEjecucion());
 
 			log.debug(LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
 			return unidadEjecucionReturn.orElseGet(CtUnidadesEjecucion::new);

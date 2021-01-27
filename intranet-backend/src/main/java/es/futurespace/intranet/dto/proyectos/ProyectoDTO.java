@@ -144,7 +144,7 @@ public class ProyectoDTO {
             this.tipoproyecto = null;
         }
         try {
-            this.unidadEjecucion = proyecto.getUnidadEjecucion().getId();
+            this.unidadEjecucion = proyecto.getUnidadEjecucion().getIdUnidadEjecucion();
         } catch (NullPointerException e) {
             this.unidadEjecucion = null;
         }

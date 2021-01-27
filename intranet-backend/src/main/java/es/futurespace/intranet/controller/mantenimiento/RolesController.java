@@ -145,5 +145,32 @@ public class RolesController {
         }
     }
 
+    /**
+     * GET  api/filterOptionsForRoles
+     * Metodo que devuelve todos aquellos empleados que no tienen el rol pasado por parametro
+     * @return ResponseEntity con status 200 (OK) y body con los roles deseados
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
+     */
+    @GetMapping(value = "/filterOptionsForRoles",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> getFilterOptions() {
+        Integer currentUserUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            List<Integer> filterOptionsByIdRol = rolesService.getFilterOptionsByIdCia (currentUserUidCia);
+            httpStatus = HttpStatus.OK;
+
+            return new ResponseEntity<>(filterOptionsByIdRol, httpStatus);
+
+        } catch(Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 
 }
