@@ -10,6 +10,7 @@ import org.springframework.web.WebApplicationInitializer;
  * from a traditional WAR deployment. Binds {@link javax.servlet.Servlet}, {@link javax.servlet.Filter} and
  * {@link org.springframework.boot.web.servlet.ServletContextInitializer} beans from the application context
  * to the server.
+ * Esta clase sirve para poder desplegar el WAR en un tomcat externo
  */
 public class ServletInitializer extends SpringBootServletInitializer {
 

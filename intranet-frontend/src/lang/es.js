@@ -348,7 +348,7 @@ const messages = {
     e1632:'Modifying non-existing commitment',
     e1633:'Invalid commitment id',
     // ====== Empleados (1640-1649) ======
-    e1640:'company id already exists',
+    e1640:'El código de empleado asignado ya existe, introduzca uno distinto',
     e1641:'null hours per week',
     e1642:'null employee joining date',
     e1643:'null company id of employee\'s manager',

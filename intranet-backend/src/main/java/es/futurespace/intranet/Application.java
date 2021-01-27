@@ -5,6 +5,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.annotation.PropertySources;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
@@ -15,6 +17,7 @@ import java.util.Objects;
 @EnableConfigurationProperties
 @EnableScheduling
 @SpringBootApplication (exclude = {org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class})
+@PropertySources({@PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true)}) // Properties para desplegar en tomcat
 public class Application {
 
     /**

@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
@@ -40,6 +41,9 @@ public class ValidadoresServiceImplTest {
 
     @Mock
     private EmpleadosRepository empleadosRepository;
+
+    @Mock
+    private ValidadoresRepository validadoresRepository;
 
     @InjectMocks
     private ValidadoresServiceImpl validadoresService;

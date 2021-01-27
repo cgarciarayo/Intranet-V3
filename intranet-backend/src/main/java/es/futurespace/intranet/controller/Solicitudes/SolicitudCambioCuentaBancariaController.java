@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,9 +85,11 @@ public class SolicitudCambioCuentaBancariaController {
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<?> updateCuentaBancaria (@RequestBody String nCuenta) throws IntranetException {
 
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        HttpStatus httpStatus = HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
         log.info("[{}] {} - updateCuentaBancaria ", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
@@ -94,6 +97,12 @@ public class SolicitudCambioCuentaBancariaController {
         try {
             // llamamos al servicio de actualizacion de cuenta bancaria
             cuentaBancariaService.updateCuentaBancaria(nCuenta);
+        } catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
         }catch (Exception e){
             logError.info("{} Error en al actualizar la cuenta del empleado",SecurityUtils.getCurrentUserLogin());
             log.error("{} Error en al actualizar la cuenta del empleado",SecurityUtils.getCurrentUserLogin());
