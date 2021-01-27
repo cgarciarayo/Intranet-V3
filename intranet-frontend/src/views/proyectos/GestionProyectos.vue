@@ -251,7 +251,7 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit=this.editedItem.proyecto.id.toString();
-      this.$router.push({name: 'proyecto', params: { id: idProyectoEdit}});
+      this.$router.push({name: 'proyecto', params: { idProyecto: idProyectoEdit}});
     },
     getProjects () {
       this.elements = []
