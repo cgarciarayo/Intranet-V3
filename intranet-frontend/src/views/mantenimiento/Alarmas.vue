@@ -825,7 +825,7 @@ export default {
           return ((value) && (value.trim().length <= 45)) || this.$t('lMaxLengthDefault')
         },
         maxLengthConsulta: value => {
-          return ((value) && (value.trim().length <= 45)) || this.$t('lMaxLengthDefault')
+          return ((value) && (value.trim().length <= 3000)) || this.$t('lMaxLengthDefault')
         },
         maxLengthNumero: value => {
           return ((value) && (value <= 2147483648)) || this.$t('lMaxLengthDefault')
