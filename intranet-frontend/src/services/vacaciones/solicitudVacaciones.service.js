@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const solicitudVacacionesService = {
     saveRequests,
+    deleteRequest,
     getRequests,
     getTotalVacations,
     getConsumedVacations,
@@ -14,6 +15,16 @@ function saveRequests (peticionesList) {
         data: JSON.stringify(peticionesList),
         headers: {
             'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function deleteRequest(idPeticionesVacaciones){
+    return AXIOS({
+        method: 'delete',
+        url: '/api/vacaciones/solicitudes/' + idPeticionesVacaciones,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })

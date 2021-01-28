@@ -19,4 +19,6 @@ public interface RolesService {
     List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException;
 
     void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException;
+
+    List<Integer> getFilterOptionsByIdCia(Integer idCiaEmpleado);
 }

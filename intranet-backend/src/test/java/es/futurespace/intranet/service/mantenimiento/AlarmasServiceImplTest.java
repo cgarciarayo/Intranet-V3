@@ -9,6 +9,7 @@ import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaPeriodicaManag
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaServiceImpl;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -479,6 +480,7 @@ public class AlarmasServiceImplTest {
     }
 
 
+    @Ignore
     @Test
     public void givenAlarmWhoseThreaDontExistWhenUpdate(){
         AlarmasOnStartUpCache alarmasOnStartUpCache = Mockito.mock(AlarmasOnStartUpCache.class);
@@ -580,6 +582,7 @@ public class AlarmasServiceImplTest {
 
     }
 
+    @Ignore
     @Test
     public void givenAlarmWhoseThreaDontExistWhenDelete(){
         AlAlarmas alarma = new AlAlarmas();

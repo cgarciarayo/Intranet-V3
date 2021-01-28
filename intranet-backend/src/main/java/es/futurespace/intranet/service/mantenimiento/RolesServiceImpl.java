@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -30,6 +31,11 @@ public class RolesServiceImpl implements RolesService{
     private static final String TRACE_LOG_IDCIA = "[{}] idCia {}";
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+
+    private static final int FILTER_OPTION_RESP_TECNICO = 1;
+    private static final int FILTER_OPTION_RESP_COMERCIAL = 2;
+    private static final int FILTER_OPTION_EU = 3;
+    private static final int FILTER_OPTION_ALL = 4;
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
@@ -161,6 +167,28 @@ public class RolesServiceImpl implements RolesService{
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    /**
+     * Metodo que recupera las diferentes opciones de filtrado de proyectos segun el rol del empleado
+     * @param idCiaEmpleado id del empleado del que se quieren ver las opciones de filtrado de proyectos
+     * @return listado de opciones de filtrado
+     */
+    @Override
+    public List<Integer> getFilterOptionsByIdCia(Integer idCiaEmpleado) {
+        List<Integer> roles = rolesRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
+        List<Integer> filterOptions = new ArrayList<>();
+
+        if(roles.contains(RolesEnum.ROLE_ADMIN.getIdRol()) || roles.contains(RolesEnum.ROLE_DIRECTOR.getIdRol())){
+            filterOptions.add(FILTER_OPTION_RESP_TECNICO);
+            filterOptions.add(FILTER_OPTION_RESP_COMERCIAL);
+            filterOptions.add(FILTER_OPTION_EU);
+            filterOptions.add(FILTER_OPTION_ALL);
+        }else if(roles.contains(RolesEnum.ROLE_JEFE_PROYECTO.getIdRol()) || roles.contains(RolesEnum.ROLE_RESP_COMERCIAL.getIdRol())){
+            filterOptions.add(FILTER_OPTION_RESP_TECNICO);
+            filterOptions.add(FILTER_OPTION_RESP_COMERCIAL);
+        }
+        return filterOptions;
     }
 
 

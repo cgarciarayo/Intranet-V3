@@ -42,13 +42,40 @@
                     <v-divider></v-divider>
                     <v-data-table
                         :headers="headers"
-                        :items="elements"
+                        :items="vacationRequestsOld"
                         :search="search"
                         :loading="loadingData"
                         :loading-text="$t('lLoading')"
                         sort-by="fechaAlta"
                         :footer-props="footerProps"
                     >
+                      <!-- Personalización de columna de acciones con el boton de baja-->
+                      <template v-slot:[`item.actions`]="{ item }">
+                        <v-tooltip top>
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-icon
+                                color="error"
+                                class="mr-2"
+                                v-bind="attrs"
+                                v-on="on"
+                                @click="deleteItem(item)"
+                            >
+                              mdi-delete
+                            </v-icon>
+                          </template>
+                          <span>{{ $t('ttDeactivate') }}</span>
+                        </v-tooltip>
+                      </template>
+
+                      <!-- template para mostrar FechaInicio con formato DD/MM/AAAA-->
+                      <template v-slot:[`item.fechaInicio`]="{item}">
+                        {{ new Date(item.fechaInicio).toLocaleDateString()}}
+                      </template>
+
+                      <!-- template para mostrar FechaFin con formato DD/MM/AAAA-->
+                      <template v-slot:[`item.fechaFin`]="{item}">
+                        {{ new Date(item.fechaFin).toLocaleDateString()}}
+                      </template>
                     </v-data-table>
                   </div>
                 </v-col>
@@ -63,7 +90,7 @@
                 </v-card-text>
               </v-card-title>
               <v-card-text align="center">
-                <template v-if="this.totalDays==-1">
+                <template v-if="this.totalVacationDays==-1">
                   <v-progress-circular justify="center"
                                        :size="60"
                                        color="primary"
@@ -72,9 +99,9 @@
                 </template>
                 <template v-else>
                 <span style="color:black">
-                  <span style="font-size:10ex">{{ this.consumedDays }}</span>
+                  <span style="font-size:10ex">{{ this.expentVacationDays }}</span>
                 </span>
-                  <span style="font-size:5ex">/{{ this.totalDays }}</span>
+                  <span style="font-size:5ex">/{{ this.totalVacationDays }}</span>
                 </template>
               </v-card-text>
             </v-card>
@@ -91,15 +118,15 @@
                   type="text"
                   readonly
                   outlined
-                  :value="$t('lPendingVacationsPast') + ': ' +  consumedDays"
+                  :value="$t('lPendingDays') + (new Date().getFullYear()-1) + ': ' + expentVacationDays"
               >
               </v-text-field>
               <v-text-field
-                  :label="$t('lPendingVacationsPresent')"
+                  :label="$t('lPendingDays') + new Date().getFullYear()"
                   type="text"
                   readonly
                   outlined
-                  :value="consumedDays"
+                  :value="expentVacationDays"
               >
               </v-text-field>
             </v-col>
@@ -107,7 +134,7 @@
               <v-row>
                 <v-col align-self="center">
                   <div class="ma-5" style="font-size:3ex" align="center">
-                    <span>{{ $t('tDaySpecial')}}</span>
+                    <span style="color: black; font-size:3ex">{{ $t('lTypeOfDay')}}</span>
                   </div>
                 </v-col>
               </v-row>
@@ -140,7 +167,7 @@
               <v-card elevation="5">
                 <Calendar
                     style="height: 500px"
-                    :data-source="dataSource"
+                    :data-source="calendarDays"
                     :language="$i18n.locale"
                     :min-date="new Date(new Date().getFullYear()-1,0,1)"
                     :max-date="new Date(new Date().getFullYear()+1,11,31)"
@@ -158,14 +185,14 @@
             <v-col class="col-12 text-right">
               <v-btn
                   class="ma-5"
-                  @click="cancelarSolicitud"
+                  @click="cancelVacationRequest"
               >
                 {{ $t('bCancel') }}
               </v-btn>
               <v-btn
                   class="ma-5"
                   color="primary"
-                  @click="saveHollidayRequests"
+                  @click="saveVacationRequests"
               >
                 {{ $t('bSave') }}
               </v-btn>
@@ -177,14 +204,11 @@
   </div>
 </template>
 
-
 <script>
 
 import { solicitudVacacionesService } from '@/services/vacaciones/solicitudVacaciones.service'
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-
-var currentYear = new Date().getFullYear();
 
 export default {
   components: {
@@ -192,27 +216,27 @@ export default {
   },
   data () {
     return {
-      elements: [],
+      vacationRequestsOld: [],
+      vacationRequestsNew: [],
       loadingData: true,
-      dataSource: [],
-      peticionesVacacionesArray: [],
-      totalDays: -1,
-      consumedDays: -1,
-      peticionVacacionesItem: {
+      calendarDays: [],
+      totalVacationDays: -1,
+      expentVacationDays: -1,
+      vacationRequestItem: {
         idPeticionesVacaciones: -1,
         idCiaEmpleado: null,
         idEstadoVacaciones: null,
         fechaInicio: null,
         fechaFin: null,
-        descripcion: '',
+        descripcion: null,
       },
-      peticionVacacionesItemDefault: {
+      vacationRequestItemDefault: {
         idPeticionesVacaciones: -1,
         idCiaEmpleado: null,
         idEstadoVacaciones: null,
         fechaInicio: null,
         fechaFin: null,
-        descripcion: '',
+        descripcion: null,
       },
       search: '',
       language: "es",
@@ -236,47 +260,54 @@ export default {
 
       let item = {}
 
-      this.peticionVacacionesItem.fechaInicio = event.date
-      this.peticionVacacionesItem.fechaFin = event.date
-      Object.assign(item, this.peticionVacacionesItem)
+      this.vacationRequestItem.fechaInicio = event.date
+      this.vacationRequestItem.fechaFin = event.date
+      Object.assign(item, this.vacationRequestItem)
 
-      this.peticionesVacacionesArray.push(item)
+      this.vacationRequestsNew.push(item)
 
       let day = {
             startDate: event.date,
             endDate: event.date,
             color: "#9E9E9E",
       }
-      this.dataSource.push(day)
-
-
+      this.calendarDays.push(day)
 
     },
-    cancelarSolicitud(){
+    cancelVacationRequest(){
       this.showCalendar = false
 
     },
-    saveHollidayRequests(){
-      this.showCalendar = false
+    saveVacationRequests(){
+      if (this.vacationRequestsNew.length === 0) return
 
-      solicitudVacacionesService.saveRequests(this.peticionesVacacionesArray)
+      this.showCalendar = false
+      solicitudVacacionesService.saveRequests(this.vacationRequestsNew)
           .then((response) => {
-            this.showCalendar = false
-            this.peticionesVacacionesArray = []
-            this.dataSource = []
-            this.elements = response.data
-            this.showSuccessMessage("Peticion de vacaciones realizada correctamente")
-            this.getHollydayRequests()
+            this.showSuccessMessage("Peticion de vacaciones guardada correctamente")
+            this.getVacationRequests()
           })
           .catch((error) => {
             this.showErrorMessage()
           })
     },
-    getHollydayRequests () {
-      this.elements = []
+
+    deleteVacationRequest(){
+      solicitudVacacionesService.deleteRequest(this.vacationRequestItem.idPeticionesVacaciones)
+          .then(() => {
+            Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
+            this.showSuccessMessage("Peticion de vacaciones borrada correctamente")
+            this.getVacationRequests()
+          })
+          .catch((error) => {
+            this.showErrorMessage()
+          })
+    },
+    getVacationRequests () {
+      this.vacationRequestsOld = []
       solicitudVacacionesService.getRequests()
         .then((response) => {
-          this.elements = response.data
+          this.vacationRequestsOld = response.data
           this.loadingData = false
         })
         .catch((error) => {
@@ -284,29 +315,52 @@ export default {
         })
     },
 
-    getTotalVacations () {
-      this.totalDays = -1
+    getTotalVacationDays () {
+      this.totalVacationDays = -1
       solicitudVacacionesService.getTotalVacations()
         .then((response) => {
-          console.log('totalVacations:' + this.totalDays + 'response:' + response)
-          this.totalDays = response.data
+          this.totalVacationDays = response.data
         })
         .catch((error) => {
           console.log(error)
           this.showErrorMessage()
         })
     },
-    getConsumedVacations () {
-      this.consumedDays = -1
+    getExpentVacationDays () {
+      this.expentVacationDays = -1
       solicitudVacacionesService.getConsumedVacations()
         .then((response) => {
-          console.log('consumedVacations:' + this.consumedDays + 'response:' + response)
-          this.consumedDays = response.data
+          console.log('consumedVacations:' + this.expentVacationDays + 'response:' + response)
+          this.expentVacationDays = response.data
         })
         .catch((error) => {
           console.log(error)
           this.showErrorMessage()
         })
+    },
+    deleteItem (item) {
+      Object.assign(this.vacationRequestItem, item)
+
+      this.$swal({
+        title: this.$t('tDeleteItem'),
+        text: this.$t('lDeleteItem'),
+        icon: 'question',
+        showCancelButton: true,
+        cancelButtonText: this.$t('bCancel').toUpperCase(),
+        confirmButtonText: this.$t('bAccept').toUpperCase(),
+        buttonsStyling: false,
+        reverseButtons: true,
+        focusCancel: false,
+        focusConfirm: false,
+        allowEscapeKey: false,
+        allowOutsideClick: false
+      }).then((result) => {
+        if (result.isConfirmed) {
+          this.deleteVacationRequest()
+        } else if (result.isDismissed) {
+          Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
+        }
+      })
     },
     showErrorMessage () {
       this.$swal({
@@ -329,9 +383,9 @@ export default {
     }
   },
   mounted () {
-      this.getHollydayRequests()
-      //this.getTotalVacations()
-      //this.getConsumedVacations()
+      this.getVacationRequests()
+      this.getTotalVacationDays()
+      this.getExpentVacationDays()
   }
 }
 </script>

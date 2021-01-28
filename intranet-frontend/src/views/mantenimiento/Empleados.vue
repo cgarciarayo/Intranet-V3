@@ -317,7 +317,8 @@ import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
-import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/CryptoUtilsAES'
+import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
+import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 
 Vue.use(VueClipboard)
 VueClipboard.config.autoSetContainer = true
@@ -487,11 +488,7 @@ export default {
           })
           .catch((error) => {
             console.log(error)
-            this.$swal({
-              icon: 'error',
-              title: this.$t('tErrorAlert'),
-              text: this.$t('lErrorAlert')
-            })
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     updateEmployee (editedItem) {

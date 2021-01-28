@@ -20,5 +20,7 @@ public interface PeticionesVacacionesService {
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
     List<EmPeticionesVacaciones> getUserHollidayRequests(Integer idCiaEmpleado);
 
+    //Metodo que elimina una solicitud de vacaciones dada por su idPeticionesVacaciones
+    EmPeticionesVacaciones deleteHollidayRequest(Integer idPeticionesVacaciones);
 
 }

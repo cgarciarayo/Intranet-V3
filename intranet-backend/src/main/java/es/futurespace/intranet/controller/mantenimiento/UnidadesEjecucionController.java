@@ -51,9 +51,9 @@ public class UnidadesEjecucionController {
         try {
             unidadEjecucion.setIdCiaUsuarioAlta(idEmpleadoCia);
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion, userLoggedIn);
-            return ResponseEntity.created(new URI("/api/unidadesEjecucion/" + retrievedUnidadEjecucion.getId()))
+            return ResponseEntity.created(new URI("/api/unidadesEjecucion/" + retrievedUnidadEjecucion.getIdUnidadEjecucion()))
                     .headers(HeaderUtil.createEntityCreationAlert(CtUnidadesEjecucion.class.getName(),
-                            retrievedUnidadEjecucion.getId().toString())).body(retrievedUnidadEjecucion);
+                            retrievedUnidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
@@ -85,7 +85,7 @@ public class UnidadesEjecucionController {
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion, trid);
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getId()
+                    .headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion()
                             .toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;

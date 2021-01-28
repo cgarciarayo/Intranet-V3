@@ -90,8 +90,8 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     private HashMap<Integer, CtUnidadesEjecucion> getAllUnidadEjecucionById(List<CtUnidadesEjecucion> unidadEjecucionList) {
         HashMap<Integer, CtUnidadesEjecucion> map = new HashMap<>();
         unidadEjecucionList.forEach(unidadEjecucion -> {
-            log.trace(KEY_VALUE_UE, unidadEjecucion.getId(), unidadEjecucion);
-            map.put(unidadEjecucion.getId(), unidadEjecucion);
+            log.trace(KEY_VALUE_UE, unidadEjecucion.getIdUnidadEjecucion(), unidadEjecucion);
+            map.put(unidadEjecucion.getIdUnidadEjecucion(), unidadEjecucion);
         });
         return map;
     }
@@ -99,7 +99,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     private HashMap<String, CtUnidadesEjecucion> getAllUnidadEjecucionByDesc(List<CtUnidadesEjecucion> unidadEjecucionList) {
         HashMap<String, CtUnidadesEjecucion> map = new HashMap<>();
         unidadEjecucionList.forEach(unidadEjecucion -> {
-            log.trace(KEY_VALUE_UE, unidadEjecucion.getId(), unidadEjecucion);
+            log.trace(KEY_VALUE_UE, unidadEjecucion.getIdUnidadEjecucion(), unidadEjecucion);
             map.put(unidadEjecucion.getNombre(), unidadEjecucion);
         });
         return map;
@@ -110,8 +110,8 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         unidadEjecucionAllIdList = new ArrayList<>();
 
         unidadEjecucionList.forEach(unidadEjecucion -> {
-            log.trace(KEY_VALUE_UE, unidadEjecucion.getId(), unidadEjecucion);
-            unidadEjecucionAllIdList.add(unidadEjecucion.getId());
+            log.trace(KEY_VALUE_UE, unidadEjecucion.getIdUnidadEjecucion(), unidadEjecucion);
+            unidadEjecucionAllIdList.add(unidadEjecucion.getIdUnidadEjecucion());
         });
         log.debug("UnidadEjecucionList size = {}", unidadEjecucionAllIdList.size());
 
@@ -147,7 +147,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
 
             for(Integer ids: id){
                 for (CtUnidadesEjecucion unidadEjecucion: unidadEjecucionList) {
-                    if(!ids.equals(unidadEjecucion.getId())){
+                    if(!ids.equals(unidadEjecucion.getIdUnidadEjecucion())){
                         unidadEjecucionNotPosibles.add(unidadEjecucion);
                     }
                 }

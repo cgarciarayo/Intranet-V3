@@ -4,6 +4,7 @@ import es.futurespace.intranet.controller.mantenimiento.ClientesController;
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -140,7 +141,7 @@ public class PeticionesVacacionesController {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - create HollidayRequests", userLogin, RequestMethod.POST);
+            log.info("[{}] {} - create {} HollidayRequests", userLogin, peticionesVacaciones.size(), RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {
@@ -153,6 +154,56 @@ public class PeticionesVacacionesController {
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
                             String.valueOf(result.size())))
+                    .body(null);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info("[{}] Response {}", userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * DELETE  /vacaciones/solicitudes/{idSolicitudVacaciones}:
+     * @return
+     *  - ResponseEntity con status 201 (Created) ,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error)
+     */
+    @DeleteMapping(value = "/vacaciones/solicitudes/{idSolicitudVacaciones}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmPeticionesVacaciones> deleteHollidayRequest(@PathVariable Integer idSolicitudVacaciones){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info("[{}] {} - delete HollidayRequests with id:{}",
+                    userLogin,
+                    RequestMethod.DELETE,
+                    idSolicitudVacaciones);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            EmPeticionesVacaciones deletedHollidayRequest = peticionesVacacionesService.deleteHollidayRequest(idSolicitudVacaciones);
+
+            return ResponseEntity.created(new URI(URI_BASE + deletedHollidayRequest.getIdPeticionesVacaciones()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            ENTITY_NAME,
+                            String.valueOf(deletedHollidayRequest.getIdPeticionesVacaciones())))
                     .body(null);
         }
         catch (IntranetException e){

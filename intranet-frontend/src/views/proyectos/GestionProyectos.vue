@@ -22,6 +22,24 @@
               @change="toggleFilterCheckbox"
           ></v-checkbox>
           <v-spacer></v-spacer>
+          <v-select v-if="filterOptions !== undefined && filterOptions.length != 0"
+            :items="filterOptions"
+            item-value="value"
+            v-model.number="selectedFilterOption"
+            :item-text="item => item.label"
+            :label="$t('lFilterOptions')"
+            :disabled="filterOptions === undefined || filterOptions.length == 0"
+            hide-details="auto"
+          ></v-select>
+          <v-text-field v-if="selectedFilterOption === 3"
+              v-model="selectedEUIds"
+              class="mr-6 ml-6"
+              append-icon="mdi-magnify"
+              :label="$t('lRoleFilterByEU')"
+              single-line
+              hide-details
+              @click="dialogEUSelector = true"
+          ></v-text-field>
           <v-spacer></v-spacer>
           <v-btn
               right
@@ -93,13 +111,77 @@
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
           </template>
         </v-data-table>
+        <!-- Dialog de recuperación de Unidades de Ejecucion deseadas -->
+        <v-dialog v-model="dialogEUSelector" persistent max-width="900px">
+
+          <v-card tile>
+            <v-card-title>
+              <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
+            <v-card-text>
+              <v-container>
+              <v-row justify="space-between">
+
+                  <v-col
+                    cols="12"
+                    md="6"
+                  >
+                  
+                    <v-text-field
+                      v-model="assignEUSearch"
+                      class="mr-6"
+                      append-icon="mdi-magnify"
+                      :label="$t('lFilterCiaCode')"
+                      single-line
+                      hide-details
+                    ></v-text-field>
+
+                  </v-col>
+              </v-row>
+              <v-row justify="space-between">
+                  <v-col
+                    cols="12"
+                    md="12"
+                  >
+
+                    <v-data-table
+                      :headers="assignHeaders"
+                      :items="elementsEU"
+                      :search="assignEUSearch"
+                      :loading="this.elementsEU.length === 0?true:false"
+                      :loading-text="$t('lLoading')"
+                      sort-by="id"
+                      show-select
+                      :single-select=false
+                      item-key="id"
+                      fixed-header
+                      height="400px"
+                      :hide-default-footer="true"
+                      v-model="selectedEU"
+                      disable-pagination
+                    ></v-data-table>
+
+                  </v-col>
+              </v-row>
+              </v-container>
+            </v-card-text>z
+
+            <v-card-actions>
+              <v-spacer></v-spacer>
+                <v-btn color="secondary" @click="dialogEUSelector = false;">{{ $t('bCancel') }}</v-btn>
+                <v-btn color="primary" @click="dialogEUSelector = false">{{ $t('bSave') }}</v-btn>
+              <v-spacer></v-spacer>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
       </v-card>
     </div>
   </div>
 </template>
 
 <script>
-import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
+import { gestionProyectosService } from '@/services/proyectos/gestionProyectos.service'
+import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
+import { rolesService } from '@/services/mantenimiento/roles.service'
 import {i18n} from "@/plugins/i18n";
 
 
@@ -119,7 +201,15 @@ export default {
       sortDesc:false,
       elements: [],
       filterActive: true,
+      filterOptions:[],
+      selectedFilterOption:4,
+      dialogEUSelector: false,
+      selectedRole: '',
       search: '',
+      elementsEU: [],
+      selectedEU: [],
+      selectedEUIds: [],
+      assignEUSearch: '',
       editedItem: {
         proyecto:{
           id:-1
@@ -143,6 +233,10 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
+      assignHeaders: [
+        { text: this.$t('lCode'), value: 'id', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
+      ],
       defaultProject: {
         idProyecto:-1
       }
@@ -151,12 +245,13 @@ export default {
   methods: {
     addItem () {
       this.editItem(this.editedItem)
+      console.log(this.selectedFilterOption)
     },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit=this.editedItem.proyecto.id.toString();
-      this.$router.push({name: 'proyecto', params: { id: idProyectoEdit}});
+      this.$router.push({name: 'proyecto', params: { idProyecto: idProyectoEdit}});
     },
     getProjects () {
       this.elements = []
@@ -172,6 +267,41 @@ export default {
             console.log(error)
             this.showErrorMessage()
           })
+    },
+    getFilterOptions () {
+      rolesService.getFilterOptionsForRoles()
+      .then((response) => {
+            console.log(response.data)
+            this.filterOptions = this.transformFilterOptions (response.data);
+          })
+          .catch((error) => {
+            console.log(error)
+            this.showErrorMessage()
+          })
+    },
+    transformFilterOptions(data) {
+      let filterOptions = [] 
+      for (let record of data) {
+        var option = new Object()
+        option.label = this.$t('lRoleFilter'+record)
+        option.value = record
+        filterOptions.push(option)
+      }
+      console.log(filterOptions)
+      return filterOptions
+    },
+    getEU () {
+      console.log('Llamada a getEU')
+      this.elements = []
+      unidadesEjecucionService.getEU(false)
+        .then((response) => {
+          console.log('Respuesta de getEU')
+          console.log(response)
+          this.elementsEU = response.data
+        })
+        .catch((error) => {
+          console.log(error)
+        })
     },
     toggleFilterCheckbox () {
       this.getProjects()
@@ -213,6 +343,8 @@ export default {
     }
   },
   mounted () {
+    this.getEU()
+    this.getFilterOptions()
     this.getProjects()
   }
 }

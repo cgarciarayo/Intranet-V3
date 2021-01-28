@@ -167,7 +167,7 @@
 <script>
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import validations from '@/mixins/validations'
-import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/CryptoUtilsAES.js'
+import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/cryptoUtilsAES.js'
 import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 const numericRegex = /^[0-9]*$/
 
@@ -300,20 +300,7 @@ export default {
     clearForm () {
       this.newBankAccount = Object.assign({}, this.defaultAccount)
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    },
+
     validationIBAN(decryptedAccount){
       let esLenght = 24
       let iban = String(decryptedAccount).toUpperCase().replace(/[^A-Z0-9]/g, '')
@@ -332,6 +319,7 @@ export default {
       return parseFloat(checksum) === 1;
     }
   },
+
   computed: {
     newBankAccountTitle () {
       return this.$t('tNewBankAccount')
@@ -343,6 +331,7 @@ export default {
       return this.$route.meta.title
     }
   },
+
   mounted () {
     this.getActualAccount()
   }

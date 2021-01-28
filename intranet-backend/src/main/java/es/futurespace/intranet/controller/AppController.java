@@ -34,14 +34,14 @@ public class AppController {
         String version = "";
 
         //En el war está bloqueado
-        try (java.io.InputStream is = new FileInputStream("pom.xml")) {
+        /*try (java.io.InputStream is = new FileInputStream("pom.xml")) {
             Model pom = pomReader.read(is);
             version = pom.getVersion();
         } catch (IOException ioe) {
             log.warn("No se ha podido leer el fichero pom. El fichero está bloqueado.\n{}\n{}", ioe.getMessage(), ioe);
         } catch (XmlPullParserException xppe) {
             log.warn("No se ha podido parsear el fichero pom.\n{}\n{}", xppe.getMessage(), xppe);
-        }
+        }*/
 
         return version;
     }

@@ -24,4 +24,9 @@ public interface RolesRepository extends JpaRepository<EmRolesEmpleado, Integer>
 
   List<EmRolesEmpleado> findByIdRolAndIdCiaEmpleado(Integer idRol, Integer idCiaEmpleado);
 
+
+  @Query(value = "SELECT er.idRol FROM EmRolesEmpleado er " +
+          "WHERE er.idCiaEmpleado = :idCiaEmpleado")
+  List<Integer> findIdRolesByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
+
 }
