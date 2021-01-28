@@ -250,7 +250,7 @@ export default {
     getProjects () {
       this.elements = []
       this.sorting ()
-      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options)
+      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption)
           .then((response) => {
             this.elements = response.data
             // Paginacion

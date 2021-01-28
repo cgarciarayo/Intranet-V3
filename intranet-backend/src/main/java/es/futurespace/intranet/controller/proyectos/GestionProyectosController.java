@@ -86,9 +86,10 @@ public class GestionProyectosController {
             Page<Proyecto> proyectos = null;
             proyectos = gestionProyectosService.getProyectosPageableGestionProyectos(pageable, activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
 
-            if (proyectos.getContent().isEmpty()) {
-                throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
-            }
+            //TODO COMENTADO TEMPORALMENTE PARA EVITAR EL ERROR CUANDO NO DEVUELVE PROYECTOS.
+//            if (proyectos.getContent().isEmpty()) {
+//                throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
+//            }
 
             // Creamos el GestionProyectosDTO
             List<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.createGestionProyectosDTO(proyectos.getContent(), trid);
