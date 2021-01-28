@@ -378,6 +378,11 @@ export default {
       handler () {
         this.getProjects()
       }
+    },
+    selectedFilterOption:{
+      handler () {
+        this.getProjects()
+      }      
     }
   },
   mounted () {
