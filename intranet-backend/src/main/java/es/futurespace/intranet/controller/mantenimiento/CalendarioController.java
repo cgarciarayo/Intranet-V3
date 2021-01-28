@@ -45,9 +45,7 @@ public class CalendarioController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public CalendarioDTO getCalendario(Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        validateUser(userLoggedIn);
         log.info("[{}] {} - all days of calendar", userLoggedIn, RequestMethod.GET);
         CalendarioDTO resultList = calendarioService.getCalendario(userLoggedIn, idOficina);
         log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
@@ -67,9 +65,7 @@ public class CalendarioController {
     public ResponseEntity<List<ClCalendario>> createDia(@RequestBody List<ClCalendario> dias) throws IntranetException{
         log.info("{}", dias);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {}", userLoggedIn, RequestMethod.POST);
         try{
@@ -98,9 +94,7 @@ public class CalendarioController {
         produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClCalendario> createJornada(@RequestBody ClCalendario calendario) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {}", userLoggedIn, RequestMethod.POST);
         try{
@@ -126,9 +120,7 @@ public class CalendarioController {
     public ResponseEntity<EmVacacionesAdmin> createCaducidad(@RequestBody EmVacacionesAdmin fechaCaducidad) throws IntranetException{
         log.info("{}", fechaCaducidad);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {}", userLoggedIn, RequestMethod.POST);
         try{
@@ -148,15 +140,31 @@ public class CalendarioController {
 
     /**
      *
-     * @param clCalendario
+     * @param jornadasPrevias
      * @return
      * @throws IntranetException
      */
     @ResponseBody
-    @PutMapping(value = "/calendario",
+    @PutMapping(value = "/calendarioUpdate",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClCalendario> updateDay(@RequestBody ClCalendario clCalendario) throws IntranetException{
-        return null;
+    public ResponseEntity<ClCalendario> updateJornada(@RequestBody List<ClCalendario> jornadasPrevias) throws IntranetException{
+        log.info("{}", jornadasPrevias);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        validateUser(userLoggedIn);
+        HttpStatus httpStatus = HttpStatus.OK;
+        try{
+            ClCalendario updatedJornada = calendarioService.updateJornada(jornadasPrevias, userLoggedIn);
+            return new ResponseEntity<>(updatedJornada, httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
     }
 
     /**
@@ -171,9 +179,7 @@ public class CalendarioController {
     public ResponseEntity<Void> deleteDay(@RequestBody List<Integer> dias) throws IntranetException{
         log.info("{}", dias);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {} dias a eliminar: {}", userLoggedIn, RequestMethod.DELETE, dias);
         try{
@@ -189,6 +195,12 @@ public class CalendarioController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    public void validateUser(String userLoggedIn) throws IntranetException{
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

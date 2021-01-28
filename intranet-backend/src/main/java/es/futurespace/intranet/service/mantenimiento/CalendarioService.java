@@ -20,7 +20,7 @@ public interface CalendarioService {
     //Da de alta la fecha de caducidad de vacaciones
     EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws Exception;
     //Modifica una jornada ya existente
-    ClCalendario updateDay(ClCalendario clCalendario, String userLoggedIn) throws Exception;
+    ClCalendario updateJornada(List<ClCalendario> jornadasPrevias, String userLoggedIn) throws Exception;
     //Da de baja días especiales
     List<Integer> eliminarDias(List<Integer> dias, String userLoggedIn) throws Exception;
 
