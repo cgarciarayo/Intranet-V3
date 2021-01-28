@@ -1,9 +1,9 @@
 <template>
   <div>
-    <div  class="titlefont" v-if=this.pageTitle>
+    <div  class="titlefont mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
-    <div class="filtro" >
+    <div class="filtro ma-5" >
       <v-card tile elevation="4">
         <v-card-title>
           <v-text-field
@@ -347,7 +347,8 @@ export default {
     },
     getEmpleadosPM () {
       console.log('Llamada a getEmpleadosPM')
-      empleadosService.getEmployeesByIdPuesto(12)
+      let idPuestoPM = 12
+      empleadosService.getEmployeesByIdPuesto(idPuestoPM)
         .then((response) => {
           console.log('Respuesta de getEmpleadosPM')
           console.log(response)
@@ -361,7 +362,8 @@ export default {
     },
     getDirectores () {
       console.log('Llamada a getDirectores')
-      empleadosService.getEmployeesByIdRol(4)
+      let idRolDirector = 4
+      empleadosService.getEmployeesByIdRol(idRolDirector)
         .then((response) => {
           console.log('Respuesta de getDirectores')
           console.log(response)

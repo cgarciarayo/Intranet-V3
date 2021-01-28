@@ -254,6 +254,30 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
         return empleados;
     }
+
+    //////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     * Metodo para obtener un listado de empleados con el idRol indicado
+     * @param idRol id del rol del que obtener el listado de empleados que lo contengan
+     * @return listado de EmEmpleados con el idRol solicitado
+     */
+    @Override
+    public List<EmEmpleados> findEmpleadosWithIdRol(Integer idRol) {
+        List<EmEmpleados> empleados;
+
+        try {
+            empleados = empleadosRepository.findEmpleadosWithIdRol(idRol);
+
+        }catch (Exception e) {
+            log.error("Error getting list of employees with role id:{}",idRol, e);
+            throw e;
+        }
+
+        return empleados;
+    }
+
+
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
