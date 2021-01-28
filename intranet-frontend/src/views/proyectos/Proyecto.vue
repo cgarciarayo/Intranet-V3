@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 ml-5">
-      <h1>{{ this.pageTitle }} - {{editedItem.idProyecto}}</h1>
+      <h1>{{ this.pageTitle }} - {{editedItem.id}}</h1>
     </div>
     <v-card  class="ma-5" elevation="4" tile>
     <v-expansion-panels
@@ -23,7 +23,7 @@
                   md="2"
               >
                 <v-text-field
-                    v-model="element.idProyecto"
+                    v-model="element.id"
                     :rules="[rules.required, rules.noNegativeValue]"
                     :label="$t('lCode')"
                     type="number"
@@ -48,16 +48,14 @@
 
               <v-col cols="12"
                      md="3">
-                <v-select
+                <v-text-field
                     v-model="element.cliente"
-                    :items="clientes"
-                    :item-text="item => item.idCliente+'- '+item.nombre "
-                    item-value="idCliente"
                     :label="$t('lClient')"
-                    :placeholder="$t('lRequiredPlaceholder')"
+                    append-icon="mdi-magnify"
+                    @click:append="clientDialog=true"
                     :rules="[rules.required]"
                 >
-                </v-select>
+                </v-text-field>
               </v-col>
 
               <v-col cols="12"
@@ -145,6 +143,7 @@
                   md="3"
               >
                 <v-menu
+                    ref="fechaInicio"
                     v-model="fechaInicioDialog"
                     :close-on-content-click="false"
                     transition="scale-transition"
@@ -154,7 +153,7 @@
                 >
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field
-                        v-model="computedDateFormatted"
+                        v-model="element.fechaInicio"
                         :label="$t('lInitialDate')"
                         persistent-hint
                         prepend-icon="mdi-calendar"
@@ -163,16 +162,35 @@
                         v-on="on"
                     ></v-text-field>
                   </template>
-                  <v-date-picker
-                      v-model="element.fechaInicio"
-                      no-title
-                      @input="fechaInicioDialog = false"
-                  ></v-date-picker>
+                  <v-row justify="center">
+                    <v-date-picker
+                        v-model="element.fechaInicio"
+                        class="mt-4"
+                        locale = 'es'
+                    >
+                      <v-spacer></v-spacer>
+                      <v-btn
+                          text
+                          color="primary"
+                          @click="fechaInicioDialog = false"
+                      >
+                        Cancel
+                      </v-btn>
+                      <v-btn
+                          text
+                          color="primary"
+                          @click="$refs.fechaInicio.save(element.fechaInicio)"
+                      >
+                        OK
+                      </v-btn>
+                    </v-date-picker>
+                  </v-row>
                 </v-menu>
               </v-col>
 
               <v-col cols="12" md="3">
                 <v-menu
+                    ref="fechaFin"
                     v-model="fechaFinDialog"
                     :close-on-content-click="false"
                     transition="scale-transition"
@@ -182,7 +200,7 @@
                 >
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field
-                        v-model="computedDateFormatted"
+                        v-model="element.fechaFin"
                         :label="$t('lFinalDate')"
                         persistent-hint
                         prepend-icon="mdi-calendar"
@@ -191,15 +209,34 @@
                         v-on="on"
                     ></v-text-field>
                   </template>
-                  <v-date-picker
-                      v-model="element.fechaFin"
-                      no-title
-                      @input="fechaFinDialog = false"
-                  ></v-date-picker>
+                  <v-row justify="center">
+                    <v-date-picker
+                        v-model="element.fechaFin"
+                        class="mt-4"
+                        locale = 'es'
+                    >
+                      <v-spacer></v-spacer>
+                      <v-btn
+                          text
+                          color="primary"
+                          @click="fechaFinDialog = false"
+                      >
+                        Cancel
+                      </v-btn>
+                      <v-btn
+                          text
+                          color="primary"
+                          @click="$refs.fechaFin.save(element.fechaFin)"
+                      >
+                        OK
+                      </v-btn>
+                    </v-date-picker>
+                  </v-row>
                 </v-menu>
               </v-col>
               <v-col cols="12" md="3">
                 <v-menu
+                    ref="fechaGarantia"
                     v-model="fechaGarantiaDialog"
                     :close-on-content-click="false"
                     transition="scale-transition"
@@ -209,7 +246,7 @@
                 >
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field
-                        v-model="computedDateFormatted"
+                        v-model="element.fechaCaducidad"
                         :label="$t('lGaranteeDate')"
                         persistent-hint
                         prepend-icon="mdi-calendar"
@@ -218,11 +255,29 @@
                         v-on="on"
                     ></v-text-field>
                   </template>
-                  <v-date-picker
-                      v-model="element.fechaCaducidad"
-                      no-title
-                      @input="fechaGarantiaDialog = false"
-                  ></v-date-picker>
+                  <v-row justify="center">
+                    <v-date-picker
+                        v-model="element.fechaCaducidad"
+                        locale = 'es'
+                        class="mt-4"
+                    >
+                      <v-spacer></v-spacer>
+                      <v-btn
+                          text
+                          color="primary"
+                          @click="fechaGarantiaDialog = false"
+                      >
+                        Cancel
+                      </v-btn>
+                      <v-btn
+                          text
+                          color="primary"
+                          @click="$refs.fechaGarantia.save(element.fechaCaducidad)"
+                      >
+                        OK
+                      </v-btn>
+                    </v-date-picker>
+                  </v-row>
                 </v-menu>
               </v-col>
             </v-row>
@@ -249,6 +304,16 @@
                     rows="1"
                 ></v-textarea>
               </v-col>
+            </v-row>
+            <v-row>
+              <v-btn color="secondary">
+                {{ $t('bCancel')}}
+              </v-btn>
+              <v-spacer></v-spacer>
+              <v-spacer></v-spacer>
+              <v-btn color="primary" >
+                {{ $t('bSave') }}
+              </v-btn>
             </v-row>
           </v-container>
         </v-expansion-panel-content>
@@ -460,7 +525,7 @@
                                       $refs.form.reset();">{{ $t('bCancel')}}</v-btn>
                               <v-spacer></v-spacer>
                               <v-spacer></v-spacer>
-                              <v-btn color="primary" @click="getWorkTeam(workTeamSelected)">{{ $t('bSave') }}</v-btn>
+                              <v-btn color="primary" @click="getWorkTeam(WorkTeamSelected)">{{ $t('bSave') }}</v-btn>
                             </v-card-actions>
                           </v-card>
                         </v-form>
@@ -484,6 +549,40 @@
       </v-expansion-panel>
 
       <v-expansion-panel>
+        <v-expansion-panel-header
+            class="primary--text"
+            style="font-size: x-large"
+        >
+          {{$t('tProyectCostEffectiveness' )}}
+        </v-expansion-panel-header>
+        <v-expansion-panel-content>
+          <v-container>
+            <v-row>
+              <h3>{{ $t('tCostEffectivenessState') }}</h3>
+            </v-row>
+            <v-spacer></v-spacer>
+            <v-divider class="my-3"></v-divider>
+            <v-row>
+              <h3>{{ $t('tEjecutionData') }}</h3>
+              <v-spacer></v-spacer>
+              <v-spacer></v-spacer>
+            </v-row>
+            <v-spacer></v-spacer>
+            <v-spacer></v-spacer>
+            <v-row>
+              <v-btn color="secondary">
+                {{ $t('bCancel')}}
+              </v-btn>
+              <v-spacer></v-spacer>
+              <v-spacer></v-spacer>
+              <v-btn color="primary" >
+                {{ $t('bSave') }}
+              </v-btn>
+            </v-row>
+          </v-container>
+        </v-expansion-panel-content>
+      </v-expansion-panel>
+      <v-expansion-panel>
       <v-expansion-panel-header
           class="primary--text"
           style="font-size: x-large"
@@ -499,7 +598,7 @@
             <v-btn
                 right
                 color="primary"
-                @click="OffersDialog=true"
+                @click="offerDialog=true"
             >{{ $t('bAddOffert') }}</v-btn>
           </v-row>
           <v-row>
@@ -513,13 +612,6 @@
                 <template v-slot:[`item.actions`]="{ item }">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
-                      <v-icon color="primary" v-bind="attrs" v-on="on" @click="deleteItem(item)"
-                      >mdi-modify</v-icon>
-                    </template>
-                    <span>{{ $t('ttDeactivate') }}</span>
-                  </v-tooltip>
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
                       <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)"
                       >mdi-delete</v-icon>
                     </template>
@@ -528,22 +620,76 @@
                 </template>
 
                 <template v-slot:top>
-                  <v-dialog v-model="OffersDialog" persistent max-width="1130px">
+                  <v-dialog v-model="offerDialog" persistent max-width="1130px">
                     <v-form ref="form">
                       <v-card tile>
                         <v-card-title>
                           <span class="headline ml-2 mt-2">{{ $t('tOffers') }}</span></v-card-title>
                         <v-card-text>
                           <v-container>
-
+                            <v-row>
+                              <v-col cols="12" md="4">
+                                <v-text-field
+                                    v-model="offers.version"
+                                    class="mr-4"
+                                    :label="$t('lVersion')"
+                                    :rules="[rules.required, rules.noNegativeValue]"
+                                    type="number"
+                                    min="0"
+                                ></v-text-field>
+                              </v-col>
+                              <v-col cols="12" md="4">
+                                <v-text-field
+                                    v-model="offers.revision"
+                                    class="mr-4"
+                                    :label="$t('lRevision')"
+                                    :rules="[rules.required, rules.noNegativeValue]"
+                                    type="number"
+                                    min="0"
+                                ></v-text-field>
+                              </v-col>
+                              <v-col cols="12" md="4">
+                                <v-select
+                                    v-model="offers.estado"
+                                    :items="estadosOferta"
+                                    :item-text="item => item.nombre"
+                                    item-value="idEstado"
+                                    :label="$t('lState')"
+                                    :placeholder="$t('lRequiredPlaceholder')"
+                                    :rules="[rules.required]"
+                                >
+                                </v-select>
+                              </v-col>
+                            </v-row>
+                            <v-row>
+                              <v-col cols="12" md="6">
+                                <v-file-input
+                                    v-model="offers.estado"
+                                    multiple
+                                    label="Archivo"
+                                ></v-file-input>
+                              </v-col>
+                             <v-col cols="12" md="6">
+                               <v-text-field
+                                   v-model="offers.idResponsableComercial"
+                                   class="mr-4"
+                                   :label="$t('lAuthor')"
+                                   :rules="[rules.required]"
+                                   append-icon="mdi-magnify"
+                                   @click:append="responsableComercialDialog=true"
+                               >
+                               </v-text-field>
+                             </v-col>
+                            </v-row>
                           </v-container>
                         </v-card-text>
                         <v-card-actions>
                           <v-btn color="secondary"
-                                 @click="OffersDialog = false">{{ $t('bCancel')}}</v-btn>
+                                 @click="offerDialog = false;
+                         $refs.form.reset();">{{ $t('bCancel')}}</v-btn>
                           <v-spacer></v-spacer>
                           <v-spacer></v-spacer>
-                          <v-btn color="primary" >{{ $t('bSave') }}</v-btn>
+                          <v-btn color="primary" @click="getValidators(validatorsSelected)">{{ $t('bSave') }}</v-btn>
                         </v-card-actions>
                       </v-card>
                     </v-form>
@@ -555,72 +701,46 @@
           <v-spacer></v-spacer>
           <v-divider class="my-3"></v-divider>
           <v-row>
-            <h3>{{ $t('tValidators') }}</h3>
+            <h3>{{ $t('tOrders') }}</h3>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
             <v-btn
                 right
                 color="primary"
-                @click="validatorDialog=true;"
-            >{{ $t('bAddValidators') }}</v-btn>
+                @click="ordersDialog=true;"
+            >{{ $t('bAddOrder') }}</v-btn>
           </v-row>
           <v-row>
             <v-col cols="12" md="12">
               <v-data-table
-                  :headers="ValidatorsHeaders"
-                  :items="validators"
+                  :headers="OrdersHeaders"
+                  :items="orders"
                   :footer-props="footerProps"
                   sort-by="idCiaEmpleado"
                   sort-desc
               >
-                <template v-slot:[`item.actions`]="{ item }">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)"
-                      >mdi-delete</v-icon>
-                    </template>
-                    <span>{{ $t('ttDeactivate') }}</span>
-                  </v-tooltip>
-                </template>
-
                 <template v-slot:top>
-                  <v-dialog v-model="validatorDialog" persistent max-width="1130px">
+                  <v-dialog v-model="ordersDialog" persistent max-width="1130px">
                     <v-form ref="form">
                       <v-card tile>
                         <v-card-title>
-                          <span class="headline ml-2 mt-2">{{ $t('tValidators') }}</span></v-card-title>
+                          <span class="headline ml-2 mt-2">{{ $t('tOrders') }}</span></v-card-title>
                         <v-card-text>
                           <v-container>
-                            <v-col cols="12" md="5">
-                              <v-text-field
-                                  v-model="Validatorsearch"
-                                  class="mr-4"
-                                  append-icon="mdi-magnify"
-                                  :label="$t('lFilterCiaCode')"
-                                  single-line
-                                  hide-details
-                              ></v-text-field>
-                            </v-col>
-                            <v-data-table
-                                v-model="validatorsSelected"
-                                :headers="headers"
-                                :items="allValidators"
-                                :search="Validatorsearch"
-                                :footer-props="footerProps"
-                                item-key="idCiaEmpleado"
-                                show-select
-                                class="elevation-1"
-                            >
-                            </v-data-table>
+                            <v-file-input
+                                v-model="offers.estado"
+                                multiple
+                                label="Archivo"
+                            ></v-file-input>
                           </v-container>
                         </v-card-text>
                         <v-card-actions>
                           <v-btn color="secondary"
-                                 @click="validatorDialog = false;
+                                 @click="ordersDialog = false;
                          $refs.form.reset();">{{ $t('bCancel')}}</v-btn>
                           <v-spacer></v-spacer>
                           <v-spacer></v-spacer>
-                          <v-btn color="primary" @click="getValidators(validatorsSelected)">{{ $t('bSave') }}</v-btn>
+                          <v-btn color="primary" @click="getOffers()">{{ $t('bSave') }}</v-btn>
                         </v-card-actions>
                       </v-card>
                     </v-form>
@@ -642,9 +762,19 @@
         </v-container>
       </v-expansion-panel-content>
       </v-expansion-panel>
-
     </v-expansion-panels>
     </v-card>
+    <v-row>
+      <v-spacer></v-spacer>
+      <v-btn color="secondary">
+        {{ $t('bCancel')}}
+      </v-btn>
+      <v-spacer></v-spacer>
+      <v-btn color="primary" >
+        {{ $t('bSave') }}
+      </v-btn>
+      <v-spacer></v-spacer>
+    </v-row>
   </div>
 </template>
 
@@ -674,6 +804,7 @@ export default {
       proyectType:[],
       developmentType:[],
       clientes:[],
+      clientDialog:false,
       unidadesEjecucion:[],
       responsableComercial:[],
       responsableTecnico:[],
@@ -701,6 +832,11 @@ export default {
         { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '25%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%' }
       ],
+      OrdersHeaders:[
+        { text: this.$t('lOrder'), value: 'pedido', sortable: true, align: 'left', width: '45%' },
+        { text: this.$t('lAuthor'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '45%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%' }
+      ],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -716,6 +852,11 @@ export default {
       allWorkTeam:[],
       WorkTeamSearch:'',
       offerDialog:false,
+      ordersDialog:false,
+      responsableComercialDialog:false,
+      ComercialRepsonsable:[],
+      ComercialResponsableSearch:'',
+      orders:[],
       editedItem: {
         idProyecto:-1
       },
@@ -852,12 +993,9 @@ export default {
       this.workTeamDialog=false
       this.workTeam=workTeamSelected
     },
-    formatDate (date) {
-      if (!date) return null
-
-      const [year, month, day] = date.split('-')
-      return `${month}/${day}/${year}`
-    },
+    getOffers(){
+      this.ordersDialog=false;
+    }
   },
   computed: {
     pageTitle() {

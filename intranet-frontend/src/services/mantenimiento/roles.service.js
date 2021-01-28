@@ -65,7 +65,7 @@ function deleteRolesFromEmployee (idCiaEmpleado, idRoles) {
 }
 
 
-
+// executes the request to get all the available filter options for the employee role
 function getFilterOptionsForRoles (){
   return AXIOS({
     method: 'get',

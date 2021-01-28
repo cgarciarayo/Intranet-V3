@@ -171,4 +171,37 @@ public class UnidadesEjecucionController {
             log.info(RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
+
+    /**
+     * GET  api/unidadesEjecucionPorEmpleado
+     * Metodo que devuelve el listado de todas las ids de unidades de ejecucion (activas e inactivas)
+     * a partir del idCia del empleado
+     * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
+     */
+    @GetMapping(value = "/unidadesEjecucionPorEmpleado",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        log.info("[{}] {} - GET getIdsUnidadesEjecucionByIdCiaEmpleado", userLoggedIn, RequestMethod.GET);
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            List<Integer> idsUnidadesEjecucion = unidadesEjecucionService.getIdUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
+                httpStatus = HttpStatus.OK;
+
+                return new ResponseEntity<>(idsUnidadesEjecucion, httpStatus);
+//        }catch(IntranetException e){
+//            httpStatus = HttpStatus.BAD_REQUEST;
+//            return new ResponseEntity<>(httpStatus);
+        } catch(Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 }

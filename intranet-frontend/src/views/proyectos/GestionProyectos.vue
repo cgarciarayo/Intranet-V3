@@ -38,7 +38,7 @@
               :label="$t('lRoleFilterByEU')"
               single-line
               hide-details
-              @click="dialogEUSelector = true"
+              @click="assignEUFromList()"
           ></v-text-field>
           <v-spacer></v-spacer>
           <v-btn
@@ -113,19 +113,16 @@
         </v-data-table>
         <!-- Dialog de recuperación de Unidades de Ejecucion deseadas -->
         <v-dialog v-model="dialogEUSelector" persistent max-width="900px">
-
           <v-card tile>
             <v-card-title>
               <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
             <v-card-text>
               <v-container>
               <v-row justify="space-between">
-
                   <v-col
                     cols="12"
                     md="6"
                   >
-                  
                     <v-text-field
                       v-model="assignEUSearch"
                       class="mr-6"
@@ -134,7 +131,6 @@
                       single-line
                       hide-details
                     ></v-text-field>
-
                   </v-col>
               </v-row>
               <v-row justify="space-between">
@@ -142,33 +138,31 @@
                     cols="12"
                     md="12"
                   >
-
                     <v-data-table
                       :headers="assignHeaders"
                       :items="elementsEU"
                       :search="assignEUSearch"
                       :loading="this.elementsEU.length === 0?true:false"
                       :loading-text="$t('lLoading')"
-                      sort-by="id"
+                      sort-by="idUnidadEjecucion"
                       show-select
                       :single-select=false
-                      item-key="id"
+                      item-key="idUnidadEjecucion"
                       fixed-header
                       height="400px"
                       :hide-default-footer="true"
                       v-model="selectedEU"
                       disable-pagination
                     ></v-data-table>
-
                   </v-col>
               </v-row>
               </v-container>
-            </v-card-text>z
+            </v-card-text>
 
             <v-card-actions>
               <v-spacer></v-spacer>
                 <v-btn color="secondary" @click="dialogEUSelector = false;">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="dialogEUSelector = false">{{ $t('bSave') }}</v-btn>
+                <v-btn color="primary" @click="assignIdEU()">{{ $t('bSave') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
@@ -234,7 +228,7 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'id', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
       ],
       defaultProject: {
@@ -303,6 +297,50 @@ export default {
           console.log(error)
         })
     },
+    getListEUByEmployee () {
+      console.log('Llamada a getListEUByEmployee')
+      this.elements = []
+      unidadesEjecucionService.getListEUByEmployee()
+        .then((response) => {
+          console.log('Respuesta de getListEUByEmployee')
+          console.log(response)
+          this.selectedEUIds = response.data
+        })
+        .catch((error) => {
+          console.log(error)
+        })
+    },
+    assignIdEU(){
+      this.dialogEUSelector = false; 
+      console.log(this.selectedEU);
+      this.selectedEUIds = []
+      for (let executionUnit of this.selectedEU){
+        this.selectedEUIds.push(executionUnit.idUnidadEjecucion)
+      }
+      console.log(this.selectedEUIds)
+    },
+    assignEUFromList(){
+      this.dialogEUSelector = true
+      this.selectedEU = []
+      let arrayEUIds;
+      if( typeof this.selectedEUIds === 'string' ) {
+          arrayEUIds = this.selectedEUIds.split(',').map(Number);
+      }else{
+        arrayEUIds = this.selectedEUIds
+      }
+      for (let idEU of arrayEUIds){
+        if(!Number.isNaN(idEU) && Number.isInteger(idEU)){
+
+          let result = this.elementsEU.find((elementEU) => {
+            return elementEU.idUnidadEjecucion == idEU
+          })
+          if(result !== undefined){
+            this.selectedEU.push(result)
+          }
+        }
+      }
+      console.log(this.selectedEU)
+    },
     toggleFilterCheckbox () {
       this.getProjects()
     },
@@ -346,6 +384,7 @@ export default {
     this.getEU()
     this.getFilterOptions()
     this.getProjects()
+    this.getListEUByEmployee()
   }
 }
 </script>
