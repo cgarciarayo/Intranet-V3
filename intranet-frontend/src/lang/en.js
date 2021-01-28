@@ -34,6 +34,8 @@ const messages = {
     lDay: 'Day',
     lDayFuture: 'Future Day',
     lDayFestive: 'Festive Day',
+    lDayRequest: 'Request Day',
+    lDayValidateEnjoy: 'Validate/Enjoyed Day',
     lDateBeforeCurrent: 'Selected date can\'t be before the current',
     lDeleteDocument: 'Do you want to delete this document?',
     lDeleteItem: 'Do you want to cancel this record?',
