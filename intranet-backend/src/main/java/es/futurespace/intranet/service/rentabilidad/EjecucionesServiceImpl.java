@@ -195,11 +195,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             List<Integer> idsProyectoInt = new ArrayList<>();
 
             if(idsProyecto != null){
-                for(Integer idP : idsProyecto){
-                    Integer id = (int) (long) idP;
-                    idsProyectoInt.add(id);
-                }
-                ejecuciones = rtEjecucionesRepository.findHorasToUpdateByProyectos(fActual, inicioRango, finRango, idsProyectoInt);
+//                for(Integer idP : idsProyecto){
+//                    Integer id = (int) (long) idP;
+//                    idsProyectoInt.add(id);
+//                }
+                ejecuciones = rtEjecucionesRepository.findHorasToUpdateByProyectos(fActual, inicioRango, finRango, idsProyecto);
             } else{
                 ejecuciones = rtEjecucionesRepository.findHorasToUpdate(fActual, inicioRango, finRango);
             }
@@ -259,7 +259,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     Calendar fechaIACalendar = Calendar.getInstance();
                     fechaIACalendar.setTime(fechaIA);
                     fechaIACalendar.set(Calendar.DAY_OF_MONTH, 1);
-                    java.sql.Date mes = (java.sql.Date) new Date(fechaIACalendar.getTimeInMillis());
+                    java.sql.Date mes = new java.sql.Date(fechaIACalendar.getTimeInMillis());
                     int idTipocal;
                     long categoria = getCategoriaEnFechaIAS(idEmpleadoCia,fechaIA);
                     log.info(CRON_VOLCADO_DATOS_IAS+"IA numero: " + ias.indexOf(ia)+" idCiaEmpleado: "+ia.getImputacionHorasPK().

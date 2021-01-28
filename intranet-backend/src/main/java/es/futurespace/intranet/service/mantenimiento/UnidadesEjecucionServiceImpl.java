@@ -312,6 +312,22 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	}
 
 	/**
+	 * Metodo que obtiene una listado de ids de unidades de ejecucion a partir del idCia del empleado
+	 * @param idCiaEmpleado idCia del empleado
+	 * @return la lista de ids de unidades de ejecucion asociadas al empleado
+	 */
+	@Override
+	public List<Integer> getIdUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn){
+		try {
+			return unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(idCiaEmpleado);
+		}catch(Exception e){
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+			throw e;
+		}
+	}
+
+	/**
 	 * Metodo para dar de baja de manera logica una Unidad de Ejecucion
 	 * @param idUnidadEjecucion id de la unidad de ejeecucion a dar de baja
 	 * @param userLoggedIn usuario persistido en sesion (usuario logeado)
