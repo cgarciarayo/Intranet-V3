@@ -38,7 +38,7 @@
               :label="$t('lRoleFilterByEU')"
               single-line
               hide-details
-              @click="assignEUFromList()"
+              @click:append="assignEUFromList()"
           ></v-text-field>
           <v-spacer></v-spacer>
           <v-btn
