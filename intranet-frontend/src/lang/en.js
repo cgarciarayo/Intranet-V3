@@ -78,6 +78,7 @@ const messages = {
     lFilter: 'Filter by name',
     lFilterCiaCode: 'Filter by Cia Code or Name',
     lFilterClients: 'Filter by Code, Name, CIF or Country',
+    lFilterEUCode: 'Filter by EU Code or Name',
     lFilterOptions: 'Filter Options',
     lFilterRequest: 'Filter by init date, end date, description or state',
     lFilerValores: 'Filter by Descripction o el Type',
@@ -189,6 +190,7 @@ const messages = {
     lWorkingScheduleReduced: 'Reduced Working Schedule',
     // ====== TITLES ======
     tActualBankAccount: '',
+    tAssignEU: 'Assign Execution Units',
     tAssignRoles: 'Assign Roles',
     tBadUserPass: 'Wrong user or password',
     tCostEffectivenessState:'Cost Effectiveness State',

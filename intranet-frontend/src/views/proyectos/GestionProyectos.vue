@@ -115,7 +115,7 @@
         <v-dialog v-model="dialogEUSelector" persistent max-width="900px">
           <v-card tile>
             <v-card-title>
-              <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
+              <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
             <v-card-text>
               <v-container>
               <v-row justify="space-between">
@@ -127,7 +127,7 @@
                       v-model="assignEUSearch"
                       class="mr-6"
                       append-icon="mdi-magnify"
-                      :label="$t('lFilterCiaCode')"
+                      :label="$t('lFilterEUCode')"
                       single-line
                       hide-details
                     ></v-text-field>

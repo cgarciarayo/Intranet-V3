@@ -88,6 +88,7 @@ const messages = {
     lFilter: 'Para filtrar escriba el nombre',
     lFilterCiaCode: 'Para filtrar escriba el Código Cia o Nombre',
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
+    lFilterEUCode: 'Para filtrar escriba el Código o Nombre',
     lFilterOptions: 'Opciones de filtrado',
     lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
     lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
@@ -199,6 +200,7 @@ const messages = {
     lWorkingScheduleReduced: 'Jornada Reducida',
     // ====== TITLES ======
     tActualBankAccount: 'Cuenta Bancaria Actual',
+    tAssignEU: 'Asignar Unidades de Ejecución',
     tAssignRoles: 'Asignar Roles',
     tBadUserPass: 'Usuario o contraseña incorrectos',
     tCostEffectivenessState:'Estados de rentabilidad',
