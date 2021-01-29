@@ -48,10 +48,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 * @param unidadEjecucion Unidad de ejecucion a insertar en Base de Datos
 	 * @param userLoggedIn usuario persistido en sesion (usuario logeado)
 	 * @return la unidad de ejecucion dada de alta
-	 * @throws Exception en el caso de que no se pueda dar de alta
+	 * @throws IntranetException en el caso de que no se pueda dar de alta
 	 */
 	@Override
-	public CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception {
+	public CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
 		try {
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
@@ -86,10 +86,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 * @param unidadEjecucion CtUnidadesEjecucion para actualizar en Base de datos
 	 * @param userLoggedIn usuario persistido en sesion (usuario logeado)
 	 * @return la unidad de ejecucion actualizada
-	 * @throws Exception en el caso de que no se pueda modificar
+	 * @throws IntranetException en el caso de que no se pueda modificar
 	 */
 	@Override
-	public CtUnidadesEjecucion updateUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception {
+	public CtUnidadesEjecucion updateUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
 		try {
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
@@ -332,10 +332,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	 * @param idUnidadEjecucion id de la unidad de ejeecucion a dar de baja
 	 * @param userLoggedIn usuario persistido en sesion (usuario logeado)
 	 * @return la unidad de ejecucion dada de baja
-	 * @throws Exception en el caso de que no se pueda dar de baja la unidad de ejecucion
+	 * @throws IntranetException en el caso de que no se pueda dar de baja la unidad de ejecucion
 	 */
 	@Override
-	public CtUnidadesEjecucion deleteUnidadEjecucion (Integer idUnidadEjecucion, String userLoggedIn) throws Exception {
+	public CtUnidadesEjecucion deleteUnidadEjecucion (Integer idUnidadEjecucion, String userLoggedIn) throws IntranetException {
 		try{
 			//validación
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();

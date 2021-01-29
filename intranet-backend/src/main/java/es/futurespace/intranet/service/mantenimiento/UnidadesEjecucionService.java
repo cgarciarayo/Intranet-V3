@@ -12,9 +12,9 @@ import java.util.List;
  */
 public interface UnidadesEjecucionService {
 
-    CtUnidadesEjecucion createUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException, Exception;
+    CtUnidadesEjecucion createUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
 
-    CtUnidadesEjecucion updateUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception;
+    CtUnidadesEjecucion updateUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
 
     List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn)throws IntranetException;
 
@@ -32,7 +32,7 @@ public interface UnidadesEjecucionService {
     List<CtUnidadesEjecucion> getUnidadesEjecucionWithouthDirector(List<Integer> idsUnidadesEjecucionConDirector, String userLoggedIn)
         throws IntranetException;
 
-    CtUnidadesEjecucion deleteUnidadEjecucion (Integer idUnidadEjecucion, String userLoggedIn) throws Exception;
+    CtUnidadesEjecucion deleteUnidadEjecucion (Integer idUnidadEjecucion, String userLoggedIn) throws IntranetException;
 
     //Encuentra el empleado que es Director de una Unidad de ejecución
     EmEmpleados findEmpleadoPM (UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
