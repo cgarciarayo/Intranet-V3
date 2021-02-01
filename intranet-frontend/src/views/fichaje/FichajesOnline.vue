@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialogFichajeOnline" max-width="700px" hide-overlay>
+  <v-dialog v-model="dialogFichajeOnline" persistent max-width="700px" hide-overlay>
       <v-card>
         <v-card-title>
             <h2> {{ $t('tTimeRegistration') }} </h2>
@@ -29,6 +29,7 @@
             <v-data-table v-if = !listaVacia
                 :headers="headers"
                 :items="intervalosPausa"
+                :footer-props="footerProps"
             >
             </v-data-table>
           </v-flex>
@@ -80,8 +81,11 @@ export default {
       headers: [
         { text: this.$t('lPauseHours'), value: 'fechaInicio', align: 'start', width: '50%' },
         { text: this.$t('lEndPause'), value: 'fechaFin', width: '50%'  }
-
       ],
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, { text: this.$t('lAll'), value: -1 }]
+      },
     }
   },
   methods: {
