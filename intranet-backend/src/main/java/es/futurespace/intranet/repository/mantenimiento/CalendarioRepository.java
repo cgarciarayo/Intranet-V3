@@ -50,6 +50,13 @@ public interface CalendarioRepository extends JpaRepository<ClCalendario, Intege
             "OR dia.nombre= 'Caducidad')")
     List<ClCalendario> getDiasCuenca();
 
+    //Devuelve los id de las jornadas en un intervalo
+    @Query(value = "SELECT jornada.idCalendario FROM ClCalendario jornada WHERE " +
+            "jornada.fechaInicio >= :fechaInicio AND jornada.fechaFin <= :fechaFin AND jornada.idOficina = :idOficina")
+    List<Integer> getIdsJornadasEnIntervalo(@Param("fechaInicio")Date fechaInicio,
+                                            @Param("fechaFin")Date fechaFin,
+                                            @Param("idOficina")Integer idOficina);
+
     @Modifying
     @Transactional
     @Query(value = "UPDATE ClCalendario cl SET " +
