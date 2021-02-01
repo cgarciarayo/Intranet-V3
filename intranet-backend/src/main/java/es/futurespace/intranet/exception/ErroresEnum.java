@@ -38,6 +38,7 @@ public enum ErroresEnum {
     INVALID_RT_ID("1108","Código de responsable técnico no válido"),
     INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
     //Modulo Vacaciones (1200 - 1299)
+    RANGE_PERIOT_NULL("1200","Vacations period queried is null or empty"),
 
 
     //Modulo Proyectos (1300 - 1399)
