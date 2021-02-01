@@ -9,6 +9,7 @@ import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 
@@ -88,4 +89,12 @@ public interface CalendarioRepository extends JpaRepository<ClCalendario, Intege
             " AND c.nombre like 'Dia Future%'")
     Integer getDiasEnUnIntervalo(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
                                  @Param("procedencia")Integer procedencia);
+
+    @Query(value = "SELECT c.numeroHoras from ClCalendario c " +
+            "WHERE (:fecha between c.fechaInicio AND c.fechaFin) AND (c.idOficina = :idOficina)" +
+            "AND c.nombre like 'Jornada%' ")
+    BigDecimal HorasCalculadasProcedencia(@Param("fecha")java.sql.Date fecha, @Param("idOficina") Integer idOficina);
+
+
+
 }
