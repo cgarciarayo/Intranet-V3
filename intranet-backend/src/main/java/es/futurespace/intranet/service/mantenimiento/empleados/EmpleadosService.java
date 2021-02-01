@@ -29,4 +29,6 @@ public interface EmpleadosService {
     Integer findNumTotalVacationsAvailableByEmpleado();
 
     Integer findNumPendingVacationsByEmpleado();
+
+    List<EmEmpleados> findEmpleadosWithIdRol (Integer idRol);
 }

@@ -2,43 +2,42 @@ package es.futurespace.intranet.entity.mantenimiento;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
-import java.util.Date;
+import java.sql.Date;
 import java.util.Objects;
 
 @Entity
 @Table(name="CL_CALENDARIOS")
 public class ClCalendario {
 
-    //id del calendario
     @Id
     @Column(name = "idCalendario", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCalendario;
-    //@Temporal(TemporalType.DATE) Fecha de inicio de las jornadas/dias
+
     @Column(name = "fechaInicio", nullable = false)
-    private java.sql.Date fechaInicio;
-    //@Temporal(TemporalType.DATE) Fecha de fin de las jornadas/dias
+    private Date fechaInicio;
+
     @Column(name = "fechaFin", nullable = false)
-    private java.sql.Date fechaFin;
-    //Nombre de los dias
+    private Date fechaFin;
+
     @Column(name = "nombre", nullable = false)
     private String nombre;
-    //Id de la oficina de procedencia
+
     @Column(name="idOficina", nullable = false)
     private Integer idOficina;
-    //numero de horas correspondientes a ese dia/s
+
     @Column(name = "numeroHoras", precision = 5, scale = 2)
     private BigDecimal numeroHoras;
-    //fecha en la que se da de alta el/los dia/s
+
     @Column(name = "fechaAlta")
     private Date fechaAlta;
-    //usuario que da de alta el/los dia/s
+
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
-    //Ultima fecha en que se modifico el dia/s
+
     @Column(name = "fechaModi")
     private Date fechaModi;
-    //Ultimo usuario que modifico el dia/s
+
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
@@ -51,17 +50,17 @@ public class ClCalendario {
         this.idCalendario = idCalendario;
     }
 
-    public java.sql.Date getFechaInicio() {
+    public Date getFechaInicio() {
         return fechaInicio;
     }
-    public void setFechaInicio(java.sql.Date fechaInicio) {
+    public void setFechaInicio(Date fechaInicio) {
         this.fechaInicio = fechaInicio;
     }
 
     public java.sql.Date getFechaFin() {
         return fechaFin;
     }
-    public void setFechaFin(java.sql.Date fechaFin) {
+    public void setFechaFin(Date fechaFin) {
         this.fechaFin = fechaFin;
     }
 

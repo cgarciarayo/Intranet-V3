@@ -61,6 +61,20 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         throw e;
         }
     }
+    /**
+     * Obtener una lista de ProyectosEmpleados asignados al proyecto introducido por parametros
+     * @param idProyecto - id del proyecto
+     * @return lista de los equipos de trabajo que estén trabajando en ese proyecto*/
+    public List<PrEquiposTrabajo> findById(List<Integer> idProyecto,String userLoggedIn) throws IntranetException {
+        try{
+            validateIdProyectoNotNull(idProyecto,userLoggedIn);
+            return equiposTrabajoRepository.findById(idProyecto);
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
 
     /**
      * Obtener una lista de Empleado asignados al proyecto introducido por parametros
@@ -258,7 +272,20 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
-        /////////////////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    @Override
+    public List<Integer> findByIdEmpleado(Integer userLoggedIn, Date valueOf) {
+        try{
+            List<Integer>  listaIdProyectosPorEmpleado =   equiposTrabajoRepository.findIdProjectByIdEmpleadoAndDate(userLoggedIn,valueOf);
+            return  listaIdProyectosPorEmpleado;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+    /////////////////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
      * Validación de que el equipo de trabajo que queremos modificar se corresponte con el proyecto que queremos modificar
@@ -335,6 +362,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
             }
         }
+    private void validateIdProyectoNotNull(List<Integer> idProyecto, String userLoggedIn) throws IntranetException{
+        if(idProyecto==null){
+            log.error("[{}] idProyecto is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
+        }
+    }
 
         private void validateIdCiaEmpleado(Integer idCiaEmpleado,String userLoggedIn) throws IntranetException{
             if(idCiaEmpleado==null){

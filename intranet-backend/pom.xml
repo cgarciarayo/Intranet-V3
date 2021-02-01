@@ -157,6 +157,18 @@
     </dependencies>
 
     <build>
+        <!-- <resources>
+            <resource>
+                <directory>src/main/resources/config</directory>
+                <excludes>
+                    <exclude>config/**</exclude>
+                    <exclude>application.properties</exclude>
+                    <exclude>application-dev.properties</exclude>
+                    <exclude>application-pre.properties</exclude>
+                    <exclude>application-pro-NO-TOCAR.properties</exclude>
+                </excludes>
+            </resource>
+        </resources> -->
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
