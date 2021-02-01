@@ -83,7 +83,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                     .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
                     .append(" WHERE p.ID_CLIENTE = c.idCliente")
                     .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
-
+            //TODO ROLES NO REPRESENTA A LOS ROLES DEL EMPLEADO, SINO OPCION DE FILTRO. CAMBIAR NOMBRES DE VARIABLES Y
+            // CORREGIR TRATAMIENTO DESDE EL FRONT CON LOS ROLES DE VERDAD Y OPCION DE FILTRO SELECCIONADA. REVISAR CODIGO ANTIGUO.
             if (rol == rolRT) {
                 queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado());
             } else if (rol == rolRC) {
@@ -185,7 +186,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
             Query query = em.createNativeQuery(queryBuilder.toString());
             query.setFirstResult((pageable.getPageNumber()-1) * pageable.getPageSize());
             query.setMaxResults(pageable.getPageSize());
-
+            // TODO CAMBIAR LA QUERY PARA QUE NO DEVUELVA UN LISTADO DE OBJECT[] SINO UN OBJETO DE TIPO PROYECTO O DTO PROYECTO
+            // Y EVITAR EL USO DE FIELDS[]
             List<Object[]> data = query.getResultList();
 
             if(!data.isEmpty()){

@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.vacaciones;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.util.Date;
+import java.sql.Date;
 import java.util.Objects;
 
 @Entity
@@ -23,8 +23,7 @@ public class EmVacacionesAdmin {
     private Integer numVacaciones;
 
     @Column(name = "fechaCaducidad")
-    @Temporal(TemporalType.TIMESTAMP)
-    private Date fechaCaducidad;
+    private java.sql.Date fechaCaducidad;
 
     @Type(type = "string")
     @Column(name = "cargadas", length = 2)
@@ -56,11 +55,11 @@ public class EmVacacionesAdmin {
         this.numVacaciones = numVacaciones;
     }
 
-    public Date getFechaCaducidad() {
+    public java.sql.Date getFechaCaducidad() {
         return fechaCaducidad;
     }
 
-    public void setFechaCaducidad(Date fechaCaducidad) {
+    public void setFechaCaducidad(java.sql.Date fechaCaducidad) {
         this.fechaCaducidad = fechaCaducidad;
     }
 

@@ -5,7 +5,7 @@ export const calendarioService = {
     addDay,
     addJornada,
     addCaducidad,
-    updateDay,
+    updateJornada,
     deleteDay,
 }
 
@@ -24,7 +24,6 @@ function retrieveCalendario (idOficina) {
 
 // executes the request to add a new Day
 function addDay (dias) {
-    console.log(dias)
     return AXIOS({
         method: 'post',
         url: '/api/calendarioDia',
@@ -38,14 +37,15 @@ function addDay (dias) {
 }
 
 // executes the request to add a new Jornada
-function addJornada (dia) {
-    console.log(dia)
+function addJornada (jornada) {
+    console.log(jornada)
     return AXIOS({
         method: 'post',
         url: '/api/calendarioJornada',
         // params: {}
-        data: JSON.stringify({fechaInicio: dia.startDate, fechaFin: dia.endDate,
-            nombre: dia.nombre, idOficina: dia.idOficina, numeroHoras: dia.numeroHoras }),
+        data: JSON.stringify(jornada),
+            // JSON.stringify({ fechaInicio: jornada.fechaInicio, fechaFin: jornada.fechaFin,
+            // nombre: jornada.nombre, idOficina: jornada.idOficina, numeroHoras: jornada.numeroHoras }),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -68,8 +68,19 @@ function addCaducidad ( fechaCaducidad ) {
 }
 
 // executes the request to add a new Day
-function updateDay (calendario) {
-
+function updateJornada (calendario ) {
+    console.log(calendario)
+    return AXIOS({
+        method: 'put',
+        url: 'api/calendarioUpdate',
+        data: JSON.stringify(calendario ),
+        // data: JSON.stringify( { startDate: calendario.startDate, endDate: calendario.endDate, idCalendario: calendario.idCalendario,
+        //     nombre: calendario.nombre, idOficina: calendario.idOficina, numeroHoras: calendario.numeroHoras } ),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
 
 // executes the request to delete a Day

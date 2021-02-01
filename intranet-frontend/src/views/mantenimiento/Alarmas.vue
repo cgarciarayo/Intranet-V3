@@ -84,7 +84,7 @@
                         >
                           <v-text-field
                               v-model.trim="editedAlarm.nombre"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lName')"
                           ></v-text-field>
@@ -98,7 +98,7 @@
                               rows="1"
                               :counter="150"
                               v-model.trim="editedAlarm.descripcion"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthDescripcion]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lDescription')"
                           ></v-textarea>
@@ -110,7 +110,7 @@
                         >
                           <v-select
                               v-model="editedAlarm.tipoNotificacion"
-                              :rules="[rules.required]"
+                              :rules="[rules.val.required]"
                               :items="tiposNotificacion"
                               item-text="tipo"
                               item-value="valor"
@@ -129,7 +129,7 @@
                         >
                           <v-text-field
                               v-model.trim="editedAlarm.periodicidad"
-                              :rules="[rules.required,rules.numeric]"
+                              :rules="[rules.val.required,rules.val.numeric, rules.maxLengthNumero]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lPeriodicity')"
                           ></v-text-field>
@@ -149,7 +149,7 @@
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 v-model="editedAlarm.fechaInicio"
-                                :rules="[rules.required, rules.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
+                                :rules="[rules.val.required, rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, true)]"
                                 :label="$t('lInitialDate')"
                                 append-icon="event"
                                 readonly
@@ -179,7 +179,7 @@
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
                                 v-model="editedAlarm.tiempoInicio"
-                                :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, true)]"
+                                :rules="[rules.val.required, rules.val.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, true)]"
                                 append-icon="access_time"
                                 :label="$t('lInitialHour')"
                                 readonly
@@ -212,7 +212,7 @@
                               :counter="3000"
                               rows="1"
                               v-model="editedAlarm.consulta"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthConsulta]"
                           ></v-textarea>
                         </v-col>
                         <v-col
@@ -226,7 +226,7 @@
                                   v-bind="attrs"
                                   :label="$t('lEmailColumn')"
                                   v-model="editedAlarm.columnasEmail"
-                                  :rules="[rules.requiredNumeric,rules.numeric]"
+                                  :rules="[rules.val.requiredNumeric,rules.val.numeric, rules.maxLengthNumero]"
                               ></v-text-field>
                             </template>
                             <span>{{$t('ttEmailColumn')}}</span>
@@ -249,7 +249,7 @@
                               :label="$t('lSubject')"
                               :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthAsunto]"
                           ></v-text-field>
                         </v-col>
                       </v-row>
@@ -300,7 +300,7 @@
                             >
                               <v-select
                                   v-model="editedAlarm.nombre"
-                                  :rules="[rules.required]"
+                                  :rules="[rules.val.required]"
                                   :items="nombresEventos"
                                   :placeholder="$t('lRequiredPlaceholder')"
                                   :label="$t('lName')"
@@ -316,7 +316,7 @@
                                   rows="1"
                                   :counter="150"
                                   v-model="editedAlarm.descripcion"
-                                  :rules="[rules.required,rules.notEmptyText]"
+                                  :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthDescripcion]"
                                   :label="$t('lDescription')"
                                   readonly
                               ></v-textarea>
@@ -338,7 +338,7 @@
                                   :label="$t('lSubject')"
                                   :placeholder="$t('lRequiredPlaceholder')"
                                   v-model="editedAlarm.asunto"
-                                  :rules="[rules.required,rules.notEmptyText]"
+                                  :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthAsunto]"
                               ></v-text-field>
                             </v-col>
                           </v-row>
@@ -394,7 +394,7 @@
                         >
                           <v-select
                               v-model="editedAlarm.nombre"
-                              :rules="[rules.required]"
+                              :rules="[rules.val.required]"
                               :items="nombresEventos"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lName')"
@@ -410,7 +410,7 @@
                               :counter="150"
                               v-model="editedAlarm.descripcion"
                               rows="1"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthDescripcion]"
                               :label="$t('lDescription')"
                               readonly
                           ></v-textarea>
@@ -432,7 +432,7 @@
                               :label="$t('lSubject')"
                               :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthAsunto]"
                           ></v-text-field>
                         </v-col>
                       </v-row>
@@ -486,7 +486,7 @@
                         >
                           <v-text-field
                               v-model.trim="editedAlarm.nombre"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lName')"
                           ></v-text-field>
@@ -500,7 +500,7 @@
                               rows="1"
                               :counter="150"
                               v-model.trim="editedAlarm.descripcion"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthDescripcion]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lDescription')"
                           ></v-textarea>
@@ -512,7 +512,7 @@
                         >
                           <v-select
                               v-model="editedAlarm.tipoNotificacion"
-                              :rules="[rules.required]"
+                              :rules="[rules.val.required]"
                               :items="tiposNotificacion"
                               item-text="tipo"
                               item-value="valor"
@@ -531,7 +531,7 @@
                         >
                           <v-text-field
                               v-model.trim="editedAlarm.periodicidad"
-                              :rules="[rules.required,rules.numeric]"
+                              :rules="[rules.val.required,rules.val.numeric, rules.maxLengthNumero]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lPeriodicity')"
                           ></v-text-field>
@@ -551,7 +551,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.fechaInicio"
-                                  :rules="[rules.required, rules.notBeforeCurrentDate(editedAlarm.fechaInicio, dirtyTextField)]"
+                                  :rules="[rules.val.required, rules.val.notBeforeCurrentDate(editedAlarm.fechaInicio, dirtyTextField)]"
                                   :label="$t('lInitialDate')"
                                   append-icon="event"
                                   readonly
@@ -581,7 +581,7 @@
                             <template v-slot:activator="{ on, attrs }">
                               <v-text-field
                                   v-model="editedAlarm.tiempoInicio"
-                                  :rules="[rules.required, rules.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, dirtyTextField)]"
+                                  :rules="[rules.val.required, rules.val.notBeforeCurrentTime(editedAlarm.tiempoInicio, editedAlarm.fechaInicio, dirtyTextField)]"
                                   append-icon="access_time"
                                   :label="$t('lInitialHour')"
                                   readonly
@@ -614,7 +614,7 @@
                               :counter="3000"
                               rows="1"
                               v-model="editedAlarm.consulta"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthConsulta]"
                           ></v-textarea>
                         </v-col>
                         <v-col
@@ -628,7 +628,7 @@
                                 v-bind="attrs"
                                 :label="$t('lEmailColumn')"
                                 v-model="editedAlarm.columnasEmail"
-                                :rules="[rules.requiredNumeric,rules.numeric]"
+                                :rules="[rules.val.requiredNumeric,rules.val.numeric, rules.maxLengthNumero]"
                             ></v-text-field>
                             </template>
                             <span>{{$t('ttEmailColumn')}}</span>
@@ -651,7 +651,7 @@
                               :label="$t('lSubject')"
                               :placeholder="$t('lRequiredPlaceholder')"
                               v-model="editedAlarm.asunto"
-                              :rules="[rules.required,rules.notEmptyText]"
+                              :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLengthAsunto]"
                           ></v-text-field>
                         </v-col>
                       </v-row>
@@ -816,7 +816,24 @@ export default {
       modalTime: false,
       modalDate: false,
       search: '',
-      rules: validations,
+      rules: {
+        val: validations,
+        maxLengthDescripcion: value => {
+          return ((value) && (value.trim().length <= 150)) || this.$t('lMaxLengthDefault')
+        },
+        maxLengthNombre: value => {
+          return ((value) && (value.trim().length <= 45)) || this.$t('lMaxLengthDefault')
+        },
+        maxLengthConsulta: value => {
+          return ((value) && (value.trim().length <= 3000)) || this.$t('lMaxLengthDefault')
+        },
+        maxLengthNumero: value => {
+          return ((value) && (value <= 2147483648)) || this.$t('lMaxLengthDefault')
+        },
+        maxLengthAsunto: value => {
+          return ((value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
+        }
+      },
       tiposNotificacion: [
         {tipo: this.$t('lNotificationTypeEmailSent'), valor: 'Mail'}
       ],

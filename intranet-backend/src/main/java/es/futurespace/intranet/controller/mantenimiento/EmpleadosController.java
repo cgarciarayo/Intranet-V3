@@ -3,7 +3,6 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -35,9 +34,6 @@ public class EmpleadosController {
 
     @Autowired
     EmpleadosService empleadosService;
-
-    @Autowired
-    EmpleadosRepository empleadosRepository;
 
     ////////////////////////////////////////////////// Login \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -221,19 +217,29 @@ public class EmpleadosController {
 
     //////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    @RequestMapping(value = "/empleados/rol",
-            method = RequestMethod.GET,
+    @GetMapping(value = "/empleados/rol",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<EmEmpleados> getEmpleadoWithRol(@RequestParam Integer idRol) {
-        log.debug("REST request to get EmEmpleados by rol");
-        List<EmEmpleados> empleado;
-        try{
-            empleado = empleadosRepository.findEmpleadosWithIdRol(idRol);
-        } catch (Exception e){
-            log.error(e);
-            throw e;
+    public ResponseEntity<List<EmEmpleados>> getEmpleadoWithRol(@RequestParam Integer idRol) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        return empleado;
+
+        log.info("[{}] {} - get all employees with role id:{}", userLoggedIn, RequestMethod.GET, idRol);
+
+        try{
+            List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
 
     }
 

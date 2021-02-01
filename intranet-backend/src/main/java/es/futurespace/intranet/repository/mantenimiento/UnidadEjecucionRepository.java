@@ -24,8 +24,8 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 			" ct.idCiaUsuarioModi=:idCiaUsuarioModi,"+
 			" ct.idCiaDirector=:idCiaDirector,"+
 			" ct.idCiaPM=:idCiaPM"+
-			" WHERE ct.id = :id")
-	void updateUnidadEjecucion(@Param("id") Integer id,
+			" WHERE ct.idUnidadEjecucion = :idUnidadEjecucion")
+	void updateUnidadEjecucion(@Param("idUnidadEjecucion") Integer idUnidadEjecucion,
 					  @Param("nombre") String nombre,
 					  @Param("idCiaDirector") Integer idCiaDirector,
 					  @Param("idCiaPM") Integer idCiaPM,
