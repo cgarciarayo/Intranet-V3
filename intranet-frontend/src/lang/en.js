@@ -270,6 +270,7 @@ const messages = {
     tOffers:'Offers',
     tOrders:'Orders',
     tOkAlert: 'Ok',
+    tProductivityReport: 'Productivity Report',
     tProyectData: 'PROYECT DATA',
     tProyectCostEffectiveness:'Cost Effectiveness',
     tProyectDocumentation: 'DOCUMENTATION',

@@ -232,13 +232,13 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
         if(idsEmpleados.isEmpty()){
             List<Integer> idsEmp;
             idsEmp = idsEmpManager;
-            empleados = empleadosRepository.getAllEmpleadosActivsByDate(idsEmp, fIni, fFin);
+            empleados = empleadosRepository.getAllEmpleadosActiveByDate(idsEmp, fIni, fFin);
         } else{
             List<Integer> idsEmp = new ArrayList<>();
             for(Integer id : idsEmpleados){
                 idsEmp.add(id.intValue());
             }
-            empleados = empleadosRepository.getAllEmpleadosActivsByDate(idsEmp, fIni, fFin);
+            empleados = empleadosRepository.getAllEmpleadosActiveByDate(idsEmp, fIni, fFin);
         }
 
         return empleados;

@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.sql.Date;
 import java.util.List;
 
 /**
@@ -172,6 +174,34 @@ public class UnidadesEjecucionController {
         }
     }
 
+    @GetMapping(value = "/unidadesEjecucion/activas/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtUnidadesEjecucion>> getAllActiveExecutionUnitsOnDateRange(@RequestParam Date fechaInicio,
+                                                                                           @RequestParam Date fechaFin)
+            throws IntranetException {
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get all active execution units on date range: {} - {}",
+                userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
+
+        try{
+            List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionService.getAllActiveExecutionUnitsOnDateRange
+                    (fechaInicio, fechaFin, userUidCia, userLoggedIn);
+            return new ResponseEntity<>(unidadesEjecucion, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
 
     /**
      * GET  api/unidadesEjecucionPorEmpleado

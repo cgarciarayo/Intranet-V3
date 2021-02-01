@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.exception.IntranetException;
 
+import java.sql.Date;
 import java.util.List;
 
 /**
@@ -40,6 +41,9 @@ public interface UnidadesEjecucionService {
     EmEmpleados findEmpleadoDirector (UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
 
     List<UnidadesEjecucionDTO> setEmpleados (List<CtUnidadesEjecucion> unidadesEjecucion, String userLoggedIn);
+
+    List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange (Date fechaInicio, Date fechaFin, Integer userUidCia,
+                                                                     String userLoggedIn);
 
     List<Integer> getIdUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
 }

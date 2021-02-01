@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const unidadesEjecucionService = {
   getEU,
+  getAllActiveExecutionUnitsOnDateRange,
   addEU,
   updateEU,
   deleteEU,
@@ -14,6 +15,19 @@ function getEU (active) {
     method: 'get',
     url: '/api/unidadesEjecucion',
     params: { filtroActivo: active },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get all active execution units on date range
+function  getAllActiveExecutionUnitsOnDateRange (startDate, endDate) {
+  return AXIOS({
+    method: 'get',
+    url: '/api//unidadesEjecucion/activas/rangoFechas',
+    params: { fechaInicio: startDate, fechaFin: endDate },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

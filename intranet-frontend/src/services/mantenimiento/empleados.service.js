@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const empleadosService = {
   getAllEmployees,
+  getAllActiveEmployeesOnDateRange,
   getAllManagers,
   getEmployeesByIdPuesto,
   getEmployeesByIdRol,
@@ -17,7 +18,7 @@ export const empleadosService = {
 function getUserLoggedIn () {
   return AXIOS({
     method: 'get',
-    url: 'api/empleados/loggedIn',
+    url: 'api/empleado/loggedIn',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -25,12 +26,28 @@ function getUserLoggedIn () {
   })
 }
 
-// executes the request to get all employees actives
-function  getAllEmployees (actives, originView) {
+/* executes the request to get all employees. The "active" variable indicates:
+active = true  -> only active employees
+active = false -> all employees
+ */
+function  getAllEmployees (active, originView) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados',
-    params: { actives: actives, originView: originView },
+    params: { active: active, originView: originView },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get all active employees on date range
+function  getAllActiveEmployeesOnDateRange (startDate, endDate) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/activos/rangoFechas',
+    params: { fechaInicio: startDate, fechaFin: endDate },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -92,7 +109,10 @@ function newEmployee (empleado) {
       idPuesto: empleado.idPuesto,
       idOficina: empleado.idOficina,
       excluidoNotificaciones: empleado.excluidoNotificaciones,
+      diasVacacionesPasado: empleado.diasVacacionesPasado,
+      vacacionesPasadoNoCaducan: empleado.vacacionesPasadoNoCaducan,
       diasVacacionesPresente: empleado.diasVacacionesPresente,
+      diasVacacionesFuturo: empleado.diasVacacionesFuturo,
       idCiaManager: empleado.idCiaManager}),
     headers: {
       'Content-Type': 'application/json',

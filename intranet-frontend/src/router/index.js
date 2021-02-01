@@ -4,6 +4,7 @@ import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
 import Home from '@/views/home/home'
+import InformeProductividad from "@/views/ia/InformeProductividad";
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
@@ -138,8 +139,8 @@ const routes = [
       {
         path: '/intranet/ia/informeProductividad',
         name: 'informeProductividad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: InformeProductividad,
+        meta: { requiresAuth: true, title: i18n.t('tProductivityReport') }
       },
       {
         path: '/intranet/vacaciones/SolicitudVacaciones',

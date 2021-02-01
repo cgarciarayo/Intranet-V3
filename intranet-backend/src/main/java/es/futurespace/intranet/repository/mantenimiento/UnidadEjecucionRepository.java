@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -30,6 +31,12 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 					  @Param("idCiaDirector") Integer idCiaDirector,
 					  @Param("idCiaPM") Integer idCiaPM,
 					  @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+	// Obtiene una lista de unidades de ejecución activas para un rango de fechas
+	@Query(value = "SELECT ue from CtUnidadesEjecucion ue WHERE ue.fechaAlta <= :fechaFin AND (ue.fechaBaja IS NULL" +
+			" OR (ue.fechaBaja BETWEEN :fechaInicio AND :fechaFin))")
+	List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(@Param("fechaInicio") Date fechaInicio,
+																	@Param("fechaFin") Date fechaFin);
 
 
 	@Query(value = "SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +

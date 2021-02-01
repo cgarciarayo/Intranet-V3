@@ -151,6 +151,24 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 		}
 	}
 
+	// TODO: Terminar de ajustar método, logs y javadoc
+	public List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(java.sql.Date fechaInicio,
+																		   java.sql.Date fechaFin, Integer userUidCia,
+																		   String userLoggedIn){
+		List<CtUnidadesEjecucion> unidadesEjecucion;
+
+		try{
+
+			unidadesEjecucion = unidadEjecucionRepository.getAllActiveExecutionUnitsOnDateRange(fechaInicio, fechaFin);
+
+		} catch (Exception e){
+			log.error("",e);
+			throw e;
+		}
+
+		return unidadesEjecucion;
+	}
+
 	/**
 	 * Metodo que obtiene una lista con todos las unidades de ejecucion en formato no pageable
 	 * @param userLoggedIn usuario persistido en sesion (usuario logeado)

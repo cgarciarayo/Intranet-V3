@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const tipoActividadService = {
   retrieveActivities,
+  getAllActiveActivityTypesOnDateRange,
   addActivity,
   deleteActivity,
   updateActivity
@@ -13,6 +14,19 @@ function retrieveActivities (filterActive) {
     method: 'get',
     url: '/api/tipoActividad',
     params: { filterActive: filterActive },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get all active activity types on date range
+function  getAllActiveActivityTypesOnDateRange (startDate, endDate) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/tiposActividad/activos/rangoFechas',
+    params: { fechaInicio: startDate, fechaFin: endDate },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

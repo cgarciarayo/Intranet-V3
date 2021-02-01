@@ -17,7 +17,7 @@ import java.util.Objects;
 @EnableConfigurationProperties
 @EnableScheduling
 @SpringBootApplication (exclude = {org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class})
- @PropertySources({@PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true)}) // Properties para desplegar en tomcat
+// @PropertySources({@PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true)}) // Properties para desplegar en tomcat
 public class Application {
 
     /**

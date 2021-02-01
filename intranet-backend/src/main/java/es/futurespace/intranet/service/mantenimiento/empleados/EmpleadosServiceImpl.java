@@ -48,23 +48,23 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * Método que obtiene la lista de empleados activos o no activos dependiendo se la vista*
      * (*) En caso de que la llamada se haga desde una vista diferente al panel de "mantenimiento de empleados",
      * los datos que se mandan de un empleado son: idCia, nombre, apellidos e email
-     * @param actives indica si se deben mostrar solo los activos
+     * @param active indica si se deben mostrar solo los activos
      * @param originView indica desde que vista se realiza la petición para, en función de esta, mandar los datos
      *                   de los empleados capados o no.
      * @return devuelve una lista de empleados según las condiciones de la petición
      */
-    public List<EmEmpleados> getAllEmployees (boolean actives, String originView){
+    public List<EmEmpleados> getAllEmployees (boolean active, String originView){
 
         List<EmEmpleados> empleados;
 
         try{
             // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
-            if(actives && originView.equals("empleados")){
-                empleados = empleadosRepository.getAllEmpleadosActives();
+            if(active && originView.equals("empleados")){
+                empleados = empleadosRepository.getAllActiveEmployees();
 
             // Obtiene los empleados activos con campos campados desde cualquier otra vista
-            } else if(actives) {
-                empleados = empleadosRepository.getAllEmpleadosActivesLimited();
+            } else if(active) {
+                empleados = empleadosRepository.getAllActiveEmployeesLimited();
 
             // Obtiene todos los empleados, activos y no activos
             } else {
@@ -74,6 +74,22 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             log.error("Error getting list of employees", e);
             throw e;
         }
+        return empleados;
+    }
+
+    // TODO: Terminar de ajustar método, logs y javadoc
+    public List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
+                                                              String userLoggedIn){
+        List<EmEmpleados> empleados;
+
+        try{
+            empleados = empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(fechaInicio, fechaFin);
+
+        } catch (Exception e){
+            log.error("",e);
+            throw e;
+        }
+
         return empleados;
     }
 
@@ -119,6 +135,15 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 validateEmployee(empleado, CREATE, userLoggedIn);
                 // Añade el idCia del usuario que realiza el alta
                 empleado.setIdCiaUsuarioAlta(userUidCia);
+                /* Comprueba si al nuevo empleado se le han incluido días de vacaciones y
+                 de ser así, se suman al contador "diasVacacionesTotal"
+                 */
+                Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
+                if(diasVacacionesPresente > 0 ){
+                    empleado.setDiasVacacionesTotal(diasVacacionesPresente);
+                } else {
+                    empleado.setDiasVacacionesTotal(0);
+                }
                 empleadosRepository.save(empleado);
 
                 log.info("Employee created");

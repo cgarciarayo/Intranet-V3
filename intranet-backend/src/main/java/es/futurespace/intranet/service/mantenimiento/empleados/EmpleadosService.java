@@ -5,12 +5,16 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 
 public interface EmpleadosService {
 
-    List<EmEmpleados> getAllEmployees (boolean actives, String originView);
+    List<EmEmpleados> getAllEmployees (boolean active, String originView);
+
+    List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
+                                                       String userLoggedIn);
 
     EmEmpleados findEmpleadoByIdCia (Integer idCiaEmpleado);
 
