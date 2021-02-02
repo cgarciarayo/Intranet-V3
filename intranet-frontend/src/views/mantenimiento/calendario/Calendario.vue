@@ -128,7 +128,7 @@
               <div v-show="oficinaSeleccionada === 1">
                 <div class="text-h5 pa-3">{{ $t('tMadrid') }}</div>
                 <Calendar
-                    style="height: 500px"
+                    style="height: 510px"
                     :data-source="dataSource"
                     :language="language"
                     :min-date="previusYear"
@@ -144,7 +144,7 @@
               <div v-show="oficinaSeleccionada === 2">
                 <div class="text-h5 pa-3">{{ $t('tCuenca') }}</div>
                 <Calendar
-                    style="height: 500px"
+                    style="height: 510px"
                     :data-source="dataSource"
                     :language="language"
                     :min-date="previusYear"
@@ -658,6 +658,10 @@ export default {
 </script>
 
 <style scoped>
+
+.month-container{
+  margin-bottom: 50px;
+}
 hr {
   height: 18px;
   border: 0;
@@ -689,5 +693,11 @@ tbody tr:nth-of-type(odd) {
 
 :focus {
   outline: none;
+}
+</style>
+
+<style>
+.month-container{
+  margin-bottom: 15px;
 }
 </style>

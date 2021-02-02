@@ -14,15 +14,15 @@ public interface CalendarioService {
     //Obtiene todos los dias del calendario
 //    List<ClCalendario> getDaysCalendario(String userLoggedIn, Integer idOficina) throws IntranetException;
     //Da de alta un dia en el calendario
-    List<ClCalendario> createDia(List<ClCalendario> dias, String userLoggedIn) throws Exception;
+    List<ClCalendario> createDia(List<ClCalendario> dias, String userLoggedIn) throws IntranetException;
     //Da de alta un dia en el calendario
-    ClCalendario createJornada(ClCalendario calendario, String userLoggedIn) throws Exception;
+    ClCalendario createJornada(ClCalendario calendario, String userLoggedIn) throws IntranetException;
     //Da de alta la fecha de caducidad de vacaciones
-    EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws Exception;
+    EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws IntranetException;
     //Modifica una jornada ya existente
-    ClCalendario updateJornada(List<ClCalendario> jornadasPrevias, String userLoggedIn) throws Exception;
+    ClCalendario updateJornada(List<ClCalendario> jornadasPrevias, String userLoggedIn) throws IntranetException;
     //Da de baja días especiales
-    List<Integer> eliminarDias(List<Integer> dias, String userLoggedIn) throws Exception;
+    List<Integer> eliminarDias(List<Integer> dias, String userLoggedIn) throws IntranetException;
 
     //Dias future en un intervalo
     Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer procedencia) throws IntranetException;

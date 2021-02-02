@@ -4,6 +4,7 @@ import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -163,7 +164,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
 
     //Metodos privados
     @Override
-    public void reconfigure() throws Exception {
+    public void reconfigure() {
         log.info("Reconfiguration event for {}", CalendarioOnStartUpCache.class.getSimpleName());
         initMaps();
     }

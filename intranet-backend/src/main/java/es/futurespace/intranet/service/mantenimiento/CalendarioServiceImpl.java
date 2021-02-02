@@ -16,8 +16,10 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -33,16 +35,18 @@ public class CalendarioServiceImpl implements CalendarioService{
     private EmVacacionesAdminRepository emVacacionesAdminRepository;
 
     /**
-     * Método que devuelve todos los dias del calendrio que hay en bbdd
-     * @param userLoggedIn usuario persistido en sesión (usuario loggeado)
-     * @param idOficina id de la oficina que se tiene que traer los dias (1=Madrid, 2=Cuenca)
-     * @return un DTO con la lista de jornadas y la lista de dias especiales
+     *
+     * @param userLoggedIn
+     * @param idOficina
+     * @return
+     * @throws IntranetException
      */
     @Override
-    public CalendarioDTO getCalendario(String userLoggedIn, Integer idOficina){
+    public CalendarioDTO getCalendario(String userLoggedIn, Integer idOficina) throws IntranetException {
         CalendarioDTO calendarioDTO = new CalendarioDTO();
         try{
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+            validateIdOficina(idOficina, userLoggedIn);
             if (idOficina == 1){
                 List<ClCalendario> clJornadasMadrid = calendarioCache.getJornadasMadrid();
                 List<ClCalendario> clDiasEspecialesMadrid = calendarioCache.getDiasMadrid();
@@ -70,12 +74,13 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @param dias
      * @param userLoggedIn
      * @return
-     * @throws Exception
+     * @throws IntranetException
      */
     @Override
-    public List<ClCalendario> createDia(List<ClCalendario> dias, String userLoggedIn) throws Exception {
+    public List<ClCalendario> createDia(List<ClCalendario> dias, String userLoggedIn) throws IntranetException {
         try {
             log.debug("[{}] {} {}", userLoggedIn, dias, dias.size());
+            List<ClCalendario> diasGuardados = new ArrayList<>();
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             for (int i=0 ; i<dias.size() ; i++) {
                 //añadimos el usuario creación al objeto y lo insertamos
@@ -84,33 +89,35 @@ public class CalendarioServiceImpl implements CalendarioService{
                 validateDia(dias.get(i), userLoggedIn);
                 log.info("{}", dias);
                 calendarioRepository.save(dias.get(i));
+                diasGuardados.add(dias.get(i));
             }
             log.debug("[{}] {} Calendario", userLoggedIn, dias);
             calendarioCache.reconfigure();
-            return dias;
-        } catch (Exception e) {
+            return diasGuardados;
+        } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
+
     /**
      *
      * @param calendario
      * @param userLoggedIn
      * @return
-     * @throws Exception
+     * @throws IntranetException
      */
     @Override
-    public ClCalendario createJornada(ClCalendario calendario, String userLoggedIn) throws Exception {
+    public ClCalendario createJornada(ClCalendario calendario, String userLoggedIn) throws IntranetException {
         try {
             log.debug("[{}] {}", userLoggedIn, calendario);
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             List<Integer> jornadasEnIntervalo = calendarioRepository.getIdsJornadasEnIntervalo(calendario.getFechaInicio(), calendario.getFechaFin(), calendario.getIdOficina());
             if (!jornadasEnIntervalo.isEmpty()){
-                for (Integer idJornada : jornadasEnIntervalo) {
-                    calendarioRepository.deleteDia(idJornada);
+                for (Integer idJornadaEnIntervalo : jornadasEnIntervalo) {
+                    calendarioRepository.deleteDia(idJornadaEnIntervalo);
                 }
             }
             //Validacion
@@ -151,7 +158,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @throws Exception
      */
     @Override
-    public EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws Exception {
+    public EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws IntranetException {
         try {
             log.debug("[{}] {}", userLoggedIn, fechaCaducidad);
             validateCaducidad(fechaCaducidad, userLoggedIn);
@@ -165,7 +172,7 @@ public class CalendarioServiceImpl implements CalendarioService{
     }
 
     @Override
-    public ClCalendario updateJornada(List<ClCalendario> jornadas, String userLoggedIn) throws Exception {
+    public ClCalendario updateJornada(List<ClCalendario> jornadas, String userLoggedIn) throws IntranetException {
         try{
             log.debug("{}", jornadas);
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
@@ -228,7 +235,7 @@ public class CalendarioServiceImpl implements CalendarioService{
         }
     }
 
-    private void modificarFechaFin(LocalDate nuevaFechaFin, ClCalendario jornadaModificada, String userLoggedIn) throws Exception {
+    private void modificarFechaFin(LocalDate nuevaFechaFin, ClCalendario jornadaModificada, String userLoggedIn) throws IntranetException {
         try {
             jornadaModificada.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             calendarioRepository.updateJornada(
@@ -264,7 +271,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @param userLoggedIn usuario persistido en la aplicación
      * @throws Exception
      */
-    private void nuevaJornadaAuxiliar (LocalDate nuevaFecha, ClCalendario jornadaModificada, String userLoggedIn) throws Exception {
+    private void nuevaJornadaAuxiliar (LocalDate nuevaFecha, ClCalendario jornadaModificada, String userLoggedIn) throws IntranetException {
         try {
             ClCalendario nuevaJornada2 = new ClCalendario();
             java.sql.Date fecha = new java.sql.Date(System.currentTimeMillis());
@@ -293,7 +300,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @throws Exception
      */
     @Override
-    public List<Integer> eliminarDias(List<Integer> idDias, String userLoggedIn) throws Exception {
+    public List<Integer> eliminarDias(List<Integer> idDias, String userLoggedIn) throws IntranetException {
         try {
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             ClCalendario diaEliminado;
@@ -327,7 +334,8 @@ public class CalendarioServiceImpl implements CalendarioService{
         Date fechaFin = dia.getFechaFin();
         String nombre = dia.getNombre();
         Integer idOficina = dia.getIdOficina();
-        if(fechaInicio == null || fechaFin == null || nombre == null || idOficina == null){
+        BigDecimal numeroHoras = dia.getNumeroHoras();
+        if(fechaInicio == null || fechaFin == null || nombre == null || idOficina == null || numeroHoras == null){
             log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DAY);
@@ -348,7 +356,15 @@ public class CalendarioServiceImpl implements CalendarioService{
         if(descripcion == null || diasVacaciones == null || fechaCaducidad == null){
             log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_DAY);
+            throw new IntranetException(ErroresEnum.INVALID_WORKDAY);
+        }
+    }
+
+    private void validateIdOficina(Integer idOficina, String userLoggedIn) throws IntranetException {
+        if (idOficina == null){
+            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_WORKDAY);
         }
     }
 }

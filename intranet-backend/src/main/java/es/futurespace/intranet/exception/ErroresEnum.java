@@ -168,7 +168,8 @@ public enum ErroresEnum {
     ALARM_THREAD_NOT_FOUND("1606", "Thread of alarm is not found"),
 
     //Calendario (1610 - 1619)
-    INVALID_DAY("1611", "Invalid day"),
+    INVALID_DAY("1610", "Invalid day"),
+    INVALID_WORKDAY("1611", "Invalid day"),
 
     //Clientes (1620 - 1629)
     CLIENT_NOT_FOUND("1620", "Client not found"),

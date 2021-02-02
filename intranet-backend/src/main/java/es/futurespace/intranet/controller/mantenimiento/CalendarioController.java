@@ -43,14 +43,23 @@ public class CalendarioController {
     @ResponseBody
     @GetMapping(value = "/calendario",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public CalendarioDTO getCalendario(Integer idOficina) throws IntranetException {
+    public ResponseEntity<CalendarioDTO> getCalendario(Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         validateUser(userLoggedIn);
-        log.info("[{}] {} - all days of calendar", userLoggedIn, RequestMethod.GET);
-        CalendarioDTO resultList = calendarioService.getCalendario(userLoggedIn, idOficina);
-        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] resultList.size = {}", userLoggedIn, resultList.getListaDias().size());
-        return resultList;
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            CalendarioDTO resultList = calendarioService.getCalendario(userLoggedIn, idOficina);
+            return new ResponseEntity<>(resultList, httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
     }
 
     /**
