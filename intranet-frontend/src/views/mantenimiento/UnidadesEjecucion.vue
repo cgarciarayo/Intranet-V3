@@ -122,7 +122,7 @@
                       cols="12"
                       md="12"
                     >
-                      <v-select
+                      <v-autocomplete
                         :items="directores"
                         :rules="[rules.validations.required]"
                         item-value="idCiaEmpleado"
@@ -130,7 +130,7 @@
                         :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
                         :label="$t('lDirector')"
                         :placeholder="directorPlaceholder"
-                      ></v-select>
+                      ></v-autocomplete>
                       {{editedItem.idCiaDirector}}
                     </v-col>
                 </v-row>
@@ -139,14 +139,14 @@
                       cols="12"
                       md="12"
                     >
-                      <v-select
+                      <v-autocomplete
                         :items="productManagers"
                         item-value="idCiaEmpleado"
                         v-model.number="editedItem.idCiaPM"
                         :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
                         :label="$t('lProductManager')"
                         :placeholder="pmPlaceholder"
-                      ></v-select>
+                      ></v-autocomplete>
                       {{editedItem.idCiaPM}}
                     </v-col>
                 </v-row>

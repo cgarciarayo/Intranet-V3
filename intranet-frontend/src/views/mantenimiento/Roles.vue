@@ -78,14 +78,14 @@
                     cols="12"
                     md="6"
                   >
-                    <v-select
+                    <v-autocomplete
                       :items="rolesEmpleados"
                       v-model="selectedRole"
                       item-text="label"
                       item-value="idRol"
                       :label="$t('lSelectRol')"
                       v-on:change="returnEmpleadosForSelected"
-                    ></v-select>
+                    ></v-autocomplete>
                   </v-col>
                   <v-col
                     cols="12"

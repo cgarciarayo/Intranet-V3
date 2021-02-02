@@ -89,24 +89,24 @@
                       </v-row>
                       <v-row>
                         <v-col cols="3">
-                          <v-select
+                          <v-autocomplete
                               item-text="nombre"
                               v-model="editedItem.pais"
                               :items="paises"
                               :label="$t('lCountry')"
                               @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
                               return-object
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                         <v-col cols="3">
-                          <v-select
+                          <v-autocomplete
                               item-text="nombre"
                               v-model="editedItem.provincia"
                               :items="provincias"
                               :label="$t('lProvince')"
                               :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
                               return-object
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                         <v-col cols="6">
                           <v-text-field
@@ -153,22 +153,22 @@
                       </v-row>
                       <v-row>
                         <v-col cols="3">
-                          <v-select
+                          <v-autocomplete
                               item-text="nombre"
                               v-model="editedItem.tipoCliente"
                               :items="tiposCliente"
                               :label="$t('lType') + ' ' + $t('lClient')"
                               return-object
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                         <v-col cols="3">
-                          <v-select
+                          <v-autocomplete
                               item-text="nombre"
                               v-model="editedItem.sector"
                               :items="sectores"
                               :label="$t('lSector')"
                               return-object
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                         <v-col cols="6">
                           <v-text-field

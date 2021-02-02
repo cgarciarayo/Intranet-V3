@@ -57,14 +57,14 @@
                       <v-row>
                         <v-spacer></v-spacer>
                         <v-col cols="auto">
-                          <v-select
+                          <v-autocomplete
                             v-model="editedItem.idOficina"
                             :items="offices"
                             :item-text="item => item.nombre"
                             item-value="idOficina"
                             :label="$t('lOffice')"
                             append-icon="mdi-office-building-marker-outline"
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                         <v-spacer></v-spacer>
                         <v-col cols="auto">

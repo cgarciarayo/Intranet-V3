@@ -67,7 +67,7 @@
 
                     <v-col cols="12"
                            md="3">
-                      <v-select
+                      <v-autocomplete
                           v-model="element.estado"
                           :items="estados"
                           :item-text="item => item.nombre"
@@ -77,13 +77,13 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
 
                   </v-row>
                   <v-row>
                     <v-col cols="auto">
-                      <v-select
+                      <v-autocomplete
                           v-model="element.lugar"
                           :items="lugar"
                           append-icon="mdi-map"
@@ -91,10 +91,10 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
                     <v-col>
-                      <v-select
+                      <v-autocomplete
                           v-model="element.tipoProyecto"
                           :items="proyectType"
                           :item-text="item => item.nombre"
@@ -103,11 +103,11 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
 
                     <v-col>
-                      <v-select
+                      <v-autocomplete
                           v-model="element.idTipoDesarrollo"
                           :items="developmentType"
                           :item-text="item=> item.nombre"
@@ -116,11 +116,11 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
 
                     <v-col>
-                      <v-select
+                      <v-autocomplete
                           v-model="element.unidadEjecucion"
                           :items="unidadesEjecucion"
                           :item-text="item => item.nombre"
@@ -129,7 +129,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
                   </v-row>
                   <v-row>
@@ -290,7 +290,7 @@
                   </v-row>
                   <v-row>
                     <v-col cols="12" md="5">
-                      <v-select
+                      <v-autocomplete
                           v-model="element.documentation"
                           :items="documentation"
                           :item-text="item=>item.descripcion"
@@ -299,7 +299,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
                   </v-row>
                   <v-row>
@@ -335,7 +335,7 @@
                         cols="12"
                         md="6"
                     >
-                      <v-select
+                      <v-autocomplete
                           v-model="element.responsableComercial"
                           :items="responsableComercial"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
@@ -344,13 +344,13 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
                     <v-col
                         cols="12"
                         md="6"
                     >
-                      <v-select
+                      <v-autocomplete
                           v-model="element.responsableTecnico"
                           :items="responsableTecnico"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
@@ -359,7 +359,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
-                      </v-select>
+                      </v-autocomplete>
                     </v-col>
                   </v-row>
 
@@ -678,7 +678,7 @@
                                         ></v-text-field>
                                       </v-col>
                                       <v-col cols="12" md="4">
-                                        <v-select
+                                        <v-autocomplete
                                             v-model="offers.estado"
                                             :items="estadosOferta"
                                             :item-text="item => item.nombre"
@@ -687,7 +687,7 @@
                                             :placeholder="$t('lRequiredPlaceholder')"
                                             :rules="[rules.required]"
                                         >
-                                        </v-select>
+                                        </v-autocomplete>
                                       </v-col>
                                     </v-row>
                                     <v-row>

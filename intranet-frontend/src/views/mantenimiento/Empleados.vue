@@ -270,17 +270,17 @@
                     <v-divider class="my-3"></v-divider>
                     <v-row>
                       <v-col>
-                        <v-select
+                        <v-autocomplete
                             v-model="editedItem.idCiaManager"
                             :items="managers"
                             :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
                             item-value="idCiaEmpleado"
                             :label="$t('lManager')"
-                            type="number"
+                            type="String"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :rules="[rules.required]"
                         >
-                        </v-select>
+                        </v-autocomplete>
                       </v-col>
                       <v-spacer></v-spacer>
                       <v-spacer></v-spacer>

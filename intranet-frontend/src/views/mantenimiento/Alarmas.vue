@@ -108,7 +108,7 @@
                             cols="12"
                             md="4"
                         >
-                          <v-select
+                          <v-autocomplete
                               v-model="editedAlarm.tipoNotificacion"
                               :rules="[rules.val.required]"
                               :items="tiposNotificacion"
@@ -116,7 +116,7 @@
                               item-value="valor"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lNotificationType')"
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                       </v-row>
                       <v-row
@@ -298,14 +298,14 @@
                                 cols="12"
                                 md="4"
                             >
-                              <v-select
+                              <v-autocomplete
                                   v-model="editedAlarm.nombre"
                                   :rules="[rules.val.required]"
                                   :items="nombresEventos"
                                   :placeholder="$t('lRequiredPlaceholder')"
                                   :label="$t('lName')"
                                   @change="changeDescriptionEvent"
-                              ></v-select>
+                              ></v-autocomplete>
                             </v-col>
                             <!-- Cuadro de texto de descripcion-->
                             <v-col
@@ -392,14 +392,14 @@
                             cols="12"
                             md="4"
                         >
-                          <v-select
+                          <v-autocomplete
                               v-model="editedAlarm.nombre"
                               :rules="[rules.val.required]"
                               :items="nombresEventos"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lName')"
                               @change="changeDescriptionEvent"
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                         <!-- Cuadro de texto de descripcion-->
                         <v-col
@@ -510,7 +510,7 @@
                             cols="12"
                             md="4"
                         >
-                          <v-select
+                          <v-autocomplete
                               v-model="editedAlarm.tipoNotificacion"
                               :rules="[rules.val.required]"
                               :items="tiposNotificacion"
@@ -518,7 +518,7 @@
                               item-value="valor"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lNotificationType')"
-                          ></v-select>
+                          ></v-autocomplete>
                         </v-col>
                       </v-row>
                       <v-row

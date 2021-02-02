@@ -44,7 +44,7 @@
           <v-row style="width:95%; margin:auto" align="center">
             <v-col>
               <label class="">{{ $t('lTypeOfDay') }}</label>
-              <v-select
+              <v-autocomplete
                   class="pt-3 text-left"
                   v-model="tipoDeDiaSeleccionado"
                   :items="tipoDeDia"
@@ -56,7 +56,7 @@
                   single-line
                   required
               >
-              </v-select>
+              </v-autocomplete>
             </v-col>
             <v-col>
               <label class="">{{ $t('lNumberOfHours') }}</label>

@@ -22,7 +22,7 @@
               @change="toggleFilterCheckbox"
           ></v-checkbox>
           <v-spacer></v-spacer>
-          <v-select v-if="filterOptions !== undefined && filterOptions.length !== 0"
+          <v-autocomplete v-if="filterOptions !== undefined && filterOptions.length !== 0"
             :items="filterOptions"
             item-value="value"
             v-model.number="selectedFilterOption"
@@ -30,7 +30,7 @@
             :label="$t('lFilterOptions')"
             :disabled="filterOptions === undefined || filterOptions.length === 0"
             hide-details="auto"
-          ></v-select>
+          ></v-autocomplete>
           <v-text-field v-if="selectedFilterOption === 3"
               v-model="selectedEUIds"
               class="mr-6 ml-6"
