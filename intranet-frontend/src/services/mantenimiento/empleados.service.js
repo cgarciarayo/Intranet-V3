@@ -18,7 +18,7 @@ export const empleadosService = {
 function getUserLoggedIn () {
   return AXIOS({
     method: 'get',
-    url: 'api/empleado/loggedIn',
+    url: 'api/empleados/loggedIn',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
