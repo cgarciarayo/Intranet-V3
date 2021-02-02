@@ -691,11 +691,6 @@
             </v-dialog>
           </template>
           <!-- Dialog para alarmas evento-->
-<!--          <template v-slot:top>-->
-<!--            <v-dialog v-model="dialogAddEvent" persistent max-width="1500px">-->
-
-<!--            </v-dialog>-->
-<!--          </template>-->
           <!-- Personalizacion columna tipo alarma-->
           <template v-slot:[`item.tipoAlarma`]="{ item }">
             <v-container>

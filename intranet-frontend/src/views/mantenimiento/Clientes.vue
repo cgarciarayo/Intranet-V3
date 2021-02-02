@@ -202,6 +202,7 @@
             <empleado-selector
                 :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
                 :empleadoSelected.sync="editedItem.empleadoTAM"
+                :singleSelection="true"
                 @cancel="cancelEmpleadoSelector"
                 @save="saveEmpleadoSelector"
                 class="elevation-2"

@@ -32,6 +32,7 @@ import EmpleadosManager from "@/views/mantenimiento/EmpleadosManager";
 import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
 import Proyecto from "@/views/proyectos/Proyecto";
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
+import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 
 Vue.use(VueRouter)
 
@@ -385,8 +386,8 @@ const routes = [
       {
         path: '/intranet/fichaje/fichajes',
         name: 'fichajes',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultasFichajes,
+        meta: { requiresAuth: true , title: i18n.t('tConsultaFichajes')}
       },
       {
         path: '/intranet/fichaje/horasTotales',
