@@ -60,24 +60,52 @@ public class PeticionesVacacionesController {
     }
 
     /**
-     * Metodo para traerse todos los dias del calendario de base de datos
-     * @return dto con dos listas, la de jornadas y la de dias especiales
-     * @throws IntranetException si el id del usuario loggeado es null
+     * GET  /vacaciones/calendario: Devuelve lista de peticiones vacaciones del usuario logeado.
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con lista de peticiones de vacaciones,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
-    @ResponseBody
     @GetMapping(value = "/vacaciones/calendario",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public CalendarioDTO getCalendario() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = new EmEmpleados();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+    public ResponseEntity<CalendarioDTO> getVacationCalendar(){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+
+        try{
+            log.info("[{}] {} - Vacation Calendar", userLogin, RequestMethod.GET);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            CalendarioDTO result = peticionesVacacionesService.getUserVacationCalendar(userUidCia, userIdOffice);
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
+                    .body(result);
         }
-        log.info("[{}] {} - all days of calendar", userLoggedIn, RequestMethod.GET);
-        CalendarioDTO resultList = peticionesVacacionesService.getCalendario(userLoggedIn, empleado.getIdOficina());
-        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] resultList.size = {}", userLoggedIn, resultList.getListaDias().size());
-        return resultList;
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info("[{}] Response {}", userLogin, httpStatus);
+        }
     }
 
     /**

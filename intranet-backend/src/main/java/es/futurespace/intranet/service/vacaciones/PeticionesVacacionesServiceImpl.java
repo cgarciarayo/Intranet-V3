@@ -4,8 +4,10 @@ import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -30,6 +32,9 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
 
     @Autowired
     private PeticionesVacacionesRepository peticionesVacacionesRepository;
+
+    @Autowired
+    private CalendarioService calendarioService;
 
     /**
      * Metodo que devuelve todas las peticiones de vacaciones del año en curso
@@ -56,37 +61,20 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
         }
     }
 
-    /**
-     * Método que devuelve todos los dias del calendrio que hay en bbdd
-     * @param userLoggedIn usuario persistido en sesión (usuario loggeado)
-     * @param idOficina id de la oficina que se tiene que traer los dias (1=Madrid, 2=Cuenca)
-     * @return un DTO con la lista de jornadas y la lista de dias especiales
-     */
+
     @Override
-    public CalendarioDTO getCalendario(String userLoggedIn, Integer idOficina){
-        CalendarioDTO calendarioDTO = new CalendarioDTO();
+    public CalendarioDTO getUserVacationCalendar(Integer idCiaEmpleado, Integer idOficina) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
         try{
-            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-            if (idOficina == 1){
-                List<ClCalendario> clJornadasMadrid = calendarioCache.getJornadasMadrid();
-                List<ClCalendario> clDiasEspecialesMadrid = calendarioCache.getDiasMadrid();
-                log.debug("[{}] clJornadasMadrid.size = {}", userLoggedIn, clJornadasMadrid.size());
-                calendarioDTO.setListaJornadas(clJornadasMadrid);
-                calendarioDTO.setListaDias(clDiasEspecialesMadrid);
-            }
-            else if (idOficina == 2){
-                List<ClCalendario> clJornadasCuenca = calendarioCache.getJornadasCuenca();
-                List<ClCalendario> clDiasEspecialesCuenca = calendarioCache.getDiasCuenca();
-                log.debug("[{}] clJornadasCuenca.size = {}", userLoggedIn, clJornadasCuenca.size());
-                calendarioDTO.setListaJornadas(clJornadasCuenca);
-                calendarioDTO.setListaDias(clDiasEspecialesCuenca);
-            }
-            return calendarioDTO;
+            return calendarioService.getCalendario(userLoggedIn,idOficina);
+
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
+
     }
 
     @Override
@@ -157,6 +145,6 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
 
 
     private void validateRequest (EmPeticionesVacaciones request){
-
+        // TODO: implement
     }
 }
