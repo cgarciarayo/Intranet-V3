@@ -20,6 +20,9 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.id in :idProyecto")
     List<PrEquiposTrabajo> findById(@Param("idProyecto") Integer id);
 
+    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.id in :idProyecto")
+    List<PrEquiposTrabajo> findById(@Param("idProyecto") List<Integer> id);
+
     @Query(value = "SELECT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.id = :idProyecto")
     List<EmEmpleados> findByIdEmpleadosDelProyecto(@Param("idProyecto") Integer idProyecto);
 
@@ -39,6 +42,9 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
             "and pe.proyecto.id = :idProyecto ")
     PrEquiposTrabajo findByIdEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                    @Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT pe.proyecto.id FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado  AND pe.fechaInicio > :fechaInicio ORDER BY pe.proyecto.id DESC")
+    List<Integer> findIdProjectByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
     @Query(value="SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo  et WHERE et.proyecto.id in:idProyecto " +
             "AND et.fechaInicio in :fechaInicio AND et.fechaFin in:fechaFin ")

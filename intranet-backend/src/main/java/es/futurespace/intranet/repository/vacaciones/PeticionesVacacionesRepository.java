@@ -26,6 +26,11 @@ public interface PeticionesVacacionesRepository extends JpaRepository<EmPeticion
             "ORDER BY pa.empleado.idCiaEmpleado, pa.fechaInicio")
     List<EmPeticionesVacaciones> findPeticionesPorFechasYEmpleados(@Param("idsCiaEmpleado")List<Integer> idsCiaEmpleado, @Param("fInicio") java.sql.Date fInicio, @Param("fFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
+    @Query(value = "SELECT pa from EmPeticionesVacaciones pa WHERE " +
+            "pa.fechaInicio >= :fInicio AND pa.fechaFin <= :fFin " +
+            "AND pa.idEstadoVacaciones.id IN (:idsEstados) " +
+            "ORDER BY pa.empleado.idCiaEmpleado, pa.fechaInicio")
+    List<EmPeticionesVacaciones> findPeticionesPorFechas(@Param("fInicio") java.sql.Date fInicio, @Param("fFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
 
 }

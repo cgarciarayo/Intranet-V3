@@ -5,7 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.mantenimiento.TipoActividadRepository;
+import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -19,16 +19,16 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Servicio de la Interfaz TipoActividadService
+ * Servicio de la Interfaz TiposActividadService
  */
 @Service
-public class TipoActividadServiceImpl implements TipoActividadService{
+public class TiposActividadServiceImpl implements TiposActividadService {
 
-    private static final Logger log = FsLogManager.getLogger(TipoActividadServiceImpl.class);
+    private static final Logger log = FsLogManager.getLogger(TiposActividadServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     @Autowired
-    private TipoActividadRepository tipoActividadRepository;
+    private TiposActividadRepository tiposActividadRepository;
 
     /**
      * Método para dar de alta un nuevo ctTiposActividad
@@ -56,7 +56,7 @@ public class TipoActividadServiceImpl implements TipoActividadService{
             //añadimos usuario y fecha de creación al objeto
             ctTiposActividad.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            ctTiposActividad = tipoActividadRepository.save(ctTiposActividad);
+            ctTiposActividad = tiposActividadRepository.save(ctTiposActividad);
             log.debug("[{}] CtTiposActividad = {}", userLoggedIn, ctTiposActividad);
             tipoActividadCache.reconfigure();
 
@@ -97,7 +97,7 @@ public class TipoActividadServiceImpl implements TipoActividadService{
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
 
-            tipoActividadRepository.updateTipoActividad(
+            tiposActividadRepository.updateTipoActividad(
                     ctTiposActividad.getIdTipoActividad(),
                     ctTiposActividad.getNombre(),
                     usuarioModificacion
@@ -106,7 +106,7 @@ public class TipoActividadServiceImpl implements TipoActividadService{
 
             tipoActividadCache.reconfigure();
 
-            Optional<CtTiposActividad> tiposActividadReturn = tipoActividadRepository.findById(result.getIdTipoActividad());
+            Optional<CtTiposActividad> tiposActividadReturn = tiposActividadRepository.findById(result.getIdTipoActividad());
 
             return tiposActividadReturn.orElseGet(CtTiposActividad::new);
         } catch (Exception e){
@@ -137,7 +137,7 @@ public class TipoActividadServiceImpl implements TipoActividadService{
 
             ctTiposActividad.setFechaBaja(new Date(System.currentTimeMillis()));
             ctTiposActividad.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            tipoActividadRepository.save(ctTiposActividad);
+            tiposActividadRepository.save(ctTiposActividad);
             log.debug("[{}] ctTiposActividad con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
                     userLoggedIn, idTipoActividad, ctTiposActividad.getIdCiaUsuarioModi(), ctTiposActividad.getFechaBaja());
 
@@ -183,7 +183,7 @@ public class TipoActividadServiceImpl implements TipoActividadService{
     @Override
     public List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive) {
         try {
-            List<CtTiposActividad> ctTiposActividadList = tipoActividadRepository.findTiposActividadActivos();
+            List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadActivos();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
             if(log.isTraceEnabled()){
                 ctTiposActividadList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
@@ -282,6 +282,24 @@ public class TipoActividadServiceImpl implements TipoActividadService{
             throw e;
         }
     }
+
+    // TODO: Terminar de ajustar método, logs y javadoc
+    public List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(java.sql.Date fechaInicio,java.sql.Date fechaFin,
+                                                                       Integer userUidCia,String userLoggedIn){
+        List<CtTiposActividad> tiposActividad;
+
+        try{
+
+            tiposActividad = tiposActividadRepository.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
+
+        } catch (Exception e){
+            log.error("",e);
+            throw e;
+        }
+
+        return tiposActividad;
+    }
+
 
     /**
      * Método para validar que el nombre de un tipoActividad no sea nulo

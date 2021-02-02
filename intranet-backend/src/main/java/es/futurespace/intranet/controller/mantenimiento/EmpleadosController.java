@@ -18,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.sql.Date;
 import java.util.*;
 
 /**
@@ -59,7 +60,7 @@ public class EmpleadosController {
      * Método que obtiene la lista de empleados activos o no activos dependiendo se la vista*
      * (*) En caso de que la llamada se haga desde una vista diferente al panel de "mantenimiento de empleados",
      * los datos que se mandan de un empleado son: idCia, nombre, apellidos e email
-     * @param actives indica si se deben mostrar solo los activos
+     * @param active indica si se deben mostrar solo los activos
      * @param originView indica desde que vista se realiza la petición para, en función de esta, mandar los datos
      *                   de los empleados capados o no
      * @return devuelve una lista de empleados según las condiciones de la petición
@@ -67,7 +68,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam boolean actives,
+    public ResponseEntity<List<EmEmpleados>> getAllEmployees (@RequestParam boolean active,
                                                               @RequestParam String originView) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -76,11 +77,41 @@ public class EmpleadosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get all employees. Actives:{}, Origin View:{}",
-                userLoggedIn, RequestMethod.GET, actives, originView);
+        log.info("[{}] {} - get all employees. Active:{}, Origin View:{}",
+                userLoggedIn, RequestMethod.GET, active, originView);
 
         try{
-            List<EmEmpleados> empleados = empleadosService.getAllEmployees(actives, originView);
+            List<EmEmpleados> empleados = empleadosService.getAllEmployees(active, originView);
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+
+    @GetMapping(value = "/empleados/activos/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getAllActivesEmployeesOnDateRange (@RequestParam Date fechaInicio,
+                                                                                @RequestParam Date fechaFin)
+            throws IntranetException {
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get all active employees on date range: {} - {}",
+                userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
+
+        try{
+            List<EmEmpleados> empleados = empleadosService.getAllActiveEmployeesOnDateRange(fechaInicio, fechaFin,
+                    userUidCia, userLoggedIn);
             return new ResponseEntity<>(empleados, httpStatus);
 
         } catch (Exception e){

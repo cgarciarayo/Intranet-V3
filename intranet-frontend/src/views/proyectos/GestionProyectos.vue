@@ -22,13 +22,13 @@
               @change="toggleFilterCheckbox"
           ></v-checkbox>
           <v-spacer></v-spacer>
-          <v-select v-if="filterOptions !== undefined && filterOptions.length != 0"
+          <v-select v-if="filterOptions !== undefined && filterOptions.length !== 0"
             :items="filterOptions"
             item-value="value"
             v-model.number="selectedFilterOption"
             :item-text="item => item.label"
             :label="$t('lFilterOptions')"
-            :disabled="filterOptions === undefined || filterOptions.length == 0"
+            :disabled="filterOptions === undefined || filterOptions.length === 0"
             hide-details="auto"
           ></v-select>
           <v-text-field v-if="selectedFilterOption === 3"
@@ -54,7 +54,7 @@
         <v-data-table
             :headers="headers"
             :items="elements"
-            :loading="this.elements.length === 0?true:false"
+            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             :footer-props="footerProps"
             :options.sync="options"
@@ -142,7 +142,7 @@
                       :headers="assignHeaders"
                       :items="elementsEU"
                       :search="assignEUSearch"
-                      :loading="this.elementsEU.length === 0?true:false"
+                      :loading="this.elementsEU.length === 0"
                       :loading-text="$t('lLoading')"
                       sort-by="idUnidadEjecucion"
                       show-select
@@ -176,7 +176,6 @@
 import { gestionProyectosService } from '@/services/proyectos/gestionProyectos.service'
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import { rolesService } from '@/services/mantenimiento/roles.service'
-import {i18n} from "@/plugins/i18n";
 
 
 export default {
@@ -276,7 +275,7 @@ export default {
     transformFilterOptions(data) {
       let filterOptions = [] 
       for (let record of data) {
-        var option = new Object()
+        var option = {}
         option.label = this.$t('lRoleFilter'+record)
         option.value = record
         filterOptions.push(option)
@@ -332,7 +331,7 @@ export default {
         if(!Number.isNaN(idEU) && Number.isInteger(idEU)){
 
           let result = this.elementsEU.find((elementEU) => {
-            return elementEU.idUnidadEjecucion == idEU
+            return elementEU.idUnidadEjecucion === idEU
           })
           if(result !== undefined){
             this.selectedEU.push(result)

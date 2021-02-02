@@ -4,7 +4,7 @@ import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.repository.mantenimiento.TipoActividadRepository;
+import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -95,8 +95,8 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
      * @return ctTiposActividadList la lista de tiposActividad
      */
     private List<CtTiposActividad> getTipoActividadList(){
-        TipoActividadRepository tipoActividadRepository = ApplicationContextHolder.getContext().getBean(TipoActividadRepository.class);
-        ctTiposActividadList = tipoActividadRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
+        TiposActividadRepository tiposActividadRepository = ApplicationContextHolder.getContext().getBean(TiposActividadRepository.class);
+        ctTiposActividadList = tiposActividadRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("TipoActividadList size = {}", ctTiposActividadList.size());
         return ctTiposActividadList;
     }
@@ -134,8 +134,8 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
      * @return ctTiposActividadActividadesGraciaList la lista de las Actividades de gracia
      */
     private List<CtTiposActividad> getAllTipoActividadActividadesGraciaList() {
-        TipoActividadRepository tipoActividadRepository = ApplicationContextHolder.getContext().getBean(TipoActividadRepository.class);
-        ctTiposActividadActividadesGraciaList = tipoActividadRepository.getActividadesGracia();
+        TiposActividadRepository tiposActividadRepository = ApplicationContextHolder.getContext().getBean(TiposActividadRepository.class);
+        ctTiposActividadActividadesGraciaList = tiposActividadRepository.getActividadesGracia();
         log.debug("TipoActividadList size = {}", ctTiposActividadActividadesGraciaList.size());
         return ctTiposActividadActividadesGraciaList;
     }
@@ -145,8 +145,8 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
      * @return tipoActividadAllByIdList la lista de todos los tipoActividad por Id
      */
     private List<Integer> getAllTipoActividadAllByIdList() {
-        TipoActividadRepository tipoActividadRepository = ApplicationContextHolder.getContext().getBean(TipoActividadRepository.class);
-        tipoActividadAllByIdList = tipoActividadRepository.findAllIds();
+        TiposActividadRepository tiposActividadRepository = ApplicationContextHolder.getContext().getBean(TiposActividadRepository.class);
+        tipoActividadAllByIdList = tiposActividadRepository.findAllIds();
         log.debug("TipoActividadList size = {}", tipoActividadAllByIdList.size());
         return tipoActividadAllByIdList;
     }

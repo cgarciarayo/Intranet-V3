@@ -6,7 +6,7 @@ export const solicitudVacacionesService = {
     getRequests,
     getTotalVacations,
     getConsumedVacations,
-    retrieveCalendario,
+    getVacationCalendar,
 }
 function saveRequests (peticionesList) {
     return AXIOS({
@@ -63,7 +63,7 @@ function getConsumedVacations () {
 }
 
 // executes the request to get all days
-function retrieveCalendario () {
+function getVacationCalendar () {
     return AXIOS({
         method: 'get',
         url: 'api/vacaciones/calendario',

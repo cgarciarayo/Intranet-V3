@@ -107,6 +107,12 @@ public class CalendarioServiceImpl implements CalendarioService{
         try {
             log.debug("[{}] {}", userLoggedIn, calendario);
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+            List<Integer> jornadasEnIntervalo = calendarioRepository.getIdsJornadasEnIntervalo(calendario.getFechaInicio(), calendario.getFechaFin(), calendario.getIdOficina());
+            if (!jornadasEnIntervalo.isEmpty()){
+                for (Integer idJornada : jornadasEnIntervalo) {
+                    calendarioRepository.deleteDia(idJornada);
+                }
+            }
             //Validacion
             validateDia(calendario, userLoggedIn);
             //añadimos el usuario creación al objeto y lo insertamos
@@ -175,21 +181,12 @@ public class CalendarioServiceImpl implements CalendarioService{
             LocalDate fechaFinMenosUno = nuevaJornada.getFechaFin().toLocalDate().minusDays(1);
             //situación en la que se han de modificar dos jornadas
             if (jornadas.size() == 3){
+                //si hay un terecer elemento en la lista tenemos que crear una tercera jornada que será posterior a las otras dos
                 ClCalendario jornadaModificada2 = calendarioCache.getDiasById(jornadas.get(2).getIdCalendario());
                 validateDia(jornadaModificada2, userLoggedIn);
-                //comprobamos que jornada es anterior
+                //comprobamos que jornada es anterior o si hay que modificar dos veces la misma
                 if (jornadaModificada1.getIdCalendario().equals(jornadaModificada2.getIdCalendario())){
-                    ClCalendario nuevaJornada2 = new ClCalendario();
-                    nuevaJornada2.setFechaInicio(Date.valueOf(fechaFinMasUno));
-                    nuevaJornada2.setFechaFin(jornadaModificada2.getFechaFin());
-                    nuevaJornada2.setNombre(jornadaModificada2.getNombre());
-                    nuevaJornada2.setIdOficina(jornadaModificada2.getIdOficina());
-                    nuevaJornada2.setNumeroHoras(jornadaModificada2.getNumeroHoras());
-                    nuevaJornada2.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    java.sql.Date fecha = new java.sql.Date(System.currentTimeMillis());
-                    nuevaJornada2.setFechaModi(fecha);
-                    nuevaJornada2.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-                    calendarioRepository.save(nuevaJornada2);
+                    nuevaJornadaAuxiliar(fechaFinMasUno, jornadaModificada2, userLoggedIn);
                     modificarFechaFin(fechaInicioMenosUno, jornadaModificada1, userLoggedIn);
                 }
                 else if (jornadaModificada1.getFechaFin().before(jornadaModificada2.getFechaInicio())){
@@ -203,24 +200,22 @@ public class CalendarioServiceImpl implements CalendarioService{
             }
             //solo se modifica una jornada
             else {
-                if (jornadaModificada1.getFechaInicio().before(nuevaJornada.getFechaInicio()))
+                if (nuevaJornada.getFechaInicio().equals(nuevaJornada.getFechaFin())){
+                    modificarFechaFin(fechaInicioMenosUno, jornadaModificada1, userLoggedIn);
+                    nuevaJornadaAuxiliar(fechaInicioMasUno, jornadaModificada1, userLoggedIn);
+                }
+                else if (jornadaModificada1.getFechaInicio().before(nuevaJornada.getFechaInicio()))
                     modificarFechaFin(fechaInicioMenosUno, jornadaModificada1, userLoggedIn);
                 else if (jornadaModificada1.getFechaInicio().after(nuevaJornada.getFechaInicio()))
                     modificarFechaInicio(fechaFinMasUno, jornadaModificada1, userLoggedIn);
             }
-            //eliminamos cualqiuer joprnada que quede entre medias de la nueva jornada
-//            ClCalendario jornadaEliminada;
-//                jornadaEliminada = calendarioCache.getDiasById(idDias.get(i));
-//            for (int i = 0; i < idDias.size(); i++) {
-//                log.info("{}", idDias.get(i));
-//                validateDia(jornadaEliminada, userLoggedIn);
-//                jornadaEliminada.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-//                calendarioRepository.save(jornadaEliminada);
-//                calendarioRepository.deleteDia(jornadaEliminada.getIdCalendario());
-//                log.debug("[{}] Dia con id[{}] elimiado. Usuario_baja=[{}], fBaja=[{}]",
-//                        userLoggedIn, idDias.get(i), jornadaEliminada.getIdCiaUsuarioModi(), jornadaEliminada.getFechaModi());
-//            }
+            //eliminamos cualqiuer jornada que quede dentro de la nueva jornada
+            List<Integer> jornadasAEliminar = calendarioRepository.getIdsJornadasEnIntervalo(nuevaJornada.getFechaInicio(), nuevaJornada.getFechaFin(), nuevaJornada.getIdOficina());
+            for (Integer idJornada : jornadasAEliminar) {
+                calendarioRepository.deleteDia(idJornada);
+            }
 
+            //creamos la nueva jornada
             validateDia(nuevaJornada, userLoggedIn);
             nuevaJornada.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             calendarioRepository.save(nuevaJornada);
@@ -235,7 +230,6 @@ public class CalendarioServiceImpl implements CalendarioService{
 
     private void modificarFechaFin(LocalDate nuevaFechaFin, ClCalendario jornadaModificada, String userLoggedIn) throws Exception {
         try {
-//            jornadaModificada.setFechaFin(Date.valueOf(nuevaFechaFin));
             jornadaModificada.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             calendarioRepository.updateJornada(
                     jornadaModificada.getIdCalendario(),
@@ -250,7 +244,6 @@ public class CalendarioServiceImpl implements CalendarioService{
     }
     private void modificarFechaInicio(LocalDate nuevaFechaInicio, ClCalendario jornadaModificada, String userLoggedIn){
         try {
-//            jornadaModificada.setFechaInicio(Date.valueOf(nuevaFechaInicio));
             jornadaModificada.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             calendarioRepository.updateJornada(
                     jornadaModificada.getIdCalendario(),
@@ -264,21 +257,33 @@ public class CalendarioServiceImpl implements CalendarioService{
         }
     }
 
-//    private void nuevaJornadaAuxiliar () throws Exception {
-//        try {
-//            ClCalendario nuevaJornada2 = new ClCalendario();
-//            nuevaJornada2.setFechaInicio(Date.valueOf(fechaFinMasUno));
-//            nuevaJornada2.setFechaFin(jornadaModificada2.getFechaFin());
-//            nuevaJornada2.setNombre(jornadaModificada2.getNombre());
-//            nuevaJornada2.setIdOficina(jornadaModificada2.getIdOficina());
-//            nuevaJornada2.setNumeroHoras(jornadaModificada2.getNumeroHoras());
-//            nuevaJornada2.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-//            java.sql.Date fecha = new java.sql.Date(System.currentTimeMillis());
-//            nuevaJornada2.setFechaModi(fecha);
-//            nuevaJornada2.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-//            calendarioRepository.save(nuevaJornada2);
-//        }
-//    }
+    /**
+     *
+     * @param nuevaFecha nueva fecha con la que se va a modificar la fecha fin de la jornadaModificada
+     * @param jornadaModificada jornada que se va a modificar en bbdd
+     * @param userLoggedIn usuario persistido en la aplicación
+     * @throws Exception
+     */
+    private void nuevaJornadaAuxiliar (LocalDate nuevaFecha, ClCalendario jornadaModificada, String userLoggedIn) throws Exception {
+        try {
+            ClCalendario nuevaJornada2 = new ClCalendario();
+            java.sql.Date fecha = new java.sql.Date(System.currentTimeMillis());
+            nuevaJornada2.setFechaInicio(Date.valueOf(nuevaFecha));
+            nuevaJornada2.setFechaFin(jornadaModificada.getFechaFin());
+            nuevaJornada2.setNombre(jornadaModificada.getNombre());
+            nuevaJornada2.setIdOficina(jornadaModificada.getIdOficina());
+            nuevaJornada2.setNumeroHoras(jornadaModificada.getNumeroHoras());
+            nuevaJornada2.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            nuevaJornada2.setFechaModi(fecha);
+            nuevaJornada2.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            validateDia(nuevaJornada2, userLoggedIn);
+            calendarioRepository.save(nuevaJornada2);
+        } catch (Exception e) {
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
 
     /**
      *

@@ -12,6 +12,8 @@ public interface EquiposTrabajoService {
 
     List<PrEquiposTrabajo> findById(Integer idProyecto,String userLoggedIn) throws IntranetException;
 
+    List<PrEquiposTrabajo> findById(List<Integer> idProyecto,String userLoggedIn) throws IntranetException;
+
     List<EmEmpleados> getEmpleadoPorProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException;
 
     List<Integer> empleadosProyectoIdOnly();
@@ -22,4 +24,5 @@ public interface EquiposTrabajoService {
 
     List<EmEmpleados> getEmpleadosNoHanImputadoAlProyecto (Integer idProyecto , Date fechaInicio,Date fechaFin, String userLoggedIn) throws IntranetException;
 
+    List<Integer> findByIdEmpleado(Integer userLoggedIn, Date valueOf);
 }

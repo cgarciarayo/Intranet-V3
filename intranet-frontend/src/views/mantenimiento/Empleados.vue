@@ -24,7 +24,7 @@
           <v-btn
               right
               color="primary"
-              @click="editItem(); getHolidaysTitles(); idCiaEditable = true; isEditEmployee = false"
+              @click="editItem(defaultEmployee); getHolidaysTitles(); idCiaEditable = true; isEditEmployee = false"
           >{{ $t('bAdd') }}</v-btn>
         </div>
       </v-card-title>
@@ -292,7 +292,9 @@
                   <v-spacer></v-spacer>
                   <v-btn color="secondary"
                          @click="dialog = false;
-                         $refs.form.reset(); bankAccountNumberIsEmpty = true; decryptedActualBankAccountSliced = ''">{{ $t('bCancel') }}</v-btn>
+                         $refs.form.reset(); bankAccountNumberIsEmpty = true;
+                         decryptedActualBankAccountSliced = ''"
+                  >{{ $t('bCancel') }}</v-btn>
                   <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                   <v-spacer></v-spacer>
                 </v-card-actions>
@@ -330,6 +332,11 @@ export default {
     return {
       bankAccountNumberIsEmpty: true,
       decryptedActualBankAccountSliced: '',
+      defaultEmployee: {
+        diasVacacionesPasado: 0,
+        vacacionesPasadoNoCaducan: 0,
+        diasVacacionesPresente: 0, diasVacacionesFuturo:0
+      },
       dialog: false,
       editedIndex: -1,
       editedItem: {},
@@ -343,12 +350,12 @@ export default {
       },
       futureHolidaysDaysTitle: '',
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '5%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'center', width: '15%' },
         { text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '15%' },
         { text: this.$t('lSurnames'), value: 'primerApellido', align: 'left', sortable: false, width: '10%' },
         { text: '', value: 'segundoApellido', align: 'left', sortable: false, width: '10%' },
         { text: this.$t('lEmail'), value: 'email', sortable: false, align: 'left', width: '20%' },
-        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'center', width: '30%' },
+        { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'center', width: '20%' },
         { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%' }
       ],
       holidaysDaysTitle: '',
@@ -371,8 +378,8 @@ export default {
     },
   },
   methods: {
-    getEmployees (actives) {
-      empleadosService.getAllEmployees(actives, originView)
+    getEmployees (active) {
+      empleadosService.getAllEmployees(active, originView)
           .then((response) => {
             console.log(response)
             this.employees = response.data
@@ -488,7 +495,8 @@ export default {
           })
           .catch((error) => {
             console.log(error)
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     updateEmployee (editedItem) {

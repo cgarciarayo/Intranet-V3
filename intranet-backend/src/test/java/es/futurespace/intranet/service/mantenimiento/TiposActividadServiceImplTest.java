@@ -4,7 +4,7 @@ import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.TipoActividadRepository;
+import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
@@ -34,17 +34,17 @@ import static org.mockito.Mockito.when;
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*", "jass"})
 @PrepareForTest({SecurityUtils.class, TipoActividadOnStartupCache.class, AuthoritiesConstants.class})
-public class TipoActividadServiceImplTest {
+public class TiposActividadServiceImplTest {
 
     private final static String NAME = "nombre";
     private final static String ID_CIA_USER = "idCiaUsuario";
     private final static Integer ID_TIPO_ACTIVIDAD = 0;
 
     @Mock
-    private TipoActividadRepository tipoActividadRepository;
+    private TiposActividadRepository tiposActividadRepository;
 
     @InjectMocks
-    TipoActividadServiceImpl tipoActividadService;
+    TiposActividadServiceImpl tiposActividadService;
 
     /**
      * Inicializa Mockito y carga las caches
@@ -70,7 +70,7 @@ public class TipoActividadServiceImplTest {
         // when
         Exception exception = null;
         try {
-            tipoActividadService.createTipoActividad(tiposActividad, ID_CIA_USER);
+            tiposActividadService.createTipoActividad(tiposActividad, ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -97,7 +97,7 @@ public class TipoActividadServiceImplTest {
         // when
         Exception exception = null;
         try {
-            tipoActividadService.createTipoActividad(tiposActividad, ID_CIA_USER);
+            tiposActividadService.createTipoActividad(tiposActividad, ID_CIA_USER);
         } catch (Exception t) {
             exception = t;
         }
@@ -122,11 +122,11 @@ public class TipoActividadServiceImplTest {
         tiposActividad.setIdCiaUsuarioAlta(1);
 
         when(tipoActividadOnStartupCache.getTipoActividadByName(any())).thenReturn(null);
-        when(tipoActividadRepository.save(tiposActividad)).thenReturn(tiposActividad);
+        when(tiposActividadRepository.save(tiposActividad)).thenReturn(tiposActividad);
         when(TipoActividadOnStartupCache.getInstance()).thenReturn(tipoActividadOnStartupCache);
 
         // when
-        CtTiposActividad createdTipoActividad = tipoActividadService.createTipoActividad(tiposActividad, ID_CIA_USER);
+        CtTiposActividad createdTipoActividad = tiposActividadService.createTipoActividad(tiposActividad, ID_CIA_USER);
 
         //then
         Assert.assertEquals(tiposActividad, createdTipoActividad);
@@ -149,7 +149,7 @@ public class TipoActividadServiceImplTest {
         // when
         Exception exception = null;
         try {
-            tipoActividadService.updateTipoActividad(tiposActividad, ID_CIA_USER);
+            tiposActividadService.updateTipoActividad(tiposActividad, ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -174,7 +174,7 @@ public class TipoActividadServiceImplTest {
         // when
         Exception exception = null;
         try {
-            tipoActividadService.updateTipoActividad(tiposActividad, ID_CIA_USER);
+            tiposActividadService.updateTipoActividad(tiposActividad, ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -200,10 +200,10 @@ public class TipoActividadServiceImplTest {
 
         when(tipoActividadOnStartupCache.getTipoActividadById(any())).thenReturn(tiposActividad);
         when(TipoActividadOnStartupCache.getInstance()).thenReturn(tipoActividadOnStartupCache);
-        when(tipoActividadRepository.findById(any())).thenReturn(Optional.of(tiposActividad));
+        when(tiposActividadRepository.findById(any())).thenReturn(Optional.of(tiposActividad));
 
         //When
-        CtTiposActividad updatedTiposActividad = tipoActividadService.updateTipoActividad(tiposActividad, ID_CIA_USER);
+        CtTiposActividad updatedTiposActividad = tiposActividadService.updateTipoActividad(tiposActividad, ID_CIA_USER);
 
         //then
         Assert.assertEquals(tiposActividad, updatedTiposActividad);
@@ -227,7 +227,7 @@ public class TipoActividadServiceImplTest {
         //when
         Exception exception = null;
         try {
-            tipoActividadService.bajaTipoActividad(tiposActividad.getIdTipoActividad(), ID_CIA_USER);
+            tiposActividadService.bajaTipoActividad(tiposActividad.getIdTipoActividad(), ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -257,12 +257,12 @@ public class TipoActividadServiceImplTest {
         empleado.setIdCiaEmpleado(1);
 
         when(tipoActividadOnStartupCache.getTipoActividadById(any())).thenReturn(tiposActividad);
-        when(tipoActividadRepository.saveAndFlush(tiposActividad)).thenReturn(tiposActividad);
+        when(tiposActividadRepository.saveAndFlush(tiposActividad)).thenReturn(tiposActividad);
         when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleado.getIdCiaEmpleado());
         when(TipoActividadOnStartupCache.getInstance()).thenReturn(tipoActividadOnStartupCache);
 
         //when
-        CtTiposActividad deletedTipoActividad= tipoActividadService.bajaTipoActividad(tiposActividad.getIdTipoActividad(), ID_CIA_USER);
+        CtTiposActividad deletedTipoActividad= tiposActividadService.bajaTipoActividad(tiposActividad.getIdTipoActividad(), ID_CIA_USER);
 
         //then
         Assert.assertEquals(deletedTipoActividad, tiposActividad);
@@ -279,10 +279,10 @@ public class TipoActividadServiceImplTest {
 
         tiposActividad.setNombre(NAME);
 
-        when(tipoActividadRepository.findTiposActividadActivos()).thenReturn(tiposActividadesList);
+        when(tiposActividadRepository.findTiposActividadActivos()).thenReturn(tiposActividadesList);
 
         //when
-        List<CtTiposActividad> listedTiposActividad = tipoActividadService.getTipoActividadActivas(ID_CIA_USER, true);
+        List<CtTiposActividad> listedTiposActividad = tiposActividadService.getTipoActividadActivas(ID_CIA_USER, true);
 
         //then
         Assert.assertEquals(listedTiposActividad, tiposActividadesList);
