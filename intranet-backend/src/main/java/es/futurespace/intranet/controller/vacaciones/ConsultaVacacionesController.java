@@ -10,6 +10,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.service.vacaciones.ConsultaVacacionesService;
 
@@ -64,6 +65,13 @@ public class ConsultaVacacionesController {
     private ConsultaVacacionesService consultaVacacionesService;
 
     @Autowired
+    private EmpleadosService empleadosService;
+
+    //TODO: Borrar al crear el servicio asociado
+    @Autowired
+    private EmpleadosRepository empleadosRepository;
+
+    @Autowired
     private EquiposTrabajoService equiposTrabajoService;
 
 
@@ -114,19 +122,35 @@ public class ConsultaVacacionesController {
     public ResponseEntity<String> getDiasVacacionesManager(@RequestParam String periodo, @RequestParam List<Integer> idsEmpleados){
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
         if ((!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.ADMIN) &&  !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.MANAGER))) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
         log.info("peticion a getDiasVacacionesManager, por el usuario {}", userLoggedIn);
         String[] fechas = periodo.split(" ");
 
-        if (null == fechas[0] || null == fechas[1])
+        Date fechaInicio = Date.valueOf(fechas[0]);
+        Date fechaFin = Date.valueOf(fechas[1]);
+
+        if (null == fechaInicio || null == fechaFin)
             return null;
 
-        List<EmEmpleados> empleados = consultaVacacionesService.getEmpleadosManager(idsEmpleados, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]));
+        List<EmEmpleados> empleadosDeManager;
 
-        if (!empleados.isEmpty()) {
-            return new ResponseEntity<>(String.valueOf(consultaVacacionesService.serializaDiasVacacionesManager(empleados)), HttpStatus.OK);
+        if( idsEmpleados == null || idsEmpleados.isEmpty()){
+            List <Integer> idsCiaMangerList = new ArrayList<>();
+            idsCiaMangerList.add(SecurityUtils.getCurrentUserUidCia());
+            empleadosDeManager = empleadosService.getAllActiveEmployeesOnDateRangeByManager
+                    (Date.valueOf(fechas[0]), Date.valueOf(fechas[1]),idsCiaMangerList);
+        } else {
+            empleadosDeManager = empleadosRepository.getAllActiveEmployeesOnDateRangeByIdCIa
+                    (idsEmpleados,fechaInicio,fechaFin);
+        }
+
+
+        if (!empleadosDeManager.isEmpty()) {
+            return new ResponseEntity<>(String.valueOf(consultaVacacionesService.serializaDiasVacacionesManager
+                    (empleadosDeManager)), HttpStatus.OK);
         }
         return null;
     }
@@ -260,6 +284,7 @@ public class ConsultaVacacionesController {
         List<EmPeticionesVacaciones> peticiones = consultaVacacionesService.getPeticionesVacacionesManager(periodo, idsEmpleados, estadoAbrev);
 
 
+        //TODO: Cambiar por el nuevo método del serviceImple de empleados
         List<EmEmpleados> empleados = consultaVacacionesService.getEmpleadosManager(idsEmpleados, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]));
 
 

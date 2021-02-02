@@ -29,10 +29,20 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllActiveEmployeesLimited();
 
+  /* Obtiene una lista de empleados activos (capados*) en el momento de la consulta
+   (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
+   */
   @Query(value = "SELECT NEW EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           "FROM EmEmpleados e WHERE e.fechaAltaCia <= :fechaFin AND (e.fechaBajaCia IS NULL" +
           " OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
   List<EmEmpleados> getAllActiveEmployeesOnDateRangeLimited(@Param("fechaInicio") Date fechaInicio,
+                                                            @Param("fechaFin") Date fechaFin);
+
+  // Obtiene una lista de empleados activos en un rango de fechas a partir del idCia
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaAltaCia <= :fechaFin " +
+          "AND (e.fechaBajaCia IS NULL OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
+  List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados,
+                                                            @Param("fechaInicio") Date fechaInicio,
                                                             @Param("fechaFin") Date fechaFin);
 
   // Obtiene un empleado por su idCia
@@ -83,6 +93,15 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                       @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
                       @Param("diasVacacionesFuturo") Integer diasVacacionesFuturo,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+  ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+  // Obtiene una lista con los empleados activos en un rango de fechas asociados a un manager
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND e.fechaAltaCia <= :fechaFin" +
+          " AND (e.fechaBajaCia IS NULL OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
+  List<EmEmpleados> findEmployeesByIdCiaManagerOnDateRange(@Param("fechaInicio")Date fechaInicio,
+                                                           @Param("fechaFin")Date fechaFin,
+                                                           @Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
   //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -159,9 +178,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "ORDER BY e.idCiaManager")
   List<Integer> findAllIdCiaManagersActive();
 
-  // Obtiene una lista de empleados activos filtrado por fecha
-  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:id) AND (e.fechaAltaCia < :fFin AND (e.fechaBajaCia > :fInicio OR e.fechaBajaCia IS NULL))")
-  List<EmEmpleados> getAllEmpleadosActiveByDate(@Param("id") List<Integer> id, @Param("fInicio") Date fInicio, @Param("fFin") Date fFin);
 
   ///////////////////////////////////////////// EQUIPO DE TRABAJO \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +

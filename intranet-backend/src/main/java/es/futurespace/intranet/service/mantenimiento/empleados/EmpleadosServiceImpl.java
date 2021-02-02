@@ -327,6 +327,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
+                                                                        List<Integer> idsCiaManagers){
+
+        List<EmEmpleados> empleadosDeManager;
+
+        empleadosDeManager = empleadosRepository.findEmployeesByIdCiaManagerOnDateRange
+                (fechaInicio, fechaFin, idsCiaManagers);
+
+
+        return empleadosDeManager;
+    }
+
 
 
     /**
