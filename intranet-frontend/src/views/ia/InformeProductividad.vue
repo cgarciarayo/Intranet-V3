@@ -58,7 +58,8 @@
                   label="Proyectos"
                   v-model="projectsIdsSelected"
                   append-icon="mdi-magnify"
-                  :disabled="!activeFilters"
+                  disabled
+                  placeholder="DESACTIVADO - filtro pendiente de refactor"
               >
               </v-text-field>
             </v-col>

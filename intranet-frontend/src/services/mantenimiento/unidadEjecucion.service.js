@@ -26,7 +26,7 @@ function getEU (active) {
 function  getAllActiveExecutionUnitsOnDateRange (startDate, endDate) {
   return AXIOS({
     method: 'get',
-    url: '/api//unidadesEjecucion/activas/rangoFechas',
+    url: '/api/unidadesEjecucion/activas/rangoFechas',
     params: { fechaInicio: startDate, fechaFin: endDate },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
