@@ -273,9 +273,9 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
                 objetoEmpleado.put(APELLIDO2, empleado.getSegundoApellido());
 
               //pendiente de desarrollo
-               /* objetoEmpleado.put(NOMBREM, empleado.getEmpleadoResponsable().getNombre());
-                objetoEmpleado.put(APELLIDO1M, empleado.getEmpleadoResponsable().getPrimerApellido());
-                objetoEmpleado.put(APELLIDO2M, empleado.getEmpleadoResponsable().getSegundoApellido());*/
+                objetoEmpleado.put(NOMBREM, empleado.getManager().getNombre());
+                objetoEmpleado.put(APELLIDO1M, empleado.getManager().getPrimerApellido());
+                objetoEmpleado.put(APELLIDO2M, empleado.getManager().getSegundoApellido());
 
                 objetoEmpleado.put("diasPasado", empleado.getDiasVacacionesPasado());
                 objetoEmpleado.put("diasPressente", empleado.getDiasVacacionesPresente());

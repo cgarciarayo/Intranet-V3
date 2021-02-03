@@ -23,15 +23,15 @@ public interface ConsultaVacacionesService {
 
      List<EmPeticionesVacaciones> getPeticionesVacacionesManager(@RequestParam String periodo,
                                                                       @RequestParam List<Integer> idsEmpleados,
-                                                                      @RequestParam char estadoAbrev);
+                                                                      @RequestParam char estadoAbrev) ;
 
     List<EmEmpleados> getEmpleadosManager(List<Integer> idsEmpleados, Date fIni, Date fFin);
 
     JSONObject serializaPeticionVacaciones(List<EmPeticionesVacaciones> peticiones, Date fInicio, Date fFin);
 
-    ModelAndView RetornarModelAndView(String periodo, List<EmPeticionesVacaciones> peticiones, char estadoAbrev);
+    ModelAndView RetornarModelAndView(String periodo, List<EmPeticionesVacaciones> peticiones, char estadoAbrev) ;
 
-    JSONObject serializaDiasVacacionesManager(List<EmEmpleados> empleados);
+    JSONObject serializaDiasVacacionesManager(List<EmEmpleados> empleados) throws IntranetException;
 
     JSONObject serializaPeticionVacacionesPL(List<EmPeticionesVacaciones> peticiones, List<PrEquiposTrabajo> proyectosEmpleados, java.sql.Date fInicio, java.sql.Date fFin);
 

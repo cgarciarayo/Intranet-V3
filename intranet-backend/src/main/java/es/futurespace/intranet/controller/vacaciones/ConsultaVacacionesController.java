@@ -15,6 +15,7 @@ import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.service.vacaciones.ConsultaVacacionesService;
 
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
@@ -119,14 +120,15 @@ public class ConsultaVacacionesController {
     /*********** DIAS DE VACACIONES DE EMPLEADOS **********/
     @GetMapping(value = "/consulta/getDiasVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> getDiasVacacionesManager(@RequestParam String periodo, @RequestParam List<Integer> idsEmpleados){
+    public ResponseEntity<String> getDiasVacacionesManager(@RequestParam String periodo, @RequestParam List<Integer> idsCiaEmpleados){
 
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         if ((!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.ADMIN) &&  !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.MANAGER))) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
-        log.info("peticion a getDiasVacacionesManager, por el usuario {}", userLoggedIn);
+        log.info("Requiest  getDiasVacacionesManager, by user {}", userLoggedIn);
         String[] fechas = periodo.split(" ");
 
         Date fechaInicio = Date.valueOf(fechas[0]);
@@ -136,21 +138,37 @@ public class ConsultaVacacionesController {
             return null;
 
         List<EmEmpleados> empleadosDeManager;
+        try {
+            if (idsCiaEmpleados == null || idsCiaEmpleados.isEmpty()) {
+                List<Integer> idsCiaMangerList = new ArrayList<>();
+                idsCiaMangerList.add(SecurityUtils.getCurrentUserUidCia());
+                log.info("Requiest  getAllActiveEmployeesOnDateRangeByManager, by user {}", userLoggedIn);
+                empleadosDeManager = empleadosService.getAllActiveEmployeesOnDateRangeByManager
+                        (Date.valueOf(fechas[0]), Date.valueOf(fechas[1]), idsCiaMangerList);
+            } else {
+                log.info("Requiest  getAllActiveEmployeesOnDateRangeByIdCIa with a list of idCia, by user {}", userLoggedIn);
+                empleadosDeManager = empleadosService.getAllActiveEmployeesOnDateRangeByIdCIa
+                        (idsCiaEmpleados, fechaInicio, fechaFin);
+            }
 
-        if( idsEmpleados == null || idsEmpleados.isEmpty()){
-            List <Integer> idsCiaMangerList = new ArrayList<>();
-            idsCiaMangerList.add(SecurityUtils.getCurrentUserUidCia());
-            empleadosDeManager = empleadosService.getAllActiveEmployeesOnDateRangeByManager
-                    (Date.valueOf(fechas[0]), Date.valueOf(fechas[1]),idsCiaMangerList);
-        } else {
-            empleadosDeManager = empleadosRepository.getAllActiveEmployeesOnDateRangeByIdCIa
-                    (idsEmpleados,fechaInicio,fechaFin);
-        }
 
+            if (!empleadosDeManager.isEmpty()) {
+                return new ResponseEntity<>(String.valueOf(consultaVacacionesService.serializaDiasVacacionesManager
+                        (empleadosDeManager)), HttpStatus.OK);
+            }
+        }catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
 
-        if (!empleadosDeManager.isEmpty()) {
-            return new ResponseEntity<>(String.valueOf(consultaVacacionesService.serializaDiasVacacionesManager
-                    (empleadosDeManager)), HttpStatus.OK);
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
         return null;
     }

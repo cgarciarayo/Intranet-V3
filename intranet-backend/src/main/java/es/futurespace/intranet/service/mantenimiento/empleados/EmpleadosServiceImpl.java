@@ -302,6 +302,22 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
+    @Override
+    public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin) {
+        try {
+            List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployeesOnDateRangeByIdCIa(idsCiaEmpleados, fechaInicio, fechaFin);
+            System.out.println(empleados);
+            log.debug("[{}] empleados.size = {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    empleados.size());
+            return empleados;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
 
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
