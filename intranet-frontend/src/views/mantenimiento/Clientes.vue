@@ -57,7 +57,7 @@
                         <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.cif"
-                              :rules="[rules.validations.alphanumeric, rules.maxLength9]"
+                              :rules="[rules.validations.cif]"
                               :label="$t('lCif')"
                               type="text"
                           ></v-text-field>
@@ -121,7 +121,7 @@
                         <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.telefono1"
-                              :rules="[rules.validations.alphanumericPlus, rules.maxLength12]"
+                              :rules="[rules.validations.phoneNumber]"
                               :label="$t('lPhoneNumber1')"
                               type="text"
                           ></v-text-field>
@@ -129,7 +129,7 @@
                         <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.telefono2"
-                              :rules="[rules.validations.alphanumericPlus, rules.maxLength12]"
+                              :rules="[rules.validations.phoneNumber]"
                               :label="$t('lPhoneNumber2')"
                               type="text"
                           ></v-text-field>
@@ -137,7 +137,7 @@
                         <v-col cols="2">
                           <v-text-field
                               v-model.trim="editedItem.fax"
-                              :rules="[rules.validations.alphanumericPlus, rules.maxLength12]"
+                              :rules="[rules.validations.phoneNumber]"
                               :label="$t('lFaxNumber')"
                               type="text"
                           ></v-text-field>
@@ -145,7 +145,7 @@
                         <v-col cols="6">
                           <v-text-field
                               v-model.trim="editedItem.web"
-                              :rules="[rules.maxLength100]"
+                              :rules="[rules.validations.web]"
                               :label="$t('lWeb')"
                               type="text"
                           ></v-text-field>
@@ -278,15 +278,10 @@ export default {
         maxLength30: value => {
           return (!value || (value) && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
         },
-        maxLength12: value => {
-          return (!value || (value) && (value.trim().length <= 12)) || this.$t('lMaxLengthDefault')
-        },
-        maxLength9: value => {
-          return (!value || (value) && (value.trim().length <= 9)) || this.$t('lMaxLengthDefault')
-        },
         maxLength5: value => {
           return (!value || (value) && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
         },
+
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),

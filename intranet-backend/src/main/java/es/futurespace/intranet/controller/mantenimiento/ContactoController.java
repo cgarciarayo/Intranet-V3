@@ -212,7 +212,7 @@ public class ContactoController {
 			method= RequestMethod.DELETE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	// @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-	public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto, @RequestParam("idCliente") long idCliente) throws IntranetException {
+	public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto, @RequestParam("idCliente") Integer idCliente) throws IntranetException {
 		// Comprobamos el usuario en sesion
 		EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
 		if(empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado()== null ){

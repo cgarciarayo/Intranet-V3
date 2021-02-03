@@ -193,6 +193,8 @@ const messages = {
     lUEFilter: 'Filtre por Descripción de Unidad de Ejecución',
     lUrl: 'URL',
     lUser: 'Usuario',
+    lInvalidCIF: 'CIF introducido incorrecto',
+    lInvalidContactNumber: 'Numero de contacto incorrecto',
     lValue: 'Valor',
     lVersion:'Version',
     lWarrantyDate:'Fecha Garantia',

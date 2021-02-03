@@ -232,6 +232,7 @@
 import { solicitudVacacionesService } from '@/services/vacaciones/solicitudVacaciones.service'
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   components: {
@@ -313,7 +314,8 @@ export default {
             this.getVacationRequests()
           })
           .catch((error) => {
-            this.showErrorMessage()
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     deleteVacationRequest(){
@@ -324,7 +326,8 @@ export default {
             this.getVacationRequests()
           })
           .catch((error) => {
-            this.showErrorMessage()
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     getVacationRequests () {
@@ -335,7 +338,8 @@ export default {
           this.loadingData = false
         })
         .catch((error) => {
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     getTotalVacationDays () {
@@ -345,8 +349,8 @@ export default {
           this.totalVacationDays = response.data
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     getExpentVacationDays () {
@@ -357,8 +361,8 @@ export default {
           this.expentVacationDays = response.data
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     getVacationCalendar () {
@@ -368,8 +372,8 @@ export default {
             this.showCalendar = true
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     paintVacationCalendar(diasFestivos, solicitudesVacaciones){
@@ -444,13 +448,6 @@ export default {
         } else if (result.isDismissed) {
           Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
         }
-      })
-    },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
       })
     },
     showSuccessMessage (message) {

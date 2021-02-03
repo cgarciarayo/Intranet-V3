@@ -31,6 +31,24 @@ const numericRegex = /^[0-9]*$/
 const probabilityRegex = /^[0-9]+%$/
 
 /**
+ * Spanish CIF regex (Codigo de Identificacion Fiscal)
+ * @type {RegExp}
+ */
+const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/
+
+/**
+ * Phone number and fax regex. Accepts '+', ' ', '-'
+ * @type {RegExp}
+ */
+const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/
+
+/**
+ * Url regex
+ * @type {RegExp}
+ */
+const webRegex = /[(http(s)?):\/\/(www\.)?a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)/
+
+/**
  * Returns the strength of the given password
  * @param p the password to check its strength
  * @return {number} the strength of the password
@@ -106,7 +124,11 @@ const validations = {
     notBeforeCurrentDate: (value, dirty) => (!dirty || checkDate(value)) || i18n.t('lDateBeforeCurrent'),
     notBeforeCurrentTime: (time, date, dirty) => (!dirty || checkTime(time, date)) || i18n.t('lTimeBeforeCurrent'),
     noNegativeValue: value => ((!value || (value) && (value >= 0))) || i18n.t('lNoNegativeValue'),
-    requiredNumeric: value => value !== null || i18n.t('lRequired')
+    requiredNumeric: value => value !== null || i18n.t('lRequired'),
+    cif: value => (cifRegex.test(value)) || i18n.t('lInvalidCIF'),
+    phoneNumber: value => (phoneNumberRegex.test(value)) && (value.length <= 13) || i18n.t('lInvalidContactNumber'),
+    web: value => (webRegex.test(value)) && (value.length <= 100) || i18n.t('lInvalidUrl')
+
 }
 
 export default validations

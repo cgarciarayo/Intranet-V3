@@ -183,6 +183,8 @@ const messages = {
     lUEFilter: 'Filter by Excecution Unit',
     lUrl: 'URL',
     lUser: 'User',
+    lInvalidCIF: 'Invalid CIF',
+    lInvalidContactNumber: 'Invalid contact number',
     lValue: 'Value',
     lVersion:'Version',
     lWarrantyDate:'Warranty Date',
