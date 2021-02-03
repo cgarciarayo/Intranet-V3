@@ -1,24 +1,18 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import es.futurespace.intranet.controller.proyectos.ProyectosEmpleadosResource;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.service.vacaciones.ConsultaVacacionesService;
-
+import es.futurespace.intranet.service.vacaciones.PeticionesVacacionesService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -27,11 +21,10 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.inject.Inject;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * REST controller for managing EM_PETICIONES_VACACIONES.
@@ -39,28 +32,8 @@ import java.util.*;
 @RestController
 @RequestMapping("/api")
 public class ConsultaVacacionesController {
-    private static final Logger log = FsLogManager.getLogger(PeticionesVacacionesController.class);
+    private static final Logger log = FsLogManager.getLogger(ConsultaVacacionesController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String EMPLOYEES = "EmEmpleados";
-
-    /* Constantes de clase */
-    private static final String NOMBRE = "nombre";
-    private static final String APELLIDO1 = "apellido1";
-    private static final String APELLIDO2 = "apellido2";
-    private static final String PROYECTOS = "proyectos";
-    private static final String FINICIO = "fechaInicio";
-    private static final String FFIN = "fechaFin";
-    private static final String DESCRIPCION = "descripcion";
-    private static final String EMPLEADOS = "empleados";
-    private static final String VALORES = "valores";
-    private static final String ERRORJSON = "Error al parsear un JSON";
-    private static final String CLIENTE = "cliente";
-    private static final String NOMBREM = "nombreM";
-    private static final String APELLIDO1M = "apellido1M";
-    private static final String APELLIDO2M = "apellido2M";
-    private static final String ESTADO = "estado";
-
-
 
     @Autowired
     private ConsultaVacacionesService consultaVacacionesService;
@@ -68,9 +41,9 @@ public class ConsultaVacacionesController {
     @Autowired
     private EmpleadosService empleadosService;
 
-    //TODO: Borrar al crear el servicio asociado
     @Autowired
-    private EmpleadosRepository empleadosRepository;
+    private PeticionesVacacionesService peticionesVacacionesService;
+
 
     @Autowired
     private EquiposTrabajoService equiposTrabajoService;
@@ -80,29 +53,58 @@ public class ConsultaVacacionesController {
      *
      * @param periodo Rango de fecha el cual el usuario desea consultar
      * @param idsCiaEmpleados Empleado o lista de empleado que se desea que consultar
-     * @param idsEmpleadosManager Contiene el id del manager en caso de que se desee consutlar por manager
-     * @param estadoAbrev Estado en que se encuentran las vacaciones que se desean consultar  ejemplo: aprovado, pendiente etc
+     * @param idsCiaManagers Contiene el id del manager en caso de que se desee consutlar por manager
+     * @param estadoDevacacionesAbreviado Estado en que se encuentran las vacaciones que se desean consultar  ejemplo: aprovado, pendiente etc
      * @return vacanciones consultadas
      */
     @GetMapping(value = "/consulta/getPeticionesVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> getPeticionesVacacionesString(@RequestParam String periodo,
                                                                 @RequestParam List<Integer> idsCiaEmpleados,
-                                                                @RequestParam List<Integer> idsEmpleadosManager,
-                                                                @RequestParam char estadoAbrev) {
-        //Si el usuario logueado no tiene rol de admin, devuelve error acceso denegado
+                                                                @RequestParam List<Integer> idsCiaManagers,
+                                                                @RequestParam char estadoDevacacionesAbreviado) {
+
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<EmPeticionesVacaciones> peticiones = new ArrayList<>();
 
+        //Si el usuario logueado no tiene rol de admin, devuelve error acceso denegado
         if ((!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.ADMIN) &&  !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.DIRECTOR))) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
+
         String[] fechas = periodo.split(" ");
         if (null == fechas[0] || null == fechas[1])
             return null;
-
+        Date fechaInicio = Date.valueOf(fechas[0]);
+        Date fechaFin = Date.valueOf(fechas[1]);
+        log.info("Requiest  getPeticionesVacaciones (administrator), by user {}", userLoggedIn);
         try{
-            List<EmPeticionesVacaciones> peticiones = consultaVacacionesService.getPeticionesVacaciones(periodo, idsCiaEmpleados, idsEmpleadosManager, estadoAbrev);
+            List<Long> idsEstados = consultaVacacionesService.getIdsEstadosDeVacaciones(estadoDevacacionesAbreviado); /* recuperamos los codigos de estado para la contulta */
+
+            if(!idsCiaEmpleados.isEmpty()){  //Si la consulta en en funcion de los empleados
+                log.info("Requiest vacations by employees findPeticionesByDateAndByEmployees, by user {}", userLoggedIn);
+                peticiones.addAll(peticionesVacacionesService.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados,userLoggedIn));
+
+            } else if(!idsCiaManagers.isEmpty()){ //Si se ha seleccionado uno o varios manager  en el filtro
+
+                log.info("Requiest vacations by Mananger findIdsCiaEmpleadoManagerByIdCiaManager, by user {}", userLoggedIn);
+                List<Integer> idsCiaEmpleadosaConsultar;
+                //Carga empleados de manager a consultar
+                idsCiaEmpleadosaConsultar= empleadosService.findIdsCiaEmpleadoManagerByIdCiaManager(idsCiaManagers);
+
+                if(!idsCiaEmpleadosaConsultar.isEmpty()) { //Si los manager tienen empleados asociados
+                    log.info("Requiest vacations by Mananger findIdsCiaEmpleadoManagerByIdCiaManager only in case " +
+                            "if has ids Cia of Employees, by user {}", userLoggedIn);
+
+                    peticiones.addAll(peticionesVacacionesService.findPeticionesByDateAndByEmployees
+                            (idsCiaEmpleadosaConsultar, fechaInicio, fechaFin, idsEstados,userLoggedIn)); //Carga las peticiones de los empleados cargados anteriormente
+                }
+            }
+            else{ //En el caso de no seleccionar ningún filtro, carga los datos de todos los empleados
+                peticiones.addAll(peticionesVacacionesService.findAllPeticionesOfAllEmployeesByDate(fechaInicio, fechaFin, idsEstados,userLoggedIn));
+            }
+
             if (!peticiones.isEmpty()) {
                 return new ResponseEntity<>(String.valueOf(consultaVacacionesService.serializaPeticionVacaciones(peticiones, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]))), HttpStatus.OK);
             }
@@ -117,7 +119,13 @@ public class ConsultaVacacionesController {
     }
 
 
-    /*********** DIAS DE VACACIONES DE EMPLEADOS **********/
+
+    /**
+     * *********** DIAS DE VACACIONES DE EMPLEADOS DEL MANANGER **********
+     * @param periodo RANGO DE FECHAS QUE SE DESEA CONSULTAR
+     * @param idsCiaEmpleados Lista de empleados del manager que se desea consultar (solo si ha seleccionado uno o algono)
+     * @return retorna un objeto json con los dias de vacaciones
+     */
     @GetMapping(value = "/consulta/getDiasVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> getDiasVacacionesManager(@RequestParam String periodo, @RequestParam List<Integer> idsCiaEmpleados){

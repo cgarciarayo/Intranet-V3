@@ -78,25 +78,25 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
 
     /**
      *
-     * @param periodo
-     * @param idsCiaEmpleados
-     * @param idsEmpleadosManager
-     * @param estadoAbrev
-     * @return
+     * @param periodo Rango de fechas que se desea consultar
+     * @param idsCiaEmpleados id cia de los emepleados si se desea consultar por empleado
+     * @param idsEmpleadosManager id cia de los managers si se desea consultar por manager
+     * @param estadoAbrev Estado en el que se encuentran las vacaciones (aprobadas, pendiente, etc)
+     * @return Retorna un objeto json con los datos consultados
      */
     @Override
     public List<EmPeticionesVacaciones> getPeticionesVacaciones(String periodo, List<Integer> idsCiaEmpleados, List<Integer> idsEmpleadosManager, char estadoAbrev) throws IntranetException {
         checkDateNullOrEmpty(periodo);
 
         String[] fechas = periodo.split(" ");
-        Date fInicio = Date.valueOf(fechas[0]);
-        Date fFin = Date.valueOf(fechas[1]);
+        Date fechaInicio = Date.valueOf(fechas[0]);
+        Date fechaFin = Date.valueOf(fechas[1]);
 
         List<EmPeticionesVacaciones> peticiones = new ArrayList<>();
         List<Integer> idsEmpleadosaConsultar = new ArrayList<>();
-        List<Long> idsEstados = getIdsEstados(estadoAbrev); /* recuperamos los codigos de estado para la contulta */
+        List<Long> idsEstados = getIdsEstadosDeVacaciones(estadoAbrev); /* recuperamos los codigos de estado para la contulta */
 
-       if(fInicio == null && fFin == null ) {
+       if(fechaInicio == null && fechaFin == null ) {
            try {
                throw new IntranetException(ErroresEnum.RANGE_PERIOT_NULL);
            } catch (IntranetException e) {
@@ -106,17 +106,17 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
        try{
 
            if(!idsCiaEmpleados.isEmpty()){  //Si hay filtro de empleados
-               peticiones.addAll(peticionesVacacionesRepository.findPeticionesPorFechasYEmpleados(idsCiaEmpleados, fInicio, fFin, idsEstados));
+               peticiones.addAll(peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados));
 
            } else if(!idsEmpleadosManager.isEmpty()){ //Si se ha seleccionado uno o varios manager  en el filtro
                 idsEmpleadosaConsultar.addAll(empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idsEmpleadosManager)); //Carga empleados de manager a consultar
                 if(!idsEmpleadosaConsultar.isEmpty()) { //Si los manager tienen empleados asociados
-                   peticiones.addAll(peticionesVacacionesRepository.findPeticionesPorFechasYEmpleados
-                           (idsEmpleadosaConsultar, fInicio, fFin, idsEstados)); //Carga las peticiones de los empleados cargados anteriormente
+                   peticiones.addAll(peticionesVacacionesRepository.findPeticionesByDateAndByEmployees
+                           (idsEmpleadosaConsultar, fechaInicio, fechaFin, idsEstados)); //Carga las peticiones de los empleados cargados anteriormente
                }
            }
            else{ //En el caso de no seleccionar ningún filtro, carga los datos de todos los empleados
-               peticiones.addAll(peticionesVacacionesRepository.findPeticionesPorFechas(fInicio, fFin, idsEstados));
+               peticiones.addAll(peticionesVacacionesRepository.findAllPeticionesOfAllEmployeesByDate(fechaInicio, fechaFin, idsEstados));
            }
        } catch (Exception e) {
            log.error(LOG_ERROR_RESPONSE,  e.getClass().getSimpleName(), e.getMessage());
@@ -145,7 +145,7 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
         Date fInicio = Date.valueOf(fechas[0]);
         Date fFin = Date.valueOf(fechas[1]);
         /*revisar codigo*/
-        List<Long> idsEstados = getIdsEstados(estadoAbrev);
+        List<Long> idsEstados = getIdsEstadosDeVacaciones(estadoAbrev);
 
         if (null == fechas[0] || null == fechas[1])
             return Collections.emptyList();
@@ -153,7 +153,7 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
 
         List<EmPeticionesVacaciones> peticiones = new ArrayList<>();
         if(!idsEmpleados.isEmpty()) {
-            peticiones = peticionesVacacionesRepository.findPeticionesPorFechasYEmpleados(idsEmpleados, fInicio, fFin, idsEstados);
+            peticiones = peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmpleados, fInicio, fFin, idsEstados);
         }
 
         return peticiones;
@@ -170,7 +170,7 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
         List<Integer> idsEmpManager = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idsEmpleados);
 
 
-        List<Long> idsEstados = getIdsEstados(estadoAbrev);
+        List<Long> idsEstados = getIdsEstadosDeVacaciones(estadoAbrev);
 
         if (null == fechas[0] || null == fechas[1])
             return Collections.emptyList();
@@ -181,7 +181,7 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
 
         List<EmPeticionesVacaciones> auxPeticiones = new ArrayList<>();
         if(!idsEmp.isEmpty()){
-            auxPeticiones = peticionesVacacionesRepository.findPeticionesPorFechasYEmpleados(idsEmp, fInicio, fFin, idsEstados);
+            auxPeticiones = peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmp, fInicio, fFin, idsEstados);
         }
 
         List<EmPeticionesVacaciones> peticiones = filtrarPeticiones(auxPeticiones);
@@ -261,7 +261,6 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
         JSONObject objetoEmpleados = new JSONObject();
 
         try {
-            // en el objeto devolvere la info preparada para imprimir: proyecto, empleados y pet. vacaciones por cada empleado
             JSONArray arrayEmpleados = new JSONArray();
 
             for (EmEmpleados empleado : empleados) {
@@ -272,7 +271,7 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
                 objetoEmpleado.put(APELLIDO1, empleado.getPrimerApellido());
                 objetoEmpleado.put(APELLIDO2, empleado.getSegundoApellido());
 
-              //pendiente de desarrollo
+
                 objetoEmpleado.put(NOMBREM, empleado.getManager().getNombre());
                 objetoEmpleado.put(APELLIDO1M, empleado.getManager().getPrimerApellido());
                 objetoEmpleado.put(APELLIDO2M, empleado.getManager().getSegundoApellido());
@@ -517,8 +516,8 @@ public class ConsultaVacacionesServiceImpl implements ConsultaVacacionesService 
         return objetoPeticiones;
     }
 
-
-    private List<Long> getIdsEstados(char estadoAbrev){
+    @Override
+    public List<Long> getIdsEstadosDeVacaciones(char estadoAbrev){
         List<Long> idsEstados = new ArrayList<>();
 
         /* recuperamos los codigos de estado para la contulta */

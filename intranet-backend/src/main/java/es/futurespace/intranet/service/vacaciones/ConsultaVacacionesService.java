@@ -36,4 +36,6 @@ public interface ConsultaVacacionesService {
     JSONObject serializaPeticionVacacionesPL(List<EmPeticionesVacaciones> peticiones, List<PrEquiposTrabajo> proyectosEmpleados, java.sql.Date fInicio, java.sql.Date fFin);
 
     JSONObject serializaPeticionVacacionesManager(List<EmPeticionesVacaciones> peticiones, java.sql.Date fInicio, java.sql.Date fFin);
+
+    List<Long> getIdsEstadosDeVacaciones(char estadoDevacacionesAbreviado);
 }
