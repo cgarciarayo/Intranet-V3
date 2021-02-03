@@ -4,7 +4,7 @@ package es.futurespace.intranet.service.vacaciones;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.vacaciones.EmEstadosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -77,7 +77,7 @@ public class ConsultaVacacionesServiceImplTest {
         Date fechaAlta=Date.valueOf("2019-03-22");
 
         EmPeticionesVacaciones emPeticionesVacaciones = new EmPeticionesVacaciones();
-        EmEstadosVacaciones emEstadosVacaciones = new EmEstadosVacaciones();
+        CtEstadosVacaciones emEstadosVacaciones = new CtEstadosVacaciones();
         emEstadosVacaciones.setEstado("D");
         emEstadosVacaciones.setIdEstadoVacaciones(18);
         emEstadosVacaciones.setDescripcion("Disfrutado");

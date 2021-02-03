@@ -26,9 +26,7 @@ public class EmPeticionesVacaciones implements Serializable {
     @ManyToOne
     @JoinColumn(name = "idEstadoVacaciones",
             referencedColumnName = "idEstadoVacaciones", insertable = false, updatable = false)
-    private EmEstadosVacaciones estadoVacaciones;
-
-
+    private CtEstadosVacaciones estadoVacaciones;
 
     @ManyToOne
     @JoinColumn(name = "idCiaEmpleado",
@@ -44,10 +42,6 @@ public class EmPeticionesVacaciones implements Serializable {
     @Type(type = "string")
     @Column(name = "descripcion", length = 300)
     private String descripcion;
-
-    @Type(type = "string")
-    @Column(name = "proyectosAsignados", length = 300)
-    private String proyectosAsignados;
 
     @Column(name = "fechaAlta")
     private java.util.Date fechaAlta;
@@ -87,11 +81,11 @@ public class EmPeticionesVacaciones implements Serializable {
         this.idEstadoVacaciones = idEstadoVacaciones;
     }
 
-    public EmEstadosVacaciones getEstadoVacaciones() {
+    public CtEstadosVacaciones getEstadoVacaciones() {
         return estadoVacaciones;
     }
 
-    public void setEstadoVacaciones(EmEstadosVacaciones estadoVacaciones) {
+    public void setEstadoVacaciones(CtEstadosVacaciones estadoVacaciones) {
         this.estadoVacaciones = estadoVacaciones;
     }
 
@@ -151,14 +145,6 @@ public class EmPeticionesVacaciones implements Serializable {
         this.descripcion = descripcion;
     }
 
-    public String getProyectosAsignados() {
-        return proyectosAsignados;
-    }
-
-    public void setProyectosAsignados(String proyectosAsignados) {
-        this.proyectosAsignados = proyectosAsignados;
-    }
-
     public EmEmpleados getEmpleado() { return empleado;  }
 
     public void setEmpleado(EmEmpleados empleado) { this.empleado = empleado; }
@@ -168,12 +154,12 @@ public class EmPeticionesVacaciones implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmPeticionesVacaciones that = (EmPeticionesVacaciones) o;
-        return Objects.equals(idPeticionesVacaciones, that.idPeticionesVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(descripcion, that.descripcion) && Objects.equals(proyectosAsignados, that.proyectosAsignados);
+        return Objects.equals(idPeticionesVacaciones, that.idPeticionesVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(descripcion, that.descripcion);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPeticionesVacaciones, idCiaEmpleado, idEstadoVacaciones, estadoVacaciones, fechaInicio, fechaFin, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, descripcion, proyectosAsignados);
+        return Objects.hash(idPeticionesVacaciones, idCiaEmpleado, idEstadoVacaciones, estadoVacaciones, fechaInicio, fechaFin, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, descripcion);
     }
 
     @Override
@@ -190,7 +176,6 @@ public class EmPeticionesVacaciones implements Serializable {
                 ", fechaModi=" + fechaModi +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 ", descripcion='" + descripcion + '\'' +
-                ", proyectosAsignados='" + proyectosAsignados + '\'' +
                 '}';
     }
 }
