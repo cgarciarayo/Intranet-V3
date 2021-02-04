@@ -94,6 +94,7 @@ const messages = {
     lInitialMonth: 'Intial Month',
     lIntranetCard: 'Intranet Card',
     lInvalidForm: 'Invalid Form',
+    lInvalidUrl: 'Invalid URL',
     lKey: 'Key',
     lLeavingDate: 'Leaving Date',
     lLoading: 'Loading... Please wait',

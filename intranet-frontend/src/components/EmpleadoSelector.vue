@@ -121,7 +121,10 @@ export default {
         this.afterSelectionEmpleado[0] = this.selectedEmpleado[0]
       }
       else {
-        this.$emit('save', this.selectedEmpleado)
+        let realSelectedEmpleado = [], i
+        for(i = 0; i < this.selectedEmpleado.length - 1; i++) // Get all elements except the last
+          realSelectedEmpleado.push(this.selectedEmpleado[i])
+        this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
       }
       this.selectedEmpleado = this.defaultEmpleado

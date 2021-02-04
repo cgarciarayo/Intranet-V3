@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -9,10 +10,9 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import es.futurespace.intranet.utils.ValidationService;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 /**
  * Esta clase contiene los métodos para la gestión de las operaciones relacionadas con los fichajes
@@ -182,5 +182,23 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
         return fichajesPausa;
     }
+
+    /*SERVICIOS DE CONSULTA FICHAJES*/
+
+    @Override
+    public Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
+        Map<Integer, List<AcFichajes>> result = new HashMap<>();
+        if(ValidationService.isDateAfterOrEqualToday(fechaInicio))
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
+        if(ValidationService.hasRepeatedElements(idList))
+            throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
+        for(Integer id : idList){
+            log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
+            result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(fechaInicio, fechaFin, id));
+        }
+        return result;
+    }
+
+
 
 }

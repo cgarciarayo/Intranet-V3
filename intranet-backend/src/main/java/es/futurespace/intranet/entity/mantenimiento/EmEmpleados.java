@@ -415,7 +415,7 @@ public class EmEmpleados implements Serializable {
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
 				", fechaModi=" + fechaModi +
 				", idCiaUsuarioModi=" + idCiaUsuarioModi +
-				", manager=" + manager +
+				//", manager=" + manager +
 				", oficina=" + oficina +
 				", puesto=" + puesto +
 				", authorities=" + authorities +

@@ -103,6 +103,7 @@ const messages = {
     lInitialMonth: 'Mes de Inicio',
     lIntranetCard: 'Tarjeta Intranet',
     lInvalidForm: 'Campo Inválido',
+    lInvalidUrl: 'URL Inválida',
     lKey: 'Clave',
     lLeavingDate: 'Fecha de baja',
     lLoading: 'Cargando... Por favor, espere',

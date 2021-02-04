@@ -1,6 +1,8 @@
 package es.futurespace.intranet.controller.fichajes;
 
+import es.futurespace.intranet.config.IntranetProperties;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -10,19 +12,19 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.PostConstruct;
 import java.sql.Time;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 
 @Controller
@@ -300,6 +302,53 @@ public class FichajesController {
 
         return new ResponseEntity<>(tiemposPausa,httpStatus);
 
+    }
+
+    /***** FUNCIONES CONSULTA DE FICHAJES *****/
+
+    /**
+     * GET (POST para que funcione) /fichajes
+     * PARAMS: Fechas de inicio y fin de los fichajes
+     * DATA: Lista de idCiaEmpleado de los empleados de los que coger fichajes
+     * RETURNS: Metodo que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
+     *
+     */
+    @PostMapping(value = "/fichajes",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllFichajesByIdCia(@RequestBody List<Integer> listaIds,
+                                                                                @RequestParam Long fechaInicio, @RequestParam Long fechaFin){
+        try {
+            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
+            if (idCiaUserLogged == null) {
+                throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            }
+            log.info("[{}] {} Consulta de los fichajes de empleado {}", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET, listaIds.toString());
+            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
+        }catch(IntranetException ie){
+            return handleException(ie);
+        }
+    }
+
+    private ResponseEntity handleException(IntranetException intranetException){
+        HttpStatus httpStatus;
+        if(intranetException.getErrorKey().equals(ErroresEnum.REPEATED_EMPLOYEES_IDS.getCode()) ||
+                intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_ACTUAL.getCode())) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
+                    intranetException.getDefaultMessage())).body(null);
+            // We catch the exception
+        }
+        else if(intranetException.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOT_FOUND.getCode()) ||
+                intranetException.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE)) {
+            httpStatus = HttpStatus.NOT_FOUND;
+            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
+                    intranetException.getDefaultMessage())).body(null);
+        }
+        else {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
+                    intranetException.getDefaultMessage())).body(null);
+        }
     }
 
 }
