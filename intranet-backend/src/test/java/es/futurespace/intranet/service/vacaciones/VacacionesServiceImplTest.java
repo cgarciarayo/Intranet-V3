@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
 @PrepareForTest({SecurityUtils.class, EmEmpleados.class, AuthoritiesConstants.class})
-public class ConsultaVacacionesServiceImplTest {
+public class VacacionesServiceImplTest {
 
     @Mock
     private EmpleadosRepository empleadosRepository;
@@ -43,7 +43,7 @@ public class ConsultaVacacionesServiceImplTest {
     private ApplicationContextHolder applicationContextHolder;
 
     @InjectMocks
-    private ConsultaVacacionesServiceImpl consultaVacacionesServiceImpl;
+    private VacacionesServiceImpl consultaVacacionesServiceImpl;
 
     @Before
     public void init(){
