@@ -161,6 +161,7 @@
             <v-col class="col-6">
               <v-btn
                   class="ma-5"
+                  @click="quitarSeleccionados"
               >
                 {{ $t('bCancel') }}
               </v-btn>
@@ -202,8 +203,6 @@ export default {
   },
   data () {
     return {
-      currentDay: new Date().getDay(),
-      currentDate: new Date().getDate(),
       previusYear: new Date(currentYear-1,0,1),
       nextYear:  new Date(currentYear+1,11,31),
       fechaCaducidad: new Date,
@@ -331,20 +330,6 @@ export default {
             this.diasSeleccionadosAux.splice(index3, 2)
           }
         }
-        // for (let i = 0; i < this.dataSource.length; i++) {
-        //   if (this.dataSource[i].startDate.getTime() === this.day.startDate.getTime() && this.dataSource[i].nombre === 'seleccionado') {
-        //     this.dataSource.splice(i, 1)
-        //     for (let j = 0; j < this.diasSeleccionados.length; j++) {
-        //       if (this.diasSeleccionados[j].startDate.getTime() === this.day.startDate.getTime()) {
-        //         this.diasSeleccionados.splice(j, 1)
-        //         insertar = false
-        //         this.longitudSeleccion -= 1
-        //         break
-        //       }
-        //     }
-        //     break
-        //   }
-        // }
       }
       //si no está el elemento en el datasource lo inserto
       if (insertar === true) {
@@ -364,6 +349,8 @@ export default {
       this.diasSeleccionadosAux = Object.assign([], this.arrayVacio)
       this.longitudSeleccion = 0
       this.editedIndex = -1
+      this.numeroHoras = Object.assign([], this.arrayVacio)
+      this.tipoDeDiaSeleccionado = Object.assign([], this.arrayVacio)
     },
 
     guardarDias() {
@@ -652,8 +639,6 @@ export default {
       return this.$route.meta.title
     }
   },
-  created () {
-  }
 }
 </script>
 

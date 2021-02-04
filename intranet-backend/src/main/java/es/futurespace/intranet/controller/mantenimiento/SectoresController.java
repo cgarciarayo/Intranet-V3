@@ -72,7 +72,6 @@ public class SectoresController {
 
         try {
             CtSectores sector = sectoresService.getSector(idSector, userLoggedIn);
-            httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(sector, httpStatus);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -101,7 +100,6 @@ public class SectoresController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        Integer userLoggedId = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
@@ -109,12 +107,14 @@ public class SectoresController {
                     .headers(HeaderUtil.createEntityCreationAlert("ctSectores",
                             retrievedSector.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e){
-            httpStatus  = HttpStatus.BAD_REQUEST;
+            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
@@ -148,6 +148,8 @@ public class SectoresController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
@@ -180,6 +182,8 @@ public class SectoresController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 }
