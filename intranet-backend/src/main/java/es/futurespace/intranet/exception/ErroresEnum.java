@@ -169,7 +169,8 @@ public enum ErroresEnum {
 
     //Calendario (1610 - 1619)
     INVALID_DAY("1610", "Invalid day"),
-    INVALID_WORKDAY("1611", "Invalid day"),
+    INVALID_WORKDAY("1611", "Invalid WorkDay"),
+    INVALID_EXPIRATION_DAY("1612", "Invalid Expiration Day"),
 
     //Clientes (1620 - 1629)
     CLIENT_NOT_FOUND("1620", "Client not found"),

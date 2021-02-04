@@ -66,7 +66,7 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try{
-            return calendarioService.getCalendario(userLoggedIn,idOficina);
+            return calendarioService.getCalendario(idOficina, userLoggedIn);
 
         } catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
