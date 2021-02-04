@@ -103,6 +103,12 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                                            @Param("fechaFin")Date fechaFin,
                                                            @Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
+  @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers)" +
+          " AND e.fechaBajaCia is NULL " +
+          "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +
+          " ORDER BY e.idCiaManager")
+  List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
+
   //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
   // Obtiene una lista de empleados en función del id del puesto
@@ -164,10 +170,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "AND (fechaBajaCia IS NULL OR (fechaBajaCia IS NOT NULL AND fechaBajaCia >= current_date()))",nativeQuery = true)
   List<EmEmpleados> findManagersWithEmployees();
 
-  @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND e.fechaBajaCia is NULL " +
-          "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +
-          " ORDER BY e.idCiaManager")
-  List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
   @Query("SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
           "ORDER BY e.idCiaManager")

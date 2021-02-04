@@ -1,8 +1,6 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
-import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
@@ -14,11 +12,10 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -35,6 +32,8 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
 
     @Autowired
     private CalendarioService calendarioService;
+
+
 
     /**
      * Metodo que devuelve todas las peticiones de vacaciones del año en curso
@@ -141,6 +140,33 @@ public class PeticionesVacacionesServiceImpl implements PeticionesVacacionesServ
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    @Override
+    public List<EmPeticionesVacaciones> findPeticionesByDateAndByEmployees(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
+
+        List<EmPeticionesVacaciones> peticionesVacaciones = new ArrayList<>();
+        try{
+            peticionesVacaciones =  peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados);
+        }catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return peticionesVacaciones;
+    }
+
+    @Override
+    public List<EmPeticionesVacaciones> findAllPeticionesOfAllEmployeesByDate(Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
+        List<EmPeticionesVacaciones> peticionesVacaciones = new ArrayList<>();
+        try{
+            peticionesVacaciones =  peticionesVacacionesRepository.findAllPeticionesOfAllEmployeesByDate(fechaInicio, fechaFin, idsEstados);
+        }catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return peticionesVacaciones;
     }
 
 

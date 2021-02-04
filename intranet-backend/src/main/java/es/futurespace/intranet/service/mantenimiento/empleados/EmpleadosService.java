@@ -40,4 +40,6 @@ public interface EmpleadosService {
     List<EmEmpleados> findEmpleadosWithIdRol (Integer idRol);
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin);
+
+    List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers);
 }
