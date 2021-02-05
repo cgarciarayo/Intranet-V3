@@ -9,13 +9,13 @@ import java.sql.Date;
 import java.util.Objects;
 
 @Entity
-@Table(name="EM_PETICIONES_VACACIONES")
-public class EmPeticionesVacaciones implements Serializable {
+@Table(name="VC_SOLICITUDES_VACACIONES")
+public class EmSolicitudesVacaciones implements Serializable {
 
     @Id
-    @Column(name = "idPeticionesVacaciones", nullable = false)
+    @Column(name = "idSolicitudesVacaciones", nullable = false)
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    private Integer idPeticionesVacaciones;
+    private Integer idSolicitudesVacaciones;
 
     @Column(name= "idCiaEmpleado")
     private Integer idCiaEmpleado;
@@ -57,12 +57,12 @@ public class EmPeticionesVacaciones implements Serializable {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    public Integer getIdPeticionesVacaciones() {
-        return idPeticionesVacaciones;
+    public Integer getIdSolicitudesVacaciones() {
+        return idSolicitudesVacaciones;
     }
 
-    public void setIdPeticionesVacaciones(Integer idPeticionesVacaciones) {
-        this.idPeticionesVacaciones = idPeticionesVacaciones;
+    public void setIdSolicitudesVacaciones(Integer idSolicitudesVacaciones) {
+        this.idSolicitudesVacaciones = idSolicitudesVacaciones;
     }
 
     public Integer getIdCiaEmpleado() {
@@ -153,19 +153,19 @@ public class EmPeticionesVacaciones implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        EmPeticionesVacaciones that = (EmPeticionesVacaciones) o;
-        return Objects.equals(idPeticionesVacaciones, that.idPeticionesVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(descripcion, that.descripcion);
+        EmSolicitudesVacaciones that = (EmSolicitudesVacaciones) o;
+        return Objects.equals(idSolicitudesVacaciones, that.idSolicitudesVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(descripcion, that.descripcion);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idPeticionesVacaciones, idCiaEmpleado, idEstadoVacaciones, estadoVacaciones, fechaInicio, fechaFin, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, descripcion);
+        return Objects.hash(idSolicitudesVacaciones, idCiaEmpleado, idEstadoVacaciones, estadoVacaciones, fechaInicio, fechaFin, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, descripcion);
     }
 
     @Override
     public String toString() {
-        return "EmPeticionesVacaciones{" +
-                "idPeticionesVacaciones=" + idPeticionesVacaciones +
+        return "EmSolicitudesVacaciones{" +
+                "idSolicitudesVacaciones=" + idSolicitudesVacaciones +
                 ", idCiaEmpleado=" + idCiaEmpleado +
                 ", idEstadoVacaciones=" + idEstadoVacaciones +
                 ", estadoVacaciones=" + estadoVacaciones +
