@@ -4,13 +4,13 @@ import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.Proyecto;
-import es.futurespace.intranet.entity.vacaciones.EmSolicitudesVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
@@ -28,7 +28,6 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.inject.Inject;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -65,7 +64,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private ProyectoRepository proyectoRepository;
 
     @Autowired
-    private PeticionesVacacionesRepository peticionesVacacionesRepository;
+    private SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
     @Autowired
     private CalendarioRepository calendarioRepository;
@@ -75,32 +74,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     @Autowired
     private CalendarioService calendarioService;
-
-
-    /**
-     * Metodo que devuelve todas las peticiones de vacaciones del año en curso
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return peticionesVacacionesList lista de las peticiones de vacaciones
-     */
-    @Override
-    public List<EmSolicitudesVacaciones> getAllRequestHollidayCurrentYear(String userLoggedIn) {
-        try{
-            Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-            LocalDate date = LocalDate.now();
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy");
-            String year = date.format(formatter);
-            List<EmSolicitudesVacaciones> peticionesVacacionesList = peticionesVacacionesRepository.findRequestHollidayCurrentYear(idCiaEmpleado, year);
-            log.debug("[{}] peticionesVacacionesList.size = {}", userLoggedIn, peticionesVacacionesList.size());
-            if(log.isTraceEnabled()){
-                peticionesVacacionesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
-            }
-            return peticionesVacacionesList;
-        } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
 
     @Override
@@ -119,7 +92,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<EmSolicitudesVacaciones> saveHollidayRequests(List<EmSolicitudesVacaciones> hollidayRequestsList) {
+    public List<VcSolicitudesVacaciones> saveVacationRequests(List<VcSolicitudesVacaciones> hollidayRequestsList) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         log.info("[{}] save HollidayRequests", userLoggedIn);
@@ -127,7 +100,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
 
             /* Repeat operations for every holliday day requested */
-            EmSolicitudesVacaciones requestAux;
+            VcSolicitudesVacaciones requestAux;
             for(int i=0; i<hollidayRequestsList.size(); i++){
 
                 requestAux = hollidayRequestsList.get(i);
@@ -141,9 +114,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                 validateRequest(requestAux);
 
                 /* Save day requested*/
-                peticionesVacacionesRepository.save(requestAux);
+                solicitudesVacacionesRepository.save(requestAux);
             }
-            return peticionesVacacionesRepository.findByIdCiaEmpleado(userUidCia);
+            return solicitudesVacacionesRepository.findByIdCiaEmpleado(userUidCia);
         }
         catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -153,12 +126,12 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<EmSolicitudesVacaciones> getUserHollidayRequests(Integer idCiaEmpleado) {
+    public List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getUserHollidayRequests", userLoggedIn);
 
         try {
-            return peticionesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            return solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
         }
         catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -168,13 +141,13 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public EmSolicitudesVacaciones deleteHollidayRequest(Integer idPeticionesVacaciones) {
+    public VcSolicitudesVacaciones deleteVacationRequest(Integer idPeticionesVacaciones) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] deleteHollidayRequest", userLoggedIn);
 
         try {
-            EmSolicitudesVacaciones deletedHollidayRequest = peticionesVacacionesRepository.getOne(idPeticionesVacaciones);
-            peticionesVacacionesRepository.deleteById(idPeticionesVacaciones);
+            VcSolicitudesVacaciones deletedHollidayRequest = solicitudesVacacionesRepository.getOne(idPeticionesVacaciones);
+            solicitudesVacacionesRepository.deleteById(idPeticionesVacaciones);
             return deletedHollidayRequest;
         }
         catch (Exception e){
@@ -185,11 +158,11 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<EmSolicitudesVacaciones> findPeticionesByDateAndByEmployees(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
+    public List<VcSolicitudesVacaciones> findPeticionesByDateAndByEmployees(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
 
-        List<EmSolicitudesVacaciones> peticionesVacaciones = new ArrayList<>();
+        List<VcSolicitudesVacaciones> peticionesVacaciones = new ArrayList<>();
         try{
-            peticionesVacaciones =  peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados);
+            peticionesVacaciones =  solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados);
         }catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
@@ -199,10 +172,10 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<EmSolicitudesVacaciones> findAllPeticionesOfAllEmployeesByDate(Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
-        List<EmSolicitudesVacaciones> peticionesVacaciones = new ArrayList<>();
+    public List<VcSolicitudesVacaciones> findAllPeticionesOfAllEmployeesByDate(Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
+        List<VcSolicitudesVacaciones> peticionesVacaciones = new ArrayList<>();
         try{
-            peticionesVacaciones =  peticionesVacacionesRepository.findAllPeticionesOfAllEmployeesByDate(fechaInicio, fechaFin, idsEstados);
+            peticionesVacaciones =  solicitudesVacacionesRepository.findAllPeticionesOfAllEmployeesByDate(fechaInicio, fechaFin, idsEstados);
         }catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
@@ -212,7 +185,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
 
-    private void validateRequest (EmSolicitudesVacaciones request){
+    private void validateRequest (VcSolicitudesVacaciones request){
         // TODO: implement
     }
 
@@ -246,14 +219,14 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return Retorna un objeto json con los datos consultados
      */
     @Override
-    public List<EmSolicitudesVacaciones> getPeticionesVacaciones(String periodo, List<Integer> idsCiaEmpleados, List<Integer> idsEmpleadosManager, char estadoAbrev) throws IntranetException {
+    public List<VcSolicitudesVacaciones> getPeticionesVacaciones(String periodo, List<Integer> idsCiaEmpleados, List<Integer> idsEmpleadosManager, char estadoAbrev) throws IntranetException {
         checkDateNullOrEmpty(periodo);
 
         String[] fechas = periodo.split(" ");
         Date fechaInicio = Date.valueOf(fechas[0]);
         Date fechaFin = Date.valueOf(fechas[1]);
 
-        List<EmSolicitudesVacaciones> peticiones = new ArrayList<>();
+        List<VcSolicitudesVacaciones> peticiones = new ArrayList<>();
         List<Integer> idsEmpleadosaConsultar = new ArrayList<>();
         List<Long> idsEstados = getIdsEstadosDeVacaciones(estadoAbrev); /* recuperamos los codigos de estado para la contulta */
 
@@ -267,17 +240,17 @@ public class VacacionesServiceImpl implements VacacionesService {
        try{
 
            if(!idsCiaEmpleados.isEmpty()){  //Si hay filtro de empleados
-               peticiones.addAll(peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados));
+               peticiones.addAll(solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados));
 
            } else if(!idsEmpleadosManager.isEmpty()){ //Si se ha seleccionado uno o varios manager  en el filtro
                 idsEmpleadosaConsultar.addAll(empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idsEmpleadosManager)); //Carga empleados de manager a consultar
                 if(!idsEmpleadosaConsultar.isEmpty()) { //Si los manager tienen empleados asociados
-                   peticiones.addAll(peticionesVacacionesRepository.findPeticionesByDateAndByEmployees
+                   peticiones.addAll(solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees
                            (idsEmpleadosaConsultar, fechaInicio, fechaFin, idsEstados)); //Carga las peticiones de los empleados cargados anteriormente
                }
            }
            else{ //En el caso de no seleccionar ningún filtro, carga los datos de todos los empleados
-               peticiones.addAll(peticionesVacacionesRepository.findAllPeticionesOfAllEmployeesByDate(fechaInicio, fechaFin, idsEstados));
+               peticiones.addAll(solicitudesVacacionesRepository.findAllPeticionesOfAllEmployeesByDate(fechaInicio, fechaFin, idsEstados));
            }
        } catch (Exception e) {
            log.error(LOG_ERROR_RESPONSE,  e.getClass().getSimpleName(), e.getMessage());
@@ -298,7 +271,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<EmSolicitudesVacaciones> getPeticionesVacacionesPL(String periodo, List<Integer> idsEmpleados, List<Integer> idsProyectos, char estadoAbrev) {
+    public List<VcSolicitudesVacaciones> getPeticionesVacacionesPL(String periodo, List<Integer> idsEmpleados, List<Integer> idsProyectos, char estadoAbrev) {
         //Si el usuario logueado no tiene rol de admin, devuelve error acceso denegado
 
         List<Long> idsEmp = new ArrayList<>();
@@ -312,16 +285,16 @@ public class VacacionesServiceImpl implements VacacionesService {
             return Collections.emptyList();
 
 
-        List<EmSolicitudesVacaciones> peticiones = new ArrayList<>();
+        List<VcSolicitudesVacaciones> peticiones = new ArrayList<>();
         if(!idsEmpleados.isEmpty()) {
-            peticiones = peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmpleados, fInicio, fFin, idsEstados);
+            peticiones = solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmpleados, fInicio, fFin, idsEstados);
         }
 
         return peticiones;
     }
 
     @Override
-    public List<EmSolicitudesVacaciones> getPeticionesVacacionesManager(String periodo, List<Integer> idsEmpleados, char estadoAbrev) {
+    public List<VcSolicitudesVacaciones> getPeticionesVacacionesManager(String periodo, List<Integer> idsEmpleados, char estadoAbrev) {
 
         String[] fechas = periodo.split(" ");
         Date fInicio = Date.valueOf(fechas[0]);
@@ -340,12 +313,12 @@ public class VacacionesServiceImpl implements VacacionesService {
             idsEmp = idsEmpManager;
         }
 
-        List<EmSolicitudesVacaciones> auxPeticiones = new ArrayList<>();
+        List<VcSolicitudesVacaciones> auxPeticiones = new ArrayList<>();
         if(!idsEmp.isEmpty()){
-            auxPeticiones = peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmp, fInicio, fFin, idsEstados);
+            auxPeticiones = solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmp, fInicio, fFin, idsEstados);
         }
 
-        List<EmSolicitudesVacaciones> peticiones = filtrarPeticiones(auxPeticiones);
+        List<VcSolicitudesVacaciones> peticiones = filtrarPeticiones(auxPeticiones);
 
         if (!peticiones.isEmpty()) { // si se han cargado datos
             return peticiones;
@@ -353,20 +326,20 @@ public class VacacionesServiceImpl implements VacacionesService {
         return Collections.emptyList();
     }
 
-    private List<EmSolicitudesVacaciones> filtrarPeticiones(List<EmSolicitudesVacaciones> auxPeticiones) {
+    private List<VcSolicitudesVacaciones> filtrarPeticiones(List<VcSolicitudesVacaciones> auxPeticiones) {
         List<Long> idsRechazadoOCancelado = new ArrayList<>();
         idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones());//13L
         idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_MANAGER.getIdEstadoVacaciones());//14L
         idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_RRHH.getIdEstadoVacaciones());//15L
         idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones());//17L
 
-        List<EmSolicitudesVacaciones> peticiones = new ArrayList<>();
-        for(EmSolicitudesVacaciones auxPeticion : auxPeticiones){
+        List<VcSolicitudesVacaciones> peticiones = new ArrayList<>();
+        for(VcSolicitudesVacaciones auxPeticion : auxPeticiones){
             if (auxPeticiones.isEmpty()){
                 auxPeticiones.add(auxPeticion);
             } else{
                 boolean add = true;
-                for(EmSolicitudesVacaciones peticion : peticiones){
+                for(VcSolicitudesVacaciones peticion : peticiones){
                     if(peticion.getFechaInicio().equals(auxPeticion.getFechaInicio()) && idsRechazadoOCancelado.contains(auxPeticion.getEstadoVacaciones().getEstado())){
                         add = false;
                     }
@@ -406,7 +379,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public ModelAndView RetornarModelAndView(String periodo, List<EmSolicitudesVacaciones> peticiones, char estadoAbrev) {
+    public ModelAndView RetornarModelAndView(String periodo, List<VcSolicitudesVacaciones> peticiones, char estadoAbrev) {
 
         String[] fechas = periodo.split(" ");
         Map<String, Object> mapa = new HashMap<>();
@@ -452,8 +425,8 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public JSONObject serializaPeticionVacacionesPL(List<EmSolicitudesVacaciones> peticiones, List<PrEquiposTrabajo> proyectosEmpleados, Date fInicio, Date fFin) {
-        Map<Proyecto, Map<EmEmpleados, List<EmSolicitudesVacaciones>>> mapaPrEmpPeticiones = new LinkedHashMap<>();
+    public JSONObject serializaPeticionVacacionesPL(List<VcSolicitudesVacaciones> peticiones, List<PrEquiposTrabajo> proyectosEmpleados, Date fInicio, Date fFin) {
+        Map<Proyecto, Map<EmEmpleados, List<VcSolicitudesVacaciones>>> mapaPrEmpPeticiones = new LinkedHashMap<>();
         JSONObject objetoPeticiones = new JSONObject();
         LocalDate fInicioLocalD = fInicio.toLocalDate();
         LocalDate fFinLocalD = fFin.toLocalDate();
@@ -481,13 +454,13 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
             //
             JSONObject objetoJson = new JSONObject();
-            for (Map.Entry<Proyecto, Map<EmEmpleados, List<EmSolicitudesVacaciones>>> proyectos : mapaPrEmpPeticiones.entrySet()) {
+            for (Map.Entry<Proyecto, Map<EmEmpleados, List<VcSolicitudesVacaciones>>> proyectos : mapaPrEmpPeticiones.entrySet()) {
                 JSONObject objetoProyecto = new JSONObject();
                 JSONArray arrayEmpleados = new JSONArray();
                 objetoProyecto.put("id", proyectos.getKey().getId());
                 objetoProyecto.put(DESCRIPCION, proyectos.getKey().getDescripcion());
                 objetoProyecto.put(CLIENTE, proyectos.getKey().getCliente().getNombre());
-                for (Map.Entry<EmEmpleados, List<EmSolicitudesVacaciones>> empleado : proyectos.getValue().entrySet()) {
+                for (Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado : proyectos.getValue().entrySet()) {
                     JSONObject objetoEmpleado = new JSONObject();
 
                     objetoEmpleado.put("id", empleado.getKey().getIdCiaEmpleado());
@@ -536,10 +509,10 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public JSONObject serializaPeticionVacacionesManager(List<EmSolicitudesVacaciones> peticiones, java.sql.Date fInicio, java.sql.Date fFin) {
+    public JSONObject serializaPeticionVacacionesManager(List<VcSolicitudesVacaciones> peticiones, java.sql.Date fInicio, java.sql.Date fFin) {
         JSONObject objetoPeticiones = new JSONObject();
 
-        Map<EmEmpleados, List<EmSolicitudesVacaciones>> mapaEmpleadoPeticiones;
+        Map<EmEmpleados, List<VcSolicitudesVacaciones>> mapaEmpleadoPeticiones;
         //esta parte lo que hace es meter en un mapa de mapas la informacion, para ordenarla por proyecto y empleado
         LocalDate fInicioLocalD = fInicio.toLocalDate();
         LocalDate fFinLocalD = fFin.toLocalDate();
@@ -558,7 +531,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             JSONArray arrayEmpleados = new JSONArray();
 
-            for (Map.Entry<EmEmpleados, List<EmSolicitudesVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
+            for (Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
                 JSONObject objetoEmpleado = new JSONObject();
 
                 objetoEmpleado.put("id", empleado.getKey().getIdCiaEmpleado());
@@ -605,21 +578,21 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
     @Override
-    public JSONObject serializaPeticionVacaciones(List<EmSolicitudesVacaciones> peticiones, Date fInicio, Date fFin) {
+    public JSONObject serializaPeticionVacaciones(List<VcSolicitudesVacaciones> peticiones, Date fInicio, Date fFin) {
         JSONObject objetoPeticiones = new JSONObject();
 
-        Map<EmEmpleados, List<EmSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
+        Map<EmEmpleados, List<VcSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
         //esta parte lo que hace es meter en un mapa de mapas la informacion, para ordenarla por proyecto y empleado
         LocalDate fInicioLocalD = fInicio.toLocalDate();
         LocalDate fFinLocalD = fFin.toLocalDate();
         /* devolveremos la ingo del protecto 0 (id, descripcion y cliente) */
         Proyecto proyecto0 = proyectoRepository.getProyecto0();
-        for (EmSolicitudesVacaciones peti : peticiones) {
+        for (VcSolicitudesVacaciones peti : peticiones) {
             EmEmpleados idEmpleadoAux = peti.getEmpleado();
             if(mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)){
                 mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
             }else{
-                mapaEmpleadoPeticiones.put(idEmpleadoAux, new ArrayList<EmSolicitudesVacaciones>());
+                mapaEmpleadoPeticiones.put(idEmpleadoAux, new ArrayList<VcSolicitudesVacaciones>());
                 mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
             }
         }
@@ -633,7 +606,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             JSONArray arrayEmpleados = new JSONArray();
 
-            for (Map.Entry<EmEmpleados, List<EmSolicitudesVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
+            for (Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
                 JSONObject objetoEmpleado = new JSONObject();
 
                 objetoEmpleado.put("id", empleado.getKey().getIdCiaEmpleado());
@@ -741,7 +714,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.error("ERROR", e);
         }
     }
-    private ArrayList<JSONArray> obtieneArrays(LocalDate fInicioLocalD, LocalDate fFinLocalD, Map.Entry<EmEmpleados, List<EmSolicitudesVacaciones>> empleado) throws JSONException {
+    private ArrayList<JSONArray> obtieneArrays(LocalDate fInicioLocalD, LocalDate fFinLocalD, Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado) throws JSONException {
         JSONArray arrayHoras = new JSONArray();
         JSONArray arrayEstados = new JSONArray();
         List<Long> idsRechazadoOCancelado = new ArrayList<>();
@@ -765,7 +738,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             //cada dia de la petición
             arrayHoras.put(0);
             arrayEstados.put("");
-            for (EmSolicitudesVacaciones p : empleado.getValue()) {
+            for (VcSolicitudesVacaciones p : empleado.getValue()) {
                 /* itero sobre las fechas de la peticion, ya que solo tiene f inicio y fin, y no del dia en si */
                 for (LocalDate diaVacac = p.getFechaInicio().toLocalDate(); diaVacac.isBefore(p.getFechaFin().toLocalDate().plusDays(1)); diaVacac = diaVacac.plusDays(1)) {
                     /* si es el mismo dia lo introduzco en el array */
@@ -799,9 +772,9 @@ public class VacacionesServiceImpl implements VacacionesService {
         arrays.add(arrayEstados);
         return arrays;
     }
-    private Map<EmEmpleados, List<EmSolicitudesVacaciones>> crearMapaPeticiones(List<EmSolicitudesVacaciones> peticiones){
-        Map<EmEmpleados, List<EmSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
-        for (EmSolicitudesVacaciones peti : peticiones) {
+    private Map<EmEmpleados, List<VcSolicitudesVacaciones>> crearMapaPeticiones(List<VcSolicitudesVacaciones> peticiones){
+        Map<EmEmpleados, List<VcSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
+        for (VcSolicitudesVacaciones peti : peticiones) {
 
             EmEmpleados idEmpleadoAux = peti.getEmpleado();
             if(mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)){
@@ -809,7 +782,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
 
             } else{
-                mapaEmpleadoPeticiones.put(idEmpleadoAux, new ArrayList<EmSolicitudesVacaciones>());
+                mapaEmpleadoPeticiones.put(idEmpleadoAux, new ArrayList<VcSolicitudesVacaciones>());
                 mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
             }
         }
@@ -827,12 +800,12 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
 
     @Override
-    public List<EmSolicitudesVacaciones> getValidateByPL(Integer idCiaPL) {
+    public List<VcSolicitudesVacaciones> getValidateByPL(Integer idCiaPL) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getValidateByPL", userLoggedIn);
 
         try {
-            List<EmSolicitudesVacaciones> listaSolicitudes = peticionesVacacionesRepository.findSolicitudesPorPL(idCiaPL);
+            List<VcSolicitudesVacaciones> listaSolicitudes = solicitudesVacacionesRepository.findSolicitudesPorPL(idCiaPL);
 
             return listaSolicitudes;
         }
@@ -843,15 +816,15 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
     @Override
-    public List<EmSolicitudesVacaciones> getValidateByManager(List<Integer> empleados) {
+    public List<VcSolicitudesVacaciones> getValidateByManager(List<Integer> empleados) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getValidateByManager", userLoggedIn);
 
         try {
-            List<EmSolicitudesVacaciones> listaSolicitudes = new ArrayList<>();
+            List<VcSolicitudesVacaciones> listaSolicitudes = new ArrayList<>();
 
             for (Integer idCiaEmpleado:empleados){
-                List<EmSolicitudesVacaciones> listaAux = peticionesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
+                List<VcSolicitudesVacaciones> listaAux = solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
 
                 listaSolicitudes.addAll(listaAux);
             }
@@ -865,12 +838,12 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<EmSolicitudesVacaciones> getValidateByRRHH() {
+    public List<VcSolicitudesVacaciones> getValidateByRRHH() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getValidateByRRHH", userLoggedIn);
 
         try {
-            List<EmSolicitudesVacaciones> listaSolicitudes = peticionesVacacionesRepository.findSolicitudesPorRRHH();
+            List<VcSolicitudesVacaciones> listaSolicitudes = solicitudesVacacionesRepository.findSolicitudesPorRRHH();
 
             return listaSolicitudes;
         }
@@ -887,7 +860,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info("[{}] setHollidaysValidated", userLoggedIn);
 
         try {
-            peticionesVacacionesRepository.updateEstadoVacaciones(idSolicitudesVacaciones, idEstadoVacaciones, idCiaUsuarioModi, null);
+            solicitudesVacacionesRepository.updateEstadoVacaciones(idSolicitudesVacaciones, idEstadoVacaciones, idCiaUsuarioModi, null);
             return true;
         }
         catch (Exception e){
@@ -903,7 +876,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info("[{}] setHollidaysRejected", userLoggedIn);
 
         try {
-            peticionesVacacionesRepository.updateEstadoVacaciones(idSolicitudesVacaciones, idEstadoVacaciones, idCiaUsuarioModi, descripcion);
+            solicitudesVacacionesRepository.updateEstadoVacaciones(idSolicitudesVacaciones, idEstadoVacaciones, idCiaUsuarioModi, descripcion);
             return true;
         }
         catch (Exception e){
@@ -914,12 +887,12 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public EmSolicitudesVacaciones getSolicitudesVacaciones(Integer idSolicitudesVacaciones) {
+    public VcSolicitudesVacaciones getSolicitudesVacaciones(Integer idSolicitudesVacaciones) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getSolicitudesVacaciones", userLoggedIn);
 
         try {
-            EmSolicitudesVacaciones emSolicitudesVacaciones = peticionesVacacionesRepository.getOne(idSolicitudesVacaciones);
+            VcSolicitudesVacaciones emSolicitudesVacaciones = solicitudesVacacionesRepository.getOne(idSolicitudesVacaciones);
             return emSolicitudesVacaciones;
         }
         catch (Exception e){
@@ -937,9 +910,9 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
             boolean todoValidado = false;
 
-            peticionesVacacionesRepository.deleteSolicitudesProyecto(idSolicitudesVacaciones);//, SecurityUtils.getCurrentUserUidCia());
+            solicitudesVacacionesRepository.deleteSolicitudesProyecto(idSolicitudesVacaciones);//, SecurityUtils.getCurrentUserUidCia());
 
-            List<Integer> proyectos = peticionesVacacionesRepository.findProyectosPorSolicitudes(idSolicitudesVacaciones);
+            List<Integer> proyectos = solicitudesVacacionesRepository.findProyectosPorSolicitudes(idSolicitudesVacaciones);
             if(proyectos==null || proyectos.size()==0)
                 todoValidado=true;
             return todoValidado;

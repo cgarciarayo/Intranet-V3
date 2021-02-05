@@ -4,10 +4,10 @@ package es.futurespace.intranet.service.vacaciones;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.EmSolicitudesVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
@@ -38,7 +38,7 @@ public class VacacionesServiceImplTest {
     private EmpleadosRepository empleadosRepository;
     
     @Mock
-    private PeticionesVacacionesRepository peticionesVacacionesRepository;
+    private SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
     private ApplicationContextHolder applicationContextHolder;
 
@@ -71,13 +71,13 @@ public class VacacionesServiceImplTest {
         Date fechaFin=Date.valueOf("2019-04-17");
         Date fechaAlta=Date.valueOf("2019-03-22");
 
-        EmSolicitudesVacaciones emPeticionesVacaciones = new EmSolicitudesVacaciones();
+        VcSolicitudesVacaciones emPeticionesVacaciones = new VcSolicitudesVacaciones();
         CtEstadosVacaciones emEstadosVacaciones = new CtEstadosVacaciones();
         emEstadosVacaciones.setEstado("D");
         emEstadosVacaciones.setIdEstadoVacaciones(18);
         emEstadosVacaciones.setDescripcion("Disfrutado");
         emPeticionesVacaciones.setEstadoVacaciones(emEstadosVacaciones);
-        emPeticionesVacaciones.setIdSolicitudesVacaciones(1);
+        emPeticionesVacaciones.setIdSolicitudVacaciones(1);
         emPeticionesVacaciones.setIdCiaEmpleado(0);
         emPeticionesVacaciones.setIdEstadoVacaciones(18);
         emPeticionesVacaciones.setFechaInicio( fechaInicio);
@@ -85,7 +85,7 @@ public class VacacionesServiceImplTest {
         emPeticionesVacaciones.setFechaAlta(fechaAlta);
         emPeticionesVacaciones.setIdCiaUsuarioAlta(0);
         emPeticionesVacaciones.setDescripcion("clase emPeticioncesVaciones mockiada para TEST unitario");
-        List<EmSolicitudesVacaciones> listaEmSolicitudesVacaciones = new ArrayList<>();
+        List<VcSolicitudesVacaciones> listaEmSolicitudesVacaciones = new ArrayList<>();
         listaEmSolicitudesVacaciones.add(emPeticionesVacaciones);
         List<Integer> idsCiaEmpleados = new ArrayList<>();
         idsCiaEmpleados.add(0);
@@ -93,9 +93,9 @@ public class VacacionesServiceImplTest {
         java.sql.Date fFin = fechaFin;
         List<Long> idsEstados = new ArrayList<>();
         idsEstados.add(18L);
-        when(peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fInicio, fFin, idsEstados)).thenReturn(listaEmSolicitudesVacaciones);
+        when(solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fInicio, fFin, idsEstados)).thenReturn(listaEmSolicitudesVacaciones);
 
-        List<EmSolicitudesVacaciones> peticiones = new ArrayList<>();
+        List<VcSolicitudesVacaciones> peticiones = new ArrayList<>();
         peticiones.addAll(consultaVacacionesServiceImpl.getPeticionesVacaciones("2019-04-15 2019-04-17",idsCiaEmpleados,null,'D'));
         Assert.assertEquals(peticiones, listaEmSolicitudesVacaciones);
 

@@ -283,9 +283,9 @@ export default {
   },
   methods: {
     clickDay(event){
-
       let item = {}
 
+      debugger
       this.vacationRequestItem.fechaInicio = event.date
       this.vacationRequestItem.fechaFin = event.date
       Object.assign(item, this.vacationRequestItem)
@@ -307,11 +307,11 @@ export default {
     saveVacationRequests(){
       if (this.vacationRequestsNew.length === 0) return
 
-      this.showCalendar = false
       solicitudVacacionesService.saveRequests(this.vacationRequestsNew)
           .then((response) => {
             this.showSuccessMessage("Peticion de vacaciones guardada correctamente")
             this.getVacationRequests()
+            this.showCalendar = false
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
