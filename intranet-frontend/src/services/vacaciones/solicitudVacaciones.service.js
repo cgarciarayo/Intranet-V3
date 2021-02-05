@@ -11,7 +11,7 @@ export const solicitudVacacionesService = {
 function saveRequests (peticionesList) {
     return AXIOS({
         method: 'post',
-        url: '/api/peticionesVacaciones',
+        url: '/api/vacaciones/solicitud',
         data: JSON.stringify(peticionesList),
         headers: {
             'Content-Type': 'application/json',
@@ -22,7 +22,7 @@ function saveRequests (peticionesList) {
 function deleteRequest(idPeticionesVacaciones){
     return AXIOS({
         method: 'delete',
-        url: '/api/vacaciones/solicitudes/' + idPeticionesVacaciones,
+        url: '/api/vacaciones/solicitud/' + idPeticionesVacaciones,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -32,7 +32,7 @@ function deleteRequest(idPeticionesVacaciones){
 function getRequests () {
     return AXIOS({
         method: 'get',
-        url: '/api/peticionesVacaciones',
+        url: '/api/vacaciones/solicitud',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
