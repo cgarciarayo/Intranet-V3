@@ -53,7 +53,10 @@ public interface CalendarioRepository extends JpaRepository<ClCalendario, Intege
 
     //Devuelve los id de las jornadas en un intervalo
     @Query(value = "SELECT jornada.idCalendario FROM ClCalendario jornada WHERE " +
-            "jornada.fechaInicio >= :fechaInicio AND jornada.fechaFin <= :fechaFin AND jornada.idOficina = :idOficina")
+            "jornada.fechaInicio >= :fechaInicio AND jornada.fechaFin <= :fechaFin AND jornada.idOficina = :idOficina " +
+            "AND (jornada.nombre = 'Jornada Normal' " +
+            "OR jornada.nombre= 'Jornada Reducida' " +
+            "OR jornada.nombre= 'Jornada Intensiva')")
     List<Integer> getIdsJornadasEnIntervalo(@Param("fechaInicio")Date fechaInicio,
                                             @Param("fechaFin")Date fechaFin,
                                             @Param("idOficina")Integer idOficina);

@@ -358,7 +358,14 @@ const messages = {
     e1605:'Alarm already exists',
     e1606:'Thread of alarm is not found',    
     // ====== Calendario (1610 - 1619) ======
-    e1611:'Invalid day',
+    e1610:'Error al guardar',
+    e1611: 'Seleccione un tipo de día y un número de horas correcto',
+    e1612: 'Se deben seleccionar como máximo dos días para guardar una jornada',
+    e1613: 'Para insertar un Día Especial, debe haber previamente una jornada insertada en esa fecha',
+    e1614: 'Para insertar una Fecha de Caducidad, debe haber previamente una jornada insertada en esa fecha',
+    e1615: 'Solo se dede insertar una fecha de caducidad',
+    e1616: 'Solo se pueden eliminiar Días Especiales',
+    e1617: 'Debe seleccionar al menos un día en el calendario',
     // ====== Clientes (1620 - 1629) ======
     e1620:'Client not found',
     e1621:'Client already exists',
