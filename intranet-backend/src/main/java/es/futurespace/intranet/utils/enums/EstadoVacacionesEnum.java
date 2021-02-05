@@ -14,17 +14,17 @@ public enum EstadoVacacionesEnum {
     DISFRUTADA_PENDIENTE_RRHH (19, "Disfrutada/Pendiente", "Disfrutada Pendiente Validación de RRHH");
 
 
-    private final int idEstadoVacaciones;
+    private final Integer idEstadoVacaciones;
     private final String estado;
     private final String descripcion;
 
-    EstadoVacacionesEnum(int idEstadoVacaciones, String estado, String descripcion) {
+    EstadoVacacionesEnum(Integer idEstadoVacaciones, String estado, String descripcion) {
         this.idEstadoVacaciones=idEstadoVacaciones;
         this.estado=estado;
         this.descripcion=descripcion;
     }
 
-    public int getIdEstadoVacaciones() {
+    public Integer getIdEstadoVacaciones() {
         return idEstadoVacaciones;
     }
     public String getEstado() {

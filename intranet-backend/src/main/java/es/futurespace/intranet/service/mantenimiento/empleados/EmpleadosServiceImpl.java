@@ -477,6 +477,16 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return pendinVacations;
     }
 
+    public List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException {
+        List<Integer> listaEmpleados;
+        try {
+            listaEmpleados = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(idCiaManager);
+        } catch (Exception e) {
+            log.error("Error getting idCiaEmpleado by idCiaManager");
+            throw e;
+        }
+        return listaEmpleados;
+    }
 
     ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
