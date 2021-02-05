@@ -23,7 +23,7 @@ public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
     CltClientes findByNombreLike(String nombre);
 
     @Query(value = "SELECT c.idCliente FROM CltClientes c")
-    List<Long> findAllIdsCliente();
+    List<Integer> findAllIdsCliente();
 
     @Modifying
     @Query(value = "UPDATE CltClientes ct SET " +

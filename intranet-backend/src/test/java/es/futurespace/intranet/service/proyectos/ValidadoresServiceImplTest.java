@@ -2,8 +2,8 @@ package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.EquipoTrabajoId;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -59,7 +59,7 @@ public class ValidadoresServiceImplTest {
         //Given
         PrValidadores validador=new PrValidadores();
         Integer idProyecto = null;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(idProyecto);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -90,7 +90,7 @@ public class ValidadoresServiceImplTest {
     public void givenNullIdCiaEmpleadoWhenSetValidadorThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -122,7 +122,7 @@ public class ValidadoresServiceImplTest {
     public void givenNullFechaInicioWhenSetValidadorThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -153,7 +153,7 @@ public class ValidadoresServiceImplTest {
     public void givenNullFechaFinWhenSetValidadorThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -184,7 +184,7 @@ public class ValidadoresServiceImplTest {
     public void givenInvalidIdProyectoWhenSetValidadorThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -217,7 +217,7 @@ public class ValidadoresServiceImplTest {
     public void givenInvalidIdCiaEmpleadoWhenSetValidadorThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_EMPLOYEE);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -251,7 +251,7 @@ public class ValidadoresServiceImplTest {
         //Given
         PrValidadores validador=new PrValidadores();
         Integer idProyecto = null;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(idProyecto);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -282,7 +282,7 @@ public class ValidadoresServiceImplTest {
     public void givenNullIdCiaEmpleadoWhenDeleteValidadoresThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -314,7 +314,7 @@ public class ValidadoresServiceImplTest {
     public void givenNullFechaInicioWhenDeleteValidadoresThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -345,7 +345,7 @@ public class ValidadoresServiceImplTest {
     public void givenNullFechaFinWhenDeleteValidadoresThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -376,7 +376,7 @@ public class ValidadoresServiceImplTest {
     public void givenInvalidIdProyectoWhenDeleteValidadoresThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();
@@ -409,7 +409,7 @@ public class ValidadoresServiceImplTest {
     public void givenInvalidIdCiaEmpleadoWhenDeleteValidadoresThrowsException(){
         //Given
         PrValidadores validador=new PrValidadores();
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_EMPLOYEE);
         EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
         EmEmpleados empleado=new EmEmpleados();

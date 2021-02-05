@@ -44,11 +44,11 @@ public class PrPedido {
 
     @NotNull(message = "No puede faltar el proyecto de la petición.")
     @ManyToOne
-    @JoinColumn(name = "idProyecto", referencedColumnName = "ID_PROYECTO", insertable = false, updatable = false)
-    private Proyecto proyecto;
+    @JoinColumn(name = "idProyecto", referencedColumnName = "idProyecto", insertable = false, updatable = false)
+    private PrProyectos proyecto;
 
     public PrPedido(Integer id, String comentario, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta,
-                    Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja, Proyecto proyecto) {
+                    Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja, PrProyectos proyecto) {
         this.id = id;
         this.comentario = comentario;
         this.uri = uri;
@@ -146,11 +146,11 @@ public class PrPedido {
     }
 
 
-    public Proyecto getProyecto() {
+    public PrProyectos getProyecto() {
         return proyecto;
     }
 
-    public void setProyecto(Proyecto proyecto) {
+    public void setProyecto(PrProyectos proyecto) {
         this.proyecto = proyecto;
     }
 }

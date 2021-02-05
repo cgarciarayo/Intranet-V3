@@ -31,7 +31,7 @@ public class PanelProyectoDTO {
 
     @JsonProperty("proyecto")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-    private Proyecto proyecto;
+    private PrProyectos proyecto;
 
     @JsonProperty("validadores")
     private List<PrValidadores> validadores;
@@ -84,7 +84,7 @@ public class PanelProyectoDTO {
     private boolean projectWithAnalysts;
 
     public PanelProyectoDTO(Map<String, List<String>> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
-                            List<Ofertas> ofertasNuevas, Proyecto proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<Integer> pedidosAEliminar,
+                            List<Ofertas> ofertasNuevas, PrProyectos proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<Integer> pedidosAEliminar,
                             List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
                             List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
                             List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
@@ -163,11 +163,11 @@ public class PanelProyectoDTO {
         this.ofertasNuevas = ofertasNuevas;
     }
 
-    public Proyecto getProyecto() {
+    public PrProyectos getProyecto() {
         return proyecto;
     }
 
-    public void setProyecto(Proyecto proyecto) {
+    public void setProyecto(PrProyectos proyecto) {
         this.proyecto = proyecto;
     }
 

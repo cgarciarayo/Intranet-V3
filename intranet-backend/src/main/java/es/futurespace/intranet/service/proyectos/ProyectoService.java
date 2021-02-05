@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.proyectos;
 
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
 import org.json.JSONObject;
@@ -44,14 +44,14 @@ public interface ProyectoService {
 
 
     /** Este metodo se utiliza para devolver al front informacion de los proyectos Padre-Hijo (Como puede ser fechas o IDs) */
-    JSONObject getProjectFamilyInfo(Proyecto proyecto);
+    JSONObject getProjectFamilyInfo(PrProyectos proyecto);
 
     /**
      *  Devuelve el proyecto por id
      * @param id id del proyecto
      * @return devuelve el proyecto
      */
-    Proyecto findById(Integer id);
+    PrProyectos findById(Integer id);
 
     /**
      *  Creamos un DTO para devolver todos los datos necesario para la edicion del panel de proyecto

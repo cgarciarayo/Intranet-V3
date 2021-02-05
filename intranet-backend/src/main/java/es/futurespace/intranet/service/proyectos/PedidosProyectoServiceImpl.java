@@ -4,7 +4,7 @@ import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrPedido;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -108,11 +108,11 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         PrPedido prPedidoAGuardar = new PrPedido();
 
                         //Obteción de los datos del proyecto
-                        Proyecto proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
+                        PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
 
                         //Si el poryecto no está activo o no está en estado pedido, se abortará el guradado
                         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-                        Proyecto proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
+                        PrProyectos proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
 
                         // si el proyecto no esta activo pero es admin si tiene que poder guardar la oferta
                         if(proyecto == null && (empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN)))){
@@ -122,13 +122,13 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
                         // si no que sigue en PEDIDO, se permite el guardado
                         else if (proyectoFinalizadoSinEstadoFinalizado!=null &&
-                          proyectoFinalizadoSinEstadoFinalizado.getEstadopro().getIdEstadosProyecto()== 6 ){
+                          proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getIdEstadosProyecto()== 6 ){
                             proyecto = proyectoRepository.findById(idProyecto).orElse(null);
                         }
 
                         else {
                             //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                            if ((proyecto == null || proyecto.getEstadopro().getIdEstadosProyecto() != 6L)) {
+                            if ((proyecto == null || proyecto.getEstadoproyecto().getIdEstadosProyecto() != 6L)) {
                                 throw new IntranetInvalidParamException("El Estado del proyecto No admite Pedidos");
                             }
                         }
@@ -209,7 +209,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
 
                 if ((empleadoLogado = validarUsuario()) != null) {
-                    if (tieneAutorizacionParaSubirPedido(empleadoLogado, prPedido.getProyecto().getId())) {
+                    if (tieneAutorizacionParaSubirPedido(empleadoLogado, prPedido.getProyecto().getIdProyecto())) {
 
                         //Guardado del documento del prPedido
 
@@ -224,7 +224,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         saveAndFlush(prPedido);
 
                     } else {
-                        if(!proyectoRepository.isProyectActive(prPedido.getProyecto().getId())) {//412
+                        if(!proyectoRepository.isProyectActive(prPedido.getProyecto().getIdProyecto())) {//412
                             throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_DATES_ERROR);
                         }
                         throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION);
@@ -275,7 +275,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             try {
                 if ((empleadoLogado = validarUsuario()) != null) {
                     if (tieneAutorizacionParaSubirPedido(empleadoLogado,
-                      pedidoRepository.getOne(idPedido).getProyecto().getId())) {
+                      pedidoRepository.getOne(idPedido).getProyecto().getIdProyecto())) {
                         PrPedido prPedidoBorrado = pedidoRepository.getOne(idPedido);
                         prPedidoBorrado.setFechaBaja(new Date(System.currentTimeMillis()));
                         prPedidoBorrado.setIdCiaUsuarioBaja(empleadoLogado.getIdCiaEmpleado());

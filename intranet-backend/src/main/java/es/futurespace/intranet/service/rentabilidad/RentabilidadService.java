@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,26 +17,26 @@ public interface RentabilidadService {
      * @param idP el id del proyecto hijo
      * @return BigDecimal de (ingresos - gastos) del hijo pasado por parámetro
      */
-    BigDecimal ingresosMenosGastos(long idP);
+    BigDecimal ingresosMenosGastos(Integer idP);
 
 
-    List<RtEstadosRentabilidad>  getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
-                                                              List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos);
-
-    /**
-     * Obtiene todos los proyectos que no tienen datos de rentabilidad. Se usa para la consulta de rentabilidad
-     */
-    List<Proyecto>  getAllSinRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
-                                                 List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos);
-
-    Page<RtEstadosRentabilidad> getAllConRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
-                                                                     List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos);
+    List<RtEstadosRentabilidad>  getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Integer> idsProyectos,
+                                                              List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos);
 
     /**
      * Obtiene todos los proyectos que no tienen datos de rentabilidad. Se usa para la consulta de rentabilidad
      */
-     Page<Proyecto>  getAllSinRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Long> idsProyectos,
-                                                         List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos);
+    List<PrProyectos>  getAllSinRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Integer> idsProyectos,
+                                             List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos);
+
+    Page<RtEstadosRentabilidad> getAllConRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Integer> idsProyectos,
+                                                                     List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos);
+
+    /**
+     * Obtiene todos los proyectos que no tienen datos de rentabilidad. Se usa para la consulta de rentabilidad
+     */
+     Page<PrProyectos>  getAllSinRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, java.util.Date fInicio, java.util.Date fFin, List<Integer> idsProyectos,
+                                                         List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos);
 
     /**
      *  Metodo que devuelve las fechas para la tabla de ejecucion cuando se amplia la fecha fin de proyecto
@@ -50,7 +50,7 @@ public interface RentabilidadService {
      *  Metodo que devuelve las fechas para la tabla de ejecucion
      * @return - Lista de dias
      */
-     List<Object[]> getPeriodo(Long idP);
+     List<Object[]> getPeriodo(Integer idP);
 
 
     /**
@@ -58,7 +58,7 @@ public interface RentabilidadService {
      * @param idP - id del proyecto
      * @return - Lista con los costes
      */
-     List<BigDecimal> getCosteHora(Long idP);
+     List<BigDecimal> getCosteHora(Integer idP);
 
 
     /**

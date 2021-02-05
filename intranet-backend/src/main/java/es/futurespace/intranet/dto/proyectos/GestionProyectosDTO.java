@@ -1,5 +1,5 @@
 package es.futurespace.intranet.dto.proyectos;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -12,7 +12,7 @@ public class GestionProyectosDTO {
 
     private static final Logger log = LogManager.getLogger(GestionProyectosDTO.class);
 
-    private Proyecto proyecto;
+    private PrProyectos proyecto;
 
     boolean tieneEquipoTrabajo;
 
@@ -22,18 +22,18 @@ public class GestionProyectosDTO {
 
     public GestionProyectosDTO(){}
 
-    public GestionProyectosDTO(Proyecto proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido) {
+    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido) {
         this.proyecto = proyecto;
         this.tieneEquipoTrabajo = equipoTrabajo;
         this.tieneOferta = tieneOferta;
         this.tienePedido = tienePedido;
     }
 
-    public Proyecto getProyecto() {
+    public PrProyectos getProyecto() {
         return proyecto;
     }
 
-    public void setProyecto(Proyecto proyecto) {
+    public void setProyecto(PrProyectos proyecto) {
         this.proyecto = proyecto;
     }
 

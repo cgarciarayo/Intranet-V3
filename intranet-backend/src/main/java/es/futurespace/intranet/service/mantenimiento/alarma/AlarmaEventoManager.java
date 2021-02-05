@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.mantenimiento.alarma;
 
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -43,7 +43,7 @@ public class AlarmaEventoManager {
      * @param user
      */
     public void trigger(TipoEvento tipoEvento, List<String> emails,
-                        String observaciones, Proyecto proyecto, String fechaInicioPeriodo,
+                        String observaciones, PrProyectos proyecto, String fechaInicioPeriodo,
                         String fechaFinPeriodo, String user, String userLoggedIn){
         switch(tipoEvento) {
             case MODIF_PROYECTO:
@@ -59,7 +59,7 @@ public class AlarmaEventoManager {
         }
     }
 
-    public void triggerUpdatedProject(List<String> emails, Proyecto proyecto, String user, String userLoggedIn){
+    public void triggerUpdatedProject(List<String> emails, PrProyectos proyecto, String user, String userLoggedIn){
         List<AlAlarmas> listaAlarmas = alarmaService.getAllEventosUpdatedProject(userLoggedIn, true);
         String asunto;
         String cuerpo;
@@ -67,9 +67,9 @@ public class AlarmaEventoManager {
             for(AlAlarmas alarma : listaAlarmas){
                 try{
                     for(String email : emails){
-                        asunto = alarma.getAsunto() + ": " + proyecto.getId() + "-" + proyecto.getDescripcion();
-                        cuerpo = alarma.getPlantilla() + "\n  Proyecto: " + proyecto.getId()
-                                + "-" + proyecto.getDescripcion()
+                        asunto = alarma.getAsunto() + ": " + proyecto.getIdProyecto() + "-" + proyecto.getNombre();
+                        cuerpo = alarma.getPlantilla() + "\n  Proyecto: " + proyecto.getIdProyecto()
+                                + "-" + proyecto.getNombre()
                                 + "\n  Empleado: " + user;
                         mailSender.send(email, "", asunto, cuerpo);
                         log.debug("Mail enviado, proyecto modificado");
@@ -88,7 +88,7 @@ public class AlarmaEventoManager {
 
     }
 
-    public void triggerIAModificado(List<String> emails, Proyecto proyecto, String fechaInicioPeriodo,
+    public void triggerIAModificado(List<String> emails, PrProyectos proyecto, String fechaInicioPeriodo,
                                     String fechaFinPeriodo, String user, String observaciones, String userLoggedIn){
         List<AlAlarmas> listAlarmas = alarmaService.getAllEventosModifiedIA(userLoggedIn, true);
         String asunto;
@@ -103,7 +103,7 @@ public class AlarmaEventoManager {
                     cuerpo = alarma.getPlantilla();
                     //We substitute the <EMPLEADO>, <PROYECTO> and <PERIODO>
                     cuerpo = cuerpo.replaceAll("&lt;EMPLEADO&gt;", user);
-                    cuerpo = cuerpo.replaceAll("&lt;PROYECTO&gt;", proyecto.getId() + " - " + proyecto.getDescripcion());
+                    cuerpo = cuerpo.replaceAll("&lt;PROYECTO&gt;", proyecto.getIdProyecto() + " - " + proyecto.getNombre());
                     cuerpo = cuerpo.replaceAll("&lt;PERIODO&gt;", fechaInicioPeriodo + " - " +
                             fechaFinPeriodo);
                     for (String email : emails) {

@@ -1,5 +1,5 @@
 package es.futurespace.intranet.dto.proyectos;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -118,21 +118,21 @@ public class ProyectoDTO {
         this.arrayImputacionesHora = arrayImputacionesHora;
     }
 
-    public ProyectoDTO(Proyecto proyecto) {
-        this.id = proyecto.getId();
-        this.descripcion = proyecto.getDescripcion();
+    public ProyectoDTO(PrProyectos proyecto) {
+        this.id = proyecto.getIdProyecto();
+        this.descripcion = proyecto.getNombre();
         try {
-            this.finicio = proyecto.getFinicio().getTime();
+            this.finicio = proyecto.getFechaInicio().getTime();
         } catch (NullPointerException e) {
             this.finicio = null;
         }
         try {
-            this.ffin = proyecto.getFfin().getTime();
+            this.ffin = proyecto.getFechaFin().getTime();
         } catch (NullPointerException e) {
             this.ffin = null;
         }
         try {
-            this.fgarantia = proyecto.getFgarantia().getTime();
+            this.fgarantia = proyecto.getFechaGarantia().getTime();
         } catch (NullPointerException e) {
             this.fgarantia = null;
         }
@@ -149,7 +149,7 @@ public class ProyectoDTO {
             this.unidadEjecucion = null;
         }
         try {
-            this.proyectopadre = proyecto.getProyectopadre().getId();
+            this.proyectopadre = proyecto.getIdProyectoPadre().getIdProyecto();
         } catch (NullPointerException e) {
             log.error(e);
             this.proyectopadre = null;
@@ -160,17 +160,17 @@ public class ProyectoDTO {
             this.cliente = null;
         }
         try {
-            this.empresponsable = proyecto.getEmpresponsable().getIdEmpleado();
+            this.empresponsable = proyecto.getResponsablePR().getIdEmpleado();
         } catch (NullPointerException e) {
             this.empresponsable = null;
         }
         try {
-            this.empcomercial = proyecto.getEmpcomercial().getIdEmpleado();
+            this.empcomercial = proyecto.getResponsableCM().getIdEmpleado();
         } catch (NullPointerException e) {
             this.empcomercial = null;
         }
         try {
-            this.estadopro = proyecto.getEstadopro().getIdEstadosProyecto();
+            this.estadopro = proyecto.getEstadoproyecto().getIdEstadosProyecto();
         } catch (NullPointerException e) {
             this.estadopro = null;
         }
@@ -180,58 +180,24 @@ public class ProyectoDTO {
             this.tipodesarrollo = null;
         }
         this.precio = proyecto.getPrecio();
-        this.costemedio = proyecto.getCostemedio();
-        this.margen = proyecto.getMargen();
         try {
-            this.falta = proyecto.getFalta().getTime();
+            this.falta = proyecto.getFechaAlta().getTime();
         } catch (NullPointerException e) {
             this.falta = null;
         }
         this.usualta = proyecto.getIdCiaUsuarioAlta();
         try {
-            this.fmodi = proyecto.getFmodi().getTime();
+            this.fmodi = proyecto.getFechaModi().getTime();
         } catch (NullPointerException e) {
             this.fmodi = null;
         }
         this.usumodi = proyecto.getIdCiaUsuarioModi();
+
         try {
-            this.fbaja = proyecto.getFbaja().getTime();
-        } catch (NullPointerException e) {
-            this.fbaja = null;
-        }
-        try {
-            this.probabilidadVentas = proyecto.getProbabilidadVentas().getIdProbabilidadVentas();
-        } catch (NullPointerException e) {
-            this.probabilidadVentas = null;
-        }
-        try {
-            this.compromiso = proyecto.getCompromiso().getIdCompromiso();
-        } catch (NullPointerException e) {
-            this.compromiso = null;
-        }
-        this.textoCliente = proyecto.getTextoCliente();
-        try {
-            this.tipoCliente = proyecto.getTipoCliente().getIdTipoCli();
-        } catch (NullPointerException e) {
-            this.tipoCliente = null;
-        }
-        try {
-            this.subsector = proyecto.getSubsector().getIdSector();
+            this.subsector = proyecto.getSector().getIdSector();
         } catch (NullPointerException e) {
             this.subsector = null;
         }
-        this.pais = proyecto.getPais();
-        try {
-            this.fcierre = proyecto.getFcierre().getTime();
-        } catch (NullPointerException e) {
-            this.fcierre = null;
-        }
-        try {
-            this.fpedido = proyecto.getFpedido().getTime();
-        } catch (NullPointerException e) {
-            this.fpedido = null;
-        }
-        this.influenciaRFP = proyecto.getInfluenciaRFP();
     }
 
 

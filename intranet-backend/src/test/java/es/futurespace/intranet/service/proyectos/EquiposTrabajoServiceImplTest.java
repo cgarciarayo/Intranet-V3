@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
@@ -211,7 +211,7 @@ public class EquiposTrabajoServiceImplTest {
         Integer dedicacion=50;
         java.util.Date fechaAlta= new Date(System.currentTimeMillis());
         equiposTrabajoGiven.setEmpleado(empleado);
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         equiposTrabajoGiven.setProyecto(proyecto);
         equiposTrabajoGiven.setFechaInicio(fechaInicio);
@@ -298,7 +298,7 @@ public class EquiposTrabajoServiceImplTest {
         Date fechaFin=Date.valueOf("2020-12-31");
         EmEmpleados empleado=new EmEmpleados();
         Integer dedicacion=50;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         java.util.Date fechaAlta= new Date(System.currentTimeMillis());
         PrEquiposTrabajo equipo=new PrEquiposTrabajo();
@@ -330,7 +330,7 @@ public class EquiposTrabajoServiceImplTest {
         EmEmpleados empleado=new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_EMPLOYEE);
         Integer dedicacion=50;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         java.util.Date fechaAlta= new Date(System.currentTimeMillis());
         PrEquiposTrabajo equipo=new PrEquiposTrabajo();
@@ -363,7 +363,7 @@ public class EquiposTrabajoServiceImplTest {
         EmEmpleados empleado=new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_EMPLOYEE);
         Integer dedicacion=50;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         java.util.Date fechaAlta= new Date(System.currentTimeMillis());
         PrEquiposTrabajo equipo=new PrEquiposTrabajo();
@@ -396,7 +396,7 @@ public class EquiposTrabajoServiceImplTest {
         EmEmpleados empleado=new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_EMPLOYEE);
         Integer dedicacion=null;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         java.util.Date fechaAlta= new Date(System.currentTimeMillis());
         PrEquiposTrabajo equipo=new PrEquiposTrabajo();
@@ -429,7 +429,7 @@ public class EquiposTrabajoServiceImplTest {
         EmEmpleados empleado=new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_EMPLOYEE);
         Integer dedicacion=50;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         java.util.Date fechaAlta= null;
         PrEquiposTrabajo equipo=new PrEquiposTrabajo();
@@ -462,7 +462,7 @@ public class EquiposTrabajoServiceImplTest {
         EmEmpleados empleado=new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_EMPLOYEE);
         Integer dedicacion=50;
-        Proyecto proyecto=new Proyecto();
+        PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         java.util.Date fechaAlta= new Date(System.currentTimeMillis());
         PrEquiposTrabajo equipo=new PrEquiposTrabajo();

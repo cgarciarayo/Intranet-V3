@@ -24,7 +24,7 @@ public class Ofertas {
 
     @ManyToOne
     @JoinColumn(name = "idProyecto", nullable = false)
-    private Proyecto idProyecto;
+    private PrProyectos idProyecto;
 
     @Type(type = "int")
     @Column(name = "nOferta", length = 5, nullable = false)
@@ -66,7 +66,7 @@ public class Ofertas {
     @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-    public Ofertas(Integer idOferta, EmEmpleados idResponsableComercial, Proyecto idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
+    public Ofertas(Integer idOferta, EmEmpleados idResponsableComercial, PrProyectos idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
                    BigDecimal importe, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja) {
         this.idOferta = idOferta;
         this.idResponsableComercial = idResponsableComercial;
@@ -84,7 +84,7 @@ public class Ofertas {
         this.fechaBaja = fechaBaja;
     }
 
-    public Ofertas(EmEmpleados idResponsableComercial, Proyecto idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
+    public Ofertas(EmEmpleados idResponsableComercial, PrProyectos idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
                    BigDecimal importe, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja) {
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
@@ -112,7 +112,7 @@ public class Ofertas {
      * @param nVersion  Integer
      * @param idCiaUsuarioAlta     String
      */
-    public Ofertas(Proyecto idProyecto, EmEmpleados idResponsableComercial, CtEstadosOferta idEstadoOferta, Integer nOferta, Integer nVersion, Integer nRevision,
+    public Ofertas(PrProyectos idProyecto, EmEmpleados idResponsableComercial, CtEstadosOferta idEstadoOferta, Integer nOferta, Integer nVersion, Integer nRevision,
                    Integer idCiaUsuarioAlta) {
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
@@ -178,11 +178,11 @@ public class Ofertas {
         this.idResponsableComercial = idResponsableComercial;
     }
 
-    public Proyecto getIdProyecto() {
+    public PrProyectos getIdProyecto() {
         return idProyecto;
     }
 
-    public void setIdProyecto(Proyecto idProyecto) {
+    public void setIdProyecto(PrProyectos idProyecto) {
         this.idProyecto = idProyecto;
     }
 

@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -59,7 +59,7 @@ public class ProyectoResource {
      */
     @RequestMapping(value = "/proyectos/ComprobarInfoProyectoFamily", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_MANAGER, ROLE_RESP_COMERCIAL')")
-    public ResponseEntity<String> getProjectFamilyInfo(@RequestBody Proyecto proyecto) throws JSONException {
+    public ResponseEntity<String> getProjectFamilyInfo(@RequestBody PrProyectos proyecto) throws JSONException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getProjectFamilyInfo", trid, RequestMethod.GET);
 

@@ -3,7 +3,7 @@ package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
@@ -75,7 +75,7 @@ public class ConsultaRentabilidadResource {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<List<RtEstadosRentabilidad>> getProyectosconRentabilidadPmTam(@RequestParam("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter,
-                                                                                        @RequestParam("rol") int rol, @RequestParam("clientesElegidos")  List<Long> idsCliente) throws URISyntaxException{
+                                                                                        @RequestParam("rol") int rol, @RequestParam("clientesElegidos")  List<Integer> idsCliente) throws URISyntaxException{
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {} - getProyectosconRentabilidadPmTam", trid, RequestMethod.POST);
@@ -84,10 +84,10 @@ public class ConsultaRentabilidadResource {
         String filtro="";
         Date fInicio= null;
         Date fFin= null;
-        List<Long> seccionesElegidas=new ArrayList<>();
-        List<Long> idsProyectos=new ArrayList<>();
-        List<Long> idsResponsablesComercial=new ArrayList<>();
-        List<Long> idsResponsablesTecnicos=new ArrayList<>();
+        List<Integer> seccionesElegidas=new ArrayList<>();
+        List<Integer> idsProyectos=new ArrayList<>();
+        List<Integer> idsResponsablesComercial=new ArrayList<>();
+        List<Integer> idsResponsablesTecnicos=new ArrayList<>();
 
         List<RtEstadosRentabilidad> proyectos = rentabilidadService.getAllConRentabilidad(activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);
 
@@ -111,8 +111,8 @@ public class ConsultaRentabilidadResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
-    public ResponseEntity<List<Proyecto>> getProyectosSinRentabilidadPmTam(@RequestParam("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter,
-                                                                           @RequestParam("rol") int rol, @RequestParam("clientesElegidos")  List<Long> idsCliente) throws URISyntaxException{
+    public ResponseEntity<List<PrProyectos>> getProyectosSinRentabilidadPmTam(@RequestParam("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter,
+                                                                              @RequestParam("rol") int rol, @RequestParam("clientesElegidos")  List<Integer> idsCliente) throws URISyntaxException{
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {} - getProyectosSinRentabilidadPmTam", trid, RequestMethod.POST);
@@ -122,13 +122,13 @@ public class ConsultaRentabilidadResource {
         String filtro="";
         Date fInicio= null;
         Date fFin= null;
-        List<Long> seccionesElegidas=new ArrayList<>();
-        List<Long> idsProyectos=new ArrayList<>();
-        List<Long> idsResponsablesComercial=new ArrayList<>();
-        List<Long> idsResponsablesTecnicos=new ArrayList<>();
+        List<Integer> seccionesElegidas=new ArrayList<>();
+        List<Integer> idsProyectos=new ArrayList<>();
+        List<Integer> idsResponsablesComercial=new ArrayList<>();
+        List<Integer> idsResponsablesTecnicos=new ArrayList<>();
 
 
-        List<Proyecto> proyectos = rentabilidadService.getAllSinRentabilidad(activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);;
+        List<PrProyectos> proyectos = rentabilidadService.getAllSinRentabilidad(activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);;
 
         return new ResponseEntity<>(proyectos, HttpStatus.OK);
 
@@ -152,15 +152,15 @@ public class ConsultaRentabilidadResource {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO', 'ROLE_DIRECTOR', 'ROLE_ADMINIQA')")
     public ModelAndView getConRentabilidad(HttpServletResponse response, @RequestParam("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter, @RequestParam("rol") int rol,
-                                           @RequestParam("clientesElegidos")  List<Long> idsCliente) throws URISyntaxException{
+                                           @RequestParam("clientesElegidos")  List<Integer> idsCliente) throws URISyntaxException{
 
         String filtro="";
-        List<Long> seccionesElegidas=new ArrayList<>();
+        List<Integer> seccionesElegidas=new ArrayList<>();
         Date fInicio= null;
         Date fFin= null;
-        List<Long> idsProyectos=new ArrayList<>();
-        List<Long> idsResponsablesComercial=new ArrayList<>();
-        List<Long> idsResponsablesTecnicos=new ArrayList<>();
+        List<Integer> idsProyectos=new ArrayList<>();
+        List<Integer> idsResponsablesComercial=new ArrayList<>();
+        List<Integer> idsResponsablesTecnicos=new ArrayList<>();
 
         List<RtEstadosRentabilidad> proyectos = rentabilidadService.getAllConRentabilidad(activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);
 
@@ -179,10 +179,10 @@ public class ConsultaRentabilidadResource {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO', 'ROLE_DIRECTOR', 'ROLE_ADMINIQA')")
     public ModelAndView getConRentabilidadExcel(HttpServletResponse response, @RequestParam ("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter,
-                                           @RequestParam("filtro") String filtro, @RequestParam("rol") int rol, @RequestParam(required = false) List<Long> seccionesElegidas,
+                                           @RequestParam("filtro") String filtro, @RequestParam("rol") int rol, @RequestParam(required = false) List<Integer> seccionesElegidas,
                                            @RequestParam(required = false) Date fInicio, @RequestParam(required = false) Date fFin,
-                                           @RequestParam(required = false) List<Long> idsProyectos, @RequestParam(required = false) List<Long> idsCliente,
-                                           @RequestParam(required = false) List<Long> idsResponsablesComercial, @RequestParam(required = false) List<Long> idsResponsablesTecnicos ){
+                                           @RequestParam(required = false) List<Integer> idsProyectos, @RequestParam(required = false) List<Integer> idsCliente,
+                                           @RequestParam(required = false) List<Integer> idsResponsablesComercial, @RequestParam(required = false) List<Integer> idsResponsablesTecnicos ){
 
         List<RtEstadosRentabilidad> proyectos = rentabilidadService.getAllConRentabilidad(activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);
 
@@ -205,7 +205,7 @@ public class ConsultaRentabilidadResource {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<List<RtEstadosRentabilidad>> getProyectosconRentabilidadRCRTD(Pageable pageable, @RequestParam("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter, @RequestParam("rol") int rol,
-                                                                                        @RequestParam("seccionesElegidas") List<Long> seccionesElegidas) throws URISyntaxException{
+                                                                                        @RequestParam("seccionesElegidas") List<Integer> seccionesElegidas) throws URISyntaxException{
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {} - getProyectosconRentabilidadRCRTD", trid, RequestMethod.POST);
@@ -215,10 +215,10 @@ public class ConsultaRentabilidadResource {
         String filtro="";
         Date fInicio= null;
         Date fFin= null;
-        List<Long> idsProyectos=new ArrayList<>();
-        List<Long> idsCliente=new ArrayList<>();
-        List<Long> idsResponsablesComercial=new ArrayList<>();
-        List<Long> idsResponsablesTecnicos=new ArrayList<>();
+        List<Integer> idsProyectos=new ArrayList<>();
+        List<Integer> idsCliente=new ArrayList<>();
+        List<Integer> idsResponsablesComercial=new ArrayList<>();
+        List<Integer> idsResponsablesTecnicos=new ArrayList<>();
 
         Page<RtEstadosRentabilidad> proyectos = rentabilidadService.getAllConRentabilidadPageable(pageable,activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);
         HttpHeaders headers = null;
@@ -246,8 +246,8 @@ public class ConsultaRentabilidadResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
-    public ResponseEntity<List<Proyecto>> getProyectossinRentabilidadRCRTD(Pageable pageable,@RequestParam("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter,
-                                                                           @RequestParam("rol") int rol, @RequestParam("seccionesElegidas") List<Long> seccionesElegidas) throws URISyntaxException {
+    public ResponseEntity<List<PrProyectos>> getProyectossinRentabilidadRCRTD(Pageable pageable,@RequestParam("activos") boolean activos, @RequestParam("userTextFilter") String userTextFilter,
+                                                                           @RequestParam("rol") int rol, @RequestParam("seccionesElegidas") List<Integer> seccionesElegidas) throws URISyntaxException {
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info("[{}] {} - getProyectossinRentabilidadRCRTD", trid, RequestMethod.POST);
@@ -257,12 +257,12 @@ public class ConsultaRentabilidadResource {
             String filtro = "";
             Date fInicio = null;
             Date fFin = null;
-            List<Long> idsProyectos = new ArrayList<>();
-            List<Long> idsCliente = new ArrayList<>();
-            List<Long> idsResponsablesComercial = new ArrayList<>();
-            List<Long> idsResponsablesTecnicos = new ArrayList<>();
+            List<Integer> idsProyectos = new ArrayList<>();
+            List<Integer> idsCliente = new ArrayList<>();
+            List<Integer> idsResponsablesComercial = new ArrayList<>();
+            List<Integer> idsResponsablesTecnicos = new ArrayList<>();
 
-            Page<Proyecto> proyectos = rentabilidadService.getAllSinRentabilidadPageable(pageable, activos, userTextFilter, filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, seccionesElegidas, idsResponsablesComercial, idsResponsablesTecnicos);
+            Page<PrProyectos> proyectos = rentabilidadService.getAllSinRentabilidadPageable(pageable, activos, userTextFilter, filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, seccionesElegidas, idsResponsablesComercial, idsResponsablesTecnicos);
             HttpHeaders headers = null;
 
             headers = PaginationUtil.generatePaginationHttpHeaders(proyectos, url);
@@ -291,10 +291,10 @@ public class ConsultaRentabilidadResource {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO', 'ROLE_DIRECTOR', 'ROLE_ADMINIQA')")
     public ResponseEntity<List<RtEstadosRentabilidad>> getConRentabilidadAdmin(Pageable pageable, @RequestParam ("activos") boolean activos,
-                                                @RequestParam("rol") int rol, @RequestParam(value="seccionesElegidas",required = false) List<Long> seccionesElegidas,
+                                                @RequestParam("rol") int rol, @RequestParam(value="seccionesElegidas",required = false) List<Integer> seccionesElegidas,
                                                 @RequestParam(value="fechaInicio",required = false) Date fInicio, @RequestParam(value="fechaFin",required = false) Date fFin,
-                                                @RequestParam(value="proyectosElegidos",required = false) List<Long> idsProyectos, @RequestParam(value="clientesElegidos",required = false) List<Long> idsCliente,
-                                                @RequestParam(value="responsablesComercialesElegidos",required = false) List<Long> idsResponsablesComercial, @RequestParam(value="responsablesTecnicosElegidos",required = false) List<Long> idsResponsablesTecnicos ){
+                                                @RequestParam(value="proyectosElegidos",required = false) List<Integer> idsProyectos, @RequestParam(value="clientesElegidos",required = false) List<Integer> idsCliente,
+                                                @RequestParam(value="responsablesComercialesElegidos",required = false) List<Integer> idsResponsablesComercial, @RequestParam(value="responsablesTecnicosElegidos",required = false) List<Integer> idsResponsablesTecnicos ){
 
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -329,11 +329,11 @@ public class ConsultaRentabilidadResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_RESP_COMERCIAL', 'ROLE_JEFE_PROYECTO', 'ROLE_DIRECTOR', 'ROLE_ADMINIQA')")
-    public ResponseEntity<List<Proyecto>> getSinnRentabilidadAdmin(Pageable pageable, @RequestParam ("activos") boolean activos,
-                                                                               @RequestParam("rol") int rol, @RequestParam(value="seccionesElegidas",required = false) List<Long> seccionesElegidas,
+    public ResponseEntity<List<PrProyectos>> getSinnRentabilidadAdmin(Pageable pageable, @RequestParam ("activos") boolean activos,
+                                                                               @RequestParam("rol") int rol, @RequestParam(value="seccionesElegidas",required = false) List<Integer> seccionesElegidas,
                                                                                @RequestParam(value="fechaInicio",required = false) Date fInicio, @RequestParam(value="fechaFin",required = false) Date fFin,
-                                                                               @RequestParam(value="proyectosElegidos",required = false) List<Long> idsProyectos, @RequestParam(value="clientesElegidos",required = false) List<Long> idsCliente,
-                                                                               @RequestParam(value="responsablesComercialesElegidos",required = false) List<Long> idsResponsablesComercial, @RequestParam(value="responsablesTecnicosElegidos",required = false) List<Long> idsResponsablesTecnicos ){
+                                                                               @RequestParam(value="proyectosElegidos",required = false) List<Integer> idsProyectos, @RequestParam(value="clientesElegidos",required = false) List<Integer> idsCliente,
+                                                                               @RequestParam(value="responsablesComercialesElegidos",required = false) List<Integer> idsResponsablesComercial, @RequestParam(value="responsablesTecnicosElegidos",required = false) List<Integer> idsResponsablesTecnicos ){
 
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -343,7 +343,7 @@ public class ConsultaRentabilidadResource {
             String filtro = "";
             String userTextFilter = null;
 
-            Page<Proyecto> proyectos = rentabilidadService.getAllSinRentabilidadPageable(pageable,activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);
+            Page<PrProyectos> proyectos = rentabilidadService.getAllSinRentabilidadPageable(pageable,activos,userTextFilter,filtro, rol, seccionesElegidas, fInicio, fFin, idsProyectos, idsCliente, idsResponsablesComercial, idsResponsablesTecnicos);
             HttpHeaders headers = null;
 
             headers = PaginationUtil.generatePaginationHttpHeaders(proyectos, url);
@@ -376,7 +376,7 @@ public class ConsultaRentabilidadResource {
     public ModelAndView getDistribucionIngresosExcelView(HttpServletResponse response, @RequestParam("activos") boolean activos,
                                                          @RequestParam("fInicio") Date fInicio, @RequestParam("fFin") Date fFin,
                                                          @RequestParam("seccionesElegidas") List<Integer> seccionesElegidas,
-                                                         @RequestParam("idsProyectos") List<Integer> idsProyectos, @RequestParam("idsCliente") List<Long> idsCliente) {
+                                                         @RequestParam("idsProyectos") List<Integer> idsProyectos, @RequestParam("idsCliente") List<Integer> idsCliente) {
 
         Map<String, Object> mapa = new HashMap<>();
 
@@ -421,7 +421,7 @@ public class ConsultaRentabilidadResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('ROLE_ADMIN')")
-    public ResponseEntity<String> getConsultaRentabildadActivos(@RequestParam boolean activos, @RequestParam Date fInicio, @RequestParam Date fFin, @PathVariable List<Integer> idsSeccion, @PathVariable List<Integer> idsProyectos, @PathVariable List<Long> idsClientes) throws ParseException {
+    public ResponseEntity<String> getConsultaRentabildadActivos(@RequestParam boolean activos, @RequestParam Date fInicio, @RequestParam Date fFin, @PathVariable List<Integer> idsSeccion, @PathVariable List<Integer> idsProyectos, @PathVariable List<Integer> idsClientes) throws ParseException {
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
         //Si el usuario logueado no tiene el rol adecuado, devuelve error acceso denegado
         if (empleado == null || (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")) && !empleado.getAuthorities().contains(new Authority("ROLE_JEFE_PROYECTO")) && !empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR")) && !empleado.getAuthorities().contains(new Authority("ROLE_RESP_COMERCIAL")))) {
@@ -476,9 +476,9 @@ public class ConsultaRentabilidadResource {
             return null;
         }
 
-        Map<Proyecto,List<RtEjecuciones>> superMapa = new HashMap<>();
+        Map<PrProyectos,List<RtEjecuciones>> superMapa = new HashMap<>();
         for(RtEjecuciones ej : ejecucion){
-            Proyecto idProyectoAux = ej.getProyecto();
+            PrProyectos idProyectoAux = ej.getProyecto();
             if(superMapa.containsKey(idProyectoAux)){
                 superMapa.get(idProyectoAux).add(ej);
             }
@@ -489,7 +489,7 @@ public class ConsultaRentabilidadResource {
         }
         try{
             JSONObject objetoJson = new JSONObject();
-            for(Map.Entry<Proyecto,List<RtEjecuciones>> proyectos : superMapa.entrySet()) {
+            for(Map.Entry<PrProyectos,List<RtEjecuciones>> proyectos : superMapa.entrySet()) {
                 JSONObject objetoProyecto = new JSONObject();
                 JSONObject objetoEjecucion = new JSONObject();
                 List<String> arrayMeses = new ArrayList<String>();
@@ -554,8 +554,8 @@ public class ConsultaRentabilidadResource {
                     String fecha = mes+"-"+anio;
                     arrayMeses.add(fecha);
                 }
-                objetoProyecto.put("id", proyectos.getKey().getId());
-                objetoProyecto.put("descripcion", proyectos.getKey().getDescripcion());
+                objetoProyecto.put("id", proyectos.getKey().getIdProyecto());
+                objetoProyecto.put("descripcion", proyectos.getKey().getNombre());
                 objetoProyecto.put("tipoProyecto", proyectos.getKey().getTipoDesarrollo().getNombre());
                 objetoProyecto.put("cliente", proyectos.getKey().getCliente().getNombre());
                 objetoProyecto.put("seccion", proyectos.getKey().getUnidadEjecucion().getNombre());
@@ -563,7 +563,7 @@ public class ConsultaRentabilidadResource {
                 objetoEjecucion.put("gradoAvance", arrayGradoAvance);
                 objetoEjecucion.put("distribucionIngresos", arrayDistribucionIngresos);
                 objetoProyecto.put("calculos", objetoEjecucion);
-                objetoJson.put(proyectos.getKey().getId().toString(), objetoProyecto);
+                objetoJson.put(proyectos.getKey().getIdProyecto().toString(), objetoProyecto);
 
             }
             objectoRent.put("proyecto", objetoJson);

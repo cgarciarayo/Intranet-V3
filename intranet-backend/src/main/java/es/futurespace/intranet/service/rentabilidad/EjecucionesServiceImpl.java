@@ -328,7 +328,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     /**
      * Metodo que integra las ias con la tabla ejecucion semana a semana y realiza los correspondientes calculos
      */
-    public void integrarIAsRentabilidadSemanal() {
+   /* public void integrarIAsRentabilidadSemanal() {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - integrarIAsRentabilidadSemanal", trid);
 
@@ -373,9 +373,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             log.info("[CRON SEMANAL RENTABILIDAD]" + "NUMERO IAS A ANALIZAR: " + ias.size());
             log.info("[CRON SEMANAL RENTABILIDAD]" + "FIN OBTENCION IAS");
             for (ImputacionHoras ia : ias) {
-                long idProyectoLong = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getProyecto().getId();
-                int idProyecto = (int) idProyectoLong;
-                long idEmpleado = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdEmpleado();
+                Integer idProyectoLong = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getProyecto().getIdProyecto();
+                Integer idProyecto =  idProyectoLong;
+                Integer idEmpleado = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdEmpleado();
                 Integer idEmpleadoCia = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado();
                 java.sql.Date fechaInicioIA = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getfInicio();
                 java.sql.Date fechaFinIA = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getfFin();
@@ -490,8 +490,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         } catch(Exception e){
             log.error("[CRON SEMANAL RENTABILIDAD]"+" Error: "+e);
         }
-        log.info("[CRON SEMANAL RENTABILIDAD]"+"HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD");
-    }
+        */
 
 
     /**

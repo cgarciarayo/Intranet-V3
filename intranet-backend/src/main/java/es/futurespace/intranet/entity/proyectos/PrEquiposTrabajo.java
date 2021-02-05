@@ -32,7 +32,7 @@ public class PrEquiposTrabajo implements Serializable{
 
     @ManyToOne
     @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "ID_PROYECTO")
-    private Proyecto proyecto;
+    private PrProyectos proyecto;
 
     @Column (name="fechaInicio")
     private Date fechaInicio;
@@ -66,7 +66,7 @@ public class PrEquiposTrabajo implements Serializable{
 
     public PrEquiposTrabajo(){}
 
-    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, Proyecto proyecto, Date fechaInicio, Date fechaFin, java.util.Date fechaAlta, Integer idCiaUsuarioAlta,
+    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, PrProyectos proyecto, Date fechaInicio, Date fechaFin, java.util.Date fechaAlta, Integer idCiaUsuarioAlta,
                             Date fechaModi, Integer idCiaUsuarioModi, Integer dedicacion){
 
         this.idEquipoTrabajo=idEquipoTrabajo;
@@ -101,9 +101,9 @@ public class PrEquiposTrabajo implements Serializable{
 
     public void setEmpleado(EmEmpleados empleado){ this.empleado = empleado; }
 
-    public Proyecto getProyecto(){ return proyecto; }
+    public PrProyectos getProyecto(){ return proyecto; }
 
-    public void setProyecto(Proyecto proyecto){ this.proyecto = proyecto; }
+    public void setProyecto(PrProyectos proyecto){ this.proyecto = proyecto; }
 
     public Date getFechaInicio(){return fechaInicio;}
 
@@ -138,7 +138,7 @@ public class PrEquiposTrabajo implements Serializable{
         return "EmpleadosProyecto{"+
                 "idPoryecto empleado="+ idEquipoTrabajo+
                 "id_empleado=" + empleado.getIdEmpleado()+
-                ", id_proyecto=" + proyecto.getId() +
+                ", id_proyecto=" + proyecto.getIdProyecto() +
                 ",fecha inicio=" + fechaInicio+
                 ",fecha fin=" + fechaFin +
                 ",idCiausuarioAlta=" +idCiaUsuarioAlta+

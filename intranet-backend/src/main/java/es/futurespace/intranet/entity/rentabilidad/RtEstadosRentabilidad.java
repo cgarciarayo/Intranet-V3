@@ -2,7 +2,7 @@ package es.futurespace.intranet.entity.rentabilidad;
 
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
@@ -44,7 +44,7 @@ public class RtEstadosRentabilidad {
     @OneToOne
     @JoinColumn(name = "idProyecto", nullable = false,
             referencedColumnName = "ID_PROYECTO",insertable = false, updatable = false)
-    private Proyecto proyecto;
+    private PrProyectos proyecto;
 
     @ManyToOne
     @JoinColumn(name= "idCiaUsuarioAlta", nullable = false,
@@ -134,11 +134,11 @@ public class RtEstadosRentabilidad {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public Proyecto getProyecto() {
+    public PrProyectos getProyecto() {
         return proyecto;
     }
 
-    public void setProyecto(Proyecto proyecto) {
+    public void setProyecto(PrProyectos proyecto) {
         this.proyecto = proyecto;
     }
 

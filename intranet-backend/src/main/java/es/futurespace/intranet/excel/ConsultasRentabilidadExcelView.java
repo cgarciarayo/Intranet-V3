@@ -105,12 +105,12 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
             Row excelRow = excelSheet.createRow(fila + 1);
 
             excelRow.createCell(0).setCellValue(rent.getIdProyecto()); /* Codigo Proyecto */
-            excelRow.createCell(1).setCellValue(rent.getProyecto().getDescripcion()); /* Nombre Proyecto */
-            excelRow.createCell(2).setCellValue(rent.getProyecto().getFinicio().toString()); /* Fecha Inicio*/
-            excelRow.createCell(3).setCellValue(rent.getProyecto().getFfin().toString()); /* Fecha Fin */
+            excelRow.createCell(1).setCellValue(rent.getProyecto().getNombre()); /* Nombre Proyecto */
+            excelRow.createCell(2).setCellValue(rent.getProyecto().getFechaInicio().toString()); /* Fecha Inicio*/
+            excelRow.createCell(3).setCellValue(rent.getProyecto().getFechaFin().toString()); /* Fecha Fin */
 
-            if(rent.getProyecto().getProyectopadre().getId()!= null){
-                excelRow.createCell(4).setCellValue(rent.getProyecto().getProyectopadre().getId()); /* Proyecto padre */
+            if(rent.getProyecto().getIdProyectoPadre().getIdProyecto()!= null){
+                excelRow.createCell(4).setCellValue(rent.getProyecto().getIdProyectoPadre().getIdProyecto()); /* Proyecto padre */
             }
             if(rent.getProyecto().getCliente().getNombre()!= null){
                 excelRow.createCell(5).setCellValue(rent.getProyecto().getCliente().getNombre()); /* Cliente */

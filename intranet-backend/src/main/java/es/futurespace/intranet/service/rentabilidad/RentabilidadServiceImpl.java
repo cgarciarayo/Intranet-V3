@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.rentabilidad;
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
@@ -87,7 +87,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * @param idP el id del proyecto hijo
      * @return BigDecimal de (ingresos - gastos) del hijo pasado por parámetro
      */
-    public BigDecimal ingresosMenosGastos(long idP){
+    public BigDecimal ingresosMenosGastos(Integer idP){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - ingresosMenosGastos", trid);
 
@@ -163,8 +163,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         rtEjecucionesRepository.deleteEjecucion(idProyecto);
     }
 
-    public List<RtEstadosRentabilidad>  getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, Date fInicio, Date fFin, List<Long> idsProyectos,
-                                                              List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos) {
+    public List<RtEstadosRentabilidad>  getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, Date fInicio, Date fFin, List<Integer> idsProyectos,
+                                                              List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getAllConRentabilidad", trid);
 
@@ -264,16 +264,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             for (Object[] fields : data) {
                 RtEstadosRentabilidad rtEstadosRentabilidad = new RtEstadosRentabilidad();
                 rtEstadosRentabilidad.setIdProyecto(Integer.valueOf(fields[0].toString()));
-                Proyecto datosProyecto = new Proyecto();
-                Proyecto datosProyectoPadre = new Proyecto();
+                PrProyectos datosProyecto = new PrProyectos();
+                PrProyectos datosProyectoPadre = new PrProyectos();
 
                 CltClientes datosCliente = new CltClientes();
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
                 datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
-                datosProyecto.setDescripcion(fields[1].toString());
-                datosProyecto.setFinicio((java.sql.Date) fields[2]);
-                datosProyecto.setFfin((java.sql.Date) fields[3]);
+                datosProyecto.setNombre(fields[1].toString());
+                datosProyecto.setFechaInicio((java.sql.Date) fields[2]);
+                datosProyecto.setFechaFin((java.sql.Date) fields[3]);
                 datosProyecto.setProyectopadre(datosProyectoPadre);
                 rtEstadosRentabilidad.setValorOferta((BigDecimal) fields[6]);
                 if((filtroRol != rolRT)) { // La rentabilidad Minima Objetivo no es visible por la vista de  RT
@@ -298,12 +298,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     /**
      * Obtiene todos los proyectos que no tienen datos de rentabilidad. Se usa para la consulta de rentabilidad
      */
-    public List<Proyecto>  getAllSinRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, Date fInicio, Date fFin, List<Long> idsProyectos,
-                                                 List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos) {
+    public List<PrProyectos>  getAllSinRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, Date fInicio, Date fFin, List<Integer> idsProyectos,
+                                                 List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getAllSinRentabilidad", trid);
 
-        List<Proyecto> proyectos = new ArrayList<>();
+        List<PrProyectos> proyectos = new ArrayList<>();
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
         filtroRol = rol;
@@ -395,8 +395,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             Query query = em.createNativeQuery(queryBuilder.toString());
             List<Object[]> data = query.getResultList();
             for (Object[] fields : data) {
-                Proyecto datosProyecto = new Proyecto();
-                Proyecto datosProyectoPadre = new Proyecto();
+                PrProyectos datosProyecto = new PrProyectos();
+                PrProyectos datosProyectoPadre = new PrProyectos();
                 CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
@@ -404,9 +404,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 if(fields[5]!=null){
                     datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
                 }
-                datosProyecto.setDescripcion(fields[1].toString());
-                datosProyecto.setFinicio((java.sql.Date) fields[2]);
-                datosProyecto.setFfin((java.sql.Date) fields[3]);
+                datosProyecto.setNombre(fields[1].toString());
+                datosProyecto.setFechaInicio((java.sql.Date) fields[2]);
+                datosProyecto.setFechaFin((java.sql.Date) fields[3]);
                 datosProyecto.setProyectopadre(datosProyectoPadre);
                 proyectos.add(datosProyecto);
             }
@@ -419,11 +419,11 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         return proyectos;
     }
 
-    public Page<RtEstadosRentabilidad> getAllConRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, Date fInicio, Date fFin, List<Long> idsProyectos,
-                                                                     List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos) {
+    public Page<RtEstadosRentabilidad> getAllConRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, Date fInicio, Date fFin, List<Integer> idsProyectos,
+                                                                     List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getAllConRentabilidadPageable", trid);
-        long resultsNumber=0;// Number of results of the query. Is used for pagination
+        Integer resultsNumber=0;// Number of results of the query. Is used for pagination
         List<RtEstadosRentabilidad> proyectos = new ArrayList<>();
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
@@ -584,16 +584,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             for (Object[] fields : data) {
                 RtEstadosRentabilidad rtEstadosRentabilidad = new RtEstadosRentabilidad();
                 rtEstadosRentabilidad.setIdProyecto(Integer.valueOf(fields[0].toString()));
-                Proyecto datosProyecto = new Proyecto();
-                Proyecto datosProyectoPadre = new Proyecto();
+                PrProyectos datosProyecto = new PrProyectos();
+                PrProyectos datosProyectoPadre = new PrProyectos();
 
                 CltClientes datosCliente = new CltClientes();
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setCliente(datosCliente);
                 datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
-                datosProyecto.setDescripcion(fields[1].toString());
-                datosProyecto.setFinicio((java.sql.Date) fields[2]);
-                datosProyecto.setFfin((java.sql.Date) fields[3]);
+                datosProyecto.setNombre(fields[1].toString());
+                datosProyecto.setFechaInicio((java.sql.Date) fields[2]);
+                datosProyecto.setFechaFin((java.sql.Date) fields[3]);
                 datosProyecto.setProyectopadre(datosProyectoPadre);
                 rtEstadosRentabilidad.setValorOferta((BigDecimal) fields[6]);
                 if((filtroRol != rolRT)) { // La rentabilidad Minima Objetivo no es visible por la vista de  RT
@@ -615,13 +615,13 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     /**
      * Obtiene todos los proyectos que no tienen datos de rentabilidad. Se usa para la consulta de rentabilidad
      */
-    public Page<Proyecto>  getAllSinRentabilidadPageable(Pageable pageable,boolean activos, String userTextFilter, String filtro, int rol, List<Long> seccionesElegidas, Date fInicio, Date fFin, List<Long> idsProyectos,
-                                                         List<Long> idsCliente, List<Long> idsResponsablesComercial, List<Long> idsResponsablesTecnicos) {
+    public Page<PrProyectos>  getAllSinRentabilidadPageable(Pageable pageable, boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, Date fInicio, Date fFin, List<Integer> idsProyectos,
+                                                            List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getAllSinRentabilidadPageable", trid);
 
-        long resultsNumber=0;// Number of results of the query. It s used for pagination
-        List<Proyecto> proyectos = new ArrayList<>();
+        Integer resultsNumber=0;// Number of results of the query. It s used for pagination
+        List<PrProyectos> proyectos = new ArrayList<>();
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
         filtroRol = rol;
 
@@ -763,8 +763,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             }
 
             for (Object[] fields : data) {
-                Proyecto datosProyecto = new Proyecto();
-                Proyecto datosProyectoPadre = new Proyecto();
+                PrProyectos datosProyecto = new PrProyectos();
+                PrProyectos datosProyectoPadre = new PrProyectos();
                 CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
@@ -772,9 +772,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 if(fields[5]!=null){
                     datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
                 }
-                datosProyecto.setDescripcion(fields[1].toString());
-                datosProyecto.setFinicio((java.sql.Date) fields[2]);
-                datosProyecto.setFfin((java.sql.Date) fields[3]);
+                datosProyecto.setNombre(fields[1].toString());
+                datosProyecto.setFechaInicio((java.sql.Date) fields[2]);
+                datosProyecto.setFechaFin((java.sql.Date) fields[3]);
                 datosProyecto.setProyectopadre(datosProyectoPadre);
                 proyectos.add(datosProyecto);
             }
@@ -788,9 +788,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     }
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    public long getResultsNumber(String queryAux){
+    public Integer getResultsNumber(String queryAux){
         Query query = em.createNativeQuery("SELECT COUNT(*) FROM ("+ queryAux +") AS total;");
-        return  ((BigInteger) query.getSingleResult()).longValue();
+        return (Integer) query.getSingleResult();
     }
 
     /**
@@ -897,7 +897,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      *  Metodo que devuelve las fechas para la tabla de ejecucion
      * @return - Lista de dias
      */
-    public List<Object[]> getPeriodo(Long idP) {
+    public List<Object[]> getPeriodo(Integer idP) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPeriodo", trid, RequestMethod.GET);
 
@@ -911,12 +911,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         int contAux3 = 0;
 
 
-        Proyecto proyecto = proyectoRepo.findById(idP.intValue()).orElse(null);
+        PrProyectos proyecto = proyectoRepo.findById(idP.intValue()).orElse(null);
 
-        Date fechaInicio = proyecto.getFinicio();
+        Date fechaInicio = proyecto.getFechaInicio();
         Calendar finicio = Calendar.getInstance();
         finicio.setTime(fechaInicio);
-        Date fechaFin = proyecto.getFfin();
+        Date fechaFin = proyecto.getFechaFin();
         Calendar ffin = Calendar.getInstance();
         ffin.setTime(fechaFin);
         int ultimoDiaMes = ffin.getActualMaximum(Calendar.DAY_OF_MONTH);
@@ -1017,7 +1017,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * @param idP - id del proyecto
      * @return - Lista con los costes
      */
-    public List<BigDecimal> getCosteHora(Long idP) {
+    public List<BigDecimal> getCosteHora(Integer idP) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getCosteHora", trid);
         Integer i =  idP.intValue();
@@ -1078,7 +1078,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getProyectosHijosToUpdateProyectoPadre", trid);
 
-        List<Proyecto> proyectosActualizarPadre;
+        List<PrProyectos> proyectosActualizarPadre;
         List<Integer> proyectosActualizarRent;
         BigDecimal cero = new BigDecimal(0);
         try{
@@ -1101,8 +1101,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
             }
             proyectosActualizarPadre = rtEstadosRentabilidadRepository.getProyectosRent();
-            for(Proyecto p : proyectosActualizarPadre){
-                if(p.getProyectopadre().getId() != 0){
+            for(PrProyectos p : proyectosActualizarPadre){
+                if(p.getIdProyectoPadre().getIdProyecto() != 0){
                     rentabilidadPadre(p);
                 }
             }
@@ -1119,12 +1119,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * Metodo que calcula la rentabilidad del proyecto padre
      * @param p - proyecto
      */
-    private void rentabilidadPadre(Proyecto p){
+    private void rentabilidadPadre(PrProyectos p){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - rentabilidadPadre", trid, RequestMethod.GET);
-        log.info("[rentabilidadPadre]"+"Inicio Calculo Rentabilidad Final:" +p.getId());
+        log.info("[rentabilidadPadre]"+"Inicio Calculo Rentabilidad Final:" +p.getIdProyecto());
         try {
-            long idPadre = p.getProyectopadre().getId();
+            Integer idPadre = p.getIdProyectoPadre().getIdProyecto();
             //Variable para la rentabilidad final del padre
             BigDecimal rentFinalPadre = new BigDecimal(0);
             List<RtEstadosRentabilidad> hijos;
@@ -1138,9 +1138,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 //Obtengo el valor oferta de los hijos
                 hijos = rtEstadosRentabilidadRepository.getRtEstadosRentHijos(idPadre);
                 //Me creo dos variables auxiliares para la media de la rentabilidad
-                BigDecimal ofertaHijosTotal = rtEstadosRentabilidadRepository.getValorOferta(p.getId());
+                BigDecimal ofertaHijosTotal = rtEstadosRentabilidadRepository.getValorOferta(p.getIdProyecto());
                 for (RtEstadosRentabilidad r : hijos) {
-                    if (!r.getIdProyecto().equals(p.getId())) {
+                    if (!r.getIdProyecto().equals(p.getIdProyecto())) {
                         ofertaHijosTotal = ofertaHijosTotal.add(r.getValorOferta());
                     }
                 }
@@ -1176,7 +1176,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             throw e;
 
         }
-        log.info("Fin Calculo Rentabilidad Final:" +p.getId());
+        log.info("Fin Calculo Rentabilidad Final:" +p.getIdProyecto());
     }
 
 

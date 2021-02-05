@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.vacaciones;
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.EmSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -453,7 +453,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     @Override
     public JSONObject serializaPeticionVacacionesPL(List<EmSolicitudesVacaciones> peticiones, List<PrEquiposTrabajo> proyectosEmpleados, Date fInicio, Date fFin) {
-        Map<Proyecto, Map<EmEmpleados, List<EmSolicitudesVacaciones>>> mapaPrEmpPeticiones = new LinkedHashMap<>();
+        Map<PrProyectos, Map<EmEmpleados, List<EmSolicitudesVacaciones>>> mapaPrEmpPeticiones = new LinkedHashMap<>();
         JSONObject objetoPeticiones = new JSONObject();
         LocalDate fInicioLocalD = fInicio.toLocalDate();
         LocalDate fFinLocalD = fFin.toLocalDate();
@@ -481,11 +481,11 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
             //
             JSONObject objetoJson = new JSONObject();
-            for (Map.Entry<Proyecto, Map<EmEmpleados, List<EmSolicitudesVacaciones>>> proyectos : mapaPrEmpPeticiones.entrySet()) {
+            for (Map.Entry<PrProyectos, Map<EmEmpleados, List<EmSolicitudesVacaciones>>> proyectos : mapaPrEmpPeticiones.entrySet()) {
                 JSONObject objetoProyecto = new JSONObject();
                 JSONArray arrayEmpleados = new JSONArray();
-                objetoProyecto.put("id", proyectos.getKey().getId());
-                objetoProyecto.put(DESCRIPCION, proyectos.getKey().getDescripcion());
+                objetoProyecto.put("id", proyectos.getKey().getIdProyecto());
+                objetoProyecto.put(DESCRIPCION, proyectos.getKey().getNombre());
                 objetoProyecto.put(CLIENTE, proyectos.getKey().getCliente().getNombre());
                 for (Map.Entry<EmEmpleados, List<EmSolicitudesVacaciones>> empleado : proyectos.getValue().entrySet()) {
                     JSONObject objetoEmpleado = new JSONObject();
@@ -524,7 +524,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 }
                 objetoProyecto.put(EMPLEADOS, arrayEmpleados);
-                objetoJson.put(proyectos.getKey().getId().toString(), objetoProyecto);
+                objetoJson.put(proyectos.getKey().getIdProyecto().toString(), objetoProyecto);
             }
 
             objetoPeticiones.put(PROYECTOS, objetoJson);
@@ -544,7 +544,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         LocalDate fInicioLocalD = fInicio.toLocalDate();
         LocalDate fFinLocalD = fFin.toLocalDate();
         /* devolveremos la ingo del protecto 0 (id, descripcion y cliente) */
-        Proyecto proyecto0 = proyectoRepository.getProyecto0();
+        PrProyectos proyecto0 = proyectoRepository.getProyecto0();
         mapaEmpleadoPeticiones = crearMapaPeticiones(peticiones);
 
         try {
@@ -552,8 +552,8 @@ public class VacacionesServiceImpl implements VacacionesService {
             // en el objeto devolvere la info preparada para imprimir: proyecto, empleados y pet. vacaciones por cada empleado
             JSONObject objetoJson = new JSONObject();
             JSONObject objetoProyecto = new JSONObject();
-            objetoProyecto.put("id", proyecto0.getId());
-            objetoProyecto.put(DESCRIPCION, proyecto0.getDescripcion());
+            objetoProyecto.put("id", proyecto0.getIdProyecto());
+            objetoProyecto.put(DESCRIPCION, proyecto0.getNombre());
             objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
 
             JSONArray arrayEmpleados = new JSONArray();
@@ -613,7 +613,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         LocalDate fInicioLocalD = fInicio.toLocalDate();
         LocalDate fFinLocalD = fFin.toLocalDate();
         /* devolveremos la ingo del protecto 0 (id, descripcion y cliente) */
-        Proyecto proyecto0 = proyectoRepository.getProyecto0();
+        PrProyectos proyecto0 = proyectoRepository.getProyecto0();
         for (EmSolicitudesVacaciones peti : peticiones) {
             EmEmpleados idEmpleadoAux = peti.getEmpleado();
             if(mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)){
@@ -627,8 +627,8 @@ public class VacacionesServiceImpl implements VacacionesService {
             // en el objeto devolvere la info preparada para imprimir: proyecto, empleados y pet. vacaciones por cada empleado
             JSONObject objetoJson = new JSONObject();
             JSONObject objetoProyecto = new JSONObject();
-            objetoProyecto.put("id", proyecto0.getId());
-            objetoProyecto.put(DESCRIPCION, proyecto0.getDescripcion());
+            objetoProyecto.put("id", proyecto0.getIdProyecto());
+            objetoProyecto.put(DESCRIPCION, proyecto0.getNombre());
             objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
 
             JSONArray arrayEmpleados = new JSONArray();

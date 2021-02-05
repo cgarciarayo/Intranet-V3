@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -83,7 +83,7 @@ public class GestionProyectosController {
             }
 
             // Obtenemos la lista de Proyectos con Paginacion del servicio
-            Page<Proyecto> proyectos = null;
+            Page<PrProyectos> proyectos = null;
             proyectos = gestionProyectosService.getProyectosPageableGestionProyectos(pageable, activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
 
             //TODO COMENTADO TEMPORALMENTE PARA EVITAR EL ERROR CUANDO NO DEVUELVE PROYECTOS.

@@ -43,7 +43,7 @@ public interface EjecucionesService {
     /**
      * Metodo que integra las ias con la tabla ejecucion semana a semana y realiza los correspondientes calculos
      */
-    void integrarIAsRentabilidadSemanal();
+    //void integrarIAsRentabilidadSemanal();
 
     /**
      * Método para consultar el puesto de un empleado en una fecha determinada

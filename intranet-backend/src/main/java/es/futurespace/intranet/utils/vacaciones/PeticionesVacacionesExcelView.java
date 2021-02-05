@@ -1,13 +1,15 @@
 package es.futurespace.intranet.utils.vacaciones;
 import es.futurespace.intranet.entity.vacaciones.EmSolicitudesVacaciones;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.entity.vacaciones.EmSolicitudesVacaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -101,7 +103,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         idsRechazadoOCancelado.add(17L);
 
         Map<EmEmpleados, List<EmSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
-        Proyecto proyecto0 = proyectoRepo.getProyecto0();
+        PrProyectos proyecto0 = proyectoRepo.getProyecto0();
 
         if (!peticiones.isEmpty()) {
             LocalDate fInicioLocalD = fechaInicio.toLocalDate();
@@ -139,7 +141,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                //Pendiente de desarrollo
                 // excelRow.createCell(3).setCellValue(empleado.getKey().getEmpleadoResponsable().getNombre() + " " + empleado.getKey().getEmpleadoResponsable().getPrimerApellido());
 
-                excelRow.createCell(4).setCellValue(proyecto0.getId()); /* Codigo Proyecto */
+                excelRow.createCell(4).setCellValue(proyecto0.getIdProyecto()); /* Codigo Proyecto */
                 excelRow.createCell(5).setCellValue("Vacaciones"); /* Actividad */
 
                 int cont = 0;

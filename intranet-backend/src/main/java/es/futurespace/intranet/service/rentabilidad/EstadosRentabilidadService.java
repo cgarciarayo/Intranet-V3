@@ -27,14 +27,14 @@ public interface EstadosRentabilidadService {
      * @param idProyectoPadre - Id del proyecto Padre
      * @return - Devuelve una lista de datos de los proyectos Padre-Hijo
      */
-    List<Object> getDatosAsignarNuevoPadre(Long idProyecto, Long idProyectoPadre);
+    List<Object> getDatosAsignarNuevoPadre(Integer idProyecto, Integer idProyectoPadre);
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo. Tambien devuelve si es padre o hijo
      * @param idProyecto - Id del proyecto
      * @return - Devuelve una lista de datos de los proyectos Padre-Hijo
      */
-    List<Object> getPadre(Long idProyecto);
+    List<Object> getPadre(Integer idProyecto);
 
     /**
      * Metodo para obtener los datos de la estados de rentabilidad de todos los proyectos

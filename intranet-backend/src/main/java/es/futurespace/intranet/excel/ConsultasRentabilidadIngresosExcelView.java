@@ -150,20 +150,20 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
 
         listaMeses = listaMeses.stream().distinct().collect(Collectors.toList());
 
-        List<Integer> listaIdProyectos = lista.stream().map(rtEjecuciones -> rtEjecuciones.getProyecto().getId())
+        List<Integer> listaIdProyectos = lista.stream().map(rtEjecuciones -> rtEjecuciones.getProyecto().getIdProyecto())
                                                     .distinct().collect(Collectors.toList());
 
         for(Integer idProyecto: listaIdProyectos){
 
             indice = 0;
 
-            List<RtEjecuciones> datosProyecto = lista.stream().filter(datos -> datos.getProyecto().getId()==idProyecto).collect(Collectors.toList());
+            List<RtEjecuciones> datosProyecto = lista.stream().filter(datos -> datos.getProyecto().getIdProyecto()==idProyecto).collect(Collectors.toList());
             Row excelRow = sheet.createRow(fila++);
             Row filasIngresos = sheet.createRow(fila ++);
             Row filaSeparacion = sheet.createRow(fila ++);
             excelRow.createCell(0).setCellValue(idProyecto); //* Código Proyecto *//*
 
-            excelRow.createCell(1).setCellValue(datosProyecto.get(0).getProyecto().getDescripcion()); //* Descripción Proyecto *//*
+            excelRow.createCell(1).setCellValue(datosProyecto.get(0).getProyecto().getNombre()); //* Descripción Proyecto *//*
             excelRow.createCell(2).setCellValue(datosProyecto.get(0).getProyecto().getUnidadEjecucion().getNombre()); //* Unidad de ejecución *//*
             excelRow.createCell(3).setCellValue(datosProyecto.get(0).getProyecto().getTipodesarrollo().getNombre()); //* Tipo de Desarrollo *//*
             excelRow.createCell(4).setCellValue(datosProyecto.get(0).getProyecto().getCliente().getNombre()); //* Cliente *//*

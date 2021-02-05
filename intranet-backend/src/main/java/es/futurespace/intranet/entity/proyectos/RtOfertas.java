@@ -35,7 +35,7 @@ public class RtOfertas {
     @ManyToOne
     @JoinColumn(name = "idProyecto", nullable = false,
             referencedColumnName = "ID_PROYECTO",insertable = false, updatable = false)
-    private Proyecto proyecto;
+    private PrProyectos proyecto;
 
     @ManyToOne
     @JoinColumn(name= "idUsuarioAlta", nullable = false,
@@ -98,11 +98,11 @@ public class RtOfertas {
         this.idUsumodi = idUsumodi;
     }
 
-    public Proyecto getProyecto() {
+    public PrProyectos getProyecto() {
         return proyecto;
     }
 
-    public void setProyecto(Proyecto proyecto) {
+    public void setProyecto(PrProyectos proyecto) {
         this.proyecto = proyecto;
     }
 

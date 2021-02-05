@@ -16,7 +16,7 @@ import java.util.List;
 @Transactional
 public interface RtEjecucionesRepository extends JpaRepository<RtEjecuciones, Integer> {
 
-    @Query(value = "SELECT count(r) > 0 FROM RtEjecuciones r " +
+    @Query(value = "SELECT count(r)  FROM RtEjecuciones r " +
             "WHERE r.idProyecto = :idProyecto AND r.idTipoCalculoRentabilidad = :idTipoCalculoRentabilidad AND r.mes = :fMes")
     boolean rentEjecucionByIds(@Param("idProyecto") int idProyecto, @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad, @Param("fMes") Date fMes);
 
@@ -59,26 +59,26 @@ public interface RtEjecucionesRepository extends JpaRepository<RtEjecuciones, In
             "WHERE ( "+
             "(r.mes >= :finicio AND r.mes <= :ffin)"+
             "AND r.idTipoCalculoRentabilidad IN (1,2)"+
-            "AND (r.proyecto.finicio<= :ffin AND r.proyecto.ffin>= :finicio)"+
-            "AND (r.proyecto.unidadEjecucion.id IN (:idsSeccion)) "+
-            "AND (r.proyecto.id IN (:idsProyectos)) "+
-            "AND (r.proyecto.cliente.id IN (:idsClientes)) )" +
-            "ORDER BY r.proyecto.id DESC, r.mes ASC")
+            "AND (r.proyecto.fechaInicio<= :ffin AND r.proyecto.fechaFin>= :finicio)"+
+            "AND (r.proyecto.unidadEjecucion.idUnidadEjecucion IN (:idsSeccion)) "+
+            "AND (r.proyecto.idProyecto IN (:idsProyectos)) "+
+            "AND (r.proyecto.cliente.idCliente IN (:idsClientes)) )" +
+            "ORDER BY r.proyecto.idProyecto DESC, r.mes ASC")
     List<RtEjecuciones> getConsultaRentabilidadActivos(@Param("finicio") Date finicio, @Param("ffin") Date ffin,
                                                        @Param("idsSeccion") List<Integer> idsSeccion, @Param("idsProyectos") List<Integer> idsProyectos,
-                                                       @Param("idsClientes") List<Long> idsClientes);
+                                                       @Param("idsClientes") List<Integer> idsClientes);
 
    @Query(value="SELECT r FROM RtEjecuciones r "+
             "WHERE ( "+
             "(r.mes >= :finicio AND r.mes <= :ffin)"+
             "AND r.idTipoCalculoRentabilidad IN (1,2)"+
-            "AND (r.proyecto.unidadEjecucion.id IN (:idsSeccion)) "+
-            "AND (r.proyecto.id IN (:idsProyectos)) "+
-            "AND (r.proyecto.cliente.id IN (:idsClientes)) )" +
-            "ORDER BY r.proyecto.id DESC, r.mes ASC")
+            "AND (r.proyecto.unidadEjecucion.idUnidadEjecucion IN (:idsSeccion)) "+
+            "AND (r.proyecto.idProyecto IN (:idsProyectos)) "+
+            "AND (r.proyecto.cliente.idCliente IN (:idsClientes)) )" +
+            "ORDER BY r.proyecto.idProyecto DESC, r.mes ASC")
     List<RtEjecuciones> getConsultaRentabilidadActivosInactivos(@Param("finicio") Date finicio, @Param("ffin") Date ffin,
                                                                 @Param("idsSeccion") List<Integer> idsSeccion, @Param("idsProyectos") List<Integer> idsProyectos,
-                                                                @Param("idsClientes") List<Long> idsClientes);
+                                                                @Param("idsClientes") List<Integer> idsClientes);
 
    //Cron Integracion IAs: Obtener los registros de horas que deben eliminarse para actualizar
    @Query(value = "SELECT r FROM RtEjecuciones r WHERE r.idTipoCalculoRentabilidad <> 1 AND r.idTipoCalculoRentabilidad <> 8 " +

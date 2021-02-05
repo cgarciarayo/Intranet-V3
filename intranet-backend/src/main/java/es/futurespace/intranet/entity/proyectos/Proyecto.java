@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.Objects;
 
 
-@Entity
-@Table(name = "PR_PROYECTOS")
+//@Entity
+//@Table(name = "PR_PROYECTOS")
 public class Proyecto {
 
     @Id

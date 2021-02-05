@@ -1,6 +1,6 @@
 package es.futurespace.intranet.repository.rentabilidad;
 
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -47,272 +47,272 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                            @Param("rentActualFinal") BigDecimal rentActualFinal, @Param("idCiaUsuarioModi") int idCiaUsuarioModi);
 
     // Obtiene la lista de estados de rentabilidad de todos los proyectos (incluido inactivos)
-    @Query(value = "SELECT r.proyecto.id, r.proyecto.descripcion, r.proyecto.finicio, r.proyecto.ffin, " +
-            "r.proyecto.fgarantia, r.proyecto.estadopro, r.proyecto.cliente, r.proyecto.empresponsable.id, " +
-            "r.proyecto.empcomercial.id, r.proyecto.proyectopadre, r.valorOferta, r.rentabilidadMinimaObjetivo, " +
+    @Query(value = "SELECT r.proyecto.idProyecto, r.proyecto.nombre, r.proyecto.fechaInicio, r.proyecto.fechaFin, " +
+            "r.proyecto.fechaGarantia, r.proyecto.estadoproyecto, r.proyecto.cliente, r.proyecto.responsablePR.idCiaEmpleado, " +
+            "r.proyecto.responsableCM.idCiaEmpleado, r.proyecto.idProyectoPadre, r.valorOferta, r.rentabilidadMinimaObjetivo, " +
             "r.rentabilidadInicial, r.rentabilidadActualFinal FROM RtEstadosRentabilidad r ")
     List<RtEstadosRentabilidad> proyectosRentabilidadGetAll();
 
     //Obtiene el valor oferta dado un proyecto
     @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getValorOfertaPadre(@Param("idProyecto") long idProyecto);
+    BigDecimal getValorOfertaPadre(@Param("idProyecto") Integer idProyecto);
 
     //Obtiene la rentabilidad inicial dado un proyecto
     @Query(value = "SELECT r.rentabilidadInicial FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getRentabilidadInicial(@Param("idProyecto") long idProyecto);
+    BigDecimal getRentabilidadInicial(@Param("idProyecto") Integer idProyecto);
 
     //Obtiene Rentabilidad Actual-Final de los hijos pasando el id del proyecto padre por parametro
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
-            "WHERE r.proyecto.proyectopadre.id = :idPadre")
-    List<RtEstadosRentabilidad> getRtEstadosRentHijos(@Param("idPadre") long idPadre);
+            "WHERE r.proyecto.idProyectoPadre.idProyecto = :idPadre")
+    List<RtEstadosRentabilidad> getRtEstadosRentHijos(@Param("idPadre") Integer idPadre);
 
     //Obtiene el valor oferta dado un proyecto
     @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getValorOferta(@Param("idProyecto") long idProyecto);
+    BigDecimal getValorOferta(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto " +
             "AND r.valorOferta IS NOT NULL")
-    BigDecimal getValorOfertaNotNull(@Param("idProyecto") long idProyecto);
+    BigDecimal getValorOfertaNotNull(@Param("idProyecto") Integer idProyecto);
 
     //Obtiene el valor oferta dado un proyecto
     @Query(value = "SELECT DISTINCT r.proyecto FROM RtEstadosRentabilidad r")
-    List<Proyecto> getProyectosRent();
+    List<PrProyectos> getProyectosRent();
 
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r")
     List<RtEstadosRentabilidad> getEstadosRent();
 
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r WHERE r.idProyecto IN :idsPadre")
-    List<RtEstadosRentabilidad> getRtPadres(@Param("idsPadre") List<Long> idsPadre);
+    List<RtEstadosRentabilidad> getRtPadres(@Param("idsPadre") List<Integer> idsPadre);
 
     /////////////////////////////////////////////CONSULTAS\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 
     // Consulta común?
-    @Query("SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro, r.proyecto.cliente, r.proyecto.empresponsable.id, r.proyecto.empcomercial.id," +
-            "r.proyecto.proyectopadre, r.valorOferta, r.rentabilidadMinimaObjetivo, r.rentabilidadInicial," +
+    @Query("SELECT r.proyecto.idProyecto,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto, r.proyecto.cliente, r.proyecto.responsablePR.idCiaEmpleado, r.proyecto.responsableCM.idCiaEmpleado," +
+            "r.proyecto.idProyectoPadre, r.valorOferta, r.rentabilidadMinimaObjetivo, r.rentabilidadInicial," +
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r " +
-            "WHERE ((r.proyecto.fgarantia >= :fechaIniPeriodo AND r.proyecto.fgarantia IS NOT NULL) " +
-            "OR ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL) AND (r.proyecto.estadopro.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 4 OR r.proyecto.estadopro.idEstadosProyecto = 6 OR r.proyecto.estadopro.idEstadosProyecto = 7))) " +
-            "AND ( r.proyecto.estadopro.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO')" +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 10) ")
+            "WHERE ((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) " +
+            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) " +
+            "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO')" +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 10) ")
     Page<RtEstadosRentabilidad> findAllProyectosActivos(@Param("fechaIniPeriodo") Date fechaIni,
                                                         @Param("pageable") Pageable pageable);
 
     //
-    @Query("SELECT p.id,p.descripcion,p.finicio,p.ffin,p.fgarantia,p.estadopro,p.cliente,p.empresponsable.id," +
-            "p.empcomercial, p.proyectopadre FROM Proyecto p WHERE ((p.fgarantia >= :fechaIniPeriodo AND " +
-            "p.fgarantia IS NOT NULL) OR ((p.ffin>= :fechaIniPeriodo OR p.ffin IS NULL) AND (p.estadopro.idEstadosProyecto = 3 " +
-            "OR p.estadopro.idEstadosProyecto = 4 OR p.estadopro.idEstadosProyecto = 6 OR p.estadopro.idEstadosProyecto = 7))) AND ( p.estadopro.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadopro.idEstadosProyecto = 10) AND p.id NOT IN :idsProyectosFinal")
-    Page<Proyecto> findAllProyectosActivosSinRentabilidad(@Param("fechaIniPeriodo") Date fechaIni,
+    @Query("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,p.fechaGarantia,p.estadoproyecto,p.cliente,p.responsablePR.idCiaEmpleado," +
+            "p.responsableCM.idCiaEmpleado, p.idProyectoPadre.idProyecto FROM PrProyectos p WHERE ((p.fechaGarantia >= :fechaIniPeriodo AND " +
+            "p.fechaGarantia IS NOT NULL) OR ((p.fechaFin>= :fechaIniPeriodo OR p.fechaFin IS NULL) AND (p.estadoproyecto.idEstadosProyecto = 3 " +
+            "OR p.estadoproyecto.idEstadosProyecto = 4 OR p.estadoproyecto.idEstadosProyecto = 6 OR p.estadoproyecto.idEstadosProyecto = 7))) AND ( p.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadoproyecto.idEstadosProyecto = 10) AND p.idProyecto NOT IN :idsProyectosFinal")
+    Page<PrProyectos> findAllProyectosActivosSinRentabilidad(@Param("fechaIniPeriodo") Date fechaIni,
                                                           @Param("pageable") Pageable pageable,
-                                                          @Param("idsProyectosFinal") List<Long> idsProyectosFinal);
+                                                          @Param("idsProyectosFinal") List<Integer> idsProyectosFinal);
 
 
     //Comentario
-    @Query("SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro,r.proyecto.cliente,r.proyecto.empresponsable.id,r.proyecto.empcomercial.id," +
-            "r.proyecto.proyectopadre,r.valorOferta,r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
+    @Query("SELECT r.proyecto.idProyecto,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto,r.proyecto.cliente,r.proyecto.responsablePR.idCiaEmpleado,r.proyecto.responsableCM.idCiaEmpleado," +
+            "r.proyecto.idProyecto,r.valorOferta,r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r ")
     Page<RtEstadosRentabilidad> findAllProyectosActivosNoActivos(@Param("pageable") Pageable pageable);
 
-    @Query("SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id,r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos))")
-    Page<Proyecto> findAllProyectosActivosNoActivosSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    @Query("SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.idCiaEmpleado," +
+            "r.responsableCM.idCiaEmpleado,r.idProyectoPadre FROM PrProyectos r WHERE (r.idProyecto IN (:idsProyectos))")
+    Page<PrProyectos> findAllProyectosActivosNoActivosSinRent(@Param("idsProyectos") List<Integer> idsProyectos,
                                                            @Param("pageable") Pageable pageable);
 
 
     // Comentario
-    @Query(value = "SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin," +
-            "r.proyecto.fgarantia,r.proyecto.estadopro,r.proyecto.cliente,r.proyecto.empresponsable.id," +
-            "r.proyecto.empcomercial.id,r.proyecto.proyectopadre,r.valorOferta,r.rentabilidadMinimaObjetivo," +
+    @Query(value = "SELECT r.proyecto.idProyecto,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin," +
+            "r.proyecto.fechaGarantia,r.proyecto.estadoproyecto,r.proyecto.cliente,r.proyecto.responsablePR.idCiaEmpleado," +
+            "r.proyecto.responsableCM.idCiaEmpleado,r.proyecto.idProyectoPadre,r.valorOferta,r.rentabilidadMinimaObjetivo," +
             "r.rentabilidadInicial,r.rentabilidadActualFinal FROM RtEstadosRentabilidad r " +
-            "WHERE (((r.proyecto.fgarantia >= :fechaIniPeriodo AND r.proyecto.fgarantia IS NOT NULL)  " +
-            "OR ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL) AND (r.proyecto.estadopro.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 4 OR r.proyecto.estadopro.idEstadosProyecto = 6 OR r.proyecto.estadopro.idEstadosProyecto = 7)))  " +
-            "AND (r.proyecto.finicio IS NOT NULL ) AND (r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id = :id) AND ( r.proyecto.estadopro.nombre IN ('PROPUESTA','ACUERDO'," +
-            "'CIERRE','PEDIDO')OR r.proyecto.estadopro.idEstadosProyecto = 10))OR (r.proyecto.proyectopadre IN(SELECT r.proyecto.id " +
-            "FROM Proyecto p WHERE (((r.proyecto.fgarantia >= :fechaIniPeriodo AND r.proyecto.fgarantia IS NOT NULL) " +
-            "OR ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL) AND (r.proyecto.estadopro.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 4 OR r.proyecto.estadopro.idEstadosProyecto = 6 OR r.proyecto.estadopro.idEstadosProyecto = 7)))  " +
-            "AND (r.proyecto.finicio IS NOT NULL ) AND (r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id = :id) AND ( r.proyecto.estadopro.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.proyecto.estadopro.idEstadosProyecto = 10))))  ")
+            "WHERE (((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL)  " +
+            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7)))  " +
+            "AND (r.proyecto.fechaInicio IS NOT NULL ) AND (r.proyecto.responsablePR.idCiaEmpleado = :id " +
+            "OR r.proyecto.responsableCM.idCiaEmpleado = :id) AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO'," +
+            "'CIERRE','PEDIDO')OR r.proyecto.estadoproyecto.idEstadosProyecto = 10))OR (r.proyecto.idProyectoPadre IN(SELECT r.proyecto.idProyecto " +
+            "FROM PrProyectos p WHERE (((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) " +
+            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7)))  " +
+            "AND (r.proyecto.fechaInicio IS NOT NULL ) AND (r.proyecto.responsablePR.idCiaEmpleado = :id " +
+            "OR r.proyecto.responsableCM.idCiaEmpleado = :id) AND ( r.proyecto.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.proyecto.estadoproyecto.idEstadosProyecto = 10))))  ")
     Page<RtEstadosRentabilidad> findProyectosActivosResp(@Param("fechaIniPeriodo") Date fechaIni,
-                                                         @Param("id") Long id, Pageable pageable);
+                                                         @Param("id") Integer id, Pageable pageable);
 
     //
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente," +
-            "r.empresponsable.id, r.empcomercial.id, r.proyectopadre FROM Proyecto r " +
-            "WHERE (((r.fgarantia >= :fechaIniPeriodo AND r.fgarantia IS NOT NULL)  " +
-            "OR ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 " +
-            "OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) AND (r.finicio IS NOT NULL ) " +
-            "AND (r.empresponsable.id = :id OR r.empcomercial.id = :id) AND ( r.estadopro.nombre IN " +
-            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadopro.idEstadosProyecto = 10)) OR (r.proyectopadre IN(  " +
-            "SELECT r.id FROM Proyecto pr WHERE (((r.fgarantia >= :fechaIniPeriodo AND r.fgarantia IS NOT NULL)  " +
-            "OR ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 " +
-            "OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) AND (r.finicio IS NOT NULL ) " +
-            "AND (r.empresponsable.id = :id OR r.empcomercial.id = :id)  " +
-            "AND ( r.estadopro.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadopro.idEstadosProyecto = 10))))  " +
-            "AND r.id NOT IN :idsProyectosFinal")
-    Page<Proyecto> findProyectosActivosRespSinRentabilidad(@Param("fechaIniPeriodo") Date fechaIni, @Param("id") Long id,
+    @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente," +
+            "r.responsablePR.idCiaEmpleado, r.responsableCM.idCiaEmpleado, r.idProyectoPadre FROM PrProyectos r " +
+            "WHERE (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL)  " +
+            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND (r.fechaInicio IS NOT NULL ) " +
+            "AND (r.responsablePR.id = :id OR r.responsableCM.id = :id) AND ( r.estadoproyecto.nombre IN " +
+            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10)) OR (r.idProyectoPadre IN(  " +
+            "SELECT r.idProyecto FROM PrProyectos pr WHERE (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL)  " +
+            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND (r.fechaInicio IS NOT NULL ) " +
+            "AND (r.responsablePR.idCiaEmpleado = :id OR r.responsableCM.idCiaEmpleado = :id)  " +
+            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10))))  " +
+            "AND r.idProyecto NOT IN :idsProyectosFinal")
+    Page<PrProyectos> findProyectosActivosRespSinRentabilidad(@Param("fechaIniPeriodo") Date fechaIni, @Param("id") Integer id,
                                                            @Param("pageable") Pageable pageable,
-                                                           @Param("idsProyectosFinal") List<Long> idsProyectosFinal);
+                                                           @Param("idsProyectosFinal") List<Integer> idsProyectosFinal);
 
     //Comentario
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) " +
-            "AND (((r.fgarantia >= :fechaIniPeriodo AND r.fgarantia IS NOT NULL) OR ((r.ffin>= :fechaIniPeriodo " +
-            "OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 " +
-            "OR r.estadopro.idEstadosProyecto=7))) AND (r.finicio IS NOT NULL ) AND (r.empresponsable.id=:id OR r.empcomercial.id=:id)" +
-            "AND ( r.estadopro.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadopro.idEstadosProyecto = 10))  ")
-    Page<Proyecto> findProyectosActivosRespSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.id," +
+            "r.responsableCM.id, r.proyectopadre FROM PrProyectos r WHERE (r.id IN (:idsProyectos)) " +
+            "AND (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL) OR ((r.fechaFin>= :fechaIniPeriodo " +
+            "OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadosProyecto=7))) AND (r.fechaInicio IS NOT NULL ) AND (r.responsablePR.id=:id OR r.responsableCM.id=:id)" +
+            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10))  ")
+    Page<PrProyectos> findProyectosActivosRespSinRent(@Param("idsProyectos") List<Integer> idsProyectos,
                                                           @Param("fechaIniPeriodo") Date fechaIni,
                                                           @Param("id") Long id, Pageable pageable);
 
     //Revisar esta query
-    @Query("SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro, r.proyecto.cliente, r.proyecto.empresponsable.id, r.proyecto.empcomercial.id," +
+    @Query("SELECT r.proyecto.id,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto, r.proyecto.cliente, r.proyecto.responsablePR.id, r.proyecto.responsableCM.id," +
             "r.proyecto.proyectopadre,r.valorOferta,r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE r.proyecto.unidadEjecucion.id IN(:idDirector)" +
-            "AND (r.proyecto.ffin >= :date OR (r.proyecto.fgarantia >= :date AND r.proyecto.fgarantia != null))")
+            "AND (r.proyecto.fechaFin >= :date OR (r.proyecto.fechaGarantia >= :date AND r.proyecto.fechaGarantia != null))")
     Page<RtEstadosRentabilidad> findProyectosActivosBySeccion(@Param("idDirector") List<Long> id,
                                                               @Param("date") Date date,
                                                               @Param("pageable") Pageable pageable);
 
     //
-    @Query("SELECT r.id, r.descripcion, r.finicio, r.ffin, r.fgarantia, r.estadopro, r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE r.unidadEjecucion.id IN (:idDirector) " +
-            "AND (r.ffin >= :date OR (r.fgarantia >= :date AND r.fgarantia != null))AND r.id NOT IN :idsProyectosFinal")
-    Page<Proyecto> findProyectosActivosBySeccionSinRentabilidad(@Param("idDirector") List<Long> id,
+    @Query("SELECT r.id, r.nombre, r.fechaInicio, r.fechaFin, r.fechaGarantia, r.estadoproyecto, r.cliente,r.responsablePR.id," +
+            "r.responsableCM.id, r.proyectopadre FROM Proyecto r WHERE r.unidadEjecucion.id IN (:idDirector) " +
+            "AND (r.fechaFin >= :date OR (r.fechaGarantia >= :date AND r.fechaGarantia != null))AND r.id NOT IN :idsProyectosFinal")
+    Page<PrProyectos> findProyectosActivosBySeccionSinRentabilidad(@Param("idDirector") List<Long> id,
                                                                 @Param("date") Date date,
                                                                 @Param("pageable") Pageable pageable,
                                                                 @Param("idsProyectosFinal") List<Long> idsProyectosFinal);
 
 
     //Selecciona los proyectos activos role Admin
-    @Query(value = "SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro,r.proyecto.cliente,r.proyecto.empresponsable.id,r.proyecto.empcomercial.id," +
+    @Query(value = "SELECT r.proyecto.idProyecto,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto,r.proyecto.cliente,r.proyecto.responsablePR.id,r.proyecto.responsableCM.id," +
             "r.proyecto.proyectopadre,r.valorOferta, r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r " +
             "WHERE (( r.proyecto.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
-            "AND ((r.proyecto.fgarantia >= :fechaIniPeriodo AND r.proyecto.fgarantia IS NOT NULL) " +
-            "OR ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL) " +
-            "AND (r.proyecto.estadopro.idEstadosProyecto = 3 OR r.proyecto.estadopro.idEstadosProyecto = 4 OR r.proyecto.estadopro.idEstadosProyecto = 6 " +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 7))) " +
-            "AND ( r.proyecto.estadopro.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') " +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 10) ")
+            "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
+            "AND ((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) " +
+            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) " +
+            "AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 " +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) " +
+            "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') " +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 10) ")
     Page<RtEstadosRentabilidad> searchAllActivosFiltrado(@Param("query") String query,
                                                          @Param("fechaIniPeriodo") Date fechaIni, Pageable pageable);
 
     //Comentario
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id,r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND ((r.id LIKE CONCAT" +
-            "('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%'))OR LOWER(r.proyectopadre.id) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
-            "(CONCAT('%',:query,'%')) )) AND ((r.fgarantia >= :fechaIniPeriodo AND r.fgarantia IS NOT NULL) " +
-            "OR ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 " +
-            "OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) AND ( r.estadopro.nombre IN " +
-            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadopro.idEstadosProyecto = 10) ")
-    Page<Proyecto> searchAllActivosFiltradoSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.id," +
+            "r.responsableCM.id,r.proyectopadre FROM PrProyectos r WHERE (r.id IN (:idsProyectos)) AND ((r.id LIKE CONCAT" +
+            "('%',:query,'%') OR LOWER(r.nombre) LIKE LOWER(CONCAT('%',:query,'%'))OR LOWER(r.proyectopadre.id) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER" +
+            "(CONCAT('%',:query,'%')) )) AND ((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL) " +
+            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND ( r.estadoproyecto.nombre IN " +
+            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10) ")
+    Page<PrProyectos> searchAllActivosFiltradoSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                    @Param("query") String query,
                                                    @Param("fechaIniPeriodo") Date fechaIni, Pageable pageable);
 
 
 
     //busca todos los proyectos activos de un pl, validador o responsable tecnico que coincidan con una query
-    @Query(value = "SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin," +
-            "r.proyecto.fgarantia,r.proyecto.estadopro,r.proyecto.cliente,r.proyecto.empresponsable.id," +
-            "r.proyecto.empcomercial.id,r.proyecto.proyectopadre,r.valorOferta,r.rentabilidadMinimaObjetivo," +
+    @Query(value = "SELECT r.proyecto.idProyecto,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin," +
+            "r.proyecto.fechaGarantia,r.proyecto.estadoproyecto,r.proyecto.cliente,r.proyecto.responsablePR.id," +
+            "r.proyecto.responsableCM.id,r.proyecto.proyectopadre,r.valorOferta,r.rentabilidadMinimaObjetivo," +
             "r.rentabilidadInicial,r.rentabilidadActualFinal FROM RtEstadosRentabilidad r " +
-            "WHERE ((( r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.descripcion) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.proyectopadre.id) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.estadopro.nombre) " +
+            "WHERE ((( r.proyecto.idProyecto LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.nombre) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.idProyectoPadre.idProyecto) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.estadoproyecto.nombre) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.cliente.nombre) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.finicio) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id=:id)) AND ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL " +
-            "OR r.proyecto.fgarantia >= :fechaIniPeriodo) AND (r.proyecto.estadopro.idEstadosProyecto=3 OR r.proyecto.estadopro.idEstadosProyecto=4" +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 6 OR r.proyecto.estadopro.idEstadosProyecto = 7))) OR (r.proyecto.proyectopadre in" +
-            "(SELECT r.proyecto.id FROM Proyecto p WHERE (r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id=:id)) AND ((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL " +
-            "OR r.proyecto.fgarantia >= :fechaIniPeriodo) AND (r.proyecto.estadopro.idEstadosProyecto=3 OR r.proyecto.estadopro.idEstadosProyecto=4" +
-            "OR r.proyecto.estadopro.idEstadosProyecto=6 OR r.proyecto.estadopro.idEstadosProyecto=7)AND (r.proyecto.id LIKE CONCAT('%',:query,'%')" +
-            "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.fechaInicio) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((r.proyecto.responsablePR.id = :id " +
+            "OR r.proyecto.responsableCM.idCiaEmpleado=:id)) AND ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL " +
+            "OR r.proyecto.fechaGarantia >= :fechaIniPeriodo) AND (r.proyecto.estadoproyecto.idEstadosProyecto=3 OR r.proyecto.estadoproyecto.idEstadosProyecto=4" +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) OR (r.proyecto.idProyectoPadre in" +
+            "(SELECT r.proyecto.idProyecto FROM PrProyectos p WHERE (r.proyecto.responsablePR.idCiaEmpleado = :id " +
+            "OR r.proyecto.responsableCM.id=:id)) AND ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL " +
+            "OR r.proyecto.fechaGarantia >= :fechaIniPeriodo) AND (r.proyecto.estadoproyecto.idEstadosProyecto=3 OR r.proyecto.estadoproyecto.idEstadosProyecto=4" +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto=6 OR r.proyecto.estadoproyecto.idEstadosProyecto=7)AND (r.proyecto.id LIKE CONCAT('%',:query,'%')" +
+            "OR LOWER(r.proyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.idProyectoPadre.idProyecto) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%'))) )) ")
+            "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%'))) )) ")
     Page<RtEstadosRentabilidad> searchActivosPL(@Param("query") String query,
                                                 @Param("fechaIniPeriodo") Date fechaIni, @Param("id") Long id,
                                                 @Param("pageable") Pageable pageable);
 
     //Comentario
-    @Query(value = "SELECT r.id, r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND ((( r.id " +
-            "LIKE CONCAT('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) " +
+    @Query(value = "SELECT r.idProyecto, r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.id," +
+            "r.responsableCM.id, r.proyectopadre FROM PrProyectos r WHERE (r.id IN (:idsProyectos)) AND ((( r.id " +
+            "LIKE CONCAT('%',:query,'%') OR LOWER(r.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadoproyecto.nombre) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) ))AND ((r.empresponsable.id = :id " +
-            "OR r.empcomercial.id = :id)) AND ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL " +
-            "OR r.fgarantia >= :fechaIniPeriodo) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 " +
-            "OR r.estadopro.idEstadosProyecto = 7))) ")
-    Page<Proyecto> searchActivosPLSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+            "OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) ))AND ((r.responsablePR.id = :id " +
+            "OR r.responsableCM.id = :id)) AND ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL " +
+            "OR r.fechaGarantia >= :fechaIniPeriodo) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 7))) ")
+    Page<PrProyectos> searchActivosPLSinRent(@Param("idsProyectos") List<Integer> idsProyectos,
                                           @Param("query") String query, @Param("fechaIniPeriodo") Date fechaIni,
                                           @Param("id") Long id, @Param("pageable") Pageable pageable);
 
 
     //Busca todos los proyectos activos de una unidadEjecucion y que coincidan con una query
-    @Query(value = "SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro, r.proyecto.cliente, r.proyecto.empresponsable.id, r.proyecto.empcomercial.id, " +
+    @Query(value = "SELECT r.proyecto.idProyecto,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto, r.proyecto.cliente, r.proyecto.responsablePR.id, r.proyecto.responsableCM.id, " +
             "r.proyecto.proyectopadre,r.valorOferta,r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE (( r.proyecto.id LIKE CONCAT" +
-            "('%',:query,'%') OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER" +
-            "(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%'))OR LOWER(r.proyecto.estadopro.nombre)" +
+            "('%',:query,'%') OR LOWER(r.proyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER" +
+            "(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%'))OR LOWER(r.proyecto.estadoproyecto.nombre)" +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER" +
-            "(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND " +
-            "(((r.proyecto.fgarantia >= :fechaIniPeriodo AND r.proyecto.fgarantia IS NOT NULL) OR " +
-            "((r.proyecto.ffin>= :fechaIniPeriodo OR r.proyecto.ffin IS NULL) AND (r.proyecto.estadopro.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 4 OR r.proyecto.estadopro.idEstadosProyecto = 6 OR r.proyecto.estadopro.idEstadosProyecto = 7))) " +
-            "AND ( r.proyecto.estadopro.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO')" +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 10)) AND r.proyecto.unidadEjecucion.id IN ( :id )")
+            "(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND " +
+            "(((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) OR " +
+            "((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) " +
+            "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO')" +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 10)) AND r.proyecto.unidadEjecucion.id IN ( :id )")
     Page<RtEstadosRentabilidad> searchAllActivosSeccion(@Param("query") String query,
                                                         @Param("fechaIniPeriodo") Date fechaIni,
                                                         @Param("id") List<Long> id, Pageable pageable);
 
     //
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND (( r.id " +
-            "LIKE CONCAT('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER" +
-            "(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre)" +
+    @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.id," +
+            "r.responsableCM.id, r.proyectopadre FROM PrProyectos r WHERE (r.id IN (:idsProyectos)) AND (( r.id " +
+            "LIKE CONCAT('%',:query,'%') OR LOWER(r.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER" +
+            "(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadoproyecto.nombre)" +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND (((r.fgarantia >= :fechaIniPeriodo " +
-            "AND r.fgarantia IS NOT NULL) OR ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND " +
-            "(r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) " +
-            "AND ( r.estadopro.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadopro.idEstadosProyecto = 10))" +
+            "OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND (((r.fechaGarantia >= :fechaIniPeriodo " +
+            "AND r.fechaGarantia IS NOT NULL) OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND " +
+            "(r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) " +
+            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10))" +
             "AND r.unidadEjecucion.id IN ( :id )")
-    Page<Proyecto> searchAllActivosSeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    Page<PrProyectos> searchAllActivosSeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                   @Param("query") String query, @Param("fechaIniPeriodo") Date fechaIni,
                                                   @Param("id") List<Long> id, Pageable pageable);
 
     // busca todos los proyectos de un jefe de proyecto
-    @Query("SELECT r FROM RtEstadosRentabilidad r WHERE r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id = :id")
+    @Query("SELECT r FROM RtEstadosRentabilidad r WHERE r.proyecto.responsablePR.id = :id " +
+            "OR r.proyecto.responsableCM.id = :id")
     Page<RtEstadosRentabilidad> findProyectosJefeProyectofiltro(@Param("id") Long id,
                                                                 @Param("pageable") Pageable pageable);
 
-    @Query("SELECT r FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND r.empresponsable.id = :id " +
-            "OR r.empcomercial.id = :id")
-    Page<Proyecto> findProyectosJefeProyectofiltroSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    @Query("SELECT r FROM PrProyectos r WHERE (r.idProyecto IN (:idsProyectos)) AND r.responsablePR.id = :id " +
+            "OR r.responsableCM.id = :id")
+    Page<PrProyectos> findProyectosJefeProyectofiltroSinRent(@Param("idsProyectos") List<Integer> idsProyectos,
                                                           @Param("id") Long id, @Param("pageable") Pageable pageable);
 
 
@@ -321,127 +321,127 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     public Page<RtEstadosRentabilidad> findProyectosBySeccion(@Param("idUnidadEjecucion") List<Long> id,
                                                               @Param("pageable") Pageable pageable);
 
-    @Query("SELECT r FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND r.unidadEjecucion.id IN (:idUnidadEjecucion)")
-    Page<Proyecto> findProyectosBySeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    @Query("SELECT r FROM PrProyectos r WHERE (r.idProyecto IN (:idsProyectos)) AND r.unidadEjecucion.id IN (:idUnidadEjecucion)")
+    Page<PrProyectos> findProyectosBySeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                  @Param("idUnidadEjecucion") List<Long> id, @Param("pageable") Pageable pageable);
 
     //Metodo utilizado para obtener los proyectos de los que alguien es responsable
-    @Query("SELECT r FROM RtEstadosRentabilidad r WHERE (r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id = :id) OR (r.proyecto.proyectopadre in(SELECT r.proyecto.id FROM Proyecto p " +
-            "WHERE (r.proyecto.empresponsable.id = :id OR r.proyecto.empcomercial.id = :id)))")
+    @Query("SELECT r FROM RtEstadosRentabilidad r WHERE (r.proyecto.responsablePR.id = :id " +
+            "OR r.proyecto.responsableCM.id = :id) OR (r.proyecto.proyectopadre in(SELECT r.proyecto.id FROM Proyecto p " +
+            "WHERE (r.proyecto.responsablePR.id = :id OR r.proyecto.responsableCM.id = :id)))")
     Page<RtEstadosRentabilidad> findProyectosResponsableProyectos(@Param("id") Long id,
                                                                   @Param("pageable") Pageable pageable);
 
-    @Query("SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos))" +
-            "AND (r.empresponsable.id = :id OR r.empcomercial.id = :id) ")
-    Page<Proyecto> findProyectosResponsableProyectosSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    @Query("SELECT r.id,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.id," +
+            "r.responsableCM.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos))" +
+            "AND (r.responsablePR.id = :id OR r.responsableCM.id = :id) ")
+    Page<PrProyectos> findProyectosResponsableProyectosSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                             @Param("id") Long id, @Param("pageable") Pageable pageable);
 
-    //Query que devuelve los proyectos por id, descripcion, proyecto padre, estado, cliente y fecha
+    //Query que devuelve los proyectos por id, nombre, proyecto padre, estado, cliente y fecha
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
             "WHERE r.proyecto.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%'))" +
+            "OR LOWER(r.proyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%'))" +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%'))")
+            "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%'))")
     Page<RtEstadosRentabilidad> searchAll(@Param("query") String query, @Param("pageable") Pageable pageable);
 
     //
-    @Query(value = "SELECT r FROM Proyecto r " +
+    @Query(value = "SELECT r FROM PrProyectos r " +
             "WHERE (r.id IN (:idsProyectos)) AND r.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%'))" +
+            "OR LOWER(r.nombre) LIKE LOWER(CONCAT('%',:query,'%'))" +
             "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%'))")
-    Page<Proyecto> searchAllSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
+            "OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%'))")
+    Page<PrProyectos> searchAllSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
                                     @Param("pageable") Pageable pageable);
 
 
     //busca todos los proyectos activos de un pl, validador o responsable tecnico que coincidan con una query
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
             "WHERE (( r.proyecto.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
-            "AND ((r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id = :id))")
+            "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
+            "AND ((r.proyecto.responsablePR.id = :id " +
+            "OR r.proyecto.responsableCM.id = :id))")
     Page<RtEstadosRentabilidad> searchProyectosPL(@Param("query") String query, @Param("id") Long id, Pageable pageable);
 
-    @Query(value = "SELECT r FROM Proyecto r " +
+    @Query(value = "SELECT r FROM PrProyectos r " +
             "WHERE (r.id IN (:idsProyectos)) AND (( r.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
-            "AND ((r.empresponsable.id = :id " +
-            "OR r.empcomercial.id = :id))")
-    Page<Proyecto> searchProyectosPLSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
+            "OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
+            "AND ((r.responsablePR.id = :id " +
+            "OR r.responsableCM.id = :id))")
+    Page<PrProyectos> searchProyectosPLSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
                                             @Param("id") Long id, Pageable pageable);
 
     //busca todos los proyectos de una unidadEjecucion que coincidan con una query
     @Query(value = "SELECT r FROM Proyecto r " +
             "WHERE (r.id IN (:idsProyectos)) AND (( r.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
+            "OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND r.unidadEjecucion.id IN ( :id )")
-    Page<Proyecto> searchAllSeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
+    Page<PrProyectos> searchAllSeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
                                            @Param("id") List<Long> id, Pageable pageable);
 
 
     //Comentario
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
             "WHERE (( r.proyecto.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.proyecto.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
+            "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND r.proyecto.unidadEjecucion.id IN ( :id )")
     Page<RtEstadosRentabilidad> searchAllSeccion(@Param("query") String query,
                                                  @Param("id") List<Long> id, Pageable pageable);
 
 
-    //Query que devuelve los proyectos por id o descripcion para los empleados con rol responsable, comercial, validador o director de proyecto.
+    //Query que devuelve los proyectos por id o nombre para los empleados con rol responsable, comercial, validador o director de proyecto.
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
-            "WHERE (( r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.descripcion) " +
+            "WHERE (( r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.nombre) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.finicio) LIKE LOWER(CONCAT('%',:query,'%')) ) AND (r.proyecto.empresponsable.id = :id " +
-            "OR r.proyecto.empcomercial.id = :id OR r.proyecto.proyectopadre.id IN (SELECT pr FROM Proyecto pr " +
-            "WHERE pr.empresponsable.id = :id OR pr.empcomercial.id = :id AND ( pr.estadopro.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO','PERDIDA') OR pr.estadopro.idEstadosProyecto = 351 ) ) " +
-            "AND ( r.proyecto.estadopro.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO','PERDIDA') " +
-            "OR r.proyecto.estadopro.idEstadosProyecto = 351 ))) OR (r.proyecto.proyectopadre.id in(SELECT r.proyecto.id " +
-            "FROM Proyecto p WHERE (r.proyecto.empresponsable.id = :id OR r.proyecto.empcomercial.id = :id) " +
-            "AND (r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.descripcion) LIKE LOWER" +
+            "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) ) AND (r.proyecto.responsablePR.id = :id " +
+            "OR r.proyecto.responsableCM.id = :id OR r.proyecto.proyectopadre.id IN (SELECT pr FROM Proyecto pr " +
+            "WHERE pr.responsablePR.id = :id OR pr.responsableCM.id = :id AND ( pr.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO','PERDIDA') OR pr.estadoproyecto.idEstadosProyecto = 351 ) ) " +
+            "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO','PERDIDA') " +
+            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 351 ))) OR (r.proyecto.proyectopadre.id in(SELECT r.proyecto.id " +
+            "FROM Proyecto p WHERE (r.proyecto.responsablePR.id = :id OR r.proyecto.responsableCM.id = :id) " +
+            "AND (r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.nombre) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.finicio) " +
+            "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.fechaInicio) " +
             "LIKE LOWER(CONCAT('%',:query,'%'))) )) ")
     Page<RtEstadosRentabilidad> search(@Param("query") String query, @Param("id") Long id,
                                        @Param("pageable") Pageable pageable);
 
-    @Query(value = "SELECT p FROM Proyecto p " +
+    @Query(value = "SELECT p FROM PrProyectos p " +
             "WHERE (p.id IN (:idsProyectos)) AND (( p.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(p.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(p.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(p.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(p.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(p.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(p.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(p.finicio) LIKE LOWER(CONCAT('%',:query,'%')) ) " +
-            "AND (  p.empresponsable.id = :id " +
-            "OR p.empcomercial.id = :id)) ")
-    Page<Proyecto> searchSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
+            "OR LOWER(p.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) ) " +
+            "AND (  p.responsablePR.id = :id " +
+            "OR p.responsableCM.id = :id)) ")
+    Page<PrProyectos> searchSinRent(@Param("idsProyectos") List<Long> idsProyectos, @Param("query") String query,
                                  @Param("id") Long id, @Param("pageable") Pageable pageable);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -449,16 +449,16 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
 
 
     //Crea una lista de proyectos filtrando por fecha role Admin
-    @Query(value = "SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro,r.proyecto.cliente,r.proyecto.empresponsable.id,r.proyecto.empcomercial.id," +
+    @Query(value = "SELECT r.proyecto.id,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto,r.proyecto.cliente,r.proyecto.responsablePR.id,r.proyecto.responsableCM.id," +
             "r.proyecto.proyectopadre, r.valorOferta, r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
-            "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE ((r.proyecto.finicio<= :fechaFin " +
-            "AND r.proyecto.ffin>= :fechaIni) AND (r.proyecto.unidadEjecucion.id IN (:idsSeccion)) AND (r.proyecto.id " +
-            "IN (:idsProyectos)) AND (r.proyecto.empresponsable.id IN (:idsResponsablesTecnicos)) " +
-            "AND (r.proyecto.empcomercial.id IN (:idsResponsablesComercial)) AND (r.proyecto.cliente.id " +
+            "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE ((r.proyecto.fechaInicio<= :fechaFin " +
+            "AND r.proyecto.fechaFin>= :fechaIni) AND (r.proyecto.unidadEjecucion.id IN (:idsSeccion)) AND (r.proyecto.id " +
+            "IN (:idsProyectos)) AND (r.proyecto.responsablePR.id IN (:idsResponsablesTecnicos)) " +
+            "AND (r.proyecto.responsableCM.id IN (:idsResponsablesComercial)) AND (r.proyecto.cliente.id " +
             "IN (:idsClientes)) )")
-    List<RtEstadosRentabilidad> getRentabilidadAdminAllFiltro(@Param("fechaIni") Date fInicio,
-                                                              @Param("fechaFin") Date fFin,
+    List<RtEstadosRentabilidad> getRentabilidadAdminAllFiltro(@Param("fechaIni") Date fechaInicio,
+                                                              @Param("fechaFin") Date fechaFin,
                                                               @Param("idsSeccion") List<Long> idsSeccion,
                                                               @Param("idsProyectos") List<Long> idsProyectos,
                                                               @Param("idsResponsablesTecnicos")
@@ -468,16 +468,16 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                                               @Param("idsClientes") List<Long> idsClientes);
 
     // Obtiene todos los proyectos con rentabilidad filtrados por fecha role Admin
-    @Query(value = "SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro,r.proyecto.cliente, r.proyecto.empresponsable.id, r.proyecto.empcomercial.id," +
+    @Query(value = "SELECT r.proyecto.id,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto,r.proyecto.cliente, r.proyecto.responsablePR.id, r.proyecto.responsableCM.id," +
             "r.proyecto.proyectopadre, r.valorOferta, r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
-            "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE ((r.proyecto.finicio<= :fechaFin " +
-            "AND r.proyecto.ffin>= :fechaIni)AND (r.proyecto.unidadEjecucion.id IN (:idsSeccion)) " +
-            "AND (r.proyecto.id IN (:idsProyectos)) AND (r.proyecto.empresponsable.id IN (:idsResponsablesTecnicos)) " +
-            "AND (r.proyecto.empcomercial.id IN (:idsResponsablesComercial)) AND (r.proyecto.cliente.id " +
+            "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE ((r.proyecto.fechaInicio<= :fechaFin " +
+            "AND r.proyecto.fechaFin>= :fechaIni)AND (r.proyecto.unidadEjecucion.id IN (:idsSeccion)) " +
+            "AND (r.proyecto.id IN (:idsProyectos)) AND (r.proyecto.responsablePR.id IN (:idsResponsablesTecnicos)) " +
+            "AND (r.proyecto.responsableCM.id IN (:idsResponsablesComercial)) AND (r.proyecto.cliente.id " +
             "IN (:idsClientes)) )")
-    Page<RtEstadosRentabilidad> getRentabilidadAdminAllFiltros(@Param("fechaIni") Date fInicio,
-                                                               @Param("fechaFin") Date fFin,
+    Page<RtEstadosRentabilidad> getRentabilidadAdminAllFiltros(@Param("fechaIni") Date fechaInicio,
+                                                               @Param("fechaFin") Date fechaFin,
                                                                @Param("idsSeccion") List<Long> idsSeccion,
                                                                @Param("idsProyectos") List<Long> idsProyectos,
                                                                @Param("idsResponsablesTecnicos")
@@ -488,12 +488,12 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                                                @Param("pageable") Pageable pageable);
 
     //Obtiene todos los proyectos con renntabilidad role Admin
-    @Query(value = "SELECT r.proyecto.id,r.proyecto.descripcion,r.proyecto.finicio,r.proyecto.ffin,r.proyecto.fgarantia," +
-            "r.proyecto.estadopro,r.proyecto.cliente,r.proyecto.empresponsable.id,r.proyecto.empcomercial.id," +
+    @Query(value = "SELECT r.proyecto.id,r.proyecto.nombre,r.proyecto.fechaInicio,r.proyecto.fechaFin,r.proyecto.fechaGarantia," +
+            "r.proyecto.estadoproyecto,r.proyecto.cliente,r.proyecto.responsablePR.id,r.proyecto.responsableCM.id," +
             "r.proyecto.proyectopadre, r.valorOferta,r.rentabilidadMinimaObjetivo,r.rentabilidadInicial," +
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r WHERE ((r.proyecto.unidadEjecucion.id " +
-            "IN (:idsSeccion))AND (r.proyecto.id IN (:idsProyectos))AND (r.proyecto.empresponsable.id " +
-            "IN (:idsResponsablesTecnicos)) AND (r.proyecto.empcomercial.id IN (:idsResponsablesComercial)) " +
+            "IN (:idsSeccion))AND (r.proyecto.id IN (:idsProyectos))AND (r.proyecto.responsablePR.id " +
+            "IN (:idsResponsablesTecnicos)) AND (r.proyecto.responsableCM.id IN (:idsResponsablesComercial)) " +
             "AND (r.proyecto.cliente.id IN (:idsClientes)) )")
     Page<RtEstadosRentabilidad> getRentabilidadAdminTodosAllFiltros(@Param("idsSeccion") List<Long> idsSeccion,
                                                                     @Param("idsProyectos") List<Long> idsProyectos,
@@ -505,12 +505,12 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                                                     @Param("pageable") Pageable pageable);
 
     // Obtiene los proyectos sin rentabiliad filtrando por fecha role Admin
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente, r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE ((r.finicio<= :fechaFin AND r.ffin>= :fechaIni)" +
-            "AND (r.unidadEjecucion.id IN (:idsSeccion)) AND (r.id IN (:idsProyectos)) AND (r.empresponsable.id " +
-            "IN (:idsResponsablesTecnicos)) AND (r.empcomercial.id IN (:idsResponsablesComercial)) AND (r.cliente.id " +
+    @Query(value = "SELECT r.id,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente, r.responsablePR.id," +
+            "r.responsableCM.id, r.proyectopadre FROM PrProyectos r WHERE ((r.fechaInicio<= :fechaFin AND r.fechaFin>= :fechaIni)" +
+            "AND (r.unidadEjecucion.id IN (:idsSeccion)) AND (r.id IN (:idsProyectos)) AND (r.responsablePR.id " +
+            "IN (:idsResponsablesTecnicos)) AND (r.responsableCM.id IN (:idsResponsablesComercial)) AND (r.cliente.id " +
             "IN (:idsClientes)) )")
-    Page<Proyecto> getSinRentabilidadAdminAllFiltros(@Param("fechaIni") Date fInicio, @Param("fechaFin") Date fFin,
+    Page<PrProyectos> getSinRentabilidadAdminAllFiltros(@Param("fechaIni") Date fechaInicio, @Param("fechaFin") Date fechaFin,
                                                      @Param("idsSeccion") List<Long> idsSeccion,
                                                      @Param("idsProyectos") List<Long> idsProyectos,
                                                      @Param("idsResponsablesTecnicos")
@@ -521,17 +521,17 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                                      @Param("pageable") Pageable pageable);
 
     //Obtiene todos los proyectos sin rentabilidad role Admin
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id,r.proyectopadre FROM Proyecto r WHERE ((r.unidadEjecucion.id IN (:idsSeccion)) " +
-            "AND (r.id IN (:idsProyectos)) AND (r.empresponsable.id IN (:idsResponsablesTecnicos)) " +
-            "AND (r.empcomercial.id IN (:idsResponsablesComercial))AND (r.cliente.id IN (:idsClientes)) )")
-    Page<Proyecto> getSinRentabilidadAdminTodosAllFiltros(@Param("idsSeccion") List<Long> idsSeccion,
-                                                          @Param("idsProyectos") List<Long> idsProyectos,
+    @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.idCiaEmpleado," +
+            "r.responsableCM.idCiaEmpleado,r.idProyectoPadre FROM PrProyectos r WHERE ((r.unidadEjecucion.idUnidadEjecucion IN (:idsSeccion)) " +
+            "AND (r.idProyecto IN (:idsProyectos)) AND (r.responsablePR.idCiaEmpleado IN (:idsResponsablesTecnicos)) " +
+            "AND (r.responsableCM.idCiaEmpleado IN (:idsResponsablesComercial))AND (r.cliente.idCliente IN (:idsClientes)) )")
+    Page<PrProyectos> getSinRentabilidadAdminTodosAllFiltros(@Param("idsSeccion") List<Integer> idsSeccion,
+                                                          @Param("idsProyectos") List<Integer> idsProyectos,
                                                           @Param("idsResponsablesTecnicos")
-                                                                  List<Long> idsResponsablesTecnicos,
+                                                                  List<Integer> idsResponsablesTecnicos,
                                                           @Param("idsResponsablesComercial")
-                                                                  List<Long> idsResponsablesComercial,
-                                                          @Param("idsClientes") List<Long> idsClientes,
+                                                                  List<Integer> idsResponsablesComercial,
+                                                          @Param("idsClientes") List<Integer> idsClientes,
                                                           @Param("pageable") Pageable pageable);
 
 
@@ -543,79 +543,81 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
 
 
     //No se usa el método que llama a esta query
-    @Query("SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND ((r.fgarantia >= :fechaIniPeriodo " +
-            "AND r.fgarantia IS NOT NULL) OR ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 " +
-            "OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) AND ( r.estadopro.nombre IN " +
-            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadopro.idEstadosProyecto = 10) ")
-    Page<Proyecto> findAllProyectosActivosSinRent(@Param("idsProyectos") List<Long> idsProyectos,
+    @Query("SELECT r.id,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.id," +
+            "r.responsableCM.id FROM PrProyectos r WHERE (r.id IN (:idsProyectos)) AND ((r.fechaGarantia >= :fechaIniPeriodo " +
+            "AND r.fechaGarantia IS NOT NULL) OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND ( r.estadoproyecto.nombre IN " +
+            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10) ")
+    Page<PrProyectos> findAllProyectosActivosSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                   @Param("fechaIniPeriodo") Date fechaIni,
                                                   @Param("pageable") Pageable pageable);
 
     //No se usa el método que llama a esta query
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (( r.id LIKE CONCAT('%',:query,'%') OR LOWER" +
-            "(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyectopadre.id) LIKE LOWER" +
-            "(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
-            "(CONCAT('%',:query,'%')) )) AND (((r.fgarantia >= :fechaIniPeriodo AND r.fgarantia IS NOT NULL) OR " +
-            "((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 " +
-            "OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) AND ( r.estadopro.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadopro.idEstadosProyecto = 10)) AND r.unidadEjecucion.id IN ( :id )" +
+    @Query(value = "SELECT r.idPrProyectos,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.idCiaEmpleado," +
+            "r.responsableCM.id, r.PrProyectospadre FROM PrProyectos r WHERE (( r.id LIKE CONCAT('%',:query,'%') OR LOWER" +
+            "(r.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyectopadre.id) LIKE LOWER" +
+            "(CONCAT('%',:query,'%')) OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER" +
+            "(CONCAT('%',:query,'%')) )) AND (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL) OR " +
+            "((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND ( r.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10)) AND r.unidadEjecucion.id IN ( :id )" +
             "AND r.id NOT IN :idsProyectosFinal")
-    Page<Proyecto> searchAllActivosSeccionSinRentabilidad(@Param("query") String query,
+    Page<PrProyectos> searchAllActivosSeccionSinRentabilidad(@Param("query") String query,
                                                           @Param("fechaIniPeriodo") Date fechaIni,
-                                                          @Param("id") List<Long> id,
+                                                          @Param("id") List<Integer> id,
                                                           @Param("pageable") Pageable pageable,
-                                                          @Param("idsProyectosFinal") List<Long> idsProyectosFinal);
+                                                          @Param("idsProyectosFinal") List<Integer> idsProyectosFinal);
 
     //No se usa el método que la llama
-    @Query("SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente,r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE (r.id IN (:idsProyectos)) AND r.unidadEjecucion.id " +
-            "IN (:idDirector) AND (r.ffin >= :date OR (r.fgarantia >= :date AND r.fgarantia != null))")
-    Page<Proyecto> findProyectosActivosBySeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos,
-                                                        @Param("idDirector") List<Long> id, @Param("date") Date date,
+    @Query("SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.idCiaEmpleado," +
+            "r.responsableCM.idCiaEmpleado, r.idProyectoPadre FROM PrProyectos r WHERE (r.idProyecto IN (:idsProyectos)) AND r.unidadEjecucion.idUnidadEjecucion " +
+            "IN (:idDirector) AND (r.fechaFin >= :date OR (r.fechaGarantia >= :date AND r.fechaGarantia != null))")
+    Page<PrProyectos> findProyectosActivosBySeccionSinRent(@Param("idsProyectos") List<Integer> idsProyectos,
+                                                        @Param("idDirector") List<Integer> id, @Param("date") Date date,
                                                         @Param("pageable") Pageable pageable);
 
     //No se usa el método que llama a esta query
-    @Query(value = "SELECT r.id,r.descripcion,r.finicio,r.ffin,r.fgarantia,r.estadopro,r.cliente, r.empresponsable.id," +
-            "r.empcomercial.id, r.proyectopadre FROM Proyecto r WHERE ((( r.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER(r.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyectopadre.id) LIKE LOWER" +
-            "(CONCAT('%',:query,'%')) OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER" +
-            "(CONCAT('%',:query,'%')) )) AND ((r.empresponsable.id = :id OR r.empcomercial.id = :id)) " +
-            "AND ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL OR r.fgarantia >= :fechaIniPeriodo) " +
-            "AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 OR r.estadopro.idEstadosProyecto = 7))) " +
-            "OR (r.proyectopadre in(SELECT r.id FROM Proyecto p WHERE (r.empresponsable.id = :id " +
-            "OR r.empcomercial.id = :id)) AND ((r.ffin>= :fechaIniPeriodo OR r.ffin IS NULL " +
-            "OR r.fgarantia >= :fechaIniPeriodo) AND (r.estadopro.idEstadosProyecto = 3 OR r.estadopro.idEstadosProyecto = 4 OR r.estadopro.idEstadosProyecto = 6 " +
-            "OR r.estadopro.idEstadosProyecto = 7) AND (r.id LIKE CONCAT('%',:query,'%') OR LOWER(r.descripcion) LIKE LOWER" +
-            "(CONCAT('%',:query,'%')) OR LOWER(r.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(r.estadopro.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.finicio) LIKE LOWER(CONCAT('%',:query,'%'))) ))" +
-            "AND r.id NOT IN :idsProyectosFinal ")
-    Page<Proyecto> searchActivosPLSinRentabilidad(@Param("query") String query, @Param("fechaIniPeriodo") Date fechaIni,
-                                                  @Param("id") Long id, @Param("pageable") Pageable pageable,
-                                                  @Param("idsProyectosFinal") List<Long> idsProyectosFinal);
+    @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente, r.responsablePR.idCiaEmpleado," +
+            "r.responsableCM.idCiaEmpleado, r.idProyectoPadre FROM PrProyectos r WHERE ((( r.idProyecto LIKE CONCAT('%',:query,'%') " +
+            "OR LOWER(r.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.idProyectoPadre.idProyecto) LIKE LOWER" +
+            "(CONCAT('%',:query,'%')) OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER" +
+            "(CONCAT('%',:query,'%')) )) AND ((r.responsablePR.idCiaEmpleado = :id OR r.responsableCM.idCiaEmpleado = :id)) " +
+            "AND ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL OR r.fechaGarantia >= :fechaIniPeriodo) " +
+            "AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 7))) " +
+            "OR (r.idProyectoPadre in(SELECT r.idProyecto FROM PrProyectos p WHERE (r.responsablePR.idCiaEmpleado = :id " +
+            "OR r.responsableCM.idCiaEmpleado = :id)) AND ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL " +
+            "OR r.fechaGarantia >= :fechaIniPeriodo) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadosProyecto = 7) AND (r.idProyecto LIKE CONCAT('%',:query,'%') OR LOWER(r.nombre) LIKE LOWER" +
+            "(CONCAT('%',:query,'%')) OR LOWER(r.idProyectoPadre.idProyecto) LIKE LOWER(CONCAT('%',:query,'%')) " +
+            "OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%'))) ))" +
+            "AND r.idProyecto NOT IN :idsProyectosFinal ")
+    Page<PrProyectos> searchActivosPLSinRentabilidad(@Param("query") String query, @Param("fechaIniPeriodo") Date fechaIni,
+                                                  @Param("id") Integer id, @Param("pageable") Pageable pageable,
+                                                  @Param("idsProyectosFinal") List<Integer> idsProyectosFinal);
 
     //No se usa El método que llama a esta query
-    @Query(value = "SELECT p.id,p.descripcion,p.finicio,p.ffin,p.fgarantia,p.estadopro,p.cliente,p.empresponsable.id," +
-            "p.empcomercial.id, p.proyectopadre FROM Proyecto p WHERE (( p.id LIKE CONCAT('%',:query,'%') " +
-            "OR LOWER (p.descripcion) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.proyectopadre.id) " +
-            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.estadopro.nombre) " +
+    @Query(value = "SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,p.fechaGarantia,p.estadoproyecto,p.cliente,p.responsablePR.idCiaEmpleado," +
+            "p.responsableCM.idCiaEmpleado, p.idProyectoPadre FROM PrProyectos p WHERE (( p.idProyecto LIKE CONCAT('%',:query,'%') " +
+            "OR LOWER (p.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.idProyectoPadre.idProyecto) " +
+            "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.estadoproyecto.nombre) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
-            "OR LOWER(p.finicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((p.fgarantia >= :fechaIniPeriodo " +
-            "AND p.fgarantia IS NOT NULL) " +
-            "OR ((p.ffin>= :fechaIniPeriodo OR p.ffin IS NULL) AND (p.estadopro.idEstadosProyecto = 3 OR p.estadopro.idEstadosProyecto = 4 " +
-            "OR p.estadopro.idEstadosProyecto = 6 OR p.estadopro.idEstadosProyecto = 7))) AND ( p.estadopro.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadopro.idEstadosProyecto = 10) AND p.id NOT IN :idsProyectosFinal")
-    Page<Proyecto> searchAllActivosFiltradoSinRentabilidad(@Param("query") String query,
+            "OR LOWER(p.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((p.fechaGarantia >= :fechaIniPeriodo " +
+            "AND p.fechaGarantia IS NOT NULL) " +
+            "OR ((p.fechaFin>= :fechaIniPeriodo OR p.fechaFin IS NULL) AND (p.estadoproyecto.idEstadosProyecto = 3 OR p.estadoproyecto.idEstadosProyecto = 4 " +
+            "OR p.estadoproyecto.idEstadosProyecto = 6 OR p.estadoproyecto.idEstadosProyecto = 7))) AND ( p.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadoproyecto.idEstadosProyecto = 10) AND p.id NOT IN :idsProyectosFinal")
+    Page<PrProyectos> searchAllActivosFiltradoSinRentabilidad(@Param("query") String query,
                                                            @Param("fechaIniPeriodo") Date fechaIni,
                                                            @Param("pageable") Pageable pageable,
-                                                           @Param("idsProyectosFinal") List<Long> idsProyectosFinal);
+                                                           @Param("idsProyectosFinal") List<Integer> idsProyectosFinal);
     // No se usa el método que llama a esta query
     @Query(value = "SELECT r from RtEstadosRentabilidad r " +
-            "where (r.proyecto.fgarantia >= CURDATE()  or " +
-            "(r.proyecto.fgarantia is null and r.proyecto.ffin >= CURDATE()))")
+            "where (r.proyecto.fechaGarantia >= current_date  or " +
+            "(r.proyecto.fechaGarantia is null and r.proyecto.fechaFin >= current_date ))")
     List<RtEstadosRentabilidad> proyectosRentabilidadGetActivos();
 }

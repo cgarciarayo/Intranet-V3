@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -196,7 +196,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         List<EmEmpleados> empleadosNuevos = empleadoRepository.findEmpleadosfromWorkTeam(idEquipostrabajo);
         List<PrEquiposTrabajo> empleadosProyecto = equiposTrabajoRepository.findByIdProyecto(idProyecto);
         List<EmEmpleados> empleadosAnteriores = equiposTrabajoRepository.findByIdEmpleadosDelProyecto(idProyecto);
-        Proyecto proyecto = proyectoRepo.findProyectoById(idProyecto);
+        PrProyectos proyecto = proyectoRepo.findProyectoById(idProyecto);
 
         //Si alguno de los que ya estaban asignados al proyecto, no está en la lista nueva
         //lo eliminamos
@@ -204,12 +204,12 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             try{
                 //Si hay más de una asignación de un idEmp para ese idPro, saltará la excepción.
                 if(!empleadosNuevos.contains(ep.getEmpleado())){
-                    log.info("Desasignamos al empleado {} del proyecto {}", ep.getEmpleado().getIdCiaEmpleado(), ep.getProyecto().getId());
+                    log.info("Desasignamos al empleado {} del proyecto {}", ep.getEmpleado().getIdCiaEmpleado(), ep.getProyecto().getIdProyecto());
                     equiposTrabajoRepository.delete(ep);
                 }
             } catch (IncorrectResultSizeDataAccessException nure){
                 //Si un empleado se ha guardado varias veces, lo eliminamos
-                log.warn("Se ha encontrado el empleado {} asignado varias veces al proyecto {}", ep.getEmpleado().getIdEmpleado(), ep.getProyecto().getId());
+                log.warn("Se ha encontrado el empleado {} asignado varias veces al proyecto {}", ep.getEmpleado().getIdEmpleado(), ep.getProyecto().getIdProyecto());
                 equiposTrabajoRepository.delete(ep);
                 throw nure;
             }
@@ -228,8 +228,8 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                     equiposTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
                     equiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-                    String texto_subject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto.getId(),proyecto.getDescripcion());
-                    String texto_body = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto.getDescripcion(),proyecto.getId());
+                    String texto_subject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto.getIdProyecto(),proyecto.getNombre());
+                    String texto_body = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto.getNombre(),proyecto.getIdProyecto());
 
                     correos.add(new Mail(nuevo.getEmail(), "", texto_subject, texto_body));
                     equiposTrabajoRepository.saveAndFlush(equiposTrabajo);
@@ -297,7 +297,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         private void validateIdProyect(List<PrEquiposTrabajo> equipoTrabajo, Integer idproyecto, String userLoggedIn)  throws IntranetException{
         boolean idCorrecto=false;
         for(PrEquiposTrabajo et:equipoTrabajo){
-            idCorrecto=et.getProyecto().getId().equals(idproyecto);
+            idCorrecto=et.getProyecto().getIdProyecto().equals(idproyecto);
         }
             if(!idCorrecto){
                 log.error("[{}] idProyecto is not valid. Throwing {}",
@@ -314,7 +314,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         private void validateEquipoTrabajo(PrEquiposTrabajo equiposTrabajo,String userLoggedIn) throws IntranetException {
             Integer idCiaEmpleado = equiposTrabajo.getEmpleado().getIdCiaEmpleado();
-            Integer idProyecto= equiposTrabajo.getProyecto().getId();
+            Integer idProyecto= equiposTrabajo.getProyecto().getIdProyecto();
             java.util.Date fechaAlta = equiposTrabajo.getFechaAlta();
             Date fechaInicio=equiposTrabajo.getFechaInicio();
             Date fechaFin=equiposTrabajo.getFechaFin();

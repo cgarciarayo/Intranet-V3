@@ -131,7 +131,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 				throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
 			}
 			validateIdCiaEmpleado(equipoTrabajoId.getEmpleado().getIdCiaEmpleado(),userLoggedIn);
-			validateIdProyecto(equipoTrabajoId.getProyecto().getId(),userLoggedIn);
+			validateIdProyecto(equipoTrabajoId.getProyecto().getIdProyecto(),userLoggedIn);
 		}
 		private void validateIdProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException{
     		List<Integer> proyectos= proyectoRepository.findAllIdsProyecto();

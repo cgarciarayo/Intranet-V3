@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,7 +24,7 @@ public interface GestionProyectosService {
      * @param idsCliente - Lista de ids declientes introducidos desde el Front para filtrar.
      * @return Lista de Proyectos (Page = Paginacion)
      */
-    Page<Proyecto> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol, List<Long> unidadesEjecucionElegidas, List<Long> idsCliente) throws IntranetException;
+    Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol, List<Long> unidadesEjecucionElegidas, List<Long> idsCliente) throws IntranetException;
 
     /**
      * Metodo que valida una lista de unidades de ejecucion
@@ -40,11 +40,11 @@ public interface GestionProyectosService {
 
     /**
      * Metodo que crea una lista de GestionProyectoDTO pasandole una lista de Proyectos.
-     *  Un {@link GestionProyectosDTO} contiene un {@link Proyecto} y
+     *  Un {@link GestionProyectosDTO} contiene un {@link PrProyectos} y
      *  varios boleanos que indican si tiene
      * @param listaProyectos - Lista de proyectos de la que se crea el DTO
      * @return listaGestionProyectosDTO - Lista de {@link GestionProyectosDTO} ya formada
      */
-    List<GestionProyectosDTO>createGestionProyectosDTO(List<Proyecto> listaProyectos, String trid);
+    List<GestionProyectosDTO>createGestionProyectosDTO(List<PrProyectos> listaProyectos, String trid);
 
 }

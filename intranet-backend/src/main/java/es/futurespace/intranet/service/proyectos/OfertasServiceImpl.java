@@ -301,7 +301,7 @@ public class OfertasServiceImpl implements OfertasService {
         String createUrl = oferta.getURL(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
         String[] pathsURL = createUrl.split("@@@");
         if (null!=proyectoDTO){
-            pathsURL[0]= proyectoDTO.getProyecto().getId().toString();
+            pathsURL[0]= proyectoDTO.getProyecto().getIdProyecto().toString();
         }
         String projectID = pathsURL[0];
         String nombreCliente = pathsURL[1];

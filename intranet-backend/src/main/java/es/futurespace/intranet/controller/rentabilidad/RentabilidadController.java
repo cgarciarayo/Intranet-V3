@@ -63,7 +63,7 @@ public class RentabilidadController {
     public ResponseEntity<List<Object []>> getPeriodo(@PathVariable Integer idP){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPeriodo", trid, RequestMethod.GET);
-        return Optional.ofNullable(rentabilidadService.getPeriodo(Long.valueOf(idP)))
+        return Optional.ofNullable(rentabilidadService.getPeriodo(idP))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -78,7 +78,7 @@ public class RentabilidadController {
     @RequestMapping(value = "/rentabilidad/datosNuevoPadre/{idProyecto}/{idProyectoPadre}",
             method= RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Object>> getDatosAsignarNuevoPadre(@PathVariable Long idProyecto,@PathVariable Long idProyectoPadre) {
+    public ResponseEntity<List<Object>> getDatosAsignarNuevoPadre(@PathVariable Integer idProyecto,@PathVariable Integer idProyectoPadre) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getDatosAsignarNuevoPadre", trid, RequestMethod.GET);
 
@@ -98,7 +98,7 @@ public class RentabilidadController {
     public ResponseEntity<List<Object>> getPadre(@PathVariable Integer idProyecto) {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPadre", trid, RequestMethod.GET);
-        return Optional.ofNullable(estadosRentabilidadService.getPadre(Long.valueOf(idProyecto)))
+        return Optional.ofNullable(estadosRentabilidadService.getPadre(idProyecto))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -118,7 +118,7 @@ public class RentabilidadController {
     public ResponseEntity<List<BigDecimal>> getCosteHora(@PathVariable Integer idP){
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getCosteHora", trid, RequestMethod.GET);
-        return Optional.ofNullable(rentabilidadService.getCosteHora(Long.valueOf(idP)))
+        return Optional.ofNullable(rentabilidadService.getCosteHora(idP))
                 .map(result -> new ResponseEntity<>(
                         result,
                         HttpStatus.OK))
@@ -253,7 +253,7 @@ public class RentabilidadController {
     public void integrarIAsRentabilidadSemanal() {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - integrarIAsRentabilidadSemanal", trid, RequestMethod.GET);
-        ejecucionesService.integrarIAsRentabilidadSemanal();
+        //ejecucionesService.integrarIAsRentabilidadSemanal();
     }
 
     /**

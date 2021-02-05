@@ -2,7 +2,7 @@ package es.futurespace.intranet.utils;
 
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.entity.proyectos.PrPedido;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.commons.io.FileUtils;
@@ -41,13 +41,13 @@ public class PathCreator {
      * /@param proyectoEnBDD
      * /@param ofertasRepository
      */
-    public static void updatePath(Proyecto proyectoNuevo, Proyecto proyectoEnBDD, OfertasRepository ofertasRepository) throws Exception {
+    public static void updatePath(PrProyectos proyectoNuevo, PrProyectos proyectoEnBDD, OfertasRepository ofertasRepository) throws Exception {
 
         log.debug("Iniciada actualización de la oferta.");
 
-        String srcUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getId() + "-" + proyectoEnBDD.getDescripcion() + BARRA;
-        String desUrl = DIRECTORIO_RAIZ + BARRA + proyectoNuevo.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoNuevo.getCliente().getNombre() + BARRA + proyectoNuevo.getId() + "-" + proyectoNuevo.getDescripcion() + BARRA;
-        String updUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getId() + "-" + proyectoEnBDD.getDescripcion() + "_HC" + BARRA;
+        String srcUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + BARRA;
+        String desUrl = DIRECTORIO_RAIZ + BARRA + proyectoNuevo.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoNuevo.getCliente().getNombre() + BARRA + proyectoNuevo.getIdProyecto() + "-" + proyectoNuevo.getNombre() + BARRA;
+        String updUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + "_HC" + BARRA;
 
         File carpetaProyectoAntiguo;
         File carpetaProyectoNuevo;
@@ -84,7 +84,7 @@ public class PathCreator {
                 }
                 log.debug("Copiada la carpeta {} en {}.", srcUrl, desUrl);
 
-                List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getId());
+                List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getIdProyecto());
                 String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
                 String separador = Pattern.quote(BARRA);
                 String atomicBarra = BARRA;
@@ -103,7 +103,7 @@ public class PathCreator {
                     }
                 }
             } catch (IOException e) {
-                log.error("#Carpeta #Copiar ERROR al copiar la carpeta " + proyectoEnBDD.getId() + "-" + proyectoEnBDD.getDescripcion() + " a " + proyectoNuevo.getId() + "-" + proyectoNuevo.getDescripcion());
+                log.error("#Carpeta #Copiar ERROR al copiar la carpeta " + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + " a " + proyectoNuevo.getIdProyecto() + "-" + proyectoNuevo.getNombre());
                 log.error("Mensaje de error: {}", e.getMessage());
                 throw e;
             }
@@ -164,7 +164,7 @@ public class PathCreator {
     public static String guardarFichero(PrPedido prPedido, String nombreCliente, byte[] bytes) {
         // La url lleva esta composicion  idProyecto + "@@@"+ nombreCliente(Compañia) + "@@@" + nombreProyecto + "@@@" + nombreArchivo
 
-        String projectDescription = prPedido.getProyecto().getDescripcion();
+        String projectDescription = prPedido.getProyecto().getNombre();
         String projectID = prPedido.getIdProyecto().toString();
         String fileName = prPedido.getUri();
         Character firstCharRoot = nombreCliente.charAt(0);

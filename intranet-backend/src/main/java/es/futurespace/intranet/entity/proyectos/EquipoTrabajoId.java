@@ -15,16 +15,16 @@ public class EquipoTrabajoId implements Serializable{
 	private static final long serialVersionUID = 1L;
 
 	@ManyToOne
-	@JoinColumn(name="ID_EMPLEADO",referencedColumnName = "idCiaEmpleado")
+	@JoinColumn(name="idCiaEmpleado",referencedColumnName = "idCiaEmpleado")
 	private EmEmpleados empleado;
 			
 	@ManyToOne
-	@JoinColumn(name="ID_PROYECTO", nullable = false)
-	private Proyecto proyecto;
+	@JoinColumn(name="idProyecto", nullable = false)
+	private PrProyectos proyecto;
 	
 	public EquipoTrabajoId(){}
 	
-	public EquipoTrabajoId(EmEmpleados empleado, Proyecto proyecto){
+	public EquipoTrabajoId(EmEmpleados empleado, PrProyectos proyecto){
 		this.empleado = empleado;
 		this.proyecto = proyecto;
 	}	
@@ -37,11 +37,11 @@ public class EquipoTrabajoId implements Serializable{
 		this.empleado = empleado;
 	}	
 
-	public Proyecto getProyecto(){
+	public PrProyectos getProyecto(){
 		return proyecto;
 	}
 	
-	public void setProyecto(Proyecto proyecto){
+	public void setProyecto(PrProyectos proyecto){
 		this.proyecto = proyecto;
 	}	
 	
@@ -49,7 +49,7 @@ public class EquipoTrabajoId implements Serializable{
 		
 		return "EmpleadosProyecto{"+
 				"id_empleado=" + empleado.getIdEmpleado()+
-				", id_proyecto=" + proyecto.getId() +			
+				", id_proyecto=" + proyecto.getIdProyecto() +
 				"}";
 	}
 

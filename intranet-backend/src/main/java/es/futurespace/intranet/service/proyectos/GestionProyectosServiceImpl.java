@@ -4,7 +4,7 @@ import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -66,9 +66,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * @return Lista de Proyectos (Page = Paginacion)
      */
     @SuppressWarnings({"DuplicateExpressions", "StringConcatenationInsideStringBufferAppend", "unchecked"})
-    public Page<Proyecto> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol, List<Long> unidadesEjecucionElegidas, List<Long> idsCliente) throws IntranetException {
+    public Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol, List<Long> unidadesEjecucionElegidas, List<Long> idsCliente) throws IntranetException {
         long resultsNumber=0;// Number of results of the query. It s used for pagination.
-        List<Proyecto> proyectos = new ArrayList<>();
+        List<PrProyectos> proyectos = new ArrayList<>();
 
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
@@ -143,35 +143,35 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 }
                 if(orderBy != null && (!orderBy.equals(""))) {
                     switch (orderBy) {
-                        case "proyecto.id":
-                            queryBuilder.append(" ORDER BY p.ID_PROYECTO");
+                        case "proyecto.idProyecto":
+                            queryBuilder.append(" ORDER BY p.idProyecto");
                             break;
 
-                        case "proyecto.descripcion":
-                            queryBuilder.append(" ORDER BY p.TX_NOMBRE");
+                        case "proyecto.nombre":
+                            queryBuilder.append(" ORDER BY p.nombre");
                             break;
 
-                        case "proyecto.finicio":
-                            queryBuilder.append(" ORDER BY p.F_INICIO");
+                        case "proyecto.fechaInicio":
+                            queryBuilder.append(" ORDER BY p.fechaInicio");
                             break;
 
-                        case "proyecto.ffin":
-                            queryBuilder.append(" ORDER BY p.F_FIN");
+                        case "proyecto.fechaFin":
+                            queryBuilder.append(" ORDER BY p.fechaFin");
                             break;
 
-                        case "proyecto.fgarantia":
-                            queryBuilder.append(" ORDER BY p.F_GARANTIA");
+                        case "proyecto.fechaGarantia":
+                            queryBuilder.append(" ORDER BY p.fechaGarantia");
                             break;
 
-                        case "proyecto.proyectopadre.id":
-                            queryBuilder.append(" ORDER BY p.ID_PROYECTO_PADRE");
+                        case "proyecto.idProyectoPadre.idProyecto":
+                            queryBuilder.append(" ORDER BY p.idProyectoPadre");
                             break;
 
                         case "proyecto.cliente.nombre":
-                            queryBuilder.append(" ORDER BY c.TX_NOMBRE");
+                            queryBuilder.append(" ORDER BY c.nombre");
                             break;
 
-                        case "proyecto.estadopro.nombre":
+                        case "proyecto.estadoproyecto.nombre":
                             queryBuilder.append(" ORDER BY ep.nombre");
                             break;
 
@@ -195,8 +195,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
             }
 
             for (Object[] fields : data) {
-                Proyecto datosProyecto = new Proyecto();
-                Proyecto datosProyectoPadre = new Proyecto();
+                PrProyectos datosProyecto = new PrProyectos();
+                PrProyectos datosProyectoPadre = new PrProyectos();
                 CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
@@ -204,24 +204,24 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 if(fields[5]!=null){
                     datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
                 }
-                datosProyecto.setDescripcion(fields[1].toString());
-                datosProyecto.setFinicio((Date) fields[2]);
-                datosProyecto.setFfin((Date) fields[3]);
-                datosProyecto.setFgarantia((Date) fields[6]);
+                datosProyecto.setNombre(fields[1].toString());
+                datosProyecto.setFechaInicio((Date) fields[2]);
+                datosProyecto.setFechaFin((Date) fields[3]);
+                datosProyecto.setFechaGarantia((Date) fields[6]);
                 CtEstadosProyecto estadosProyecto = new CtEstadosProyecto((Integer) fields[7],(String) fields[8]);
-                datosProyecto.setEstadopro(estadosProyecto);
+                datosProyecto.setEstadoproyecto(estadosProyecto);
                 datosProyecto.setProyectopadre(datosProyectoPadre);
 
                 EmEmpleados empleadoResponsableAux = new EmEmpleados();
                 if(fields[9]!=null) {
                     empleadoResponsableAux.setIdEmpleado(Integer.valueOf(fields[9].toString()));
                 }
-                datosProyecto.setEmpresponsable(empleadoResponsableAux);
+                datosProyecto.setResponsablePR(empleadoResponsableAux);
                 EmEmpleados empleadoComercialAux = new EmEmpleados();
                 if(fields[10]!=null) {
                     empleadoComercialAux.setIdEmpleado(Integer.valueOf(fields[10].toString()));
                 }
-                datosProyecto.setEmpcomercial(empleadoComercialAux);
+                datosProyecto.setResponsableCM(empleadoComercialAux);
 
                 proyectos.add(datosProyecto);
             }
@@ -325,15 +325,15 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
 
     /**
      * Metodo que crea una lista de GestionProyectoDTO pasandole una lista de Proyectos.
-     *  Un contiene un {@link Proyecto} y
+     *  Un contiene un {@link es.futurespace.intranet.entity.proyectos.PrProyectos} y
      *  varios boleanos que indican si tiene o equipo de trabajo
      * @param listaProyectos - Lista de proyectos de la que se crea el DTO
      * @return listaGestionProyectosDTO - Lista de ya formada
      */
-    public List<GestionProyectosDTO>createGestionProyectosDTO(List<Proyecto> listaProyectos, String trid){
+    public List<GestionProyectosDTO>createGestionProyectosDTO(List<PrProyectos> listaProyectos, String trid){
         log.debug("[{}] createGestionProyectosDTO [{}]", trid, listaProyectos);
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
-        for(Proyecto proyecto : listaProyectos){
+        for(PrProyectos proyecto : listaProyectos){
             listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto,checkEquipoTrabajo(proyecto,trid),checkOferta(proyecto,trid),checkPedido(proyecto,trid)));
         }
         return listaGestionProyectosDTO;
@@ -346,10 +346,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * @param trid - Id usuario que hace la peticion
      * @return booleano que indica si tiene o no
      */
-    private boolean checkEquipoTrabajo(Proyecto proyecto, String trid){
+    private boolean checkEquipoTrabajo(PrProyectos proyecto, String trid){
         log.debug("[{}] checkEquipoTrabajo [{}]", trid, proyecto);
         boolean tieneEquipoTrabajo = false;
-        String queryAux = "SELECT * FROM PR_EQUIPOS_TRABAJO WHERE idProyecto = "+ proyecto.getId();
+        String queryAux = "SELECT * FROM PR_EQUIPOS_TRABAJO WHERE idProyecto = "+ proyecto.getIdProyecto();
         Query query = em.createNativeQuery("SELECT COUNT(*) FROM ("+ queryAux +") AS total;");
         Long resultado = ((BigInteger) query.getSingleResult()).longValue();
         if(resultado>1){ // Si tiene algun empleado aparte del PL, se considera que tiene equipo de trabajo
@@ -364,10 +364,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * @param trid - Id usuario que hace la peticion
      * @return booleano que indica si tiene o no
      */
-    private boolean checkOferta(Proyecto proyecto,  String trid){
+    private boolean checkOferta(PrProyectos proyecto,  String trid){
         log.debug("[{}]checkOferta [{}]", trid, proyecto);
         boolean tieneOferta = false;
-        String queryAux = "SELECT * FROM PR_OFERTAS WHERE idProyecto = "+ proyecto.getId();
+        String queryAux = "SELECT * FROM PR_OFERTAS WHERE idProyecto = "+ proyecto.getIdProyecto();
         Query query = em.createNativeQuery("SELECT COUNT(*) FROM ("+ queryAux +") AS total;");
         Long resultado = ((BigInteger) query.getSingleResult()).longValue();
         if(resultado>0){
@@ -382,10 +382,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * @param trid - Id usuario que hace la peticion
      * @return booleano que indica si tiene o no
      */
-    private boolean checkPedido(Proyecto proyecto, String trid){
+    private boolean checkPedido(PrProyectos proyecto, String trid){
         log.debug("[{}] checkPedido [{}]", trid, proyecto);
         boolean tienePedido = false;
-        String queryAux = "SELECT * FROM PR_PEDIDOS WHERE idProyecto = "+ proyecto.getId();
+        String queryAux = "SELECT * FROM PR_PEDIDOS WHERE idProyecto = "+ proyecto.getIdProyecto();
         Query query = em.createNativeQuery("SELECT COUNT(*) FROM ("+ queryAux +") AS total;");
         Long resultado = ((BigInteger) query.getSingleResult()).longValue();
         if(resultado>0){
