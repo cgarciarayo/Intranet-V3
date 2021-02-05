@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.vacaciones;
 
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
+import es.futurespace.intranet.controller.vacaciones.VacacionesController;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
@@ -20,6 +21,7 @@ import org.mockito.MockitoAnnotations;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.http.ResponseEntity;
 
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -43,7 +45,7 @@ public class VacacionesServiceImplTest {
     private ApplicationContextHolder applicationContextHolder;
 
     @InjectMocks
-    private VacacionesServiceImpl consultaVacacionesServiceImpl;
+    private VacacionesServiceImpl vacacionesServiceImpl;
 
     @Before
     public void init(){
@@ -55,7 +57,7 @@ public class VacacionesServiceImplTest {
 
         Exception exception = null;
         try{
-            consultaVacacionesServiceImpl.getPeticionesVacaciones("", new ArrayList(),new ArrayList(),'a' );
+            vacacionesServiceImpl.getPeticionesVacaciones("", new ArrayList(),new ArrayList(),'a' );
         } catch (Exception e){
             exception = e;
         }
@@ -96,10 +98,52 @@ public class VacacionesServiceImplTest {
         when(solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fInicio, fFin, idsEstados)).thenReturn(listaEmSolicitudesVacaciones);
 
         List<VcSolicitudesVacaciones> peticiones = new ArrayList<>();
-        peticiones.addAll(consultaVacacionesServiceImpl.getPeticionesVacaciones("2019-04-15 2019-04-17",idsCiaEmpleados,null,'D'));
+        peticiones.addAll(vacacionesServiceImpl.getPeticionesVacaciones("2019-04-15 2019-04-17",idsCiaEmpleados,null,'D'));
         Assert.assertEquals(peticiones, listaEmSolicitudesVacaciones);
 
 
     }
 
+    @Test
+    public void testGetValidateByPL() throws ParseException, IntranetException {
+
+        VacacionesController vc = new VacacionesController();
+        ResponseEntity<List<VcSolicitudesVacaciones>> listResponseEntity = vc.getValidateByPL();
+
+    }
+
+    @Test
+    public void testGetValidateByManager() throws ParseException, IntranetException {
+
+        VacacionesController vc = new VacacionesController();
+        ResponseEntity<List<VcSolicitudesVacaciones>> listResponseEntity = vc.getValidateByManager();
+
+    }
+
+    @Test
+    public void testGetValidateByRRHH() throws ParseException, IntranetException {
+
+        VacacionesController vc = new VacacionesController();
+        ResponseEntity<List<VcSolicitudesVacaciones>> listResponseEntity = vc.getValidateByRRHH();
+
+    }
+
+    @Test
+    public void testSetHollidaysValidated() throws ParseException, IntranetException {
+
+        VacacionesController vc = new VacacionesController();
+        Integer idSolicitudesVacaciones = 123;
+        ResponseEntity<Boolean> listResponseEntity = vc.setHollidaysValidated(idSolicitudesVacaciones);
+
+    }
+
+    @Test
+    public void testSetHollidaysRejected() throws ParseException, IntranetException {
+
+        VacacionesController vc = new VacacionesController();
+        Integer idSolicitudesVacaciones = 123;
+        String motivo = "prueba rechazo";
+        ResponseEntity<Boolean> listResponseEntity = vc.setHollidaysRejected(idSolicitudesVacaciones, motivo);
+
+    }
 }
