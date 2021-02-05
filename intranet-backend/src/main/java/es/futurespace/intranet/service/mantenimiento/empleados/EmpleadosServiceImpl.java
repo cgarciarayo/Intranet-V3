@@ -302,6 +302,36 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
+    @Override
+    public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin) {
+        try {
+            List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployeesOnDateRangeByIdCIa(idsCiaEmpleados, fechaInicio, fechaFin);
+            log.debug("[{}] empleados.size = {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    empleados.size());
+            return empleados;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers) {
+        try {
+            List<Integer> idCiaEmpleados = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idsCiaManagers);
+            log.debug("[{}] empleados.size = {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    idCiaEmpleados.size());
+            return idCiaEmpleados;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
 
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -325,6 +355,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
+                                                                        List<Integer> idsCiaManagers){
+
+        List<EmEmpleados> empleadosDeManager;
+
+        empleadosDeManager = empleadosRepository.findEmployeesByIdCiaManagerOnDateRange
+                (fechaInicio, fechaFin, idsCiaManagers);
+
+
+        return empleadosDeManager;
     }
 
 

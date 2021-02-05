@@ -131,7 +131,7 @@
                 <v-row>
                   <v-col class="ma-5 mt-0">
                       <Calendar
-                          style="height: 700px"
+                          style="height: 800px"
                           :data-source="calendarDays"
                           :language="$i18n.locale"
                           :min-date="new Date(new Date().getFullYear()-1,0,1)"
@@ -232,6 +232,7 @@
 import { solicitudVacacionesService } from '@/services/vacaciones/solicitudVacaciones.service'
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   components: {
@@ -313,7 +314,8 @@ export default {
             this.getVacationRequests()
           })
           .catch((error) => {
-            this.showErrorMessage()
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     deleteVacationRequest(){
@@ -324,7 +326,8 @@ export default {
             this.getVacationRequests()
           })
           .catch((error) => {
-            this.showErrorMessage()
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     getVacationRequests () {
@@ -335,7 +338,8 @@ export default {
           this.loadingData = false
         })
         .catch((error) => {
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     getTotalVacationDays () {
@@ -345,8 +349,8 @@ export default {
           this.totalVacationDays = response.data
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     getExpentVacationDays () {
@@ -357,26 +361,70 @@ export default {
           this.expentVacationDays = response.data
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     getVacationCalendar () {
-      this.showCalendar = true
-
       solicitudVacacionesService.getVacationCalendar()
           .then((response) => {
-            console.log(response.data)
-
-
-
-
+            this.paintVacationCalendar(response.data, this.vacationRequestsOld)
             this.showCalendar = true
           })
           .catch((error) => {
-            console.log(error)
-            // this.showErrorMessage()
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+    },
+    paintVacationCalendar(diasFestivos, solicitudesVacaciones){
+      let day= {
+        startDate: null,
+        endDate: null,
+        color: null,
+      }
+
+      for (let i = 0; i < diasFestivos['listaDias'].length; i++) {
+        if (diasFestivos['listaDias'][i].nombre === "Dia Future") {
+          day.color = '#5DADE2'
+          day.startDate = new Date(diasFestivos['listaDias'][i].fechaInicio)
+          day.endDate = new Date(diasFestivos['listaDias'][i].fechaFin)
+          this.calendarDays.push(day)
+          day = Object.assign({},{})
+        }
+        if (diasFestivos['listaDias'][i].nombre === "Dia Festivo") {
+          day.color = '#D98880'
+          day.startDate = new Date(diasFestivos['listaDias'][i].fechaInicio)
+          day.endDate = new Date(diasFestivos['listaDias'][i].fechaFin)
+          this.calendarDays.push(day)
+          day = Object.assign({},{})
+        }
+      }
+      for (let i = 0; i < diasFestivos['listaDias'].length; i++) {
+        if (diasFestivos['listaDias'][i].nombre === "Caducidad") {
+          day.color = '#546E7A'
+          day.startDate = new Date(diasFestivos['listaDias'][i].fechaInicio)
+          day.endDate = new Date(diasFestivos['listaDias'][i].fechaFin)
+          this.calendarDays.push(day)
+          day = Object.assign({},{})
+        }
+      }
+      for (let i = 0; i < solicitudesVacaciones.length; i++) {
+        if (solicitudesVacaciones[i].estadoVacaciones.estado[0] === "V" ||
+            solicitudesVacaciones[i].estadoVacaciones.estado[0] === "D") {
+          day.color = '#2ECC71'
+          day.startDate = new Date(solicitudesVacaciones[i].fechaInicio)
+          day.endDate = new Date(solicitudesVacaciones[i].fechaFin)
+          this.calendarDays.push(day)
+          day = Object.assign({},{})
+        }
+        if (solicitudesVacaciones[i].estadoVacaciones.estado[0] === "P") {
+          day.color = '#F4D03F'
+          day.startDate = new Date(solicitudesVacaciones[i].fechaInicio)
+          day.endDate = new Date(solicitudesVacaciones[i].fechaFin)
+          this.calendarDays.push(day)
+          day = Object.assign({},{})
+        }
+      }
     },
     deleteItem (item) {
       Object.assign(this.vacationRequestItem, item)
@@ -402,13 +450,6 @@ export default {
         }
       })
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
     showSuccessMessage (message) {
       this.$swal({
         icon: 'success',
@@ -429,3 +470,8 @@ export default {
   }
 }
 </script>
+<style>
+.month-container{
+  margin-bottom: 40px;
+}
+</style>

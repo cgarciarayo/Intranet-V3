@@ -83,7 +83,7 @@
                           <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.telefono1"
-                                :rules="[rules.validations.alphanumeric, rules.length12ValidationMax]"
+                                :rules="[rules.validations.phoneNumber]"
                                 :label="$t('lPhoneNumber1')"
                                 type="text"
                             ></v-text-field>
@@ -91,7 +91,7 @@
                           <v-col cols="3">
                             <v-text-field
                                 v-model.trim="editedItem.telefono2"
-                                :rules="[rules.validations.alphanumeric, rules.length12ValidationMax]"
+                                :rules="[rules.validations.phoneNumber]"
                                 :label="$t('lPhoneNumber2')"
                                 type="text"
                             ></v-text-field>
@@ -147,7 +147,7 @@
                                 v-model.trim="editedItem.codigoPostal"
                                 :label="$t('lPostalCode')"
                                 type="text"
-                                :rules="[rules.length5ValidationMax]"
+                                :rules="[rules.validations.alphanumeric, rules.length5ValidationMax]"
                             ></v-text-field>
                           </v-col>
                         </v-row>
@@ -281,10 +281,6 @@ export default {
         length25ValidationMax: value => {
           if (!value) return true
           else return (value.toString().length <= 25 || this.$t('lMaxLengthDefault'))
-        },
-        length12ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 12 || this.$t('lMaxLengthDefault'))
         },
         length100ValidationMax: value => {
           if (!value) return true
@@ -426,7 +422,7 @@ export default {
           })
     },
     deleteContact () {
-      contactosService.deleteContact(this.editedItem.idContacto,this.editedItem.cliente.id )
+      contactosService.deleteContact(this.editedItem.idContacto,this.editedItem.cliente.idCliente)
         .then((response) => {
           this.getContacts()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))

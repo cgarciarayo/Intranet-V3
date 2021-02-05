@@ -148,7 +148,7 @@ public class ContactosServiceImpl implements ContactosService {
      * @return
      */
     @Transactional
-    public int deleteContacto(Integer idContacto, long idCliente) throws IntranetException {
+    public int deleteContacto(Integer idContacto, Integer idCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateContacto", userLoggedIn);
         int numeroBorrados=0;

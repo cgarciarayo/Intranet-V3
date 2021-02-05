@@ -2,19 +2,16 @@ package es.futurespace.intranet.service.vacaciones;
 
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
-import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.vacaciones.EmEstadosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.EmPeticionesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.vacaciones.PeticionesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -23,10 +20,8 @@ import org.mockito.MockitoAnnotations;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.sql.Date;
@@ -37,7 +32,7 @@ import static org.mockito.Mockito.when;
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
 @PrepareForTest({SecurityUtils.class, EmEmpleados.class, AuthoritiesConstants.class})
-public class ConsultaVacacionesServiceImplTest {
+public class VacacionesServiceImplTest {
 
     @Mock
     private EmpleadosRepository empleadosRepository;
@@ -48,7 +43,7 @@ public class ConsultaVacacionesServiceImplTest {
     private ApplicationContextHolder applicationContextHolder;
 
     @InjectMocks
-    private ConsultaVacacionesServiceImpl consultaVacacionesServiceImpl;
+    private VacacionesServiceImpl consultaVacacionesServiceImpl;
 
     @Before
     public void init(){
@@ -77,7 +72,7 @@ public class ConsultaVacacionesServiceImplTest {
         Date fechaAlta=Date.valueOf("2019-03-22");
 
         EmPeticionesVacaciones emPeticionesVacaciones = new EmPeticionesVacaciones();
-        EmEstadosVacaciones emEstadosVacaciones = new EmEstadosVacaciones();
+        CtEstadosVacaciones emEstadosVacaciones = new CtEstadosVacaciones();
         emEstadosVacaciones.setEstado("D");
         emEstadosVacaciones.setIdEstadoVacaciones(18);
         emEstadosVacaciones.setDescripcion("Disfrutado");
@@ -98,7 +93,7 @@ public class ConsultaVacacionesServiceImplTest {
         java.sql.Date fFin = fechaFin;
         List<Long> idsEstados = new ArrayList<>();
         idsEstados.add(18L);
-        when(peticionesVacacionesRepository.findPeticionesPorFechasYEmpleados(idsCiaEmpleados, fInicio, fFin, idsEstados)).thenReturn(listaEmPeticionesVacaciones);
+        when(peticionesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fInicio, fFin, idsEstados)).thenReturn(listaEmPeticionesVacaciones);
 
         List<EmPeticionesVacaciones> peticiones = new ArrayList<>();
         peticiones.addAll(consultaVacacionesServiceImpl.getPeticionesVacaciones("2019-04-15 2019-04-17",idsCiaEmpleados,null,'D'));

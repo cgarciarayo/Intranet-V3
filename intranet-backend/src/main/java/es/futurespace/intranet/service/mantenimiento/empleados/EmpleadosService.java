@@ -28,6 +28,9 @@ public interface EmpleadosService {
 
     Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
+    List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
+                                                                 List<Integer> idsCiaManagers);
+
     ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response);
 
     Integer findNumTotalVacationsAvailableByEmpleado();
@@ -35,4 +38,8 @@ public interface EmpleadosService {
     Integer findNumPendingVacationsByEmpleado();
 
     List<EmEmpleados> findEmpleadosWithIdRol (Integer idRol);
+
+    List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin);
+
+    List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers);
 }

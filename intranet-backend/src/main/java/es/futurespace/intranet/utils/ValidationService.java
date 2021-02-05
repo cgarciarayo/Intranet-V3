@@ -1,11 +1,9 @@
 package es.futurespace.intranet.utils;
 import org.apache.commons.lang3.time.DateUtils;
+import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 
-import java.util.Calendar;
-import java.util.Collection;
-import java.util.Date;
-import java.util.Map;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -119,6 +117,15 @@ public class ValidationService {
         Matcher matcher = pattern.matcher(cadena);
         boolean isMatch = matcher.matches();
         return !isMatch;
+    }
+
+    public static <T> boolean hasRepeatedElements(List<T> elemList){
+        final HashSet<T> elementsOfList = new HashSet<>();
+        for(T element : elemList){
+            if(!elementsOfList.add(element)) // If add returns false, it means it already was there
+                return true;
+        }
+        return false;
     }
 
 

@@ -28,7 +28,7 @@
             v-model="selectedEmpleado"
             :headers="headers"
             :items="empleados"
-            :single-select="true"
+            :single-select="singleSelection"
             show-select
             class="elevation-1"
             :search="search"
@@ -72,7 +72,13 @@ export default {
       type: Boolean,
       default: false
     },
-    empleadoSelected: null
+    empleadoSelected: null,
+
+    // Multi-selection enable
+    singleSelection: {
+      type: Boolean,
+      default: false
+    }
 
   },
   data () {
@@ -85,6 +91,7 @@ export default {
       },
       selectedEmpleado: [{}],
       defaultEmpleado: [{}],
+      afterSelectionEmpleado: [{}],
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
@@ -106,21 +113,37 @@ export default {
     },
     cancel(){
       this.$emit('cancel')
+      this.selectedEmpleado = this.afterSelectionEmpleado
     },
     save(){
-      this.$emit('save', this.selectedEmpleado[0])
+      if(this.singleSelection) {
+        this.$emit('save', this.selectedEmpleado[0])
+        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0]
+      }
+      else {
+        let realSelectedEmpleado = [], i
+        for(i = 0; i < this.selectedEmpleado.length - 1; i++) // Get all elements except the last
+          realSelectedEmpleado.push(this.selectedEmpleado[i])
+        this.$emit('save', realSelectedEmpleado)
+        this.afterSelectionEmpleado = this.selectedEmpleado
+      }
       this.selectedEmpleado = this.defaultEmpleado
     }
   },
   computed: {
     pageTitle () {
       return this.$t('tSelectEmployee')
-    }
+    },
   },
   watch: {
     empleadoSelected: function(){
-      this.selectedEmpleado[0] = this.empleadoSelected
-    },
+      if(this.singleSelection) {
+        this.afterSelectionEmpleado[0] = this.selectedEmpleado[0] = this.empleadoSelected
+      }
+      else {
+        this.afterSelectionEmpleado = this.selectedEmpleado = this.empleadoSelected
+      }
+    }
   },
   mounted () {
     this.retrieveEmpleados()

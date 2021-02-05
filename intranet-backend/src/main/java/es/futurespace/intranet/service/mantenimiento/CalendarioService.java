@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface CalendarioService {
     //Obtiene todas las jornadas del calendario
-    CalendarioDTO getCalendario(String userLoggedIn, Integer idOficina) throws IntranetException;
+    CalendarioDTO getCalendario(Integer idOficina, String userLoggedIn) throws IntranetException;
     //Obtiene todos los dias del calendario
 //    List<ClCalendario> getDaysCalendario(String userLoggedIn, Integer idOficina) throws IntranetException;
     //Da de alta un dia en el calendario
@@ -23,7 +23,6 @@ public interface CalendarioService {
     ClCalendario updateJornada(List<ClCalendario> jornadasPrevias, String userLoggedIn) throws IntranetException;
     //Da de baja días especiales
     List<Integer> eliminarDias(List<Integer> dias, String userLoggedIn) throws IntranetException;
-
     //Dias future en un intervalo
-    Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer procedencia) throws IntranetException;
+    Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer procedencia);
 }

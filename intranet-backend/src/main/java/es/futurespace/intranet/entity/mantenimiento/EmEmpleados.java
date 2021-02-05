@@ -88,6 +88,11 @@ public class EmEmpleados implements Serializable {
 	private Integer idCiaUsuarioModi;
 
 	@ManyToOne
+	@JoinColumn(name= "idCiaManager", nullable = false,
+			referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+	private EmEmpleados manager;
+
+	@ManyToOne
 	@JoinColumn(name= "idOficina", nullable = false,
 			referencedColumnName = "idOficina", insertable = false, updatable = false)
 	private CtOficinas oficina;
@@ -112,6 +117,15 @@ public class EmEmpleados implements Serializable {
 		this.primerApellido = primerApellido;
 		this.segundoApellido = segundoApellido;
 		this.email = email;
+	}
+
+	private EmEmpleados managerLimited(EmEmpleados empleado){
+		Integer idCiaEmpleadoAux = empleado.getIdCiaEmpleado();
+		String nombreAux = empleado.getNombre();
+		String primerApellidoAux = empleado.getPrimerApellido();
+		String segundoApellidoAux = empleado.getSegundoApellido();
+		String emailAux = empleado.getEmail();
+		return new EmEmpleados(idCiaEmpleadoAux, nombreAux, primerApellidoAux, segundoApellidoAux,emailAux);
 	}
 
 	public Integer getIdEmpleado() {
@@ -298,6 +312,14 @@ public class EmEmpleados implements Serializable {
 		this.idCiaUsuarioModi = idCiaUsuarioModi;
 	}
 
+	public EmEmpleados getManager() {
+		if (manager != null){
+			return managerLimited(manager);
+		} else {
+			return null;
+		}
+	}
+
 	public CtOficinas getOficina() {
 		return oficina;
 	}
@@ -327,7 +349,8 @@ public class EmEmpleados implements Serializable {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		EmEmpleados empleados = (EmEmpleados) o;
-		return excluidoNotificaciones == empleados.excluidoNotificaciones
+		return vacacionesPasadoNoCaducan == empleados.vacacionesPasadoNoCaducan
+				&& excluidoNotificaciones == empleados.excluidoNotificaciones
 				&& Objects.equals(idEmpleado, empleados.idEmpleado)
 				&& Objects.equals(idCiaEmpleado, empleados.idCiaEmpleado)
 				&& Objects.equals(idCiaManager, empleados.idCiaManager)
@@ -340,7 +363,6 @@ public class EmEmpleados implements Serializable {
 				&& Objects.equals(fechaAltaCia, empleados.fechaAltaCia)
 				&& Objects.equals(fechaBajaCia, empleados.fechaBajaCia)
 				&& Objects.equals(diasVacacionesPasado, empleados.diasVacacionesPasado)
-				&& Objects.equals(vacacionesPasadoNoCaducan, empleados.vacacionesPasadoNoCaducan)
 				&& Objects.equals(diasVacacionesPresente, empleados.diasVacacionesPresente)
 				&& Objects.equals(diasVacacionesFuturo, empleados.diasVacacionesFuturo)
 				&& Objects.equals(diasVacacionesTotal, empleados.diasVacacionesTotal)
@@ -351,6 +373,7 @@ public class EmEmpleados implements Serializable {
 				&& Objects.equals(idCiaUsuarioAlta, empleados.idCiaUsuarioAlta)
 				&& Objects.equals(fechaModi, empleados.fechaModi)
 				&& Objects.equals(idCiaUsuarioModi, empleados.idCiaUsuarioModi)
+				&& Objects.equals(manager, empleados.manager)
 				&& Objects.equals(oficina, empleados.oficina)
 				&& Objects.equals(puesto, empleados.puesto)
 				&& Objects.equals(authorities, empleados.authorities);
@@ -361,8 +384,8 @@ public class EmEmpleados implements Serializable {
 		return Objects.hash(idEmpleado, idCiaEmpleado, idCiaManager, nombre, primerApellido, segundoApellido, email,
 				idPuesto, horasSemanales, fechaAltaCia, fechaBajaCia, diasVacacionesPasado, vacacionesPasadoNoCaducan,
 				diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotal, cuentaBancaria, idOficina, tarjeta,
-				excluidoNotificaciones, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, oficina, puesto,
-				authorities);
+				excluidoNotificaciones, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, manager, oficina,
+				puesto, authorities);
 	}
 
 	@Override
@@ -381,7 +404,7 @@ public class EmEmpleados implements Serializable {
 				", fechaBajaCia=" + fechaBajaCia +
 				", diasVacacionesPasado=" + diasVacacionesPasado +
 				", vacacionesPasadoNoCaducan=" + vacacionesPasadoNoCaducan +
-				", diasVacaciones=" + diasVacacionesPresente +
+				", diasVacacionesPresente=" + diasVacacionesPresente +
 				", diasVacacionesFuturo=" + diasVacacionesFuturo +
 				", diasVacacionesTotal=" + diasVacacionesTotal +
 				", cuentaBancaria='" + cuentaBancaria + '\'' +
@@ -392,6 +415,7 @@ public class EmEmpleados implements Serializable {
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
 				", fechaModi=" + fechaModi +
 				", idCiaUsuarioModi=" + idCiaUsuarioModi +
+				//", manager=" + manager +
 				", oficina=" + oficina +
 				", puesto=" + puesto +
 				", authorities=" + authorities +

@@ -18,7 +18,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.sql.Date;
 import java.util.List;
 
 /**
@@ -37,6 +36,7 @@ public class CalendarioController {
 
     /**
      * Metodo para traerse todos los dias del calendario de base de datos
+     * @param idOficina id de la oficina que hay que trarse los datos
      * @return dto con dos listas, la de jornadas y la de dias especiales
      * @throws IntranetException si el id del usuario loggeado es null
      */
@@ -48,7 +48,7 @@ public class CalendarioController {
         validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            CalendarioDTO resultList = calendarioService.getCalendario(userLoggedIn, idOficina);
+            CalendarioDTO resultList = calendarioService.getCalendario(idOficina, userLoggedIn);
             return new ResponseEntity<>(resultList, httpStatus);
         } catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;
@@ -58,25 +58,25 @@ public class CalendarioController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("{} Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
-     *
-     * @param dias
-     * @return
+     * Metodo para crear uno o varios dias en el calendario
+     * @param dias lista con los dias que se van a insertar en la bbdd
+     * @return el ResponseEntity con status 201 (Created) y el cuerpo del dia creado
+     * o status 400 (Bad Request) si los dias no son validos
+     * o status 500 (Internal Server Error) si hay un fallo no contermplado
      * @throws IntranetException si el usuario loggeado es null
      */
     @ResponseBody
     @PostMapping(value = "/calendarioDia",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClCalendario>> createDia(@RequestBody List<ClCalendario> dias) throws IntranetException{
-        log.info("{}", dias);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {}", userLoggedIn, RequestMethod.POST);
         try{
             List<ClCalendario> createdCalendario = calendarioService.createDia(dias, userLoggedIn);
             return new ResponseEntity<>(createdCalendario, httpStatus);
@@ -88,26 +88,27 @@ public class CalendarioController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("{} Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
-     *
-     * @param calendario
-     * @return la jornada que ha sido creada
+     * Metodo para crear una jornada en el calendario
+     * @param jornada objeto calendario con los datos de la jornada que se va a insertar en bbdd
+     * @return ResponseEntity con status 201 (created) y el id de la jornada creada
+     * o status 400 (Bad Request) si la jornada no es valida
+     * o status 500 (Internal Server Error) si hay un fallo no contermplado
      * @throws IntranetException si el usuario loggeado es null
      */
     @ResponseBody
     @PostMapping(value = "/calendarioJornada",
         produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClCalendario> createJornada(@RequestBody ClCalendario calendario) throws IntranetException{
+    public ResponseEntity<ClCalendario> createJornada(@RequestBody ClCalendario jornada) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {}", userLoggedIn, RequestMethod.POST);
         try{
-            ClCalendario createdCalendario = calendarioService.createJornada(calendario, userLoggedIn);
+            ClCalendario createdCalendario = calendarioService.createJornada(jornada, userLoggedIn);
             return ResponseEntity.created(new URI("/api/clCalendario/" + createdCalendario.getIdCalendario()))
                     .headers(HeaderUtil.createEntityCreationAlert("clCalendario",
                             createdCalendario.getIdCalendario().toString())).body(createdCalendario);
@@ -119,19 +120,25 @@ public class CalendarioController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info("{} Response {}", userLoggedIn, httpStatus);
         }
     }
 
+    /**
+     * Metodo para crear la fecha de caducidad de vacaciones
+     * @param fechaCaducidad objeto calendario con los datos de la fecha de caducidad
+     * @return ResponseEntity con status 201 (created) y el id de la jornada creada
+     * o status 400 (Bad Request) si el parametro no es valido
+     * o status 500 (Internal Server Error) si hay un fallo no contermplado
+     * @throws IntranetException si el usuario loggeado es null
+     */
     @ResponseBody
     @PostMapping(value = "/calendarioCaducidad",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmVacacionesAdmin> createCaducidad(@RequestBody EmVacacionesAdmin fechaCaducidad) throws IntranetException{
-        log.info("{}", fechaCaducidad);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {}", userLoggedIn, RequestMethod.POST);
         try{
             EmVacacionesAdmin createdCaducidad = calendarioService.createCaducidad(fechaCaducidad, userLoggedIn);
             return new ResponseEntity<>(createdCaducidad, httpStatus);
@@ -148,16 +155,17 @@ public class CalendarioController {
     }
 
     /**
-     *
-     * @param jornadasPrevias
-     * @return
-     * @throws IntranetException
+     * Metodo para actualizar una jornada ya existente
+     * @param jornadasPrevias lista con los objetos jornada ya existentes que se van a modificar
+     * @return el ResponseEntity con status created (201) y la nueva jornada actualizada
+     * o status 400 (Bad Request) si el parametro no es valido
+     * o status 500 (Internal Server Error) si hay un fallo no contermplado
+     * @throws IntranetException si el usuario loggeado es null
      */
     @ResponseBody
     @PutMapping(value = "/calendarioUpdate",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClCalendario> updateJornada(@RequestBody List<ClCalendario> jornadasPrevias) throws IntranetException{
-        log.info("{}", jornadasPrevias);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
@@ -177,20 +185,20 @@ public class CalendarioController {
     }
 
     /**
-     *
-     * @param dias dias que se van a eliminar
-     * @return
-     * @throws IntranetException
+     * Metodo para eliminar dias del calendario
+     * @param dias lista con los ids de los dias a eliminar
+     * @return ResponseEntity con satuts 200 (OK) y los ids
+     * o status 400 (Bad Request) si el parametro no es valido
+     * o status 500 (Internal Server Error) si hay un fallo no contermplado
+     * @throws IntranetException si el usuario loggeado es null
      */
     @ResponseBody
     @DeleteMapping(value = "/calendarioDelete",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteDay(@RequestBody List<Integer> dias) throws IntranetException{
-        log.info("{}", dias);
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} dias a eliminar: {}", userLoggedIn, RequestMethod.DELETE, dias);
         try{
             List<Integer> clCalendario = calendarioService.eliminarDias(dias, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -207,6 +215,11 @@ public class CalendarioController {
         }
     }
 
+    /**
+     * Metodo para validar que el usuario persistido no es null
+     * @param userLoggedIn usuario persistido
+     * @throws IntranetException si el usuariopersistido es null
+     */
     public void validateUser(String userLoggedIn) throws IntranetException{
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);

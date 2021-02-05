@@ -6,15 +6,15 @@ import javax.persistence.*;
 import java.util.Objects;
 
 @Entity
-@Table(name = "EM_ESTADOS_VACACIONES")
-public class EmEstadosVacaciones {
+@Table(name = "CT_ESTADOS_VACACIONES")
+public class CtEstadosVacaciones {
 
     @Id
     @Column(name = "idEstadoVacaciones", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadoVacaciones;
 
-    @Column(name="estado", length = 10)
+    @Column(name="estado", length = 20)
     @Type(type = "string")
     private String estado;
 
@@ -22,7 +22,7 @@ public class EmEstadosVacaciones {
     @Type(type = "string")
     private String descripcion;
 
-    public EmEstadosVacaciones(){}
+    public CtEstadosVacaciones(){}
 
     public Integer getIdEstadoVacaciones() {
         return idEstadoVacaciones;
@@ -52,7 +52,7 @@ public class EmEstadosVacaciones {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        EmEstadosVacaciones that = (EmEstadosVacaciones) o;
+        CtEstadosVacaciones that = (CtEstadosVacaciones) o;
         return Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estado, that.estado) && Objects.equals(descripcion, that.descripcion);
     }
 
@@ -63,7 +63,7 @@ public class EmEstadosVacaciones {
 
     @Override
     public String toString() {
-        return "EmEstadosVacaciones{" +
+        return "CtEstadosVacaciones{" +
                 "idEstadoVacaciones=" + idEstadoVacaciones +
                 ", estado='" + estado + '\'' +
                 ", descripcion='" + descripcion + '\'' +

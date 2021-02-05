@@ -169,7 +169,8 @@ public enum ErroresEnum {
 
     //Calendario (1610 - 1619)
     INVALID_DAY("1610", "Invalid day"),
-    INVALID_WORKDAY("1611", "Invalid day"),
+    INVALID_WORKDAY("1611", "Invalid WorkDay"),
+    INVALID_EXPIRATION_DAY("1612", "Invalid Expiration Day"),
 
     //Clientes (1620 - 1629)
     CLIENT_NOT_FOUND("1620", "Client not found"),
@@ -287,7 +288,9 @@ public enum ErroresEnum {
 
 
     //Modulo fichajes (1810 - 1899)
-    CARD_NULL("1810","null card");
+    CARD_NULL("1810","null card"),
+    REPEATED_EMPLOYEES_IDS("1811", "Repeated ids in the given list"),
+    INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date");
 
 
     private final String code;

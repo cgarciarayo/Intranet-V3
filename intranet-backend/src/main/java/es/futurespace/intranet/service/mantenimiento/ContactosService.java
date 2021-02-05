@@ -42,5 +42,5 @@ public interface ContactosService {
      * @throws Exception en el caso de que se produzca un error o validacion
      * @return
      */
-    int deleteContacto(Integer idContacto, long idCliente) throws IntranetException;
+    int deleteContacto(Integer idContacto, Integer idCliente) throws IntranetException;
 }

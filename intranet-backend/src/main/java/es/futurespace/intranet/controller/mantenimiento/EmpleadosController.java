@@ -30,6 +30,7 @@ public class EmpleadosController {
 
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
+    private static final String LOG_INFO = "[{}] {} -";
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String EMPLOYEES = "EmEmpleados";
 
@@ -106,7 +107,7 @@ public class EmpleadosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get all active employees on date range: {} - {}",
+        log.info(LOG_INFO+"get all active employees on date range: {} - {}",
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
         try{
@@ -143,7 +144,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - new employee: {}", userLoggedIn, RequestMethod.POST, nuevoEmpleado);
+            log.info(LOG_INFO+"new employee: {}", userLoggedIn, RequestMethod.POST, nuevoEmpleado);
 
             EmEmpleados result = empleadosService.newEmployee(empleado, userUidCia, userLoggedIn);
 
