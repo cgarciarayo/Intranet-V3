@@ -157,18 +157,21 @@
     </dependencies>
 
     <build>
-        <!-- <resources>
+        <resources>
             <resource>
-                <directory>src/main/resources/config</directory>
+                <directory>src/main/resources</directory>
                 <excludes>
-                    <exclude>config/**</exclude>
-                    <exclude>application.properties</exclude>
-                    <exclude>application-dev.properties</exclude>
-                    <exclude>application-pre.properties</exclude>
-                    <exclude>application-pro-NO-TOCAR.properties</exclude>
+                    <exclude>**/application.properties</exclude>
+                    <exclude>**/application-dev.properties</exclude>
                 </excludes>
+                <includes>
+                    <include>**/log4j2.xml</include>
+                    <include>**/banner.txt</include>
+                    <include>**/META-INF/*</include>
+                    <include>**/public/*</include>
+                </includes>
             </resource>
-        </resources> -->
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
