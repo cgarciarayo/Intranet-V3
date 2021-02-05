@@ -2,7 +2,14 @@
 Pantalla para la gestión del ecalendario de la empresa en ambas oficinas.
 
 ##Basic use
-La pantalla de mantenimiento calendario muestra inicialmente dos imágenes que representan ambas oficias de FutureSpace, Madrid y Cuenca. En función de la imagen que pulsemos se traerá de back y cargará un calendario con los días y jornadas del año en curso, pasado y siguiente que haya en base de datos. Además se mostrará un pequeño formulario con dos campos para dar de alta nuevos días/jornadas, un selector para elegir el tipo de dia o jornada (Jornada Normal, Jornada Intensiva, Jornada Reducida, Día Future, Día Festivo o Fecha de Caducidad) y un text area para cargar el número de horas asociado a ese día/jornada. También se mostrará una pequeña leyenda de colores para los días y unos botones de Cancelar, Eliminar y Guardar. El botón *Cancelar* deselecciona todos los días seleccionados en el calendario y vacía el formulario; el botón *Eliminar* sirve para borrar días Futura y días Festivos del calendario; y el botón *Guardar* envía los datos necesarios al back para dar de alta nuevos días/jornadas.
+La pantalla de mantenimiento calendario muestra inicialmente dos imágenes que representan ambas oficinas de FutureSpace, Madrid y Cuenca. 
+En función de la imagen que pulsemos se traerá de back y cargará un calendario con los días y jornadas del año en curso, pasado y siguiente 
+que haya en base de datos. Además se mostrará un pequeño formulario con dos campos para dar de alta nuevos días/jornadas, un selector para 
+elegir el tipo de dia o jornada (Jornada Normal, Jornada Intensiva, Jornada Reducida, Día Future, Día Festivo o Fecha de Caducidad) 
+y un text area para cargar el número de horas asociado a ese día/jornada. También se mostrará una pequeña leyenda de colores para los días 
+y unos botones de Cancelar, Eliminar y Guardar. El botón *Cancelar* deselecciona todos los días seleccionados en el calendario y vacía 
+el formulario; el botón *Eliminar* sirve para borrar días Futura y días Festivos del calendario; y el botón *Guardar* envía los datos 
+necesarios al back para dar de alta nuevos días/jornadas.
 
 ##Atributes
 | Atribute | Description | Type | Accepted Values | Default |
