@@ -160,15 +160,11 @@
         <resources>
             <resource>
                 <directory>src/main/resources</directory>
-                <excludes>
-                    <exclude>**/application.properties</exclude>
-                    <exclude>**/application-dev.properties</exclude>
-                </excludes>
                 <includes>
                     <include>**/log4j2.xml</include>
                     <include>**/banner.txt</include>
-                    <include>**/META-INF/*</include>
-                    <include>**/public/*</include>
+                    <include>**/public/**</include>
+                    <include>**/public/static/**</include>
                 </includes>
             </resource>
         </resources>
