@@ -89,6 +89,7 @@ const messages = {
     lFilterCiaCode: 'Para filtrar escriba el Código Cia o Nombre',
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
     lFilterEUCode: 'Para filtrar escriba el Código o Nombre',
+    lFilterHour: 'Para filtrar escriba hora',
     lFilterOptions: 'Opciones de filtrado',
     lFilterRequest: 'Filtrar por fecha inicio, fecha fin, descripción o estado',
     lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
@@ -178,6 +179,7 @@ const messages = {
     lSeeAll: 'Ver Todas',
     lSelectOffice: 'Seleccionar Oficina',
     lSelectRol: 'Seleccione un Rol',
+    lSigningDate: 'Fecha Fichaje',
     lStartDate: 'Fecha Inicio',
     lState: 'Estado',
     lSubject: 'Asunto',
@@ -309,6 +311,7 @@ const messages = {
     ttDelete: 'Eliminar',
     ttEdit: 'Editar',
     ttEmailColumn : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
+    ttExcelExport: 'Exportar a Excel',
     ttModify: 'Modificar',
     // ====== BUTTONS ======
     bAccept: 'Aceptar',

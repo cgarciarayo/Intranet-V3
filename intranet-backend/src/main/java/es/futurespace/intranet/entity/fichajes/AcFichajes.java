@@ -54,16 +54,23 @@ public class AcFichajes {
     public AcFichajes() {
     }
 
-    public AcFichajes(int idProcedencia, int idCiaUsuario, int tipoConexion, String tarjeta, Date horaFichaje) {
+    public AcFichajes(int idFichaje, int idProcedencia, int idCiaUsuario, int tipoConexion, String tarjeta, Date horaFichaje, AcTipoProcedencia acTipoProcedencia, AcTipoFichaje acTipoFichaje) {
+        this.idFichaje = idFichaje;
         this.idProcedencia = idProcedencia;
         this.idCiaUsuario = idCiaUsuario;
         this.tipoConexion = tipoConexion;
         this.tarjeta = tarjeta;
         this.horaFichaje = horaFichaje;
+        this.acTipoProcedencia = acTipoProcedencia;
+        this.acTipoFichaje = acTipoFichaje;
     }
 
     public int getIdFichaje() {
         return idFichaje;
+    }
+
+    public void setIdFichaje(int idFichaje) {
+        this.idFichaje = idFichaje;
     }
 
     public int getIdProcedencia() {
@@ -104,6 +111,23 @@ public class AcFichajes {
 
     public void setHoraFichaje(Date horaFichaje) {
         this.horaFichaje = horaFichaje;
+    }
+
+
+    public AcTipoProcedencia getAcTipoProcedencia() {
+        return acTipoProcedencia;
+    }
+
+    public void setAcTipoProcedencia(AcTipoProcedencia acTipoProcedencia) {
+        this.acTipoProcedencia = acTipoProcedencia;
+    }
+
+    public AcTipoFichaje getAcTipoFichaje() {
+        return acTipoFichaje;
+    }
+
+    public void setAcTipoFichaje(AcTipoFichaje acTipoFichaje) {
+        this.acTipoFichaje = acTipoFichaje;
     }
 
     @Override
