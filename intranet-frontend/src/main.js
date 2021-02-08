@@ -13,7 +13,7 @@ Vue.use(VueSweetalert2)
 
 router.afterEach((to, from) => {
   Vue.nextTick(() => {
-    document.title = to.meta.title
+    document.title = 'Intranet - FS'
   })
 })
 

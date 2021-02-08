@@ -79,6 +79,7 @@ const messages = {
     lFilterCiaCode: 'Filter by Cia Code or Name',
     lFilterClients: 'Filter by Code, Name, CIF or Country',
     lFilterEUCode: 'Filter by EU Code or Name',
+    lFilterHour: 'Filter by Hour',
     lFilterOptions: 'Filter Options',
     lFilterRequest: 'Filter by init date, end date, description or state',
     lFilerValores: 'Filter by Descripction o el Type',
@@ -168,6 +169,7 @@ const messages = {
     lSeeAll: 'See All',
     lSelectOffice: 'Select Office',
     lSelectRol: 'Select a Role',
+    lSigningDate: 'Signing\'s Date',
     lStartDate: 'Start Date',
     lState: 'State',
     lSubject: 'Subject',
@@ -298,6 +300,7 @@ const messages = {
     ttDelete: 'Delete',
     ttEdit: 'Edit',
     ttEmailColumn : 'This field is the position of the e-mail\'s column in the query inserted in the "Query"\'s field. If the email is in the first position, the field will have a 0, if it\'s in the second, it will have a 1 and so on',
+    ttExcelExport: 'Export to Excel',
     ttModify: 'Modify',
     // ====== BUTTONS ======
     bAccept: 'Accept',

@@ -193,6 +193,7 @@
 import {calendarioService} from "@/services/mantenimiento/calendario.service";
 import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
+import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
 // import '@/views/mantenimiento/calendario/CalendarioLanguage'
 
 const currentYear = new Date().getFullYear();
@@ -356,7 +357,8 @@ export default {
     guardarDias() {
       if (this.diaSeleccionado.events.length >= 2) {
         this.quitarSeleccionados()
-        return this.showErrorMessage(this.$t('lErrorAlert'))
+        return gestionarAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e1610'))
       }
       for (let i = 0; i < this.diasSeleccionados.length; i++) {
         this.diasSeleccionados[i].color = this.tipoDeDiaSeleccionado.color
@@ -373,8 +375,9 @@ export default {
             this.retrieveCalendario()
             this.quitarSeleccionados()
           })
-          .catch(() => {
-            this.showErrorMessage(this.$t('lErrorAlert'))
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('e1610'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -410,8 +413,9 @@ export default {
             this.showSuccessMessage(this.$t('lRegisterAlert'))
             this.day = Object.assign({}, this.defaultDay)
           })
-          .catch(() => {
-            this.showErrorMessage(this.$t('lErrorAlert'))
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('e1610'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -429,8 +433,9 @@ export default {
             this.retrieveCalendario()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
-          .catch(() => {
-            this.showErrorMessage(this.$t('lErrorAlert'))
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('e1610'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             this.quitarSeleccionados()
           })
     },
@@ -471,18 +476,20 @@ export default {
                   this.quitarSeleccionados()
                   this.close()
                 })
-                .catch(() => {
-                  this.showErrorMessage(this.$t('lErrorAlert'))
+                .catch((error) => {
+                  gestionarErrores(error, 'error', this.$t('e1610'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
                   this.close()
             })
           })
-          .catch(() => {
-            this.showErrorMessage(this.$t('lErrorAlert'))
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('e1610'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             this.close()
       })
     },
 
-    eliminar() {
+    eliminarDia() {
       let ids = []
       for (let i = 0; i < this.longitudSeleccion; i++) {
         ids.push(this.diasSeleccionados[i].idCalendario)
@@ -493,8 +500,10 @@ export default {
             this.quitarSeleccionados()
             this.retrieveCalendario()
           })
-          .catch(() => {
-            this.showErrorMessage(this.$t('lErrorAlert'))
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.quitarSeleccionados()
           })
     },
 
@@ -536,8 +545,9 @@ export default {
               }
             }
           })
-          .catch(() => {
-            this.showErrorMessage(this.$t('lErrorAlert'))
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -553,45 +563,63 @@ export default {
     },
 
     validateGuardar() {
+      if (this.longitudSeleccion === 0){
+        return gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1617'))
+      }
       if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Reducida') &&
-          (this.longitudSeleccion === 1 || this.longitudSeleccion === 2) && this.numeroHoras !== '') {
-        this.guardarJornada()
+          this.numeroHoras.length !== 0){
+        if (this.longitudSeleccion === 1 || this.longitudSeleccion === 2)  {
+          this.validate()
+          this.guardarJornada()
+        }
+        else {
+          gestionarAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e1612'))
+        }
       }
       else if ((this.tipoDeDiaSeleccionado.nombre === 'Dia Future' ||
-          this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo') && this.numeroHoras !== '') {
+          this.tipoDeDiaSeleccionado.nombre === 'Dia Festivo') &&
+          this.numeroHoras.length !== 0) {
         //comprobamos que haya un a jornada debajo del dia a insertar
-        if (this.idCalendarioSeleccionado !== null) {
+        if(this.idCalendarioSeleccionado != null) {
+          this.validate()
           this.guardarDias()
         }
         else {
-          this.showErrorMessage(this.$t('lErrorAlert'))
+          gestionarAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e1613'))
         }
       }
-      else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.longitudSeleccion === 1 && this.numeroHoras === '') {
+      else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.numeroHoras.length === 0) {
         //comprobamos que haya un a jornada debajo del dia a insertar
-        if (this.idCalendarioSeleccionado !== null) {
+        if (this.longitudSeleccion > 1)
+          return gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1615'))
+        if(this.idCalendarioSeleccionado != null) {
           this.fechaCaducidad = this.diasSeleccionados[this.diasSeleccionados.length - 1].startDate
           this.dialogCaducidad = true
         }
-        else {
-          this.showErrorMessage(this.$t('lErrorAlert'))
+      else {
+          gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1614'))
         }
       }
       else {
-        this.showErrorMessage(this.$t('lErrorAlert'))
+        gestionarAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e1611'))
       }
     },
 
     validateEliminar() {
       for (let i = 0 ; i < this.longitudSeleccion ; i++) {
         this.diasSeleccionados[i].nombre = this.diaSeleccionado.events[this.diaSeleccionado.events.length-1].nombre
+        //comrpobamos que el día a borrar sea un día y no una jornada
         if (this.diasSeleccionados[i].nombre === 'Dia Festivo' || this.diasSeleccionados[i].nombre === 'Dia Future') {
-          this.eliminar()
+          this.eliminarDia()
         }
         else {
-          this.showErrorMessage(this.$t('lErrorAlert'))
+          gestionarAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e1616'))
           this.quitarSeleccionados()
           break
         }

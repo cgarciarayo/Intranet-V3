@@ -13,7 +13,7 @@ import java.util.List;
 public class ProyectoImputado {
 
     @EmbeddedId
-    private ProyectoImputadoPK  proyectoImputadoPK;
+    private IaImputacionesActividad  iaImputacionesActividad;
 
 
     @Type(type = "long")
@@ -50,8 +50,8 @@ public class ProyectoImputado {
 
     }
 
-    public ProyectoImputado(ProyectoImputadoPK proyectoImputadoPK, Long empleadoValidador, Character estado, String observaciones, Date fechaAlta, String usuarioAlta, Date fechaModificacion, String usuarioModificacion) {
-        this.proyectoImputadoPK = proyectoImputadoPK;
+    public ProyectoImputado(IaImputacionesActividad iaImputacionesActividad, Long empleadoValidador, Character estado, String observaciones, Date fechaAlta, String usuarioAlta, Date fechaModificacion, String usuarioModificacion) {
+        this.iaImputacionesActividad = iaImputacionesActividad;
         this.empleadoValidador = empleadoValidador;
         this.estado = estado;
         this.observaciones = observaciones;
@@ -61,12 +61,12 @@ public class ProyectoImputado {
         this.usuarioModificacion = usuarioModificacion;
     }
 
-    public ProyectoImputadoPK getProyectoImputadoPK() {
-        return proyectoImputadoPK;
+    public IaImputacionesActividad getProyectoImputadoPK() {
+        return iaImputacionesActividad;
     }
 
     public void setProyectoImputadoPK(ProyectoImputadoPK proyectoImputadoPK) {
-        this.proyectoImputadoPK = proyectoImputadoPK;
+        this.iaImputacionesActividad = iaImputacionesActividad;
     }
 
     public Long getEmpleadoValidador() {
@@ -157,7 +157,7 @@ public class ProyectoImputado {
         final int prime = 31;
         int result = 1;
 
-        result = prime * result + ((proyectoImputadoPK == null) ? 0 : proyectoImputadoPK.hashCode());
+        result = prime * result + ((iaImputacionesActividad == null) ? 0 : iaImputacionesActividad.hashCode());
         result = prime * result + ((empleadoValidador == null) ? 0 : empleadoValidador.hashCode());
         result = prime * result + ((observaciones == null) ? 0 : observaciones.hashCode());
         result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
@@ -199,10 +199,10 @@ public class ProyectoImputado {
                 return false;
         } else if (!observaciones.equals(other.observaciones))
             return false;
-        if (proyectoImputadoPK == null) {
-            if (other.proyectoImputadoPK != null)
+        if (iaImputacionesActividad == null) {
+            if (other.iaImputacionesActividad != null)
                 return false;
-        } else if (!proyectoImputadoPK.equals(other.proyectoImputadoPK))
+        } else if (!iaImputacionesActividad.equals(other.iaImputacionesActividad))
             return false;
         if (usuarioAlta == null) {
             if (other.usuarioAlta != null)
@@ -226,7 +226,7 @@ public class ProyectoImputado {
     @Override
     public String toString() {
         return "ProyectoImputado{" +
-                "proyectoImputadoPK=" + proyectoImputadoPK +
+                "proyectoImputadoPK=" + iaImputacionesActividad +
                 ", empleadoValidador=" + empleadoValidador +
                 ", estado=" + estado +
                 ", observaciones='" + observaciones + '\'' +
