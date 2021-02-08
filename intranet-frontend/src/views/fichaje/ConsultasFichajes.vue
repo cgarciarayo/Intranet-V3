@@ -35,7 +35,7 @@
           type="month"
       >
         <v-spacer></v-spacer>
-        <v-btn text color="primary" @click="modalTime = false">{{ $t('bCancel') }}</v-btn>
+        <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
         <v-btn text color="primary" @click="$refs.dialogMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
       </v-date-picker>
     </v-dialog>
@@ -70,7 +70,7 @@
               type="month"
           >
             <v-spacer></v-spacer>
-            <v-btn text color="primary" @click="modalTime = false">{{ $t('bCancel') }}</v-btn>
+            <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
             <v-btn text color="primary" @click="$refs.dialogMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
           </v-date-picker>
         </v-dialog>
@@ -103,33 +103,41 @@
       <v-spacer></v-spacer>
       <v-spacer></v-spacer>
       <!-- Botones de buscar y exportar-->
-<!--      <v-col-->
-<!--      cols="6"-->
-<!--      md="1">-->
-<!--        <v-btn-->
-<!--        @click="searchFichajes"-->
-<!--        color="primary"-->
-<!--        class="btns-fichajes"-->
-<!--        >{{$t('bSearch')}}</v-btn>-->
-<!--      </v-col>-->
+      <v-col
+      cols="6"
+      md="1">
+          <v-btn
+          @click="searchFichajes"
+          color="primary"
+          class="btns-fichajes"
+          :disabled="selectedIds.length === 0"
+          >{{$t('bSearch')}}</v-btn>
+      </v-col>
       <v-col
           cols="6"
           md="1">
+        <v-tooltip top>
+          <template v-slot:activator="{ on, attrs }">
         <v-btn
             :loading="loadingExcel"
             :disabled="loadingExcel"
             @click="exportFichajes"
+            v-bind="attrs"
+            v-on="on"
             color="success"
             class="btns-fichajes"
         ><v-icon>mdi-microsoft-excel</v-icon></v-btn>
+          </template>
+          <span>{{$t('ttExcelExport')}}</span>
+        </v-tooltip>
       </v-col>
     </v-row>
   </v-card>
 </div>
 
-  <v-card v-model="employeesSelected">
+  <v-card v-model="employeesSelected" style="margin: 20px;">
     <!-- V-Tabs para mostrar las horas -->
-    <v-tabs v-model="tab">
+    <v-tabs v-if="employeesSelected" v-model="tab">
       <v-tab
         v-for="emp in selectedEmpleados"
         :key="emp.idCiaEmpleado">
@@ -147,7 +155,7 @@
                 v-model="search"
                 class="mr-6"
                 append-icon="mdi-magnify"
-                :label="$t('lFilter')"
+                :label="$t('lFilterHour')"
                 single-line
                 hide-details
             ></v-text-field>
@@ -163,7 +171,8 @@
           <!-- Template of the date-->
           <template v-slot:[`item.horaFichaje`]="{ item }">
             <v-container>
-              {{new Date(item).getDay() + '/' + new Date(item).getMonth() + '/' + new Date(item).getFullYear() + ' - ' + new Date(item).getHours() + ':' + new Date(item).getMinutes()}}
+              {{new Date(Date.parse(item.horaFichaje)).getDay() + '/' + (new Date(Date.parse(item.horaFichaje)).getMonth() + 1) + '/' + new Date(Date.parse(item.horaFichaje)).getFullYear() +
+            ' - ' + new Date(Date.parse(item.horaFichaje)).getHours() + ':' + new Date(Date.parse(item.horaFichaje)).getMinutes()}}
             </v-container>
           </template>
           <!-- Template of the footer-->
@@ -222,8 +231,8 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lType'), value: 'tipoFichaje', align: 'start'},
-        {text: this.$t('lDate'), value: 'horaFichaje', sortable: true},
+        {text: this.$t('lType'), value: 'acTipoFichaje.nombre', align: 'start'},
+        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true},
         {text: this.$t('lOffice'), value: 'acTipoProcedencia.nombre'},
         {text: this.$t('lCard'), value: 'tarjeta'}
       ],
@@ -243,28 +252,32 @@ export default {
     }
   },
   methods: {
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {// Get all elements except the last
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-      //debugger
+    searchFichajes(){
       consultasFichajes.getAllFichajesByIdList(this.selectedIds, Date.parse(this.fechaInicio + '-01'), Date.parse(this.fechaFin + '-01'))
           .then((response) => {
             this.empleadosFichajesMap = response.data
             console.log(this.empleadosFichajesMap)
             this.employeesSelected = true
           })
-      .catch((error) => {
-        console.log(error)
-        this.$swal({
-          icon: 'error',
-          title: this.$t('tErrorAlert'),
-          text: this.$t('lErrorAlert')
-        })
-      })
+          .catch((error) => {
+            console.log(error)
+            this.$swal({
+              icon: 'error',
+              title: this.$t('tErrorAlert'),
+              text: this.$t('lErrorAlert')
+            })
+          })
+    },
+    saveEmpleadoSelector(empleados){
+      this.selectedIds = []
+      this.selectedEmpleados = empleados
+      for(let emp of empleados) {// Get all elements except the last
+        this.selectedIds.push(emp.idCiaEmpleado)
+      }
+      console.log(this.selectedEmpleados)
+      this.dialogEmpleadoSelector = false
+      //debugger
+
     },
 
     exportFichajes(){
