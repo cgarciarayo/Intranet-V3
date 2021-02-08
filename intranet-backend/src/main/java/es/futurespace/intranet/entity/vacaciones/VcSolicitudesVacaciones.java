@@ -17,9 +17,6 @@ public class VcSolicitudesVacaciones implements Serializable {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idSolicitudVacaciones;
 
-    @Column(name= "idCiaEmpleado")
-    private Integer idCiaEmpleado;
-
     @Column(name = "idEstadoVacaciones")
     private Integer idEstadoVacaciones;
 
@@ -27,6 +24,13 @@ public class VcSolicitudesVacaciones implements Serializable {
     @JoinColumn(name = "idEstadoVacaciones",
             referencedColumnName = "idEstadoVacaciones", insertable = false, updatable = false)
     private CtEstadosVacaciones estadoVacaciones;
+
+    @Type(type = "string")
+    @Column(name = "descripcion", length = 300)
+    private String descripcion;
+
+    @Column(name= "idCiaEmpleado")
+    private Integer idCiaEmpleado;
 
     @ManyToOne
     @JoinColumn(name = "idCiaEmpleado",
@@ -39,9 +43,11 @@ public class VcSolicitudesVacaciones implements Serializable {
     @Column(name = "fechaFin")
     private java.sql.Date fechaFin;
 
-    @Type(type = "string")
-    @Column(name = "descripcion", length = 300)
-    private String descripcion;
+    @Column(name = "diasPasadoConsumidos")
+    private Integer diasPasadoConsumidos;
+
+    @Column(name = "diasPresenteConsumidos")
+    private Integer diasPresenteConsumidos;
 
     @Column(name = "fechaAlta")
     private java.util.Date fechaAlta;
@@ -61,16 +67,8 @@ public class VcSolicitudesVacaciones implements Serializable {
         return idSolicitudVacaciones;
     }
 
-    public void setIdSolicitudVacaciones(Integer idSolicitudesVacaciones) {
-        this.idSolicitudVacaciones = idSolicitudesVacaciones;
-    }
-
-    public Integer getIdCiaEmpleado() {
-        return idCiaEmpleado;
-    }
-
-    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
-        this.idCiaEmpleado = idCiaEmpleado;
+    public void setIdSolicitudVacaciones(Integer idSolicitudVacaciones) {
+        this.idSolicitudVacaciones = idSolicitudVacaciones;
     }
 
     public Integer getIdEstadoVacaciones() {
@@ -89,6 +87,30 @@ public class VcSolicitudesVacaciones implements Serializable {
         this.estadoVacaciones = estadoVacaciones;
     }
 
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public Integer getIdCiaEmpleado() {
+        return idCiaEmpleado;
+    }
+
+    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
+        this.idCiaEmpleado = idCiaEmpleado;
+    }
+
+    public EmEmpleados getEmpleado() {
+        return empleado;
+    }
+
+    public void setEmpleado(EmEmpleados empleado) {
+        this.empleado = empleado;
+    }
+
     public Date getFechaInicio() {
         return fechaInicio;
     }
@@ -105,11 +127,27 @@ public class VcSolicitudesVacaciones implements Serializable {
         this.fechaFin = fechaFin;
     }
 
+    public Integer getDiasPasadoConsumidos() {
+        return diasPasadoConsumidos;
+    }
+
+    public void setDiasPasadoConsumidos(Integer diasPasadoConsumidos) {
+        this.diasPasadoConsumidos = diasPasadoConsumidos;
+    }
+
+    public Integer getDiasPresenteConsumidos() {
+        return diasPresenteConsumidos;
+    }
+
+    public void setDiasPresenteConsumidos(Integer diasPresenteConsumidos) {
+        this.diasPresenteConsumidos = diasPresenteConsumidos;
+    }
+
     public java.util.Date getFechaAlta() {
         return fechaAlta;
     }
 
-    public void setFechaAlta(Date fechaAlta) {
+    public void setFechaAlta(java.util.Date fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
 
@@ -125,7 +163,7 @@ public class VcSolicitudesVacaciones implements Serializable {
         return fechaModi;
     }
 
-    public void setFechaModi(Date fechaModi) {
+    public void setFechaModi(java.util.Date fechaModi) {
         this.fechaModi = fechaModi;
     }
 
@@ -137,45 +175,16 @@ public class VcSolicitudesVacaciones implements Serializable {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public EmEmpleados getEmpleado() { return empleado;  }
-
-    public void setEmpleado(EmEmpleados empleado) { this.empleado = empleado; }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacaciones that = (VcSolicitudesVacaciones) o;
-        return Objects.equals(idSolicitudVacaciones, that.idSolicitudVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(descripcion, that.descripcion);
+        return idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(descripcion, that.descripcion) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(empleado, that.empleado) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(diasPasadoConsumidos, that.diasPasadoConsumidos) && Objects.equals(diasPresenteConsumidos, that.diasPresenteConsumidos) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudVacaciones, idCiaEmpleado, idEstadoVacaciones, estadoVacaciones, fechaInicio, fechaFin, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, descripcion);
-    }
-
-    @Override
-    public String toString() {
-        return "VcSolicitudesVacaciones{" +
-                "idSolicitudesVacaciones=" + idSolicitudVacaciones +
-                ", idCiaEmpleado=" + idCiaEmpleado +
-                ", idEstadoVacaciones=" + idEstadoVacaciones +
-                ", estadoVacaciones=" + estadoVacaciones +
-                ", fechaInicio=" + fechaInicio +
-                ", fechaFin=" + fechaFin +
-                ", fechaAlta=" + fechaAlta +
-                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", fechaModi=" + fechaModi +
-                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", descripcion='" + descripcion + '\'' +
-                '}';
+        return Objects.hash(idSolicitudVacaciones, idEstadoVacaciones, estadoVacaciones, descripcion, idCiaEmpleado, empleado, fechaInicio, fechaFin, diasPasadoConsumidos, diasPresenteConsumidos, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 }
