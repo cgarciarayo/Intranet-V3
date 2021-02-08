@@ -810,11 +810,11 @@ public class ProyectoServiceImpl implements ProyectoService {
         boolean hasAnalysts = false;
         boolean projectWithAnalysts = equiposTrabajoRepository.areAnalystsInProject(puestosAnalysts, idP);
 
-        boolean iaProjectWithAnalysts = imputacionHorasRepository.areAnalystsInProject(puestosAnalysts, idP);
+        //boolean iaProjectWithAnalysts = imputacionHorasRepository.areAnalystsInProject(puestosAnalysts, idP);
 
-        if(projectWithAnalysts || iaProjectWithAnalysts){
-            hasAnalysts = true;
-        }
+        //if(projectWithAnalysts || iaProjectWithAnalysts){
+          //  hasAnalysts = true;
+        //}
 
         return hasAnalysts;
     }
