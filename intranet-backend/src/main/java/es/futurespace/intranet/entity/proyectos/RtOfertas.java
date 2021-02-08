@@ -34,7 +34,7 @@ public class RtOfertas {
 
     @ManyToOne
     @JoinColumn(name = "idProyecto", nullable = false,
-            referencedColumnName = "ID_PROYECTO",insertable = false, updatable = false)
+            referencedColumnName = "idProyecto",insertable = false, updatable = false)
     private PrProyectos proyecto;
 
     @ManyToOne

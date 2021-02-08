@@ -31,7 +31,7 @@ public class PrEquiposTrabajo implements Serializable{
     private EmEmpleados empleado;
 
     @ManyToOne
-    @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "ID_PROYECTO")
+    @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "idProyecto")
     private PrProyectos proyecto;
 
     @Column (name="fechaInicio")

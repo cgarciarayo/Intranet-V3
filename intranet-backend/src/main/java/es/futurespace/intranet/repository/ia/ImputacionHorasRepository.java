@@ -15,48 +15,48 @@ import java.util.List;
 public interface ImputacionHorasRepository extends JpaRepository<ImputacionHoras, Long> {
 
     @Query(value = "SELECT COUNT(ia) FROM ImputacionHoras ia WHERE ia.imputacionHorasPK.iaImputacionesActividad.idProyecto = :idProyecto " +
-            "AND ia.imputacionHorasPK.iaImputacionesActividad.idCiaEmpleado.idPuesto IN :puestosAnalysts")
+            "AND ia.imputacionHorasPK.iaImputacionesActividad.empleado.idPuesto IN :puestosAnalysts")
     boolean areAnalystsInProject(@Param("puestosAnalysts") List<Integer> puestosAnalysts, @Param("idProyecto") Integer idProyecto);
 
-
-    @Query(value = "SELECT ih FROM ImputacionHoras ih WHERE " +
-            "ih.imputacionHorasPK.tipoActividad.idTipoActividad = 21 AND " +
-            "(ih.imputacionHorasPK.proyectoImputado.estado = 'V' OR ih.imputacionHorasPK.proyectoImputado.estado = 'C') AND " +
-            "ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto <> 0 " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto NOT IN :idsPadres " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.tipoproyecto.idTipoProyecto = 1 " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.fechaFin > :fInicioRent " +
-            "AND (ih.imputacionHorasPK.proyectoImputado.fechaAlta <= :fechaInicioIAs " +
-            "OR ih.imputacionHorasPK.proyectoImputado.fechaModificacion <= :fechaInicioIAs " +
-            "OR ih.fechaAlta <= :fechaInicioIAs OR ih.fechaModificacion <= :fechaInicioIAs) " +
-            "AND ih.imputacionHorasPK.fActividad >= :inicioRango AND ih.imputacionHorasPK.fActividad <:finRango " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto IN :idsProyectos")
-    List<ImputacionHoras> imputacionesProyectoActivoByFechaInicioAndIdsProyectos(@Param("fInicioRent") Date fInicioRent, @Param("idsPadres") List<Integer> idsPadres,
-                                                                                 @Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs,
-                                                                                 @Param("inicioRango") Date inicioRango, @Param("finRango") Date finRango,
-                                                                                 @Param("idsProyectos") List<Integer> idsProyectos);
-    @Query(value = "SELECT ih FROM ImputacionHoras ih WHERE " +
-            "ih.imputacionHorasPK.tipoActividad.idTipoActividad = 21 AND " +
-            "(ih.imputacionHorasPK.proyectoImputado.estado = 'V' OR ih.imputacionHorasPK.proyectoImputado.estado = 'C') AND " +
-            "ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto <> 0 " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto NOT IN :idsPadres " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.tipoproyecto.idTipoProyecto = 1 " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.fechaFin > :fInicioRent " +
-            "AND (ih.imputacionHorasPK.proyectoImputado.fechaAlta <= :fechaInicioIAs " +
-            "OR ih.imputacionHorasPK.proyectoImputado.fechaModificacion <= :fechaInicioIAs " +
-            "OR ih.fechaAlta <= :fechaInicioIAs OR ih.fechaModificacion <= :fechaInicioIAs) " +
-            "AND ih.imputacionHorasPK.fActividad >= :inicioRango AND ih.imputacionHorasPK.fActividad <:finRango")
-    List<ImputacionHoras> imputacionesProyectoActivoByFechaInicio(@Param("fInicioRent") Date fInicioRent, @Param("idsPadres") List<Integer> idsPadres,
-                                                                  @Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs,
-                                                                  @Param("inicioRango") Date inicioRango, @Param("finRango") Date finRango);
-    @Query(value = "SELECT ih FROM ImputacionHoras ih WHERE " +
-            "ih.imputacionHorasPK.tipoActividad.idTipoActividad = 21 AND (ih.imputacionHorasPK.proyectoImputado.fechaAlta >= :fechaInicioIAs " +
-            "OR ih.imputacionHorasPK.proyectoImputado.fechaModificacion >= :fechaInicioIAs " +
-            "OR ih.fechaAlta >= :fechaInicioIAs OR ih.fechaModificacion >= :fechaInicioIAs) " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto NOT IN :idsPadres " +
-            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.tipoproyecto.idTipoProyecto = 1" +
-            "AND ih.imputacionHorasPK.proyectoImputado.estado <> 'P'")
-    List<ImputacionHoras> imputacionesUltimaSemana(@Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs, @Param("idsPadres") List<Integer> idsPadres);
+//
+//    @Query(value = "SELECT ih FROM ImputacionHoras ih WHERE " +
+//            "ih.imputacionHorasPK.tipoActividad.idTipoActividad = 21 AND " +
+//            "(ih.imputacionHorasPK.iaImputacionesActividad.estadosImputaciones = 'V' OR ih.imputacionHorasPK.iaImputacionesActividad.estadosImputaciones = 'C') AND " +
+//            "ih.imputacionHorasPK.iaImputacionesActividad.idProyecto <> 0 " +
+//            "AND ih.imputacionHorasPK.iaImputacionesActividad.idProyecto NOT IN :idsPadres " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.tipoproyecto.idTipoProyecto = 1 " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.fechaFin > :fInicioRent " +
+//            "AND (ih.imputacionHorasPK.proyectoImputado.fechaAlta <= :fechaInicioIAs " +
+//            "OR ih.imputacionHorasPK.proyectoImputado.fechaModificacion <= :fechaInicioIAs " +
+//            "OR ih.fechaAlta <= :fechaInicioIAs OR ih.fechaModificacion <= :fechaInicioIAs) " +
+//            "AND ih.imputacionHorasPK.fActividad >= :inicioRango AND ih.imputacionHorasPK.fActividad <:finRango " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto IN :idsProyectos")
+//    List<ImputacionHoras> imputacionesProyectoActivoByFechaInicioAndIdsProyectos(@Param("fInicioRent") Date fInicioRent, @Param("idsPadres") List<Integer> idsPadres,
+//                                                                                 @Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs,
+//                                                                                 @Param("inicioRango") Date inicioRango, @Param("finRango") Date finRango,
+//                                                                                 @Param("idsProyectos") List<Integer> idsProyectos);
+//    @Query(value = "SELECT ih FROM ImputacionHoras ih WHERE " +
+//            "ih.imputacionHorasPK.tipoActividad.idTipoActividad = 21 AND " +
+//            "(ih.imputacionHorasPK.proyectoImputado.estado = 'V' OR ih.imputacionHorasPK.proyectoImputado.estado = 'C') AND " +
+//            "ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto <> 0 " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto NOT IN :idsPadres " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.tipoproyecto.idTipoProyecto = 1 " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.fechaFin > :fInicioRent " +
+//            "AND (ih.imputacionHorasPK.proyectoImputado.fechaAlta <= :fechaInicioIAs " +
+//            "OR ih.imputacionHorasPK.proyectoImputado.fechaModificacion <= :fechaInicioIAs " +
+//            "OR ih.fechaAlta <= :fechaInicioIAs OR ih.fechaModificacion <= :fechaInicioIAs) " +
+//            "AND ih.imputacionHorasPK.fActividad >= :inicioRango AND ih.imputacionHorasPK.fActividad <:finRango")
+//    List<ImputacionHoras> imputacionesProyectoActivoByFechaInicio(@Param("fInicioRent") Date fInicioRent, @Param("idsPadres") List<Integer> idsPadres,
+//                                                                  @Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs,
+//                                                                  @Param("inicioRango") Date inicioRango, @Param("finRango") Date finRango);
+//    @Query(value = "SELECT ih FROM ImputacionHoras ih WHERE " +
+//            "ih.imputacionHorasPK.tipoActividad.idTipoActividad = 21 AND (ih.imputacionHorasPK.proyectoImputado.fechaAlta >= :fechaInicioIAs " +
+//            "OR ih.imputacionHorasPK.proyectoImputado.fechaModificacion >= :fechaInicioIAs " +
+//            "OR ih.fechaAlta >= :fechaInicioIAs OR ih.fechaModificacion >= :fechaInicioIAs) " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.idProyecto NOT IN :idsPadres " +
+//            "AND ih.imputacionHorasPK.proyectoImputado.proyectoImputadoPK.proyecto.tipoproyecto.idTipoProyecto = 1" +
+//            "AND ih.imputacionHorasPK.proyectoImputado.estado <> 'P'")
+//    List<ImputacionHoras> imputacionesUltimaSemana(@Param("fechaInicioIAs") java.sql.Timestamp fechaInicioIAs, @Param("idsPadres") List<Integer> idsPadres);
 
    /* @Query(nativeQuery =true, value = "SELECT EM_IMPUTACIONES_HORAS_H.N_HORAS  FROM EM_IMPUTACIONES_HORAS_H " +
             "WHERE EM_IMPUTACIONES_HORAS_H.ID_PROYECTO = :idProyecto AND EM_IMPUTACIONES_HORAS_H.F_ACTIVIDAD = :fechaIA " +

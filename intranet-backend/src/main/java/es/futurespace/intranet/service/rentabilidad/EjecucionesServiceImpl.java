@@ -5,7 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
+//import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
@@ -38,8 +38,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     @Autowired
     private RtEjecucionesRepository rtEjecucionesRepository;
 
-    @Autowired
-    private ImputacionHorasRepository imputacionHorasRepository;
+//    @Autowired
+//    private ImputacionHorasRepository imputacionHorasRepository;
 
     @Autowired
     private ProyectoRepository proyectoRepository;
@@ -236,10 +236,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             //(Desarrollo del proyecto)
             try {
                 if(idsProyecto != null){
-                    ias = imputacionHorasRepository.imputacionesProyectoActivoByFechaInicioAndIdsProyectos(fInicioRent, idsPadres,
-                            fechaInicioIAs, inicioRango, finRango, idsProyecto);
+//                    ias = imputacionHorasRepository.imputacionesProyectoActivoByFechaInicioAndIdsProyectos(fInicioRent, idsPadres,
+//                            fechaInicioIAs, inicioRango, finRango, idsProyecto);
                 } else{
-                    ias = imputacionHorasRepository.imputacionesProyectoActivoByFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
+//                    ias = imputacionHorasRepository.imputacionesProyectoActivoByFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
                 }
 
                 log.info(CRON_VOLCADO_DATOS_IAS+"FIN OBTENCION IAS");

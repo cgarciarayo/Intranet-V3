@@ -419,7 +419,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             //En el caso de que Admin camnbie de Cliente a Interno o Inversión se deben eliminar los datos de rentabilidad
             if(empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
                     proyectoDTO.getProyecto().getTipoproyecto().getIdTipoProyecto() != 1 && proyectoBDD.getTipoproyecto().getIdTipoProyecto() == 1){
-                rentabilidadService.deleteRentabilidad(proyectoDTO.getProyecto().getIdProyecto());
+//                rentabilidadService.deleteRentabilidad(proyectoDTO.getProyecto().getIdProyecto());
             }
         }
     }

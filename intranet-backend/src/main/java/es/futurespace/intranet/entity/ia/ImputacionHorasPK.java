@@ -12,10 +12,10 @@ public class ImputacionHorasPK implements Serializable {
     @ManyToOne
     @JoinColumns({
 
-            @JoinColumn(name="ID_EMPLEADO", insertable=false, updatable=false, referencedColumnName="ID_EMPLEADO"),
-            @JoinColumn(name="F_INICIO", insertable=false, updatable=false, referencedColumnName="F_INICIO"),
-            @JoinColumn(name="F_FIN", insertable=false, updatable=false, referencedColumnName="F_FIN"),
-            @JoinColumn(name="ID_PROYECTO", insertable=false, updatable=false, referencedColumnName="ID_PROYECTO")
+            @JoinColumn(name="ID_EMPLEADO", insertable=false, updatable=false, referencedColumnName="idCiaEmpleado"),
+//            @JoinColumn(name="F_INICIO", insertable=false, updatable=false, referencedColumnName="fechaInicio"),
+//            @JoinColumn(name="F_FIN", insertable=false, updatable=false, referencedColumnName="fechaFin"),
+            @JoinColumn(name="ID_PROYECTO", insertable=false, updatable=false, referencedColumnName="idProyecto")
            /* @JoinColumn(name="ID_EMPLEADO",  insertable = false, nullable = false),
             @JoinColumn(name="F_FIN",  insertable = false, nullable = false),
             @JoinColumn(name="F_INICIO",  insertable = false, nullable = false),

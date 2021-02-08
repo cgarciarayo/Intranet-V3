@@ -40,7 +40,7 @@ public interface RtOfertasRepository extends JpaRepository<RtOfertas, RtOfertasP
     List<RtOfertas> findById(@Param("idProyecto") int idProyecto);
 
     @Query(value = "SELECT o FROM RtOfertas o " +
-            "WHERE o.proyecto.proyectopadre.id = :idPadre")
+            "WHERE o.proyecto.idProyectoPadre = :idPadre")
     List<RtOfertas> getDatosHijos(@Param("idPadre") long idPadre);
 
     @Query(value = "SELECT r.valor  " +

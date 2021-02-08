@@ -27,13 +27,13 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
-import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
+//import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
-import es.futurespace.intranet.service.rentabilidad.RentabilidadProyectoValidationsService;
-import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
+//import es.futurespace.intranet.service.rentabilidad.RentabilidadProyectoValidationsService;
+//import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.Mail;
@@ -97,8 +97,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 //    @Inject
 //    private AlarmaEventoManager alarmaEventoManager;
 
-    @Inject
-    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+//    @Inject
+//    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
 
     @Inject
     private OfertasRepository ofertasRepository;
@@ -109,17 +109,17 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Inject
     private ValidadoresService ValidadoresService;
 
-    @Autowired
-    private RentabilidadProyectoValidationsService rentabilidadProyectoValidationsService;
+//    @Autowired
+//    private RentabilidadProyectoValidationsService rentabilidadProyectoValidationsService;
 
     @Autowired
     private ProyectoValidationsService proyectoValidationsService;
 
-    @Autowired
-    private RentabilidadService rentabilidadService;
+//    @Autowired
+//    private RentabilidadService rentabilidadService;
 
-    @Autowired
-    private EstadosRentabilidadService estadosRentabilidadService;
+//    @Autowired
+//    private EstadosRentabilidadService estadosRentabilidadService;
 
     @Autowired
     private EjecucionesService ejecucionesService;
@@ -187,14 +187,14 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         // Validamos la rentabilidad del proyecto
         if(proyectoDTO.getEstadosRentabilidad()!=null) {
-            rentabilidadProyectoValidationsService.validarEstadosRentabilidad(proyectoDTO.getEstadosRentabilidad(), proyectoDTO.getProyecto(), trid);
+//            rentabilidadProyectoValidationsService.validarEstadosRentabilidad(proyectoDTO.getEstadosRentabilidad(), proyectoDTO.getProyecto(), trid);
         }
 
         // Descomentar cuando este disponible la tabla oferta de rentabilidad en pro:
         // rentabilidadProyectoValidationsService.validarOfertaRentabilidad(proyectoDTO.getOfertas(),proyectoDTO.getEstadosRentabilidad(),proyectoDTO.getProyecto(),trid);
 
         if(proyectoDTO.getEjecuciones()!=null) {
-            rentabilidadProyectoValidationsService.validarEjecuacioRentabilidad(proyectoDTO.getEjecuciones(), proyectoDTO.getProyecto(), trid);
+//            rentabilidadProyectoValidationsService.validarEjecuacioRentabilidad(proyectoDTO.getEjecuciones(), proyectoDTO.getProyecto(), trid);
         }
 
         log.info("[{}] {} - saveAllProyecto - Fin Validaciones", trid, RequestMethod.POST);
@@ -276,16 +276,16 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             /////// Guardado Estados Rentabilidad ///////
             if(estadosRentabilidad != null){
-                List<Mail> correosEstadosRentabilidad = estadosRentabilidadService.saveEstadosRentabilidad(estadosRentabilidad,cambioEstado,proyectoDTO.getProyecto().getEstadoproyecto().getNombre());
-                mapaCorreos.put("EstadosRentabilidad",correosEstadosRentabilidad);
+//                List<Mail> correosEstadosRentabilidad = estadosRentabilidadService.saveEstadosRentabilidad(estadosRentabilidad,cambioEstado,proyectoDTO.getProyecto().getEstadoproyecto().getNombre());
+//                mapaCorreos.put("EstadosRentabilidad",correosEstadosRentabilidad);
             }
             log.info("Estados de Rentabilidad modificados correctamente");
 
             //En el caso de que sea un proyecto hijo, calcular la rentabilidad actual-final del padre como la media de sus hijos */
             long idPadre = proyectoDTO.getProyecto().getIdProyectoPadre().getIdProyecto();
             if(idPadre!=0 && estadosRentabilidad != null){
-                List<Mail> correoPadre = estadosRentabilidadService.rentabilidadActualFinalPadre(proyectoDTO);
-                mapaCorreos.put("RentabilidadFinalPadre",correoPadre);
+//                List<Mail> correoPadre = estadosRentabilidadService.rentabilidadActualFinalPadre(proyectoDTO);
+//                mapaCorreos.put("RentabilidadFinalPadre",correoPadre);
             }
             log.info("Rentabilidad Final del proyecto padre modificada correctamente");
 
@@ -451,7 +451,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         PrProyectos aux = null;
         if (proyecto.getNombre() != null) {
-            aux = proyectoRepository.findByDescripcionLike(proyecto.getNombre());
+//            aux = proyectoRepository.findByDescripcionLike(proyecto.getNombre());
         }
 
         if (proyecto.getNombre() == null || aux != null) {
@@ -497,7 +497,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         PrProyectos aux = null;
         //Busca si hay un proyecto ya creado con la misma descripcion y lo guarda en el caso de encontrarlo en aux
         if (proyecto.getNombre() != null) {
-            aux = proyectoRepository.findByDescripcionLike(proyecto.getNombre());
+//            aux = proyectoRepository.findByDescripcionLike(proyecto.getNombre());
 
         }
         //Si coincide el id de aux y el del proyecto que viene por parametro es ok ya que debe coincidir la descriocion
@@ -1124,14 +1124,14 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] - createDTOEditPanelProyeto", trid);
         PanelProyectoDTO panelProyectoDTO = new PanelProyectoDTO();
         panelProyectoDTO.setProyecto(proyectoRepository.findById(idProyecto).orElse(null));
-        panelProyectoDTO.setEstadosRentabilidad(rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto));
+//        panelProyectoDTO.setEstadosRentabilidad(rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto));
         panelProyectoDTO.setEjecuciones(rtEjecucionesRepository.findAllById(idProyecto));
-        panelProyectoDTO.setCosteHora(rentabilidadService.getCosteHora(idProyecto));
+//        panelProyectoDTO.setCosteHora(rentabilidadService.getCosteHora(idProyecto));
         panelProyectoDTO.setNumOfertas(ofertasService.findByProyecto(idProyecto, SecurityUtils.getCurrentUserLogin()));
-        panelProyectoDTO.setGetPeriodo(rentabilidadService.getPeriodo(idProyecto));
-        panelProyectoDTO.setPadre(estadosRentabilidadService.getPadre(idProyecto));
+//        panelProyectoDTO.setGetPeriodo(rentabilidadService.getPeriodo(idProyecto));
+//        panelProyectoDTO.setPadre(estadosRentabilidadService.getPadre(idProyecto));
         panelProyectoDTO.setTiposGestorDocumental(tiposGestorDocumentalService.getAllTiposGestorDocumental(trid));
-        panelProyectoDTO.setProjectWithAnalysts(rentabilidadService.projectWithAnalysts(idProyecto));
+//        panelProyectoDTO.setProjectWithAnalysts(rentabilidadService.projectWithAnalysts(idProyecto));
         return panelProyectoDTO;
     }
 
