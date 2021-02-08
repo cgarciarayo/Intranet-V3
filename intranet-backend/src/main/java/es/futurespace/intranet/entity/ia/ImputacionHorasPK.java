@@ -21,7 +21,7 @@ public class ImputacionHorasPK implements Serializable {
             @JoinColumn(name="F_INICIO",  insertable = false, nullable = false),
             @JoinColumn(name="ID_PROYECTO",  insertable = false, nullable = false)*/
     })
-    private ProyectoImputado proyectoImputado;
+    private IaImputacionesActividad iaImputacionesActividad;
 
     @ManyToOne
     @JoinColumn(name="ID_TIPOACT",  insertable = false, nullable = false)
@@ -34,19 +34,19 @@ public class ImputacionHorasPK implements Serializable {
     public ImputacionHorasPK() {
     }
 
-    public ImputacionHorasPK(ProyectoImputado proyectoImputado, CtTiposActividad tipoActividad, Date fActividad) {
-        this.proyectoImputado = proyectoImputado;
+    public ImputacionHorasPK(IaImputacionesActividad iaImputacionesActividad, CtTiposActividad tipoActividad, Date fActividad) {
+        this.iaImputacionesActividad = iaImputacionesActividad;
         this.tipoActividad = tipoActividad;
         this.fActividad = fActividad;
     }
 
 
-    public ProyectoImputado getProyectoImputado() {
-        return proyectoImputado;
+    public IaImputacionesActividad getIaImputacionesActividad() {
+        return iaImputacionesActividad;
     }
 
-    public void setProyectoImputado(ProyectoImputado proyectoImputado) {
-        this.proyectoImputado = proyectoImputado;
+    public void setProyectoImputado(IaImputacionesActividad iaImputacionesActividad) {
+        this.iaImputacionesActividad = iaImputacionesActividad;
     }
 
     public CtTiposActividad getTipoActividad() {
@@ -69,7 +69,7 @@ public class ImputacionHorasPK implements Serializable {
     @Override
     public String toString() {
         return "ImputacionHorasPK{" +
-                "proyectoImputado=" + proyectoImputado +
+                "proyectoImputado=" + iaImputacionesActividad +
                 ", tipoActividad=" + tipoActividad +
                 ", fActividad=" + fActividad +
                 '}';
@@ -82,7 +82,7 @@ public class ImputacionHorasPK implements Serializable {
 
         ImputacionHorasPK that = (ImputacionHorasPK) o;
 
-        if (proyectoImputado != null ? !proyectoImputado.equals(that.proyectoImputado) : that.proyectoImputado != null)
+        if (iaImputacionesActividad != null ? !iaImputacionesActividad.equals(that.iaImputacionesActividad) : that.iaImputacionesActividad != null)
             return false;
         if (tipoActividad != null ? !tipoActividad.equals(that.tipoActividad) : that.tipoActividad != null)
             return false;
@@ -91,7 +91,7 @@ public class ImputacionHorasPK implements Serializable {
 
     @Override
     public int hashCode() {
-        int result = proyectoImputado != null ? proyectoImputado.hashCode() : 0;
+        int result = iaImputacionesActividad != null ? iaImputacionesActividad.hashCode() : 0;
         result = 31 * result + (tipoActividad != null ? tipoActividad.hashCode() : 0);
         result = 31 * result + (fActividad != null ? fActividad.hashCode() : 0);
         return result;

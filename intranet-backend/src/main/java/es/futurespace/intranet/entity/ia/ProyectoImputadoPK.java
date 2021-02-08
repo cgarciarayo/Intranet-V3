@@ -1,7 +1,7 @@
 package es.futurespace.intranet.entity.ia;
 
 
-import es.futurespace.intranet.entity.proyectos.Proyecto;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 
 import javax.persistence.Embeddable;
 import javax.persistence.JoinColumn;
@@ -21,8 +21,8 @@ public class ProyectoImputadoPK implements Serializable {
 
             })*/
    @ManyToOne
-   @JoinColumn(name = "ID_PROYECTO", nullable = false)
-    private Proyecto proyecto;
+   @JoinColumn(name = "ID_PROYECTO", nullable = false, referencedColumnName = "idProyecto")
+    private PrProyectos proyecto;
 
     @ManyToOne
     @JoinColumns({
@@ -39,16 +39,16 @@ public class ProyectoImputadoPK implements Serializable {
 
     }
 
-    public ProyectoImputadoPK(Proyecto proyecto, PeriodoImputacion periodoImputacion) {
+    public ProyectoImputadoPK(PrProyectos proyecto, PeriodoImputacion periodoImputacion) {
         this.proyecto = proyecto;
         this.periodoImputacion = periodoImputacion;
     }
 
-    public Proyecto getProyecto() {
+    public PrProyectos getProyecto() {
         return proyecto;
     }
 
-    public void setProyecto(Proyecto proyecto) {
+    public void setProyecto(PrProyectos proyecto) {
         this.proyecto = proyecto;
     }
 
