@@ -251,9 +251,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             for(ImputacionHoras ia : ias) {
                 try {
 
-                    long idProyectoLong = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getProyecto().getId();
+                    long idProyectoLong = ia.getImputacionHorasPK().getIaImputacionesActividad().getIdProyecto();
                     int idProyecto = (int) idProyectoLong;
-                    Integer idEmpleadoCia = ia.getImputacionHorasPK().getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado();
+                    Integer idEmpleadoCia = ia.getImputacionHorasPK().getIaImputacionesActividad().getIdCiaEmpleado();
                     BigDecimal valorIA = ia.getNumeroHoras();
                     java.sql.Date fechaIA = ia.getImputacionHorasPK().getfActividad();
                     Calendar fechaIACalendar = Calendar.getInstance();
@@ -263,7 +263,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     int idTipocal;
                     long categoria = getCategoriaEnFechaIAS(idEmpleadoCia,fechaIA);
                     log.info(CRON_VOLCADO_DATOS_IAS+"IA numero: " + ias.indexOf(ia)+" idCiaEmpleado: "+ia.getImputacionHorasPK().
-                            getProyectoImputado().getProyectoImputadoPK().getPeriodoImputacion().getPeriodoImputacionPK().getEmpleado().getIdCiaEmpleado()+
+                            getIaImputacionesActividad().getIdCiaEmpleado()+
                             " idProyecto: "+idProyecto+" Fecha Imputacion: "+fechaIA);
 
                     if (categoria == 13) {
