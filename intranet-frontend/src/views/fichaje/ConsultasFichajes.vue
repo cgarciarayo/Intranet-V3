@@ -4,6 +4,7 @@
   <div class="mt-5 pl-5" v-if=this.pageTitle>
     <h1>{{this.pageTitle}}</h1>
   </div>
+  <v-form ref="form">
   <v-card class="ma-5 card-consultas" tile elevation="4">
     <v-row>
   <!-- Poner fecha de inicio -->
@@ -110,7 +111,7 @@
           @click="searchFichajes"
           color="primary"
           class="btns-fichajes"
-          :disabled="selectedIds.length === 0"
+
           >{{$t('bSearch')}}</v-btn>
       </v-col>
       <v-col
@@ -120,7 +121,7 @@
           <template v-slot:activator="{ on, attrs }">
         <v-btn
             :loading="loadingExcel"
-            :disabled="loadingExcel"
+
             @click="exportFichajes"
             v-bind="attrs"
             v-on="on"
@@ -133,6 +134,7 @@
       </v-col>
     </v-row>
   </v-card>
+  </v-form>
 </div>
 
   <v-card v-model="employeesSelected" style="margin: 20px;">
@@ -247,7 +249,6 @@ export default {
       },
 
       // Model of the excel loading
-      loader: null,
       loadingExcel: false,
     }
   },
@@ -281,7 +282,20 @@ export default {
     },
 
     exportFichajes(){
-      this.loader = 'loadingExcel'
+      this.loadingExcel = true
+      consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
+          .then((response) => {
+            this.loadingExcel = false
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'FichajesPorEmpleado.xls');
+            document.body.appendChild(link);
+            link.click();
+          }).catch((error) => {
+            this.loadingExcel = false
+        this.showErrorMessage(error)
+      })
     },
 
     showErrorMessage(error) {
@@ -299,34 +313,8 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-  },
-
-  watch: {
-    loader() {
-      const l = this.loader
-      this[l] = !this[l]
-
-      // Aqui meter logica de exportar
-      debugger
-      consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
-
-      .then((response) => {
-        this[l] = false
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement('a');
-          link.href = url;
-          link.setAttribute('download', 'FichajesPorEmpleado.xls');
-          document.body.appendChild(link);
-          link.click();
-      }).catch((error) => {
-              this[l] = false
-              this.showErrorMessage(error)
-            })
-      //setTimeout(() => (this[l] = false), 3000)
-
-      this.loader = null
-    }
   }
+
 }
 </script>
 
