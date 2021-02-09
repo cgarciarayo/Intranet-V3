@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.entity.ia.ImputacionHoras;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -12,7 +11,6 @@ import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.enums.RentabilidadEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,13 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
-
-import static es.futurespace.intranet.utils.enums.EstadoIAEnum.PENDIENTE;
-import static es.futurespace.intranet.utils.enums.EstadoIAEnum.RECHAZADO;
 
 @Service
 public class EjecucionesServiceImpl implements EjecucionesService {
@@ -175,6 +167,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param fechaFinRango - fecha de fin
      * @param idsProyecto - lista con los ids de proyecto
      */
+    /*
     public void integrarIAsRentabilidad(String fechaInicioRango, String fechaFinRango, List<Integer> idsProyecto) throws ParseException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - integrarIAsRentabilidad", trid);

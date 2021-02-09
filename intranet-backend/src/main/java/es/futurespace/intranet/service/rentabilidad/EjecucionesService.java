@@ -22,7 +22,7 @@ public interface EjecucionesService {
      * @param esPrimerViernes true si es primer viernes de mes
      * @param mes mes a actualizar
      */
-    void updateGradoAvance(int idProyecto, boolean esPrimerViernes, java.sql.Date mes);
+//    void updateGradoAvance(int idProyecto, boolean esPrimerViernes, java.sql.Date mes);
 
     /**
      * Metodo para obtener los datos de la ejecucion de rentabilidad de un proyecto por su id
@@ -37,7 +37,7 @@ public interface EjecucionesService {
      * @param fechaFinRango - fecha de fin
      * @param idsProyecto - lista con los ids de proyecto
      */
-    void integrarIAsRentabilidad(String fechaInicioRango, String fechaFinRango, List<Integer> idsProyecto) throws ParseException;
+//    void integrarIAsRentabilidad(String fechaInicioRango, String fechaFinRango, List<Integer> idsProyecto) throws ParseException;
 
 
     /**
@@ -51,6 +51,6 @@ public interface EjecucionesService {
      * @param fechaActividad fecha por la que se consulta
      * @return devuelve el puesto del empleado para la fecha consultada
      */
-    Long getCategoriaEnFechaIAS (Integer idCiaEmpleado, java.sql.Date fechaActividad);
+//    Long getCategoriaEnFechaIAS (Integer idCiaEmpleado, java.sql.Date fechaActividad);
 
 }

@@ -19,9 +19,7 @@ import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
@@ -31,7 +29,6 @@ import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
-import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 //import es.futurespace.intranet.service.rentabilidad.RentabilidadProyectoValidationsService;
 //import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -80,9 +77,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Autowired
     private EquiposTrabajoRepository equiposTrabajoRepository;
-
-    @Autowired
-    private ImputacionHorasRepository imputacionHorasRepository;
 
     @Inject
     private EmpleadoRepositoryNOVALE empleadoRepository;
