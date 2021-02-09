@@ -21,7 +21,7 @@ public interface VacacionesService {
     CalendarioDTO getUserVacationCalendar(Integer idCiaempleado, Integer idOficina) throws IntranetException;
 
     //Metodo que almacena las solicitudes de vacaciones
-    List<VcSolicitudesVacaciones> saveVacationRequests(List<VcSolicitudesVacaciones> peticionesVacacionesList);
+    List<VcSolicitudesVacaciones> saveVacationRequests(List<VcSolicitudesVacaciones> peticionesVacacionesList) throws IntranetException;
 
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
     List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado);

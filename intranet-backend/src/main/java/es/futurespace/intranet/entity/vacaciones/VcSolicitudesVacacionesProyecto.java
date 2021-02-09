@@ -1,5 +1,7 @@
 package es.futurespace.intranet.entity.vacaciones;
 
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Objects;
@@ -11,28 +13,30 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
     @Id
     @Column(name = "idSolicitudesVacacionesProyecto", nullable = false)
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    private Integer idSolicitudesVacacionesProyecto;
+    private Integer idSolicitudVacacionesProyecto;
 
     @Column(name= "idSolicitudesVacaciones")
-    private Integer idSolicitudesVacaciones;
+    private Integer idSolicitudVacaciones;
+
+    @ManyToOne
+    @JoinColumn(name = "idSolicitudesVacaciones",
+            referencedColumnName = "idSolicitudVacaciones", insertable = false, updatable = false)
+    private VcSolicitudesVacaciones solicitudVacaciones;
 
     @Column(name = "idProyecto")
     private Integer idProyecto;
 
-    public Integer getIdSolicitudesVacacionesProyecto() {
-        return idSolicitudesVacacionesProyecto;
+    @ManyToOne
+    @JoinColumn(name = "idProyecto",
+            referencedColumnName = "idProyecto", insertable = false, updatable = false)
+    private PrProyectos proyecto;
+
+    public Integer getIdSolicitudVacaciones() {
+        return idSolicitudVacaciones;
     }
 
-    public void setIdSolicitudesVacacionesProyecto(Integer idSolicitudesVacacionesProyecto) {
-        this.idSolicitudesVacacionesProyecto = idSolicitudesVacacionesProyecto;
-    }
-
-    public Integer getIdSolicitudesVacaciones() {
-        return idSolicitudesVacaciones;
-    }
-
-    public void setIdSolicitudesVacaciones(Integer idSolicitudesVacaciones) {
-        this.idSolicitudesVacaciones = idSolicitudesVacaciones;
+    public void setIdSolicitudVacaciones(Integer idSolicitudVacaciones) {
+        this.idSolicitudVacaciones = idSolicitudVacaciones;
     }
 
     public Integer getIdProyecto() {
@@ -48,20 +52,21 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacacionesProyecto that = (VcSolicitudesVacacionesProyecto) o;
-        return Objects.equals(idSolicitudesVacacionesProyecto, that.idSolicitudesVacacionesProyecto) && Objects.equals(idSolicitudesVacaciones, that.idSolicitudesVacaciones) && Objects.equals(idProyecto, that.idProyecto) ;
+        return idSolicitudVacacionesProyecto.equals(that.idSolicitudVacacionesProyecto) && solicitudVacaciones.equals(that.solicitudVacaciones) && idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && idProyecto.equals(that.idProyecto);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudesVacacionesProyecto, idSolicitudesVacaciones, idProyecto);
+        return Objects.hash(idSolicitudVacacionesProyecto, solicitudVacaciones, idSolicitudVacaciones, idProyecto);
     }
 
     @Override
     public String toString() {
         return "VcSolicitudesVacacionesProyecto{" +
-                "idSolicitudesVacacionesProyecto=" + idSolicitudesVacacionesProyecto +
-                ", idSolicitudesVacaciones=" + idSolicitudesVacaciones +
-                ", idProyecto=" + idProyecto + '\'' +
+                "idSolicitudVacacionesProyecto=" + idSolicitudVacacionesProyecto +
+                ", solicitudVacaciones=" + solicitudVacaciones +
+                ", idSolicitudVacaciones=" + idSolicitudVacaciones +
+                ", idProyecto=" + idProyecto +
                 '}';
     }
 }

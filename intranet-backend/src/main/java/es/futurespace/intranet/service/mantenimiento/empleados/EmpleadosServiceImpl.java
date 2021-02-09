@@ -453,11 +453,72 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+
+    /**
+     * Actualiza los campos de diasVacacionesPasado y diasVacacionesPresente del empleado dado por su idCiaEmpleado
+     * Dichos campos se estableceran de la siguiente forma:
+     * diasVacacionesPasado = diasVacacionesPasado - consumePastDays
+     * diasVacacionesPresente = diasVacacionesPresente - consumedPresentDays
+     * @param idCiaEmpleado no puede ser null y debe existir en BD
+     * @param consumedPastDays si es null o menor que 0, se establece a 0, no puede ser < 0
+     * @param consumedPresentDays si es null, se establece a 0, no puede ser < 0
+     * @return EmEmpleados empleado con los contadores de vacaciones actualizados
+     * @throws IntranetException EMPLOYEE_NOT_FOUND, EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED, NEGATIVE_VACATION_DAYS
+     */
+    @Transactional
+    @Override
+    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, Integer consumedPastDays, Integer consumedPresentDays) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] updateVacationDaysEmployee(idCia: {}, consumedPastDays: {}, consumedPresenDays: {})",
+                userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays);
+
+        try {
+            /* Validate input params */
+            if(findEmpleadoByIdCia(idCiaEmpleado) == null){
+                log.error("[{}] Employee with idCia:{} not found. Throwing {}",
+                        userLoggedIn, idCiaEmpleado, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+            }
+
+            Integer pendingPastDays = Optional.ofNullable(empleadosRepository.findPastVacationDaysEmployee(idCiaEmpleado))
+                    .orElse(0);
+            Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado))
+                    .orElse(0);
+            consumedPastDays = Optional.ofNullable(consumedPastDays).orElse(0);
+            consumedPresentDays = Optional.ofNullable(consumedPresentDays).orElse(0);
+
+            if(pendingPastDays<0 || pendingPresentDays<0 || consumedPastDays<0 || consumedPresentDays<0){
+                log.error("[{}] Vacation days cannot be negative; input values:[{}, {}, {}, {}]. Throwing {}",
+                        userLoggedIn, pendingPastDays, pendingPresentDays, consumedPastDays, consumedPresentDays, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.NEGATIVE_VACATION_DAYS);
+            }
+
+            /* Check the update calling is valid */
+            validateVacationDaysUpdate(consumedPastDays, pendingPastDays,
+                    consumedPresentDays, pendingPresentDays);
+
+            /* Calculate new value for past and present vacation days */
+            Integer updatedPastDays = pendingPastDays - consumedPastDays;
+            Integer updatedPresentDays = pendingPresentDays - consumedPresentDays;
+
+            /* Saving new values in the employee*/
+            empleadosRepository.updatePastVacationdaysEmployee(idCiaEmpleado, updatedPastDays);
+            empleadosRepository.updatePresentVacationdaysEmployee(idCiaEmpleado, updatedPresentDays);
+
+            return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+        }
+        catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
     public Integer findNumTotalVacationsAvailableByEmpleado() {
         Integer numVacationsAvailable;
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         try {
-            numVacationsAvailable = empleadosRepository.findVacationsTotalAvailableEmployee(idCiaEmpleado);
+            numVacationsAvailable = empleadosRepository.findTotalVacationDaysEmployee(idCiaEmpleado);
         } catch (Exception e) {
             log.error("Error getting num vacations available employees");
             throw e;
@@ -469,7 +530,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         Integer pendinVacations;
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         try {
-            pendinVacations = empleadosRepository.findNumPendingVacationsEmployee(idCiaEmpleado);
+            pendinVacations = empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado);
         } catch (Exception e) {
             log.error("Error getting num vacations consumed employees");
             throw e;
@@ -607,6 +668,17 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                         userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_ID_MANAGER);
             }
+        }
+    }
+
+    private void validateVacationDaysUpdate(int consumedPastDays, Integer pendingPastDays,
+                                            int consumedPresentDays, Integer pendingPresentDays) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if(pendingPastDays - consumedPastDays < 0 || pendingPresentDays - consumedPresentDays < 0){
+            log.error("[{}] Error calculatign vacacation days. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
         }
     }
 }

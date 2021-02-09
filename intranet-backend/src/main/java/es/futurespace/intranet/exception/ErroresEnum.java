@@ -39,7 +39,8 @@ public enum ErroresEnum {
     INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
     //Modulo Vacaciones (1200 - 1299)
     RANGE_PERIOT_NULL("1200","Vacations period queried is null or empty"),
-
+    EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
+    NEGATIVE_VACATION_DAYS("1203", "The number of vacation days cannot be negative"),
 
     //Modulo Proyectos (1300 - 1399)
     INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
