@@ -11,15 +11,15 @@ import java.util.Objects;
 public class VcSolicitudesVacacionesProyecto implements Serializable {
 
     @Id
-    @Column(name = "idSolicitudesVacacionesProyecto", nullable = false)
+    @Column(name = "idSolicitudVacacionesProyecto", nullable = false)
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idSolicitudVacacionesProyecto;
 
-    @Column(name= "idSolicitudesVacaciones")
+    @Column(name= "idSolicitudVacaciones")
     private Integer idSolicitudVacaciones;
 
     @ManyToOne
-    @JoinColumn(name = "idSolicitudesVacaciones",
+    @JoinColumn(name = "idSolicitudVacaciones",
             referencedColumnName = "idSolicitudVacaciones", insertable = false, updatable = false)
     private VcSolicitudesVacaciones solicitudVacaciones;
 
@@ -30,6 +30,15 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
     @JoinColumn(name = "idProyecto",
             referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
+
+
+    public Integer getIdSolicitudVacacionesProyecto() {
+        return idSolicitudVacacionesProyecto;
+    }
+
+    public void setIdSolicitudVacacionesProyecto(Integer idSolicitudVacacionesProyecto) {
+        this.idSolicitudVacacionesProyecto = idSolicitudVacacionesProyecto;
+    }
 
     public Integer getIdSolicitudVacaciones() {
         return idSolicitudVacaciones;
@@ -52,21 +61,22 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacacionesProyecto that = (VcSolicitudesVacacionesProyecto) o;
-        return idSolicitudVacacionesProyecto.equals(that.idSolicitudVacacionesProyecto) && solicitudVacaciones.equals(that.solicitudVacaciones) && idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && idProyecto.equals(that.idProyecto);
+        return idSolicitudVacacionesProyecto.equals(that.idSolicitudVacacionesProyecto) && idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && Objects.equals(solicitudVacaciones, that.solicitudVacaciones) && idProyecto.equals(that.idProyecto) && Objects.equals(proyecto, that.proyecto);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudVacacionesProyecto, solicitudVacaciones, idSolicitudVacaciones, idProyecto);
+        return Objects.hash(idSolicitudVacacionesProyecto, idSolicitudVacaciones, solicitudVacaciones, idProyecto, proyecto);
     }
 
     @Override
     public String toString() {
         return "VcSolicitudesVacacionesProyecto{" +
                 "idSolicitudVacacionesProyecto=" + idSolicitudVacacionesProyecto +
-                ", solicitudVacaciones=" + solicitudVacaciones +
                 ", idSolicitudVacaciones=" + idSolicitudVacaciones +
+                ", solicitudVacaciones=" + solicitudVacaciones +
                 ", idProyecto=" + idProyecto +
+                ", proyecto=" + proyecto +
                 '}';
     }
 }
