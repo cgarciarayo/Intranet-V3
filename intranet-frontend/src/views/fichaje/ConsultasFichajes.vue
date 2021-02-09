@@ -282,6 +282,15 @@ export default {
 
     exportFichajes(){
       this.loader = 'loadingExcel'
+    },
+
+    showErrorMessage(error) {
+      console.log(error)
+      this.$swal({
+        icon: 'error',
+        title: this.$t('tErrorAlert'),
+        text: this.$t('lErrorAlert')
+      })
     }
 
   },
@@ -298,7 +307,22 @@ export default {
       this[l] = !this[l]
 
       // Aqui meter logica de exportar
-      setTimeout(() => (this[l] = false), 3000)
+      debugger
+      consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
+
+      .then((response) => {
+        this[l] = false
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', 'FichajesPorEmpleado.xls');
+          document.body.appendChild(link);
+          link.click();
+      }).catch((error) => {
+              this[l] = false
+              this.showErrorMessage(error)
+            })
+      //setTimeout(() => (this[l] = false), 3000)
 
       this.loader = null
     }

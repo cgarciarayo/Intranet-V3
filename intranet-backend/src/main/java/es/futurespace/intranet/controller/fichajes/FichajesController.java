@@ -10,6 +10,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import org.apache.http.HttpResponse;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpRequest;
@@ -18,8 +19,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.annotation.PostConstruct;
+import javax.servlet.http.HttpServletResponse;
 import java.sql.Time;
 import java.util.ArrayList;
 import java.util.Date;
@@ -327,6 +330,13 @@ public class FichajesController {
         }catch(IntranetException ie){
             return handleException(ie);
         }
+    }
+
+    @PostMapping(value = "/fichajes/exportarInforme",
+    produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
+        log.info("[{}] Creando Excelcon los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(), fichajesPorEmpleado.keySet());
+        return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, response);
     }
 
     private ResponseEntity handleException(IntranetException intranetException){

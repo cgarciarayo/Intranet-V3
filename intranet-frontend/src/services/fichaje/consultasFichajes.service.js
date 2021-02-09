@@ -1,7 +1,8 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const consultasFichajes = {
-    getAllFichajesByIdList
+    getAllFichajesByIdList,
+    exportFichajesEmpleados
 }
 
 function getAllFichajesByIdList (listaIds, fechaInicio, fechaFin) {
@@ -13,6 +14,19 @@ function getAllFichajesByIdList (listaIds, fechaInicio, fechaFin) {
             fechaFin: fechaFin
         },
         data: JSON.stringify(listaIds),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function exportFichajesEmpleados(mapaEmpleados){
+    return AXIOS({
+        method: 'post',
+        url: '/api/fichajes/exportarInforme',
+        data: JSON.stringify(mapaEmpleados),
+        responseType: 'blob',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

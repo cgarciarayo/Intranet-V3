@@ -1,17 +1,21 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import org.apache.http.HttpResponse;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import es.futurespace.intranet.utils.ValidationService;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.*;
 
 /**
@@ -29,6 +33,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private AcFichajesRepository acFichajesRepository;
     @Autowired
     private FichajeOnlineService fichajeOnlineService;
+
+    @Autowired
+    private ConsultaFichajesExcelView consultaFichajesExcelView;
 
 
     /**
@@ -199,6 +206,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return result;
     }
 
-
-
+    @Override
+    public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put("contenido", fichajesPorEmpleado);
+        response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xls\"");
+        return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
+    }
 }
