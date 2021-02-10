@@ -5,461 +5,246 @@ import org.apache.logging.log4j.Logger;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Date;
 
 public class ProyectoDTO {
 
     private static final Logger log = LogManager.getLogger(ProyectoDTO.class);
 
-    private Integer id;
+    private Integer idProyecto;
 
-    private String descripcion;
+    private String nombre;
 
-    private Long finicio;
+    private java.sql.Date fechaInicio;
 
-    private Long ffin;
+    private java.sql.Date fechaFin;
 
-    private Long fgarantia;
+    private java.sql.Date fechaGarantia;
 
     private String lugar;
 
     private String observaciones;
 
-    private Integer tipoproyecto;
+    private Integer idTipoProyecto;
 
-    private Integer unidadEjecucion;
+    private Integer idUnidadEjecucion;
 
-    private Integer proyectopadre;
+    private Integer idProyectoPadre;
 
-    private Long cliente;
+    private Integer idCliente;
 
-    private Integer empresponsable;
+    private Integer idResponsablePR;
 
-    private Integer empcomercial;
+    private Integer idResponsableCM;
 
-    private Integer estadopro;
+    private Integer idEstadoProyecto;
 
-    private Integer tipodesarrollo;
+    private Integer idTipoDesarrollo;
 
-    private BigDecimal precio;
+    private Date fechaAlta;
 
-    private BigDecimal costemedio;
+    private Integer idCiaUsuarioAlta;
 
-    private BigDecimal margen;
+    private Date fechaModi;
 
-    private Long falta;
+    private Integer idCiaUsuarioModi;
 
-    private Integer usualta;
-
-    private Long fmodi;
-
-    private Integer usumodi;
-
-    private Long fbaja;
-
-    private Integer probabilidadVentas;
-
-    private Integer compromiso;
-
-    private String textoCliente;
-
-    private Integer tipoCliente;
-
-    private Integer subsector;
-
-    private String pais;
-
-    private Long fcierre;
-
-    private Long fpedido;
-
-    private String influenciaRFP;
+    private Integer idSector;
 
     private String[][] arrayImputacionesHora;
 
     public ProyectoDTO() {
     }
 
-    public ProyectoDTO(Integer id, String descripcion, Long finicio, Long ffin, Long fgarantia, String lugar, String observaciones, Integer tipoproyecto, Integer unidadEjecucion, Integer proyectopadre,
-                       Long cliente, Integer empresponsable, Integer empcomercial, Integer estadopro, Integer tipodesarrollo, BigDecimal precio, BigDecimal costemedio, BigDecimal margen, Long falta,
-                       Integer usualta, Long fmodi, Integer usumodi, Long fbaja, Integer probabilidadVentas, Integer compromiso, String textoCliente, Integer tipoCliente, Integer subsector,
-                       String pais, Long fcierre, Long fpedido, String influenciaRFP, String[][] arrayImputacionesHora) {
-        this.id = id;
-        this.descripcion = descripcion;
-        this.finicio = finicio;
-        this.ffin = ffin;
-        this.fgarantia = fgarantia;
+    public ProyectoDTO(Integer idProyecto, String nombre, java.sql.Date fechaInicio, java.sql.Date fechaFin, java.sql.Date fechaGarantia,
+                       String lugar, String observaciones, Integer idTipoProyecto, Integer idUnidadEjecucion, Integer idProyectoPadre,
+                       Integer idCliente, Integer idResponsablePR, Integer idResponsableCM, Integer idEstadoProyecto, Integer idTipoDesarrollo,
+                       Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Integer idSector,
+                       String[][] arrayImputacionesHora) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.fechaGarantia = fechaGarantia;
         this.lugar = lugar;
         this.observaciones = observaciones;
-        this.tipoproyecto = tipoproyecto;
-        this.unidadEjecucion = unidadEjecucion;
-        this.proyectopadre = proyectopadre;
-        this.cliente = cliente;
-        this.empresponsable = empresponsable;
-        this.empcomercial = empcomercial;
-        this.estadopro = estadopro;
-        this.tipodesarrollo = tipodesarrollo;
-        this.precio = precio;
-        this.costemedio = costemedio;
-        this.margen = margen;
-        this.falta = falta;
-        this.usualta = usualta;
-        this.fmodi = fmodi;
-        this.usumodi = usumodi;
-        this.fbaja = fbaja;
-        this.probabilidadVentas = probabilidadVentas;
-        this.compromiso = compromiso;
-        this.textoCliente = textoCliente;
-        this.tipoCliente = tipoCliente;
-        this.subsector = subsector;
-        this.pais = pais;
-        this.fcierre = fcierre;
-        this.fpedido = fpedido;
-        this.influenciaRFP = influenciaRFP;
+        this.idTipoProyecto = idTipoProyecto;
+        this.idUnidadEjecucion = idUnidadEjecucion;
+        this.idProyectoPadre = idProyectoPadre;
+        this.idCliente = idCliente;
+        this.idResponsablePR = idResponsablePR;
+        this.idResponsableCM = idResponsableCM;
+        this.idEstadoProyecto = idEstadoProyecto;
+        this.idTipoDesarrollo = idTipoDesarrollo;
+        this.fechaAlta = fechaAlta;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.fechaModi = fechaModi;
+        this.idCiaUsuarioModi = idCiaUsuarioModi;
+        this.idSector = idSector;
         this.arrayImputacionesHora = arrayImputacionesHora;
     }
 
     public ProyectoDTO(PrProyectos proyecto) {
-        this.id = proyecto.getIdProyecto();
-        this.descripcion = proyecto.getNombre();
+        this.idProyecto = proyecto.getIdProyecto();
+        this.nombre = proyecto.getNombre();
         try {
-            this.finicio = proyecto.getFechaInicio().getTime();
+            this.fechaInicio = proyecto.getFechaInicio();
         } catch (NullPointerException e) {
-            this.finicio = null;
+            this.fechaInicio = null;
         }
         try {
-            this.ffin = proyecto.getFechaFin().getTime();
+            this.fechaFin = proyecto.getFechaFin();
         } catch (NullPointerException e) {
-            this.ffin = null;
+            this.fechaFin = null;
         }
         try {
-            this.fgarantia = proyecto.getFechaGarantia().getTime();
+            this.fechaGarantia = proyecto.getFechaGarantia();
         } catch (NullPointerException e) {
-            this.fgarantia = null;
+            this.fechaGarantia = null;
         }
         this.lugar = proyecto.getLugar();
         this.observaciones = proyecto.getObservaciones();
         try {
-            this.tipoproyecto = proyecto.getTipoproyecto().getIdTipoProyecto();
+           // this.idTipoProyecto = proyecto.getTipoproyecto().getIdTipoProyecto();
         } catch (NullPointerException e) {
-            this.tipoproyecto = null;
+            this.idTipoProyecto = null;
         }
         try {
-            this.unidadEjecucion = proyecto.getUnidadEjecucion().getIdUnidadEjecucion();
+            //this.idUnidadEjecucion = proyecto.getUnidadEjecucion().getIdUnidadEjecucion();
         } catch (NullPointerException e) {
-            this.unidadEjecucion = null;
+            this.idUnidadEjecucion = null;
         }
         try {
-            this.proyectopadre = proyecto.getIdProyectoPadre().getIdProyecto();
+            //this.idProyectoPadre = proyecto.getIdProyectoPadre().getIdProyecto();
         } catch (NullPointerException e) {
             log.error(e);
-            this.proyectopadre = null;
+            this.idProyectoPadre = null;
         }
         try {
-            this.cliente = Long.valueOf(proyecto.getCliente().getIdCliente());
+            this.idCliente = proyecto.getCliente();
         } catch (NullPointerException e) {
-            this.cliente = null;
+            this.idCliente = null;
         }
         try {
-            this.empresponsable = proyecto.getResponsablePR().getIdEmpleado();
+           // this.idResponsablePR = proyecto.getResponsablePR().getIdCiaEmpleado();
         } catch (NullPointerException e) {
-            this.empresponsable = null;
+            this.idResponsablePR = null;
         }
         try {
-            this.empcomercial = proyecto.getResponsableCM().getIdEmpleado();
+           // this.idResponsableCM = proyecto.getResponsableCM().getIdCiaEmpleado();
         } catch (NullPointerException e) {
-            this.empcomercial = null;
+            this.idResponsableCM = null;
         }
         try {
-            this.estadopro = proyecto.getEstadoproyecto().getIdEstadosProyecto();
+            this.idEstadoProyecto = proyecto.getEstadoproyecto();
         } catch (NullPointerException e) {
-            this.estadopro = null;
+            this.idEstadoProyecto = null;
         }
         try {
-            this.tipodesarrollo = proyecto.getTipodesarrollo().getIdTipoDesarrollo();
+            this.idTipoDesarrollo = proyecto.getTipoDesarrollo();
         } catch (NullPointerException e) {
-            this.tipodesarrollo = null;
+            this.idTipoDesarrollo = null;
         }
-        this.precio = proyecto.getPrecio();
         try {
-            this.falta = proyecto.getFechaAlta().getTime();
+            this.fechaAlta = proyecto.getFechaAlta();
         } catch (NullPointerException e) {
-            this.falta = null;
+            this.fechaAlta = null;
         }
-        this.usualta = proyecto.getIdCiaUsuarioAlta();
+        this.idCiaUsuarioAlta = proyecto.getIdCiaUsuarioAlta();
         try {
-            this.fmodi = proyecto.getFechaModi().getTime();
+            this.fechaModi = proyecto.getFechaModi();
         } catch (NullPointerException e) {
-            this.fmodi = null;
+            this.fechaModi = null;
         }
-        this.usumodi = proyecto.getIdCiaUsuarioModi();
-
+        this.idCiaUsuarioModi = proyecto.getIdCiaUsuarioModi();
         try {
-            this.subsector = proyecto.getSector().getIdSector();
+            //this.idSector = proyecto.getSector().getIdSector();
         } catch (NullPointerException e) {
-            this.subsector = null;
+            this.idSector = null;
         }
     }
 
+    public static Logger getLog() { return log;}
 
-    public static Logger getLog() {
-        return log;
-    }
+    public Integer getIdProyecto() { return idProyecto; }
 
-    public Integer getId() {
-        return id;
-    }
+    public void setId(Integer idProyecto) { this.idProyecto = idProyecto; }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
+    public String getNombre() { return nombre;}
 
-    public String getDescripcion() {
-        return descripcion;
-    }
+    public void setNombre(String nombre) { this.nombre = nombre; }
 
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
+    public java.sql.Date getfechaInicio() { return fechaInicio; }
 
-    public Long getFinicio() {
-        return finicio;
-    }
+    public void setfechaInicio(java.sql.Date fechaInicio) { this.fechaInicio = fechaInicio; }
 
-    public void setFinicio(Long finicio) {
-        this.finicio = finicio;
-    }
+    public java.sql.Date getfechaFin() { return fechaFin; }
 
-    public Long getFfin() {
-        return ffin;
-    }
+    public void setfechaFin(java.sql.Date fechaFin) { this.fechaFin = fechaFin;}
 
-    public void setFfin(Long ffin) {
-        this.ffin = ffin;
-    }
+    public java.sql.Date getfechaGarantia() { return fechaGarantia; }
 
-    public Long getFgarantia() {
-        return fgarantia;
-    }
+    public void setfechaGarantia(java.sql.Date fechaGarantia) { this.fechaGarantia = fechaGarantia; }
 
-    public void setFgarantia(Long fgarantia) {
-        this.fgarantia = fgarantia;
-    }
+    public String getLugar() { return lugar; }
 
-    public String getLugar() {
-        return lugar;
-    }
+    public void setLugar(String lugar) { this.lugar = lugar; }
 
-    public void setLugar(String lugar) {
-        this.lugar = lugar;
-    }
+    public String getObservaciones() { return observaciones; }
 
-    public String getObservaciones() {
-        return observaciones;
-    }
+    public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
 
-    public void setObservaciones(String observaciones) {
-        this.observaciones = observaciones;
-    }
+    public Integer getidTipoProyecto() { return idTipoProyecto; }
 
-    public Integer getTipoproyecto() {
-        return tipoproyecto;
-    }
+    public void setidTipoProyecto(Integer idTipoProyecto) { this.idTipoProyecto = idTipoProyecto; }
 
-    public void setTipoproyecto(Integer tipoproyecto) {
-        this.tipoproyecto = tipoproyecto;
-    }
+    public Integer getidUnidadEjecucion() { return idUnidadEjecucion;}
 
-    public Integer getUnidadEjecucion() {
-        return unidadEjecucion;
-    }
+    public void setidUnidadEjecucion(Integer idUnidadEjecucion) { this.idUnidadEjecucion = idUnidadEjecucion; }
 
-    public void setUnidadEjecucion(Integer unidadEjecucion) {
-        this.unidadEjecucion = unidadEjecucion;
-    }
+    public Integer getidProyectoPadre() { return idProyectoPadre; }
 
-    public Integer getProyectopadre() {
-        return proyectopadre;
-    }
+    public void setidProyectoPadre(Integer idProyectoPadre) { this.idProyectoPadre = idProyectoPadre; }
 
-    public void setProyectopadre(Integer proyectopadre) {
-        this.proyectopadre = proyectopadre;
-    }
+    public Integer getidCliente() { return idCliente; }
 
-    public Long getCliente() {
-        return cliente;
-    }
+    public void setidCliente(Integer idCliente) { this.idCliente = idCliente; }
 
-    public void setCliente(Long cliente) {
-        this.cliente = cliente;
-    }
+    public Integer getidResponsablePR() { return idResponsablePR; }
 
-    public Integer getEmpresponsable() {
-        return empresponsable;
-    }
+    public void setidResponsablePR(Integer idResponsablePR) { this.idResponsablePR = idResponsablePR; }
 
-    public void setEmpresponsable(Integer empresponsable) {
-        this.empresponsable = empresponsable;
-    }
+    public Integer getidResponsableCM() { return idResponsableCM; }
 
-    public Integer getEmpcomercial() {
-        return empcomercial;
-    }
+    public void setidResponsableCM(Integer idResponsableCM) { this.idResponsableCM = idResponsableCM; }
 
-    public void setEmpcomercial(Integer empcomercial) {
-        this.empcomercial = empcomercial;
-    }
+    public Integer getidEstadoProyecto() { return idEstadoProyecto; }
 
-    public Integer getEstadopro() {
-        return estadopro;
-    }
+    public void setidEstadoProyecto(Integer idEstadoProyecto) { this.idEstadoProyecto = idEstadoProyecto; }
 
-    public void setEstadopro(Integer estadopro) {
-        this.estadopro = estadopro;
-    }
+    public Integer getidTipoDesarrollo() { return idTipoDesarrollo; }
 
-    public Integer getTipodesarrollo() {
-        return tipodesarrollo;
-    }
+    public void setidTipoDesarrollo(Integer idTipoDesarrollo) { this.idTipoDesarrollo = idTipoDesarrollo; }
 
-    public void setTipodesarrollo(Integer tipodesarrollo) {
-        this.tipodesarrollo = tipodesarrollo;
-    }
+    public Date getfechaAlta() { return fechaAlta; }
 
-    public BigDecimal getPrecio() {
-        return precio;
-    }
+    public void setfechaAlta(Date fechaAlta) { this.fechaAlta = fechaAlta; }
 
-    public void setPrecio(BigDecimal precio) {
-        this.precio = precio;
-    }
+    public Integer getidCiaUsuarioAlta() { return idCiaUsuarioAlta; }
 
-    public BigDecimal getCostemedio() {
-        return costemedio;
-    }
+    public void setidCiaUsuarioAlta(Integer idCiaUsuarioAlta) { this.idCiaUsuarioAlta = idCiaUsuarioAlta; }
 
-    public void setCostemedio(BigDecimal costemedio) {
-        this.costemedio = costemedio;
-    }
+    public Date getfechaModi() { return fechaModi; }
 
-    public BigDecimal getMargen() {
-        return margen;
-    }
+    public void setfechaModi(Date fechaModi) { this.fechaModi = fechaModi; }
 
-    public void setMargen(BigDecimal margen) {
-        this.margen = margen;
-    }
+    public Integer getidCiaUsuarioModi() { return idCiaUsuarioModi; }
 
-    public Long getFalta() {
-        return falta;
-    }
+    public void setidCiaUsuarioModi(Integer idCiaUsuarioModi) { this.idCiaUsuarioModi = idCiaUsuarioModi; }
 
-    public void setFalta(Long falta) {
-        this.falta = falta;
-    }
+    public Integer getidSector() { return idSector; }
 
-    public Integer getUsualta() {
-        return usualta;
-    }
-
-    public void setUsualta(Integer usualta) {
-        this.usualta = usualta;
-    }
-
-    public Long getFmodi() {
-        return fmodi;
-    }
-
-    public void setFmodi(Long fmodi) {
-        this.fmodi = fmodi;
-    }
-
-    public Integer getUsumodi() {
-        return usumodi;
-    }
-
-    public void setUsumodi(Integer usumodi) {
-        this.usumodi = usumodi;
-    }
-
-    public Long getFbaja() {
-        return fbaja;
-    }
-
-    public void setFbaja(Long fbaja) {
-        this.fbaja = fbaja;
-    }
-
-    public Integer getProbabilidadVentas() {
-        return probabilidadVentas;
-    }
-
-    public void setProbabilidadVentas(Integer probabilidadVentas) {
-        this.probabilidadVentas = probabilidadVentas;
-    }
-
-    public Integer getCompromiso() {
-        return compromiso;
-    }
-
-    public void setCompromiso(Integer compromiso) {
-        this.compromiso = compromiso;
-    }
-
-    public String getTextoCliente() {
-        return textoCliente;
-    }
-
-    public void setTextoCliente(String textoCliente) {
-        this.textoCliente = textoCliente;
-    }
-
-    public Integer getTipoCliente() {
-        return tipoCliente;
-    }
-
-    public void setTipoCliente(Integer tipoCliente) {
-        this.tipoCliente = tipoCliente;
-    }
-
-    public Integer getSubsector() {
-        return subsector;
-    }
-
-    public void setSubsector(Integer subsector) {
-        this.subsector = subsector;
-    }
-
-    public String getPais() {
-        return pais;
-    }
-
-    public void setPais(String pais) {
-        this.pais = pais;
-    }
-
-    public Long getFcierre() {
-        return fcierre;
-    }
-
-    public void setFcierre(Long fcierre) {
-        this.fcierre = fcierre;
-    }
-
-    public Long getFpedido() {
-        return fpedido;
-    }
-
-    public void setFpedido(Long fpedido) {
-        this.fpedido = fpedido;
-    }
-
-    public String getInfluenciaRFP() {
-        return influenciaRFP;
-    }
-
-    public void setInfluenciaRFP(String influenciaRFP) {
-        this.influenciaRFP = influenciaRFP;
-    }
+    public void setidSector(Integer idSector) { this.idSector = idSector; }
 
     public String[][] getArrayImputacionesHora() {
         return arrayImputacionesHora;
@@ -472,38 +257,26 @@ public class ProyectoDTO {
     @Override
     public String toString() {
         return "ProyectoDTO{" +
-                "id=" + id +
-                ", descripcion='" + descripcion + '\'' +
-                ", finicio=" + finicio +
-                ", ffin=" + ffin +
-                ", fgarantia=" + fgarantia +
+                "id=" + idProyecto +
+                ", nombre='" + nombre + '\'' +
+                ", fechaInicio=" + fechaInicio +
+                ", fechaFin=" + fechaFin +
+                ", fechaGarantia=" + fechaGarantia +
                 ", lugar='" + lugar + '\'' +
                 ", observaciones='" + observaciones + '\'' +
-                ", tipoproyecto=" + tipoproyecto +
-                ", unidadEjecucion=" + unidadEjecucion +
-                ", proyectopadre=" + proyectopadre +
-                ", cliente=" + cliente +
-                ", empresponsable=" + empresponsable +
-                ", empcomercial=" + empcomercial +
-                ", estadopro=" + estadopro +
-                ", tipodesarrollo=" + tipodesarrollo +
-                ", precio=" + precio +
-                ", costemedio=" + costemedio +
-                ", margen=" + margen +
-                ", falta=" + falta +
-                ", usualta=" + usualta +
-                ", fmodi=" + fmodi +
-                ", usumodi=" + usumodi +
-                ", fbaja=" + fbaja +
-                ", probabilidadVentas=" + probabilidadVentas +
-                ", compromiso=" + compromiso +
-                ", textoCliente='" + textoCliente + '\'' +
-                ", tipoCliente=" + tipoCliente +
-                ", subsector=" + subsector +
-                ", pais='" + pais + '\'' +
-                ", fcierre=" + fcierre +
-                ", fpedido=" + fpedido +
-                ", influenciaRFP='" + influenciaRFP + '\'' +
+                ", idTipoProyecto=" + idTipoProyecto +
+                ", idUnidadEjecucion=" + idUnidadEjecucion +
+                ", idProyectoPadre=" + idProyectoPadre +
+                ", idCliente=" + idCliente +
+                ", idResponsablePR=" + idResponsablePR +
+                ", idResponsableCM=" + idResponsableCM +
+                ", idEstadoProyecto=" + idEstadoProyecto +
+                ", idTipoDesarrollo=" + idTipoDesarrollo +
+                ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+                ", fechaModi=" + fechaModi +
+                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
+                ", idSector=" + idSector +
                 ", arrayImputacionesHora=" + Arrays.toString(arrayImputacionesHora) +
                 '}';
     }

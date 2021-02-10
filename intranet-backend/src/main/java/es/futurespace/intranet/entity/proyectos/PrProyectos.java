@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.*;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
+import javax.persistence.criteria.CriteriaBuilder;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.Map;
@@ -18,7 +19,7 @@ public class PrProyectos {
     @Id
     @Column(name = "idProyecto", nullable = false)
     @Type(type = "integer")
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idProyecto;
 
     @Column(name = "nombre", length = 125, nullable = false)
@@ -38,10 +39,50 @@ public class PrProyectos {
     @Type(type = "string")
     private String lugar;
 
-
     @Column(name = "observaciones", length = 300)
     @Type(type = "string")
     private String observaciones;
+
+    @Column(name="idTipoProyecto", length = 4,insertable = false,updatable = false)
+    @Type(type="integer")
+    private Integer idTipoProyecto;
+
+    @Column(name= "idProyectoPadre", length=11,insertable = false,updatable = false)
+    @Type(type="integer")
+    private Integer idProyectoPadre;
+
+    @Column(name="idCliente", length = 4, insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idCliente;
+
+    @Column(name="idUnidadEjecucion", length = 4, insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idUnidadEjecucion;
+
+    @Column(name="idResponsablePR", length = 4,insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idResponsablePR;
+
+    @Column(name="idResponsableCM", length = 4,insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idResponsableCM;
+
+    @Column(name="idEstadosProyecto", length = 4,insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idEstadoProyecto;
+
+    @Column(name="idTipoDesarrollo", length = 4,insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idTipoDesarrollo;
+
+
+    @Column(name="idSector", length = 4,insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idSector;
+
+    @Column(name="idTipoGestorDocumental", length = 4,insertable = false,updatable = false)
+    @Type(type = "integer")
+    private Integer idTipoGestorDocumental;
 
     // Foreign Keys
     @ManyToOne
@@ -54,7 +95,7 @@ public class PrProyectos {
 
     @ManyToOne
     @JoinColumn(name="idProyectoPadre", referencedColumnName = "idProyecto")
-    private PrProyectos idProyectoPadre;
+    private PrProyectos proyectoPadre;
 
     @ManyToOne
     @JoinColumn(name="idCliente", nullable = false, referencedColumnName = "idCliente")
@@ -75,6 +116,7 @@ public class PrProyectos {
     @ManyToOne
     @JoinColumn(name="idTipoDesarrollo",referencedColumnName = "idTipoDesarrollo")
     private CtTiposDesarrollo tipodesarrollo; //en el frontend es tipoDesarrollo
+
 
     @Column(name = "IMP_PVP", precision = 12, scale = 3)
     @Type(type = "big_decimal")
@@ -97,8 +139,6 @@ public class PrProyectos {
 
     //ATRIBUTOS ESPECÍFICOS DE UNA OPORTUNIDAD
 
-
-
     @ManyToOne
     @JoinColumn(name="idSector")
     private CtSectores sector;
@@ -119,139 +159,12 @@ public class PrProyectos {
     public PrProyectos(){
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones,
-                    CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, PrProyectos idProyectoPadre, CltClientes cliente, EmEmpleados responsablePR,
-                    EmEmpleados responsableCM, CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, BigDecimal precio,Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi, Date fbaja,
-                    CtProbabilidadVentas probabilidadVentas,TiposGestorDocumental tipoGestorDocumental) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.fechaGarantia= fechaGarantia;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.tipoproyecto = tipoproyecto;
-        this.unidadEjecucion = unidadEjecucion;
-        this.idProyectoPadre = idProyectoPadre;
-        this.cliente = cliente;
-        this.responsablePR = responsablePR;
-        this.responsableCM = responsableCM;
-        this.estadoproyecto = estadoproyecto;
-        this.tipodesarrollo = tipodesarrollo;
-        this.precio = precio;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.tipoGestorDocumental = tipoGestorDocumental;
+    public Integer getTipodesarrollo() {
+        return idTipoDesarrollo;
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaGarantia, Date fechaFin, String lugar,
-                    String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, PrProyectos idProyectoPadre,
-                    EmEmpleados responsablePR, EmEmpleados responsableCM, CltClientes cliente,
-                    CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, Integer idCiaUsuarioAlta,
-                    Integer idCiaUsuarioModi, BigDecimal precio, TiposGestorDocumental tipoGestorDocumental) {
-        super();
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaGarantia = fechaGarantia;
-        this.fechaFin = fechaFin;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.tipoproyecto = tipoproyecto;
-        this.unidadEjecucion = unidadEjecucion;
-        this.idProyectoPadre = idProyectoPadre;
-        this.responsablePR = responsablePR;
-        this.responsableCM = responsableCM;
-        this.cliente = cliente;
-        this.estadoproyecto = estadoproyecto;
-        this.tipodesarrollo = tipodesarrollo;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.precio = precio;
-        this.tipoGestorDocumental = tipoGestorDocumental;
-    }
-
-    public PrProyectos(String nombre, Date fechaInicio, Date fechaGarantia, Date fechaFin, String lugar,
-                    String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, PrProyectos idProyectoPadre,
-                    EmEmpleados responsablePR, EmEmpleados responsableCM, CltClientes cliente,
-                    CtEstadosProyecto estadoproyecto, CtTiposDesarrollo tipodesarrollo, Integer idCiaUsuarioAlta,
-                    Integer idCiaUsuarioModi, BigDecimal precio, CtProbabilidadVentas probabilidadVentas, TiposGestorDocumental tipoGestorDocumental) {
-        super();
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaGarantia = fechaGarantia;
-        this.fechaFin = fechaFin;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.tipoproyecto = tipoproyecto;
-        this.unidadEjecucion = unidadEjecucion;
-        this.idProyectoPadre = idProyectoPadre;
-        this.responsablePR = responsablePR;
-        this.responsableCM = responsableCM;
-        this.cliente = cliente;
-        this.estadoproyecto = estadoproyecto;
-        this.tipodesarrollo = tipodesarrollo;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.precio = precio;
-        this.tipoGestorDocumental = tipoGestorDocumental;
-    }
-
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia,
-                    String lugar, String observaciones, CtTiposProyecto tipoproyecto, CtUnidadesEjecucion unidadEjecucion, PrProyectos idProyectoPadre,
-                    CltClientes cliente, EmEmpleados responsablePR, EmEmpleados responsableCM, CtEstadosProyecto estadoproyecto,
-                    CtTiposDesarrollo tipodesarrollo, BigDecimal precio, Integer idCiaUsuarioAlta, Integer idCiaUsuarioModi,CtProbabilidadVentas probabilidadVentas,
-                    CtSectores sector,TiposGestorDocumental tipoGestorDocumental) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.fechaGarantia = fechaGarantia;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.tipoproyecto = tipoproyecto;
-        this.unidadEjecucion = unidadEjecucion;
-        this.idProyectoPadre = idProyectoPadre;
-        this.cliente = cliente;
-        this.responsablePR = responsablePR;
-        this.responsableCM = responsableCM;
-        this.estadoproyecto = estadoproyecto;
-        this.tipodesarrollo = tipodesarrollo;
-        this.precio = precio;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.sector = sector;
-        this.tipoGestorDocumental = tipoGestorDocumental;
-    }
-
-    public PrProyectos(PrProyectos proyecto) {
-        this.idProyecto = proyecto.idProyecto;
-        this.nombre = proyecto.nombre;
-        this.fechaInicio = proyecto.fechaInicio;
-        this.fechaGarantia = proyecto.fechaGarantia;
-        this.fechaFin = proyecto.fechaFin;
-        this.lugar = proyecto.lugar;
-        this.observaciones = proyecto.observaciones;
-        this.tipoproyecto = proyecto.tipoproyecto;
-        this.unidadEjecucion = proyecto.unidadEjecucion;
-        this.idProyectoPadre = proyecto.idProyectoPadre;
-        this.responsablePR = proyecto.responsablePR;
-        this.responsableCM = proyecto.responsableCM;
-        this.cliente = proyecto.cliente;
-        this.estadoproyecto = proyecto.estadoproyecto;
-        this.tipodesarrollo = proyecto.tipodesarrollo;
-        this.precio = proyecto.precio;
-        this.idCiaUsuarioAlta = proyecto.idCiaUsuarioAlta;
-        this.idCiaUsuarioModi = proyecto.idCiaUsuarioModi;
-        this.tipoGestorDocumental = proyecto.tipoGestorDocumental;
-    }
-
-    public CtTiposDesarrollo getTipodesarrollo() {
-        return tipodesarrollo;
-    }
-
-    public void setTipodesarrollo(CtTiposDesarrollo tipodesarrollo) {
-        this.tipodesarrollo = tipodesarrollo;
+    public void setTipodesarrollo(Integer tipodesarrollo) {
+        this.idTipoDesarrollo = tipodesarrollo;
     }
 
     public Integer getIdProyecto() {
@@ -304,23 +217,21 @@ public class PrProyectos {
         this.observaciones = observaciones;
     }
 
-    public CtTiposProyecto getTipoproyecto() {
-        return tipoproyecto;
+    public Integer getTipoproyecto() {
+        return idTipoProyecto;
     }
 
-    public CtUnidadesEjecucion getUnidadEjecucion() {
-        return unidadEjecucion;
+    public Integer getUnidadEjecucion() {
+        return idUnidadEjecucion;
     }
 
-    public PrProyectos getIdProyectoPadre() {
-        return idProyectoPadre;
+    public Integer getIdProyectoPadre() { return idProyectoPadre; }
+
+    public void setTipoproyecto(Integer idTipoProyecto) {
+        this.idTipoProyecto = idTipoProyecto;
     }
 
-    public void setTipoproyecto(CtTiposProyecto tipoproyecto) {
-        this.tipoproyecto = tipoproyecto;
-    }
-
-    public void setProyectopadre(PrProyectos idProyectoPadre) {
+    public void setProyectopadre(Integer idProyectoPadre) {
         this.idProyectoPadre = idProyectoPadre;
     }
 
@@ -328,42 +239,40 @@ public class PrProyectos {
         this.unidadEjecucion = unidadEjecucion;
     }
 
-    public CltClientes getCliente() {
-        return cliente;
+    public Integer getCliente() {
+        return idCliente;
     }
 
-    public void setCliente(CltClientes cliente) {
-        this.cliente = cliente;
+    public void setCliente(Integer cliente) {
+        this.idCliente = cliente;
     }
 
-    public EmEmpleados getResponsablePR() {
-        return responsablePR;
+    public Integer getResponsablePR() {
+        return idResponsablePR;
     }
 
-    public EmEmpleados getResponsableCM() {
-        return responsableCM;
+    public Integer getResponsableCM() { return idResponsableCM; }
+
+    public void setResponsablePR(Integer responsablePR) {
+        this.idResponsablePR = responsablePR;
     }
 
-    public void setResponsablePR(EmEmpleados responsablePR) {
-        this.responsablePR = responsablePR;
+    public void setResponsableCM(Integer responsableCM) { this.idResponsableCM = responsableCM; }
+
+    public Integer getEstadoproyecto() {
+        return idEstadoProyecto;
     }
 
-    public void setResponsableCM(EmEmpleados responsableCM) { this.responsableCM = responsableCM; }
-
-    public CtEstadosProyecto getEstadoproyecto() {
-        return estadoproyecto;
+    public void setEstadoproyecto(Integer estadoproyecto) {
+        this.idEstadoProyecto = estadoproyecto;
     }
 
-    public void setEstadoproyecto(CtEstadosProyecto estadoproyecto) {
-        this.estadoproyecto = estadoproyecto;
+    public Integer getTipoDesarrollo() {
+        return idTipoDesarrollo;
     }
 
-    public CtTiposDesarrollo getTipoDesarrollo() {
-        return tipodesarrollo;
-    }
-
-    public void setTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) {
-        this.tipodesarrollo = tipoDesarrollo;
+    public void setTipoDesarrollo(Integer tipoDesarrollo) {
+        this.idTipoDesarrollo = tipoDesarrollo;
     }
 
     public BigDecimal getPrecio() {
@@ -399,12 +308,12 @@ public class PrProyectos {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public CtSectores getSector() {
-        return sector;
+    public Integer getSector() {
+        return idSector;
     }
 
-    public void setSector(CtSectores sector) {
-        this.sector = sector;
+    public void setSector(Integer idSector) {
+        this.idSector = idSector;
     }
 
     /**/

@@ -16,11 +16,8 @@ import java.util.Optional;
 @Transactional
 public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> {
 
-
-//    PrProyectos findByDescripcionLike(String nombre);
-
-    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
-    Optional<PrProyectos> findById(@Param("idProyecto") Integer idProyecto);
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.nombre=:nombre")
+    PrProyectos findProyectoByNombre(@Param("nombre") String nombre);
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
     PrProyectos findProyectoById(@Param("idProyecto") Integer idProyecto);

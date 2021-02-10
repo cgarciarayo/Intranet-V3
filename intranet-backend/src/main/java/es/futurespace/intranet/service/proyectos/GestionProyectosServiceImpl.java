@@ -200,7 +200,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
-                datosProyecto.setCliente(datosCliente);
+                //datosProyecto.setCliente(datosCliente);
                 if(fields[5]!=null){
                     datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
                 }
@@ -209,19 +209,19 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                 datosProyecto.setFechaFin((Date) fields[3]);
                 datosProyecto.setFechaGarantia((Date) fields[6]);
                 CtEstadosProyecto estadosProyecto = new CtEstadosProyecto((Integer) fields[7],(String) fields[8]);
-                datosProyecto.setEstadoproyecto(estadosProyecto);
-                datosProyecto.setProyectopadre(datosProyectoPadre);
+                //datosProyecto.setEstadoproyecto(estadosProyecto);
+                //datosProyecto.setProyectopadre(datosProyectoPadre);
 
                 EmEmpleados empleadoResponsableAux = new EmEmpleados();
                 if(fields[9]!=null) {
                     empleadoResponsableAux.setIdEmpleado(Integer.valueOf(fields[9].toString()));
                 }
-                datosProyecto.setResponsablePR(empleadoResponsableAux);
+                //datosProyecto.setResponsablePR(empleadoResponsableAux);
                 EmEmpleados empleadoComercialAux = new EmEmpleados();
                 if(fields[10]!=null) {
                     empleadoComercialAux.setIdEmpleado(Integer.valueOf(fields[10].toString()));
                 }
-                datosProyecto.setResponsableCM(empleadoComercialAux);
+                //datosProyecto.setResponsableCM(empleadoComercialAux);
 
                 proyectos.add(datosProyecto);
             }

@@ -539,7 +539,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 JSONArray arrayEmpleados = new JSONArray();
                 objetoProyecto.put("id", proyectos.getKey().getIdProyecto());
                 objetoProyecto.put(DESCRIPCION, proyectos.getKey().getNombre());
-                objetoProyecto.put(CLIENTE, proyectos.getKey().getCliente().getNombre());
+                //objetoProyecto.put(CLIENTE, proyectos.getKey().getCliente().getNombre());
                 for (Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado : proyectos.getValue().entrySet()) {
                     JSONObject objetoEmpleado = new JSONObject();
 
@@ -607,7 +607,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             JSONObject objetoProyecto = new JSONObject();
             objetoProyecto.put("id", proyecto0.getIdProyecto());
             objetoProyecto.put(DESCRIPCION, proyecto0.getNombre());
-            objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
+            //objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
 
             JSONArray arrayEmpleados = new JSONArray();
 
@@ -682,7 +682,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             JSONObject objetoProyecto = new JSONObject();
             objetoProyecto.put("id", proyecto0.getIdProyecto());
             objetoProyecto.put(DESCRIPCION, proyecto0.getNombre());
-            objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
+            //objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
 
             JSONArray arrayEmpleados = new JSONArray();
 

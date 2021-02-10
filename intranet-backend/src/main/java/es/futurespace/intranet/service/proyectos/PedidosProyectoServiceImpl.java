@@ -121,19 +121,20 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
                         //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
                         // si no que sigue en PEDIDO, se permite el guardado
-                        else if (proyectoFinalizadoSinEstadoFinalizado!=null &&
-                          proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getIdEstadosProyecto()== 6 ){
+                        else if (proyectoFinalizadoSinEstadoFinalizado!=null ){
+                          //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getIdEstadosProyecto()== 6 ){
                             proyecto = proyectoRepository.findById(idProyecto).orElse(null);
                         }
 
                         else {
                             //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                            if ((proyecto == null || proyecto.getEstadoproyecto().getIdEstadosProyecto() != 6L)) {
-                                throw new IntranetInvalidParamException("El Estado del proyecto No admite Pedidos");
-                            }
+                            //if ((proyecto == null || proyecto.getEstadoproyecto().getIdEstadosProyecto() != 6L)) {
+                            //    throw new IntranetInvalidParamException("El Estado del proyecto No admite Pedidos");
+                            //}
                         }
 
-                        String nombreCliente = proyecto.getCliente().getNombre();
+                        //String nombreCliente = proyecto.getCliente().getNombre();
+                        String nombreCliente=null;
                         prPedidoAGuardar.setProyecto(proyecto);
                         prPedidoAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
                         prPedidoAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());

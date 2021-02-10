@@ -18,13 +18,14 @@ public enum ErroresEnum {
     INVALID_DATES("1000", "Fechas incorrectas"),
     UNAUTHORIZED("1001", "Sesión caducada"),
     FORBIDDEN("1002", "Acceso denegado"),
-    UNAUTHORIZED_ROL("1003", "Rol no autorizado"),
+    UNAUTHORIZED_ROL("1003", "Unauthorized rol"),
     NAME_NULL("1004", "null name"),
     SURNAME_NULL("1005", "null surname"),
     MAX_LENGTH_FIELD_EXCEEDED("1005", "Maximum length exceeded"),
     INVALID_EMPLOYEE_CODE("1006", "Employee code not valid"),
     EMAIL_NULL("1007","null email"),
     EMAIL_ALREADY_EXISTS("1008","email already exists"),
+    INVALID_NAME("1009","invalid name"),
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
     INVALID_PROJECT_CODE("1100", "Código de proyecto no válido"),

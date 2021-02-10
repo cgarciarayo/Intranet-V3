@@ -49,7 +49,9 @@ public class ProyectoResource {
     public ResponseEntity<String> saveAllProyecto(HttpServletRequest request) throws Exception{
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - saveAllProyecto", trid, RequestMethod.GET);
-        return proyectoService.saveAllProyecto(request);
+        ResponseEntity<String> prueba=null;
+        //return proyectoService.saveAllProyecto(request);
+        return prueba;
     }
 
 
@@ -63,8 +65,8 @@ public class ProyectoResource {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getProjectFamilyInfo", trid, RequestMethod.GET);
 
-        JSONObject json = proyectoService.getProjectFamilyInfo(proyecto);
-
+        //JSONObject json = proyectoService.getProjectFamilyInfo(proyecto);
+        JSONObject json =null;
         return new ResponseEntity<>(json.toString(), HttpStatus.OK) ;
     }
 
@@ -81,8 +83,8 @@ public class ProyectoResource {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getSiguienteEstadoProyecto", trid, RequestMethod.GET);
 
-        List<Integer> siguientesEstados = proyectoService.getSiguienteEstadoByEstadoActual(estadoActualProyecto);
-
+       // List<Integer> siguientesEstados = proyectoService.getSiguienteEstadoByEstadoActual(estadoActualProyecto);
+        List<Integer> siguientesEstados=null;
         return new ResponseEntity<>(siguientesEstados, HttpStatus.OK);
     }
 
@@ -105,8 +107,8 @@ public class ProyectoResource {
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
-        PanelProyectoDTO panelProyectoDTO = proyectoService.createDTOEditPanelProyeto(idProyecto);
-
+        //PanelProyectoDTO panelProyectoDTO = proyectoService.createDTOEditPanelProyeto(idProyecto);
+        PanelProyectoDTO panelProyectoDTO=null;
         return new ResponseEntity<>(panelProyectoDTO, HttpStatus.OK);
     }
 
