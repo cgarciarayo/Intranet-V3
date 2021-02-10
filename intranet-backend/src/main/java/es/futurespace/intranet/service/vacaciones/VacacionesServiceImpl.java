@@ -990,7 +990,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
             boolean todoValidado = false;
 
-            solicitudesVacacionesRepository.deleteSolicitudesProyecto(idSolicitudesVacaciones);//, SecurityUtils.getCurrentUserUidCia());
+            solicitudesVacacionesRepository.deleteSolicitudesProyecto(idSolicitudesVacaciones, SecurityUtils.getCurrentUserUidCia());
 
             List<Integer> proyectos = solicitudesVacacionesRepository.findProyectosPorSolicitudes(idSolicitudesVacaciones);
             if(proyectos==null || proyectos.size()==0)

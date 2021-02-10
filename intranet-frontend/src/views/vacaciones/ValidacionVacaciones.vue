@@ -67,7 +67,7 @@ export default {
         .then((response) => {
           this.holidaysValidation = response.data
           this.loadingData = false
-          console.log(this.holidaysValidation)
+          console.log("**************************************"+this.holidaysValidation)
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
