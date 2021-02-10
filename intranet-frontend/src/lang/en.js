@@ -39,6 +39,7 @@ const messages = {
     lDayFestive: 'Festive Day',
     lDayRequest: 'Request Day',
     lDayValidateEnjoy: 'Validate/Enjoyed Day',
+    lDateAfterCurrent: 'Selected date can\'t be after the current',
     lDateBeforeCurrent: 'Selected date can\'t be before the current',
     lDeleteDocument: 'Do you want to delete this document?',
     lDeleteItem: 'Do you want to cancel this record?',
@@ -451,7 +452,10 @@ const messages = {
     e1803:'CTValores type is null',
     e1804:'CtValores value is null',
     // ====== Módulo fichajes (1810 - 1899) ======
-    e1810:'null card',    
+    e1810:'null card',
+    e1811:'Repeated ids in the given list',
+    e1812:'Intial date is after actual date',
+    e1813:'Some of the search parameters are null'
 }
 
 export default messages

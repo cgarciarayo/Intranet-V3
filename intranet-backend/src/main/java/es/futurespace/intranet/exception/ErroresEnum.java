@@ -291,7 +291,8 @@ public enum ErroresEnum {
     //Modulo fichajes (1810 - 1899)
     CARD_NULL("1810","null card"),
     REPEATED_EMPLOYEES_IDS("1811", "Repeated ids in the given list"),
-    INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date");
+    INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date"),
+    INVALID_SERCH_PARAMETERS("1813", "Some of the search parameters are null");
 
 
     private final String code;

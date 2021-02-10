@@ -96,6 +96,13 @@ function checkDate(date){
 
 }
 
+function checkifDateIsAfterCurrent(date){
+    let today = new Date()
+    let todayDate = new Date(today.getFullYear() + '/' + (today.getMonth() + 1) + '/' + today.getDate())
+    return (Date.parse(date) - todayDate) <= 0
+
+}
+
 /**
  * Return false if the current time without date is before the passed time in the param, true otherwise.
  * Will return true if
@@ -121,6 +128,7 @@ const validations = {
     email: value => emailRegex.test(value) || i18n.t('lEmailRequired'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
+    notAfterCurrentDate: value => checkifDateIsAfterCurrent(value) || i18n.t('lDateAfterCurrent'),
     notBeforeCurrentDate: (value, dirty) => (!dirty || checkDate(value)) || i18n.t('lDateBeforeCurrent'),
     notBeforeCurrentTime: (time, date, dirty) => (!dirty || checkTime(time, date)) || i18n.t('lTimeBeforeCurrent'),
     noNegativeValue: value => ((!value || (value) && (value >= 0))) || i18n.t('lNoNegativeValue'),
