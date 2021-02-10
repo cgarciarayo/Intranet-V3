@@ -244,6 +244,7 @@ const messages = {
     tGestionProyectos:'Gestión de Proyectos',
     tGestionProyectosProyecto:'Proyecto',
     tHolidays: 'Vacaciones',
+    tHolidaysValidation: 'Validación de Vacaciones',
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tListRequests: 'Listado solicitudes',

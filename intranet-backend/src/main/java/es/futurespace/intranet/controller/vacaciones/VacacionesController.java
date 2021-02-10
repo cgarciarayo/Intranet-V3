@@ -522,7 +522,7 @@ public class VacacionesController {
 
     /************************** VALIDACION **************************/
 
-    @GetMapping(value = "/vacaciones/validacionPL",
+    @GetMapping(value = "/vacaciones/validacionVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcSolicitudesVacaciones>> getValidateByPL() {
         HttpStatus httpStatus = HttpStatus.OK;
