@@ -152,13 +152,29 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   ///////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-  @Query(value = "SELECT e.diasVacacionesTotales FROM EM_EMPLEADOS e " +
-          "WHERE(idCiaEmpleado = :idCiaEmpleado);", nativeQuery = true)
-  Integer findVacationsTotalAvailableEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+  @Query(value = "SELECT e.diasVacacionesTotal FROM EmEmpleados e " +
+          "WHERE e.idCiaEmpleado = :idCiaEmpleado")
+  Integer findTotalVacationDaysEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-  @Query(value = "SELECT e.diasVacacionesPresente FROM EM_EMPLEADOS e " +
-          "WHERE(idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
-  Integer findNumPendingVacationsEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+  @Query(value = "SELECT e.diasVacacionesPasado FROM EmEmpleados e " +
+          "WHERE e.idCiaEmpleado = :idCiaEmpleado")
+  Integer findPastVacationDaysEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  @Query(value = "SELECT e.diasVacacionesPresente FROM EmEmpleados e " +
+          "WHERE e.idCiaEmpleado = :idCiaEmpleado")
+  Integer findPresentVacationDaysEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  @Modifying
+  @Query("UPDATE EmEmpleados e SET e.diasVacacionesPasado =:diasVacacionesPasado  " +
+          "WHERE e.idCiaEmpleado = :idEmpleadoCia")
+  void updatePastVacationdaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
+                              @Param("diasVacacionesPasado") Integer diasVacacionesPasado);
+
+  @Modifying
+  @Query("UPDATE EmEmpleados e SET e.diasVacacionesPresente =:diasVacacionesPresente  " +
+          "WHERE e.idCiaEmpleado = :idEmpleadoCia")
+  void updatePresentVacationdaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
+                                 @Param("diasVacacionesPresente") Integer diasVacacionesPresente);
 
   ///////////////////////////////////////////// Pendiente de Revisión \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

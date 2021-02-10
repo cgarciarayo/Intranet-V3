@@ -1,7 +1,6 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
@@ -44,9 +43,9 @@ public class ConsultaFichajesExcelView extends AbstractXlsView {
             for(AcFichajes fichaje : listaFichajes){
                 Row row = sheet.createRow(rowIdx++);
                 row.createCell(0).setCellValue(fichaje.getIdCiaUsuario());
-                row.createCell(1).setCellValue(fichaje.getTipoConexion());
-                row.createCell(2).setCellValue(fichaje.getHoraFichaje());
-                row.createCell(3).setCellValue(ProcedenciaEnum.getNombreByIdProcedencia(fichaje.getIdProcedencia()));
+                row.createCell(1).setCellValue(fichaje.getAcTipoFichaje().getNombre());
+                row.createCell(2).setCellValue(fichaje.getHoraFichaje().toString());
+                row.createCell(3).setCellValue(fichaje.getAcTipoProcedencia().getNombre());
             }
         }
 

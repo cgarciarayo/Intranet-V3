@@ -229,7 +229,7 @@
 
 <script>
 
-import { solicitudVacacionesService } from '@/services/vacaciones/solicitudVacaciones.service'
+import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
@@ -307,7 +307,7 @@ export default {
     saveVacationRequests(){
       if (this.vacationRequestsNew.length === 0) return
 
-      solicitudVacacionesService.saveRequests(this.vacationRequestsNew)
+      vacacionesService.saveRequests(this.vacationRequestsNew)
           .then((response) => {
             this.showSuccessMessage("Peticion de vacaciones guardada correctamente")
             this.getVacationRequests()
@@ -319,7 +319,7 @@ export default {
           })
     },
     deleteVacationRequest(){
-      solicitudVacacionesService.deleteRequest(this.vacationRequestItem.idPeticionesVacaciones)
+      vacacionesService.deleteRequest(this.vacationRequestItem.idPeticionesVacaciones)
           .then(() => {
             Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
             this.showSuccessMessage("Peticion de vacaciones borrada correctamente")
@@ -332,7 +332,7 @@ export default {
     },
     getVacationRequests () {
       this.vacationRequestsOld = []
-      solicitudVacacionesService.getRequests()
+      vacacionesService.getRequests()
         .then((response) => {
           this.vacationRequestsOld = response.data
           this.loadingData = false
@@ -344,7 +344,7 @@ export default {
     },
     getTotalVacationDays () {
       this.totalVacationDays = -1
-      solicitudVacacionesService.getTotalVacations()
+      vacacionesService.getTotalVacations()
         .then((response) => {
           this.totalVacationDays = response.data
         })
@@ -355,7 +355,7 @@ export default {
     },
     getExpentVacationDays () {
       this.expentVacationDays = -1
-      solicitudVacacionesService.getConsumedVacations()
+      vacacionesService.getConsumedVacations()
         .then((response) => {
           console.log('consumedVacations:' + this.expentVacationDays + 'response:' + response)
           this.expentVacationDays = response.data
@@ -366,7 +366,7 @@ export default {
         })
     },
     getVacationCalendar () {
-      solicitudVacacionesService.getVacationCalendar()
+      vacacionesService.getVacationCalendar()
           .then((response) => {
             this.paintVacationCalendar(response.data, this.vacationRequestsOld)
             this.showCalendar = true

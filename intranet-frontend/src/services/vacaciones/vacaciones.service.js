@@ -1,12 +1,13 @@
 import { AXIOS } from '@/plugins/axios'
 
-export const solicitudVacacionesService = {
+export const vacacionesService = {
     saveRequests,
     deleteRequest,
     getRequests,
     getTotalVacations,
     getConsumedVacations,
     getVacationCalendar,
+    getValidateByPL,
 }
 function saveRequests (peticionesList) {
     return AXIOS({
@@ -72,4 +73,16 @@ function getVacationCalendar () {
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+
+// *********************** VLAIDACION **************************
+function getValidateByPL () {
+  return AXIOS({
+      method: 'get',
+      url: '/api/vacaciones/validacionVacaciones',
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
 }

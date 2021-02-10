@@ -334,7 +334,7 @@ public class FichajesController {
 
     @PostMapping(value = "/fichajes/exportarInforme",
     produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
+    public ModelAndView getConsultaExcel(@RequestBody Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
         log.info("[{}] Creando Excelcon los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(), fichajesPorEmpleado.keySet());
         return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, response);
     }

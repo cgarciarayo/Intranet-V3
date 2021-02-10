@@ -25,13 +25,13 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     @Query(value = "SELECT pa from VcSolicitudesVacaciones pa WHERE " +
             "pa.fechaInicio >= :fInicio AND pa.fechaFin <= :fFin " +
             "AND pa.idCiaEmpleado IN (:idsCiaEmpleado)" +
-            "AND pa.idEstadoVacaciones.id IN (:idsEstados) " +
+            "AND pa.idEstadoVacaciones IN (:idsEstados) " +
             "ORDER BY pa.empleado.idCiaEmpleado, pa.fechaInicio")
     List<VcSolicitudesVacaciones> findPeticionesByDateAndByEmployees(@Param("idsCiaEmpleado")List<Integer> idsCiaEmpleado, @Param("fInicio") java.sql.Date fInicio, @Param("fFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
     @Query(value = "SELECT pa from VcSolicitudesVacaciones pa WHERE " +
             "pa.fechaInicio >= :fechaInicio AND pa.fechaFin <= :fechaFin " +
-            "AND pa.idEstadoVacaciones.id IN (:idsEstados) " +
+            "AND pa.idEstadoVacaciones IN (:idsEstados) " +
             "ORDER BY pa.empleado.idCiaEmpleado, pa.fechaInicio")
     List<VcSolicitudesVacaciones> findAllPeticionesOfAllEmployeesByDate(@Param("fechaInicio") java.sql.Date fInicio, @Param("fechaFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
@@ -49,12 +49,12 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "ORDER BY em.fechaAlta desc, em.fechaInicio")
     List<VcSolicitudesVacaciones> findSolicitudesPorRRHH();
 
-    @Query(value = "DELETE from VcSolicitudesVacacionesProyecto vc WHERE vc.idSolicitudesVacaciones = :idSolicitudesVacaciones ")
+    @Query(value = "DELETE from VcSolicitudesVacacionesProyecto vc WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones ")
         // TODO: "AND vc.idProyecto IN (SELECT pr.id FROM Proyecto pr WHERE pr.ID_RESPONSABLE_PR = :idCiaPL)")
     void deleteSolicitudesProyecto(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones);
     //void deleteSolicitudesProyecto(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones, @Param("idCiaPL") Integer idCiaPL);
 
-    @Query(value = "SELECT vc.idProyecto from VcSolicitudesVacacionesProyecto vc WHERE vc.idSolicitudesVacaciones = :idSolicitudesVacaciones ")
+    @Query(value = "SELECT vc.idProyecto from VcSolicitudesVacacionesProyecto vc WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones ")
     List<Integer> findProyectosPorSolicitudes(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones);
 
     @Modifying

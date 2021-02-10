@@ -4,6 +4,7 @@
   <div class="mt-5 pl-5" v-if=this.pageTitle>
     <h1>{{this.pageTitle}}</h1>
   </div>
+  <v-form ref="form" lazy-validation v-model="validFechas">
   <v-card class="ma-5 card-consultas" tile elevation="4">
     <v-row>
   <!-- Poner fecha de inicio -->
@@ -20,7 +21,7 @@
       <template v-slot:activator="{ on, attrs }">
         <v-text-field
             v-model="fechaInicio"
-            :rules="[rules.val.required]"
+            :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
             append-icon="mdi-calendar-month"
             :label="$t('lInitialMonth')"
             readonly
@@ -110,7 +111,7 @@
           @click="searchFichajes"
           color="primary"
           class="btns-fichajes"
-          :disabled="selectedIds.length === 0"
+          :disabled="selectedIds.length === 0 || !validFechas"
           >{{$t('bSearch')}}</v-btn>
       </v-col>
       <v-col
@@ -120,12 +121,13 @@
           <template v-slot:activator="{ on, attrs }">
         <v-btn
             :loading="loadingExcel"
-            :disabled="loadingExcel"
+
             @click="exportFichajes"
             v-bind="attrs"
             v-on="on"
             color="success"
             class="btns-fichajes"
+            :disabled="selectedIds.length === 0 || !validFechas"
         ><v-icon>mdi-microsoft-excel</v-icon></v-btn>
           </template>
           <span>{{$t('ttExcelExport')}}</span>
@@ -133,6 +135,7 @@
       </v-col>
     </v-row>
   </v-card>
+  </v-form>
 </div>
 
   <v-card v-model="employeesSelected" style="margin: 20px;">
@@ -191,6 +194,7 @@
 import validations from '@/mixins/validations'
 import empleadoSelector from "@/components/EmpleadoSelector";
 import {consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 export default {
   name: "ConsultasFichajes",
   components: {
@@ -198,6 +202,9 @@ export default {
   },
   data(){
     return {
+      // Validation variable
+      validFechas: false,
+
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
@@ -247,26 +254,23 @@ export default {
       },
 
       // Model of the excel loading
-      loader: null,
       loadingExcel: false,
     }
   },
   methods: {
     searchFichajes(){
-      consultasFichajes.getAllFichajesByIdList(this.selectedIds, Date.parse(this.fechaInicio + '-01'), Date.parse(this.fechaFin + '-01'))
-          .then((response) => {
-            this.empleadosFichajesMap = response.data
-            console.log(this.empleadosFichajesMap)
-            this.employeesSelected = true
-          })
-          .catch((error) => {
-            console.log(error)
-            this.$swal({
-              icon: 'error',
-              title: this.$t('tErrorAlert'),
-              text: this.$t('lErrorAlert')
+      if(this.$refs.form.validate()) {
+        consultasFichajes.getAllFichajesByIdList(this.selectedIds, Date.parse(this.fechaInicio + '-01'), Date.parse(this.fechaFin + '-01'))
+            .then((response) => {
+              this.empleadosFichajesMap = response.data
+              console.log(this.empleadosFichajesMap)
+              this.employeesSelected = true
             })
-          })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+      }
     },
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
@@ -281,17 +285,24 @@ export default {
     },
 
     exportFichajes(){
-      this.loader = 'loadingExcel'
+      if(this.$refs.form.validate()) {
+        this.loadingExcel = true
+        consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
+            .then((response) => {
+              this.loadingExcel = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'FichajesPorEmpleado.xls');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.loadingExcel = false
+        })
+      }
     },
-
-    showErrorMessage(error) {
-      console.log(error)
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    }
 
   },
 
@@ -299,34 +310,8 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-  },
-
-  watch: {
-    loader() {
-      const l = this.loader
-      this[l] = !this[l]
-
-      // Aqui meter logica de exportar
-      debugger
-      consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
-
-      .then((response) => {
-        this[l] = false
-          const url = window.URL.createObjectURL(new Blob([response.data]));
-          const link = document.createElement('a');
-          link.href = url;
-          link.setAttribute('download', 'FichajesPorEmpleado.xls');
-          document.body.appendChild(link);
-          link.click();
-      }).catch((error) => {
-              this[l] = false
-              this.showErrorMessage(error)
-            })
-      //setTimeout(() => (this[l] = false), 3000)
-
-      this.loader = null
-    }
   }
+
 }
 </script>
 

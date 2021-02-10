@@ -13,6 +13,7 @@ import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import ValidacionVacaciones from '@/views/vacaciones/ValidacionVacaciones'
 import Empleados from '@/views/mantenimiento/Empleados'
 import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
@@ -176,8 +177,8 @@ const routes = [
       {
         path: '/intranet/vacaciones/validacionVacaciones',
         name: 'validacionVacaciones',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ValidacionVacaciones,
+        meta: { requiresAuth: true , title: i18n.t('tHolidaysValidation')  }
       },
       {
         path: '/intranet/vacaciones/validacionVacacionesManager',

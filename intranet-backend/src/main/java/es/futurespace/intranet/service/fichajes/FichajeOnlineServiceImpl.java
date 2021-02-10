@@ -8,7 +8,6 @@ import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.http.HttpResponse;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -195,6 +194,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     @Override
     public Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
         Map<Integer, List<AcFichajes>> result = new HashMap<>();
+        if(fechaFin == null || fechaInicio == null || idList == null)
+            throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         if(ValidationService.isDateAfterOrEqualToday(fechaInicio))
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         if(ValidationService.hasRepeatedElements(idList))

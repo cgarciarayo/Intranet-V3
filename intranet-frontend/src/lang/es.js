@@ -48,6 +48,7 @@ const messages = {
     lDayFestive: 'Dia Festivo',
     lDayRequest: 'Dia Solicitado',
     lDayValidateEnjoy: 'Dia Validado/Disfrutado',
+    lDateAfterCurrent: 'Fecha seleccionada no puede ser después que la actual',
     lDateBeforeCurrent: 'Fecha seleccionada no puede ser antes que la actual',
     lDeleteDocument: '¿Desea eliminar este documento?',
     lDeleteItem: '¿Desea dar de baja este registro?',
@@ -244,6 +245,7 @@ const messages = {
     tGestionProyectos:'Gestión de Proyectos',
     tGestionProyectosProyecto:'Proyecto',
     tHolidays: 'Vacaciones',
+    tHolidaysValidation: 'Validación de Vacaciones',
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tListRequests: 'Listado solicitudes',
@@ -468,7 +470,10 @@ const messages = {
     e1803:'CTValores type is null',
     e1804:'CtValores value is null',
     // ====== Módulo fichajes (1810 - 1899) ======
-    e1810:'null card',
+    e1810:'Tarjeta nula',
+    e1811:'Ids repetidos en la lista recibida',
+    e1812:'Fecha Inicial es posterior a la actual',
+    e1813:'Alguno de los parámetros de búsqueda son nulos'
 }
 
 export default messages
