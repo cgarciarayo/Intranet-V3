@@ -21,7 +21,7 @@
       <template v-slot:activator="{ on, attrs }">
         <v-text-field
             v-model="fechaInicio"
-            :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
+            :rules="[rules.val.required, rules.val.notAfterCurrentDate, rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
             append-icon="mdi-calendar-month"
             :label="$t('lInitialMonth')"
             readonly

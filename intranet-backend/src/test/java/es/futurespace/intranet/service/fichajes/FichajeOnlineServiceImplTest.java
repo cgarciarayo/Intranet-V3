@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -12,6 +13,7 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
@@ -23,6 +25,7 @@ import java.util.Date;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
@@ -31,10 +34,14 @@ import static org.mockito.Mockito.when;
 public class FichajeOnlineServiceImplTest {
 
     private final static Date FECHA_FICHAJE = new java.util.Date();
-    private static final int ID_CIA = 1;
+    private static final int ID_CIA_EMPLEADO1 = 1;
+    private static final int ID_CIA_EMPLEADO2 = 2;
     private static final int ORIGEN = 0;
     private static final int TIPO_CONEXION = 0;
     private static final String TARJETA = "TARJETA1";
+    private static final Date FECHA_AFTER_CURRENT = new java.util.Date(System.currentTimeMillis() + 2629746000L); // Current date plus one month
+    private static final Date FECHA_BEFORE_CURRENT = new java.util.Date(System.currentTimeMillis() - 2629746000L); // Current date minus one month
+    private static final String USER_LOGGED = "TEST_USER";
 
     @InjectMocks
     private FichajeOnlineServiceImpl fichajeOnlineService;
@@ -60,7 +67,7 @@ public class FichajeOnlineServiceImplTest {
         fichaje.setIdProcedencia(ORIGEN);
         fichaje.setHoraFichaje(FECHA_FICHAJE);
         fichaje.setTarjeta(TARJETA);
-        fichaje.setIdCiaUsuario(ID_CIA);
+        fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
 
         //When
         when(acFichajesRepository.save(fichaje)).thenReturn(fichaje);
@@ -80,14 +87,14 @@ public class FichajeOnlineServiceImplTest {
         fichaje.setIdProcedencia(ORIGEN);
         fichaje.setHoraFichaje(FECHA_FICHAJE);
         fichaje.setTarjeta(TARJETA);
-        fichaje.setIdCiaUsuario(ID_CIA);
+        fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
 
         List<AcFichajes> acFichajesList = new ArrayList<>();
         acFichajesList.add(fichaje);
         AcFichajes fichajeAux = acFichajesList.get(0);
 
         //When
-        when(acFichajesRepository.getUltimaConexion(ID_CIA,ORIGEN)).thenReturn(acFichajesList);
+        when(acFichajesRepository.getUltimaConexion(ID_CIA_EMPLEADO1,ORIGEN)).thenReturn(acFichajesList);
 
         //Then
         Assert.assertEquals(fichaje, fichajeAux);
@@ -104,13 +111,13 @@ public class FichajeOnlineServiceImplTest {
         fichaje.setIdProcedencia(ORIGEN);
         fichaje.setHoraFichaje(FECHA_FICHAJE);
         fichaje.setTarjeta(TARJETA);
-        fichaje.setIdCiaUsuario(ID_CIA);
+        fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
 
         fichajesList.add(fichaje);
         horaConexion = fichajesList.get(0).getHoraFichaje();
 
         //When
-        when(acFichajesRepository.getHoraConexion(ID_CIA,ORIGEN,TIPO_CONEXION)).thenReturn(fichajesList);
+        when(acFichajesRepository.getHoraConexion(ID_CIA_EMPLEADO1,ORIGEN,TIPO_CONEXION)).thenReturn(fichajesList);
 
         //Then
         Assert.assertEquals(horaConexion, FECHA_FICHAJE);
@@ -134,10 +141,115 @@ public class FichajeOnlineServiceImplTest {
 
         //When
         when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
-        when(acFichajesRepository.getHoraConexion(ID_CIA,ORIGEN,TIPO_CONEXION)).thenReturn(fichajesList);
+        when(acFichajesRepository.getHoraConexion(ID_CIA_EMPLEADO1,ORIGEN,TIPO_CONEXION)).thenReturn(fichajesList);
 
         //Then
         Assert.assertEquals(horaConexion, null);
 
+    }
+
+    @Test
+    public void givenNullSearchParameters(){
+        Exception exception = null;
+        Date fechaFinal = FECHA_AFTER_CURRENT;
+        Date fechaInicial = null; // We put a null parameter
+        List<Integer> idsEmpleados = new ArrayList<>();
+        idsEmpleados.add(ID_CIA_EMPLEADO1);
+        idsEmpleados.add(ID_CIA_EMPLEADO2);
+        try{
+            fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicial, fechaFinal, idsEmpleados, USER_LOGGED);
+        }catch(Exception e){
+            exception = e;
+        }
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenRepeatedElemntsInList(){
+        Exception exception = null;
+        Date fechaInicial = FECHA_BEFORE_CURRENT;
+        Date fechaFinal = FECHA_AFTER_CURRENT;
+        List<Integer> idsEmpleados = new ArrayList<>();
+        idsEmpleados.add(ID_CIA_EMPLEADO1);
+        idsEmpleados.add(ID_CIA_EMPLEADO1); // Repeated ids
+        try{
+            fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicial, fechaFinal, idsEmpleados, USER_LOGGED);
+        }catch(Exception e){
+            exception = e;
+        }
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenDateBeforeCurrent(){
+        Exception exception = null;
+        Date fechaInicial = FECHA_AFTER_CURRENT; // Date before the current one
+        Date fechaFinal = new Date(System.currentTimeMillis());
+        List<Integer> idsEmpleados = new ArrayList<>();
+        idsEmpleados.add(ID_CIA_EMPLEADO1);
+        idsEmpleados.add(ID_CIA_EMPLEADO2);
+        try{
+            fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicial, fechaFinal, idsEmpleados, USER_LOGGED);
+        }catch(Exception e){
+            exception = e;
+        }
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenInitialDateAfterFinal(){
+        Exception exception = null;
+        Date fechaInicial = FECHA_BEFORE_CURRENT; // Date before the current one by one month
+        Date fechaFinal = new Date(System.currentTimeMillis() - 2*2629746000L); // Date before the current one by two months
+        List<Integer> idsEmpleados = new ArrayList<>();
+        idsEmpleados.add(ID_CIA_EMPLEADO1);
+        idsEmpleados.add(ID_CIA_EMPLEADO2);
+        try{
+            fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicial, fechaFinal, idsEmpleados, USER_LOGGED);
+        }catch(Exception e){
+            exception = e;
+        }
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenValidSearchThenOk(){
+        Exception exception = null;
+        Date fechaInicial = FECHA_BEFORE_CURRENT;
+        Date fechaFinal = FECHA_AFTER_CURRENT;
+        List<Integer> idsEmpleados = new ArrayList<>();
+        idsEmpleados.add(ID_CIA_EMPLEADO1);
+        idsEmpleados.add(ID_CIA_EMPLEADO2);
+        List<AcFichajes> acFichajesList1 = new ArrayList<>();
+        AcFichajes fichaje1 = new AcFichajes();
+
+        fichaje1.setTipoConexion(TIPO_CONEXION);
+        fichaje1.setIdProcedencia(ORIGEN);
+        fichaje1.setHoraFichaje(FECHA_FICHAJE);
+        fichaje1.setTarjeta(TARJETA);
+        fichaje1.setIdCiaUsuario(ID_CIA_EMPLEADO1);
+        acFichajesList1.add(fichaje1);
+        List<AcFichajes> acFichajesList2 = new ArrayList<>();
+        AcFichajes fichaje2 = new AcFichajes();
+
+        fichaje2.setTipoConexion(TIPO_CONEXION);
+        fichaje2.setIdProcedencia(ORIGEN);
+        fichaje2.setHoraFichaje(FECHA_FICHAJE);
+        fichaje2.setTarjeta(TARJETA);
+        fichaje2.setIdCiaUsuario(ID_CIA_EMPLEADO2);
+        acFichajesList2.add(fichaje2);
+
+        when(acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(fechaInicial, fechaFinal, ID_CIA_EMPLEADO1)).thenReturn(acFichajesList1);
+        when(acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(fechaInicial, fechaFinal, ID_CIA_EMPLEADO2)).thenReturn(acFichajesList2);
+        try{
+            fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicial, fechaFinal, idsEmpleados, USER_LOGGED);
+        }catch(Exception e){
+            exception = e;
+        }
+        assert exception == null;
     }
 }

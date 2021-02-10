@@ -198,6 +198,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         if(ValidationService.isDateAfterOrEqualToday(fechaInicio))
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
+        if(ValidationService.isDate1AfterDate2(fechaInicio, fechaFin))
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         if(ValidationService.hasRepeatedElements(idList))
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         for(Integer id : idList){

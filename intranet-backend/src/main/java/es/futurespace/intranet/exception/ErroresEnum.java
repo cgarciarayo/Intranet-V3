@@ -293,7 +293,9 @@ public enum ErroresEnum {
     CARD_NULL("1810","null card"),
     REPEATED_EMPLOYEES_IDS("1811", "Repeated ids in the given list"),
     INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date"),
-    INVALID_SERCH_PARAMETERS("1813", "Some of the search parameters are null");
+    INVALID_SERCH_PARAMETERS("1813", "Some of the search parameters are null"),
+    INIT_DATE_AFTER_FINAL("1814", "Intial date is after final date");
+
 
 
     private final String code;

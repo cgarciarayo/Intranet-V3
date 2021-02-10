@@ -342,7 +342,8 @@ public class FichajesController {
     private ResponseEntity handleException(IntranetException intranetException){
         HttpStatus httpStatus;
         if(intranetException.getErrorKey().equals(ErroresEnum.REPEATED_EMPLOYEES_IDS.getCode()) ||
-                intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_ACTUAL.getCode())) {
+                intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_ACTUAL.getCode()) ||
+            intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_FINAL)) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
                     intranetException.getDefaultMessage())).body(null);

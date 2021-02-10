@@ -92,6 +92,7 @@ const messages = {
     lPauseHours: 'Start Pause',
     lHoursPerWeek: 'Hours Per Week',
     lInitialDate: 'Initial Date',
+    lInitialDateAterFinalDate: 'Initial date can\'t be after final date',
     lInitialHour: 'Initial Hour',
     lInitialMonth: 'Intial Month',
     lIntranetCard: 'Intranet Card',
@@ -462,7 +463,8 @@ const messages = {
     e1810:'null card',
     e1811:'Repeated ids in the given list',
     e1812:'Intial date is after actual date',
-    e1813:'Some of the search parameters are null'
+    e1813:'Some of the search parameters are null',
+    e1814:'Initial date is after the final date',
 }
 
 export default messages

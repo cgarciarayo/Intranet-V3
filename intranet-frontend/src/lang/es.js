@@ -101,6 +101,7 @@ const messages = {
     lHours: 'Horas',
     lHoursPerWeek: 'Núm. Horas Semanales',
     lInitialDate: 'Fecha de Inicio',
+    lInitialDateAterFinalDate: 'Fecha de inicio no puede ser posterior a fecha final',
     lInitialHour: 'Hora de Inicio',
     lInitialMonth: 'Mes de Inicio',
     lIntranetCard: 'Tarjeta Intranet',
@@ -472,8 +473,9 @@ const messages = {
     // ====== Módulo fichajes (1810 - 1899) ======
     e1810:'Tarjeta nula',
     e1811:'Ids repetidos en la lista recibida',
-    e1812:'Fecha Inicial es posterior a la actual',
-    e1813:'Alguno de los parámetros de búsqueda son nulos'
+    e1812:'Fecha inicial es posterior a la actual',
+    e1813:'Alguno de los parámetros de búsqueda son nulos',
+    e1814:'Fecha inicial es posterior a la final',
 }
 
 export default messages
