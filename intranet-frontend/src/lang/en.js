@@ -350,7 +350,14 @@ const messages = {
     e1605:'Alarm already exists',
     e1606:'Thread of alarm is not found',    
     // ====== Calendario (1610 - 1619) ======
-    e1611:'Invalid day',
+    e1610:'Save error',
+    e1611: 'Select a correct type of day and number of hours',
+    e1612: 'Workingday must have at most two days',
+    e1613: 'To insert a special day, there must be a worknigday in that date',
+    e1614: 'To insert a validation day, there must be a worknigday in that date',
+    e1615: 'Only one day can be validation day',
+    e1616: 'Only special days can be deleted',
+    e1617: 'At least one day must be selected',
     // ====== Clientes (1620 - 1629) ======
     e1620:'Client not found',
     e1621:'Client already exists',

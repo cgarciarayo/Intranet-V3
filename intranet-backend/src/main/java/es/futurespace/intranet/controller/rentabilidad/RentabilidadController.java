@@ -1,41 +1,104 @@
 package es.futurespace.intranet.controller.rentabilidad;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
-import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.text.ParseException;
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api")
 public class RentabilidadController {
+
+    @Autowired
+    private RentabilidadService rentabilidadService;
+
+    private final Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
+
+    HttpStatus httpStatus = HttpStatus.OK;
+
+//////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
+//    @GetMapping(value = "/rentabilidad/getValorOferta",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<BigDecimal> getValorOferta(Integer idProyecto) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        BigDecimal valorOferta = rentabilidadService.getEstadosRentabilidaProyecto(idProyecto, userLoggedIn).getValorOferta();
+//        return new ResponseEntity<>(valorOferta, httpStatus);
+//    }
 //
-//    @Autowired
-//    private RentabilidadService rentabilidadService;
+//    @GetMapping(value = "/rentabilidad/getRentMinimaObjetivo",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<BigDecimal> getRentMinObjetivo (Integer idPRoyecto) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        BigDecimal rentMinObjetivo = rentabilidadService.getEstadosRentabilidaProyecto(idPRoyecto, userLoggedIn).getRentabilidadMinimaObjetivo();
+//        return new ResponseEntity<>(rentMinObjetivo, httpStatus);
+//    }
 //
-//    @Autowired
-//    private EjecucionesService ejecucionesService;
+//    @GetMapping(value = "/rentabilidad/getRentInicial",
+//    produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<BigDecimal> getRentInicial (Integer idPRoyecto) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        BigDecimal rentInicial = rentabilidadService.getEstadosRentabilidaProyecto(idPRoyecto, userLoggedIn).getRentabilidadInicial();
+//        return new ResponseEntity<>(rentInicial, httpStatus);
+//    }
 //
-//
-//    @Autowired
-//    private EstadosRentabilidadService estadosRentabilidadService;
-//
-//    private final Logger logError = FsLogManager.getErrorLog();
-//    private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
+//    @GetMapping(value = "/rentabilidad/getRentActualFinal",
+//    produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<BigDecimal> getRentActualFinal (Integer idPRoyecto) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        BigDecimal rentActualfinal = rentabilidadService.getEstadosRentabilidaProyecto(idPRoyecto, userLoggedIn).getRentabilidadActualFinal();
+//        return new ResponseEntity<>(rentActualfinal, httpStatus);
+//    }
+
+    @GetMapping(value = "/rentabilidad/getRentActualFinal",
+    produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<RtEstadosRentabilidad> getEstadoRentabilidad (Integer idPRoyecto) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        validateUser(userLoggedIn);
+        RtEstadosRentabilidad estadosRetnabilidad = rentabilidadService.getEstadosRentabilidaProyecto(idPRoyecto, userLoggedIn);
+        return new ResponseEntity<>(estadosRetnabilidad, httpStatus);
+    }
+
+
+    @PostMapping(value = "/rentabilidad/updateValorOferta",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<BigDecimal> updateValorOferta(Integer idProyecto, BigDecimal valorOferta) throws IntranetException{
+       String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+       validateUser(userLoggedIn);
+       try {
+           BigDecimal updatedValorOferta = rentabilidadService.updateValorOferta(idProyecto, valorOferta, userLoggedIn);
+           return new ResponseEntity<>(updatedValorOferta, httpStatus);
+       } catch (IntranetException e){
+           httpStatus  = HttpStatus.BAD_REQUEST;
+           return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                   e.getDefaultMessage())).body(null);
+       } catch (Exception e){
+           httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+           return new ResponseEntity<>(httpStatus);
+       } finally {
+           log.info("[{}] Response {}", userLoggedIn, httpStatus);
+       }
+    }
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 //
 //    /**
 //     *  Metodo que devuelve las fechas para la tabla de ejecucion cuando se amplia la fecha fin de proyecto.
@@ -53,7 +116,7 @@ public class RentabilidadController {
 //                        HttpStatus.OK))
 //                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
 //    }
-//
+
 //    /**
 //     *  Metodo que devuelve las fechas para la tabla de ejecucion.
 //     *  */
@@ -71,7 +134,8 @@ public class RentabilidadController {
 //    }
 //
 //    /**
-//     * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo.
+//     * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre.
+//     * Tambien devuelve si es padre o hijo.
 //     * Para actualizar la informacion en el caso de que se asigne un nuevo proyecto padre a un proyecto.
 //     * por tanto cambia algo la logica del meotdo anterior ya que aqui no es hijo si el id del padre es disntinto de 0.
 //     * */
@@ -104,7 +168,7 @@ public class RentabilidadController {
 //                        HttpStatus.OK))
 //                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
 //    }
-//
+
 //    /**
 //     * Método que devuelve los costes medios por puesto en función de la fecha inicio del proyecto que lo solicita
 //     * y la fecha de modificación de los costes, de tal manera que aunque varíe el coste de los puestos, se tenga en cuenta
@@ -213,9 +277,9 @@ public class RentabilidadController {
 //                .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
 //    }
 //
-//
+///////////////////////////////////////////TODO///////////////////////////////////////////////////////////////////////////
 //////////////////////////////////// REST RENTABILIDAD ///////////////////////////////////////////////////////////////////
-//
+
 //    /**
 //     * Rest que se lanza para volcar los datos de las IA's en las horas correspondientes del contenedor de rentabilidad.
 //     * Ejemplo de petición sin idsProyectos: http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01
@@ -243,7 +307,7 @@ public class RentabilidadController {
 //        log.info("[{}] {} - restRentabilidadProyectos", trid, RequestMethod.GET);
 //        rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
 //    }
-//
+
 //////////////////////////  CRONS VOLCADO DE DATOS RENTABILIDAD //////////////////////////////////////////////////////////
 //    /**
 //     * Cron que se lanza cada Jueves para volcar los datos de las IA's en las horas correspondientes del contenedor de rentabilidad
@@ -267,4 +331,14 @@ public class RentabilidadController {
 //        rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
 //    }
 
+    /**
+     * Metodo para validar que el usuario persistido no es null
+     * @param userLoggedIn usuario persistido
+     * @throws IntranetException si el usuario persistido es null
+     */
+    public void validateUser(String userLoggedIn) throws IntranetException{
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
 }

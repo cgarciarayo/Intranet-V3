@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,15 +20,18 @@ import java.util.List;
 @Repository
 @Transactional
 public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstadosRentabilidad,Long> {
-/*
+
     //obtiene el estado de rentabiludad de un proyecto por su id
     @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
-    RtEstadosRentabilidad proyectosEstadosRentabilidadByID(@Param("idProyecto") Integer idProyecto);
+    RtEstadosRentabilidad getProyectosEstadosRentabilidadByID(@Param("idProyecto") Integer idProyecto);
 
+/*
+    //Obtiene el valor oferta dado un proyecto
+    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
+    BigDecimal getValorOferta(@Param("idProyecto") Integer idProyecto);
     @Modifying
     @Query(nativeQuery = true, value = "DELETE FROM RT_ESTADOS_RENTABILIDAD WHERE idProyecto = :idProyecto")
     void deleteEstadosRentabilidad(@Param("idProyecto") Integer idProyecto);
-
     //Comentario
     @Modifying
     @Query(nativeQuery = true, value = "INSERT INTO RT_ESTADOS_RENTABILIDAD (idProyecto,valorOferta," +
@@ -66,9 +70,6 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "WHERE r.proyecto.idProyectoPadre.idProyecto = :idPadre")
     List<RtEstadosRentabilidad> getRtEstadosRentHijos(@Param("idPadre") Integer idPadre);
 
-    //Obtiene el valor oferta dado un proyecto
-    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getValorOferta(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto " +
             "AND r.valorOferta IS NOT NULL")

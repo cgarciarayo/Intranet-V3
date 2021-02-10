@@ -1,17 +1,26 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import es.futurespace.intranet.exception.IntranetException;
 
 import java.math.BigDecimal;
-import java.util.List;
-
 
 public interface RentabilidadService {
+
+//////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
+//    BigDecimal getValorOferta(Integer idProyecto, String userLoggedIn) throws IntranetException;
 //
+//    BigDecimal getRentMinObjetivo(Integer idProyecto, String userLoggedIn) throws IntranetException;
 //
+//    BigDecimal getRentInicial(Integer idProyecto, String userLoggedIn) throws IntranetException;
+//
+//    BigDecimal getRentActualFinal(Integer idProyecto, String userLoggedIn) throws IntranetException;
+
+    RtEstadosRentabilidad getEstadosRentabilidaProyecto(Integer idProyecto, String userLoggedIn) throws IntranetException;
+
+    BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException;
+
+
 //    /**
 //     * Método para calcular (ingresos - gastos) del proyecto pasado por parámetro
 //     * @param idP el id del proyecto hijo

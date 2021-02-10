@@ -1,12 +1,14 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.controller.proyectos.ProyectoResource;
+import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 //import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -39,29 +41,121 @@ import java.util.*;
 
 @Service
 public class RentabilidadServiceImpl implements RentabilidadService {
+
+    private final Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
+
+    private static final int rolRT = 1;
+    private static final int rolRC = 2;
+    private static final int rolDirector = 3;
+    private static final int rolRCRT = 5;
+    private static final int rolTodos = 4;
+    private static final int rolAdmin=6;
+    private static final int rolPM_TAM = 7;
+    private int filtroRol;
+
+    private static final int estadoPropuesta = 3;
+    private int estadoProyecto;
+
+    @Autowired
+    RentabilidadService rentabilidadService;
+
+    @Autowired
+    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
+
+    @Autowired
+    private RtEjecucionesRepository rtEjecucionesRepository;
+
+    @Autowired
+    private  ProyectoRepository proyectoRepository;
+
+//////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
+
+//    @Override
+//    public BigDecimal getValorOferta(Integer idProyecto, String userLoggedIn) throws IntranetException {
+//        try{
+//            return rtEstadosRentabilidadRepository.getValorOferta(idProyecto);
+//        } catch (Exception e){
+//            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+//            throw e;
+//        }
+//    }
+
+    @Override
+    public BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException {
+        try{
+            estadoProyecto = proyectoRepository.getIdEstadosProyecto(idProyecto);
+            if (estadoProyecto == estadoPropuesta && (filtroRol == rolRC || filtroRol == rolAdmin)){
+                RtEstadosRentabilidad estadoRentabilidadProyecto = rtEstadosRentabilidadRepository.getProyectosEstadosRentabilidadByID(idProyecto);
+                estadoRentabilidadProyecto.setValorOferta(valorOferta);
+            }
+            return valorOferta;
+        } catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+//    @Override
+//    public BigDecimal getRentMinObjetivo(Integer idProyecto, String userLoggedIn) throws IntranetException{
+//        try{
 //
-//    private static final Logger log = LogManager.getLogger(RentabilidadServiceImpl.class);
-//    private final Logger logError = FsLogManager.getErrorLog();
-//    private static final int rolRT = 1;
-//    private static final int rolRC = 2;
-//    private static final int rolDirector = 3;
-//    private static final int rolRCRT = 5;
-//    private static final int rolTodos = 4;
-//    private static final int rolAdmin=6;
-//    private static final int rolPM_TAM = 7;
-//    private int filtroRol;
+//        } catch (Exception e){
+//            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+//            throw e;
+//        }
+//    }
+//
+//    @Override
+//    public BigDecimal getRentInicial(Integer idProyecto, String userLoggedIn) throws IntranetException{
+//        try{
+//
+//        } catch (Exception e){
+//            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+//            throw e;
+//        }
+//    }
+//
+//    @Override
+//    public BigDecimal getRentActualFinal(Integer idProyecto, String userLoggedIn) throws IntranetException{
+//        try{
+//
+//        } catch (Exception e){
+//            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+//            throw e;
+//        }
+//    }
+
+    /**
+     * Metodo para obtener los datos de la estados de rentabilidad de un proyecto por su id
+     * @param idProyecto - ide del proyecto
+     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
+     */
+    public RtEstadosRentabilidad getEstadosRentabilidaProyecto(Integer idProyecto, String userLoggedIn) {
+        try{
+            String trid = SecurityUtils.getCurrentUserLogin();
+            log.info("[{}] - getDatosAsignarNuevoPadre", trid);
+
+            return rtEstadosRentabilidadRepository.getProyectosEstadosRentabilidadByID(idProyecto);
+        }  catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+//
 //
 //    @Autowired
 //    private EntityManager em;
 //
 //    @Autowired
 //    private EmpleadoRepositoryNOVALE empleadoRepositoryNOVALE;
-//
-//    @Autowired
-//    private RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository;
-//
-//    @Autowired
-//    private RtEjecucionesRepository rtEjecucionesRepository;
 //
 //    @Autowired
 //    private PuestosRepository puestosRepository;
@@ -149,7 +243,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //        log.info("[ingresosMenosGastos]"+"Gastos finales del hijo: "+idProyecto+" son: "+gastos);
 //        return ingresos.subtract(gastos);
 //    }
-//
+
 //    /**
 //     * Método que elimina los datos de Rentabilidad (tablas: RtEstadosRentabilidad y RtEjecuciones) del proyecto
 //     * pasado por parámetro
@@ -163,8 +257,11 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //        rtEjecucionesRepository.deleteEjecucion(idProyecto);
 //    }
 //
-//    public List<RtEstadosRentabilidad>  getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol, List<Integer> seccionesElegidas, Date fInicio, Date fFin, List<Integer> idsProyectos,
-//                                                              List<Integer> idsCliente, List<Integer> idsResponsablesComercial, List<Integer> idsResponsablesTecnicos) {
+//    public List<RtEstadosRentabilidad> getAllConRentabilidad(boolean activos, String userTextFilter, String filtro, int rol,
+//                                                              List<Integer> seccionesElegidas,
+//                                                              Date fInicio, Date fFin, List<Integer> idsProyectos,
+//                                                              List<Integer> idsCliente, List<Integer> idsResponsablesComercial,
+//                                                              List<Integer> idsResponsablesTecnicos) {
 //        String trid = SecurityUtils.getCurrentUserLogin();
 //        log.info("[{}] - getAllConRentabilidad", trid);
 //

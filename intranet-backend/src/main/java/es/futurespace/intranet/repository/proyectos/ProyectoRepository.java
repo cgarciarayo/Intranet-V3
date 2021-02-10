@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -92,5 +93,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = 0")
     public PrProyectos getProyecto0();
 
+    @Query(value = "SELECT ep FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
+    public Integer getIdEstadosProyecto(@Param("idEstadoProyecto") Integer idProyecto);
 }
 
