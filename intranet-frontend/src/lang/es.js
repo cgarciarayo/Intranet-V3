@@ -138,6 +138,7 @@ const messages = {
     lPassword: 'Contraseña',
     lPauseHours: 'Inicio Pausa',
     lPauseTime: 'Tiempo de pausa',
+    lPeriod: 'Período',
     lPeriodicAlarm: 'Periódica',
     lPeriodicity: 'Periodicidad',
     lPendingDays: 'Dias pendientes de ',

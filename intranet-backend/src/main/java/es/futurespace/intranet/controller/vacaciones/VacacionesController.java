@@ -557,7 +557,7 @@ public class VacacionesController {
         }
     }
 
-    @GetMapping(value = "/vacaciones/validacionManager",
+    @GetMapping(value = "/vacaciones/validacionVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcSolicitudesVacaciones>> getValidateByManager() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -594,7 +594,7 @@ public class VacacionesController {
         }
     }
 
-    @GetMapping(value = "/vacaciones/validacionRRHH",
+    @GetMapping(value = "/vacaciones/validacionVacacionesRRHH",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcSolicitudesVacaciones>> getValidateByRRHH() {
         HttpStatus httpStatus = HttpStatus.OK;

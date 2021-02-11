@@ -8,6 +8,8 @@ export const vacacionesService = {
     getConsumedVacations,
     getVacationCalendar,
     getValidateByPL,
+    getValidateByManager,
+    getValidateByRRHH,
 }
 function saveRequests (peticionesList) {
     return AXIOS({
@@ -80,6 +82,28 @@ function getValidateByPL () {
   return AXIOS({
       method: 'get',
       url: '/api/vacaciones/validacionVacaciones',
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+
+function getValidateByManager () {
+  return AXIOS({
+      method: 'get',
+      url: '/api/vacaciones/validacionVacacionesManager',
+      headers: {
+          'Content-Type': 'application/json',
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+
+function getValidateByRRHH () {
+  return AXIOS({
+      method: 'get',
+      url: '/api/vacaciones/validacionVacacionesRRHH',
       headers: {
           'Content-Type': 'application/json',
           Authorization: sessionStorage.getItem('token')
