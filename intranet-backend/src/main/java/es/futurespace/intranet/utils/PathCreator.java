@@ -1,14 +1,17 @@
 package es.futurespace.intranet.utils;
 
+import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.entity.proyectos.PrPedido;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.Logger;
 
+import javax.inject.Inject;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -41,25 +44,22 @@ public class PathCreator {
      * /@param proyectoEnBDD
      * /@param ofertasRepository
      */
-    public static void updatePath(PrProyectos proyectoNuevo, PrProyectos proyectoEnBDD, OfertasRepository ofertasRepository) throws Exception {
+    public static void updatePath(PrProyectos proyectoNuevo, PrProyectos proyectoEnBDD, OfertasRepository ofertasRepository, ClienteRepository clienteRepository) throws Exception {
+        CltClientes clienteNuevo=clienteRepository.findByIdCliente(proyectoNuevo.getCliente());
+        CltClientes clienteBDD=clienteRepository.findByIdCliente(proyectoEnBDD.getCliente());
 
-        log.debug("Iniciada actualización de la oferta.");
-
-        //String srcUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + BARRA;
-        //String desUrl = DIRECTORIO_RAIZ + BARRA + proyectoNuevo.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoNuevo.getCliente().getNombre() + BARRA + proyectoNuevo.getIdProyecto() + "-" + proyectoNuevo.getNombre() + BARRA;
-        //String updUrl = DIRECTORIO_RAIZ + BARRA + proyectoEnBDD.getCliente().getNombre().toUpperCase().charAt(0) + BARRA + proyectoEnBDD.getCliente().getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + "_HC" + BARRA;
+        String srcUrl = DIRECTORIO_RAIZ + BARRA + clienteBDD.getNombre().toUpperCase().charAt(0) + BARRA + clienteBDD.getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + BARRA;
+        String desUrl = DIRECTORIO_RAIZ + BARRA + clienteNuevo.getNombre().toUpperCase().charAt(0) + BARRA + clienteNuevo.getNombre() + BARRA + proyectoNuevo.getIdProyecto() + "-" + proyectoNuevo.getNombre() + BARRA;
+        String updUrl = DIRECTORIO_RAIZ + BARRA + clienteBDD.getNombre().toUpperCase().charAt(0) + BARRA + clienteBDD.getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + "_HC" + BARRA;
 
         File carpetaProyectoAntiguo;
         File carpetaProyectoNuevo;
 
         //Si ha cambiado el cliente del proyecto, movemos la ruta de la oferta
-        //if (!proyectoNuevo.getCliente().getIdCliente().equals(proyectoEnBDD.getCliente().getIdCliente())) {
+        if (!proyectoNuevo.getCliente().equals(proyectoEnBDD.getCliente())) {
             try {
-                //carpetaProyectoAntiguo = new File(srcUrl);
-                //carpetaProyectoNuevo = new File(desUrl);
-                //esta variable nos cambia el nombre de la carpeta a XXXX-ABCDE_H
-                //log.debug("FILE carpetaProyectoAntiguo:\t{}", carpetaProyectoAntiguo);
-                //log.debug("FILE carpetaProyectoNuevo:\t{}", carpetaProyectoNuevo);
+                carpetaProyectoAntiguo = new File(srcUrl);
+                carpetaProyectoNuevo = new File(desUrl);
             } catch (NullPointerException npe) {
                 log.error("NullPointerException - Error al crear el fichero: \t", npe);
                 logError.error("NullPointerException - Error al crear el fichero: \t ", npe);
@@ -70,38 +70,27 @@ public class PathCreator {
                 throw iae;
             }
 
-        // if (!carpetaProyectoNuevo.exists()) {
-        //     carpetaProyectoNuevo.mkdirs();
-        // }
-        // if (!carpetaProyectoAntiguo.exists()) {
-        //     carpetaProyectoAntiguo.mkdirs();
-        // }
-
-        //FileUtils.copyDirectory(carpetaProyectoAntiguo, carpetaProyectoNuevo);
-        //if (carpetaProyectoAntiguo.renameTo(new File(updUrl))) {
-        //    log.debug("Creada copia de seguridad en: \t{} ", carpetaProyectoAntiguo.getAbsolutePath());
-        //}
-        //log.debug("Copiada la carpeta {} en {}.", srcUrl, desUrl);
+        if (!carpetaProyectoNuevo.exists()) {
+            carpetaProyectoNuevo.mkdirs();
+        }
+        if (!carpetaProyectoAntiguo.exists()) {
+            carpetaProyectoAntiguo.mkdirs();
+        }
+        FileUtils.copyDirectory(carpetaProyectoAntiguo, carpetaProyectoNuevo);
 
         List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getIdProyecto());
-        //String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
+        String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
         String separador = Pattern.quote(BARRA);
         String atomicBarra = BARRA;
-
-        /* Control temporal anyadido ya que al haber rutas mal formadas (nulas) puede dar error.
-         * Despues de la migracion no deberia hacer falta. */
 
         for (Ofertas o : oferta) {
             if (o.getURL() != null) {
                 String[] aux = o.getURL().split(separador);
-                //String auxUrl = urlNueva + atomicBarra + aux[aux.length - 3] + atomicBarra + aux[aux.length - 2] + atomicBarra + aux[aux.length - 1];
-                //log.debug("Guardado en BBDD la url NUEVA a la oferta modificada: " + auxUrl);
-                //ofertasRepository.actualizarUrlOfertaPorIdOferta(o.getIdOferta(), auxUrl);
-            } else {
-                log.debug("Se está intentando mover una oferta que no existe en BBDD (sin ruta asiganada): " + o.toString());
+                String auxUrl = urlNueva + atomicBarra + aux[aux.length - 3] + atomicBarra + aux[aux.length - 2] + atomicBarra + aux[aux.length - 1];
+                ofertasRepository.actualizarUrlOfertaPorIdOferta(o.getIdOferta(), auxUrl);
             }
         }
-        //}
+        }
     }
 
     /**

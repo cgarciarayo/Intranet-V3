@@ -24,17 +24,17 @@ public interface ProyectoService {
      * @param estadoActualProyecto - entero que contiene el id del estado
      * @return List<Integer>
      */
-    List<Integer> getSiguienteEstadoByEstadoActual(int estadoActualProyecto,String usserLoggedIn);
+    List<Integer> getSiguienteEstadoByEstadoActual(Integer estadoActualProyecto,String usserLoggedIn) throws IntranetException;
 
     /** Comprueba si el proyecto tiene analistas o han imputado analistas al proyecto
      * @param idProyecto id del proyecto
      * @param idsAnalistas lista de ids de los puestos de analistas
      * @return boolean que indica si contiene los puestos o no
      * */
-    boolean projectWithAnalysts(Integer idProyecto, List<Integer> idsAnalistas,String usserLoggedIn);
+    boolean projectWithAnalysts(Integer idProyecto, List<Integer> idsAnalistas,String usserLoggedIn) throws IntranetException;
 
     /** Crea el bean con los datos de guardado de proyecto extrayendolos de la request que llega del front*/
-    PanelProyectoDTO createDTO (HttpServletRequest request);
+    //PanelProyectoDTO createDTO (HttpServletRequest request,String userLoggedIn);
 
     /** Este metodo crea el correo que se le envia a sistemas para solicitar la creacion de carpetas (Gestor Documental) */
     List <Mail> CrearCorreoGestorDocumental(PanelProyectoDTO proyectoDTO,String usserLoggedIn ) throws IntranetException;
@@ -44,14 +44,14 @@ public interface ProyectoService {
 
 
     /** Este metodo se utiliza para devolver al front informacion de los proyectos Padre-Hijo (Como puede ser fechas o IDs) */
-    JSONObject getProjectFamilyInfo(PrProyectos proyecto,String usserLoggedIn);
+    JSONObject getProjectFamilyInfo(PrProyectos proyecto,String usserLoggedIn) throws IntranetException;
 
     /**
      *  Devuelve el proyecto por id
      * @param idProyecto id del proyecto
      * @return devuelve el proyecto
      */
-    PrProyectos findById(Integer idProyecto,String usserLoggedIn);
+    PrProyectos findById(Integer idProyecto,String usserLoggedIn) throws IntranetException;
 
     /**
      *  Creamos un DTO para devolver todos los datos necesario para la edicion del panel de proyecto

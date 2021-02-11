@@ -209,34 +209,22 @@ public class PrProyectos {
         this.lugar = lugar;
     }
 
-    public String getObservaciones() {
-        return observaciones;
-    }
+    public String getObservaciones() { return observaciones; }
 
-    public void setObservaciones(String observaciones) {
-        this.observaciones = observaciones;
-    }
+    public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
 
-    public Integer getTipoproyecto() {
-        return idTipoProyecto;
-    }
+    public Integer getTipoproyecto() { return idTipoProyecto; }
 
-    public Integer getUnidadEjecucion() {
-        return idUnidadEjecucion;
-    }
+    public Integer getUnidadEjecucion() { return idUnidadEjecucion; }
 
     public Integer getIdProyectoPadre() { return idProyectoPadre; }
 
-    public void setTipoproyecto(Integer idTipoProyecto) {
-        this.idTipoProyecto = idTipoProyecto;
-    }
+    public void setTipoproyecto(Integer idTipoProyecto) { this.idTipoProyecto = idTipoProyecto; }
 
-    public void setProyectopadre(Integer idProyectoPadre) {
-        this.idProyectoPadre = idProyectoPadre;
-    }
+    public void setProyectopadre(Integer idProyectoPadre) { this.idProyectoPadre = idProyectoPadre; }
 
-    public void setUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) {
-        this.unidadEjecucion = unidadEjecucion;
+    public void setUnidadEjecucion(Integer unidadEjecucion) {
+        this.idUnidadEjecucion = unidadEjecucion;
     }
 
     public Integer getCliente() {

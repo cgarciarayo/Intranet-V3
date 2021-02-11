@@ -323,7 +323,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             if(idProyecto == null){
                 log.error("[{}] idProyecto is null. Throwing {}",
                         userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.ID_PROJECT_NULL);
+                throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
             }
 
             if(fechaAlta == null){

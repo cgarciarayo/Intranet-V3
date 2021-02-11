@@ -14,7 +14,7 @@ import java.util.Map;
 public class PanelProyectoDTO {
 
     @JsonProperty("equipo")
-    private Map<String, List<String>> equipo;
+    private Map<String, List<Integer>> equipo;
 
     @JsonProperty("equipoJson")
     private String equipoJson;
@@ -83,7 +83,7 @@ public class PanelProyectoDTO {
     @JsonProperty("projectWithAnalysts")
     private boolean projectWithAnalysts;
 
-    public PanelProyectoDTO(Map<String, List<String>> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
+    public PanelProyectoDTO(Map<String, List<Integer>> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
                             List<Ofertas> ofertasNuevas, PrProyectos proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<Integer> pedidosAEliminar,
                             List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
                             List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
@@ -131,13 +131,9 @@ public class PanelProyectoDTO {
         this.equipoJson = equipoJson;
     }
 
-    public Map<String, List<String>> getEquipo() {
-        return equipo;
-    }
+    public Map<String, List<Integer>> getEquipo() { return equipo; }
 
-    public void setEquipo(Map<String, List<String>> equipo) {
-        this.equipo = equipo;
-    }
+    public void setEquipo(Map<String, List<Integer>> equipo) { this.equipo = equipo; }
 
     public List<Integer> getOfertasABorrar() {
         return ofertasABorrar;

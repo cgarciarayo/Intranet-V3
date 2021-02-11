@@ -104,7 +104,7 @@ public class OfertasServiceImpl implements OfertasService {
     public List<Ofertas> findByProyecto(Integer id, String userLoggedIn) throws IntranetException {
         try{
             if (id == null) {
-                throw new IntranetException(ErroresEnum.ID_PROJECT_NULL);
+                throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
             }
             List<Ofertas> ofertas = ofertasRepository.findByProyecto(id);
             log.debug("Número de ofertas asociadas al proyecto: {}", ofertas.size());

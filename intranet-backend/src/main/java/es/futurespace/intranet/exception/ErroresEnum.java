@@ -45,14 +45,13 @@ public enum ErroresEnum {
 
     //Modulo Proyectos (1300 - 1399)
     INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
-    INVALID_CLIENT_ID("1301","Código de Cliente no válido"),
+    INVALID_CLIENT_ID("1301","Invalid Client"),
     INVALID_CLIENT_PM_TAM("1302","Código de Cliente existente pero el usuario no es PM ni TAM de dicho Cliente"),
     NOT_PROJECTS_FOUNDS("1303","No se han encontrado proyectos que cumplan los filtros de busqueda"),
     NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
     PROJECT_OFERTA_GENERAL_ERROR("1305","Se ha encontrado un error durante el guardado de las ofertas"),
     PROJECT_OFERTA_LOGGED_USER_ERROR("1306","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
             " perteneciente al proyecto. Error EmEmpleados logeado"),
-    ID_PROJECT_NULL("1307","Id del proyecto no puede ser nulo"),
     N_OFERTA_NOT_NULL("1308","NOferta no puede ser nulo"),
     N_VERSION_NOT_NULL("1309","NVersion no puede ser nulo"),
     N_REVISION_NOT_NULL("1310","NRevision no puede ser nulo"),
@@ -63,6 +62,13 @@ public enum ErroresEnum {
     FECHA_INICIO_NULL("1315","null start date"),
     FECHA_FIN_NULL("1316","null end date"),
     DEDICACION_NULL("1317","null percentage of dedication"),
+    CNFLICT_ERROR("1318","There are conflicts between proyects"),
+    CLIENT_NULL("1319", "Cliente must not be null"),
+    PLACE_NULL("1320", "Place must not be null"),
+    DOCUMENTAL_GESTOR_TYPE_NULL("1321","Documental gestor type null"),
+    TAM_EMPLOYEE_NOT_VALID("1322","TAM Employee not valid"),
+    PM_EMPLOYEE_NOT_VALID("1323","PM Employee not valid"),
+
 
     InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
     InvalidClientId("1301","Código de Cliente no válido"),

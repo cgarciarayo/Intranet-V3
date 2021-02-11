@@ -197,7 +197,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<Integer> findAllIdCiaManagersActive();
 
 
-  ///////////////////////////////////////////// EQUIPO DE TRABAJO \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+  ///////////////////////////////////////////// Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
           "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idEquipoTrabajo IN(:idEquipostrabajo))")
   List<EmEmpleados> findEmpleadosfromWorkTeam(@Param("idEquipostrabajo") List<Integer> idEquipostrabajo);
@@ -205,5 +205,15 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager AND e.fechaBajaCia is NULL " +
           "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" )
   List<Integer> findIdCiaEmpleadoByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
+
+  @Query(value = "SELECT e FROM EmEmpleados e " +
+          "WHERE e.idCiaEmpleado IN (SELECT DISTINCT cli.idCiaEmpleadoTAM FROM CltClientes cli " +
+          "WHERE cli.idCliente IN (SELECT DISTINCT p.idCliente FROM PrProyectos p WHERE p.idProyecto= :idProyecto ) )" )
+  List<EmEmpleados> getTAMProyecto(@Param("idProyecto") Integer idProyecto);
+
+  @Query(value = "SELECT e FROM EmEmpleados e " +
+          "WHERE e.idCiaEmpleado IN (SELECT DISTINCT ue.idCiaPM  FROM  CtUnidadesEjecucion ue WHERE ue.idUnidadEjecucion IN" +
+          " (SELECT DISTINCT p.idUnidadEjecucion FROM PrProyectos p WHERE p.idProyecto = :idProyecto))" )
+  List<EmEmpleados> getPMProyecto (@Param("idProyecto") Integer idProyecto);
 
 }
