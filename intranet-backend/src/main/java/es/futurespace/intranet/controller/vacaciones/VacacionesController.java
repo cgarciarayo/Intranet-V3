@@ -381,14 +381,24 @@ public class VacacionesController {
         }
         return null;
     }
-    /* /*********** INFORME DE PL **********/
+    /**
+     *
+     * @param periodo Rango de fechas que se desea consultar
+     * @param idsCiaEmpleados identificador interno de los empleados
+     * @param idsProyectos id proyectos si la consulta fue hecha por proyecto
+     * @param estadoDevacacionesAbreviado estados devacaciones ej: rechazado, pendiente...
+     * @return mapa serializado con el resultado
+     * @throws IntranetException
+     */
     @GetMapping(value = "/consulta/getPeticionesVacacionesPL",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> getPeticionesVacacionesPLString(@RequestParam String periodo, @RequestParam List<Integer> idsEmpleados,
-                                                                  @RequestParam List<Integer> idsProyectos, @RequestParam char estadoAbrev) throws IntranetException {
+    public ResponseEntity<String> getPeticionesVacacionesPLString(@RequestParam String periodo, @RequestParam List<Integer> idsCiaEmpleados,
+                                                                  @RequestParam List<Integer> idsProyectos, @RequestParam char estadoDevacacionesAbreviado) throws IntranetException {
 
         //Si el usuario logueado no tiene rol de admin, devuelve error acceso denegado
-        Integer userLoggedIn = SecurityUtils.getCurrentUserUidCia();
+        Integer userLoggedInCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedName = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
 
         if ((!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.ADMIN) &&  !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.JEFE_PROYECTO)) &&  !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.VALIDADOR)) {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
@@ -398,22 +408,49 @@ public class VacacionesController {
 
         if (null == fechas[0] || null == fechas[1])
             return null;
+        Date fechaInicio = Date.valueOf(fechas[0]);
+        Date fechaFin = Date.valueOf(fechas[1]);
 
-        if(idsProyectos.isEmpty()){
+        List<VcSolicitudesVacaciones> peticiones = new ArrayList<>();
+        List<Long> idsEstados = vacacionesService.getIdsEstadosDeVacaciones(estadoDevacacionesAbreviado);
+        /**
+         * Acontinuacion se evaluaran las tres casuisticas existentes 1) cuando se realiza una consulta por
+         * id empleado 2) Cuando se realiza una consutla por proyecto 3) cuando se realiza
+         * una consulta sin proyecto y sin emplados
+         */
+        try {
+            if (!idsCiaEmpleados.isEmpty()) {
+                log.info("Requiest vacations by employees findPeticionesByDateAndByEmployees, by user {}", userLoggedInCia);
+                peticiones.addAll(vacacionesService.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados, userLoggedName));
+
+            } else if (!idsProyectos.isEmpty()) {
+                log.info("Requiest vacations by employees findPeticionesByDateAndByEmployees, by user {}", userLoggedInCia);
+                peticiones.addAll(vacacionesService.findPeticionesByProjectID(fechaInicio, fechaFin, idsProyectos, idsEstados, userLoggedName));
+            }
             // todos los proyectos de los que soy PL
-            idsProyectos = equiposTrabajoService.findByIdEmpleado(userLoggedIn,Date.valueOf(fechas[0]));
-            List<PrEquiposTrabajo> pe = equiposTrabajoService.findById(idsProyectos,SecurityUtils.getCurrentUserLogin());
+            List<PrEquiposTrabajo> pe = equiposTrabajoService.findById(idsProyectos, SecurityUtils.getCurrentUserLogin());
 
-            List<VcSolicitudesVacaciones> peticiones = vacacionesService.getPeticionesVacacionesPL(periodo, idsEmpleados, idsProyectos, estadoAbrev);
 
             if (!peticiones.isEmpty()) {
                 return new ResponseEntity<>(String.valueOf(vacacionesService.serializaPeticionVacacionesPL(peticiones, pe, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]))), HttpStatus.OK);
             }
+        }catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
 
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedName, httpStatus);
         }
+
         return null;
     }
-
 
     @GetMapping(value = "/consulta/getPeticionesVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)

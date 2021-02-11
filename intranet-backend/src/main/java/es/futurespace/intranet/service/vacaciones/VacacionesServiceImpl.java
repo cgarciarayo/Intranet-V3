@@ -227,6 +227,22 @@ public class VacacionesServiceImpl implements VacacionesService {
         return peticionesVacaciones;
     }
 
+
+    /*Consutla generica usada por Project Lider, usada en consutlas por projectLider*/
+    @Override
+    public List<VcSolicitudesVacaciones> findPeticionesByProjectID(Date fechaInicio, Date fechaFin, List<Integer> idsProyecto, List<Long> idsEstados, String userLoggedIn) {
+
+        List<VcSolicitudesVacaciones> peticionesVacaciones = new ArrayList<>();
+        try{
+            peticionesVacaciones =  solicitudesVacacionesProyectoRepository.getVacationByProjectID(fechaInicio, fechaFin, idsProyecto,idsEstados);
+        }catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return peticionesVacaciones;
+    }
+
     @Override
     public List<VcSolicitudesVacaciones> findAllPeticionesOfAllEmployeesByDate(Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
         List<VcSolicitudesVacaciones> peticionesVacaciones = new ArrayList<>();

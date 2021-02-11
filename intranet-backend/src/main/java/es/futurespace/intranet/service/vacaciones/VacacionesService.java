@@ -62,6 +62,9 @@ public interface VacacionesService {
 
     List<Long> getIdsEstadosDeVacaciones(char estadoDevacacionesAbreviado);
 
+    /*Consutla generica usada por Project Lider, usada en consutlas por projectLider*/
+    List<VcSolicitudesVacaciones> findPeticionesByProjectID(Date fechaInicio, Date fechaFin, List<Integer> idsProyecto, List<Long> idsEstados, String userLoggedIn);
+
 
     /*
     Metodos Validacion de vacaciones
