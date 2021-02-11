@@ -275,7 +275,7 @@ export default {
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
       this.selectedEmpleados = empleados
-      for(let emp of empleados) {// Get all elements except the last
+      for(let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
       }
       console.log(this.selectedEmpleados)
