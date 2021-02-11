@@ -27,6 +27,7 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.sql.Date;
+import java.util.Map;
 
 
 import static org.mockito.Mockito.when;
@@ -124,7 +125,7 @@ public class VacacionesServiceImplTest {
     public void testGetValidateByRRHH() throws ParseException, IntranetException {
 
         VacacionesController vc = new VacacionesController();
-        ResponseEntity<List<VcSolicitudesVacaciones>> listResponseEntity = vc.getValidateByRRHH();
+        ResponseEntity<Map<Integer, List<VcSolicitudesVacaciones>>> listResponseEntity = vc.getValidateByRRHH();
 
     }
 
@@ -132,8 +133,9 @@ public class VacacionesServiceImplTest {
     public void testSetHollidaysValidated() throws ParseException, IntranetException {
 
         VacacionesController vc = new VacacionesController();
-        Integer idSolicitudesVacaciones = 123;
-        ResponseEntity<Boolean> listResponseEntity = vc.setHollidaysValidated(idSolicitudesVacaciones);
+        Integer idSolicitudesVacaciones = 3254;
+        Integer idProyecto = null;
+        ResponseEntity<Boolean> listResponseEntity = vc.setHollidaysValidated(idSolicitudesVacaciones,idProyecto);
 
     }
 
@@ -141,7 +143,7 @@ public class VacacionesServiceImplTest {
     public void testSetHollidaysRejected() throws ParseException, IntranetException {
 
         VacacionesController vc = new VacacionesController();
-        Integer idSolicitudesVacaciones = 123;
+        Integer idSolicitudesVacaciones = 3254;
         String motivo = "prueba rechazo";
         ResponseEntity<Boolean> listResponseEntity = vc.setHollidaysRejected(idSolicitudesVacaciones, motivo);
 

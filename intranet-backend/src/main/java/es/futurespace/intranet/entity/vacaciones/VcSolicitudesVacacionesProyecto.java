@@ -31,6 +31,14 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
             referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
+    @Column(name= "idEstadoVacaciones")
+    private Integer idEstadoVacaciones;
+
+    @ManyToOne
+    @JoinColumn(name = "idEstadoVacaciones",
+            referencedColumnName = "idEstadoVacaciones", insertable = false, updatable = false)
+    private CtEstadosVacaciones estadoVacaciones;
+
 
     public Integer getIdSolicitudVacacionesProyecto() {
         return idSolicitudVacacionesProyecto;
@@ -56,17 +64,25 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
         this.idProyecto = idProyecto;
     }
 
+    public Integer getIdEstadoVacaciones() {
+        return idEstadoVacaciones;
+    }
+
+    public void setIdEstadoVacaciones(Integer idEstadoVacaciones) {
+        this.idEstadoVacaciones = idEstadoVacaciones;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacacionesProyecto that = (VcSolicitudesVacacionesProyecto) o;
-        return idSolicitudVacacionesProyecto.equals(that.idSolicitudVacacionesProyecto) && idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && Objects.equals(solicitudVacaciones, that.solicitudVacaciones) && idProyecto.equals(that.idProyecto) && Objects.equals(proyecto, that.proyecto);
+        return idSolicitudVacacionesProyecto.equals(that.idSolicitudVacacionesProyecto) && idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && Objects.equals(solicitudVacaciones, that.solicitudVacaciones) && idProyecto.equals(that.idProyecto) && Objects.equals(proyecto, that.proyecto) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudVacacionesProyecto, idSolicitudVacaciones, solicitudVacaciones, idProyecto, proyecto);
+        return Objects.hash(idSolicitudVacacionesProyecto, idSolicitudVacaciones, solicitudVacaciones, idProyecto, proyecto, idEstadoVacaciones, idEstadoVacaciones);
     }
 
     @Override
@@ -77,6 +93,8 @@ public class VcSolicitudesVacacionesProyecto implements Serializable {
                 ", solicitudVacaciones=" + solicitudVacaciones +
                 ", idProyecto=" + idProyecto +
                 ", proyecto=" + proyecto +
+                ", idEstadoVacaciones=" + idEstadoVacaciones +
+                ", estadoVacaciones=" + estadoVacaciones +
                 '}';
     }
 }

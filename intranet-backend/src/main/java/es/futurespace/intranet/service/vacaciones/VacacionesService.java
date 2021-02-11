@@ -87,5 +87,5 @@ public interface VacacionesService {
 
     VcSolicitudesVacaciones getSolicitudesVacaciones(Integer idSolicitudesVacaciones);
 
-    boolean todoValidadoPL(Integer idSolicitudesVacaciones);
+    boolean todoValidadoPL(Integer idSolicitudesVacaciones, Integer idProyecto);
 }

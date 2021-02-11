@@ -999,18 +999,21 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public boolean todoValidadoPL(Integer idSolicitudesVacaciones) {
+    public boolean todoValidadoPL(Integer idSolicitudesVacaciones, Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getSolicitudesVacaciones", userLoggedIn);
 
         try {
-            boolean todoValidado = false;
+            boolean todoValidado = true;
+            solicitudesVacacionesRepository.updateEstadoSolicitudesProyecto(idSolicitudesVacaciones, idProyecto, 11);
 
-            solicitudesVacacionesRepository.deleteSolicitudesProyecto(idSolicitudesVacaciones, SecurityUtils.getCurrentUserUidCia());
-
-            List<Integer> proyectos = solicitudesVacacionesRepository.findProyectosPorSolicitudes(idSolicitudesVacaciones);
-            if(proyectos==null || proyectos.size()==0)
-                todoValidado=true;
+            List<Integer> estados = solicitudesVacacionesRepository.findEstadosPorSolicitudes(idSolicitudesVacaciones);
+            if(estados!=null){
+                for (Integer est: estados){
+                    if (est==10)
+                        todoValidado=false;
+                }
+            }
             return todoValidado;
         }
         catch (Exception e){

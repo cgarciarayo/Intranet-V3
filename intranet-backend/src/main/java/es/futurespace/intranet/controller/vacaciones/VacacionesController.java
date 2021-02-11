@@ -27,7 +27,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.sql.Date;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * REST controller for managing EM_PETICIONES_VACACIONES.
@@ -633,7 +635,7 @@ public class VacacionesController {
 
     @GetMapping(value = "/vacaciones/validacionVacacionesRRHH",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getValidateByRRHH() {
+    public ResponseEntity<Map<Integer, List<VcSolicitudesVacaciones>>> getValidateByRRHH() {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -646,9 +648,46 @@ public class VacacionesController {
             }
             List<VcSolicitudesVacaciones> result = vacacionesService.getValidateByRRHH();
 
+
+            List<VcSolicitudesVacaciones> listaEstado10 = new ArrayList<VcSolicitudesVacaciones>();
+            List<VcSolicitudesVacaciones> listaEstado11 = new ArrayList<VcSolicitudesVacaciones>();
+            List<VcSolicitudesVacaciones> listaEstado12 = new ArrayList<VcSolicitudesVacaciones>();
+            List<VcSolicitudesVacaciones> listaEstado16 = new ArrayList<VcSolicitudesVacaciones>();
+            List<VcSolicitudesVacaciones> listaEstado18 = new ArrayList<VcSolicitudesVacaciones>();
+
+            for (VcSolicitudesVacaciones vc : result) {
+                if (vc!=null && vc.getIdEstadoVacaciones()!=null){
+                    Integer estado = vc.getIdEstadoVacaciones();
+
+                    switch (estado){
+                        case 10:
+                            listaEstado10.add(vc);
+                            break;
+                        case 11:
+                            listaEstado11.add(vc);
+                            break;
+                        case 12:
+                            listaEstado12.add(vc);
+                            break;
+                        case 16:
+                            listaEstado16.add(vc);
+                            break;
+                        case 18:
+                            listaEstado18.add(vc);
+                            break;
+                    }
+                }
+            }
+            Map<Integer, List<VcSolicitudesVacaciones>> mapResult = new HashMap<Integer, List<VcSolicitudesVacaciones>>();
+            mapResult.put(10,listaEstado10);
+            mapResult.put(11,listaEstado11);
+            mapResult.put(12,listaEstado12);
+            mapResult.put(16,listaEstado16);
+            mapResult.put(18,listaEstado18);
+
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME))
-                    .body(result);
+                    .body(mapResult);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
@@ -667,7 +706,7 @@ public class VacacionesController {
 
     @PutMapping(value = "/vacaciones/validar/{idSolicitudVacaciones}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Boolean> setHollidaysValidated(@PathVariable Integer idSolicitudesVacaciones) {
+    public ResponseEntity<Boolean> setHollidaysValidated(@PathVariable Integer idSolicitudesVacaciones, @PathVariable Integer idProyecto) {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -679,7 +718,7 @@ public class VacacionesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            Integer idEstadoVacaciones = getEstadoValidado(idSolicitudesVacaciones);
+            Integer idEstadoVacaciones = getEstadoValidado(idSolicitudesVacaciones, idProyecto);
             Boolean result = vacacionesService.setHollidaysValidated(idSolicitudesVacaciones, idEstadoVacaciones, SecurityUtils.getCurrentUserUidCia());
 
             return ResponseEntity.ok()
@@ -737,7 +776,7 @@ public class VacacionesController {
         }
     }
 
-    private Integer getEstadoValidado(Integer idSolicitudesVacaciones) {
+    private Integer getEstadoValidado(Integer idSolicitudesVacaciones, Integer idProyecto) {
         Integer nuevoEstado = EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones();
 
         VcSolicitudesVacaciones emSolicitudesVacaciones = vacacionesService.getSolicitudesVacaciones(idSolicitudesVacaciones);
@@ -745,7 +784,7 @@ public class VacacionesController {
 
         if(EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones().equals(anteriorEstado)) {
             //Comprobación que todos los PL han validado las vacaciones
-            boolean todoValidado = vacacionesService.todoValidadoPL(idSolicitudesVacaciones);
+            boolean todoValidado = vacacionesService.todoValidadoPL(idSolicitudesVacaciones, idProyecto);
             if(todoValidado)
                 nuevoEstado = EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones();
         }

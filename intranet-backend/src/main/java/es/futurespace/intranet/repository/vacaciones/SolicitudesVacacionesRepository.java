@@ -44,24 +44,27 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     List<VcSolicitudesVacaciones> findSolicitudesPorPL(@Param("idCiaPL")Integer idCiaPL);
 
 
-    @Query(value = "SELECT em from VcSolicitudesVacaciones em WHERE em.idEstadoVacaciones IN (10,11,12,16,18) " +
-            "GROUP BY em.idEstadoVacaciones " +
-            "ORDER BY em.fechaAlta desc, em.fechaInicio")
+    @Query(value = "SELECT vc from VcSolicitudesVacaciones vc WHERE vc.idEstadoVacaciones IN (10,11,12,16,18) " +
+            "ORDER BY vc.fechaAlta desc, vc.fechaInicio")
     List<VcSolicitudesVacaciones> findSolicitudesPorRRHH();
-
-    @Query(value = "DELETE from VcSolicitudesVacacionesProyecto vc WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones " +
-        "AND vc.idProyecto IN (SELECT pr.idProyecto FROM PrProyectos pr WHERE pr.idResponsablePR = :idCiaPL)")
-    void deleteSolicitudesProyecto(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones, @Param("idCiaPL") Integer idCiaPL);
-
-    @Query(value = "SELECT vc.idProyecto from VcSolicitudesVacacionesProyecto vc WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones ")
-    List<Integer> findProyectosPorSolicitudes(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones);
 
     @Modifying
     @Transactional
-    @Query(value = "UPDATE VcSolicitudesVacaciones em SET em.descripcion = :descripcion, " +
-            "em.idEstadoVacaciones = :idEstadoVacaciones, " +
-            "em.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE em.idSolicitudVacaciones = :idSolicitudesVacaciones")
+    @Query(value = "UPDATE VcSolicitudesVacacionesProyecto vc SET vc.idEstadoVacaciones = :idEstadoVacaciones " +
+            "WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones AND vc.idProyecto = :idProyecto")
+    void updateEstadoSolicitudesProyecto(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones,
+                                @Param("idProyecto") Integer idProyecto,
+                                @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
+
+    @Query(value = "SELECT vc.idEstadoVacaciones from VcSolicitudesVacacionesProyecto vc WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones ")
+    List<Integer> findEstadosPorSolicitudes(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones);
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE VcSolicitudesVacaciones vc SET vc.descripcion = :descripcion, " +
+            "vc.idEstadoVacaciones = :idEstadoVacaciones, " +
+            "vc.idCiaUsuarioModi = :idCiaUsuarioModi " +
+            "WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones")
     void updateEstadoVacaciones(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones,
                                 @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
