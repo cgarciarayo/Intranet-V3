@@ -469,7 +469,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     @Override
     public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, Integer consumedPastDays, Integer consumedPresentDays) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] updateVacationDaysEmployee(idCia: {}, consumedPastDays: {}, consumedPresenDays: {})",
+        log.info("[{}] updateVacationDaysEmployee( idCia: {}, consumedPastDays: {}, consumedPresenDays: {})",
                 userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays);
 
         try {

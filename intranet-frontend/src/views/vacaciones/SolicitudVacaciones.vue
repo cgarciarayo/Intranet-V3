@@ -132,13 +132,14 @@
                   <v-col class="ma-5 mt-0">
                       <Calendar
                           style="height: 800px"
-                          :data-source="calendarDays"
+                          :data-source="dataSourceCalendar"
                           :language="$i18n.locale"
                           :min-date="new Date(new Date().getFullYear()-1,0,1)"
                           :max-date="new Date(new Date().getFullYear()+1,11,31)"
                           :disabled-week-days="[0,6]"
-                          :enable-range-selection="true"
-                          render-style="background"
+                          :disabled-days="disabledCalendarDays"
+                          render-style="custom"
+                          :custom-data-source-renderer="customDayRenderer"
                           :enable-context-menu="true"
                           @click-day="clickDay"
                       >
@@ -175,11 +176,11 @@
                 <span>{{ $t('tDaysConsumed') }}</span>
               </v-card-title>
               <v-card-text style="color:black" v-show="totalVacationDays>=0">
-                <span style="font-size:10ex">{{ this.expentVacationDays }}</span>
-                <span style="font-size:5ex; color:gray">/{{ this.totalVacationDays }}</span>
+                <span style="font-size:10ex">{{ totalVacationDays - (presentVacationDays + pastVacationDays) }}</span>
+                <span style="font-size:5ex; color:gray">/{{ totalVacationDays }}</span>
               </v-card-text>
               <v-progress-circular
-                  v-show="totalVacationDays==-1"
+                  v-show="totalVacationDays===-1"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -192,10 +193,10 @@
                 <span>{{ $t('lPendingDays') + (new Date().getFullYear()-1)}}</span>
               </v-card-title>
               <v-card-text style="color:black" v-show="totalVacationDays>=0">
-                <span style="font-size:10ex">{{ expentVacationDays }}</span>
+                <span style="font-size:10ex">{{ pastVacationDays }}</span>
               </v-card-text>
               <v-progress-circular
-                  v-show="totalVacationDays==-1"
+                  v-show="totalVacationDays===-1"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -208,10 +209,10 @@
                 <span>{{ $t('lPendingDays') + (new Date().getFullYear())}}</span>
               </v-card-title>
               <v-card-text style="color:black" v-show="totalVacationDays>=0">
-                <span style="font-size:10ex">{{ expentVacationDays }}</span>
+                <span style="font-size:10ex">{{ presentVacationDays }}</span>
               </v-card-text>
               <v-progress-circular
-                  v-show="totalVacationDays==-1"
+                  v-show="totalVacationDays===-1"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -243,24 +244,31 @@ export default {
       vacationRequestsOld: [],
       vacationRequestsNew: [],
       loadingData: true,
-      calendarDays: [],
+      dataSourceCalendar: [],
+      disabledCalendarDays: [],
+      selectedDays: [],
+      pastVacationDays: -1,
+      presentVacationDays: -1,
       totalVacationDays: -1,
-      expentVacationDays: -1,
       vacationRequestItem: {
-        idPeticionesVacaciones: -1,
+        idSolicitudVacaciones: -1,
         idCiaEmpleado: null,
         idEstadoVacaciones: null,
         fechaInicio: null,
         fechaFin: null,
+        diasPasadoConsumidos: null,
+        diasPresenteConsumidos: null,
         descripcion: null,
         nombre: null,
       },
       vacationRequestItemDefault: {
-        idPeticionesVacaciones: -1,
+        idSolicitudVacaciones: -1,
         idCiaEmpleado: null,
         idEstadoVacaciones: null,
         fechaInicio: null,
         fechaFin: null,
+        diasPasadoConsumidos: null,
+        diasPresenteConsumidos: null,
         descripcion: null,
         nombre: null,
       },
@@ -284,20 +292,31 @@ export default {
   methods: {
     clickDay(event){
       let item = {}
+      let day = new Date(event.date)
+      let calendarDay = {
+        startDate: day,
+        endDate: day,
+        color: "#9E9E9E",
+      }
 
-      debugger
+      if(this.selectedDays.indexOf(day)>=0){
+        this.selectedDays.splice(this.selectedDays.indexOf(day),1)
+      }
+      else{
+        this.selectedDays.push(day)
+        this.dataSourceCalendar.push(calendarDay)
+      }
+
+
+
+
       this.vacationRequestItem.fechaInicio = event.date
       this.vacationRequestItem.fechaFin = event.date
       Object.assign(item, this.vacationRequestItem)
 
       this.vacationRequestsNew.push(item)
 
-      let day = {
-            startDate: event.date,
-            endDate: event.date,
-            color: "#9E9E9E",
-      }
-      this.calendarDays.push(day)
+
 
     },
     cancelVacationRequest(){
@@ -310,6 +329,7 @@ export default {
       vacacionesService.saveRequests(this.vacationRequestsNew)
           .then((response) => {
             this.showSuccessMessage("Peticion de vacaciones guardada correctamente")
+            this.vacationRequestsNew = []
             this.getVacationRequests()
             this.showCalendar = false
           })
@@ -319,7 +339,7 @@ export default {
           })
     },
     deleteVacationRequest(){
-      vacacionesService.deleteRequest(this.vacationRequestItem.idPeticionesVacaciones)
+      vacacionesService.deleteRequest(this.vacationRequestItem.idSolicitudVacaciones)
           .then(() => {
             Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
             this.showSuccessMessage("Peticion de vacaciones borrada correctamente")
@@ -342,23 +362,13 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
-    getTotalVacationDays () {
+    getVacationDays () {
       this.totalVacationDays = -1
-      vacacionesService.getTotalVacations()
+      vacacionesService.getVacationDays()
         .then((response) => {
-          this.totalVacationDays = response.data
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-    },
-    getExpentVacationDays () {
-      this.expentVacationDays = -1
-      vacacionesService.getConsumedVacations()
-        .then((response) => {
-          console.log('consumedVacations:' + this.expentVacationDays + 'response:' + response)
-          this.expentVacationDays = response.data
+          this.pastVacationDays = response.data[0]
+          this.presentVacationDays = response.data[1]
+          this.totalVacationDays = response.data[2]
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -368,7 +378,7 @@ export default {
     getVacationCalendar () {
       vacacionesService.getVacationCalendar()
           .then((response) => {
-            this.paintVacationCalendar(response.data, this.vacationRequestsOld)
+            this.setVacationCalendar(response.data, this.vacationRequestsOld)
             this.showCalendar = true
           })
           .catch((error) => {
@@ -376,35 +386,38 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    paintVacationCalendar(diasFestivos, solicitudesVacaciones){
+    setVacationCalendar(calendario, solicitudesVacaciones){
       let day= {
         startDate: null,
         endDate: null,
         color: null,
       }
 
-      for (let i = 0; i < diasFestivos['listaDias'].length; i++) {
-        if (diasFestivos['listaDias'][i].nombre === "Dia Future") {
+      for (let i = 0; i < calendario['listaDias'].length; i++) {
+        if (calendario['listaDias'][i].nombre === "Dia Future") {
           day.color = '#5DADE2'
-          day.startDate = new Date(diasFestivos['listaDias'][i].fechaInicio)
-          day.endDate = new Date(diasFestivos['listaDias'][i].fechaFin)
-          this.calendarDays.push(day)
+          day.startDate = new Date(calendario['listaDias'][i].fechaInicio)
+          day.endDate = new Date(calendario['listaDias'][i].fechaFin)
+          this.dataSourceCalendar.push(day)
+          // this.disabledCalendarDays.push(day.startDate)
           day = Object.assign({},{})
         }
-        if (diasFestivos['listaDias'][i].nombre === "Dia Festivo") {
+        if (calendario['listaDias'][i].nombre === "Dia Festivo") {
           day.color = '#D98880'
-          day.startDate = new Date(diasFestivos['listaDias'][i].fechaInicio)
-          day.endDate = new Date(diasFestivos['listaDias'][i].fechaFin)
-          this.calendarDays.push(day)
+          day.startDate = new Date(calendario['listaDias'][i].fechaInicio)
+          day.endDate = new Date(calendario['listaDias'][i].fechaFin)
+          this.dataSourceCalendar.push(day)
+          // this.disabledCalendarDays.push(day.startDate)
           day = Object.assign({},{})
         }
       }
-      for (let i = 0; i < diasFestivos['listaDias'].length; i++) {
-        if (diasFestivos['listaDias'][i].nombre === "Caducidad") {
+      for (let i = 0; i < calendario['listaDias'].length; i++) {
+        if (calendario['listaDias'][i].nombre === "Caducidad") {
           day.color = '#546E7A'
-          day.startDate = new Date(diasFestivos['listaDias'][i].fechaInicio)
-          day.endDate = new Date(diasFestivos['listaDias'][i].fechaFin)
-          this.calendarDays.push(day)
+          day.startDate = new Date(calendario['listaDias'][i].fechaInicio)
+          day.endDate = new Date(calendario['listaDias'][i].fechaFin)
+          this.dataSourceCalendar.push(day)
+          // this.disabledCalendarDays.push(day.startDate)
           day = Object.assign({},{})
         }
       }
@@ -414,17 +427,36 @@ export default {
           day.color = '#2ECC71'
           day.startDate = new Date(solicitudesVacaciones[i].fechaInicio)
           day.endDate = new Date(solicitudesVacaciones[i].fechaFin)
-          this.calendarDays.push(day)
+          this.dataSourceCalendar.push(day)
+          // this.disabledCalendarDays.push(day.startDate)
           day = Object.assign({},{})
         }
         if (solicitudesVacaciones[i].estadoVacaciones.estado[0] === "P") {
           day.color = '#F4D03F'
           day.startDate = new Date(solicitudesVacaciones[i].fechaInicio)
           day.endDate = new Date(solicitudesVacaciones[i].fechaFin)
-          this.calendarDays.push(day)
+          this.dataSourceCalendar.push(day)
+          //this.disabledCalendarDays.push(day.startDate)
           day = Object.assign({},{})
         }
       }
+
+       this.disabledCalendarDays.push(new Date(new Date().getFullYear(),2,10))
+    },
+    customDayRenderer: function(element, date){
+
+      let dia = new Date(date)
+      dia.setHours(0,0,0,0)
+
+      if(this.vacationRequestsOld.includes(dia.getTime())){
+        element.parentElement.style.backgroundColor = 'blue';
+      }
+      else{
+        element.parentElement.style.backgroundColor = '#9E9E9E';
+      }
+
+      //element.style.backgroundColor='yellow'
+
     },
     deleteItem (item) {
       Object.assign(this.vacationRequestItem, item)
@@ -463,10 +495,9 @@ export default {
       return this.$route.meta.title
     }
   },
-  mounted () {
+  created () {
       this.getVacationRequests()
-      this.getTotalVacationDays()
-      this.getExpentVacationDays()
+      this.getVacationDays()
   }
 }
 </script>

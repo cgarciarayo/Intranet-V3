@@ -4,28 +4,27 @@ export const vacacionesService = {
     saveRequests,
     deleteRequest,
     getRequests,
-    getTotalVacations,
-    getConsumedVacations,
+    getVacationDays,
     getVacationCalendar,
     getValidateByPL,
     getValidateByManager,
     getValidateByRRHH,
 }
-function saveRequests (peticionesList) {
+function saveRequests (solicitudesVacacionesList) {
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/solicitud',
-        data: JSON.stringify(peticionesList),
+        data: JSON.stringify(solicitudesVacacionesList),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
-function deleteRequest(idPeticionesVacaciones){
+function deleteRequest(idSolicitudVacationes){
     return AXIOS({
         method: 'delete',
-        url: '/api/vacaciones/solicitud/' + idPeticionesVacaciones,
+        url: '/api/vacaciones/solicitud/' + idSolicitudVacationes,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -43,29 +42,17 @@ function getRequests () {
     })
 }
 
-function getTotalVacations () {
+function getVacationDays () {
     return AXIOS({
         method: 'get',
-        url: '/api/empleados/vacacionesDisponibles',
+        url: '/api/empleados/diasVacaciones',
         headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
 
-function getConsumedVacations () {
-    return AXIOS({
-        method: 'get',
-        url: '/api/empleados/vacacionesConsumidas',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
-// executes the request to get all days
 function getVacationCalendar () {
     return AXIOS({
         method: 'get',

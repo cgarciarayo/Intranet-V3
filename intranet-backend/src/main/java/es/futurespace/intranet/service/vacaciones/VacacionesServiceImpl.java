@@ -96,7 +96,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     public CalendarioDTO getUserVacationCalendar(Integer idCiaEmpleado, Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getUserVacationCalendar(idCiaEmpleado: {}, idOficina {})", userLoggedIn, idCiaEmpleado, idOficina);
+        log.info("[{}] getUserVacationCalendar( idCiaEmpleado: {}, idOficina {})", userLoggedIn, idCiaEmpleado, idOficina);
 
         try{
             return calendarioService.getCalendario(idOficina, userLoggedIn);
@@ -109,50 +109,56 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Guarda todas las solicitudes de vacaciones de la lista vacationRequestsList en BD
-     *
+     * Guarda todas las solicitudes de vacaciones de la lista vacationRequestList en BD del empleado dado por su idCia y
+     * su idOficina
+     * @param idCiaEmpleado
+     * @param idOficina
      * @param vacationRequestsList
-     * @return
+     * @return List<VcSolicitudesVacaciones> lista de todas las solicitudes de vacaciones del empleado dado por su idCio e idOficina
      * @throws IntranetException
      */
     @Override
     @Transactional
-    public List<VcSolicitudesVacaciones> saveVacationRequests(List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException {
+    public List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        Integer userIdOficina = SecurityUtils.getCurrentUser().getIdOficina();
-        log.info("[{}] saveVacationRequests(vacationRequestList.size(): {})", userLoggedIn, vacationRequestsList.size());
+        log.info("[{}] saveVacationRequests( idCia: {}, idOficina: {}, vacationRequestList.size(): {})",
+                userLoggedIn,idCiaEmpleado, idOficina, vacationRequestsList.size());
 
         try {
-            CalendarioDTO calendar = calendarioService.getCalendario(userIdOficina, userLoggedIn);
-            List<Integer> idProjectsEmployee = equiposTrabajoService.findByIdEmpleado(userUidCia, new Date(System.currentTimeMillis()));
+            CalendarioDTO calendar = calendarioService.getCalendario(idOficina, userLoggedIn);
+            List<Integer> idProjectsEmployeeList = equiposTrabajoService.findByIdEmpleado(idCiaEmpleado, new Date(System.currentTimeMillis()));
+            VcSolicitudesVacaciones vacationRequest = new VcSolicitudesVacaciones();
             VcSolicitudesVacaciones vacationRequestAux;
-            VcSolicitudesVacacionesProyecto vacationRequestProject;
 
+            java.util.Date fechaCaducidad = calendarioService.getFechaCaducidad(idOficina);
             /* Repeat operations for every vacation requests */
             for(int i=0; i<vacationRequestsList.size(); i++){
-
                 vacationRequestAux = vacationRequestsList.get(i);
 
                 /* Setting params */
-                vacationRequestAux.setIdCiaUsuarioAlta(userUidCia);
-                vacationRequestAux.setIdCiaEmpleado(userUidCia);
-                vacationRequestAux.setIdEstadoVacaciones(10); // TODO: check if employee has pl
+                vacationRequest.setIdCiaUsuarioAlta(idCiaEmpleado);
+                vacationRequest.setIdCiaEmpleado(idCiaEmpleado);
+                vacationRequest.setIdEstadoVacaciones((idProjectsEmployeeList.isEmpty() ?
+                        EstadoVacacionesEnum.PENDIENTE_MANAGER : EstadoVacacionesEnum.PENDIENTE_PL).getIdEstadoVacaciones());
+
+
+                //TODO v: set consumedVacationDays here, not in front
 
                 /* Validate requested days */
-                validateVacationRequest(vacationRequestAux, calendar);
+                validateVacationRequest(vacationRequest, calendar);
 
                 /* Save requested days */
-                solicitudesVacacionesRepository.save(vacationRequestAux);
-                saveVacationRequestsProject(vacationRequestAux.getIdSolicitudVacaciones(), idProjectsEmployee);
+                solicitudesVacacionesRepository.save(vacationRequest);
+                saveVacationRequestsProject(vacationRequest.getIdSolicitudVacaciones(), idProjectsEmployeeList);
 
                 /* Updating pending vacation days of the employee */
-                empleadosService.updateVacationDaysEmployee(userUidCia,
-                        vacationRequestAux.getDiasPasadoConsumidos(),
-                        vacationRequestAux.getDiasPresenteConsumidos());
+                empleadosService.updateVacationDaysEmployee(idCiaEmpleado,
+                        vacationRequest.getDiasPasadoConsumidos(),
+                        vacationRequest.getDiasPresenteConsumidos());
 
+                // TODO v: send email to the validators
             }
-            return solicitudesVacacionesRepository.findByIdCiaEmpleado(userUidCia);
+            return solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
         }
         catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -161,6 +167,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+
     /**
      * Guarda un registro de solicitudVacacionesProyecto en BD por cada proyecto en la lista de idProjectsEmployee
      * Estos registros facilitan la busqueda del PL actual en el proyecto para validar la solicitud de vacaciones
@@ -168,6 +175,10 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param idProjectsEmployee
      */
     private void saveVacationRequestsProject(Integer idVacationRequest, List<Integer> idProjectsEmployee) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] saveVacationRequestsProject( idVacationRequest: {}, idProjectsList.size(): {})"
+                , userLoggedIn, idVacationRequest, idProjectsEmployee.size());
+
         Iterator<Integer> it = idProjectsEmployee.iterator();
         Integer idProject;
         while(it.hasNext()){
@@ -183,7 +194,8 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     public List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getUserHollidayRequests", userLoggedIn);
+        log.info("[{}] getUserVacationRequests( idCiaEmpleado: {})"
+                , userLoggedIn, idCiaEmpleado);
 
         try {
             return solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
@@ -196,13 +208,14 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public VcSolicitudesVacaciones deleteVacationRequest(Integer idPeticionesVacaciones) {
+    public VcSolicitudesVacaciones deleteVacationRequest(Integer idPeticionVacaciones) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] deleteHollidayRequest", userLoggedIn);
+        log.info("[{}] deleteVacationRequest( idPeticionVacaciones: {})",
+                userLoggedIn, idPeticionVacaciones);
 
         try {
-            VcSolicitudesVacaciones deletedHollidayRequest = solicitudesVacacionesRepository.getOne(idPeticionesVacaciones);
-            solicitudesVacacionesRepository.deleteById(idPeticionesVacaciones);
+            VcSolicitudesVacaciones deletedHollidayRequest = solicitudesVacacionesRepository.getOne(idPeticionVacaciones);
+            solicitudesVacacionesRepository.deleteById(idPeticionVacaciones);
             return deletedHollidayRequest;
         }
         catch (Exception e){
@@ -257,7 +270,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
 
-    /* TODO: POSIBLE MEJORA, Implemenentar hasmap en la cache de calendario cuya key
+    /* TODO v: POSIBLE MEJORA, Implemenentar hasmap en la cache de calendario cuya key
      * son los dias de jornada, asi evitamos un bulce
      * para realizar busqueda de jornada */
     private void validateVacationRequest (VcSolicitudesVacaciones request, CalendarioDTO calendar) throws IntranetException{
@@ -265,24 +278,25 @@ public class VacacionesServiceImpl implements VacacionesService {
         List<ClCalendario> listaJornadas = calendar.getListaJornadas();
         ClCalendario jornada;
         boolean errorFind = false;
-
-        /* Find wich date match with the start date */
-        for(int i=0; i<listaJornadas.size() && !errorFind; i++){
-            jornada = listaJornadas.get(i);
-
-            /* Check if the start date of the vacation request is in between of the work week*/
-            if(jornada.getFechaInicio().before(request.getFechaInicio()) &&
-                    jornada.getFechaFin().after(request.getFechaInicio())){
-
-
-            }
-        }
-
-        if(errorFind){
-            log.error("[{}] Error calculatign vacacation days. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
-        }
+        // TODO v: implement
+//
+//        /* Find wich date match with the start date */
+//        for(int i=0; i<listaJornadas.size() && !errorFind; i++){
+//            jornada = listaJornadas.get(i);
+//
+//            /* Check if the start date of the vacation request is in between of the work week*/
+//            if(jornada.getFechaInicio().before(request.getFechaInicio()) &&
+//                    jornada.getFechaFin().after(request.getFechaInicio())){
+//
+//
+//            }
+//        }
+//
+//        if(errorFind){
+//            log.error("[{}] Error calculatign vacacation days. Throwing {}",
+//                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+//            throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
+//        }
     }
 
 

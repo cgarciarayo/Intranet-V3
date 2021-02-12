@@ -25,4 +25,6 @@ public interface CalendarioService {
     List<Integer> eliminarDias(List<Integer> dias, String userLoggedIn) throws IntranetException;
     //Dias future en un intervalo
     Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer procedencia);
+    //Devuelve la fecha de caducidad de vacaciones de la oficina dada
+    java.util.Date getFechaCaducidad(Integer idOficina) throws IntranetException;
 }

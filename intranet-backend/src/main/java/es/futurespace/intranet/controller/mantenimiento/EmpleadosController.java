@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -360,6 +361,61 @@ public class EmpleadosController {
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
+     * GET  /empleados/diasVacaciones
+     * Devuelve una lista con los dias de vacaciones del empleado logueado,
+     * en cada posicion se guarda un contador de dias diferente correspondiente al campo en BD
+     * [0] diasVacacionesPasado: dias por consumir del año anterior
+     * [1] diasVacacionesPresenta: dias por consumir del año en curso
+     * [2] diasVacacionesTotal: dias de vacaciones totales del año en curso
+     * @return List<Integer> lista con los dias de vacaciones
+     */
+    @GetMapping(value = "/empleados/diasVacaciones",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> getVacationDays() {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        try{
+            log.info("[{}] {} - getVacationDays", userLogin, RequestMethod.GET);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            EmEmpleados employee = empleadosService.findEmpleadoByIdCia(userUidCia);
+            List<Integer> result = new ArrayList<>();
+
+            result.add(0, employee.getDiasVacacionesPasado());
+            result.add(1, employee.getDiasVacacionesPresente());
+            result.add(2, employee.getDiasVacacionesTotal());
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(EMPLOYEES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info("[{}] Response {}", userLogin, httpStatus);
+        }
+    }
+
+    // TODO v: revise uses of this method
+    /**
      * GET /empleados/vacacionesDisponibles
      *
      * @return vacationsTotalAvailable el numero de vacaciones total disponible anualmente por el empleado
@@ -378,6 +434,7 @@ public class EmpleadosController {
         return vacationsTotalAvailable;
     }
 
+    // TODO v: revise uses of this method
     /**
      * GET /empleados/vacacionesConsumidas
      *

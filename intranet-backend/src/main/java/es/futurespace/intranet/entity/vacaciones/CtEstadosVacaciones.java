@@ -3,11 +3,12 @@ package es.futurespace.intranet.entity.vacaciones;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.Objects;
 
 @Entity
 @Table(name = "CT_ESTADOS_VACACIONES")
-public class CtEstadosVacaciones {
+public class CtEstadosVacaciones implements Serializable {
 
     @Id
     @Column(name = "idEstadoVacaciones", nullable = false)
@@ -21,8 +22,6 @@ public class CtEstadosVacaciones {
     @Column(name="descripcion", length = 60)
     @Type(type = "string")
     private String descripcion;
-
-    public CtEstadosVacaciones(){}
 
     public Integer getIdEstadoVacaciones() {
         return idEstadoVacaciones;

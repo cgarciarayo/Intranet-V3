@@ -21,7 +21,7 @@ public interface VacacionesService {
     CalendarioDTO getUserVacationCalendar(Integer idCiaempleado, Integer idOficina) throws IntranetException;
 
     //Metodo que almacena las solicitudes de vacaciones
-    List<VcSolicitudesVacaciones> saveVacationRequests(List<VcSolicitudesVacaciones> peticionesVacacionesList) throws IntranetException;
+    List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> peticionesVacacionesList) throws IntranetException;
 
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
     List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado);
@@ -29,12 +29,13 @@ public interface VacacionesService {
     //Metodo que elimina una solicitud de vacaciones dada por su idPeticionesVacaciones
     VcSolicitudesVacaciones deleteVacationRequest(Integer idPeticionesVacaciones);
 
-    List<VcSolicitudesVacaciones> findPeticionesByDateAndByEmployees(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn);
-
-    List<VcSolicitudesVacaciones> findAllPeticionesOfAllEmployeesByDate(Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn);
     /*
     METODOS USANDOS EN CONSULTAS
      */
+    List<VcSolicitudesVacaciones> findPeticionesByDateAndByEmployees(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn);
+
+    List<VcSolicitudesVacaciones> findAllPeticionesOfAllEmployeesByDate(Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn);
+
      List<VcSolicitudesVacaciones> getPeticionesVacaciones(@RequestParam String periodo,
                                                            @RequestParam List<Integer> idsEmpleados,
                                                            @RequestParam List<Integer> idsEmpleadosManager,

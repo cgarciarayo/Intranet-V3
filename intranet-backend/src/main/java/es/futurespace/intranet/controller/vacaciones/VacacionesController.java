@@ -120,7 +120,7 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         try{
-            log.info("[{}] {} - all HollydayRequests", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - getVacationRequests", userLogin, RequestMethod.GET);
 
             /* Check current user */
             if (userLogin == null) {
@@ -165,15 +165,19 @@ public class VacacionesController {
     public ResponseEntity<List<VcSolicitudesVacaciones>> createVacationRequests(@RequestBody List<VcSolicitudesVacaciones> peticionesVacaciones) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        Integer userIdOficina = SecurityUtils.getCurrentUser().getIdOficina();
+
         try{
-            log.info("[{}] {} - create {} HollidayRequests", userLogin, peticionesVacaciones.size(), RequestMethod.POST);
+            log.info("[{}] {} - create {} vacation requests",
+                    userLogin, RequestMethod.POST, peticionesVacaciones.size());
 
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            List<VcSolicitudesVacaciones> result = vacacionesService.saveVacationRequests(peticionesVacaciones);
+            List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(userUidCia, userIdOficina, peticionesVacaciones);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -213,7 +217,7 @@ public class VacacionesController {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - delete HollidayRequests with id:{}",
+            log.info("[{}] {} - delete vacation request with id: {}",
                     userLogin,
                     RequestMethod.DELETE,
                     idSolicitudVacaciones);
