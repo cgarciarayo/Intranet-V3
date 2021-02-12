@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import es.futurespace.intranet.exception.IntranetException;
 import org.apache.http.HttpResponse;
 import org.springframework.web.servlet.ModelAndView;
@@ -22,10 +23,13 @@ public interface FichajeOnlineService {
 
     List<Date> getTimesPause (Integer id);
 
-    /*CONSULTA FICHAJES*/
+    /*CONSULTAS*/
 
     Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
 
     ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response);
 
+    Map<Integer, List<AcFichajesHorasTotales>> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
+
+    ModelAndView getHorasTotalesExcel(Map<Integer, List<AcFichajesHorasTotales>> fichajesPorEmpleado, HttpServletResponse response);
 }

@@ -34,6 +34,7 @@ import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
 import Proyecto from "@/views/proyectos/Proyecto";
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
+import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 
 Vue.use(VueRouter)
 
@@ -393,8 +394,8 @@ const routes = [
       {
         path: '/intranet/fichaje/horasTotales',
         name: 'horasTotales',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaHorasTotales,
+        meta: { requiresAuth: true , title: i18n.t('tConsultaHorasTotales')}
       },
       {
         path: '/intranet/fichaje/tarjetas',

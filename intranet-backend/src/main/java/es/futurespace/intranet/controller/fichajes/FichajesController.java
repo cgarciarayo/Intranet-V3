@@ -314,7 +314,10 @@ public class FichajesController {
      * PARAMS: Fechas de inicio y fin de los fichajes
      * DATA: Lista de idCiaEmpleado de los empleados de los que coger fichajes
      * RETURNS: Metodo que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
-     *
+     * @param listaIds Lista de los ids de empleados de los que queremos saber el fichaje
+     * @param fechaInicio Fecha de inicio en formato de numero de milisegundos
+     * @param fechaFin Fecha de fin en formato de milisegundos
+     * @return Response con un error o con el mapa de los fichajes por empleado
      */
     @PostMapping(value = "/fichajes",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -332,6 +335,12 @@ public class FichajesController {
         }
     }
 
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de los fichajes por empleados
+     * @param fichajesPorEmpleado el mapa que exportar a excel
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     */
     @PostMapping(value = "/fichajes/exportarInforme",
     produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(@RequestBody Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
@@ -339,27 +348,60 @@ public class FichajesController {
         return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, response);
     }
 
+    /********************FUNCIONES CONSULTAS DE HORAS TOTALES********************************/
+    /**
+     * GET (POST para que funcione) /fichajes
+     * PARAMS: Fechas de inicio y fin del intervalo
+     * DATA: Lista de idCiaEmpleado de los empleados de los que coger horas totales
+     * RETURNS: Metodo que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
+     * @param listaIds Lista de los ids de empleados de los que queremos saber sus horas totales
+     * @param fechaInicio Fecha de inicio en formato de numero de milisegundos
+     * @param fechaFin Fecha de fin en formato de milisegundos
+     * @return Response con un error o con el mapa de los fichajes por empleado
+     */
+    @PostMapping(value = "/fichajes/horasTotales",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllHorasTotalesByIdCia(@RequestBody List<Integer> listaIds,
+                                                                                @RequestParam Long fechaInicio, @RequestParam Long fechaFin){
+        try {
+            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
+            if (idCiaUserLogged == null) {
+                throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            }
+            log.info("[{}] {} Consulta de los fichajes de empleado {}", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET, listaIds.toString());
+            return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
+        }catch(IntranetException ie){
+            return handleException(ie);
+        }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de los fichajes por empleados
+     * @param fichajesPorEmpleado el mapa que exportar a excel
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/fichajes/horasTotales/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaHorasTotalesExcel(@RequestBody Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
+        log.info("[{}] Creando Excelcon los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(), fichajesPorEmpleado.keySet());
+        return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, response);
+    }
+
+
     private ResponseEntity handleException(IntranetException intranetException){
         HttpStatus httpStatus;
         if(intranetException.getErrorKey().equals(ErroresEnum.REPEATED_EMPLOYEES_IDS.getCode()) ||
                 intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_ACTUAL.getCode()) ||
-            intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_FINAL)) {
+            intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_FINAL.getCode())) {
             httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
-                    intranetException.getDefaultMessage())).body(null);
             // We catch the exception
-        }
-        else if(intranetException.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOT_FOUND.getCode()) ||
-                intranetException.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE)) {
-            httpStatus = HttpStatus.NOT_FOUND;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
-                    intranetException.getDefaultMessage())).body(null);
         }
         else {
             httpStatus = HttpStatus.UNAUTHORIZED;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
-                    intranetException.getDefaultMessage())).body(null);
         }
+        return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
+                intranetException.getDefaultMessage())).body(null);
     }
 
 }

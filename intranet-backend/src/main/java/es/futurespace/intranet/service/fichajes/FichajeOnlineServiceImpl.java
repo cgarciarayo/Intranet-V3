@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -191,17 +192,20 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     /*SERVICIOS DE CONSULTA FICHAJES*/
 
+    /**
+     * Metodo que recibidos una fecha de inicio, de fin y una lista de ids de empleados, devuelve un mapa que relaciona
+     * empleados con sus fichajes en ese rango de fechas
+     * @param fechaInicio Fecha de Inicio en el intervalo
+     * @param fechaFin Fecha de Fin en el intervalo
+     * @param idList Lista de los ids
+     * @param userLogin El usuario loggeado
+     * @return Un mapa que relaciona ids con su lista de fichajes
+     * @throws IntranetException Si Alguna de las validaciones falla
+     */
     @Override
     public Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
         Map<Integer, List<AcFichajes>> result = new HashMap<>();
-        if(fechaFin == null || fechaInicio == null || idList == null)
-            throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
-        if(ValidationService.isDateAfterOrEqualToday(fechaInicio))
-            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
-        if(ValidationService.isDate1AfterDate2(fechaInicio, fechaFin))
-            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
-        if(ValidationService.hasRepeatedElements(idList))
-            throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
+        validateParameters(fechaInicio, fechaFin, idList);
         for(Integer id : idList){
             log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
             result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(fechaInicio, fechaFin, id));
@@ -210,10 +214,47 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     @Override
+    public Map<Integer, List<AcFichajesHorasTotales>> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
+        Map<Integer, List<AcFichajesHorasTotales>> result = new HashMap<>();
+        validateParameters(fechaInicio, fechaFin, idList);
+        for(Integer id : idList){
+            log.info("[{}] Poniendo Horas Totales de id {}", userLogin, id);
+            result.put(id, acFichajesRepository.getHorasTotalesByFechasAndIdCiaUsuario(fechaInicio, fechaFin, id));
+        }
+        return result;
+    }
+
+    //TODO: Crear un ExcelView
+    @Override
+    public ModelAndView getHorasTotalesExcel(Map<Integer, List<AcFichajesHorasTotales>> fichajesPorEmpleado, HttpServletResponse response){
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        mapaAuxiliar.put("contenido", fichajesPorEmpleado);
+        response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xls\"");
+        return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
+    }
+
+    /**
+     * Metodo que devuelve un Excel de las tablas vistas en front
+     * @param fichajesPorEmpleado El mapa de fichajes por empleado que convertir a excel
+     * @param response El response donde se metera el excel
+     * @return El ModelAndView del excel
+     */
+    @Override
     public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put("contenido", fichajesPorEmpleado);
         response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xls\"");
         return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
+    }
+
+    private void validateParameters(Date fechaInicio, Date fechaFin, List<Integer> idList) throws IntranetException{
+        if(fechaFin == null || fechaInicio == null || idList == null)
+            throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
+        if(ValidationService.isDateAfterOrEqualToday(fechaInicio))
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
+        if(ValidationService.isDate1AfterDate2(fechaInicio, fechaFin))
+            throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
+        if(ValidationService.hasRepeatedElements(idList))
+            throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
     }
 }

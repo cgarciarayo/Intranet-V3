@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -37,4 +38,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
 
     @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario")
     List<AcFichajes> getFichajesByFechasAndIdCiaUsuario(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
+
+    @Query( "SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.acFichajesHorasTotalesPK.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.acFichajesHorasTotalesPK.idCiaUsuario = :idCiaUsuario")
+    List<AcFichajesHorasTotales> getHorasTotalesByFechasAndIdCiaUsuario(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
 }
