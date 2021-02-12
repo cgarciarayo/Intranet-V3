@@ -46,7 +46,7 @@ public interface VacacionesService {
 
      List<VcSolicitudesVacaciones> getPeticionesVacacionesManager(@RequestParam String periodo,
                                                                   @RequestParam List<Integer> idsEmpleados,
-                                                                  @RequestParam char estadoAbrev) ;
+                                                                  @RequestParam char estadoAbrev)  throws IntranetException;
 
     List<EmEmpleados> getEmpleadosManager(List<Integer> idsEmpleados, Date fIni, Date fFin);
 

@@ -350,6 +350,10 @@ public class VacacionesController {
 
         List<EmEmpleados> empleadosDeManager;
         try {
+            /*
+        NOTA IMPORTANTE: SI EN FRONT EL USUARIO NO ELIGE EMPLEADOS SE DEBEN ENVIAR TODOS LOS EMPLADOS
+        DESDE FRONT DE LOS QUE SE ES PROJECT MANANGER
+         */
             if (idsCiaEmpleados == null || idsCiaEmpleados.isEmpty()) {
                 List<Integer> idsCiaMangerList = new ArrayList<>();
                 idsCiaMangerList.add(SecurityUtils.getCurrentUserUidCia());
@@ -420,6 +424,10 @@ public class VacacionesController {
          * id empleado 2) Cuando se realiza una consutla por proyecto 3) cuando se realiza
          * una consulta sin proyecto y sin emplados
          */
+        /*
+        NOTA IMPORTANTE: SI EN FRONT EL USUARIO NO ELIGE NI PROYECTO NI EMPLEADOS SE DEBEN ENVIAR TODOS LOS EMPLADOS
+        DESDE FRONT DE LOS QUE SE ES PROJECT LIDER
+         */
         try {
             if (!idsCiaEmpleados.isEmpty()) {
                 log.info("Requiest vacations by employees findPeticionesByDateAndByEmployees, by user {}", userLoggedInCia);
@@ -434,7 +442,8 @@ public class VacacionesController {
 
 
             if (!peticiones.isEmpty()) {
-                return new ResponseEntity<>(String.valueOf(vacacionesService.serializaPeticionVacacionesPL(peticiones, pe, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]))), HttpStatus.OK);
+                return new ResponseEntity<>(String.valueOf(vacacionesService.serializaPeticionVacacionesPL(peticiones,
+                        pe, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]))), HttpStatus.OK);
             }
         }catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -456,27 +465,51 @@ public class VacacionesController {
 
     @GetMapping(value = "/consulta/getPeticionesVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> getPeticionesVacacionesManagerString(@RequestParam String periodo, @RequestParam List<Integer> idsEmpleados,
-                                                                       @RequestParam char estadoAbrev) {
+    public ResponseEntity<String> getPeticionesVacacionesManagerString(@RequestParam String periodo,
+                                                                       @RequestParam List<Integer> idsEmpleados,
+                                                                       @RequestParam char estadoAbrev)  throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.OK;
         Integer userLoggedIn = SecurityUtils.getCurrentUserUidCia();
         String userLoggedInName = SecurityUtils.getCurrentUserLogin();
         //Si el usuario logueado no tiene rol de admin, devuelve error acceso denegado
-        if ((!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.ADMIN) &&  !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.MANAGER)) ) {
+        if ((!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.ADMIN) &&
+                !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.MANAGER)) ) {
             log.info("El usuario no esta logeado o no tiene permisos de admin o manager");
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
+        /*
+        NOTA IMPORTANTE: SI EN FRONT EL USUARIO NO EMPLEADOS SE DEBEN ENVIAR TODOS LOS EMPLADOS
+        DESDE FRONT DE LOS QUE SE ES MANAGER
+         */
 
-        log.info("peticion a getPeticionesVacacionesManager, por el usuario con cia {}  y nombre {} ", userLoggedIn,userLoggedInName);
+        log.info("peticion a getPeticionesVacacionesManager, por el usuario con cia {}  y nombre {} ",
+                userLoggedIn,userLoggedInName);
         String[] fechas = periodo.split(" ");
 
         if (null == fechas[0] || null == fechas[1])
             return null;
+        try {
+            List<VcSolicitudesVacaciones> peticiones =
+                    vacacionesService.getPeticionesVacacionesManager(periodo, idsEmpleados, estadoAbrev);
 
-        List<VcSolicitudesVacaciones> peticiones = vacacionesService.getPeticionesVacacionesManager(periodo, idsEmpleados, estadoAbrev);
+            if (!peticiones.isEmpty()) {
+                return new ResponseEntity<>(String.valueOf(vacacionesService.serializaPeticionVacacionesManager(peticiones,
+                        Date.valueOf(fechas[0]), Date.valueOf(fechas[1]))), HttpStatus.OK);
+            }
+            }catch (IntranetException e) {
+                httpStatus = HttpStatus.BAD_REQUEST;
 
-        if (!peticiones.isEmpty()) {
-            return new ResponseEntity<>(String.valueOf(vacacionesService.serializaPeticionVacacionesManager(peticiones, Date.valueOf(fechas[0]), Date.valueOf(fechas[1]))), HttpStatus.OK);
-        }
+                return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                        (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+            } catch (Exception e) {
+                httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+                return new ResponseEntity<>(httpStatus);
+
+            } finally {
+                log.info(FINALLY_RESPONSE, userLoggedInName, httpStatus);
+            }
         return null;
     }
     /*funcion que devuelve excel*/
@@ -536,7 +569,7 @@ public class VacacionesController {
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.MANAGER+"')")
     public ModelAndView getPeticionesVacacionesManagerExcel(HttpServletResponse response, @RequestParam String periodo,
                                                             @RequestParam List<Integer> idsEmpleados,
-                                                            @RequestParam char estadoAbrev) {
+                                                            @RequestParam char estadoAbrev) throws IntranetException {
         //Si el usuario logueado no tiene rol de admin, devuelve error acceso denegado
         if ((!SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.ADMIN) &&  !SecurityUtils.isCurrentUserInRole(AuthoritiesConstants.MANAGER)) ) {
             log.info("El usuario no esta logeado o no tiene permisos de admin o manager");

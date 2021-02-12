@@ -390,34 +390,38 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public List<VcSolicitudesVacaciones> getPeticionesVacacionesManager(String periodo, List<Integer> idsEmpleados, char estadoAbrev) {
+    public List<VcSolicitudesVacaciones> getPeticionesVacacionesManager(String periodo, List<Integer> idsEmpleados,
+                                                                        char estadoAbrev)  throws IntranetException {
 
         String[] fechas = periodo.split(" ");
-        Date fInicio = Date.valueOf(fechas[0]);
-        Date fFin = Date.valueOf(fechas[1]);
-        List<Integer> idsEmp = new ArrayList<>();
-
-        List<Integer> idsEmpManager = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idsEmpleados);
+        Date fechaInicio = Date.valueOf(fechas[0]);
+        Date fechaFin = Date.valueOf(fechas[1]);
 
 
         List<Long> idsEstados = getIdsEstadosDeVacaciones(estadoAbrev);
 
         if (null == fechas[0] || null == fechas[1])
-            return Collections.emptyList();
+            {
+                try {
+                    throw new IntranetException(ErroresEnum.RANGE_PERIOT_NULL);
+                } catch (IntranetException e) {
+                    e.printStackTrace();
+                }
+            }
 
-        if(idsEmpleados.isEmpty()){
-            idsEmp = idsEmpManager;
-        }
-
-        List<VcSolicitudesVacaciones> auxPeticiones = new ArrayList<>();
-        if(!idsEmp.isEmpty()){
-            auxPeticiones = solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmp, fInicio, fFin, idsEstados);
-        }
-
-        List<VcSolicitudesVacaciones> peticiones = filtrarPeticiones(auxPeticiones);
-
-        if (!peticiones.isEmpty()) { // si se han cargado datos
-            return peticiones;
+        List<VcSolicitudesVacaciones> peticiones = new ArrayList<>();
+        try{
+            if(!idsEmpleados.isEmpty()){
+                peticiones = solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsEmpleados, fechaInicio,
+                        fechaFin, idsEstados);
+            }
+            } catch (Exception e) {
+                log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+                throw e;
+            }
+            if (!peticiones.isEmpty()) {
+                return peticiones;
         }
         return Collections.emptyList();
     }
