@@ -29,7 +29,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllActiveEmployeesLimited();
 
-  /* Obtiene una lista de empleados activos (capados*) en el momento de la consulta
+  /* Obtiene una lista de empleados activos (capados*) en un rango de fechas
    (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
    */
   @Query(value = "SELECT NEW EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
@@ -46,21 +46,20 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                                             @Param("fechaFin") Date fechaFin);
 
   // Obtiene un empleado por su idCia
-
   EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
+
   /* Obtiene un empleado (capado*) a través de su id Cia
    (*)Los datos que contiene el empleado son: idCia, nombre, apellidos e email
    */
-
   @Query(value = "Select new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
   EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-  // Obtiene una lista de correos de los empleados activos
 
+  // Obtiene una lista de correos de los empleados activos
   @Query(value = "SELECT e.email FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL")
   List<Object> getEmailsListOfActivesEmployees();
-  // Obtiene una lista de correos de los empleados activos exceptuando el del empleado con el idCia que se indica
 
+  // Obtiene una lista de correos de los empleados activos exceptuando el del empleado con el idCia que se indica
   @Query(value = "SELECT e.email FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL " +
           "AND e.idCiaEmpleado NOT IN (:idCiaEmpleado)")
   List<Object> getEmailsListOfActivesEmployeesExceptIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);

@@ -57,7 +57,7 @@
         </template>
 
         <template v-slot:top>
-          <v-dialog v-model="dialog" persistent max-width="1130px">
+          <v-dialog v-model="dialog" persistent max-width="80%">
             <v-form ref="form">
               <v-card tile>
                 <v-card-title>
@@ -222,24 +222,26 @@
                     <v-divider class="my-3"></v-divider>
                     <v-row>
                       <v-col>
-                        <h3>{{ $t('tHolidays') }}</h3>
+                        <h3>{{ $t('tVacations') }}</h3>
                       </v-col>
                     </v-row>
                     <v-row>
                       <v-col v-show="isEditEmployee === true">
                         <v-text-field
-                            v-model="editedItem.diasVacacionesPasado"
-                            :label="pastHolidaysDaysTitle"
-                            type="number"
-                            min="0"
+                          v-model="editedItem.diasVacacionesPasado"
+                          :label="pastHolidaysDaysTitle"
+                          type="number"
+                          min="0"
                         >
                         </v-text-field>
                       </v-col>
 
-                      <v-col v-show="editedItem.diasVacacionesPasado > 0">
+                      <v-col
+                        v-show="editedItem.diasVacacionesPasado > 0
+                         || editedItem.vacacionesPasadoNoCaducan === true">
                         <v-checkbox
-                            v-model="editedItem.vacacionesPasadoNoCaducan"
-                            label="No caducan"
+                          v-model="editedItem.vacacionesPasadoNoCaducan"
+                          label="No caducan"
                         >
                         </v-checkbox>
                       </v-col>

@@ -119,7 +119,8 @@ public class EmEmpleados implements Serializable {
 		this.email = email;
 	}
 
-	private EmEmpleados managerLimited(EmEmpleados empleado){
+	// TODO: cambiar nombre a método
+	public static EmEmpleados getEmpleadoLimited(EmEmpleados empleado) {
 		Integer idCiaEmpleadoAux = empleado.getIdCiaEmpleado();
 		String nombreAux = empleado.getNombre();
 		String primerApellidoAux = empleado.getPrimerApellido();
@@ -314,7 +315,7 @@ public class EmEmpleados implements Serializable {
 
 	public EmEmpleados getManager() {
 		if (manager != null){
-			return managerLimited(manager);
+			return getEmpleadoLimited(manager);
 		} else {
 			return null;
 		}
@@ -415,7 +416,7 @@ public class EmEmpleados implements Serializable {
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
 				", fechaModi=" + fechaModi +
 				", idCiaUsuarioModi=" + idCiaUsuarioModi +
-				//", manager=" + manager +
+				", manager=" + manager +
 				", oficina=" + oficina +
 				", puesto=" + puesto +
 				", authorities=" + authorities +

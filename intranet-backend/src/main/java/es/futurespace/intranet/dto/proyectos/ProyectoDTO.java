@@ -121,7 +121,7 @@ public class ProyectoDTO {
             this.idProyectoPadre = null;
         }
         try {
-            this.idCliente = proyecto.getCliente();
+            this.idCliente = proyecto.getIdCliente();
         } catch (NullPointerException e) {
             this.idCliente = null;
         }

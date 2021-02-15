@@ -294,9 +294,10 @@ const messages = {
     tSelectEmployee:'Select Employee',
     tSolicitudCambioCuentaBancaria: '',
     tTweets: 'Tweets',
+    tVacations: 'Vacations',
     tValidators:'Validators',
     tVideos: 'Videos',
-    tWeekly: 'Weekly Activity Imputation',
+    tWeeklyActivityReport: 'Weekly Activity Report',
     tVacationRequest: 'Vacation Request',
     // ====== TOOLTIPS ======
     ttCopyBankAccountNumber: 'Copy Bank Account Number',

@@ -159,6 +159,24 @@ public class PrProyectos {
     public PrProyectos(){
     }
 
+    public PrProyectos(Integer idProyecto, String nombre, Integer idProyectoPadre, CtUnidadesEjecucion unidadEjecucion,
+                       CltClientes cliente) {
+        this.idProyecto = idProyecto;
+        this.nombre = nombre;
+        this.idProyectoPadre = idProyectoPadre;
+        this.unidadEjecucion = unidadEjecucion;
+        this.cliente = cliente;
+    }
+
+    public static PrProyectos getProjectLimited(PrProyectos proyecto) {
+        Integer idProyectoAux = proyecto.getIdProyecto();
+        String nombreAux = proyecto.getNombre();
+        Integer idProyectoPadreAux = proyecto.getIdProyectoPadre();
+        CtUnidadesEjecucion unidadEjecucionAux = proyecto.unidadEjecucion;
+        CltClientes clienteAux = proyecto.cliente;
+        return new PrProyectos(idProyectoAux, nombreAux, idProyectoPadreAux, unidadEjecucionAux,clienteAux);
+    }
+
     public Integer getTipodesarrollo() {
         return idTipoDesarrollo;
     }
@@ -215,7 +233,17 @@ public class PrProyectos {
 
     public Integer getTipoproyecto() { return idTipoProyecto; }
 
-    public Integer getUnidadEjecucion() { return idUnidadEjecucion; }
+    public Integer getIdUnidadEjecucion() {
+        return idUnidadEjecucion;
+    }
+
+    public void setIdUnidadEjecucion(Integer idUnidadEjecucion) {
+        this.idUnidadEjecucion = idUnidadEjecucion;
+    }
+
+    public CtUnidadesEjecucion getUnidadEjecucion() {
+        return unidadEjecucion;
+    }
 
     public Integer getIdProyectoPadre() { return idProyectoPadre; }
 
@@ -227,12 +255,16 @@ public class PrProyectos {
         this.idUnidadEjecucion = unidadEjecucion;
     }
 
-    public Integer getCliente() {
+    public Integer getIdCliente() {
         return idCliente;
     }
 
-    public void setCliente(Integer cliente) {
-        this.idCliente = cliente;
+    public void setIdCliente(Integer idCliente) {
+        this.idCliente = idCliente;
+    }
+
+    public CltClientes getCliente() {
+        return cliente;
     }
 
     public Integer getResponsablePR() {

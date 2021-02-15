@@ -4,13 +4,11 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Date;
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 @Transactional
@@ -92,5 +90,19 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
 
     @Query(value = "SELECT ep FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
     public Integer getIdEstadosProyecto(@Param("idEstadoProyecto") Integer idProyecto);
+
+
+    /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /* Obtiene los ids de proyectos que se encuentran activos para un rango de fechas y que pertenezcan
+ a las unidades de ejecución indicadas
+ */
+    @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)" +
+            " AND (p.fechaGarantia IS NULL AND (p.fechaInicio >= :fechaInicio AND p.fechaFin <= :fechaFin))" +
+            " OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio >= :fechaInicio AND p.fechaGarantia <= :fechaFin))")
+    List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio")Date fechaInicio,
+                                                                   @Param("fechaFin")Date fechaFin,
+                                                                   @Param("idsUnidadesEjecucion")List<Integer> idsUnidadesEjecucion);
+
 }
 

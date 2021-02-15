@@ -1,0 +1,14 @@
+package es.futurespace.intranet.service.ia;
+
+import java.sql.Date;
+import java.util.List;
+
+public interface ImputacionesActividadService {
+
+    List<Object> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFina,
+                                                             List<Integer> idsCiaEmpleados,
+                                                             List<Integer> idsProyectos,
+                                                             List<Integer> idsUnidadesEjecucion,
+                                                             boolean conActividad,
+                                                             List<Integer> idsTiposActividad);
+}
