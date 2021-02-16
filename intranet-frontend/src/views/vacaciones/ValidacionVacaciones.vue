@@ -13,7 +13,6 @@
               <v-card-title style="font-size:3ex">
                 <v-container fluid>
                   <v-row>
-
                   </v-row>
                 </v-container>
               </v-card-title>
@@ -60,8 +59,7 @@
                       <span>{{item.estadoVacaciones.descripcion}}</span>
                     </v-tooltip>
                   </template>
-
-                                    <!-- Personalización de columna de acciones con el boton de baja-->
+                  <!-- Personalización de columna de acciones con el boton de baja-->
                   <template v-slot:[`item.actions`]="{ item }">
                     <v-tooltip top>
                       <template v-slot:activator="{ on, attrs }">
@@ -78,14 +76,12 @@
                       <span>{{ $t('ttDeactivate') }}</span>
                     </v-tooltip>
                   </template>
-
                 </v-data-table>
               </v-card-text>
             </v-card>
           </v-col>
         </v-row>
       </v-container>
-
     </div>
   </div>
 </template>
@@ -177,7 +173,7 @@ export default {
   mounted () {
       this.getValidateByPL()
       this.getValidateByManager()
-      this.getValidateByRRHH()
+      // this.getValidateByRRHH()
   }
 }
 </script>
