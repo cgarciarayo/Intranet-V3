@@ -641,7 +641,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             JSONObject objetoProyecto = new JSONObject();
             objetoProyecto.put("id", proyecto0.getIdProyecto());
             objetoProyecto.put(DESCRIPCION, proyecto0.getNombre());
-            //objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
+            objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
 
             JSONArray arrayEmpleados = new JSONArray();
 
@@ -653,11 +653,10 @@ public class VacacionesServiceImpl implements VacacionesService {
                 objetoEmpleado.put(APELLIDO1, empleado.getKey().getPrimerApellido());
                 objetoEmpleado.put(APELLIDO2, empleado.getKey().getSegundoApellido());
 
-              //obtener nombre mananger pendiente de desarrollar
-             /*   objetoEmpleado.put(NOMBREM, empleado.getKey().getEmpleadoResponsable().getNombre());
-                objetoEmpleado.put(APELLIDO1M, empleado.getKey().getEmpleadoResponsable().getPrimerApellido());
-                objetoEmpleado.put(APELLIDO2M, empleado.getKey().getEmpleadoResponsable().getSegundoApellido());
-            */
+                objetoEmpleado.put(NOMBREM, empleado.getKey().getManager().getNombre());
+                objetoEmpleado.put(APELLIDO1M, empleado.getKey().getManager().getPrimerApellido());
+                objetoEmpleado.put(APELLIDO2M, empleado.getKey().getManager().getSegundoApellido());
+
                 /* lista con los dias que se han pedido */
                 float sumaTotal = 0;
                 ArrayList<JSONArray> arrays = obtieneArrays(fInicioLocalD, fFinLocalD, empleado);
@@ -716,7 +715,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             JSONObject objetoProyecto = new JSONObject();
             objetoProyecto.put("id", proyecto0.getIdProyecto());
             objetoProyecto.put(DESCRIPCION, proyecto0.getNombre());
-            //objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
+            objetoProyecto.put(CLIENTE, proyecto0.getCliente().getNombre());
 
             JSONArray arrayEmpleados = new JSONArray();
 
@@ -728,11 +727,11 @@ public class VacacionesServiceImpl implements VacacionesService {
                 objetoEmpleado.put(APELLIDO1, empleado.getKey().getPrimerApellido());
                 objetoEmpleado.put(APELLIDO2, empleado.getKey().getSegundoApellido());
 
-                //funcion get nombre y apellidos del manager actualmente se encuentra en desarrollo
-               /* objetoEmpleado.put(NOMBREM, empleado.getKey().getEmpleadoResponsable().getNombre());
-                objetoEmpleado.put(APELLIDO1M, empleado.getKey().getEmpleadoResponsable().getPrimerApellido());
-                objetoEmpleado.put(APELLIDO2M, empleado.getKey().getEmpleadoResponsable().getSegundoApellido());
-                */
+
+                objetoEmpleado.put(NOMBREM, empleado.getKey().getManager().getNombre());
+                objetoEmpleado.put(APELLIDO1M, empleado.getKey().getManager().getPrimerApellido());
+                objetoEmpleado.put(APELLIDO2M, empleado.getKey().getManager().getSegundoApellido());
+
                 /* lista con los dias que se han pedido */
                 float sumaTotal = 0;
                 ArrayList<JSONArray> arrays = obtieneArrays(fInicioLocalD, fFinLocalD, empleado);

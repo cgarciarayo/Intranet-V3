@@ -381,18 +381,18 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyectoEnBDD.getEstadoproyecto() == 351 && proyecto.getEstadoproyecto() != 351);
         }
         if (!tieneOfertaAsociada.isEmpty() && (!proyectoEnBDD.getNombre().equals(proyecto.getNombre())
-                || !clienteRepository.findByIdCliente(proyectoEnBDD.getCliente()).equals(clienteRepository.findByIdCliente(proyecto.getCliente())))) {
+                || !clienteRepository.findByIdCliente(proyectoEnBDD.getIdCliente()).equals(clienteRepository.findByIdCliente(proyecto.getIdCliente())))) {
             PathCreator.updatePath(proyecto, proyectoEnBDD, ofertasRepository,clienteRepository);
         }
         if(proyectoEnBDD!=null){
             proyectoEnBDD.setNombre(proyecto.getNombre());
             proyectoEnBDD.setFechaInicio(proyecto.getFechaInicio());
-            proyectoEnBDD.setCliente(proyecto.getCliente());
+            proyectoEnBDD.setIdCliente(proyecto.getIdCliente());
             proyectoEnBDD.setEstadoproyecto(proyecto.getEstadoproyecto());
             proyectoEnBDD.setLugar(proyecto.getLugar());
             proyectoEnBDD.setTipoproyecto(proyecto.getTipoproyecto());
             proyectoEnBDD.setTipoDesarrollo(proyecto.getTipoDesarrollo());
-            proyectoEnBDD.setUnidadEjecucion(proyecto.getUnidadEjecucion());
+            proyectoEnBDD.setIdUnidadEjecucion(proyecto.getIdUnidadEjecucion());
             proyectoEnBDD.setFechaFin(proyecto.getFechaFin());
             proyectoEnBDD.setTipoGestorDocumental(proyecto.getTipoGestorDocumental());
             proyectoEnBDD.setProyectopadre(proyecto.getIdProyectoPadre());
@@ -694,7 +694,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             String[] correoRCyRTyDirector = new String[3];
             EmEmpleados empleadoRT = empleadosRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getResponsablePR());
             EmEmpleados empleadoRC = empleadosRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getResponsableCM());
-            CtUnidadesEjecucion unidadEjecucion= unidadEjecucionRepository.getOne(proyectoDTO.getProyecto().getUnidadEjecucion());
+            CtUnidadesEjecucion unidadEjecucion= unidadEjecucionRepository.getOne(proyectoDTO.getProyecto().getIdUnidadEjecucion());
             EmEmpleados empleadoDirectorProyecto =empleadosRepository.findByIdCiaEmpleado(unidadEjecucion.getIdCiaDirector());
 
 
@@ -917,7 +917,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_NULL);
         }
-        if(clienteRepository.findByIdCliente(proyecto.getCliente())==null){
+        if(clienteRepository.findByIdCliente(proyecto.getIdCliente())==null){
             log.error("[{}] idCliente null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_NULL);

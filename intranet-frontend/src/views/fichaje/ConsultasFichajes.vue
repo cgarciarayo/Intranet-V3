@@ -117,21 +117,13 @@
       <v-col
           cols="6"
           md="1">
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
         <v-btn
             :loading="loadingExcel"
-
             @click="exportFichajes"
-            v-bind="attrs"
-            v-on="on"
-            color="success"
+            color="primary"
             class="btns-fichajes"
             :disabled="selectedIds.length === 0 || !validFechas"
-        ><v-icon>mdi-microsoft-excel</v-icon></v-btn>
-          </template>
-          <span>{{$t('ttExcelExport')}}</span>
-        </v-tooltip>
+        >{{$t('bExport')}}</v-btn>
       </v-col>
     </v-row>
   </v-card>

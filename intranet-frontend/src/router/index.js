@@ -4,7 +4,8 @@ import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
 import Home from '@/views/home/home'
-import InformeProductividad from "@/views/ia/InformeProductividad";
+// import ImputacionActividadSemanal from "@/views/ia/ImputacionActividadSemanal";
+import InformesProductividad from "@/views/ia/InformesProductividad";
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
@@ -59,7 +60,7 @@ const routes = [
         path: '/intranet/ia/semanal',
         name: 'semanalIA',
         component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tWeeklyActivityReport') }
       },
       {
         path: '/intranet/ia/consulta/empleado',
@@ -142,7 +143,7 @@ const routes = [
       {
         path: '/intranet/ia/informeProductividad',
         name: 'informeProductividad',
-        component: InformeProductividad,
+        component: InformesProductividad,
         meta: { requiresAuth: true, title: i18n.t('tProductivityReport') }
       },
       {

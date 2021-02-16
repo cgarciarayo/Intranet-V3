@@ -121,9 +121,11 @@ export default {
         this.afterSelectionEmpleado[0] = this.selectedEmpleado[0]
       }
       else {
-        let realSelectedEmpleado = [], i
-        for(i = 0; i < this.selectedEmpleado.length - 1; i++) // Get all elements except the last
-          realSelectedEmpleado.push(this.selectedEmpleado[i])
+        let realSelectedEmpleado = this.selectedEmpleado
+        realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
+          return typeof empleado['idCiaEmpleado'] !== 'undefined'
+        })
+        console.log(realSelectedEmpleado)
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
       }

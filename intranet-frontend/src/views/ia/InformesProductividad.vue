@@ -4,38 +4,39 @@
       <h1>{{this.pageTitle}}</h1>
     </div>
     <v-card class="ma-5" elevation="4" tile>
-      <v-form id="productivity-report-form">
+      <v-form ref="form">
         <div class="mx-4 pt-4">
           <v-row>
             <div style="outline-style: auto; color: #7f7f7f" class="row mx-3">
               <v-col >
                 <v-text-field
-                    label="Fecha Inicio"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    type="month"
-                    @change="toggleActiveFilters"
-                    :rules="[rules.required]"
+                  label="Fecha Inicio"
+                  v-model="fechaInicio"
+                  :max="fechaFin"
+                  type="month"
+                  @change="toggleActiveFilters"
+                  :rules="[rules.required]"
                 >
                 </v-text-field>
               </v-col>
               <v-col>
                 <v-text-field
-                    label="Fecha Fin"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    type="month"
-                    @change="toggleActiveFilters"
-                    :rules="[rules.required]"
+                  label="Fecha Fin"
+                  v-model="fechaFin"
+                  :min="fechaInicio"
+                  :max="maxEndDate"
+                  type="month"
+                  @change="toggleActiveFilters"
+                  :rules="[rules.required]"
                 >
                 </v-text-field>
               </v-col>
             </div>
             <v-col>
               <v-checkbox
-                  v-model="showActivity"
-                  label="Con Actividad"
-                  :disabled="!activeFilters">
+                v-model="withActivity"
+                label="Con Actividad"
+                :disabled="!activeFilters">
               </v-checkbox>
             </v-col>
             <v-spacer></v-spacer>
@@ -44,41 +45,41 @@
           </v-row>
           <v-row class="mt-5">
             <v-col>
-                <v-text-field
-                    label="Empleados"
-                    v-model="employeesIdsCiaSelected"
-                    :disabled="!activeFilters"
-                    append-icon="mdi-magnify"
-                    @click:append="assignIdsFromTextField(1)"
-                >
-                </v-text-field>
-            </v-col>
-            <v-col>
               <v-text-field
-                  label="Proyectos"
-                  v-model="projectsIdsSelected"
-                  append-icon="mdi-magnify"
-                  disabled
-                  placeholder="DESACTIVADO - filtro pendiente de refactor"
+                label="Empleados"
+                v-model="employeesIdsCiaSelected"
+                :disabled="!activeFilters"
+                append-icon="mdi-magnify"
+                @click:append="assignIdsFromTextField(1)"
               >
               </v-text-field>
             </v-col>
             <v-col>
               <v-text-field
-                  label="Unidades de Ejecución"
-                  v-model="executionUnitsIdsSelected"
-                  append-icon="mdi-magnify"
-                  @click:append="assignIdsFromTextField(3)"
-                  :disabled="!activeFilters"
+                label="Proyectos"
+                v-model="projectsIdsSelected"
+                append-icon="mdi-magnify"
+                disabled
+                placeholder="DESACTIVADO - filtro pendiente de refactor"
+              >
+              </v-text-field>
+            </v-col>
+            <v-col>
+              <v-text-field
+                label="Unidades de Ejecución"
+                v-model="executionUnitsIdsSelected"
+                append-icon="mdi-magnify"
+                @click:append="assignIdsFromTextField(3)"
+                :disabled="!activeFilters"
               ></v-text-field>
             </v-col>
             <v-col>
               <v-text-field
-                  label="Actividades"
-                  v-model="activitiesIdsSelected"
-                  append-icon="mdi-magnify"
-                  @click:append="assignIdsFromTextField(4)"
-                  :disabled="!showActivity"
+                label="Actividades"
+                v-model="activitiesIdsSelected"
+                append-icon="mdi-magnify"
+                @click:append="assignIdsFromTextField(4)"
+                :disabled="!withActivity"
               >
               </v-text-field>
             </v-col>
@@ -90,7 +91,7 @@
       <v-dialog
           v-model="employeesFilterDialog"
           persistent
-          max-width="1000px"
+          max-width="75%"
           hide-overlay>
         <div>
           <v-card>
@@ -100,27 +101,27 @@
             <!-- Card con el filtro de búsqueda y el botón de alta -->
             <v-card-title>
               <v-text-field
-                  v-model="employeesSearch"
-                  class="mr-6"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilter')"
-                  single-line
-                  hide-details
+                v-model="employeesSearch"
+                class="mr-6"
+                append-icon="mdi-magnify"
+                :label="$t('lFilter')"
+                single-line
+                hide-details
               ></v-text-field>
               <v-spacer></v-spacer>
               <v-spacer></v-spacer>
             </v-card-title>
             <!-- Tabla -->
             <v-data-table
-                v-model="employeesSelected"
-                :headers="employeesHeaders"
-                :items="employees"
-                item-key="idCiaEmpleado"
-                :search="employeesSearch"
-                show-select
-                sort-by="idCiaEmpleado"
-                :footer-props="footerProps"
-            >
+              v-model="employeesSelected"
+              :headers="employeesHeaders"
+              :items="employees"
+              item-key="idCiaEmpleado"
+              :search="employeesSearch"
+              show-select
+              sort-by="idCiaEmpleado"
+              :footer-props="footerProps"
+             >
               <!-- footer de la tabla-->
               <template v-slot:[`footer.page-text`]="props">
                 {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
@@ -129,14 +130,14 @@
             <v-card-actions>
               <v-spacer></v-spacer>
               <v-btn
-                  color="secondary"
-                  @click="employeesFilterDialog = false"
+                color="secondary"
+                @click="employeesFilterDialog = false"
               >
                 {{ $t('bCancel') }}
               </v-btn>
               <v-btn
-                  color="primary"
-                  @click="assignIdsFromFilter(1)"
+                color="primary"
+                @click="assignIdsFromFilter(1)"
               >
                 asignar
               </v-btn>
@@ -146,7 +147,7 @@
         </div>
       </v-dialog>
 
-      <v-dialog v-model="executionUnitsFilterDialog" persistent max-width="900px">
+      <v-dialog v-model="executionUnitsFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
             <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
@@ -154,39 +155,39 @@
             <v-container>
               <v-row justify="space-between">
                 <v-col
-                    cols="12"
-                    md="6"
+                  cols="12"
+                  md="6"
                 >
                   <v-text-field
-                      v-model="executionUnitsSearch"
-                      class="mr-6"
-                      append-icon="mdi-magnify"
-                      :label="$t('lFilterEUCode')"
-                      single-line
-                      hide-details
+                    v-model="executionUnitsSearch"
+                    class="mr-6"
+                    append-icon="mdi-magnify"
+                    :label="$t('lFilterEUCode')"
+                    single-line
+                    hide-details
                   ></v-text-field>
                 </v-col>
               </v-row>
               <v-row justify="space-between">
                 <v-col
-                    cols="12"
-                    md="12"
+                  cols="12"
+                  md="12"
                 >
                   <v-data-table
-                      v-model="executionUnitsSelected"
-                      fixed-header
-                      disable-pagination
-                      :headers="executionUnitsHeaders"
-                      height="400px"
-                      :hide-default-footer="true"
-                      :items="executionUnits"
-                      item-key="idUnidadEjecucion"
-                      :search="executionUnitsSearch"
-                      :loading="this.executionUnits.length === 0"
-                      :loading-text="$t('lLoading')"
-                      show-select
-                      :single-select=false
-                      sort-by="idUnidadEjecucion"
+                    v-model="executionUnitsSelected"
+                    fixed-header
+                    disable-pagination
+                    :headers="executionUnitsHeaders"
+                    height="35vh"
+                    :hide-default-footer="true"
+                    :items="executionUnits"
+                    item-key="idUnidadEjecucion"
+                    :search="executionUnitsSearch"
+                    :loading="this.executionUnits.length === 0"
+                    :loading-text="$t('lLoading')"
+                    show-select
+                    :single-select=false
+                    sort-by="idUnidadEjecucion"
                   ></v-data-table>
                 </v-col>
               </v-row>
@@ -202,7 +203,7 @@
         </v-card>
       </v-dialog>
 
-      <v-dialog v-model="activitiesFilterDialog" persistent max-width="900px">
+      <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
         <v-card tile>
           <v-card-title>
             <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
@@ -210,39 +211,39 @@
             <v-container>
               <v-row justify="space-between">
                 <v-col
-                    cols="12"
-                    md="6"
+                  cols="12"
+                  md="6"
                 >
                   <v-text-field
-                      v-model="activitiesSearch"
-                      class="mr-6"
-                      append-icon="mdi-magnify"
-                      :label="$t('lFilterEUCode')"
-                      single-line
-                      hide-details
+                    v-model="activitiesSearch"
+                    class="mr-6"
+                    append-icon="mdi-magnify"
+                    :label="$t('lFilterEUCode')"
+                    single-line
+                    hide-details
                   ></v-text-field>
                 </v-col>
               </v-row>
               <v-row justify="space-between">
                 <v-col
-                    cols="12"
-                    md="12"
+                  cols="12"
+                  md="12"
                 >
                   <v-data-table
-                      v-model="activitiesSelected"
-                      fixed-header
-                      disable-pagination
-                      :headers="activitiesHeaders"
-                      height="400px"
-                      :hide-default-footer="true"
-                      :items="activities"
-                      item-key="idTipoActividad"
-                      :search="activitiesSearch"
-                      :loading="this.activities.length === 0"
-                      :loading-text="$t('lLoading')"
-                      show-select
-                      :single-select=false
-                      sort-by="idTipoActividad"
+                    v-model="activitiesSelected"
+                    fixed-header
+                    disable-pagination
+                    :headers="activitiesHeaders"
+                    height="35vh"
+                    :hide-default-footer="true"
+                    :items="activities"
+                    item-key="idTipoActividad"
+                    :search="activitiesSearch"
+                    :loading="this.activities.length === 0"
+                    :loading-text="$t('lLoading')"
+                    show-select
+                    :single-select=false
+                    sort-by="idTipoActividad"
                   ></v-data-table>
                 </v-col>
               </v-row>
@@ -261,16 +262,25 @@
       <v-card-actions>
         <v-row>
           <v-spacer></v-spacer>
-          <v-col align="center">
+          <v-col style="margin-left: auto; margin-right: auto">
             <div class="row">
               <div class="col">
-                <v-btn min-width="122.73" type="reset" class="px-2" @click="resetForm()">Resetear</v-btn>
+                <v-btn
+                  min-width="122.73"
+                  type="reset"
+                  class="px-2"
+                  @click="resetForm()"
+                >Resetear</v-btn>
               </div>
               <div class="col">
-                <v-btn  class="px-2" id="consult">Consultar</v-btn>
+                <v-btn
+                  @click="getProductivityReport()"
+                >Consultar</v-btn>
               </div>
               <div class="col">
-                <v-btn :min-width="122.73">Exportar</v-btn>
+                <v-btn
+                  :min-width="122.73"
+                >Exportar</v-btn>
               </div>
             </div>
           </v-col>
@@ -278,15 +288,52 @@
         </v-row>
       </v-card-actions>
 
-
+      <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
+      <div class="pa-5">
+        <v-card v-for="report in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
+          <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
+          <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
+            <v-card-text>
+              <v-simple-table>
+                <thead>
+                  <tr>
+                    <th>Unidad de Ejecución</th>
+                    <th>Proy. Padre</th>
+                    <th>Cód. Proyecto</th>
+                    <th>Proyecto</th>
+                    <th>Cliente</th>
+                    <th v-show="withActivity">Actividad</th>
+                    <th> Mes</th>
+                    <th></th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody v-for="mes in report.mesesImputados" :key="mes.idMes">
+                    <tr v-for="imputacion in mes.imputacionesMes" :key="imputacion.idProyecto">
+                      <td>{{ imputacion.unidadEjecucion }}</td>
+                      <td>{{ imputacion.idProyectoPadre }}</td>
+                      <td>{{ imputacion.idProyecto }}</td>
+                      <td>{{ imputacion.proyecto}}</td>
+                      <td>{{ imputacion.cliente }}</td>
+                      <td v-show="withActivity">{{ imputacion.actividad }}</td>
+                      <td v-for="totalHoras in mes.imputacionesMes" :key="totalHoras.uuid">
+                        {{ totalHoras.horasTotalSemana }}
+                      </td>
+                    </tr>
+                </tbody>
+              </v-simple-table>
+            </v-card-text>
+        </v-card>
+      </div>
     </v-card>
   </div>
 </template>
 
 <script>
-import { empleadosService } from "@/services/mantenimiento/empleados.service";
-import { unidadesEjecucionService } from "@/services/mantenimiento/unidadEjecucion.service";
-import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
+import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import validations from '@/mixins/validations'
 
 export default {
@@ -312,10 +359,14 @@ export default {
       projects: [],
       projectsSelected: [],
       projectsIdsSelected: [],
+      productivityReports: [],
       fechaInicio: '',
+      fechaInicioAux: '',
       fechaFin: '',
+      fechaFinAux: '',
+      maxEndDate:'',
       rules: validations,
-      showActivity: false,
+      withActivity: false,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -335,6 +386,12 @@ export default {
         { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
       ],
+      productivityReportsHeaders: [
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
+        { text: 'Proyecto', value: 'proyecto.nombre', align: 'start'},
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
+        ]
     }
   },
   computed: {
@@ -477,37 +534,62 @@ export default {
     activitiesFilter(fechaInicio, fechaFin) {
 
       tipoActividadService.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin)
+        .then((response) => {
+          console.log(response)
+          this.activities = response.data
+        })
+        .catch((error) => {
+          console.log(error)
+        })
+    },
+    getProductivityReport(){
+      if(this.$refs.form.validate()){
+        let consulta = {
+          fechaInicio: this.fechaInicioAux,
+          fechaFin: this.fechaFinAux,
+          idsCiaEmpleados: (this.employeesIdsCiaSelected).toString(),
+          idsProyecto: (this.projectsIdsSelected).toString(),
+          idsUnidadesEjecucion: (this.executionUnitsIdsSelected).toString(),
+          conActividad: this.withActivity,
+          idsTiposActividad: (this.activitiesIdsSelected).toString()
+        }
+        console.log(consulta)
+
+        imputacionesActividadService.getProductivityReports(consulta)
           .then((response) => {
             console.log(response)
-            this.activities = response.data
+            this.productivityReports = response.data
           })
           .catch((error) => {
             console.log(error)
           })
+      }
     },
     toggleActiveFilters () {
 
-      if ( this.fechaInicio !== '' && this.fechaFin !== ''){
+      if (this.fechaInicio !== '' && this.fechaFin !== ''){
 
+        console.log(this.fechaInicio)
         let fecha1 = new Date(this.fechaInicio)
         let day1 = 1
         let month1 = fecha1.getMonth()+1
         let year1 = fecha1.getFullYear()
 
-        let fechaInicioAux = String(year1+'-'+month1+'-'+day1)
+        this.fechaInicioAux = String(year1+'-'+month1+'-'+day1)
 
+        //TODO: modificar cuando esté listo el back, ya no será necesario calcular el último día del mes
         let fecha2 = new Date (this.fechaFin)
         let month2 = fecha2.getMonth()+1
         let year2 = fecha2.getFullYear()
         let day2 = (new Date(fecha2.getFullYear(), fecha2.getMonth()+1,0)).getDate()
 
-        let fechaFinAux = String(year2+'-'+month2+'-'+day2)
+        this.fechaFinAux = String(year2+'-'+month2+'-'+day2)
 
-        this.employeesFilter(fechaInicioAux,fechaFinAux)
+        this.employeesFilter(this.fechaInicioAux, this.fechaFinAux)
 
-        this.executionUnitsFilter(fechaInicioAux, fechaFinAux)
+        this.executionUnitsFilter(this.fechaInicioAux, this.fechaFinAux)
 
-        this.activitiesFilter(fechaInicioAux,fechaFinAux)
+        this.activitiesFilter(this.fechaInicioAux, this.fechaFinAux)
 
         this.activeFilters = true
 
@@ -517,16 +599,60 @@ export default {
       }
     },
     resetForm () {
-      document.getElementById("productivity-report-form").reset();
+      this.$refs.form.reset()
+      this.fechaInicio = ''
+      this.fechaFin = ''
+      this.employees = []
+      this.projects = []
+      this.executionUnits = []
+      this.activities = []
+      this.productivityReports = []
+      this.withActivity = false
+      this.activeFilters = false
+      console.log(this.fechaInicio+' - '+this.fechaFin)
+    },
+    getSurnames(empleado){
+      let apellidos = empleado.primerApellido
+      if(empleado.segundoApellido !== null && empleado.segundoApellido !== ''){
+        apellidos= empleado.primerApellido+' '+empleado.segundoApellido
+      }
+      return apellidos
+    },
+    getExecutionUnitName(proyecto){
+      let nombreUnidadEjecucion= ''
+      if(proyecto.idProyecto !== 0){
+        nombreUnidadEjecucion = proyecto.unidadEjecucion.nombre
+      }
+      return nombreUnidadEjecucion
+    },
+    getParentProjectCode(proyecto){
+      let idProyectoPadre = '-'
+      if(proyecto.idProyectoPadre !== null){
+        idProyectoPadre = proyecto.idProyectoPadre
+      }
+      return idProyectoPadre
+    },
+    getMaxEndDate(){
+      let now = new Date();
+      let month = now.getMonth()+1
+      let year = now.getFullYear()
+      if(month < 10){
+        month = '0'+month
+      }
 
+      this.maxEndDate= (year+'-'+month)
+      console.log(this.maxEndDate)
     }
   },
   watch: {
-    showActivity: function (){
-      if(this.showActivity === false) {
+    withActivity: function (){
+      if(this.withActivity === false) {
         this.activitiesIdsSelected = []
       }
     }
+  },
+  mounted() {
+    this.getMaxEndDate()
   }
 }
 

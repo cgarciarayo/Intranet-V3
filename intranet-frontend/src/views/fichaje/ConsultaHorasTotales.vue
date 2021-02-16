@@ -108,7 +108,7 @@
                 cols="6"
                 md="1">
               <v-btn
-                  @click="search"
+                  @click="searchHorasTotales"
                   color="primary"
                   class="btns-fichajes"
                   :disabled="selectedIds.length === 0 || !validFechas"
@@ -122,7 +122,7 @@
                   <v-btn
                       :loading="loadingExcel"
 
-                      @click="exportFichajes"
+                      @click="exportHorasTotales"
                       v-bind="attrs"
                       v-on="on"
                       color="success"
@@ -158,21 +158,21 @@
               <thead>
                 <tr>
                   <th>{{$t('lTotalTime')}}</th>
-                  <th v-for="horaTotal in item" :key="horaTotal">
+                  <th v-for="horaTotal in item" :key="horaTotal.tiempoTotal">
                     <span>{{new Date(Date.parse(horaTotal.acFichajesHorasTotalesPK.fechaJornada)).toLocaleDateString()}}</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>TOTAL HORAS</td>
-                  <td v-for="horaTotal in item" :key="horaTotal">
-                    {{horaTotal.tiempoTotal}}
+                  <td>{{horasTotales}}</td>
+                  <td v-for="horaTotal in item" :key="horaTotal.tiempoTotal">
+                    {{secondsToHms(horaTotal.tiempoTotal)}}
                   </td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td v-for="horaTotal in item" :key="horaTotal">
+                  <td v-for="horaTotal in item" :key="horaTotal.tiempoTotal">
                     {{horaTotal.estado}}
                   </td>
                 </tr>
@@ -252,6 +252,8 @@ export default {
 
       // Model of the excel loading
       loadingExcel: false,
+
+      horasTotales: 0
     }
   },
   methods: {
@@ -310,11 +312,70 @@ export default {
         })
       }
     },
+    /**
+     * Metodo que convierte segundos a minutos y horas
+     * @param d
+     * @returns {string}
+     */
+    secondsToHms(d) {
+      d = Number(d);
+      this.horasTotales += d
+      let h = Math.floor(d / 3600)
+      let m = Math.floor(d % 3600 / 60)
+      return h + ' : ' + m
+}
 
+
+  },
+  computed: {
+    pageTitle () {
+      return this.$route.meta.title
+    },
   }
 }
 </script>
 
 <style scoped>
+.btns-fichajes{
+  margin-top: 16px;
+}
 
+.card-consultas{
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+/*Animation of loading excel*/
+@-moz-keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@-webkit-keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@-o-keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
 </style>

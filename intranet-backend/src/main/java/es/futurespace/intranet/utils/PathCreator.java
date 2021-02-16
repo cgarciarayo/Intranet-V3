@@ -45,8 +45,8 @@ public class PathCreator {
      * /@param ofertasRepository
      */
     public static void updatePath(PrProyectos proyectoNuevo, PrProyectos proyectoEnBDD, OfertasRepository ofertasRepository, ClienteRepository clienteRepository) throws Exception {
-        CltClientes clienteNuevo=clienteRepository.findByIdCliente(proyectoNuevo.getCliente());
-        CltClientes clienteBDD=clienteRepository.findByIdCliente(proyectoEnBDD.getCliente());
+        CltClientes clienteNuevo=clienteRepository.findByIdCliente(proyectoNuevo.getIdCliente());
+        CltClientes clienteBDD=clienteRepository.findByIdCliente(proyectoEnBDD.getIdCliente());
 
         String srcUrl = DIRECTORIO_RAIZ + BARRA + clienteBDD.getNombre().toUpperCase().charAt(0) + BARRA + clienteBDD.getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + BARRA;
         String desUrl = DIRECTORIO_RAIZ + BARRA + clienteNuevo.getNombre().toUpperCase().charAt(0) + BARRA + clienteNuevo.getNombre() + BARRA + proyectoNuevo.getIdProyecto() + "-" + proyectoNuevo.getNombre() + BARRA;

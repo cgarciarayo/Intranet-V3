@@ -305,9 +305,10 @@ const messages = {
     tSelectEmployee:'Seleccionar Empleado',
     tSolicitudCambioCuentaBancaria: 'Solicitud Cambio Cuenta Bancaria',
     tTweets: 'Tweets',
+    tVacations: 'Vacaciones',
     tValidators:'Validadores',
     tVideos: 'Vídeos',
-    tWeekly: 'Imputación Actividad Semanal',
+    tWeeklyActivityReport: 'Imputación Actividad Semanal',
     tVacationRequest: 'Solicitud Vacaciones',
     // ====== TOOLTIPS ======
     ttCopyBankAccountNumber: 'Copiar Núm. Cuenta Bancaria',
