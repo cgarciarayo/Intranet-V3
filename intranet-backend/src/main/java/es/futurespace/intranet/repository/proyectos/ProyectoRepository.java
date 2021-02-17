@@ -88,7 +88,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = 0")
     public PrProyectos getProyecto0();
 
-    @Query(value = "SELECT ep FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
+    @Query(value = "SELECT ep.estadoproyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
     public Integer getIdEstadosProyecto(@Param("idEstadoProyecto") Integer idProyecto);
 
 

@@ -1,42 +1,34 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.controller.proyectos.ProyectoResource;
 import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 //import es.futurespace.intranet.repository.ia.ImputacionHorasRepository;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
-import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.EstadosProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.proyectos.ProyectoService;
-import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.enums.RentabilidadEnum;
+import es.futurespace.intranet.utils.Mail;
+import es.futurespace.intranet.utils.definitions.MailConstants;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
+import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestMethod;
 
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
 import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.math.RoundingMode;
 import java.util.*;
 
 @Service
@@ -55,7 +47,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     private int filtroRol;
 
     private static final int estadoPropuesta = 3;
-    private int estadoProyecto;
+    private int idEstadoProyecto;
 
     @Autowired
     RentabilidadService rentabilidadService;
@@ -69,7 +61,202 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Autowired
     private  ProyectoRepository proyectoRepository;
 
+    @Autowired
+    private EmpleadosRepository empleadosRepository;
+
+    @Autowired
+    private EstadosProyectoRepository estadosProyectoRepository;
+
+    @Autowired
+    @Qualifier("smtpMailSender")
+    private MailSender mailSender;
+
+    @Autowired
+    private Environment env;
+
 //////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
+    /**
+     * Metodo para obtener los datos de la estados de rentabilidad de un proyecto por su id
+     * @param idProyecto - ide del proyecto
+     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
+     */
+    public RtEstadosRentabilidad getEstadosRentabilidadProyecto(Integer idProyecto, String userLoggedIn) {
+        try{
+            String trid = SecurityUtils.getCurrentUserLogin();
+            log.info("[{}] - getDatosAsignarNuevoPadre", trid);
+
+            return rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+        }  catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+//    @Override
+//    public BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException {
+//        try{
+//            idEstadoProyecto = proyectoRepository.findProyectoById(idProyecto).getEstadoproyecto();
+//            if (idEstadoProyecto == estadoPropuesta && (filtroRol == rolRC || filtroRol == rolAdmin)){
+//                RtEstadosRentabilidad estadoRentabilidadProyecto = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+//                estadoRentabilidadProyecto.setValorOferta(valorOferta);
+//                rtEstadosRentabilidadRepository.save(estadoRentabilidadProyecto);
+//            }
+//            return valorOferta;
+//        } catch (Exception e){
+//            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+//            throw e;
+//        }
+//    }
+
+//    @Override
+//    public BigDecimal updateRentMinObjetivo(Integer idProyecto, BigDecimal rentMinObjetivo, String userLoggedIn) throws IntranetException{
+//        try{
+//            idEstadoProyecto = proyectoRepository.findProyectoById(idProyecto).getEstadoproyecto();
+//            boolean correctRol = SecurityUtils.isCurrentUserInRole(RolesEnum.ROLE_ADMIN.getNombre());
+//            if (idEstadoProyecto == estadoPropuesta && correctRol){
+//                RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
+//                estadosRentabilidad.setRentabilidadMinimaObjetivo(rentMinObjetivo);
+//                rtEstadosRentabilidadRepository.save(estadosRentabilidad);
+//            }
+//            return null;
+//        } catch (Exception e){
+//            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+//            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+//            throw e;
+//        }
+//    }
+
+    /**
+     *  Metodo que se utiliza para guardar o editar los estados de rentabilidad de un proyecto
+     * @ Return devuelve una lista del tipo correo con los correos que tiene que mandar el servicio de envio de correos*/
+    @Transactional(rollbackFor = Exception.class)
+//    @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_RESP_COMERCIAL, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_ADMINIQA')")
+    public List<Mail> saveEstadosRentabilidad(Integer idProyecto, RtEstadosRentabilidad estadosRentabilidad,
+                                              Boolean cambioEstado, String userLoggedIn) throws IntranetException {
+        Integer idCiaUsuario = SecurityUtils.getCurrentUserUidCia();
+        List<Mail> correos = new ArrayList<>();
+        PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+        BigDecimal valOfer = estadosRentabilidad.getValorOferta();
+        BigDecimal rentMinObjetivo = estadosRentabilidad.getRentabilidadMinimaObjetivo();
+        BigDecimal rentInicial = estadosRentabilidad.getRentabilidadInicial();
+        BigDecimal rentActualFinal = estadosRentabilidad.getRentabilidadActualFinal();
+
+
+        try {
+            //Rellenamos el usuario que da de alta el estado de rentabilidad o que lo modifica
+            RtEstadosRentabilidad estadoRent = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(proyecto.getIdProyecto());
+            if (estadoRent == null) {
+                estadosRentabilidad.setIdProyecto(idProyecto);
+                estadosRentabilidad.setIdCiaUsuarioAlta(idCiaUsuario);
+                rtEstadosRentabilidadRepository.save(estadosRentabilidad);
+            } else {
+                rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, rentMinObjetivo, rentInicial,
+                        rentActualFinal, idCiaUsuario);
+            }
+        } catch (Exception e) {
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw new IntranetException(ErroresEnum.RenEjecucionDataValidation);
+        }
+        try {
+//            if(null != proyecto){
+                EmEmpleados responsableCM = empleadosRepository.findByIdCiaEmpleado(proyecto.getResponsableCM());
+                EmEmpleados responsablePR = empleadosRepository.findByIdCiaEmpleado(proyecto.getResponsablePR());
+                //Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
+                //a la rentabilidad mínima objetivo
+                if(rentMinObjetivo != null && rentActualFinal != null){
+                    if(rentActualFinal.compareTo(rentMinObjetivo) < 0){
+                        correos.add(new Mail(env.getProperty("mail.rrhh"),
+                                "",
+                                "Rentabilidad del proyecto " +proyecto.getIdProyecto()+" - "+proyecto.getNombre(),
+                                "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
+                                        + "%) del proyecto "+proyecto.getNombre()
+                                        +" con ID: " +proyecto.getIdProyecto()+", cuyos responsables son "
+                                        +responsableCM.getNombre()+" "+responsableCM.getPrimerApellido()
+                                        +" "+responsableCM.getSegundoApellido()+" y "
+                                        +responsablePR.getNombre()+" "+responsablePR.getPrimerApellido()
+                                        +responsablePR.getSegundoApellido()
+                                        +", es inferior a la Rentabilidad Mínima Objetivo: "
+                                        +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
+                    }
+                    if(rentActualFinal.compareTo(rentMinObjetivo) < 0 && responsablePR.getIdEmpleado().equals(idCiaUsuario)){
+                        correos.add(new Mail(responsableCM.getEmail(),
+                                "",
+                                "Rentabilidad del proyecto " +proyecto.getIdProyecto()+" - "+proyecto.getNombre(),
+                                "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
+                                        +"%) del proyecto "
+                                        +proyecto.getNombre()+" con ID: " +proyecto.getIdProyecto()
+                                        +", es inferior a la Rentabilidad Mínima Objetivo: "
+                                        +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
+                    }
+                }
+                if(cambioEstado){
+                    CtEstadosProyecto estadoProyecto = estadosProyectoRepository.getEstadoProyectoById(proyecto.getIdProyecto());
+                    String textSubject = String.format(MailConstants.CAMBIO_ESTADO_SUBJECT, proyecto.getIdProyecto(), proyecto.getNombre());
+                    String textBody = String.format(MailConstants.CAMBIO_ESTADO_BODY, proyecto.getIdProyecto(), proyecto.getNombre(), estadoProyecto.getNombre());
+
+                    correos.add(new Mail(responsablePR.getEmail(), "", textSubject, textBody));
+                }
+//            }
+//            else{
+//                log.info(ErroresEnum.SendingMailError.getValue());
+//                throw new IntranetException(ErroresEnum.SendingMailError);
+//            }
+        } catch (Exception ex) {
+            log.info(ErroresEnum.SendingMailError.getValue());
+            throw new IntranetException(ErroresEnum.SendingMailError);
+        }
+        return correos;
+    }
+
+
+//////////////////////////////////////////////////////EJECUCIÓN/////////////////////////////////////////////////////////
+
+    @Override
+    public List<RtEjecuciones> getEjecuciones(Integer idProyecto, String userLoggedIn) throws IntranetException{
+        try{
+            return rtEjecucionesRepository.getDatosEjecucionByIdProyecto(idProyecto);
+        } catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public RtEjecuciones updateDatosEjecucion(Integer idProyecto, List<RtEjecuciones> datosEjecucion, String userLoggedIn) throws IntranetException{
+        try{
+            PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+            RtEjecuciones datosEjecuciones = new RtEjecuciones();
+            if (proyecto == null){
+                for (RtEjecuciones ejecuciones : datosEjecucion){
+                    ejecuciones.setIdProyecto(idProyecto);
+                    datosEjecuciones = rtEjecucionesRepository.save(ejecuciones);
+                }
+            }
+            else {
+                for (RtEjecuciones ejecuciones : datosEjecucion){
+                    ejecuciones.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+                    datosEjecuciones = rtEjecucionesRepository.updateEjecucion(ejecuciones.getIdEjecucion(),
+                            ejecuciones.getIdProyecto(),
+                            ejecuciones.getIdTipoCalculoRentabilidad(),
+                            ejecuciones.getMes(),
+                            ejecuciones.getValor(),
+                            ejecuciones.getIdCiaUsuarioModi());
+                }
+            }
+            return datosEjecuciones;
+        } catch (Exception e){
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+
+
 
 //    @Override
 //    public BigDecimal getValorOferta(Integer idProyecto, String userLoggedIn) throws IntranetException {
@@ -81,22 +268,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //            throw e;
 //        }
 //    }
-
-    @Override
-    public BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException {
-        try{
-            estadoProyecto = proyectoRepository.getIdEstadosProyecto(idProyecto);
-            if (estadoProyecto == estadoPropuesta && (filtroRol == rolRC || filtroRol == rolAdmin)){
-                RtEstadosRentabilidad estadoRentabilidadProyecto = rtEstadosRentabilidadRepository.getProyectosEstadosRentabilidadByID(idProyecto);
-                estadoRentabilidadProyecto.setValorOferta(valorOferta);
-            }
-            return valorOferta;
-        } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
 //    @Override
 //    public BigDecimal getRentMinObjetivo(Integer idProyecto, String userLoggedIn) throws IntranetException{
@@ -131,23 +302,6 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //        }
 //    }
 
-    /**
-     * Metodo para obtener los datos de la estados de rentabilidad de un proyecto por su id
-     * @param idProyecto - ide del proyecto
-     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
-     */
-    public RtEstadosRentabilidad getEstadosRentabilidaProyecto(Integer idProyecto, String userLoggedIn) {
-        try{
-            String trid = SecurityUtils.getCurrentUserLogin();
-            log.info("[{}] - getDatosAsignarNuevoPadre", trid);
-
-            return rtEstadosRentabilidadRepository.getProyectosEstadosRentabilidadByID(idProyecto);
-        }  catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
 //
 //

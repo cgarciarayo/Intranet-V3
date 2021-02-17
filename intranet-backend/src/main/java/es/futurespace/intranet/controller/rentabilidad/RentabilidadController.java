@@ -1,10 +1,13 @@
 package es.futurespace.intranet.controller.rentabilidad;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.Mail;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -63,39 +67,94 @@ public class RentabilidadController {
 //        BigDecimal rentActualfinal = rentabilidadService.getEstadosRentabilidaProyecto(idPRoyecto, userLoggedIn).getRentabilidadActualFinal();
 //        return new ResponseEntity<>(rentActualfinal, httpStatus);
 //    }
-
-    @GetMapping(value = "/rentabilidad/getRentActualFinal",
-    produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<RtEstadosRentabilidad> getEstadoRentabilidad (Integer idPRoyecto) throws IntranetException{
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        validateUser(userLoggedIn);
-        RtEstadosRentabilidad estadosRetnabilidad = rentabilidadService.getEstadosRentabilidaProyecto(idPRoyecto, userLoggedIn);
-        return new ResponseEntity<>(estadosRetnabilidad, httpStatus);
-    }
-
-
-    @PostMapping(value = "/rentabilidad/updateValorOferta",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<BigDecimal> updateValorOferta(Integer idProyecto, BigDecimal valorOferta) throws IntranetException{
-       String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-       validateUser(userLoggedIn);
-       try {
-           BigDecimal updatedValorOferta = rentabilidadService.updateValorOferta(idProyecto, valorOferta, userLoggedIn);
-           return new ResponseEntity<>(updatedValorOferta, httpStatus);
-       } catch (IntranetException e){
-           httpStatus  = HttpStatus.BAD_REQUEST;
-           return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                   e.getDefaultMessage())).body(null);
-       } catch (Exception e){
-           httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-           return new ResponseEntity<>(httpStatus);
-       } finally {
-           log.info("[{}] Response {}", userLoggedIn, httpStatus);
-       }
-    }
+//
+//    @GetMapping(value = "/rentabilidad/getRentActualFinal",
+//    produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<RtEstadosRentabilidad> getEstadoRentabilidad (Integer idPRoyecto) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        RtEstadosRentabilidad estadosRetnabilidad = rentabilidadService.getEstadosRentabilidadProyecto(idPRoyecto, userLoggedIn);
+//        return new ResponseEntity<>(estadosRetnabilidad, httpStatus);
+//    }
 
 
+//    @PostMapping(value = "/rentabilidad/updateValorOferta",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<BigDecimal> updateValorOferta(Integer idProyecto, BigDecimal valorOferta) throws IntranetException{
+//       String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//       validateUser(userLoggedIn);
+//       try {
+//           BigDecimal updatedValorOferta = rentabilidadService.updateValorOferta(idProyecto, valorOferta, userLoggedIn);
+//           return new ResponseEntity<>(updatedValorOferta, httpStatus);
+//       } catch (IntranetException e){
+//           httpStatus  = HttpStatus.BAD_REQUEST;
+//           return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+//                   e.getDefaultMessage())).body(null);
+//       } catch (Exception e){
+//           httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//           return new ResponseEntity<>(httpStatus);
+//       } finally {
+//           log.info("[{}] Response {}", userLoggedIn, httpStatus);
+//       }
+//    }
+//
+//    @PostMapping(value = "/rentabilidad/updateRentMinObjetivo",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<BigDecimal> updateRentMinObjetivo(Integer idProyecto, BigDecimal rentMinObjetivo) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        try {
+//            BigDecimal updatedRentMinObjetivo = rentabilidadService.updateRentMinObjetivo(idProyecto, rentMinObjetivo, userLoggedIn);
+//            return new ResponseEntity<>(updatedRentMinObjetivo, httpStatus);
+//        } catch (IntranetException e){
+//            httpStatus  = HttpStatus.BAD_REQUEST;
+//            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+//                    e.getDefaultMessage())).body(null);
+//        } catch (Exception e){
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        } finally {
+//            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+//        }
+//    }
 
+//    @PostMapping(value = "/rentabilidad/saveEstadoRentablidad",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<List> saveEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad, Boolean cambioEstado) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        try {
+//            List<Mail> savedEstadosRent = rentabilidadService.saveEstadosRentabilidad(estadosRentabilidad, cambioEstado, userLoggedIn);
+//            return new ResponseEntity<>(savedEstadosRent, httpStatus);
+//        } catch (IntranetException e){
+//            httpStatus  = HttpStatus.BAD_REQUEST;
+//            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+//                    e.getDefaultMessage())).body(null);
+//        } catch (Exception e){
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        } finally {
+//            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+//        }
+//    }
+
+
+/////////////////////////////////////////////////////////EJECUCIÓN//////////////////////////////////////////////////////
+
+//    @GetMapping(value = "/rentabilidad/getDatosEjecucion",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<List> getDatosEjecuciones(Integer idProyecto) throws IntranetException{
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        validateUser(userLoggedIn);
+//        List<RtEjecuciones> ejecuciones = rentabilidadService.getEjecuciones(idProyecto, userLoggedIn);
+//        return new ResponseEntity<>(ejecuciones, httpStatus);
+//    }
+//
+//    @PostMapping(value = "/rentabilidad/updateDatosEjecucion",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<RtEjecuciones> updateEjecuiones(Integer idProyecto) throws IntranetException{
+//        return null;
+//    }
 
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -331,14 +390,14 @@ public class RentabilidadController {
 //        rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
 //    }
 
-    /**
-     * Metodo para validar que el usuario persistido no es null
-     * @param userLoggedIn usuario persistido
-     * @throws IntranetException si el usuario persistido es null
-     */
-    public void validateUser(String userLoggedIn) throws IntranetException{
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
+//    /**
+//     * Metodo para validar que el usuario persistido no es null
+//     * @param userLoggedIn usuario persistido
+//     * @throws IntranetException si el usuario persistido es null
+//     */
+//    public void validateUser(String userLoggedIn) throws IntranetException{
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//    }
 }

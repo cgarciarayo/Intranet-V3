@@ -23,7 +23,18 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
 
     //obtiene el estado de rentabiludad de un proyecto por su id
     @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
-    RtEstadosRentabilidad getProyectosEstadosRentabilidadByID(@Param("idProyecto") Integer idProyecto);
+    RtEstadosRentabilidad getEstadosRentabilidadByIDProyecto(@Param("idProyecto") Integer idProyecto);
+
+    //Da de alta o modifica un estadp rentbailidad
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE RtEstadosRentabilidad er SET er.rentabilidadMinimaObjetivo =: rentMinObjetivo, er.rentabilidadInicial =: rentInicial, " +
+            "er.rentabilidadActualFinal =: rentActualFinal, er.idCiaUsuarioModi =: idCiaUsuarioModi WHERE er.idProyecto =: idProyecto")
+    void updateEstadosRent(@Param("idProyecto") long idProyecto,
+                         @Param("rentMinObjetivo") BigDecimal rentMinObjetivo,
+                         @Param("rentIniicial") BigDecimal rentInicial,
+                         @Param("rentActualFinal") BigDecimal rentActualFinal,
+                         @Param("idCiaUsuarioModi") int idCiaUsuarioModi);
 
 /*
     //Obtiene el valor oferta dado un proyecto
@@ -32,15 +43,6 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     @Modifying
     @Query(nativeQuery = true, value = "DELETE FROM RT_ESTADOS_RENTABILIDAD WHERE idProyecto = :idProyecto")
     void deleteEstadosRentabilidad(@Param("idProyecto") Integer idProyecto);
-    //Comentario
-    @Modifying
-    @Query(nativeQuery = true, value = "INSERT INTO RT_ESTADOS_RENTABILIDAD (idProyecto,valorOferta," +
-            "rentMinObjetivo,rentInicial,rentActualFinal,idUsuarioAlta) " +
-            "VALUES(:idProyecto,:valOfer,:rentMinObjetivo,:rentIni,:rentActualFinal,:idUsualta)")
-    void saveEstadosRent(@Param("idProyecto") long idProyecto, @Param("valOfer") BigDecimal valOfer,
-                         @Param("rentMinObjetivo") BigDecimal rentMinObjetivo, @Param("rentIni") BigDecimal rentIni,
-                         @Param("rentActualFinal") BigDecimal rentActualFinal, @Param("idUsualta") int idUsualta);
-
     //Comentario
     @Modifying
     @Query(value = "UPDATE RtEstadosRentabilidad r SET r.valorOferta= :valOfer," +

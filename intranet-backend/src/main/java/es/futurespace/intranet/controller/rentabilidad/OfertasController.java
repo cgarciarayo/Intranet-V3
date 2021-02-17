@@ -1,4 +1,4 @@
-package es.futurespace.intranet.controller.proyectos;
+package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.security.SecurityUtils;
