@@ -42,7 +42,7 @@ AXIOS.interceptors.response.use((response) => {
     store.dispatch(AUTH_LOGOUT, true).then()
   } else if (error.response.status === 403) {
     // is status is forbidden, redirect to 403 view
-    router.push('/error/403').then()
+    router.push('/').then()
   } else {
     // for other errors, reject the response
     return Promise.reject(error)
