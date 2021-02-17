@@ -40,7 +40,7 @@ public interface ProyectoService {
     List <Mail> CrearCorreoGestorDocumental(PanelProyectoDTO proyectoDTO,String usserLoggedIn ) throws IntranetException;
 
     /** Metodo utilizado para guardar/editar un proyecto */
-    String saveAllProyecto(HttpServletRequest request,String usserLoggedIn) throws Exception;
+    PrProyectos saveAllProyecto(PanelProyectoDTO panelProyectoDTO,String usserLoggedIn) throws Exception;
 
 
     /** Este metodo se utiliza para devolver al front informacion de los proyectos Padre-Hijo (Como puede ser fechas o IDs) */

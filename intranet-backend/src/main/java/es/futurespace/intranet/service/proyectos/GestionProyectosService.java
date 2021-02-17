@@ -24,19 +24,20 @@ public interface GestionProyectosService {
      * @param idsCliente - Lista de ids declientes introducidos desde el Front para filtrar.
      * @return Lista de Proyectos (Page = Paginacion)
      */
-    Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol, List<Long> unidadesEjecucionElegidas, List<Long> idsCliente) throws IntranetException;
+    Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol,
+                                                           List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente) throws IntranetException;
 
     /**
      * Metodo que valida una lista de unidades de ejecucion
      * @throws IntranetException - Lanza la excepcion si no son validos
      */
-    void validExecutionUnits(List<Long> unidadesEjecucionElegidas,String trid) throws IntranetException;
+    void validExecutionUnits(List<Integer> unidadesEjecucionElegidas,String trid) throws IntranetException;
 
     /**
      * Metodo que valida una lista de ids de cliente
      * @throws IntranetException - Lanza la excepcion si no son validos
      */
-    void validClients(List<Long> idsCliente,String trid) throws IntranetException;
+    void validClients(List<Integer> idsCliente,String trid) throws IntranetException;
 
     /**
      * Metodo que crea una lista de GestionProyectoDTO pasandole una lista de Proyectos.

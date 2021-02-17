@@ -66,7 +66,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * @return Lista de Proyectos (Page = Paginacion)
      */
     @SuppressWarnings({"DuplicateExpressions", "StringConcatenationInsideStringBufferAppend", "unchecked"})
-    public Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol, List<Long> unidadesEjecucionElegidas, List<Long> idsCliente) throws IntranetException {
+    public Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol,
+                                                                  List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente) throws IntranetException {
         long resultsNumber=0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectos = new ArrayList<>();
 
@@ -78,56 +79,57 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
 
         try {
             StringBuilder queryBuilder = new StringBuilder();
-            queryBuilder.append("SELECT p.ID_PROYECTO,p.TX_NOMBRE,p.F_INICIO,p.F_FIN,c.nombre AS nombrecliente,p.ID_PROYECTO_PADRE,p.F_GARANTIA,ep.idEstadosProyecto," +
-                    "ep.nombre,p.ID_RESPONSABLE_PR,p.ID_RESPONSABLE_CM")
+            queryBuilder.append("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia," +
+                    "ep.idEstadosProyecto," +
+                    "ep.nombre,p.idResponsablePR,p.idResponsableCM")
                     .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
-                    .append(" WHERE p.ID_CLIENTE = c.idCliente")
+                    .append(" WHERE p.idCliente = c.idCliente")
                     .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
             //TODO ROLES NO REPRESENTA A LOS ROLES DEL EMPLEADO, SINO OPCION DE FILTRO. CAMBIAR NOMBRES DE VARIABLES Y
             // CORREGIR TRATAMIENTO DESDE EL FRONT CON LOS ROLES DE VERDAD Y OPCION DE FILTRO SELECCIONADA. REVISAR CODIGO ANTIGUO.
             if (rol == rolRT) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado());
+                queryBuilder.append(" AND p.idResponsablePR = ").append(empleado.getIdEmpleado());
             } else if (rol == rolRC) {
-                queryBuilder.append(" AND p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado());
+                queryBuilder.append(" AND p.idResponsableCM = ").append(empleado.getIdEmpleado());
             } else if (rol == rolRCRT) {
-                queryBuilder.append(" AND ( p.ID_RESPONSABLE_CM = ").append(empleado.getIdEmpleado())
-                        .append(" OR p.ID_RESPONSABLE_PR = ").append(empleado.getIdEmpleado() + ")");
+                queryBuilder.append(" AND ( p.idResponsableCM = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.idResponsablePR = ").append(empleado.getIdEmpleado() + ")");
             } else if (rol == rolTodos) {
                 log.info("No se filtra por nada");
             } else if (rol == rolDirector || rol==rolAdmin) {
                 if(!unidadesEjecucionElegidas.isEmpty()) {
-                    queryBuilder.append(" AND p.ID_SECCION IN ").append(unidadesEjecucionElegidas.toString()
+                    queryBuilder.append(" AND p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
                             .replace("[", "(").replace("]", ")"));
                 }
             } else if (rol == rolPM_TAM) {
                 if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append("(SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
+                        queryBuilder.append(" AND p.idCliente IN ").append("(SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
                     } else {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
+                        queryBuilder.append(" AND p.idCliente IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
                     }
                 } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-                    queryBuilder.append(" AND p.ID_SECCION  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
+                    queryBuilder.append(" AND p.idUnidadEjecucion  IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
 
                     if (!idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.ID_CLIENTE IN ").append(idsCliente.toString()
+                        queryBuilder.append(" AND p.idCliente IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
                     }
                 }
             }
 
             if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
-                queryBuilder.append(" AND ( p.ID_PROYECTO LIKE CONCAT('%','").append(userTextFilter).append("','%')")
-                        .append(" OR LOWER(p.TX_NOMBRE) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
-                        .append(" OR LOWER(p.ID_PROYECTO_PADRE) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
+                queryBuilder.append(" AND ( p.idProyecto LIKE CONCAT('%','").append(userTextFilter).append("','%')")
+                        .append(" OR LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
+                        .append(" OR LOWER(p.idProyectoPadre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
                         .append(" OR LOWER(ep.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
                         .append(" OR LOWER(c.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%')))");
 
             }
 
             if (activos) {
-                queryBuilder.append(" AND (((F_GARANTIA IS NULL AND F_FIN >= CURDATE()) OR (F_GARANTIA IS NOT NULL AND F_GARANTIA >= CURDATE())))")
+                queryBuilder.append(" AND (((p.fechaGarantia IS NULL AND p.fechaFin >= CURDATE()) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= CURDATE())))")
                         .append(" AND (p.idEstadosProyecto = 3 OR p.idEstadosProyecto = 4 OR p.idEstadosProyecto = 6)");
             }
 
@@ -247,7 +249,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * Metodo que valida una lista de unidades de ejecucion
      * @throws IntranetException - Lanza la excepcion si no son validos
      */
-    public void validExecutionUnits(List<Long> unidadesEjecucionElegidas,String trid) throws IntranetException {
+    public void validExecutionUnits(List<Integer> unidadesEjecucionElegidas,String trid) throws IntranetException {
 
         log.debug("[{}] Validando Lista de Unidades de Ejecucion [{}]", trid, unidadesEjecucionElegidas);
 
@@ -268,7 +270,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * Metodo que valida una lista de ids de cliente
      * @throws IntranetException - Lanza la excepcion si no son validos
      */
-    public void validClients(List<Long> idsCliente,String trid) throws IntranetException {
+    public void validClients(List<Integer> idsCliente,String trid) throws IntranetException {
 
         log.debug("[{}] Validando Lista codigos de cliente [{}]", trid, idsCliente);
 

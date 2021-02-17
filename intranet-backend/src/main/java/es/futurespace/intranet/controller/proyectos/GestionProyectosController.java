@@ -54,8 +54,8 @@ public class GestionProyectosController {
                                                                                           @RequestParam("activos") boolean activos,
                                                                                           @RequestParam(value = "userTextFilter", required = false) String userTextFilter,
                                                                                           @RequestParam("rol") int rol,
-                                                                                          @RequestParam(value = "unidadesEjecucionElegidas", required = false) List<Long> unidadesEjecucionElegidas,
-                                                                                          @RequestParam(value = "clientesElegidos", required = false) List<Long> idsCliente) throws IntranetException {
+                                                                                          @RequestParam(value = "unidadesEjecucionElegidas", required = false) List<Integer> unidadesEjecucionElegidas,
+                                                                                          @RequestParam(value = "clientesElegidos", required = false) List<Integer> idsCliente) throws IntranetException {
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {

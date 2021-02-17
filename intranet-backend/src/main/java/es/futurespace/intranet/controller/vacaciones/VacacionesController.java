@@ -386,7 +386,7 @@ public class VacacionesController {
                 peticiones.addAll(vacacionesService.findPeticionesByProjectID(fechaInicio, fechaFin, idsProyectos, idsEstados, userLoggedName));
             }
             // todos los proyectos de los que soy PL
-            List<PrEquiposTrabajo> pe = equiposTrabajoService.findById(idsProyectos, SecurityUtils.getCurrentUserLogin());
+            List<PrEquiposTrabajo> pe = equiposTrabajoService.findByIds(idsProyectos, SecurityUtils.getCurrentUserLogin());
 
 
             if (!peticiones.isEmpty()) {

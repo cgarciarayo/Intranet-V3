@@ -65,9 +65,9 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * Obtener una lista de ProyectosEmpleados asignados al proyecto introducido por parametros
      * @param idProyecto - id del proyecto
      * @return lista de los equipos de trabajo que estén trabajando en ese proyecto*/
-    public List<PrEquiposTrabajo> findById(List<Integer> idProyecto,String userLoggedIn) throws IntranetException {
+    public List<PrEquiposTrabajo> findByIds(List<Integer> idProyecto,String userLoggedIn) throws IntranetException {
         try{
-            validateIdProyectoNotNull(idProyecto,userLoggedIn);
+            validateListIdProyectoNotNull(idProyecto,userLoggedIn);
             return equiposTrabajoRepository.findById(idProyecto);
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -362,7 +362,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
             }
         }
-    private void validateIdProyectoNotNull(List<Integer> idProyecto, String userLoggedIn) throws IntranetException{
+    private void validateListIdProyectoNotNull(List<Integer> idProyecto, String userLoggedIn) throws IntranetException{
         if(idProyecto==null){
             log.error("[{}] idProyecto is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
