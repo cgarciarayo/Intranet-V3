@@ -11,13 +11,14 @@
       <v-col
       cols="6"
       md="2">
-    <v-dialog
-        ref="dialogMesInicio"
-        v-model="modalInit"
-        :return-value.sync="fechaInicio"
-        persistent
-        width="290px"
-    >
+        <v-menu
+            ref="menuMesInicio"
+            v-model="modalInit"
+            :close-on-content-click="false"
+            :return-value.sync="fechaInicio"
+            transition="scale-transition"
+            offset-y
+        >
       <template v-slot:activator="{ on, attrs }">
         <v-text-field
             v-model="fechaInicio"
@@ -34,24 +35,26 @@
           v-model="fechaInicio"
           full-width
           type="month"
+          locale="es-ES"
       >
         <v-spacer></v-spacer>
         <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-        <v-btn text color="primary" @click="$refs.dialogMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+        <v-btn text color="primary" @click="$refs.menuMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
       </v-date-picker>
-    </v-dialog>
+    </v-menu>
       </v-col>
 
       <!-- Fecha final -->
       <v-col
           cols="6"
           md="2">
-        <v-dialog
-            ref="dialogMesFin"
+        <v-menu
+            ref="menuMesFin"
             v-model="modalFin"
+            :close-on-content-click="false"
             :return-value.sync="fechaFin"
-            persistent
-            width="290px"
+            transition="scale-transition"
+            offset-y
         >
           <template v-slot:activator="{ on, attrs }">
             <v-text-field
@@ -69,12 +72,13 @@
               v-model="fechaFin"
               full-width
               type="month"
+              locale="es-ES"
           >
             <v-spacer></v-spacer>
             <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-            <v-btn text color="primary" @click="$refs.dialogMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
+            <v-btn text color="primary" @click="$refs.menuMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
           </v-date-picker>
-        </v-dialog>
+        </v-menu>
       </v-col>
 
       <!-- Text-field to search an employee -->
@@ -317,37 +321,7 @@ export default {
   padding-left: 20px;
 }
 
-/*Animation of loading excel*/
-@-moz-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-webkit-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-o-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.v-menu__content{
+  max-width: 30%;
 }
 </style>
