@@ -16,21 +16,49 @@ import java.util.List;
 @Transactional
 public interface RtEjecucionesRepository extends JpaRepository<RtEjecuciones, Integer> {
 
-    @Query(value = "SELECT count(r)  FROM RtEjecuciones r " +
-            "WHERE r.idProyecto = :idProyecto AND r.idTipoCalculoRentabilidad = :idTipoCalculoRentabilidad AND r.mes = :fMes")
-    boolean rentEjecucionByIds(@Param("idProyecto") int idProyecto, @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad, @Param("fMes") Date fMes);
+
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idEjecucion = :idEjecucion ")
+    List<RtEjecuciones> getDatosEjecucionById(@Param("idEjecucion") int idEjecucion);
+
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto ")
+    List<RtEjecuciones> getDatosEjecucionByIdProyecto(@Param("idProyecto") int idProyecto);
 
     //Insertar nuevo valor
     @Modifying
-    @Query(nativeQuery = true, value = "INSERT INTO RT_EJECUCIONES (RT_EJECUCIONES.idProyecto, RT_EJECUCIONES.idTipoCalculoRentabilidad, RT_EJECUCIONES.mes, RT_EJECUCIONES.valor, RT_EJECUCIONES.idCiaUsuarioAlta) " +
-            "VALUE (:idProyecto, :idTipoCalculoRentabilidad, :fMes, :valor, :idCiaUsuarioAlta)")
-    void save(@Param("idProyecto") int idProyecto, @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad, @Param("fMes") Date fMes,
-              @Param("valor") BigDecimal valor, @Param("idCiaUsuarioAlta") int idCiaUsuarioAlta);
+    @Query(nativeQuery = true, value = "INSERT INTO RtEjecuciones re (re.idProyecto, re.idTipoCalculoRentabilidad, " +
+            "re.mes, re.valor, re.idCiaUsuarioAlta) " +
+            "VALUES (:idProyecto, :idTipoCalculoRentabilidad, :fMes, :valor, :idCiaUsuarioAlta)")
+    void save(@Param("idProyecto") int idProyecto,
+              @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad,
+              @Param("fMes") Date fMes,
+              @Param("valor") BigDecimal valor,
+              @Param("idCiaUsuarioAlta") int idCiaUsuarioAlta);
 
+    /*
+    //Insertar nuevo valor
+    @Modifying
+    @Query(nativeQuery = true, value = "INSERT INTO re RtEjecuciones SET re.idProyecto =: idProyecto, re.idTipoCalculoRentabilidad =: idTiopoCalculoRentabilidad, " +
+            "re.mes =: fmes, re.valor =: valor, re.idCiaUsuarioAlta =: idCiaUsiarioAlta")
+//            "VALUE (:idProyecto, :idTipoCalculoRentabilidad, :fMes, :valor, :idCiaUsuarioAlta)")
+    void save(@Param("idProyecto") int idProyecto,
+              @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad,
+              @Param("fMes") Date fMes,
+              @Param("valor") BigDecimal valor,
+              @Param("idCiaUsuarioAlta") int idCiaUsuarioAlta);
+     */
     //Actualizar registros
     @Modifying
-    @Query(value = "UPDATE RtEjecuciones r SET r.idProyecto = :idProyecto, r.idTipoCalculoRentabilidad = :idTipoCalculoRentabilidad, r.mes = :fMes, r.valor = :valor, r.idCiaUsuarioModi = :idCiaUsuarioModi WHERE r.idProyecto = :idProyecto AND r.idTipoCalculoRentabilidad = :idTipoCalculoRentabilidad AND r.mes = :fMes")
-    void update(@Param("idProyecto") int idProyecto, @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad, @Param("fMes") Date fMes, @Param("valor") BigDecimal valor, @Param("idCiaUsuarioModi") int idCiaUsuarioModi);
+    @Query(value = "UPDATE RtEjecuciones r SET r.idProyecto = :idProyecto, r.idTipoCalculoRentabilidad = :idTipoCalculoRentabilidad, " +
+            "r.mes = :fMes, r.valor = :valor, r.idCiaUsuarioModi = :idCiaUsuarioModi WHERE r.idEjecucion = :idEjecucion")
+    RtEjecuciones updateEjecucion(@Param("idEjecucion") int idEjecucion,
+                @Param("idProyecto") long idProyecto,
+                @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad,
+                @Param("fMes") Date fMes,
+                @Param("valor") BigDecimal valor,
+                @Param("idCiaUsuarioModi") int idCiaUsuarioModi);
+
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     //Eliminar registros
     @Modifying

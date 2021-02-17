@@ -47,99 +47,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 //
 //
 //
-//    /** Metodo que se utiliza para guardar o editar los estados de rentabilidad de un proyecto
-//     * @ Return devuelve una lista del tipo correo con los correos que tiene que mandar el servicio de envio de correos*/
-//    @Transactional(rollbackFor = Exception.class)
-//    @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_RESP_COMERCIAL, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_ADMINIQA')")
-//    public List<Mail> saveEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad,
-//                                              boolean cambioEstado, String estado) throws Exception {
-//        String trid = SecurityUtils.getCurrentUserLogin();
-//        log.info("[{}] - saveEstadosRentabilidad", trid);
-//        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-//        RtEstadosRentabilidad aux;
-//        List<Mail> correos = new ArrayList<>();
-//
-//        try {
-//            Integer idProyecto = estadosRentabilidad.getIdProyecto();
-//            BigDecimal valOfer = estadosRentabilidad.getValorOferta();
-//            BigDecimal rentMinObjetivo = estadosRentabilidad.getRentabilidadMinimaObjetivo();
-//            BigDecimal rentIni = estadosRentabilidad.getRentabilidadInicial();
-//            BigDecimal rentActualFinal = estadosRentabilidad.getRentabilidadActualFinal();
-//
-//            //Rellenamos el usuario que da de alta el estado de rentabilidad o que lo modifica
-//
-//            aux= rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto);
-//            if(aux== null){
-//                estadosRentabilidad.setIdCiaUsuarioAlta(empleado.getIdCiaEmpleado());
-//                int idUsualta= estadosRentabilidad.getIdCiaUsuarioAlta();
-//                rtEstadosRentabilidadRepository.saveEstadosRent(idProyecto,valOfer,rentMinObjetivo,
-//                        rentIni,rentActualFinal,idUsualta);
-//
-//            }else{
-//                estadosRentabilidad.setIdCiaUsuarioModi(empleado.getIdCiaEmpleado());
-//                int idUsuModi=estadosRentabilidad.getIdCiaUsuarioModi();
-//                rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto,valOfer,rentMinObjetivo,rentIni,
-//                        rentActualFinal,idUsuModi);
-//            }
-//
-//        } catch (Exception e) {
-//            log.error(e);
-//            throw new IntranetException(ErroresEnum.RenEjecucionDataValidation);
-//        }
-//
-//        try {
-//            PrProyectos proyecto = proyectoRepo.findById(estadosRentabilidad.getIdProyecto()).orElse(null);
-//
-//            if(null != proyecto){
-//                /* Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
-//                a la rentabilidad mínima objetivo
-//                 */
-//                if(estadosRentabilidad.getRentabilidadMinimaObjetivo() != null
-//                        && estadosRentabilidad.getRentabilidadActualFinal() != null){
-//
-//                    if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
-//                            (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0){
-//                        correos.add(new Mail(env.getProperty("mail.rrhh"), "", "Rentabilidad del proyecto "
-//                                +proyecto.getIdProyecto()+" - "+proyecto.getNombre(),
-//                                "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
-//                                        + "%) del proyecto "+proyecto.getNombre()
-//                                        +" con ID: " +proyecto.getIdProyecto()+", cuyos responsables son "
-//                                        +proyecto.getResponsableCM().getNombre()+" "+proyecto.getResponsableCM().getPrimerApellido()
-//                                        +" "+proyecto.getResponsableCM().getSegundoApellido()+" y "
-//                                        +proyecto.getResponsablePR().getNombre()+" "+proyecto.getResponsablePR().getPrimerApellido()
-//                                        +proyecto.getResponsablePR().getSegundoApellido()
-//                                        +", es inferior a la Rentabilidad Mínima Objetivo: "
-//                                        +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
-//                    }
-//
-//                    if(estadosRentabilidad.getRentabilidadActualFinal().compareTo
-//                            (estadosRentabilidad.getRentabilidadMinimaObjetivo()) < 0
-//                            && proyecto.getResponsablePR().getIdEmpleado().equals(empleado.getIdEmpleado())){
-//                        correos.add(new Mail(proyecto.getResponsableCM().getEmail(), "", "Rentabilidad del proyecto "
-//                                +proyecto.getIdProyecto()+" - "+proyecto.getNombre(),
-//                                "La rentabilidad ("+estadosRentabilidad.getRentabilidadActualFinal()
-//                                        +"%) del proyecto "
-//                                        +proyecto.getNombre()+" con ID: " +proyecto.getIdProyecto()
-//                                        +", es inferior a la Rentabilidad Mínima Objetivo: "
-//                                        +estadosRentabilidad.getRentabilidadMinimaObjetivo()+"%"));
-//                    }
-//                }
-//                if(cambioEstado){
-//                    String textSubject = String.format(MailConstants.CAMBIO_ESTADO_SUBJECT, proyecto.getIdProyecto(), proyecto.getNombre());
-//                    String textBody = String.format(MailConstants.CAMBIO_ESTADO_BODY, proyecto.getIdProyecto(), proyecto.getNombre(), estado);
-//
-//                    correos.add(new Mail(proyecto.getResponsablePR().getEmail(), "", textSubject, textBody));
-//                }
-//            }else{
-//                log.info(ErroresEnum.SendingMailError.getValue());
-//                throw new IntranetException(ErroresEnum.SendingMailError);
-//            }
-//        } catch (Exception ex) {
-//            log.info(ErroresEnum.SendingMailError.getValue());
-//            throw new IntranetException(ErroresEnum.SendingMailError);
-//        }
-//        return correos;
-//    }
+
 //
 //    /**
 //     * Método que calcula la Rentabilidad Actual-Final de un proyecto padre al pasarle por parámetro uno de sus hijos
@@ -312,17 +220,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 //        return rtEstadosRentabilidadRepository.proyectosRentabilidadGetActivos();
 //    }
 //
-//    /**
-//     * Metodo para obtener los datos de la estados de rentabilidad de un proyecto por su id
-//     * @param idProyecto - ide del proyecto
-//     * @return - devuelve una lista con los valores de la tabla estados de rentabilidad para el proyecto introducido por parametros
-//     */
-//    public RtEstadosRentabilidad getProyectosRentabilidad(Integer idProyecto) {
-//        String trid = SecurityUtils.getCurrentUserLogin();
-//        log.info("[{}] - getDatosAsignarNuevoPadre", trid);
 //
-//        return rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto);
-//    }
 //
 
 

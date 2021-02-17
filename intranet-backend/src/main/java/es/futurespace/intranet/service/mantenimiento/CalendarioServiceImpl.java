@@ -28,6 +28,9 @@ public class CalendarioServiceImpl implements CalendarioService{
     private static final Logger log = FsLogManager.getLogger(CalendarioServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    private static final int Madrid = 1;
+    private static final int Cuenca = 2;
+
     @Autowired
     private CalendarioRepository calendarioRepository;
 
@@ -47,14 +50,14 @@ public class CalendarioServiceImpl implements CalendarioService{
         try{
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             validateIdOficina(idOficina, userLoggedIn);
-            if (idOficina == 1){
+            if (idOficina == Madrid){
                 List<ClCalendario> clJornadasMadrid = calendarioCache.getJornadasMadrid();
                 List<ClCalendario> clDiasEspecialesMadrid = calendarioCache.getDiasMadrid();
                 log.debug("[{}] clJornadasMadrid.size = {}", userLoggedIn, clJornadasMadrid.size());
                 calendarioDTO.setListaJornadas(clJornadasMadrid);
                 calendarioDTO.setListaDias(clDiasEspecialesMadrid);
             }
-            else if (idOficina == 2){
+            else if (idOficina == Cuenca){
                 List<ClCalendario> clJornadasCuenca = calendarioCache.getJornadasCuenca();
                 List<ClCalendario> clDiasEspecialesCuenca = calendarioCache.getDiasCuenca();
                 log.debug("[{}] clJornadasCuenca.size = {}", userLoggedIn, clJornadasCuenca.size());

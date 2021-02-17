@@ -1,9 +1,12 @@
 package es.futurespace.intranet.service.rentabilidad;
 
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.utils.Mail;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface RentabilidadService {
 
@@ -16,10 +19,17 @@ public interface RentabilidadService {
 //
 //    BigDecimal getRentActualFinal(Integer idProyecto, String userLoggedIn) throws IntranetException;
 
-    RtEstadosRentabilidad getEstadosRentabilidaProyecto(Integer idProyecto, String userLoggedIn) throws IntranetException;
+    RtEstadosRentabilidad getEstadosRentabilidadProyecto(Integer idProyecto, String userLoggedIn) throws IntranetException;
 
-    BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException;
+//    BigDecimal updateValorOferta(Integer idProyecto, BigDecimal valorOferta, String userLoggedIn) throws IntranetException;
 
+//    BigDecimal updateRentMinObjetivo(Integer idProyecto, BigDecimal rentMinObjetivo, String userLoggedIn) throws IntranetException;
+
+    List<Mail> saveEstadosRentabilidad(Integer idProyecto, RtEstadosRentabilidad estadosRentabilidad, Boolean cambioEstado, String userLoggedIn) throws IntranetException;
+
+    List<RtEjecuciones> getEjecuciones(Integer idProyecto, String userLoggedIn) throws IntranetException;
+
+    RtEjecuciones updateDatosEjecucion(Integer idProyecto,  List<RtEjecuciones> datosEjecucion, String userLoggedIn) throws IntranetException;
 
 //    /**
 //     * Método para calcular (ingresos - gastos) del proyecto pasado por parámetro
