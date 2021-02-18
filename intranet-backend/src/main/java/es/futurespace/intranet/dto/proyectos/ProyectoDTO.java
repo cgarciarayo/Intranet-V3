@@ -136,12 +136,12 @@ public class ProyectoDTO {
             this.idResponsableCM = null;
         }
         try {
-            this.idEstadoProyecto = proyecto.getEstadoproyecto();
+            this.idEstadoProyecto = proyecto.getIdEstadoproyecto();
         } catch (NullPointerException e) {
             this.idEstadoProyecto = null;
         }
         try {
-            this.idTipoDesarrollo = proyecto.getTipoDesarrollo();
+            this.idTipoDesarrollo = proyecto.getIdTiposDesarrollo();
         } catch (NullPointerException e) {
             this.idTipoDesarrollo = null;
         }

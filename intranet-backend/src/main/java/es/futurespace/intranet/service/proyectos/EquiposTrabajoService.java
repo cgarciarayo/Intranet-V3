@@ -10,8 +10,6 @@ import java.util.List;
 /** Interfaz que contiene los metodos de la interfaz ProyectosEmpleadosService (metodos relacionados con los equipos de trabajo de un proyecto) */
 public interface EquiposTrabajoService {
 
-    List<PrEquiposTrabajo> findById(Integer idProyecto,String userLoggedIn) throws IntranetException;
-
     List<PrEquiposTrabajo> findByIds(List<Integer> idProyecto,String userLoggedIn) throws IntranetException;
 
     List<EmEmpleados> getEmpleadoPorProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException;

@@ -24,14 +24,14 @@ import java.util.*;
 @Controller
 @RequestMapping("/api")
 @CrossOrigin
-public class ProyectoResource {
-    private final Logger log = FsLogManager.getLogger(ProyectoResource.class);
+public class ProyectosController {
+    private final Logger log = FsLogManager.getLogger(ProyectosController.class);
     public static final String LOGED_USER_ERROR = "El usuario logeado no tiene un e-mail asociado";
 
     @Autowired
     private ProyectoService proyectoService;
 
-    public ProyectoResource() {
+    public ProyectosController() {
     }
 
 
@@ -95,7 +95,6 @@ public class ProyectoResource {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<PanelProyectoDTO> getPanelProyectoDTO(@RequestParam Integer idProyecto) throws Exception {
 
         String trid = SecurityUtils.getCurrentUserLogin();

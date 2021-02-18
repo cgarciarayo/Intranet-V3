@@ -5,10 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.*;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import javax.persistence.criteria.CriteriaBuilder;
-import java.math.BigDecimal;
 import java.sql.Date;
-import java.util.Map;
 import java.util.Objects;
 
 
@@ -118,10 +115,6 @@ public class PrProyectos {
     private CtTiposDesarrollo tipodesarrollo; //en el frontend es tipoDesarrollo
 
 
-    @Column(name = "IMP_PVP", precision = 12, scale = 3)
-    @Type(type = "big_decimal")
-    private BigDecimal precio;
-
 
     // Auditoria
     @Column(name = "fechaAlta")
@@ -140,16 +133,13 @@ public class PrProyectos {
     //ATRIBUTOS ESPECÍFICOS DE UNA OPORTUNIDAD
 
     @ManyToOne
-    @JoinColumn(name="idSector")
+    @JoinColumn(name="idSector",referencedColumnName = "idSector")
     private CtSectores sector;
 
     @ManyToOne
-    @JoinColumn(name="idTipoGestorDocumental")
+    @JoinColumn(name="idTipoGestorDocumental", referencedColumnName = "idTipoGestorDocumental")
     private TiposGestorDocumental tipoGestorDocumental;
 
-    /* atributo para mostrar los estados semanales de un proyecto*/
-    @Transient
-    transient private Map<String, String[][]> arrayImputacionesHora;
 
 
     /*
@@ -175,14 +165,6 @@ public class PrProyectos {
         CtUnidadesEjecucion unidadEjecucionAux = proyecto.unidadEjecucion;
         CltClientes clienteAux = proyecto.cliente;
         return new PrProyectos(idProyectoAux, nombreAux, idProyectoPadreAux, unidadEjecucionAux,clienteAux);
-    }
-
-    public Integer getTipodesarrollo() {
-        return idTipoDesarrollo;
-    }
-
-    public void setTipodesarrollo(Integer tipodesarrollo) {
-        this.idTipoDesarrollo = tipodesarrollo;
     }
 
     public Integer getIdProyecto() {
@@ -231,7 +213,9 @@ public class PrProyectos {
 
     public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
 
-    public Integer getTipoproyecto() { return idTipoProyecto; }
+    public Integer getIdTipoproyecto() { return idTipoProyecto; }
+
+    public void setIdTipoProyecto(Integer tipoProyecto){this.idTipoProyecto=tipoProyecto;}
 
     public Integer getIdUnidadEjecucion() {
         return idUnidadEjecucion;
@@ -239,10 +223,6 @@ public class PrProyectos {
 
     public void setIdUnidadEjecucion(Integer idUnidadEjecucion) {
         this.idUnidadEjecucion = idUnidadEjecucion;
-    }
-
-    public CtUnidadesEjecucion getUnidadEjecucion() {
-        return unidadEjecucion;
     }
 
     public Integer getIdProyectoPadre() { return idProyectoPadre; }
@@ -263,15 +243,9 @@ public class PrProyectos {
         this.idCliente = idCliente;
     }
 
-    public CltClientes getCliente() {
-        return cliente;
-    }
+    public Integer getIdResponsablePR() { return idResponsablePR; }
 
-    public Integer getResponsablePR() {
-        return idResponsablePR;
-    }
-
-    public Integer getResponsableCM() { return idResponsableCM; }
+    public Integer getIdResponsableCM() { return idResponsableCM; }
 
     public void setResponsablePR(Integer responsablePR) {
         this.idResponsablePR = responsablePR;
@@ -279,29 +253,23 @@ public class PrProyectos {
 
     public void setResponsableCM(Integer responsableCM) { this.idResponsableCM = responsableCM; }
 
-    public Integer getEstadoproyecto() {
+    public Integer getIdEstadoproyecto() {
         return idEstadoProyecto;
     }
 
-    public void setEstadoproyecto(Integer estadoproyecto) {
+    public void setIdEstadoproyecto(Integer estadoproyecto) {
         this.idEstadoProyecto = estadoproyecto;
     }
 
-    public Integer getTipoDesarrollo() {
-        return idTipoDesarrollo;
+    public Integer getIdTiposDesarrollo() { return idTipoDesarrollo; }
+
+    public void setIdTipoDesarrollo(Integer tipoDesarrollo) { this.idTipoDesarrollo = tipoDesarrollo; }
+
+    public Integer getIdSector() {
+        return idSector;
     }
 
-    public void setTipoDesarrollo(Integer tipoDesarrollo) {
-        this.idTipoDesarrollo = tipoDesarrollo;
-    }
-
-    public BigDecimal getPrecio() {
-        return precio;
-    }
-
-    public void setPrecio(BigDecimal precio) {
-        this.precio = precio;
-    }
+    public void setIdSector(Integer idSector) { this.idSector = idSector; }
 
     // Datos auditoria
     public java.util.Date  getFechaAlta() {
@@ -328,34 +296,53 @@ public class PrProyectos {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public Integer getSector() {
-        return idSector;
-    }
 
-    public void setSector(Integer idSector) {
-        this.idSector = idSector;
-    }
+    //FK
+    public CtTiposProyecto getTipoProyecto(){return this.tipoproyecto;}
 
-    /**/
-    public Map<String, String[][]> getArrayImputacionesHora() {
-        return arrayImputacionesHora;
-    }
+    public void setTipoproyecto(CtTiposProyecto tipoProyecto){this.tipoproyecto=tipoProyecto;}
 
-    public void setArrayImputacionesHora(Map<String, String[][]> arrayImputacionesHora) {
-        this.arrayImputacionesHora = arrayImputacionesHora;
-    }
+    public CtUnidadesEjecucion getUnidadEjecucion() { return unidadEjecucion; }
 
-    public void addIH(String descripcionActividad, int fila, int col, String numHoras){
-        this.arrayImputacionesHora.get(descripcionActividad)[fila][col] = numHoras;
-    }
+    public void setUnidadesEjecucion(CtUnidadesEjecucion unidadEjecucion){this.unidadEjecucion=unidadEjecucion;}
 
-    public TiposGestorDocumental getTipoGestorDocumental() {
-        return tipoGestorDocumental;
-    }
+    public PrProyectos getProyectoPadre(){return this.proyectoPadre;}
 
-    public void setTipoGestorDocumental(TiposGestorDocumental tipoGestorDocumental) {
-        this.tipoGestorDocumental = tipoGestorDocumental;
-    }
+    public void setIdProyectoPadre(PrProyectos proyectoPadre){this.proyectoPadre=proyectoPadre;}
+
+    public CltClientes getCliente() { return cliente; }
+
+    public void setCliente(CltClientes cliente){this.cliente=cliente;}
+
+    public EmEmpleados getResponsablePR(){return this.responsablePR;}
+
+    public void setIdResponsablePR(EmEmpleados responsablePR){this.responsablePR=responsablePR;}
+
+    public EmEmpleados getResponsableCM(){return this.responsableCM;}
+
+    public void setResponsableCM(EmEmpleados responsableCM){this.responsableCM=responsableCM;}
+
+    public CtEstadosProyecto getEstadoProyecto(){return this.estadoproyecto;}
+
+    public void setEstadoProyecto(CtEstadosProyecto estadoproyecto){this.estadoproyecto=estadoproyecto;}
+
+    public CtTiposDesarrollo getTiposDesarrollo(){return this.tipodesarrollo;}
+
+    public void setTiposDesarrollo(CtTiposDesarrollo tipoDesarrollo){this.tipodesarrollo=tipoDesarrollo;}
+
+    public Integer getIdTipoGestorDocumental() { return idTipoGestorDocumental; }
+
+    public void setIdTipoGestorDocumental(Integer idTipoGestorDocumental) { this.idTipoGestorDocumental = idTipoGestorDocumental;}
+
+    public CtSectores getSector(){return this.sector;}
+
+    public void setSector(CtSectores sector){this.sector=sector;}
+
+    public TiposGestorDocumental getTipoGestorDocumental(){return this.tipoGestorDocumental;}
+
+    public void setTipoGestorDocumental(TiposGestorDocumental tipoGestorDocumental){this.tipoGestorDocumental=tipoGestorDocumental;}
+
+
 
     @Override
     public String toString() {
@@ -375,7 +362,6 @@ public class PrProyectos {
                 ", empcomercial=" + responsableCM +
                 ", estadopro=" + estadoproyecto +
                 ", tipodesarrollo=" + tipodesarrollo +
-                ", precio=" + precio +
                 ", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
                 ", usumodi='" + idCiaUsuarioModi + '\'' +
                 ", tipoGestorDocumental=" + tipoGestorDocumental +
@@ -396,28 +382,25 @@ public class PrProyectos {
                 Objects.equals(getFechaGarantia(), proyecto.getFechaGarantia()) &&
                 Objects.equals(getLugar(), proyecto.getLugar()) &&
                 Objects.equals(getObservaciones(), proyecto.getObservaciones()) &&
-                Objects.equals(getTipoproyecto(), proyecto.getTipoproyecto()) &&
+                Objects.equals(getIdTipoproyecto(), proyecto.getIdTipoproyecto()) &&
                 Objects.equals(getUnidadEjecucion(), proyecto.getUnidadEjecucion()) &&
                 Objects.equals(getIdProyectoPadre(), proyecto.getIdProyectoPadre()) &&
                 Objects.equals(getCliente(), proyecto.getCliente()) &&
                 Objects.equals(getResponsablePR(), proyecto.getResponsablePR()) &&
                 Objects.equals(getResponsableCM(), proyecto.getResponsableCM()) &&
-                Objects.equals(getEstadoproyecto(), proyecto.getEstadoproyecto()) &&
-                Objects.equals(getTipodesarrollo(), proyecto.getTipodesarrollo()) &&
-                Objects.equals(getPrecio(), proyecto.getPrecio()) &&
+                Objects.equals(getIdEstadoproyecto(), proyecto.getIdEstadoproyecto()) &&
+                Objects.equals(getIdTiposDesarrollo(), proyecto.getIdTiposDesarrollo()) &&
                 Objects.equals(getFechaAlta(), proyecto.getFechaAlta()) &&
                 Objects.equals(getFechaModi(), proyecto.getFechaModi()) &&
-                Objects.equals(getSector(), proyecto.getSector()) &&
-                Objects.equals(getTipoGestorDocumental(), proyecto.getTipoGestorDocumental()) &&
-                Objects.equals(getArrayImputacionesHora(), proyecto.getArrayImputacionesHora());
+                Objects.equals(getIdSector(), proyecto.getIdSector()) &&
+                Objects.equals(getTipoGestorDocumental(), proyecto.getTipoGestorDocumental());
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(getIdProyecto(), getNombre(), getFechaInicio(), getFechaFin(), getFechaGarantia(),
-                getLugar(), getObservaciones(), getTipoproyecto(), getUnidadEjecucion(), getIdProyectoPadre(), getCliente(),
-                getResponsablePR(), getResponsableCM(), getEstadoproyecto(), getTipodesarrollo(), getPrecio(), getFechaAlta(),
-                getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(),getSector(),getTipoGestorDocumental(),
-                getArrayImputacionesHora());
+                getLugar(), getObservaciones(), getIdTipoproyecto(), getIdUnidadEjecucion(), getIdProyectoPadre(), getIdCliente(),
+                getIdResponsablePR(), getIdResponsableCM(), getIdEstadoproyecto(), getIdTiposDesarrollo(), getFechaAlta(),
+                getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(),getIdSector(),getTipoGestorDocumental());
     }
 }

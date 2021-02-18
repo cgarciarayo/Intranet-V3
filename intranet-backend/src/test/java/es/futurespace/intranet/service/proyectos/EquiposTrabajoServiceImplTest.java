@@ -58,10 +58,12 @@ public class EquiposTrabajoServiceImplTest {
     public void givenNullIdProyectoWhenFindEquipoTrabajoThrowsException(){
         //Given
         Integer idProyecto = null;
+        List<Integer> ids=new ArrayList<>();
+        ids.add(idProyecto);
         //When
         Exception exception = null;
         try{
-            equiposTrabajoService.findById(idProyecto, USER_LOGGED_IN);
+            equiposTrabajoService.findByIds(ids, USER_LOGGED_IN);
         } catch (Exception e){
             exception = e;
         }
@@ -74,9 +76,11 @@ public class EquiposTrabajoServiceImplTest {
     public void givenIdProyectoWhenEquipoTrabajoThenOk() throws IntranetException {
         //Given
         List<PrEquiposTrabajo> equipoTrabajoGiven = new ArrayList<>();
+        List<Integer> ids=new ArrayList<>();
+        ids.add(ID_PROJECT);
 
         //When
-        List<PrEquiposTrabajo> equipoTrabajoFound = equiposTrabajoService.findById(ID_PROJECT, USER_LOGGED_IN);
+        List<PrEquiposTrabajo> equipoTrabajoFound = equiposTrabajoService.findByIds(ids, USER_LOGGED_IN);
 
         //Then
         Assert.assertEquals(equipoTrabajoGiven, equipoTrabajoFound);

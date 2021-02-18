@@ -194,7 +194,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             throw new IntranetException(ErroresEnum.projecPlaceNUll);
         }
 
-        if(proyecto.getTipoDesarrollo()==null){
+        if(proyecto.getIdTiposDesarrollo()==null){
             log.error("[{}] El campo Tipo Desarrollo no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.projecTipoDesarrolloNUll);
         }
@@ -204,7 +204,7 @@ public class ProyectoValidationsServiceImpl implements ProyectoValidationsServic
             throw new IntranetException(ErroresEnum.projecTipoGestorDocumentalNUll);
         }
 
-        if(proyecto.getTipoproyecto()==null){
+        if(proyecto.getIdTipoproyecto()==null){
             log.error("[{}] El campo Tipo Proyecto no esta especificado. Lanzando {}", trid, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.projecTipoProyectoNUll);
         }

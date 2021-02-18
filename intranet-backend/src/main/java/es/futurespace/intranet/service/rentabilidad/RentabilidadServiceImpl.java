@@ -162,8 +162,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         }
         try {
 //            if(null != proyecto){
-                EmEmpleados responsableCM = empleadosRepository.findByIdCiaEmpleado(proyecto.getResponsableCM());
-                EmEmpleados responsablePR = empleadosRepository.findByIdCiaEmpleado(proyecto.getResponsablePR());
+                EmEmpleados responsableCM = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdResponsableCM());
+                EmEmpleados responsablePR = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdResponsablePR());
                 //Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
                 //a la rentabilidad mínima objetivo
                 if(rentMinObjetivo != null && rentActualFinal != null){

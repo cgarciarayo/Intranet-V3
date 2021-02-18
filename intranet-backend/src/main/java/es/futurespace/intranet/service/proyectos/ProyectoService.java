@@ -34,13 +34,13 @@ public interface ProyectoService {
     boolean projectWithAnalysts(Integer idProyecto, List<Integer> idsAnalistas,String usserLoggedIn) throws IntranetException;
 
     /** Crea el bean con los datos de guardado de proyecto extrayendolos de la request que llega del front*/
-    //PanelProyectoDTO createDTO (HttpServletRequest request,String userLoggedIn);
+    PanelProyectoDTO createDTO (HttpServletRequest request,String userLoggedIn);
 
     /** Este metodo crea el correo que se le envia a sistemas para solicitar la creacion de carpetas (Gestor Documental) */
     List <Mail> CrearCorreoGestorDocumental(PanelProyectoDTO proyectoDTO,String usserLoggedIn ) throws IntranetException;
 
     /** Metodo utilizado para guardar/editar un proyecto */
-    PrProyectos saveAllProyecto(PanelProyectoDTO panelProyectoDTO,String usserLoggedIn) throws Exception;
+    String saveAllProyecto(HttpServletRequest request,String usserLoggedIn) throws Exception;
 
 
     /** Este metodo se utiliza para devolver al front informacion de los proyectos Padre-Hijo (Como puede ser fechas o IDs) */

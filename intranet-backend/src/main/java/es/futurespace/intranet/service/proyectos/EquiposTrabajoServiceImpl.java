@@ -51,20 +51,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * Obtener una lista de ProyectosEmpleados asignados al proyecto introducido por parametros
      * @param idProyecto - id del proyecto
      * @return lista de los equipos de trabajo que estén trabajando en ese proyecto*/
-    public List<PrEquiposTrabajo> findById(Integer idProyecto,String userLoggedIn) throws IntranetException {
-        try{
-            validateIdProyectoNotNull(idProyecto,userLoggedIn);
-            return equiposTrabajoRepository.findById(idProyecto);
-        }catch (Exception e) {
-        log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-        errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-        throw e;
-        }
-    }
-    /**
-     * Obtener una lista de ProyectosEmpleados asignados al proyecto introducido por parametros
-     * @param idProyecto - id del proyecto
-     * @return lista de los equipos de trabajo que estén trabajando en ese proyecto*/
     public List<PrEquiposTrabajo> findByIds(List<Integer> idProyecto,String userLoggedIn) throws IntranetException {
         try{
             validateListIdProyectoNotNull(idProyecto,userLoggedIn);
