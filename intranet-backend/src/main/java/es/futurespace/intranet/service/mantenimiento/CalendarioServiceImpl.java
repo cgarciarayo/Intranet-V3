@@ -155,7 +155,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @throws IntranetException OFFICE_ID_NULL
      */
     @Override
-    public java.util.Date getFechaCaducidad(Integer idOficina) throws IntranetException {
+    public java.sql.Date getFechaCaducidad(Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {

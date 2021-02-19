@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -35,7 +36,9 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.inject.Inject;
 import javax.transaction.Transactional;
 import java.sql.Date;
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import static java.lang.Integer.parseInt;
@@ -121,31 +124,34 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Transactional
     public List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         log.info("[{}] saveVacationRequests( idCia: {}, idOficina: {}, vacationRequestList.size(): {})",
                 userLoggedIn,idCiaEmpleado, idOficina, vacationRequestsList.size());
 
         try {
             CalendarioDTO calendar = calendarioService.getCalendario(idOficina, userLoggedIn);
+            java.sql.Date fechaCaducidad =  calendarioService.getFechaCaducidad(idOficina);
             List<Integer> idProjectsEmployeeList = equiposTrabajoService.findByIdEmpleado(idCiaEmpleado, new Date(System.currentTimeMillis()));
             VcSolicitudesVacaciones vacationRequest = new VcSolicitudesVacaciones();
             VcSolicitudesVacaciones vacationRequestAux;
+            Integer idEstadoVacaciones = (idProjectsEmployeeList.isEmpty() ?
+                    EstadoVacacionesEnum.PENDIENTE_MANAGER : EstadoVacacionesEnum.PENDIENTE_PL).getIdEstadoVacaciones();
 
-            java.util.Date fechaCaducidad = calendarioService.getFechaCaducidad(idOficina);
             /* Repeat operations for every vacation requests */
             for(int i=0; i<vacationRequestsList.size(); i++){
                 vacationRequestAux = vacationRequestsList.get(i);
 
                 /* Setting params */
-                vacationRequest.setIdCiaUsuarioAlta(idCiaEmpleado);
                 vacationRequest.setIdCiaEmpleado(idCiaEmpleado);
-                vacationRequest.setIdEstadoVacaciones((idProjectsEmployeeList.isEmpty() ?
-                        EstadoVacacionesEnum.PENDIENTE_MANAGER : EstadoVacacionesEnum.PENDIENTE_PL).getIdEstadoVacaciones());
-
-
-                //TODO v: set consumedVacationDays here, not in front
+                vacationRequest.setIdEstadoVacaciones(idEstadoVacaciones);
+                vacationRequest.setFechaInicio(vacationRequestAux.getFechaInicio());
+                vacationRequest.setFechaFin(vacationRequestAux.getFechaFin());
+                vacationRequest.setDiasPasadoConsumidos(vacationRequestAux.getDiasPasadoConsumidos());
+                vacationRequest.setDiasPresenteConsumidos(vacationRequestAux.getDiasPresenteConsumidos());
+                vacationRequest.setIdCiaUsuarioAlta(userUidCia);
 
                 /* Validate requested days */
-                validateVacationRequest(vacationRequest, calendar);
+                validateVacationRequest(vacationRequest, calendar, fechaCaducidad);
 
                 /* Save requested days */
                 solicitudesVacacionesRepository.save(vacationRequest);
@@ -166,7 +172,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             throw e;
         }
     }
-
 
     /**
      * Guarda un registro de solicitudVacacionesProyecto en BD por cada proyecto en la lista de idProjectsEmployee
@@ -273,11 +278,19 @@ public class VacacionesServiceImpl implements VacacionesService {
     /* TODO v: POSIBLE MEJORA, Implemenentar hasmap en la cache de calendario cuya key
      * son los dias de jornada, asi evitamos un bulce
      * para realizar busqueda de jornada */
-    private void validateVacationRequest (VcSolicitudesVacaciones request, CalendarioDTO calendar) throws IntranetException{
+    private void validateVacationRequest (VcSolicitudesVacaciones request, CalendarioDTO calendar, java.sql.Date fechaCaducidad) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<ClCalendario> listaJornadas = calendar.getListaJornadas();
         ClCalendario jornada;
         boolean errorFind = false;
+
+//        if((diasPasadoSolicitados+diasPresenteSolicitados) != diffDays){
+//            log.error("[{}] Vacation dates and days requeste does not match: " +
+//                            "[startDate: {}, endDate{}, pastDaysConsumed: {}, presentDaysConsumed: {}]. Throwing {}",
+//                    userLoggedIn, fechaInicio, fechaFin, diasPasadoSolicitados, diasPresenteSolicitados, IntranetInvalidParamException.class.getSimpleName());
+//            throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
+//        }
+
         // TODO v: implement
 //
 //        /* Find wich date match with the start date */

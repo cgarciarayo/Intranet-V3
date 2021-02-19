@@ -128,7 +128,7 @@ const messages = {
     lOrder: 'Order',
     lPassword: 'Password',
     lPauseTime: 'Pause Time',
-    lPendingDays: 'Pending days of ',
+    lPendingDays: 'Pending days',
     lPeriod: 'Period',
     lPeriodicAlarm: 'Periodic',
     lPeriodicity: 'Periodicity',

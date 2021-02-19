@@ -101,5 +101,5 @@ public interface CalendarioRepository extends JpaRepository<ClCalendario, Intege
 
     @Query(value = "SELECT c.fechaInicio FROM ClCalendario c " +
             "WHERE c.nombre LIKE 'Caducidad' AND c.idOficina = :idOficina")
-    java.util.Date getFechaCaducidad(@Param("idOficina") Integer idOficina);
+    java.sql.Date getFechaCaducidad(@Param("idOficina") Integer idOficina);
 }
