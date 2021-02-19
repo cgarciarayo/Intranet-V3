@@ -661,7 +661,7 @@ public class ProyectosServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
-    @Test
+    /*@Test
     public void givenProyectoWhenSetContratoThenOk() throws IntranetException {
         //Given
         PrProyectos proyectos=new PrProyectos();
@@ -690,7 +690,7 @@ public class ProyectosServiceImplTest {
 
         //Then
         Assert.assertEquals(proyectos, proyectosFound);
-    }
+    }*/
 
     //getEmpleadoPorProyecto
     /*@Test

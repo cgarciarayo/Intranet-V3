@@ -22,6 +22,7 @@ import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
+import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
@@ -41,6 +42,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
@@ -61,6 +63,9 @@ public class ProyectoServiceImpl implements ProyectoService {
     private static final Integer PEDIDO= 6;
     private static final Integer PROPUESTA=3;
     private static final Integer ACUERDO=4;
+    private static final Integer PERDIDA=5;
+    private static final Integer CIERRE=7;
+    private static final Integer FINALIZADA=351;
 
 
 
@@ -97,6 +102,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Inject
     private ImputacionesActividadRepository imputacionesActividadRepository;
+
+    @Inject
+    private PedidoRepository pedidoRepository;
 
     @Inject
     private UnidadEjecucionRepository unidadEjecucionRepository;
@@ -138,6 +146,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                 //////////////////// Control del cambio de estado del proyecto para enviar correos y rentabilidad //////////////
                 Integer estadoAnterior = proyecto.getIdEstadoproyecto();
                 Integer estadoActual = proyectoDTO.getProyecto().getIdEstadoproyecto();
+                EmEmpleados empleadoPersisitido= SecurityUtils.getCurrentUser();
+                validateStatusProject(proyecto,proyectoDTO,empleadoPersisitido);
                 //Si está en acuerdo o pedido actualmente
                 if (estadoAnterior == PROPUESTA && (estadoActual == ACUERDO || estadoActual == PEDIDO)) {
                     cambioEstado = true;
@@ -165,6 +175,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     saveOrDeleteValidadores(proyectoDTO.getValidadores(), proyectoDTO.getValidadoresAEliminar(), proyectoDTO,usserLoogedIn);
 
                     /////// Pedidos ///////
+                    validateProyectoEstadosAndPedidos(proyectoDTO);
                     pedidosProyectoService.controlPedidos(proyectoDTO.getPedidosNuevos(), proyectoDTO.getPedidosEditados(),
                             proyectoDTO.getPedidosAEliminar(), proyectoDTO.getProyecto().getIdProyecto());
 
@@ -180,7 +191,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
                     /////// Ofertas ///////
                     ofertasService.controlOfertas(proyectoDTO, filesOfertas, SecurityUtils.getCurrentUserLogin());
-
+                    validateProyectoEstadosAndOfertas(proyectoDTO,usserLoogedIn);
                     /////// Tabla Ejecucion Rentabilidad ///////
                    List<RtEjecuciones> tablaEjecucion = proyectoDTO.getEjecuciones();
                     if (tablaEjecucion != null) {
@@ -873,10 +884,33 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     //////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     private void validateDTOProject(PanelProyectoDTO proyectoDTO,String usserloggedIn) throws IntranetException{
-        //validamos el proyecto
-        validateProyecto(proyectoDTO.getProyecto(),usserloggedIn);
-        //validamos equipo de trabajo
-    }
+            EmEmpleados empleado = SecurityUtils.getCurrentUser();
+            if(empleado==null){
+                log.error("[{}] El usuario es nulo. Lanzando {}", usserloggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            // Validamos los campos principales del proyecto
+            if(proyectoDTO.getProyecto() == null){
+                log.error("[{}] El campo Proyecto es nulo. Lanzando {}", usserloggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projectDTONull);
+            }else{
+                validateProyecto(proyectoDTO.getProyecto(),usserloggedIn);
+            }
+
+            // Un proyecto como minimo tiene un empleado en el equipo de trabajo, el propio RT
+            if(proyectoDTO.getEquipo() == null){
+                log.error("[{}] El equipo de trabajo no esta especificado. Lanzando {}", usserloggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projectWorkTeamNull);
+            }
+
+            if(!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) {
+                // Validamos las ofertas
+                //validateProyectoEstadosAndPedidos(proyectoDTO);
+
+                // Validamos los Pedidos
+                //validateProyectoEstadosAndOfertas(proyectoDTO);
+            }
+        }
     private void validateProyecto(PrProyectos proyecto, String userLoggedIn) throws  IntranetException{
         //Campos obligaotrios básicos de proyectos
         validateProyectName(proyecto,userLoggedIn);
@@ -1008,5 +1042,116 @@ public class ProyectoServiceImpl implements ProyectoService {
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PM_EMPLOYEE_NOT_VALID);
         }
+    }
+    private void validateStatusProject(PrProyectos proyectoBDD, PanelProyectoDTO proyectoDTO, EmEmpleados empleadoPersistido) throws IntranetException {
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - validateStatusProject", trid, RequestMethod.GET);
+
+        List<Authority> authorities = empleadoPersistido.getAuthorities();
+        boolean esAdmin = false;
+        boolean esDirector = false;
+        boolean esRC = false;
+        boolean rolRC = false;
+
+        for (Authority authority : authorities) {
+            if (authority.getNombre().equals("ROLE_ADMIN")) {
+                esAdmin = true;
+            } else if (authority.getNombre().equals("ROLE_DIRECTOR")) {
+                esDirector = true;
+            } else if (authority.getNombre().equals("ROLE_RESP_COMERCIAL")) {
+                rolRC = true;
+            }
+        }
+        if (((empleadoPersistido.getIdEmpleado().toString()).equals((proyectoBDD.getResponsableCM().getIdEmpleado().toString()))) && rolRC == true) {
+            esRC = true;
+        }
+        if ((!proyectoBDD.getIdEstadoproyecto().equals(proyectoDTO.getProyecto().getIdEstadoproyecto()))) {
+            if (esDirector == false && esRC == false && esAdmin == false) {
+                throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+            } else {
+                if ((proyectoBDD.getIdEstadoproyecto() == PROPUESTA) && ((proyectoDTO.getProyecto().getIdEstadoproyecto() != ACUERDO) &&
+                        (proyectoDTO.getProyecto().getIdEstadoproyecto() != PERDIDA) && (proyectoDTO.getProyecto().getIdEstadoproyecto() != PEDIDO) &&
+                        (proyectoDTO.getProyecto().getIdEstadoproyecto() != CIERRE))
+                        || (proyectoBDD.getIdEstadoproyecto() == ACUERDO && proyectoDTO.getProyecto().getIdEstadoproyecto() != PEDIDO)
+                        || (proyectoBDD.getIdEstadoproyecto() == PEDIDO && proyectoDTO.getProyecto().getIdEstadoproyecto() != FINALIZADA)
+                        || (proyectoBDD.getIdEstadoproyecto() == CIERRE && proyectoDTO.getProyecto().getIdEstadoproyecto() != null)) {
+                    if (esAdmin == false) {
+                        throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+                    }
+                }
+            }
+        }
+
+        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getIdProyecto());
+
+        if(proyectoDTO.getProyecto().getIdEstadoproyecto() == PERDIDA && (ofertas.size() == 0 && proyectoDTO.getOfertasNuevas().size() == 0
+                || proyectoDTO.getOfertasABorrar().size() >= (ofertas.size() + proyectoDTO.getOfertasNuevas().size()))){
+            log.error("[{}] Un proyecto en estado PERDIDA debe llevar asociada una Oferta  {}", empleadoPersistido.getIdCiaEmpleado(), IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NOT_OFFER_ASSOCIATED_IN_LOST_STATUD);
+        }
+    }
+    //Solo tiene que tener pedido ene stado pedido
+    public void validateProyectoEstadosAndPedidos(PanelProyectoDTO proyectoDTO) throws IntranetException {
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.debug("[{}] Validando Pedidos del Proyecto [{}]", trid, proyectoDTO);
+        List<PedidoDTO> newPedidos= proyectoDTO.getPedidosNuevos();
+        List<Integer> deletePedidos = proyectoDTO.getPedidosAEliminar();
+        List<PedidoDTO> updatePedidos = proyectoDTO.getPedidosEditados();
+        if (updatePedidos == null){
+            updatePedidos = new ArrayList<>();
+        }
+        if (newPedidos == null){
+            newPedidos = new ArrayList<>();
+        }
+        List<PrPedido> prPedidos = pedidoRepository.findActiveByIdPro(proyectoDTO.getProyecto().getIdProyecto());
+        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==ACUERDO)){//acuerdo
+            if((!prPedidos.isEmpty()) && (deletePedidos.isEmpty())){
+                log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoWithPedido);
+            }
+            if((!deletePedidos.isEmpty()) && ((!updatePedidos.isEmpty())||(!newPedidos.isEmpty()))){
+                log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoWithPedido);
+            }
+        }
+
+        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedido
+            if((prPedidos ==null || (prPedidos.isEmpty()))  && (!updatePedidos.isEmpty()) && newPedidos.isEmpty()){
+                log.error("[{}] Un proyecto en estado PrPedido no tiene insertada pedido {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
+            }
+            if(prPedidos !=null && (!prPedidos.isEmpty()) && (!deletePedidos.isEmpty()) && updatePedidos.isEmpty() && newPedidos.isEmpty()){
+                log.error("[{}] Un proyecto en estado PrPedido tiene pedido pero se le va a borrar y no hay otro insertado para actualizar {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
+            }
+        }
+    }
+    public void validateProyectoEstadosAndOfertas(PanelProyectoDTO proyectoDTO,String userLoggedIn) throws IntranetException {
+        List<Ofertas> newOfertas = proyectoDTO.getOfertasNuevas();
+        List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
+        List<Ofertas> updateOfertas = proyectoDTO.getOfertasEditadas();
+        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getIdProyecto());
+
+        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==ACUERDO)){//acuerdo
+            if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado acuerdo no tiene insertada oferta {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoNoOffer);
+            }
+            if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado acuerdo tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecAcuerdoNoOffer);
+            }
+        }
+        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedido
+            if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado PrPedido no tiene insertada oferta {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
+            }
+            if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
+                log.error("[{}] Un proyecto en estado PrPedido tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
+            }
+        }
+
     }
 }

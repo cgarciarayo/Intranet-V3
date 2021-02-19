@@ -349,7 +349,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             }
         }
     private void validateListIdProyectoNotNull(List<Integer> idProyecto, String userLoggedIn) throws IntranetException{
-        if(idProyecto==null){
+            boolean nulo=false;
+            for(Integer id: idProyecto){
+                if(id==null) {
+                    nulo=true;
+                }
+            }
+        if(nulo){
             log.error("[{}] idProyecto is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
