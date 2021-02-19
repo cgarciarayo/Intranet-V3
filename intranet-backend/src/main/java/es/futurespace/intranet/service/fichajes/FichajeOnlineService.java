@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import es.futurespace.intranet.exception.IntranetException;
-import org.apache.http.HttpResponse;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;

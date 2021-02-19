@@ -267,6 +267,7 @@ export default {
               this.empleadosFichajesMap = response.data
               console.log(this.empleadosFichajesMap)
               this.employeesSelected = true
+              //TODO: Crear peticion de actividades gracia entre los dias especificados y pintar la lista de dias
             })
             .catch((error) => {
               gestionarErrores(error, 'error', this.$t('tErrorAlert'),

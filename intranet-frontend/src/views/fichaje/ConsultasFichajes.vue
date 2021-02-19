@@ -170,8 +170,35 @@
           <!-- Template of the date-->
           <template v-slot:[`item.horaFichaje`]="{ item }">
             <v-container>
-              {{new Date(Date.parse(item.horaFichaje)).getDay() + '/' + (new Date(Date.parse(item.horaFichaje)).getMonth() + 1) + '/' + new Date(Date.parse(item.horaFichaje)).getFullYear() +
-            ' - ' + new Date(Date.parse(item.horaFichaje)).getHours() + ':' + new Date(Date.parse(item.horaFichaje)).getMinutes()}}
+              {{ (new Date(Date.parse(item.horaFichaje)).getDay())
+                .toLocaleString(
+            undefined,
+                    {
+                      minimumIntegerDigits: 2,
+                      useGrouping:false
+                    }) + '/'
+            + (new Date(Date.parse(item.horaFichaje)).getMonth() + 1)
+                .toLocaleString(
+                undefined,
+                {
+                  minimumIntegerDigits: 2,
+                  useGrouping:false
+                }) + '/'
+            + new Date(Date.parse(item.horaFichaje)).getFullYear() + ' - '
+            + new Date(Date.parse(item.horaFichaje)).getHours()
+                .toLocaleString(
+                    undefined,
+                    {
+                      minimumIntegerDigits: 2,
+                      useGrouping:false
+                    })+ ':'
+            + new Date(Date.parse(item.horaFichaje)).getMinutes()
+                .toLocaleString(
+                    undefined,
+                    {
+                      minimumIntegerDigits: 2,
+                      useGrouping:false
+                    }) }}
             </v-container>
           </template>
           <!-- Template of the footer-->

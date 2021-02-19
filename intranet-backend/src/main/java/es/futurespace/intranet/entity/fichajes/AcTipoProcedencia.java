@@ -28,8 +28,11 @@ public class AcTipoProcedencia {
     public AcTipoProcedencia() {
     }
 
-    public AcTipoProcedencia(Integer idOficina, String nombre) {
-        this.idProcedencia = idOficina;
+    public AcTipoProcedencia(Integer idProcedencia){
+        this.idProcedencia = idProcedencia;
+    }
+    public AcTipoProcedencia(Integer idProcedencia, String nombre) {
+        this.idProcedencia = idProcedencia;
         this.nombre = nombre;
     }
 

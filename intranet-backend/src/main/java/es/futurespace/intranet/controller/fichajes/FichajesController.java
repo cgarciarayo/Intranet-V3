@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.fichajes;
 import es.futurespace.intranet.config.IntranetProperties;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
+import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -74,8 +75,8 @@ public class FichajesController {
 
             acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setTipoConexion(tipoConexion);
-            acFichajesAux.setIdProcedencia(idProcedencia);
+            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(tipoConexion));
+            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(idProcedencia));
 
 
             fichajeOnlineService.createFichaje(acFichajesAux);
@@ -128,8 +129,8 @@ public class FichajesController {
 
             acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setTipoConexion(tipoConexion);
-            acFichajesAux.setIdProcedencia(idProcedencia);
+            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(tipoConexion));
+            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(idProcedencia));
 
 
             fichajeOnlineService.createFichaje(acFichajesAux);
@@ -190,8 +191,8 @@ public class FichajesController {
 
             acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setTipoConexion(tipoConexion);
-            acFichajesAux.setIdProcedencia(idProcedencia);
+            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(tipoConexion));
+            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(idProcedencia));
 
 
             fichajeOnlineService.createFichaje(acFichajesAux);
@@ -235,7 +236,7 @@ public class FichajesController {
             tipoConexion = 1;
 
         }else{
-            tipoConexion = ultimoFichaje.getTipoConexion();
+            tipoConexion = ultimoFichaje.getAcTipoFichaje().getTipoFichaje();
         }
 
         return new ResponseEntity<>(tipoConexion,httpStatus);

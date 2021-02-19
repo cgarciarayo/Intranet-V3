@@ -7,6 +7,8 @@ import org.springframework.web.servlet.view.document.AbstractXlsView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Map;
 
@@ -17,7 +19,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsView {
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
         String[] columns={"Codigo Empleado", "Tipo", "Fecha de Fichaje", "Oficina", "Tarjeta"};
 
-
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy - hh:mm");
         Sheet sheet = workbook.createSheet("Fichajes de Empleado");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
@@ -37,14 +39,13 @@ public class ConsultaFichajesExcelView extends AbstractXlsView {
         }
         Map<Integer, List<AcFichajes>> map = (Map<Integer, List<AcFichajes>>) mapAuxiliar.get("contenido");
         int rowIdx = 1;
-        //System.out.println(map);
         for(Integer idCiaEmpleado : map.keySet()){
             List<AcFichajes> listaFichajes = map.get(idCiaEmpleado);
             for(AcFichajes fichaje : listaFichajes){
                 Row row = sheet.createRow(rowIdx++);
                 row.createCell(0).setCellValue(fichaje.getIdCiaUsuario());
                 row.createCell(1).setCellValue(fichaje.getAcTipoFichaje().getNombre());
-                row.createCell(2).setCellValue(fichaje.getHoraFichaje().toString());
+                row.createCell(2).setCellValue(formatter.format(fichaje.getHoraFichaje()));
                 row.createCell(3).setCellValue(fichaje.getAcTipoProcedencia().getNombre());
             }
         }

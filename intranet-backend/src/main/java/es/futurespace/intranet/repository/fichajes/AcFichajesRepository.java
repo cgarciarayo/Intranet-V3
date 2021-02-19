@@ -23,17 +23,17 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
 
     /**
      * Query para obtener la lista de fichajes de un empleado según su procedencia en orden descendente para observar el ultimo fichaje del empleado
-     * @param idCiaUsuario
-     * @param idProcedencia
+     * @param idCiaUsuario el idCia del empleado
+     * @param idProcedencia el id de la oficina
      * @return Lista de tipo AccessFichaje que contiene los fichajes de un empleado
      */
-    @Query("SELECT at FROM AcFichajes  at WHERE at.idCiaUsuario= :idCiaUsuario AND at.idProcedencia= :idProcedencia ORDER BY at.idFichaje DESC")
+    @Query("SELECT at FROM AcFichajes  at WHERE at.idCiaUsuario= :idCiaUsuario AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje DESC")
     List<AcFichajes> getUltimaConexion(@Param("idCiaUsuario") Integer idCiaUsuario, @Param("idProcedencia") Integer idProcedencia );
 
-    @Query("SELECT at FROM AcFichajes at WHERE at.idCiaUsuario= :idCiaUsuario AND at.idProcedencia= :idProcedencia AND at.tipoConexion= :tipoConexion ORDER BY at.idFichaje DESC")
+    @Query("SELECT at FROM AcFichajes at WHERE at.idCiaUsuario= :idCiaUsuario AND at.acTipoProcedencia.idProcedencia = :idProcedencia AND at.acTipoFichaje.tipoFichaje= :tipoConexion ORDER BY at.idFichaje DESC")
     List<AcFichajes> getHoraConexion(@Param("idCiaUsuario") Integer idCiaUsuario, @Param("idProcedencia") Integer idProcedencia, @Param("tipoConexion") Integer tipoConexion  );
 
-    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaUsuario = :idCiaUsuario AND at.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaUsuario = :idCiaUsuario AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
     List<AcFichajes> getFichajesOnDate(@Param("idCiaUsuario") Integer idCiaUsuario, @Param("idProcedencia") Integer idProcedencia);
 
     @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario")

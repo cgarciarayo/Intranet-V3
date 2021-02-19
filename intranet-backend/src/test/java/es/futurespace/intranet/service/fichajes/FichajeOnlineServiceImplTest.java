@@ -1,6 +1,8 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
+import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
@@ -63,8 +65,8 @@ public class FichajeOnlineServiceImplTest {
         //Given
         AcFichajes fichaje = new AcFichajes();
 
-        fichaje.setTipoConexion(TIPO_CONEXION);
-        fichaje.setIdProcedencia(ORIGEN);
+        fichaje.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
+        fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
         fichaje.setHoraFichaje(FECHA_FICHAJE);
         fichaje.setTarjeta(TARJETA);
         fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
@@ -83,8 +85,8 @@ public class FichajeOnlineServiceImplTest {
 
         //Given
         AcFichajes fichaje = new AcFichajes();
-        fichaje.setTipoConexion(TIPO_CONEXION);
-        fichaje.setIdProcedencia(ORIGEN);
+        fichaje.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
+        fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
         fichaje.setHoraFichaje(FECHA_FICHAJE);
         fichaje.setTarjeta(TARJETA);
         fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
@@ -107,8 +109,8 @@ public class FichajeOnlineServiceImplTest {
         Date horaConexion;
         List<AcFichajes> fichajesList = new ArrayList<>();
         AcFichajes fichaje = new AcFichajes();
-        fichaje.setTipoConexion(TIPO_CONEXION);
-        fichaje.setIdProcedencia(ORIGEN);
+        fichaje.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
+        fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
         fichaje.setHoraFichaje(FECHA_FICHAJE);
         fichaje.setTarjeta(TARJETA);
         fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
@@ -227,8 +229,8 @@ public class FichajeOnlineServiceImplTest {
         List<AcFichajes> acFichajesList1 = new ArrayList<>();
         AcFichajes fichaje1 = new AcFichajes();
 
-        fichaje1.setTipoConexion(TIPO_CONEXION);
-        fichaje1.setIdProcedencia(ORIGEN);
+        fichaje1.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
+        fichaje1.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
         fichaje1.setHoraFichaje(FECHA_FICHAJE);
         fichaje1.setTarjeta(TARJETA);
         fichaje1.setIdCiaUsuario(ID_CIA_EMPLEADO1);
@@ -236,8 +238,8 @@ public class FichajeOnlineServiceImplTest {
         List<AcFichajes> acFichajesList2 = new ArrayList<>();
         AcFichajes fichaje2 = new AcFichajes();
 
-        fichaje2.setTipoConexion(TIPO_CONEXION);
-        fichaje2.setIdProcedencia(ORIGEN);
+        fichaje2.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
+        fichaje2.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
         fichaje2.setHoraFichaje(FECHA_FICHAJE);
         fichaje2.setTarjeta(TARJETA);
         fichaje2.setIdCiaUsuario(ID_CIA_EMPLEADO2);

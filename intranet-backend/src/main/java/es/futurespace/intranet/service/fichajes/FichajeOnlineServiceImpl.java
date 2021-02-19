@@ -31,8 +31,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     @Autowired
     private AcFichajesRepository acFichajesRepository;
-    @Autowired
-    private FichajeOnlineService fichajeOnlineService;
 
     @Autowired
     private ConsultaFichajesExcelView consultaFichajesExcelView;
@@ -165,17 +163,18 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             if(!fichajesList.isEmpty()) {
                 for(AcFichajes fichajes: fichajesList ){
 
-                    if(fichajes.getTipoConexion() == 2 && !fichajeAnteriorPausa){
+                    if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()
+                            && !fichajeAnteriorPausa){
                         fichajePausa = fichajes;
                         fichajeAnteriorPausa = true;
                     }
                     if(fichajeAnteriorPausa){
-                        if(fichajes.getTipoConexion()== 0){
+                        if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
                             fichajesPausa.add(fichajePausa.getHoraFichaje());
                             fichajesPausa.add(fichajes.getHoraFichaje());
                             fichajeAnteriorPausa = false;
                         }
-                        if(fichajes.getTipoConexion()== 1){
+                        if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()){
                             fichajeAnteriorPausa = false;
                         }
                     }

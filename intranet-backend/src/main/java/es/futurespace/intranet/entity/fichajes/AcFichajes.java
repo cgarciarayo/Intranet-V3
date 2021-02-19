@@ -21,17 +21,17 @@ public class AcFichajes {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private int idFichaje;
 
-    @Column(name = "idProcedencia", nullable = false, length = 1)
-    @Type(type = "integer")
-    private int idProcedencia;
+//    @Column(name = "idProcedencia", nullable = false, length = 1)
+//    @Type(type = "integer")
+//    private int idProcedencia;
 
     @Column(name = "idCiaUsuario", nullable = false, length = 4)
     @Type(type = "integer")
     private int idCiaUsuario;
 
-    @Column(name = "tipoFichaje", nullable = false, length = 1)
-    @Type(type = "integer")
-    private int tipoConexion;
+//    @Column(name = "tipoFichaje", nullable = false, length = 1)
+//    @Type(type = "integer")
+//    private int tipoConexion;
 
     @Column(name = "tarjeta", length = 45)
     @Type(type = "string")
@@ -54,16 +54,15 @@ public class AcFichajes {
     public AcFichajes() {
     }
 
-    public AcFichajes(int idFichaje, int idProcedencia, int idCiaUsuario, int tipoConexion, String tarjeta, Date horaFichaje, AcTipoProcedencia acTipoProcedencia, AcTipoFichaje acTipoFichaje) {
+    public AcFichajes(int idFichaje, int idCiaUsuario, String tarjeta, Date horaFichaje, AcTipoProcedencia acTipoProcedencia, AcTipoFichaje acTipoFichaje) {
         this.idFichaje = idFichaje;
-        this.idProcedencia = idProcedencia;
         this.idCiaUsuario = idCiaUsuario;
-        this.tipoConexion = tipoConexion;
         this.tarjeta = tarjeta;
         this.horaFichaje = horaFichaje;
         this.acTipoProcedencia = acTipoProcedencia;
         this.acTipoFichaje = acTipoFichaje;
     }
+
 
     public int getIdFichaje() {
         return idFichaje;
@@ -73,28 +72,12 @@ public class AcFichajes {
         this.idFichaje = idFichaje;
     }
 
-    public int getIdProcedencia() {
-        return idProcedencia;
-    }
-
-    public void setIdProcedencia(int idProcedencia) {
-        this.idProcedencia = idProcedencia;
-    }
-
     public int getIdCiaUsuario() {
         return idCiaUsuario;
     }
 
     public void setIdCiaUsuario(int idCiaUsuario) {
         this.idCiaUsuario = idCiaUsuario;
-    }
-
-    public int getTipoConexion() {
-        return tipoConexion;
-    }
-
-    public void setTipoConexion(int tipoConexion) {
-        this.tipoConexion = tipoConexion;
     }
 
     public String getTarjeta() {
@@ -112,7 +95,6 @@ public class AcFichajes {
     public void setHoraFichaje(Date horaFichaje) {
         this.horaFichaje = horaFichaje;
     }
-
 
     public AcTipoProcedencia getAcTipoProcedencia() {
         return acTipoProcedencia;
@@ -133,25 +115,18 @@ public class AcFichajes {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof AcFichajes)) return false;
-        AcFichajes acFichajes = (AcFichajes) o;
-        return getIdFichaje() == acFichajes.getIdFichaje() && getIdProcedencia() == acFichajes.getIdProcedencia() && getIdCiaUsuario() == acFichajes.getIdCiaUsuario() && getTipoConexion() == acFichajes.getTipoConexion() && getTarjeta().equals(acFichajes.getTarjeta()) && getHoraFichaje().equals(acFichajes.getHoraFichaje());
+        if (o == null || getClass() != o.getClass()) return false;
+        AcFichajes that = (AcFichajes) o;
+        return idFichaje == that.idFichaje &&
+                idCiaUsuario == that.idCiaUsuario &&
+                Objects.equals(tarjeta, that.tarjeta) &&
+                horaFichaje.equals(that.horaFichaje) &&
+                acTipoProcedencia.equals(that.acTipoProcedencia) &&
+                acTipoFichaje.equals(that.acTipoFichaje);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdFichaje(), getIdProcedencia(), getIdCiaUsuario(), getTipoConexion(), getTarjeta(), getHoraFichaje());
-    }
-
-    @Override
-    public String toString() {
-        return "AcFichaje{" +
-                "idFichaje=" + idFichaje +
-                ", idProcedencia=" + idProcedencia +
-                ", idCiaUsuario=" + idCiaUsuario +
-                ", tipoConexion=" + tipoConexion +
-                ", tarjeta='" + tarjeta + '\'' +
-                ", horaFichaje=" + horaFichaje +
-                '}';
+        return Objects.hash(idFichaje, idCiaUsuario, tarjeta, horaFichaje, acTipoProcedencia, acTipoFichaje);
     }
 }

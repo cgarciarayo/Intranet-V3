@@ -28,6 +28,10 @@ public class AcTipoFichaje {
     public AcTipoFichaje() {
     }
 
+    public AcTipoFichaje (int tipoFichaje){
+        this.tipoFichaje = tipoFichaje;
+    }
+
     public AcTipoFichaje(Integer tipoFichaje, String nombre) {
         this.tipoFichaje = tipoFichaje;
         this.nombre = nombre;
