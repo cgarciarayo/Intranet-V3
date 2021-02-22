@@ -125,7 +125,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     public List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] saveVacationRequests( idCia: {}, idOficina: {}, vacationRequestList.size(): {})",
+        log.info("[{}] Saving vacation request of employee with idCia: {}, idOffice: {}, number of vacation request: {})",
                 userLoggedIn,idCiaEmpleado, idOficina, vacationRequestsList.size());
 
         try {
