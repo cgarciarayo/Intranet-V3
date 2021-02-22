@@ -36,9 +36,10 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaUsuario = :idCiaUsuario AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
     List<AcFichajes> getFichajesOnDate(@Param("idCiaUsuario") Integer idCiaUsuario, @Param("idProcedencia") Integer idProcedencia);
 
-    @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario")
+    @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario ORDER BY ac.horaFichaje DESC")
     List<AcFichajes> getFichajesByFechasAndIdCiaUsuario(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
 
-    @Query( "SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.acFichajesHorasTotalesPK.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.acFichajesHorasTotalesPK.idCiaUsuario = :idCiaUsuario")
-    List<AcFichajesHorasTotales> getHorasTotalesByFechasAndIdCiaUsuario(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
+    @Query("SELECT DISTINCT ac.idCiaUsuario FROM AcFichajes ac WHERE ac.horaFichaje >= :fecha")
+    List<Integer> getDisctinctIdsEmpleadosCia(@Param("fecha") Date fecha);
+
 }
