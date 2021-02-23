@@ -42,7 +42,7 @@
               <v-card-text>
                 <v-data-table
                     :headers="headers"
-                    :items="vacationRequestsOld"
+                    :items="vacationRequestsList"
                     :search="search"
                     :loading="loadingData"
                     :loading-text="$t('lLoading')"
@@ -150,7 +150,7 @@
                     <v-btn
                         class="ma-5"
                         color="secondary"
-                        @click="cancelVacationRequest"
+                        @click="cancelCalendarSelection"
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
@@ -257,7 +257,7 @@ export default {
     return {
       showCalendar: false,
       loadingData: true,
-      vacationRequestsOld: [],
+      vacationRequestsList: [],
       dataSourceCalendar: [],
       selectedDays: [],
       expirationDate: null,
@@ -328,13 +328,10 @@ export default {
         this.dataSourceCalendar.push(calendarDay)
         this.selectedDays.push(calendarDay)
 
-
-
       }
       else{                             // Operaciones de DESELECCION de dia
 
         /* Quitamos dia de las listas y sumamos contadores */
-
         if(!this.validateCounterUpdate(date, 1)) return
 
         this.dataSourceCalendar.splice(this.dataSourceCalendar.indexOf(calendarDay), 1)
@@ -419,7 +416,7 @@ export default {
             this.pastVacationDays += count
             return true
           }
-          else{                                                            // SI se han consumido todos los dias PASADO que pueden usarse como PASADO
+          else{                                                             // SI se han consumido todos los dias PASADO que pueden usarse como PASADO
             this.presentVacationDays += count
             return true
           }
@@ -547,12 +544,13 @@ export default {
 
       return vacationList
     },
-    cancelVacationRequest(){
+    cancelCalendarSelection(){
       this.showCalendar = false
-      // TODO v: implementar
+      this.selectedDays = []
+      this.getVacationDays()
+      this.getVacationRequests()
     },
     saveVacationRequests(){
-      debugger
       let vacationList = this.generateVacationRequests(this.selectedDays,
           this.totalPastVacationDays - this.pastVacationDays,
         this.totalPresentVacationDays - this.presentVacationDays)
@@ -579,12 +577,13 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    deleteVacationRequest(){
-      vacacionesService.deleteRequest(this.vacationRequestItem.idSolicitudVacaciones)
+    cancelVacationRequest(){
+      vacacionesService.cancelVacationRequest(this.vacationRequestItem.idSolicitudVacaciones)
           .then(() => {
             Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
             this.showSuccessMessage("Peticion de vacaciones borrada correctamente")
             this.getVacationRequests()
+            this.getVacationDays()
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -592,10 +591,10 @@ export default {
           })
     },
     getVacationRequests () {
-      this.vacationRequestsOld = []
+      this.vacationRequestsList = []
       vacacionesService.getRequests()
         .then((response) => {
-          this.vacationRequestsOld = response.data
+          this.vacationRequestsList = response.data
           this.loadingData = false
         })
         .catch((error) => {
@@ -619,9 +618,10 @@ export default {
         })
     },
     getVacationCalendar () {
+      this.dataSourceCalendar = []
       vacacionesService.getVacationCalendar()
           .then((response) => {
-            this.setVacationCalendar(response.data, this.vacationRequestsOld)
+            this.setVacationCalendar(response.data, this.vacationRequestsList)
             this.showCalendar = true
           })
           .catch((error) => {
@@ -755,7 +755,7 @@ export default {
         allowOutsideClick: false
       }).then((result) => {
         if (result.isConfirmed) {
-          this.deleteVacationRequest()
+          this.cancelVacationRequest()
         } else if (result.isDismissed) {
           Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
         }

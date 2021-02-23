@@ -37,7 +37,7 @@ public interface EmpleadosService {
 
     Integer findNumPendingVacationsByEmpleado();
 
-    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, Integer consumedPastDays, Integer consumedPresentDays) throws IntranetException;
+    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays) throws IntranetException;
 
     List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException;
 
