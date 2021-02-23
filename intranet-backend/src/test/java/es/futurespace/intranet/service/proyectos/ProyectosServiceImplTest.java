@@ -1,7 +1,11 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
+import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
+import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
@@ -9,6 +13,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
+import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -19,7 +24,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
@@ -35,51 +42,54 @@ import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
+@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, TransicionEstadosProyectoOnStartupCache.class})
 public class ProyectosServiceImplTest {
 
     private final static String USER_LOGGED_IN = "user";
     private final static Integer ID_PROJECT = 4011;
-    private final static String PROJECT_NAME= "Intranet";
-    private final static Integer ID_EMPLOYEE=1081;
-    private final static String PROYECT_PLACE= "Oficina";
-    private final static Date START_DATE= Date.valueOf("2020-01-01");
-    private final static Date FINAL_DATE=Date.valueOf("2020-06-15");
-    private final static Date GARANTEE_DATE= Date.valueOf("2020-12-31");
-    private final static Integer PROJECT_TYPE=1; //cliente
-    private final static Integer DEVELOP_TYPE=1;//servicios O&M
-    private final static Integer ID_CLIENT=1123;
-    private final static Integer EJECUTION_UNIT=1; //marketing
-    private final static Integer CM_RESPONSABLE=1043;
-    private final static Integer PR_RESPONSABLE=9071;
-    private final static Integer DOCUMENTATION=1;
-    private final static Integer PROJECT_STATE=3;
+    private final static String PROJECT_NAME = "Intranet";
+    private final static Integer ID_EMPLOYEE = 1081;
+    private final static String PROYECT_PLACE = "Oficina";
+    private final static Date START_DATE = Date.valueOf("2020-01-01");
+    private final static Date FINAL_DATE = Date.valueOf("2020-06-15");
+    private final static Date GARANTEE_DATE = Date.valueOf("2020-12-31");
+    private final static Integer PROJECT_TYPE = 1; //cliente
+    private final static Integer DEVELOP_TYPE = 1;//servicios O&M
+    private final static Integer ID_CLIENT = 1123;
+    private final static Integer EJECUTION_UNIT = 1; //marketing
+    private final static Integer CM_RESPONSABLE = 1043;
+    private final static Integer PR_RESPONSABLE = 9071;
+    private final static Integer DOCUMENTATION = 1;
+    private final static Integer PROJECT_STATE = 3;
 
     @Mock
     private EquiposTrabajoRepository equiposTrabajoRepository;
 
     @Mock
     private EmpleadosRepository empleadosRepository;
-
     @Mock
     private ClienteRepository clienteRepository;
     @Mock
     private ProyectoRepository proyectoRepository;
+    @Mock
+    private OfertasRepository ofertasRepository;
 
     @InjectMocks
     private ProyectoServiceImpl proyectoService;
 
     @Before
-    public void init(){
+    public void init() {
+
         MockitoAnnotations.initMocks(this);
+        PowerMockito.mockStatic(TransicionEstadosProyectoOnStartupCache.class);
     }
 
     //Set Contrato
     @Test
-    public void givenNullIdProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullNameProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setNombre(PROJECT_NAME);
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setId(ID_PROJECT);
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
@@ -92,15 +102,15 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -109,11 +119,11 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullNameProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullFinalDateSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
-        proyecto.setFechaFin(FINAL_DATE);
+        proyecto.setNombre(PROJECT_NAME);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
         proyecto.setTipoproyecto(PROJECT_TYPE);
@@ -125,15 +135,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -142,12 +154,12 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullFinalDateSetContratoThrowsIntraneetException(){
+    public void givenNullDocumentationProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
-        proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
+        proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
         proyecto.setTipoproyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
@@ -158,15 +170,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -175,13 +189,13 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullDocumentationProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullTipoDesarrolloProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
-        proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
+        proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setTipoproyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
@@ -191,15 +205,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -208,14 +224,14 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullTipoDesarrolloProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullTipoProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -224,15 +240,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -241,15 +259,15 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullTipoProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullLugarProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setLugar(PROYECT_PLACE);
+        proyecto.setTipoproyecto(PROJECT_TYPE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
         proyecto.setFechaGarantia(GARANTEE_DATE);
@@ -257,15 +275,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -274,31 +294,33 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullLugarProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullEstadoProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
         proyecto.setTipoproyecto(PROJECT_TYPE);
-        proyecto.setIdEstadoproyecto(PROJECT_STATE);
+        proyecto.setLugar(PROYECT_PLACE);
         proyecto.setFechaInicio(START_DATE);
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -307,31 +329,31 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullEstadoProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullFechaInicioProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
-        proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
         proyecto.setTipoproyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
-        proyecto.setFechaInicio(START_DATE);
-        proyecto.setFechaGarantia(GARANTEE_DATE);
+        proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -340,39 +362,9 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullFechaInicioProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullFechaGarantiaProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        proyecto.setNombre(PROJECT_NAME);
-        proyecto.setFechaFin(FINAL_DATE);
-        proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
-        proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
-        proyecto.setLugar(PROYECT_PLACE);
-        proyecto.setIdEstadoproyecto(PROJECT_STATE);
-        proyecto.setFechaGarantia(GARANTEE_DATE);
-        proyecto.setUnidadEjecucion(EJECUTION_UNIT);
-        proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
-
-        //When
-        Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullFechaGarantiaProyectoSetContratoThrowsIntraneetException(){
-        //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
@@ -388,10 +380,12 @@ public class ProyectosServiceImplTest {
         proyecto.setResponsablePR(PR_RESPONSABLE);
 
         //When
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -400,9 +394,9 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullUnidadEjecucionProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullUnidadEjecucionProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
@@ -416,15 +410,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -433,9 +429,9 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullIdClienteSetContratoThrowsIntraneetException(){
+    public void givenNullIdClienteSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
@@ -449,13 +445,19 @@ public class ProyectosServiceImplTest {
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
+        Integer idCliente=null;
+        CltClientes cliente=new CltClientes();
+        cliente.setIdCliente(idCliente);
 
 
         //When
+        when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -464,9 +466,9 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullIdResponsableCMSetContratoThrowsIntraneetException(){
+    public void givenNullIdResponsableCMSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
@@ -482,10 +484,12 @@ public class ProyectosServiceImplTest {
         proyecto.setResponsablePR(PR_RESPONSABLE);
 
         //When
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -494,9 +498,9 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullResponsablePRProyectoSetContratoThrowsIntraneetException(){
+    public void givenNullResponsablePRProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
@@ -509,13 +513,17 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-
+        proyecto.setIdResponsableCM(CM_RESPONSABLE);
+        CltClientes cliente=new CltClientes();
+        cliente.setIdCliente(ID_CLIENT);
         //When
+        when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -524,9 +532,9 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFechaFinBeforeFechaInicioProyectoSetContratoThrowsIntraneetException(){
+    public void givenFechaFinBeforeFechaInicioProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(Date.valueOf("2019-12-01"));
@@ -541,15 +549,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -558,9 +568,9 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFechaGarantiaBeforeFechaInicioProyectoSetContratoThrowsIntraneetException(){
+    public void givenFechaGarantiaBeforeFechaInicioProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaGarantia(Date.valueOf("2019-12-01"));
@@ -575,25 +585,28 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
         assert exception != null;
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
+
     @Test
-    public void givenFechaGarantiaBeforeFechaFinProyectoSetContratoThrowsIntraneetException(){
+    public void givenFechaGarantiaBeforeFechaFinProyectoSetContratoThrowsIntraneetException() {
         //Given
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaGarantia(Date.valueOf("2020-02-01"));
@@ -608,15 +621,17 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -625,10 +640,13 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-        public void givenExistingNameProyectoSetContratoThrowsIntraneetException(){
+    public void givenExistingNameProyectoSetContratoThrowsIntraneetException() {
         //Given
 
-        PrProyectos proyecto=new PrProyectos();
+        PrProyectos proyecto = new PrProyectos();
+        PrProyectos proyectosBDD=new PrProyectos();
+        proyectosBDD.setId(23);
+        proyectosBDD.setNombre(PROJECT_NAME);
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaGarantia(GARANTEE_DATE);
@@ -643,17 +661,18 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableCM(CM_RESPONSABLE);
         proyecto.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
-        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyectosBDD);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
 
         Exception exception = null;
-        try{
-            proyectoService.setContrato(proyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.setContrato(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -692,16 +711,16 @@ public class ProyectosServiceImplTest {
         Assert.assertEquals(proyectos, proyectosFound);
     }*/
 
-    //getEmpleadoPorProyecto
-    /*@Test
-    public void givenNullIdProyectoWhenFindEmpleadoPorProyectoThrowsException(){
+    //getSiguienteEstadoByEstadoActual
+    @Test
+    public void givenNullEstadoActualWhengetSiguienteEstadoByEstadoActualThrowsException() {
         //Given
-        Integer idProyecto = null;
+        Integer estadoActual = null;
         //When
         Exception exception = null;
-        try{
-            equiposTrabajoService.getEmpleadoPorProyecto(idProyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.getSiguienteEstadoByEstadoActual(estadoActual, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -710,132 +729,126 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenIdProyectoWhenGetEmpleadoPorProyectThenOk() throws IntranetException {
+    public void givenEstadoActualWhengetSiguienteEstadoByEstadoActualThenOk() throws IntranetException {
         //Given
-        List<EmEmpleados> empleadosGiven = new ArrayList<>();
-
+        List<Integer> estadosSiguientesGiven = new ArrayList<>();
+        TransicionEstadosProyectoOnStartupCache transicionEstadosProyectoOnStartupCache = Mockito.mock(TransicionEstadosProyectoOnStartupCache.class);
         //When
-        List<EmEmpleados> empleadosFound = equiposTrabajoService.getEmpleadoPorProyecto(ID_PROJECT,USER_LOGGED_IN);
+        when(transicionEstadosProyectoOnStartupCache.getAllCtTransicionEstadosProyectoEstadoSiguienteById(any())).thenReturn(estadosSiguientesGiven);
+        when(TransicionEstadosProyectoOnStartupCache.getInstance()).thenReturn(transicionEstadosProyectoOnStartupCache);
+        List<Integer> estadosSiguientesFound = proyectoService.getSiguienteEstadoByEstadoActual(PROJECT_STATE, USER_LOGGED_IN);
 
         //Then
-        Assert.assertEquals(empleadosGiven, empleadosFound);
+        Assert.assertEquals(estadosSiguientesGiven, estadosSiguientesFound);
     }
 
-    //FindByIdProyecto
+    //UpdateProyecto
     @Test
-    public void givenNullIdProyectoWhenFindByIdProyectoThrowsException(){
+    public void givenSameNameWhenupdateProyectoTrhrowsException() {
         //Given
-        Integer idProyecto = null;
+        PrProyectos proyecto = new PrProyectos();
+        proyecto.setId(ID_PROJECT);
+        proyecto.setNombre(PROJECT_NAME);
+        proyecto.setFechaGarantia(GARANTEE_DATE);
+        proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
+        proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
+        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setLugar(PROYECT_PLACE);
+        proyecto.setIdEstadoproyecto(PROJECT_STATE);
+        proyecto.setFechaInicio(START_DATE);
+        proyecto.setFechaFin(FINAL_DATE);
+        proyecto.setUnidadEjecucion(EJECUTION_UNIT);
+        proyecto.setIdCliente(ID_CLIENT);
+        proyecto.setResponsableCM(CM_RESPONSABLE);
+        proyecto.setResponsablePR(PR_RESPONSABLE);
+        CltClientes cliente = new CltClientes();
+        cliente.setIdCliente(ID_CLIENT);
+        PrProyectos proyectoBDD=new PrProyectos();
+        proyectoBDD.setId(23);
+        proyectoBDD.setNombre(PROJECT_NAME);
+
         //When
+        when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyectoBDD);
+
         Exception exception = null;
-        try{
-            equiposTrabajoService.findByIdProyecto(idProyecto,USER_LOGGED_IN);
-        } catch (Exception e){
+        try {
+            proyectoService.updateProyecto(proyecto, USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
         assert exception != null;
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
-
+    //getTAMYPM
     @Test
-    public void givenIdProyectoWhenFinByIdProyectoThenOk() throws IntranetException {
-        //Given
-        List<PrEquiposTrabajo> equiposTrabajoGiven = new ArrayList<>();
-
-        //When
-        List<PrEquiposTrabajo> equiposTrabajoFound = equiposTrabajoService.findByIdProyecto(ID_PROJECT,USER_LOGGED_IN);
-
-        //Then
-        Assert.assertEquals(equiposTrabajoGiven, equiposTrabajoFound);
-    }
-
-    //FindByIdempleadoIdProyecto
-    @Test
-    public void givenNullIdProyectoWhenFindByIdEmpleadoIdProyectoThrowsException(){
-        //Given
-        Integer idProyecto = null;
-        //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.findByIdEmpleadoAndIdProyecto(ID_EMPLOYEE,idProyecto,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-    @Test
-    public void givenNullIdCiaEmpleadoWhenFindByIdEmpleadoIdProyectoThrowsException(){
-        //Given
-        Integer idEmpleado=null;
-        //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.findByIdEmpleadoAndIdProyecto(idEmpleado,ID_PROJECT,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-    @Test
-    public void givenIdProyectoWhenFindByIdEmpleadoAndIdProyectoThenOk() throws IntranetException {
-        //Given
-        PrEquiposTrabajo equiposTrabajoGiven = new PrEquiposTrabajo();
+    public void givenNullProyectoFromgetTAMYPMThrowsIntranetException(){
         EmEmpleados empleado=new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        Date fechaInicio=Date.valueOf("2020-01-1");
-        Date fechaFin=Date.valueOf("2020-12-31");
-        Integer dedicacion=50;
-        java.util.Date fechaAlta= new Date(System.currentTimeMillis());
-        equiposTrabajoGiven.setEmpleado(empleado);
+        PanelProyectoDTO proyectoDTO=new PanelProyectoDTO();
+        Map<String,List<Integer>> equipo=new HashMap<>();
+        PrProyectos proyecto=new PrProyectos();
+        proyectoDTO.setProyecto(proyecto);
+        proyectoDTO.setEquipo(equipo);
+        String projectLeader="Lider";
+        Exception exception = null;
+        List<EmEmpleados> empleadosTAM=new ArrayList<>();
+        List<EmEmpleados> empleadosPM=new ArrayList<>();
+
+        //When
+        when(empleadosRepository.getPMProyecto(any())).thenReturn(empleadosPM);
+        when(empleadosRepository.getTAMProyecto(any())).thenReturn(empleadosTAM);
+
+        try {
+            proyectoService.getTAMYPM(proyectoDTO, projectLeader,USER_LOGGED_IN);
+        } catch (Exception e) {
+            exception = e;
+        }
+        //Then
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+    @Test
+    public void givenNullEmployeeFromgetTAMYPMThrowsIntranetException(){
+        PanelProyectoDTO proyectoDTO=new PanelProyectoDTO();
+        Map<String,List<Integer>> equipo=null;
         PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
-        equiposTrabajoGiven.setProyecto(proyecto);
-        equiposTrabajoGiven.setFechaInicio(fechaInicio);
-        equiposTrabajoGiven.setFechaFin(fechaFin);
-        equiposTrabajoGiven.setDedicacion(dedicacion);
-        equiposTrabajoGiven.setFechaAlta(fechaAlta);
-        equiposTrabajoGiven.setIdProyectoEmpleado(3);
-        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
-        when(equiposTrabajoRepository.findByIdEmpleadoAndIdProyecto(any(),any())).thenReturn(equiposTrabajoGiven);
+        proyecto.setNombre(PROJECT_NAME);
+        proyecto.setFechaGarantia(GARANTEE_DATE);
+        proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
+        proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
+        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setLugar(PROYECT_PLACE);
+        proyecto.setIdEstadoproyecto(PROJECT_STATE);
+        proyecto.setFechaInicio(START_DATE);
+        proyecto.setFechaFin(FINAL_DATE);
+        proyecto.setUnidadEjecucion(EJECUTION_UNIT);
+        proyecto.setIdCliente(ID_CLIENT);
+        proyecto.setResponsableCM(CM_RESPONSABLE);
+        proyecto.setResponsablePR(PR_RESPONSABLE);
+        CltClientes cliente = new CltClientes();
+        cliente.setIdCliente(ID_CLIENT);
+        List<Ofertas> ofertas=new ArrayList<>();
         //When
-        PrEquiposTrabajo equiposTrabajoFound = equiposTrabajoService.findByIdEmpleadoAndIdProyecto(ID_EMPLOYEE,ID_PROJECT,USER_LOGGED_IN);
-
-        //Then
-        Assert.assertEquals(equiposTrabajoGiven, equiposTrabajoFound);
-    }
-
-    //getEmpleadosNoHanImputado
-    @Test
-    public void givenNullIdProyectoWhenGetEmpleadosNoHanImputadoThrowsException(){
-        //Given
-        Integer idProyecto=null;
-        //When
+        when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        proyectoDTO.setProyecto(proyecto);
+        proyectoDTO.setEquipo(equipo);
+        String projectLeader="Lider";
         Exception exception = null;
-        try{
-            equiposTrabajoService.getEmpleadosNoHanImputadoAlProyecto(idProyecto,null,null,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
+        List<EmEmpleados> empleadosTAM=new ArrayList<>();
+        List<EmEmpleados> empleadosPM=new ArrayList<>();
 
-    @Test
-    public void givenNullFechaInicioWhenGetEmpleadosNoHanImputadoThrowsException(){
-        //Given
-        Date fechaInicio=null;
-        Date fechafin=Date.valueOf("2020-11-12");
         //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.getEmpleadosNoHanImputadoAlProyecto(ID_PROJECT,fechaInicio,fechafin,USER_LOGGED_IN);
-        } catch (Exception e){
+        when(empleadosRepository.getPMProyecto(any())).thenReturn(empleadosPM);
+        when(empleadosRepository.getTAMProyecto(any())).thenReturn(empleadosTAM);
+
+        try {
+            proyectoService.getTAMYPM(proyectoDTO, projectLeader,USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
@@ -843,232 +856,50 @@ public class ProyectosServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
     @Test
-    public void givenNullFechaFinWhenGetEmpleadosNoHanImputadoThrowsException(){
-        //Given
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=null;
-        //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.getEmpleadosNoHanImputadoAlProyecto(ID_PROJECT,fechaInicio,fechafin,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-    @Test
-    public void givenIdProyectoWhenGetEmpleadosNoHanImputadoThenOk() throws IntranetException {
-        //Given
-        List<EmEmpleados> empleadosGiven = new ArrayList<>();
-        Date fechInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        //When
-        List<EmEmpleados> empleadosFound = equiposTrabajoService.getEmpleadosNoHanImputadoAlProyecto(ID_PROJECT,fechInicio,fechafin,USER_LOGGED_IN);
-
-        //Then
-        Assert.assertEquals(empleadosGiven, empleadosFound);
-    }
-
-    //AsignarequipoTrabajo
-    @Test
-    public void givenNullIdCiaEmpleadoWhenAsignarEquipoTrabajoThrowsException(){
-        //Given
-        Date fechaInicio=Date.valueOf("2020-01-1");
-        Date fechaFin=Date.valueOf("2020-12-31");
-        EmEmpleados empleado=new EmEmpleados();
-        Integer dedicacion=50;
+    public void givenNullEquipoFromgetTAMYPMThrowsIntranetException(){
+        PanelProyectoDTO proyectoDTO=new PanelProyectoDTO();
+        Map<String,List<Integer>> equipo=null;
         PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
-        java.util.Date fechaAlta= new Date(System.currentTimeMillis());
-        PrEquiposTrabajo equipo=new PrEquiposTrabajo();
-        equipo.setProyecto(proyecto);
-        equipo.setEmpleado(empleado);
-        equipo.setDedicacion(dedicacion);
-        equipo.setFechaAlta(fechaAlta);
-        equipo.setFechaFin(fechaFin);
-        equipo.setFechaInicio(fechaInicio);
-        List<PrEquiposTrabajo> aux=new ArrayList<>();
-        aux.add(equipo);
+        proyecto.setNombre(PROJECT_NAME);
+        proyecto.setFechaGarantia(GARANTEE_DATE);
+        proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
+        proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
+        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setLugar(PROYECT_PLACE);
+        proyecto.setIdEstadoproyecto(PROJECT_STATE);
+        proyecto.setFechaInicio(START_DATE);
+        proyecto.setFechaFin(FINAL_DATE);
+        proyecto.setUnidadEjecucion(EJECUTION_UNIT);
+        proyecto.setIdCliente(ID_CLIENT);
+        proyecto.setResponsableCM(CM_RESPONSABLE);
+        proyecto.setResponsablePR(PR_RESPONSABLE);
+        CltClientes cliente = new CltClientes();
+        cliente.setIdCliente(ID_CLIENT);
+        List<Ofertas> ofertas=new ArrayList<>();
+        //When
+        when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
+        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
+        proyectoDTO.setProyecto(proyecto);
+        proyectoDTO.setEquipo(equipo);
+        String projectLeader="Lider";
+        Exception exception = null;
+        List<EmEmpleados> empleadosTAM=new ArrayList<>();
+        List<EmEmpleados> empleadosPM=new ArrayList<>();
 
         //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.asignarEquipoTrabajo(aux,ID_PROJECT,USER_LOGGED_IN);
-        } catch (Exception e){
+        when(empleadosRepository.getPMProyecto(any())).thenReturn(empleadosPM);
+        when(empleadosRepository.getTAMProyecto(any())).thenReturn(empleadosTAM);
+
+        try {
+            proyectoService.getTAMYPM(proyectoDTO, projectLeader,USER_LOGGED_IN);
+        } catch (Exception e) {
             exception = e;
         }
         //Then
         assert exception != null;
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
-    @Test
-    public void givenNullFechaInicioWhenAsignarEquipoTrabajoThrowsException(){
-        //Given
-        Date fechaInicio=null;
-        Date fechaFin=Date.valueOf("2020-12-31");
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        Integer dedicacion=50;
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        java.util.Date fechaAlta= new Date(System.currentTimeMillis());
-        PrEquiposTrabajo equipo=new PrEquiposTrabajo();
-        equipo.setProyecto(proyecto);
-        equipo.setEmpleado(empleado);
-        equipo.setDedicacion(dedicacion);
-        equipo.setFechaAlta(fechaAlta);
-        equipo.setFechaFin(fechaFin);
-        equipo.setFechaInicio(fechaInicio);
-        List<PrEquiposTrabajo> aux=new ArrayList<>();
-        aux.add(equipo);
-
-        //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.asignarEquipoTrabajo(aux,ID_PROJECT,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullFechaFinWhenAsignarEquipoTrabajoThrowsException(){
-        //Given
-        Date fechaInicio=Date.valueOf("2020-01-1");
-        Date fechaFin=null;
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        Integer dedicacion=50;
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        java.util.Date fechaAlta= new Date(System.currentTimeMillis());
-        PrEquiposTrabajo equipo=new PrEquiposTrabajo();
-        equipo.setProyecto(proyecto);
-        equipo.setEmpleado(empleado);
-        equipo.setDedicacion(dedicacion);
-        equipo.setFechaAlta(fechaAlta);
-        equipo.setFechaFin(fechaFin);
-        equipo.setFechaInicio(fechaInicio);
-        List<PrEquiposTrabajo> aux=new ArrayList<>();
-        aux.add(equipo);
-
-        //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.asignarEquipoTrabajo(aux,ID_PROJECT,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullDedicacionWhenAsignarEquipoTrabajoThrowsException(){
-        //Given
-        Date fechaInicio=Date.valueOf("2020-01-1");
-        Date fechaFin=Date.valueOf("2020-12-31");
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        Integer dedicacion=null;
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        java.util.Date fechaAlta= new Date(System.currentTimeMillis());
-        PrEquiposTrabajo equipo=new PrEquiposTrabajo();
-        equipo.setProyecto(proyecto);
-        equipo.setEmpleado(empleado);
-        equipo.setDedicacion(dedicacion);
-        equipo.setFechaAlta(fechaAlta);
-        equipo.setFechaFin(fechaFin);
-        equipo.setFechaInicio(fechaInicio);
-        List<PrEquiposTrabajo> aux=new ArrayList<>();
-        aux.add(equipo);
-
-        //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.asignarEquipoTrabajo(aux,ID_PROJECT,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullFechaAltaWhenAsignarEquipoTrabajoThrowsException(){
-        //Given
-        Date fechaInicio=Date.valueOf("2020-01-1");
-        Date fechaFin=Date.valueOf("2020-12-31");
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        Integer dedicacion=50;
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        java.util.Date fechaAlta= null;
-        PrEquiposTrabajo equipo=new PrEquiposTrabajo();
-        equipo.setProyecto(proyecto);
-        equipo.setEmpleado(empleado);
-        equipo.setDedicacion(dedicacion);
-        equipo.setFechaAlta(fechaAlta);
-        equipo.setFechaFin(fechaFin);
-        equipo.setFechaInicio(fechaInicio);
-        List<PrEquiposTrabajo> aux=new ArrayList<>();
-        aux.add(equipo);
-
-        //When
-        Exception exception = null;
-        try{
-            equiposTrabajoService.asignarEquipoTrabajo(aux,ID_PROJECT,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenEquipoTrabajoWhenAsignarEquipoTrabajoThenOK() throws IntranetException{
-        //Given
-        Date fechaInicio=Date.valueOf("2020-01-1");
-        Date fechaFin=Date.valueOf("2020-12-31");
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        Integer dedicacion=50;
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        java.util.Date fechaAlta= new Date(System.currentTimeMillis());
-        PrEquiposTrabajo equipo=new PrEquiposTrabajo();
-        equipo.setProyecto(proyecto);
-        equipo.setEmpleado(empleado);
-        equipo.setDedicacion(dedicacion);
-        equipo.setFechaAlta(fechaAlta);
-        equipo.setFechaFin(fechaFin);
-        equipo.setFechaInicio(fechaInicio);
-        List<PrEquiposTrabajo> aux=new ArrayList<>();
-        List<EmEmpleados> empleadoList=new ArrayList<>();
-        empleadoList.add(empleado);
-        aux.add(equipo);
-        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
-        when(empleadosRepository.findEmpleadosfromWorkTeam(any())).thenReturn(empleadoList);
-        when(equiposTrabajoRepository.findByIdProyecto(any())).thenReturn(aux);
-        when(equiposTrabajoRepository.findByIdEmpleadosDelProyecto(any())).thenReturn(empleadoList);
-
-        //Given
-        List<Mail> equipoTrabajoGiven = new ArrayList<>();
-        //When
-        List<Mail> equiposTrabajoFound = equiposTrabajoService.asignarEquipoTrabajo(aux,ID_PROJECT,USER_LOGGED_IN);
-
-        //Then
-        Assert.assertEquals(equipoTrabajoGiven, equiposTrabajoFound);
-    }*/
 
 }
