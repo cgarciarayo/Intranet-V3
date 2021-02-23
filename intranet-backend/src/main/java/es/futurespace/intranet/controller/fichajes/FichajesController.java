@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.fichajes;
 
-import es.futurespace.intranet.config.IntranetProperties;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
 import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
@@ -9,23 +8,19 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
+import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
+import es.futurespace.intranet.service.fichajes.TipoFichajesEnum;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.http.HttpResponse;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-
-import javax.annotation.PostConstruct;
 import javax.servlet.http.HttpServletResponse;
-import java.sql.Time;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +31,7 @@ import java.util.Map;
 public class FichajesController {
 
     private static final Logger log = FsLogManager.getLogger(FichajesController.class);
+    private static final String RESPONSE = "[{}] Response";
 
     @Autowired
     private FichajeOnlineService fichajeOnlineService;
@@ -68,15 +64,13 @@ public class FichajesController {
              * 2 : CUENCA
              */
 
-            int idProcedencia = 0;
-            int tipoConexion = 0;
 
             AcFichajes acFichajesAux = new AcFichajes();
 
             acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(tipoConexion));
-            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(idProcedencia));
+            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
+            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
 
 
             fichajeOnlineService.createFichaje(acFichajesAux);
@@ -89,7 +83,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response", httpStatus);
+            log.info(RESPONSE, httpStatus);
         }
     }
 
@@ -124,13 +118,10 @@ public class FichajesController {
 
             AcFichajes acFichajesAux = new AcFichajes();
 
-            int idProcedencia = 0;
-            int tipoConexion = 1;
-
             acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(tipoConexion));
-            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(idProcedencia));
+            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
+            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
 
 
             fichajeOnlineService.createFichaje(acFichajesAux);
@@ -143,7 +134,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response", httpStatus);
+            log.info(RESPONSE, httpStatus);
         }
     }
 
@@ -186,13 +177,10 @@ public class FichajesController {
 
             AcFichajes acFichajesAux = new AcFichajes();
 
-            int idProcedencia = 0;
-            int tipoConexion = 2;
-
             acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(tipoConexion));
-            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(idProcedencia));
+            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
+            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
 
 
             fichajeOnlineService.createFichaje(acFichajesAux);
@@ -205,7 +193,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response", httpStatus);
+            log.info(RESPONSE, httpStatus);
         }
     }
 
@@ -238,6 +226,7 @@ public class FichajesController {
         }else{
             tipoConexion = ultimoFichaje.getAcTipoFichaje().getTipoFichaje();
         }
+        log.info("Ultima conexion {}", tipoConexion);
 
         return new ResponseEntity<>(tipoConexion,httpStatus);
 
@@ -326,10 +315,11 @@ public class FichajesController {
                                                                                 @RequestParam Long fechaInicio, @RequestParam Long fechaFin){
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
+            String userLogged = SecurityUtils.getCurrentUserLogin();
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
-            log.info("[{}] {} Consulta de los fichajes de empleado {}", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET, listaIds.toString());
+            log.info("[{}] {} Consulta de los fichajes de empleado {}", userLogged, RequestMethod.GET, listaIds);
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);
@@ -362,14 +352,14 @@ public class FichajesController {
      */
     @PostMapping(value = "/fichajes/horasTotales",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllHorasTotalesByIdCia(@RequestBody List<Integer> listaIds,
-                                                                                @RequestParam Long fechaInicio, @RequestParam Long fechaFin){
+    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllHorasTotalesByIdCia(@RequestBody List<Integer> listaIds, @RequestParam Long fechaInicio, @RequestParam Long fechaFin){
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
-            log.info("[{}] {} Consulta de los fichajes de empleado {}", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET, listaIds.toString());
+            log.info("[{}] {} Consulta de los fichajes de empleado {}", userLogged, RequestMethod.GET);
             return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);

@@ -21,17 +21,11 @@ public class AcFichajes {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private int idFichaje;
 
-//    @Column(name = "idProcedencia", nullable = false, length = 1)
-//    @Type(type = "integer")
-//    private int idProcedencia;
 
     @Column(name = "idCiaUsuario", nullable = false, length = 4)
     @Type(type = "integer")
     private int idCiaUsuario;
 
-//    @Column(name = "tipoFichaje", nullable = false, length = 1)
-//    @Type(type = "integer")
-//    private int tipoConexion;
 
     @Column(name = "tarjeta", length = 45)
     @Type(type = "string")
@@ -41,14 +35,14 @@ public class AcFichajes {
     @Temporal(TemporalType.TIMESTAMP)
     private Date horaFichaje;
 
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name= "idProcedencia", nullable = false,
-            referencedColumnName = "idProcedencia", insertable = false, updatable = false)
+            referencedColumnName = "idProcedencia")
     private AcTipoProcedencia acTipoProcedencia;
 
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name= "tipoFichaje", nullable = false,
-            referencedColumnName = "tipoFichaje", insertable = false, updatable = false)
+            referencedColumnName = "tipoFichaje")
     private AcTipoFichaje acTipoFichaje;
 
     public AcFichajes() {

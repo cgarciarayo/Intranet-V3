@@ -23,6 +23,9 @@ public class FichajesCron {
     private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static Queue<Long> incioBatch;
+    private static final String CORRECTO = "Correcto";
+    private static final String INCONGRUENTE = "Incongruente";
+    private static final String NO_VALIDO = "No Valido";
 
     @Autowired
     private GestionSinronizacionTarjetas gestionSinronizacionTarjetas;
@@ -162,8 +165,11 @@ public class FichajesCron {
         int tipoConexionOnline;
         int tipoConexionTarjeta;
         boolean entrada = false;
-        String estado;
+        String estado = null;
         TipoConexionEnum tipoConexion;
+        boolean primeraEntrada;
+        boolean entradasSeguidas;
+        boolean entradaAux;
 
         for(int i = 0; i <= days; i++){
             java.util.Date fechaInicioAux = fechaInicio.getTime();
@@ -231,18 +237,135 @@ public class FichajesCron {
                                         horasEnSegundos = horasEnSegundos + (int) (fechaSalida.getTime() - fechaEntrada.getTime());
                                         entrada = false;
                                     }
+                                }
+                                if(horasEnSegundos > 0)
+                                    estado = CORRECTO;
+                                break;
 
+                            case TARJETA:
+                                if(acFichajesList.size()%2 == 0)
+                                    estado = CORRECTO;
+                                else
+                                    estado = INCONGRUENTE;
+                                primeraEntrada = false;
+                                entradasSeguidas = false;
+                                for(AcFichajes acFichaje : acFichajesList){
+                                   if(acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
+                                   && !primeraEntrada)
+                                       primeraEntrada = true;
+                                   else if(acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
+                                           && primeraEntrada)
+                                       primeraEntrada = false;
+                                   else if(acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
+                                           && primeraEntrada)
+                                       entradasSeguidas = true;
+                                }
+                                if(entradasSeguidas)
+                                    estado = INCONGRUENTE;
+
+                                // We loop over the same list but in ASC order
+                                for(int j = acFichajesList.size() - 1; j >= 0; j--){
+                                    if(acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                                        fechaEntrada = acFichajesList.get(j).getHoraFichaje();
+                                        entrada = true;
+                                    }
+                                    if(acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
+                                    && entrada){
+                                        horasEnSegundos = horasEnSegundos + (int) (acFichajesList.get(j).getHoraFichaje()
+                                                .getTime() - fechaEntrada.getTime());
+                                        entrada = false;
+                                    }
                                 }
                                 break;
-                            case TARJETA:
-                                break;
                             case DOBLE:
+                                if(longitud %2 == 0){
+                                    //Loop through the clocks in inverted order
+                                    for(int j = acFichajesList.size() - 1; j >= 0; j--){
+                                        if(acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
+                                            && !entrada){
+                                            fechaEntrada = acFichajesList.get(j).getHoraFichaje();
+                                            entrada = true;
+                                        }
+                                        if(acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
+                                                && entrada){
+                                            horasEnSegundos = horasEnSegundos + (int) (acFichajesList.get(j).getHoraFichaje()
+                                                    .getTime() - fechaEntrada.getTime());
+                                            entrada = false;
+                                        }
+                                    }
+                                    if(horasEnSegundos > 0)
+                                        estado = CORRECTO;
+                                }
+                                else{
+                                    estado = INCONGRUENTE;
+                                    entradasSeguidas = false;
+                                    entradaAux = false;
+                                    for(AcFichajes acFichaje : acFichajesList){
+                                        if(acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
+                                            && !entradaAux)
+                                            entradaAux = true;
+                                        else if(acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
+                                                && entradaAux)
+                                            entradaAux = false;
+                                        else
+                                            entradasSeguidas = true;
+                                    }
+                                    
+                                    if(entradasSeguidas){
+                                        //If there is still clockings for that day we keep the calc
+                                        for(AcFichajes acFichaje : acFichajesList){
+                                            if(acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                                                if(fechaEntradaAnterior == null)
+                                                    fechaEntradaAnterior = acFichaje.getHoraFichaje();
+                                                fechaEntrada = acFichaje.getHoraFichaje();
+                                                if(fechaEntrada.getTime() >= fechaEntradaAnterior.getTime())
+                                                    fechaEntradaAnterior = fechaEntrada;
+                                            }
+                                            else{
+                                                if(fechaSalidaAnterior == null)
+                                                    fechaSalidaAnterior = acFichaje.getHoraFichaje();
+                                                fechaSalida = acFichaje.getHoraFichaje();
+                                                if(fechaSalida.getTime() >= fechaSalidaAnterior.getTime())
+                                                    fechaSalidaAnterior = fechaSalida;
+                                            }
+                                        }
+                                    }
+                                    else {
+                                        for(int j = acFichajesList.size() - 1; j >= 0; j--){
+                                            if(acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
+                                                    && !entrada){
+                                                fechaEntrada = acFichajesList.get(j).getHoraFichaje();
+                                                entrada = true;
+                                            }
+                                            if(acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
+                                                    && entrada){
+                                                horasEnSegundos = horasEnSegundos + (int) (acFichajesList.get(j).getHoraFichaje()
+                                                        .getTime() - fechaEntrada.getTime());
+                                                entrada = false;
+                                            }
+                                        }
+                                    }
+                                }
                                 break;
                             default:
+                                errorLog.info("[{}] Tipo de Fichaje null", FichajesCron.class.getSimpleName());
                         }
+                        
+                        // Now we put the hours calculated into the tables
+                        horasEnSegundos = horasEnSegundos / 1000;
+                        AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
+                        horasTotales.setAcFichajesHorasTotalesPK(
+                                new AcFichajesHorasTotalesPK(idCiaEmpleado, fechaInicio.getTime())
+                        );
+                        horasTotales.setTiempoTotal(horasEnSegundos);
+                        horasTotales.setEstado(estado);
+                        acHorasTotalesRepository.save(horasTotales);
+                        horasEnSegundos = 0;
+                        log.info("[{}] Horas totales {} del dia {} guardadas", FichajesCron.class.getSimpleName(), horasTotales.getTiempoTotal(),
+                                fechaInicio.getTime());
                     }
                     else{
-                        estado = "No valido";
+                        estado = NO_VALIDO;
                         AcFichajesHorasTotales horaTotalAux =
                                 new AcFichajesHorasTotales();
                         horaTotalAux.setAcFichajesHorasTotalesPK(new AcFichajesHorasTotalesPK(idCiaEmpleado, fechaInicio.getTime()));
