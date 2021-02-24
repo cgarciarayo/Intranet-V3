@@ -138,7 +138,7 @@
     <!-- V-Tabs para mostrar las horas -->
     <v-tabs v-if="employeesSelected" v-model="tab">
       <v-tab
-        v-for="emp in selectedEmpleados"
+        v-for="emp in selectedEmpleadosTab"
         :key="emp.idCiaEmpleado">
         {{emp.idCiaEmpleado}} - {{emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido}}
       </v-tab>
@@ -239,8 +239,12 @@ export default {
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
 
-      //Employees selected
+      //Employees to be shown in the tabs
+      selectedEmpleadosTab: null,
+
+      //Employees selected in the component of selecting employees
       selectedEmpleados: null,
+
 
       // Ids of selected employees
       selectedIds: [],
@@ -250,7 +254,7 @@ export default {
         val: validations
       },
 
-      //Mapa que relaciona empleados on fichajes
+      //Map of the relations between the clocks of an employee and its id
       empleadosFichajesMap: null,
 
       // Boolean to model the v-card
@@ -287,6 +291,7 @@ export default {
             .then((response) => {
               this.empleadosFichajesMap = response.data
               console.log(this.empleadosFichajesMap)
+              this.selectedEmpleadosTab = this.selectedEmpleados
               this.employeesSelected = true
             })
             .catch((error) => {
@@ -301,7 +306,7 @@ export default {
       for(let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
       }
-      console.log(this.selectedEmpleados)
+      //console.log(this.selectedEmpleados)
       this.dialogEmpleadoSelector = false
       //debugger
 
