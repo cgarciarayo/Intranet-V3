@@ -15,7 +15,7 @@ public class Ofertas {
 
     @Id
     @Column(name = "idOferta", length = 7, nullable = false)
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idOferta;
 
     @ManyToOne

@@ -1,7 +1,8 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const gestionProyectosService = {
-    retrieveProjects
+    retrieveProjects,
+    retrieveProjectsNumber
 }
 
 // executes the request to get all contacts
@@ -13,6 +14,16 @@ function retrieveProjects (filterActive,search,pagination,rol) {
         headers: {
             'Access-Control-Allow-Origin': '*',
             'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, PUT, PATCH, DELETE',
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function retrieveProjectsNumber () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/gestionProyectos/getProyectosPageable/pages',
+        headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }

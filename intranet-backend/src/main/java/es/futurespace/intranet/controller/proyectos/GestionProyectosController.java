@@ -83,25 +83,23 @@ public class GestionProyectosController {
             }
 
             // Obtenemos la lista de Proyectos con Paginacion del servicio
-            Page<PrProyectos> proyectos = null;
-            proyectos = gestionProyectosService.getProyectosPageableGestionProyectos(pageable, activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
+            Page<PrProyectos> proyectos = gestionProyectosService.getProyectosPageableGestionProyectos(pageable, activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
 
-            //TODO COMENTADO TEMPORALMENTE PARA EVITAR EL ERROR CUANDO NO DEVUELVE PROYECTOS.
-//            if (proyectos.getContent().isEmpty()) {
-//                throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
-//            }
+            //if (proyectos.getContent().isEmpty()) {
+            //    throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
+            //}
 
             // Creamos el GestionProyectosDTO
             List<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.createGestionProyectosDTO(proyectos.getContent(), trid);
             HttpHeaders headers = null;
             headers = PaginationUtil.generatePaginationHttpHeaders(proyectos, url);         // Generamos las cabeceras necesarias para la paginacion
-            log.info("[{}] Response {}", trid, httpStatus);
             return new ResponseEntity<>(listaGestionProyectosDTO, headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
         } catch (IntranetException e){
             throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            e.printStackTrace();
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info("[{}] Response {}", trid, httpStatus);

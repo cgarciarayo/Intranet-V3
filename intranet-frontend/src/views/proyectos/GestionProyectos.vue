@@ -62,14 +62,14 @@
             no-results-text='No hay resultados para la busqueda'
         >
           <!--  Formatos de fechas       -->
-          <template v-slot:[`item.proyecto.finicio`]="{ item }">
-            <span v-if="item.proyecto.finicio != null">{{ item.proyecto.finicio.split('-').reverse().join('/') }}</span>
+          <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
+            <span v-if="item.proyecto.fechaInicio != null">{{ item.proyecto.fechaInicio.split('-').reverse().join('/') }}</span>
           </template>
-          <template v-slot:[`item.proyecto.ffin`]="{ item }">
-            <span v-if="item.proyecto.ffin != null">{{ item.proyecto.ffin.split('-').reverse().join('/') }}</span>
+          <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
+            <span v-if="item.proyecto.fechaFin != null">{{ item.proyecto.fechaFin.split('-').reverse().join('/') }}</span>
           </template>
-          <template v-slot:[`item.proyecto.fgarantia`]="{ item }">
-            <span v-if="item.proyecto.fgarantia != null">{{ item.proyecto.fgarantia.split('-').reverse().join('/') }}</span>
+          <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
+            <span v-if="item.proyecto.fechaGarantia != null">{{ item.proyecto.fechaGarantia.split('-').reverse().join('/') }}</span>
           </template>
           <!-- Icono de equipo de trabajo-->
           <template v-slot:[`item.tieneEquipoTrabajo`]="{ item }">
@@ -209,13 +209,13 @@ export default {
         }
       },
       headers: [
-        { text: this.$t('lCode'), value: 'proyecto.id', align: 'center', sortable: true, filterable: true, width: '5%'  },
-        { text: this.$t('lName'), value: 'proyecto.descripcion', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCodeFather'), value: 'proyecto.proyectopadre.id', align: 'center', sortable: true, filterable: true, width: '5%' },
-        { text: this.$t('lStartDate'), value: 'proyecto.finicio', align: 'center', sortable: true, filterable: true, width: '7,5%' },
-        { text: this.$t('lEndDate'), value: 'proyecto.ffin', align: 'center', sortable: true, filterable: true, width: '7,5%' },
-        { text: this.$t('lWarrantyDate'), value: 'proyecto.fgarantia', align: 'center', sortable: true, filterable: true, width: '7,5%' },
-        { text: this.$t('lState'), value: 'proyecto.estadopro.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%'  },
+        { text: this.$t('lName'), value: 'proyecto.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'center', sortable: true, filterable: true, width: '5%' },
+        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'center', sortable: true, filterable: true, width: '7,5%' },
+        { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'center', sortable: true, filterable: true, width: '7,5%' },
+        { text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'center', sortable: true, filterable: true, width: '7,5%' },
+        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
@@ -260,6 +260,7 @@ export default {
             console.log(error)
             this.showErrorMessage()
           })
+
     },
     getFilterOptions () {
       rolesService.getFilterOptionsForRoles()
