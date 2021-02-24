@@ -245,7 +245,11 @@ public class PrProyectos {
 
     public Integer getIdResponsablePR() { return idResponsablePR; }
 
+    public void setIdResponsablePR(Integer responsablePR){this.idResponsablePR=responsablePR;}
+
     public Integer getIdResponsableCM() { return idResponsableCM; }
+
+    public void setIdResponsableCM(Integer responsableCM){this.idResponsableCM=responsableCM;}
 
     public void setResponsablePR(Integer responsablePR) {
         this.idResponsablePR = responsablePR;
@@ -316,7 +320,7 @@ public class PrProyectos {
 
     public EmEmpleados getResponsablePR(){return this.responsablePR;}
 
-    public void setIdResponsablePR(EmEmpleados responsablePR){this.responsablePR=responsablePR;}
+    public void setResponsablePR(EmEmpleados responsablePR){this.responsablePR=responsablePR;}
 
     public EmEmpleados getResponsableCM(){return this.responsableCM;}
 

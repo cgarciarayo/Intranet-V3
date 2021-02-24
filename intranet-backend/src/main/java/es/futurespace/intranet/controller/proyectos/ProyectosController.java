@@ -1,11 +1,16 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import es.futurespace.intranet.controller.mantenimiento.EmpleadosController;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -18,6 +23,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
+import java.net.URI;
 import java.util.*;
 
 
@@ -25,15 +31,14 @@ import java.util.*;
 @RequestMapping("/api")
 @CrossOrigin
 public class ProyectosController {
+
     private final Logger log = FsLogManager.getLogger(ProyectosController.class);
     public static final String LOGED_USER_ERROR = "El usuario logeado no tiene un e-mail asociado";
+    private static final String LOG_INFO = "[{}] {} -";
+    private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
     @Autowired
     private ProyectoService proyectoService;
-
-    public ProyectosController() {
-    }
-
 
     /**
      * POST  /proyectos/saveall :
@@ -41,17 +46,27 @@ public class ProyectosController {
      * @param request contains the proyecto´s information
      * @return responseEntity
      */
-    @RequestMapping(value = "/proyectos/saveall",
-                method = RequestMethod.POST,
+    @PostMapping(value = "/proyectos/saveall",
                 produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_RESP_COMERCIAL, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_ADMINIQA')")
-    @Transactional (rollbackFor = Exception.class)
     public ResponseEntity<String> saveAllProyecto(HttpServletRequest request) throws Exception{
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - saveAllProyecto", trid, RequestMethod.GET);
-        ResponseEntity<String> prueba=null;
-        //return proyectoService.saveAllProyecto(request);
-        return prueba;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLoggedIn==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - Save Project",
+                userLoggedIn, RequestMethod.GET);
+
+        try{
+            String proyectoGuardado= proyectoService.saveAllProyecto(request,userLoggedIn);
+            return new ResponseEntity<>(proyectoGuardado,httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
     }
 
 
@@ -59,15 +74,36 @@ public class ProyectosController {
      * @param proyecto -  proyecto a consultar
      * @return responseEntity del estado
      */
-    @RequestMapping(value = "/proyectos/ComprobarInfoProyectoFamily", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('ROLE_ADMIN, ROLE_JEFE_PROYECTO, ROLE_DIRECTOR, ROLE_MANAGER, ROLE_RESP_COMERCIAL')")
-    public ResponseEntity<String> getProjectFamilyInfo(@RequestBody PrProyectos proyecto) throws JSONException {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - getProjectFamilyInfo", trid, RequestMethod.GET);
+    @PostMapping(value = "/proyectos/ComprobarInfoProyectoFamily",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> getProjectFamilyInfo(@RequestBody PrProyectos proyecto) throws JSONException, IntranetException {
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLogin==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - Get Project Info",
+                userLogin, RequestMethod.POST);
+        try{
+        JSONObject json = proyectoService.getProjectFamilyInfo(proyecto,userLogin);
+            return ResponseEntity.created(new URI("/proyectos/ComprobarInfoProyectoFamily/" + proyecto.getIdProyecto()))
+                    .headers(HeaderUtil.createEntityCreationAlert("Project Info",json.toString()))
+                    .body(json.toString());
 
-        //JSONObject json = proyectoService.getProjectFamilyInfo(proyecto);
-        JSONObject json =null;
-        return new ResponseEntity<>(json.toString(), HttpStatus.OK) ;
+        } catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
     }
 
     /**
@@ -79,36 +115,60 @@ public class ProyectosController {
             method = RequestMethod.GET,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<List<Integer>> getSiguienteEstadoProyecto(@PathVariable("estadoActualProyecto") Integer estadoActualProyecto) {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - getSiguienteEstadoProyecto", trid, RequestMethod.GET);
+    public ResponseEntity<List<Integer>> getSiguienteEstadoProyecto(@PathVariable("estadoActualProyecto") Integer estadoActualProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - getSiguienteEstadoProyecto", userLoggedIn, RequestMethod.GET);
+            List<Integer> siguientesEstados = proyectoService.getSiguienteEstadoByEstadoActual(estadoActualProyecto,userLoggedIn);
+            return ResponseEntity.created(new URI("/proyectos/getSiguientesEstadosProyecto/" + estadoActualProyecto))
+                    .headers(HeaderUtil.createEntityCreationAlert("Siguientes estados",siguientesEstados.toString()))
+                    .body(siguientesEstados);
 
-       // List<Integer> siguientesEstados = proyectoService.getSiguienteEstadoByEstadoActual(estadoActualProyecto);
-        List<Integer> siguientesEstados=null;
-        return new ResponseEntity<>(siguientesEstados, HttpStatus.OK);
+        } catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+
+            return new ResponseEntity<>(httpStatus);
+
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
     }
 
     /**
      * Metodo que devuelve los datos del contenedor de Alta/Edicion
      * */
-    @RequestMapping(value = "/proyecto/getPanelProyectoDTO",
-            method = RequestMethod.GET,
+    @GetMapping(value = "/proyecto/getPanelProyectoDTO",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<PanelProyectoDTO> getPanelProyectoDTO(@RequestParam Integer idProyecto) throws Exception {
 
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - getPanelProyectoDTO", trid, RequestMethod.GET);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
 
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if (empleado == null) {
-            log.debug(LOGED_USER_ERROR);
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - getPanelProyectoDTO", userLoggedIn, RequestMethod.GET);
+            PanelProyectoDTO panelProyectoDTO = proyectoService.createDTOEditPanelProyeto(idProyecto,userLoggedIn);
+            return new ResponseEntity<>(panelProyectoDTO, HttpStatus.OK);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
-        //PanelProyectoDTO panelProyectoDTO = proyectoService.createDTOEditPanelProyeto(idProyecto);
-        PanelProyectoDTO panelProyectoDTO=null;
-        return new ResponseEntity<>(panelProyectoDTO, HttpStatus.OK);
     }
 
 

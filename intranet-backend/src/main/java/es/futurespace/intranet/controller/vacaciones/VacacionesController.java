@@ -32,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * REST controller for managing EM_PETICIONES_VACACIONES.
+ * REST controller for managing VC_SOLICITUDES_VACACIONES.
  */
 @RestController
 @RequestMapping("/api")
@@ -72,7 +72,7 @@ public class VacacionesController {
         Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
 
         try{
-            log.info("[{}] {} - Vacation Calendar", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Get vacation calendar", userLogin, RequestMethod.GET);
 
             /* Check current user */
             if (userLogin == null) {
@@ -120,7 +120,7 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         try{
-            log.info("[{}] {} - getVacationRequests", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Get vacation Requests", userLogin, RequestMethod.GET);
 
             /* Check current user */
             if (userLogin == null) {
@@ -169,7 +169,7 @@ public class VacacionesController {
         Integer userIdOficina = SecurityUtils.getCurrentUser().getIdOficina();
 
         try{
-            log.info("[{}] {} - create {} vacation requests",
+            log.info("[{}] {} - Create {} vacation requests",
                     userLogin, RequestMethod.POST, peticionesVacaciones.size());
 
             /* Check current user */
@@ -204,20 +204,21 @@ public class VacacionesController {
     }
 
     /**
-     * DELETE  /vacaciones/solicitudes/{idSolicitudVacaciones}:
+     * PUT  /vacaciones/solicitudes/{idSolicitudVacaciones}:
      * @return
      *  - ResponseEntity con status 201 (Created) ,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error)
      */
-    @DeleteMapping(value = "/vacaciones/solicitud/{idSolicitudVacaciones}",
+    @PutMapping(value = "/vacaciones/solicitud/{idSolicitudVacaciones}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<VcSolicitudesVacaciones> deleteVacationRequest(@PathVariable Integer idSolicitudVacaciones){
+    public ResponseEntity<VcSolicitudesVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try{
-            log.info("[{}] {} - delete vacation request with id: {}",
+            log.info("[{}] {} - Canceling vacation request with id: {}",
                     userLogin,
                     RequestMethod.DELETE,
                     idSolicitudVacaciones);
@@ -227,12 +228,12 @@ public class VacacionesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            VcSolicitudesVacaciones deletedHollidayRequest = vacacionesService.deleteVacationRequest(idSolicitudVacaciones);
+            VcSolicitudesVacaciones deletedVacationRequest = vacacionesService.cancelVacationRequest(idSolicitudVacaciones);
 
-            return ResponseEntity.created(new URI(URI_BASE + deletedHollidayRequest.getIdSolicitudVacaciones()))
+            return ResponseEntity.created(new URI(URI_BASE + deletedVacationRequest.getIdSolicitudVacaciones()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            String.valueOf(deletedHollidayRequest.getIdSolicitudVacaciones())))
+                            String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones())))
                     .body(null);
         }
         catch (IntranetException e){

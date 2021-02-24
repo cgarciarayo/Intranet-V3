@@ -14,9 +14,8 @@ import java.util.List;
 
 public interface VacacionesService {
 
-    /*
-    METODOS USUADOS EN PETICIONES
-     */
+    //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     //Obtiene el calendario de vacaciones del usuario dado por su idCia
     CalendarioDTO getUserVacationCalendar(Integer idCiaempleado, Integer idOficina) throws IntranetException;
 
@@ -27,11 +26,10 @@ public interface VacacionesService {
     List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado);
 
     //Metodo que elimina una solicitud de vacaciones dada por su idPeticionesVacaciones
-    VcSolicitudesVacaciones deleteVacationRequest(Integer idPeticionesVacaciones);
+    VcSolicitudesVacaciones cancelVacationRequest(Integer idPeticionesVacaciones) throws IntranetException;
 
-    /*
-    METODOS USANDOS EN CONSULTAS
-     */
+    ////////////////////////////////////////////////// Consulta \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     List<VcSolicitudesVacaciones> findPeticionesByDateAndByEmployees(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn);
 
     List<VcSolicitudesVacaciones> findAllPeticionesOfAllEmployeesByDate(Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn);
@@ -67,9 +65,7 @@ public interface VacacionesService {
     List<VcSolicitudesVacaciones> findPeticionesByProjectID(Date fechaInicio, Date fechaFin, List<Integer> idsProyecto, List<Long> idsEstados, String userLoggedIn);
 
 
-    /*
-    Metodos Validacion de vacaciones
-    */
+    ////////////////////////////////////////////////// Validacion \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     //Metodo que devuelve las todas solicitudes de vacaciones del PL seleccionado por su idCia
     List<VcSolicitudesVacaciones> getValidateByPL(Integer idCiaPL);

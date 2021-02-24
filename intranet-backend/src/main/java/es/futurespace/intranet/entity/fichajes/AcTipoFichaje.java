@@ -17,7 +17,7 @@ import java.util.Objects;
 public class AcTipoFichaje {
 
     @Id
-    @Column(name = "tipoFichaje", length = 1, nullable = false)
+    @Column(name = "tipoFichaje", nullable = false)
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Integer tipoFichaje;
 

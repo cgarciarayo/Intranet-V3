@@ -451,25 +451,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     }
 
-    ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    ////////////////////////////////////////////// Vacaciones > Solicitud \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 
     /**
      * Actualiza los campos de diasVacacionesPasado y diasVacacionesPresente del empleado dado por su idCiaEmpleado
      * Dichos campos se estableceran de la siguiente forma:
-     * diasVacacionesPasado = diasVacacionesPasado - consumePastDays
-     * diasVacacionesPresente = diasVacacionesPresente - consumedPresentDays
-     * @param idCiaEmpleado no puede ser null y debe existir en BD
-     * @param consumedPastDays si es null o menor que 0, se establece a 0, no puede ser < 0
-     * @param consumedPresentDays si es null, se establece a 0, no puede ser < 0
-     * @return EmEmpleados empleado con los contadores de vacaciones actualizados
-     * @throws IntranetException EMPLOYEE_NOT_FOUND, EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED, NEGATIVE_VACATION_DAYS
      */
     @Transactional
     @Override
-    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, Integer consumedPastDays, Integer consumedPresentDays) throws IntranetException {
+    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] updateVacationDaysEmployee( idCia: {}, consumedPastDays: {}, consumedPresenDays: {})",
+        log.info("[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresenDays: {}",
                 userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays);
 
         try {
@@ -484,18 +477,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     .orElse(0);
             Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado))
                     .orElse(0);
-            consumedPastDays = Optional.ofNullable(consumedPastDays).orElse(0);
-            consumedPresentDays = Optional.ofNullable(consumedPresentDays).orElse(0);
-
-            if(pendingPastDays<0 || pendingPresentDays<0 || consumedPastDays<0 || consumedPresentDays<0){
-                log.error("[{}] Vacation days cannot be negative; input values:[{}, {}, {}, {}]. Throwing {}",
-                        userLoggedIn, pendingPastDays, pendingPresentDays, consumedPastDays, consumedPresentDays, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.NEGATIVE_VACATION_DAYS);
-            }
+            Integer totalDays = Optional.ofNullable(empleadosRepository.findTotalVacationDaysEmployee(idCiaEmpleado))
+                    .orElse(0);
 
             /* Check the update calling is valid */
             validateVacationDaysUpdate(consumedPastDays, pendingPastDays,
-                    consumedPresentDays, pendingPresentDays);
+                    consumedPresentDays, pendingPresentDays, totalDays);
 
             /* Calculate new value for past and present vacation days */
             Integer updatedPastDays = pendingPastDays - consumedPastDays;
@@ -672,10 +659,16 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     private void validateVacationDaysUpdate(int consumedPastDays, Integer pendingPastDays,
-                                            int consumedPresentDays, Integer pendingPresentDays) throws IntranetException {
+                                            int consumedPresentDays, Integer pendingPresentDays,
+                                            Integer totalDays) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if(pendingPastDays - consumedPastDays < 0 || pendingPresentDays - consumedPresentDays < 0){
+        int newPastDays = pendingPastDays - consumedPastDays;
+        int newPresentDays = pendingPresentDays - consumedPresentDays;
+
+        if(newPastDays < 0 || newPastDays > totalDays ||
+            newPresentDays < 0 || newPresentDays > totalDays ||
+            (newPastDays + newPresentDays) > totalDays){
             log.error("[{}] Error calculatign vacacation days. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);

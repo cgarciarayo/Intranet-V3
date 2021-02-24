@@ -6,6 +6,7 @@ import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
+import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -31,6 +32,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     @Autowired
     private AcFichajesRepository acFichajesRepository;
+
+    @Autowired
+    private AcHorasTotalesRepository acHorasTotalesRepository;
 
     @Autowired
     private ConsultaFichajesExcelView consultaFichajesExcelView;
@@ -218,7 +222,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         validateParameters(fechaInicio, fechaFin, idList);
         for(Integer id : idList){
             log.info("[{}] Poniendo Horas Totales de id {}", userLogin, id);
-            result.put(id, acFichajesRepository.getHorasTotalesByFechasAndIdCiaUsuario(fechaInicio, fechaFin, id));
+            result.put(id, acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaUsuario(fechaInicio, fechaFin, id));
         }
         return result;
     }

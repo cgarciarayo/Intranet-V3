@@ -2,7 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const vacacionesService = {
     saveRequests,
-    deleteRequest,
+    cancelVacationRequest,
     getRequests,
     getVacationDays,
     getVacationCalendar,
@@ -21,9 +21,9 @@ function saveRequests (solicitudesVacacionesList) {
         }
     })
 }
-function deleteRequest(idSolicitudVacationes){
+function cancelVacationRequest(idSolicitudVacationes){
     return AXIOS({
-        method: 'delete',
+        method: 'put',
         url: '/api/vacaciones/solicitud/' + idSolicitudVacationes,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

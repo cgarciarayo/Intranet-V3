@@ -27,7 +27,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
+import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaEventoManager;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.Mail;
 import es.futurespace.intranet.utils.PathCreator;
@@ -47,6 +47,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import javax.inject.Inject;
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
 import java.net.URISyntaxException;
 import java.sql.Date;
@@ -55,8 +56,9 @@ import java.util.*;
 @Service
 public class ProyectoServiceImpl implements ProyectoService {
 
-    // Constantes de clase
-    private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
+    // Constant class
+    private static final EmEmpleados empleado = SecurityUtils.getCurrentUser();
+    private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
@@ -66,6 +68,9 @@ public class ProyectoServiceImpl implements ProyectoService {
     private static final Integer PERDIDA=5;
     private static final Integer CIERRE=7;
     private static final Integer FINALIZADA=351;
+    private static final String  CAMBIOS_PROYECTO_PADRE_HIJO="cambiosProyectoPadreHijo";
+    private static final String PADRE="Padre";
+    private static final String HIJO="Hijo";
 
 
 
@@ -85,8 +90,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Autowired
     private EquiposTrabajoService equiposTrabajoService;
 
-//    @Inject
-//    private AlarmaEventoManager alarmaEventoManager;
+    @Inject
+    private AlarmaEventoManager alarmaEventoManager;
 
     @Inject
     private OfertasRepository ofertasRepository;
@@ -134,14 +139,15 @@ public class ProyectoServiceImpl implements ProyectoService {
       try {
           //validamos que el proyecto esté completo
           PanelProyectoDTO proyectoDTO=createDTO(request,usserLoogedIn);
-         validateDTOProject(proyectoDTO, usserLoogedIn);
+          validateDTOProject(proyectoDTO, usserLoogedIn,empleado);
             //Para los correos: Tipo del correo, correos
             HashMap<String, List<Mail>> mapaCorreos = new HashMap<>();
             boolean cambioEstado = false;
             boolean cambioEstadoCorreo = false;
             String stringBuilder=null;
             PrProyectos proyecto = proyectoRepo.findProyectoById(proyectoDTO.getProyecto().getIdProyecto());
-            if (proyecto != null) {
+          validateStatusProject(proyecto,proyectoDTO,empleado);
+          if (proyecto != null) {
                 Integer proyectoPadre = proyecto.getIdProyectoPadre();
                 //////////////////// Control del cambio de estado del proyecto para enviar correos y rentabilidad //////////////
                 Integer estadoAnterior = proyecto.getIdEstadoproyecto();
@@ -149,18 +155,18 @@ public class ProyectoServiceImpl implements ProyectoService {
                 EmEmpleados empleadoPersisitido= SecurityUtils.getCurrentUser();
                 validateStatusProject(proyecto,proyectoDTO,empleadoPersisitido);
                 //Si está en acuerdo o pedido actualmente
-                if (estadoAnterior == PROPUESTA && (estadoActual == ACUERDO || estadoActual == PEDIDO)) {
+                if (estadoAnterior.equals(PROPUESTA) && (estadoActual.equals(ACUERDO) || estadoActual.equals(PEDIDO))) {
                     cambioEstado = true;
                 }
                 //Si cambia de estado tenemos que avisar con un correo
-                if (estadoActual != estadoAnterior) {
+                if (!estadoActual.equals(estadoAnterior)) {
                     cambioEstadoCorreo = true;
                 }
                 // Correo a sistemas para que creen las carpetas necesarias del gestor documental
                 List<Integer> estadosAnterioresProyecto = proyectoRepo.getEstadosAnterioresProyecto(proyectoDTO.getProyecto().getIdProyecto());
                 if (estadosAnterioresProyecto.isEmpty()) {
                     if ((proyectoDTO.getProyecto().getIdTipoGestorDocumental() == 1) && cambioEstadoCorreo &&
-                            ((estadoActual == ACUERDO && estadoAnterior != PEDIDO) || (estadoAnterior != ACUERDO && estadoActual == PEDIDO))) {
+                            ((estadoActual.equals(ACUERDO) && !estadoAnterior.equals(PEDIDO)) || (!estadoAnterior.equals(ACUERDO) && estadoActual.equals(PEDIDO)))) {
                         mapaCorreos.put("correoGestorDocumental", CrearCorreoGestorDocumental(proyectoDTO,usserLoogedIn));
                     }
                 }
@@ -175,7 +181,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                     saveOrDeleteValidadores(proyectoDTO.getValidadores(), proyectoDTO.getValidadoresAEliminar(), proyectoDTO,usserLoogedIn);
 
                     /////// Pedidos ///////
-                    validateProyectoEstadosAndPedidos(proyectoDTO);
                     pedidosProyectoService.controlPedidos(proyectoDTO.getPedidosNuevos(), proyectoDTO.getPedidosEditados(),
                             proyectoDTO.getPedidosAEliminar(), proyectoDTO.getProyecto().getIdProyecto());
 
@@ -215,7 +220,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     /////// Eliminar datos Tabla Ejecucion Rentabilidad cuando Director reduce fecha fin ///////
                     List<RtEjecuciones> datosEjecucionEliminar = proyectoDTO.getEjecucionesEliminar();
                     if (datosEjecucionEliminar != null) {
-                        deleteEjecuciones(proyectoDTO.getProyecto().getIdProyecto(), datosEjecucionEliminar,usserLoogedIn);
+                        deleteEjecuciones(proyectoDTO.getProyecto().getIdProyecto(), datosEjecucionEliminar);
                         log.info("Datos Ejecución Eliminados correctamente");
                     }
 
@@ -223,12 +228,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                     if (proyectoDTO.isMasPresupuesto()) {
                         List<Mail> correoAmpliarPresupuesto = new ArrayList<>();
 
-                        String texto_subject = String.format(MailConstants.AMPLIACION_PRESUPUESTO_SUBJECT, proyectoDTO.getProyecto().getIdProyecto(),
+                        String textoSubject = String.format(MailConstants.AMPLIACION_PRESUPUESTO_SUBJECT, proyectoDTO.getProyecto().getIdProyecto(),
                                 proyectoDTO.getProyecto().getNombre());
-                        String texto_body = String.format(MailConstants.AMPLIACION_PRESUPUESTO_BODY, proyectoDTO.getProyecto().getIdProyecto());
+                        String textoBody = String.format(MailConstants.AMPLIACION_PRESUPUESTO_BODY, proyectoDTO.getProyecto().getIdProyecto());
 
-                        correoAmpliarPresupuesto.add(new Mail(empleadosRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getIdResponsablePR()).getEmail(), "", texto_subject, texto_body));
-                        correoAmpliarPresupuesto.add(new Mail(empleadosRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getIdResponsableCM()).getEmail(), "", texto_subject, texto_body));
+                        correoAmpliarPresupuesto.add(new Mail(empleadosRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getIdResponsablePR()).getEmail(), "", textoSubject, textoBody));
+                        correoAmpliarPresupuesto.add(new Mail(empleadosRepository.findByIdCiaEmpleado(proyectoDTO.getProyecto().getIdResponsableCM()).getEmail(), "", textoSubject, textoBody));
                         mapaCorreos.put("AmpliarPresupuesto", correoAmpliarPresupuesto);
                     }
 
@@ -237,16 +242,16 @@ public class ProyectoServiceImpl implements ProyectoService {
                         //Envío mail a Responsable Comercial al crear un proyecto nuevo y asignarle como hijo de uno suyo
                         if (proyectoDTO.getProyecto().getIdProyectoPadre() != 0) {
                             List<Mail> correoNuevoProyectoHijo = new ArrayList<>();
-                            String texto_subject = String.format(MailConstants.ASOCIACION_HIJO_SUBJECT, proyectoDTO.getProyecto().getIdProyecto(),
+                            String textoSubject = String.format(MailConstants.ASOCIACION_HIJO_SUBJECT, proyectoDTO.getProyecto().getIdProyecto(),
                                     proyectoDTO.getProyecto().getIdProyectoPadre());
-                            String texto_body = String.format(MailConstants.ASOCIACION_HIJO_BODY, proyectoDTO.getProyecto().getIdProyecto(),
+                            String textoBody = String.format(MailConstants.ASOCIACION_HIJO_BODY, proyectoDTO.getProyecto().getIdProyecto(),
                                     proyectoDTO.getProyecto().getNombre(),
                                     proyectoDTO.getProyecto().getIdProyectoPadre(),
                                     proyectoRepo.findProyectoById(proyectoDTO.getProyecto().getIdProyectoPadre()).getNombre());
                             correoNuevoProyectoHijo.add(new Mail(
                                     empleadosRepository.findByIdCiaEmpleado(proyectoRepo.findProyectoById(proyectoDTO.getProyecto().getIdProyectoPadre()).getIdResponsableCM()).getEmail(),
-                                    "", texto_subject, texto_body));
-                            mapaCorreos.put("cambiosProyectoPadreHijo", correoNuevoProyectoHijo);
+                                    "", textoSubject, textoBody));
+                            mapaCorreos.put(CAMBIOS_PROYECTO_PADRE_HIJO, correoNuevoProyectoHijo);
                         }
                     } else {
                         List<Mail> correoProyectoCambiaPadre = new ArrayList<>();
@@ -255,32 +260,32 @@ public class ProyectoServiceImpl implements ProyectoService {
                                 proyectoDTO.getProyecto().getIdProyectoPadre() != 0) {
                             log.info("[{}] - saveAllProyecto - Creando Mail para el responsable comercial para notificar cambios en proyecto Padre/hijo", usserLoogedIn);
 
-                            String texto_subject = String.format(MailConstants.ASOCIACION_HIJO_SUBJECT, proyectoDTO.getProyecto().getIdProyecto(),
+                            String textoSubject = String.format(MailConstants.ASOCIACION_HIJO_SUBJECT, proyectoDTO.getProyecto().getIdProyecto(),
                                     proyectoDTO.getProyecto().getIdProyectoPadre());
-                            String texto_body = String.format(MailConstants.ASOCIACION_HIJO_BODY, proyectoDTO.getProyecto().getIdProyecto(),
+                            String textoBody = String.format(MailConstants.ASOCIACION_HIJO_BODY, proyectoDTO.getProyecto().getIdProyecto(),
                                     proyectoDTO.getProyecto().getNombre(),
                                     proyectoDTO.getProyecto().getIdProyectoPadre(),
                                     proyectoDTO.getProyecto().getIdProyectoPadre());
 
                             correoProyectoCambiaPadre.add(new Mail(
                                     empleadosRepository.findByIdCiaEmpleado(proyectoRepo.findProyectoById(proyectoDTO.getProyecto().getIdProyectoPadre()).getIdResponsableCM()).getEmail(),
-                                    "", texto_subject, texto_body));
+                                    "", textoSubject, textoBody));
                         }
                         //Envío mail Responsable Comercial al modificar un proyecto desasignando el padre
                         if (!proyectoPadre.equals(proyectoDTO.getProyecto().getIdProyectoPadre()) && proyectoPadre != 0) {
                             log.info("[{}] - saveAllProyecto - Creando Mail para el responsable comercial para notificar desasignacion del proyecto padre", usserLoogedIn);
-                            String texto_subject = String.format(MailConstants.DESASOCIACION_HIJO_SUBJECT, proyectoPadre,
+                            String textoSubject = String.format(MailConstants.DESASOCIACION_HIJO_SUBJECT, proyectoPadre,
                                     proyectoDTO.getProyecto().getIdProyectoPadre());
-                            String texto_body = String.format(MailConstants.DESASOCIACION_HIJO_BODY, proyectoDTO.getProyecto(),
+                            String textoBody = String.format(MailConstants.DESASOCIACION_HIJO_BODY, proyectoDTO.getProyecto(),
                                     proyectoDTO.getProyecto().getNombre(),
                                     proyectoPadre,
                                     proyectoPadre);
 
                             correoProyectoCambiaPadre.add(new Mail(
                                     empleadosRepository.findByIdCiaEmpleado(proyectoRepo.findProyectoById(proyectoPadre).getIdResponsableCM()).getEmail(),
-                                    "", texto_subject, texto_body));
+                                    "", textoSubject, textoBody));
                         }
-                        mapaCorreos.put("cambiosProyectoPadreHijo", correoProyectoCambiaPadre);
+                        mapaCorreos.put(CAMBIOS_PROYECTO_PADRE_HIJO, correoProyectoCambiaPadre);
                     }
                 }
                 stringBuilder = "proyecto: " + proyectoDTO.getProyecto().getIdProyecto() + "\n";
@@ -294,16 +299,18 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
-        /** Guardar o modificar los datos del contenedor principal de proyecto
-             * @param proyecto proyecto a guardar
-             * @return boolean que informa si se ha guardado correctamente
-             * @throws URISyntaxException Excepción probocada por la creación de la URL de la respuesta
-             */
-            private boolean saveOrUpdateProyecto(PrProyectos proyecto,String usserLoggedIn) throws Exception {
-                try{
+
+    /**
+     *Método para saber si se guarda o se edita un proyecto , en función de si su fecha de alta es nula o no
+     * @param proyecto proyecto que se está modificando o guardando
+     * @param usserLoggedIn información del usuario que realiza la acción
+     * @return true si el proyecto existe y se están modificando su campos o false si el proyecto no existía con anterioridad
+     * @throws Exception
+     */
+        private boolean saveOrUpdateProyecto(PrProyectos proyecto,String usserLoggedIn) throws Exception {
+            try{
                     boolean existe=false;
-                    PrProyectos proyectoExiste=proyectoRepo.findProyectoById(proyecto.getIdProyecto());
-                    //guardar un proyecto
+                    //guardar un proyecto, como la fecha de alta se modifica con un trigger, si es nulo es que aún no ha pasado por la BDD
                     if(proyecto.getFechaAlta() == null){
                         proyectoRepo.save(setContrato(proyecto,usserLoggedIn));
                     }
@@ -319,12 +326,12 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
             }
 
-
     /**
-     * Create a new proyect.
-     * @param proyecto the new proyect to create
-     * @return the ResponseEntity with status 201 (Created) and with body the new proyect,
-     * or with status 400 (Bad Request) if the proyect has already an ID
+     * Crea un nuevo proyecto
+     * @param proyecto nuevo proyecto a crear
+     * @param usserLoggedIn información del usuario que realiza la acción
+     * @return el proyecto nuevo que se ha creado
+     * @throws IntranetException
      */
     public PrProyectos setContrato(PrProyectos proyecto,String usserLoggedIn) throws IntranetException {
         try {
@@ -339,47 +346,47 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
     /**
-     * Updates an existing proyecto.
-     * @param proyecto the proyecto types to update
-     * @return the ResponseEntity with status 200 (OK) and with body the updated proyecto,
-     * or with status 400 (Bad Request) if the proyecto is not valid,
-     * or with status 500 (Internal Server Error) if the tiposActividad couldnt be updated
+     * Modifica un proyecto que ya está en la BDD
+     * @param proyecto el proyecto que se edita
+     * @param usserLoggedIn información del usuario que realiza la accion
+     * @return el proyecto editado
+     * @throws Exception
      */
     public PrProyectos updateProyecto(PrProyectos proyecto,String usserLoggedIn) throws Exception {
-        validateRolEmployee(proyecto,usserLoggedIn);
-        validateProyecto(proyecto,usserLoggedIn);
-        validateProyectsConflicts(proyecto,usserLoggedIn);
-        PrProyectos proyectoEnBDD = proyectoRepo.findById(proyecto.getIdProyecto()).orElse(null);
-        List<Ofertas> tieneOfertaAsociada = ofertasRepository.findByProyecto(proyecto.getIdProyecto());
-        PrProyectos result=null;
-        boolean enviarCorreoAlManager = false;
-        if (null != proyectoEnBDD.getFechaFin()) {
-            enviarCorreoAlManager = proyecto.getIdResponsableCM() != null && (proyectoEnBDD.getFechaFin().compareTo(proyecto.getFechaFin()) < 0) && (
-                    proyectoEnBDD.getIdEstadoproyecto() == 351 && proyecto.getIdEstadoproyecto() != 351);
-        }
-        if (!tieneOfertaAsociada.isEmpty() && (!proyectoEnBDD.getNombre().equals(proyecto.getNombre())
-                || !clienteRepository.findByIdCliente(proyectoEnBDD.getIdCliente()).equals(clienteRepository.findByIdCliente(proyecto.getIdCliente())))) {
-            PathCreator.updatePath(proyecto, proyectoEnBDD, ofertasRepository,clienteRepository);
-        }
-        if(proyectoEnBDD!=null){
-            proyectoEnBDD.setNombre(proyecto.getNombre());
-            proyectoEnBDD.setFechaInicio(proyecto.getFechaInicio());
-            proyectoEnBDD.setIdCliente(proyecto.getIdCliente());
-            proyectoEnBDD.setIdEstadoproyecto(proyecto.getIdEstadoproyecto());
-            proyectoEnBDD.setLugar(proyecto.getLugar());
-            proyectoEnBDD.setTipoproyecto(proyecto.getIdTipoproyecto());
-            proyectoEnBDD.setIdTipoDesarrollo(proyecto.getIdTiposDesarrollo());
-            proyectoEnBDD.setIdUnidadEjecucion(proyecto.getIdUnidadEjecucion());
-            proyectoEnBDD.setFechaFin(proyecto.getFechaFin());
-            proyectoEnBDD.setTipoGestorDocumental(proyecto.getTipoGestorDocumental());
-            proyectoEnBDD.setProyectopadre(proyecto.getIdProyectoPadre());
-            proyectoEnBDD.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            result=proyectoRepo.saveAndFlush(proyectoEnBDD);
-        }
-        else{
-            proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            result=proyectoRepo.saveAndFlush(proyecto);
-        }
+        try{
+            validateProyecto(proyecto, usserLoggedIn);
+            validateProyectsConflicts(proyecto, usserLoggedIn);
+            PrProyectos proyectoEnBDD = proyectoRepo.findById(proyecto.getIdProyecto()).orElse(null);
+            List<Ofertas> tieneOfertaAsociada = ofertasRepository.findByProyecto(proyecto.getIdProyecto());
+            PrProyectos result;
+            boolean enviarCorreoAlManager = false;
+            if (proyectoEnBDD != null) {
+                proyectoEnBDD.setNombre(proyecto.getNombre());
+                proyectoEnBDD.setFechaInicio(proyecto.getFechaInicio());
+                proyectoEnBDD.setIdCliente(proyecto.getIdCliente());
+                proyectoEnBDD.setIdEstadoproyecto(proyecto.getIdEstadoproyecto());
+                proyectoEnBDD.setLugar(proyecto.getLugar());
+                proyectoEnBDD.setTipoproyecto(proyecto.getIdTipoproyecto());
+                proyectoEnBDD.setIdTipoDesarrollo(proyecto.getIdTiposDesarrollo());
+                proyectoEnBDD.setIdUnidadEjecucion(proyecto.getIdUnidadEjecucion());
+                proyectoEnBDD.setFechaFin(proyecto.getFechaFin());
+                proyectoEnBDD.setTipoGestorDocumental(proyecto.getTipoGestorDocumental());
+                proyectoEnBDD.setProyectopadre(proyecto.getIdProyectoPadre());
+                proyectoEnBDD.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+                result = proyectoRepo.save(proyectoEnBDD);
+                if (null != proyectoEnBDD.getFechaFin()) {
+                    enviarCorreoAlManager = proyecto.getIdResponsableCM() != null && (proyectoEnBDD.getFechaFin().compareTo(proyecto.getFechaFin()) < 0) && (
+                            proyectoEnBDD.getIdEstadoproyecto().equals(FINALIZADA) && proyecto.getIdEstadoproyecto().equals(FINALIZADA));
+                }
+            }
+            else{
+                proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                result=proyectoRepo.save(proyecto);
+            }
+            if (!tieneOfertaAsociada.isEmpty() && (!proyectoEnBDD.getNombre().equals(proyecto.getNombre())
+                    || !clienteRepository.findByIdCliente(proyectoEnBDD.getIdCliente()).equals(clienteRepository.findByIdCliente(proyecto.getIdCliente())))) {
+                PathCreator.updatePath(proyecto, proyectoEnBDD, ofertasRepository,clienteRepository);
+            }
 
             /* Notificacion de actualizacion de proyecto*/
 
@@ -387,10 +394,14 @@ public class ProyectoServiceImpl implements ProyectoService {
                 List<String> emails = new ArrayList<>();
                 String emailsResponsables = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdResponsableCM()).getEmail();
                 emails.add(emailsResponsables);
-                // TODO: Cambiar cuando se termine el refactor de alarmas
-                //alarmaEventoManager.trigger(TipoEvento.MODIF_PROYECTO, emails, null, proyecto, null, null, SecurityUtils.getCurrentUserLogin());
+                alarmaEventoManager.triggerUpdatedProject(emails,proyecto,usserLoggedIn,usserLoggedIn);
             }
-        return result;
+            return result;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, usserLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, usserLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /** Este metodo actualiza las fechas del proyecto padre con las del hijo (se pide confirmacion en front)
@@ -399,26 +410,23 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @return responseEntity del estado
      */
     private PrProyectos updateFechasProyectoPadre(PrProyectos proyecto,String userLoggedIn) throws IntranetException {
-        int userIdCia = SecurityUtils.getCurrentUserUidCia();
         try {
             validateProyecto(proyecto,userLoggedIn);
-            boolean esPadre = proyectoRepo.isProyectFather(proyecto.getIdProyecto());
-            PrProyectos proyectoPadre= proyectoRepo.findProyectoById(proyecto.getIdProyectoPadre());
-            if (proyecto.getFechaGarantia() != null || proyecto.getFechaInicio() != null || proyecto.getFechaFin() != null) {
-                if (!esPadre) {
+            boolean padre = proyectoRepo.isProyectFather(proyecto.getIdProyecto());
+            PrProyectos proyectoPadre=null;
+            if ((proyecto.getFechaGarantia() != null || proyecto.getFechaInicio() != null || proyecto.getFechaFin() != null)&& !padre) {
                     // Si el proyecto no es padre toca actualizar las fechas de  de su padre (si tiene padre)
-                    if (proyecto.getIdProyectoPadre() != null && proyecto.getIdProyectoPadre() != 0 ) {
-                        if(proyecto.getFechaGarantia()!=null && proyectoPadre.getFechaGarantia() != null && proyectoPadre.getFechaGarantia().before(proyecto.getFechaGarantia())){
+                if (proyecto.getIdProyectoPadre() != null && proyecto.getIdProyectoPadre() != 0 ) {
+                    proyectoPadre= proyectoRepo.findProyectoById(proyecto.getIdProyectoPadre());
+                    if(proyecto.getFechaGarantia()!=null && proyectoPadre.getFechaGarantia() != null && proyectoPadre.getFechaGarantia().before(proyecto.getFechaGarantia())){
                             proyectoPadre.setFechaGarantia(proyecto.getFechaGarantia());
                         }
                         if (proyectoPadre.getFechaFin() != null && proyecto.getFechaFin()!=null && proyectoPadre.getFechaFin().before(proyecto.getFechaFin())) {
                             proyectoPadre.setFechaFin(proyecto.getFechaFin());
                         }
-                        proyectoRepo.save(proyectoPadre);
                     }
-                }
             }
-            return proyectoPadre;
+            return  proyectoRepo.save(proyectoPadre);
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -426,32 +434,31 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
     /**
-     * Este metodo se utiliza para mandar los correos necesarios despues de terminar el guardado sin fallos
-     * */
-    public void sendMailsSaveAllProyecto( HashMap<String, List<Mail>> mapacorreos, String userLoggedIn) throws Exception {
+     * Manda correos despues de temrinar un guardado de proyecto
+     * @param mapacorreos los correos que se quieren mandar divididos por el rol al que se manda
+     * @param userLoggedIn información del usuario que realiza la acción
+     * @throws MessagingException
+     */
+    public void sendMailsSaveAllProyecto(Map<String, List<Mail>> mapacorreos, String userLoggedIn) throws MessagingException {
         try{
             List<Mail> equipoTrabajo = mapacorreos.get("equipoTrabajo");
             List<Mail> estadosRentabilidad = mapacorreos.get("EstadosRentabilidad");
             List<Mail> ampliarPresupuesto = mapacorreos.get("AmpliarPresupuesto");
-            List<Mail> cambiosProyectoPadreHijo = mapacorreos.get("cambiosProyectoPadreHijo");
+            List<Mail> cambiosProyectoPadreHijo = mapacorreos.get(CAMBIOS_PROYECTO_PADRE_HIJO);
             List<Mail> correoGestorDocumental = mapacorreos.get("correoGestorDocumental");
             List<Mail> correoPadre = mapacorreos.get("RentabilidadFinalPadre");
 
             // Mail equipo de trabajo
-            if(equipoTrabajo!=null) {
-                if (!equipoTrabajo.isEmpty()) {
+            if(!equipoTrabajo.isEmpty()) {
                     for (Mail aux : equipoTrabajo) {
                         mailSender.send(aux.getTo(), aux.getCc(), aux.getSubject(), aux.getBody());
                     }
-                }
             }
             // Mail EstadosRentabilidad
-            if(estadosRentabilidad!=null) {
-                if(!estadosRentabilidad.isEmpty()){
+            if(!estadosRentabilidad.isEmpty()) {
                     for(Mail aux: estadosRentabilidad){
                         mailSender.send(aux.getTo(),aux.getCc(),aux.getSubject(),aux.getBody());
                     }
-                }
             }
             //Mail Rentabilidad Final Padre
             if(correoPadre!=null){
@@ -462,20 +469,16 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
             }
             // Mail EstadosRentabilidad
-            if(ampliarPresupuesto!=null) {
-                if (!ampliarPresupuesto.isEmpty()) {
+            if(!ampliarPresupuesto.isEmpty()) {
                     for (Mail aux : ampliarPresupuesto) {
                         mailSender.send(aux.getTo(), aux.getCc(), aux.getSubject(), aux.getBody());
                     }
-                }
             }
             // Mail nuevoProyectoHijo
-            if(cambiosProyectoPadreHijo!=null) {
-                if (!cambiosProyectoPadreHijo.isEmpty()) {
+            if(cambiosProyectoPadreHijo!=null && !cambiosProyectoPadreHijo.isEmpty()) {
                     for (Mail aux : cambiosProyectoPadreHijo) {
                         mailSender.send(aux.getTo(), aux.getCc(), aux.getSubject(), aux.getBody());
                     }
-                }
             }
             // Mail Gestor documental
             if(correoGestorDocumental!=null) {
@@ -496,8 +499,15 @@ public class ProyectoServiceImpl implements ProyectoService {
     /** Inserta los ficheros de las ofertas en un mapa para su posterior guardado
      * @return Map<String, MultipartFile> con los ficheros añadidos
      */
-    private Map<String, MultipartFile> createMapOfertas(Map<String, MultipartFile> fileMap, List<Ofertas> ofertas, PanelProyectoDTO proyectoDTO,String userLoggedIn)
-            throws IntranetException{
+    /**
+     * Inserta los ficheros de ofertas en un mapa
+     * @param fileMap mapa de ofertas
+     * @param ofertas ofertas que se guardan en el proyecto
+     * @param proyectoDTO proyecto con ofertas
+     * @param userLoggedIn información del usuario que realiza la acción
+     * @return mapa con los ficheros de las ofertas y su url
+     */
+    private Map<String, MultipartFile> createMapOfertas(Map<String, MultipartFile> fileMap, List<Ofertas> ofertas, PanelProyectoDTO proyectoDTO,String userLoggedIn) {
         try{
             Map<String, MultipartFile> result = new HashMap<>();
             if(!ofertas.isEmpty()){
@@ -522,9 +532,13 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     }
 
-    /** Añadir o eliminar validadores al proyecto
-     * @param newValidadores validadores a añadir
-     * @param deleteValidadores validadores a eliminar
+    /**
+     * Modifica la lista de validadores
+     * @param newValidadores nuevos validadores
+     * @param deleteValidadores validadores eliminados
+     * @param proyectoDTO proyecto al ques e desea modificar validadores
+     * @param userLoggediN información del usuario que realiza la acción
+     * @throws Exception
      */
     public void saveOrDeleteValidadores(List<PrValidadores> newValidadores, List<PrValidadores> deleteValidadores, PanelProyectoDTO proyectoDTO,String userLoggediN) throws Exception{
         if(!newValidadores.isEmpty()){
@@ -552,7 +566,13 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
 
-    /** Este metodo se usa para obtener la lista de estados a los que el proyecto puede avanzar dependiendo del estado actual*/
+    /**
+     * Obtiene los siguientes estados en los que puede estar el proyecto
+     * @param estadoActualProyecto - entero que contiene el id del estado
+     * @param userLoggedIn  información del usuario que realiza la acción
+     * @return Lista de los siguientes posibles estados del validador
+     * @throws IntranetException
+     */
     public List<Integer> getSiguienteEstadoByEstadoActual(Integer estadoActualProyecto,String userLoggedIn) throws IntranetException{
         try{
             validateEstadoActualProyecto(estadoActualProyecto,userLoggedIn);
@@ -568,7 +588,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /** Metodo que elimina los datos de rentabilidad de la tabla ejecucion de la base de datos*/
-    public void deleteEjecuciones(Integer idProyecto, List<RtEjecuciones> datosEjecucionEliminar,String userLoggedIn){
+
+    public void deleteEjecuciones(Integer idProyecto, List<RtEjecuciones> datosEjecucionEliminar){
         for(RtEjecuciones r : datosEjecucionEliminar){
             Date mes = r.getMes();
             int idCalculo = r.getIdTipoCalculoRentabilidad();
@@ -581,7 +602,14 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
 
-    /** Metodo que comprueba si un proyecto tiene empleados que son analistas en el equipo de trabajo o horas imputadas por analistas a dicho proyecto (sin estar asignado) */
+    /**
+     * Comprueba si tiene analistas en el equipo de trabajo y sus horas imputadas en el proyecto
+     * @param idProyecto id del proyecto
+     * @param puestosAnalysts puestos de analistas
+     * @param userLoggedIn información del usuario que realiza la acción
+     * @return si hay analistas en el proyecto
+     * @throws IntranetException
+     */
     public boolean projectWithAnalysts(Integer idProyecto, List<Integer> puestosAnalysts,String userLoggedIn) throws IntranetException{
         try{
             validateIdProyecto(idProyecto,userLoggedIn);
@@ -603,6 +631,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     /** Crea el bean con los datos de guardado de proyecto extrayendolos de la request que llega del front
      * @param request Petición con los datos a traducir
+     * @param usserLoggedIn información del usuario que realiza la acción
      * @return DTO con los datos de la petición
      */
     public PanelProyectoDTO createDTO (HttpServletRequest request,String usserLoggedIn){
@@ -664,6 +693,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectoDTO;
     }
 
+    /**
+     * Método que genera los correos para crear un gestor documental
+     * @param proyectoDTO DTO con los datos del proyecto
+     * @param usserLoggedIn información del usuario que realiza la acción
+     * @return lista con os emails para generar el gestor documental
+     * @throws IntranetException
+     */
     public List <Mail> CrearCorreoGestorDocumental(PanelProyectoDTO proyectoDTO,String usserLoggedIn ) throws IntranetException {
         try{
             List <Mail> correosGestorDocumental = new ArrayList<>();
@@ -711,7 +747,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             for(Integer empleados: equipo) {
                 if(!empleados.equals(empleadoRT.getIdCiaEmpleado())) {
                     EmEmpleados empleadoProyecto = empleadosRepository.findByIdCiaEmpleado(empleados);
-                    teamProyecto = teamProyecto + empleadoProyecto.getNombre() + " " + empleadoProyecto.getPrimerApellido() + " " + empleadoProyecto.getSegundoApellido() + ".";
+                    teamProyecto += empleadoProyecto.getNombre() + " " + empleadoProyecto.getPrimerApellido() + " " + empleadoProyecto.getSegundoApellido() + ".";
                 }
             }
         }
@@ -719,21 +755,23 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
     /**
      * Método que devuelve el String formado por el PL, TAM y PM de un proyecto para enviarlo en el correo de solicitud de carpeta en Drive
-     * @param proyectoDTO
-     * @param projectLeader
-     * @return
+     * @param proyectoDTO proyecto del que se quieren obtener los responsables técnicos y comerciales
+     * @param projectLeader string con el leader del proyecto
+     * @return String con los nosmbres de los responsables dle proyecto
      * @throws IntranetException
      */
-    private String getTAMYPM(PanelProyectoDTO proyectoDTO, String projectLeader,String userLoggedIn) throws IntranetException {
+    public String getTAMYPM(PanelProyectoDTO proyectoDTO, String projectLeader,String userLoggedIn) throws IntranetException {
         try{
-            List<EmEmpleados> empleadoPM = empleadosRepository.getPMProyecto(proyectoDTO.getProyecto().getIdProyecto());
+            Integer idProyecto=proyectoDTO.getProyecto().getIdProyecto();
+            List<EmEmpleados> empleadoPM = empleadosRepository.getPMProyecto(idProyecto);
             List<EmEmpleados> empleadoTAM = empleadosRepository.getTAMProyecto(proyectoDTO.getProyecto().getIdProyecto());
+            validateDTOProject(proyectoDTO,userLoggedIn,empleado);
             validateEmpleadoTAMEmpleadoPM(empleadoTAM,empleadoPM,userLoggedIn);
-            if (empleadoTAM != null && empleadoTAM.size() != 0) {
+            if (empleadoTAM != null && !empleadoTAM.isEmpty()) {
                 projectLeader = projectLeader + ", " + empleadoTAM.get(0).getNombre() + " " + empleadoTAM.get(0).getPrimerApellido() + " " + empleadoTAM.get(0).getSegundoApellido();
             }
 
-            if (empleadoPM != null && empleadoPM.size() != 0) {
+            if (empleadoPM != null && !empleadoPM.isEmpty()) {
                 projectLeader = projectLeader + ", " + empleadoPM.get(0).getNombre() + " " + empleadoPM.get(0).getPrimerApellido() + " " + empleadoPM.get(0).getSegundoApellido();
             }
             return projectLeader;
@@ -745,32 +783,22 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     }
 
+    /**
+     * Obtiene la información de la familia de proyectos, en caso de que sea padre o tenga un padre
+     * @param proyecto proyecto del que se desea obtener la información
+     * @param userLoggedIn usuario que realiza la acción
+     * @return información de la familai del proyecto
+     * @throws IntranetException
+     */
     public JSONObject getProjectFamilyInfo(PrProyectos proyecto,String userLoggedIn) throws IntranetException {
         try{
             validateProyecto(proyecto,userLoggedIn);
-            // Proyecto hijo:
-            // Cuando se introduzca una fecha de garantía en proyecto hijo que sea mayor a la informada en el padre,
-            // se pedirá confirmación al guardar los datos del hijo para avisar que se va actualizar la fecha de garantía del padre.
-
-            // Fecha Inicio
-            // Proyecto hijo
-            // La fecha de inicio de un hijo no puede ser menor a la fecha de inicio de un proyecto padre
-            // Proyecto padre
-            // la fecha de inicio =< a la fecha de inicio menor de todos sus hijos.**
-
-            // Fecha Fin
-
-            // Proyecto Hijo
-            // Si la fecha fin de un proyecto padre es mayor que la fecha fin de un hijo pedir confirmacion para actualizar tambien la del padre
-            // Proyecto Padre
-            // fecha fin padre >= a la fecha fin mayor de todos sus hijos
-
             HashMap<String, Object> objetoRespuesta = new HashMap<>();
             if (proyecto.getIdProyecto() != null || proyecto.getIdProyectoPadre() != null) {
                 if ( proyectoRepo.isProyectFather(proyecto.getIdProyecto())) {
                     if (proyecto.getIdProyecto() != 0) {
-                        objetoRespuesta.put("EsPadre", true);
-                        objetoRespuesta.put("EsHijo", false);
+                        objetoRespuesta.put(PADRE, true);
+                        objetoRespuesta.put(HIJO, false);
                         //Comrpobamos las fechas más altas de los proyectos hijos
                         List<PrProyectos> listaProyectosHijos = proyectoRepo.getProyectosHijosCompletos(proyecto.getIdProyecto());
                         if (!listaProyectosHijos.isEmpty()) {
@@ -812,7 +840,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     }
                 } else if ((proyectoRepo.isProyectHijo(proyecto.getIdProyecto())) || (proyecto.getIdProyectoPadre() != null)) {
                     if (proyecto.getIdProyectoPadre() != 0) {
-                        objetoRespuesta.put("EsPadre", false);
+                        objetoRespuesta.put("PADRE", false);
                         objetoRespuesta.put("EsHijo", true);
 
                         //Como es hijo devolvemos los datos del Padre
@@ -833,7 +861,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         }
                     }
                 } else { // si no es padre ni es hijo
-                    objetoRespuesta.put("EsPadre", false);
+                    objetoRespuesta.put("PADRE", false);
                     objetoRespuesta.put("EsHijo", false);
                 }
             }
@@ -882,9 +910,18 @@ public class ProyectoServiceImpl implements ProyectoService {
         return panelProyectoDTO;
     }
 
+
+
     //////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    private void validateDTOProject(PanelProyectoDTO proyectoDTO,String usserloggedIn) throws IntranetException{
-            EmEmpleados empleado = SecurityUtils.getCurrentUser();
+
+    /**
+     * Valida los campos de un DTO de proyectos
+     * @param proyectoDTO peoyecto que se dea validar
+     * @param usserloggedIn usuario que relaiza la acción
+     * @param empleado empleado que realiza la acción
+     * @throws IntranetException
+     */
+    private void validateDTOProject(PanelProyectoDTO proyectoDTO,String usserloggedIn,EmEmpleados empleado) throws IntranetException{
             if(empleado==null){
                 log.error("[{}] El usuario es nulo. Lanzando {}", usserloggedIn, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
@@ -892,25 +929,32 @@ public class ProyectoServiceImpl implements ProyectoService {
             // Validamos los campos principales del proyecto
             if(proyectoDTO.getProyecto() == null){
                 log.error("[{}] El campo Proyecto es nulo. Lanzando {}", usserloggedIn, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projectDTONull);
+                throw new IntranetException(ErroresEnum.DTO_PROJECT_NULL);
             }else{
                 validateProyecto(proyectoDTO.getProyecto(),usserloggedIn);
             }
 
             // Un proyecto como minimo tiene un empleado en el equipo de trabajo, el propio RT
             if(proyectoDTO.getEquipo() == null){
-                log.error("[{}] El equipo de trabajo no esta especificado. Lanzando {}", usserloggedIn, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projectWorkTeamNull);
+                log.error("[{}] There are not employees asociated. Lanzando {}", usserloggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.PROJECT_WORK_TEAM_NULL);
             }
 
             if(!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) {
                 // Validamos las ofertas
-                //validateProyectoEstadosAndPedidos(proyectoDTO);
+                validateProyectoEstadosAndPedidos(proyectoDTO);
 
                 // Validamos los Pedidos
-                //validateProyectoEstadosAndOfertas(proyectoDTO);
+                validateProyectoEstadosAndOfertas(proyectoDTO,usserloggedIn);
             }
         }
+
+    /**
+     * Valida los campos de un proyectos
+     * @param proyecto peoyecto que se dea validar
+     * @param userLoggedIn usuario que relaiza la acción
+     * @throws IntranetException
+     */
     private void validateProyecto(PrProyectos proyecto, String userLoggedIn) throws  IntranetException{
         //Campos obligaotrios básicos de proyectos
         validateProyectName(proyecto,userLoggedIn);
@@ -920,14 +964,14 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
         }
         if(proyecto.getIdCliente()==null){
-            log.error("[{}] idProyect null. Throwing {}",
+            log.error("[{}] idClient null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_NULL);
         }
         if(clienteRepository.findByIdCliente(proyecto.getIdCliente())==null){
-            log.error("[{}] idCliente null. Throwing {}",
+            log.error("[{}] idCliente not valid. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CLIENT_NULL);
+            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
         }
         if(proyecto.getIdEstadoproyecto()==null){
             log.error("[{}] StateProyect null. Throwing {}",
@@ -935,77 +979,95 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
         }
         if(proyecto.getLugar()==null){
-            log.error("[{}] Place. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE+" Place. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PLACE_NULL);
         }
         if(proyecto.getIdTipoproyecto()==null){
-            log.error("[{}] Place. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE+"Id project not valid. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_PROJECT_TYPE);
         }
         if(proyecto.getIdTiposDesarrollo()==null){
-            log.error("[{}] Place. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE+"id Develop type null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_TIPO_DESARROLLO_NULL);
         }
-        if(proyecto.getIdUnidadEjecucion()==null){
-            log.error("[{}] Place. Throwing {}",
+        if (proyecto.getIdResponsableCM() == null) {
+            log.error(LOG_ERROR_RESPONSE+" Null marcketing responsable. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_EU);
+            throw new IntranetException(ErroresEnum.PROJECT_RESPONSABLE_CM_NULL);
+
+        }
+        if (proyecto.getIdResponsablePR() == null) {
+            log.error(LOG_ERROR_RESPONSE+" Null Technical responsable. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.PROJECT_RESPONSABLE_PR_NULL);
+
+        }
+        if(proyecto.getIdUnidadEjecucion()==null){
+            log.error(LOG_ERROR_RESPONSE+"Invalid ejecution unit. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT);
         }
         if(proyecto.getFechaFin()==null){
-            log.error("[{}] Place. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE+" Final date null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+            throw new IntranetException(ErroresEnum.FINAL_DATE_NULL);
         }
         if(proyecto.getFechaGarantia().before(proyecto.getFechaInicio())){
-            log.error("[{}] Invalid Garantee Date. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE+" Invalid Garantee Date. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+            throw new IntranetException(ErroresEnum.INVALID_GARANTEE_DATE);
         }
         if(proyecto.getFechaFin().before(proyecto.getFechaInicio())){
-            log.error("[{}] Invalid Final Date. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE+" Invalid Final Date. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+            throw new IntranetException(ErroresEnum.INVALID_INITIAL_DATE);
         }
         if(proyecto.getFechaGarantia().before(proyecto.getFechaFin())){
-            log.error("[{}] Invalid Final Date. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE+" Invalid Final Date. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+            throw new IntranetException(ErroresEnum.INVALID_FINAL_DATE);
         }
-        if(proyecto.getTipoGestorDocumental()==null){
+        if(proyecto.getIdTipoGestorDocumental()==null){
             log.error("[{}] Place. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.DOCUMENTAL_GESTOR_TYPE_NULL);
         }
+        boolean esHijo=proyectoRepo.isProyectHijo(proyecto.getIdProyecto());
+        boolean padre=proyectoRepo.isProyectFather(proyecto.getIdProyecto());
+        if (proyecto.getIdProyecto() != null && proyecto.getIdProyectoPadre() != null && proyecto.getIdProyecto() != 0 && proyecto.getIdProyectoPadre() != 0) {
+            validateProyectoFechasHijoPadre(proyecto, esHijo, padre,userLoggedIn);
+        }
         
     }
 
-    // Validar  que el usuario tenga permisos
-    private void validateRolEmployee (PrProyectos proyecto, String userLoggedIn) throws IntranetException {
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) &&
-                (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) &&
-                (!proyecto.getIdResponsableCM().equals(empleado.getIdCiaEmpleado())) &&
-                (!proyecto.getIdResponsablePR().equals(empleado.getIdCiaEmpleado()))) {
-            log.error("[{}] Unauthorized rol. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
-        }
-    }
+    /**
+     * Valida el nombre del proyecto
+     * @param proyecto proyecto a validar
+     * @param userLoggedIn usuario que realiza la acción
+     * @throws IntranetException
+     */
     private void validateProyectName(PrProyectos proyecto, String userLoggedIn) throws IntranetException{
         if(proyecto.getNombre()==null){
             log.error("[{}] Proyect Name null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
-        if(proyectoRepo.findProyectoByNombre(proyecto.getNombre()) != null){
-            log.error("[{}] Proyect Name null. Throwing {}",
+        if(!proyectoRepo.findProyectoByNombre(proyecto.getNombre()).getIdProyecto().equals(proyecto.getIdProyecto())){
+            log.error(LOG_ERROR_RESPONSE+" There are conflicts between the name of proyects. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.NAME_NULL);
+            throw new IntranetException(ErroresEnum.CNFLICT_ERROR);
         }
     }
+
+    /**
+     * Valida que no existan dos proyectos con el mismo nombre
+     * @param proyectos proyecto a comprobar
+     * @param userLoggedIn usuario que realiza la accion
+     * @throws IntranetException
+     */
     private void validateProyectsConflicts(PrProyectos proyectos, String userLoggedIn) throws IntranetException {
         PrProyectos aux = proyectoRepo.findProyectoByNombre(proyectos.getNombre());
         if (aux == null) {
@@ -1017,13 +1079,27 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(ErroresEnum.CNFLICT_ERROR);
         }
     }
+
+    /**
+     * Valida que el estado actual del proyecto no sea nulo
+     * @param estadoactualProyecto estado actual del proyecto
+     * @param userLoggedIn usuario que realiza la accion
+     * @throws IntranetException
+     */
     private void validateEstadoActualProyecto(Integer estadoactualProyecto,String userLoggedIn) throws IntranetException{
         if(estadoactualProyecto==null) {
-            log.error("[{}] There are conflicts between the name of proyects. Throwing {}",
+            log.error("[{}] Estado Actual is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CNFLICT_ERROR);
+            throw new IntranetException(ErroresEnum.ACTUAL_STATE_NULL);
         }
     }
+
+    /**
+     * Valida el id del proyecto
+     * @param idProyecto
+     * @param userLoggedIn
+     * @throws IntranetException
+     */
     private void validateIdProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException{
         if(idProyecto==null) {
             log.error("[{}] The idProyect is null. Throwing {}",
@@ -1031,6 +1107,14 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
         }
     }
+
+    /**
+     * Valida los empleados resmponsables
+     * @param empleadoTAM lista de empleados TAM
+     * @param empleadoPM lista de empleados PM
+     * @param userLoggedIn usuario que realiza la accion
+     * @throws IntranetException
+     */
     private void validateEmpleadoTAMEmpleadoPM(List<EmEmpleados> empleadoTAM,List<EmEmpleados> empleadoPM, String userLoggedIn) throws IntranetException {
         if(empleadoTAM.size()>1) {
             log.error("[{}] EmpleadoTam is not valid. Throwing {}",
@@ -1043,9 +1127,15 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(ErroresEnum.PM_EMPLOYEE_NOT_VALID);
         }
     }
+
+    /**
+     * Valida el estado del proyecto
+     * @param proyectoBDD proyecto que esta en la bdd
+     * @param proyectoDTO proyecto que se esta editando
+     * @param empleadoPersistido empleado que realiza la accion
+     * @throws IntranetException
+     */
     private void validateStatusProject(PrProyectos proyectoBDD, PanelProyectoDTO proyectoDTO, EmEmpleados empleadoPersistido) throws IntranetException {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - validateStatusProject", trid, RequestMethod.GET);
 
         List<Authority> authorities = empleadoPersistido.getAuthorities();
         boolean esAdmin = false;
@@ -1062,20 +1152,20 @@ public class ProyectoServiceImpl implements ProyectoService {
                 rolRC = true;
             }
         }
-        if (((empleadoPersistido.getIdEmpleado().toString()).equals((proyectoBDD.getResponsableCM().getIdEmpleado().toString()))) && rolRC == true) {
+        if (((empleadoPersistido.getIdEmpleado().toString()).equals((proyectoBDD.getResponsableCM().getIdEmpleado().toString()))) && rolRC) {
             esRC = true;
         }
         if ((!proyectoBDD.getIdEstadoproyecto().equals(proyectoDTO.getProyecto().getIdEstadoproyecto()))) {
-            if (esDirector == false && esRC == false && esAdmin == false) {
+            if (!esDirector && !esRC  && !esAdmin) {
                 throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
             } else {
-                if ((proyectoBDD.getIdEstadoproyecto() == PROPUESTA) && ((proyectoDTO.getProyecto().getIdEstadoproyecto() != ACUERDO) &&
-                        (proyectoDTO.getProyecto().getIdEstadoproyecto() != PERDIDA) && (proyectoDTO.getProyecto().getIdEstadoproyecto() != PEDIDO) &&
-                        (proyectoDTO.getProyecto().getIdEstadoproyecto() != CIERRE))
-                        || (proyectoBDD.getIdEstadoproyecto() == ACUERDO && proyectoDTO.getProyecto().getIdEstadoproyecto() != PEDIDO)
-                        || (proyectoBDD.getIdEstadoproyecto() == PEDIDO && proyectoDTO.getProyecto().getIdEstadoproyecto() != FINALIZADA)
-                        || (proyectoBDD.getIdEstadoproyecto() == CIERRE && proyectoDTO.getProyecto().getIdEstadoproyecto() != null)) {
-                    if (esAdmin == false) {
+                if ((proyectoBDD.getIdEstadoproyecto().equals(PROPUESTA)) && ((!proyectoDTO.getProyecto().getIdEstadoproyecto().equals(ACUERDO)) &&
+                        (!proyectoDTO.getProyecto().getIdEstadoproyecto().equals(PERDIDA)) && (!proyectoDTO.getProyecto().getIdEstadoproyecto().equals(PEDIDO)) &&
+                        (!proyectoDTO.getProyecto().getIdEstadoproyecto().equals( CIERRE)))
+                        || (proyectoBDD.getIdEstadoproyecto().equals(ACUERDO) && !proyectoDTO.getProyecto().getIdEstadoproyecto().equals(PEDIDO))
+                        || (proyectoBDD.getIdEstadoproyecto().equals(PEDIDO) && !proyectoDTO.getProyecto().getIdEstadoproyecto().equals(FINALIZADA))
+                        || (proyectoBDD.getIdEstadoproyecto().equals(CIERRE) && proyectoDTO.getProyecto().getIdEstadoproyecto()!=null)) {
+                    if (!esAdmin) {
                         throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
                     }
                 }
@@ -1084,14 +1174,19 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getIdProyecto());
 
-        if(proyectoDTO.getProyecto().getIdEstadoproyecto() == PERDIDA && (ofertas.size() == 0 && proyectoDTO.getOfertasNuevas().size() == 0
+        if(proyectoDTO.getProyecto().getIdEstadoproyecto() == PERDIDA && (ofertas.isEmpty() && proyectoDTO.getOfertasNuevas().isEmpty()
                 || proyectoDTO.getOfertasABorrar().size() >= (ofertas.size() + proyectoDTO.getOfertasNuevas().size()))){
             log.error("[{}] Un proyecto en estado PERDIDA debe llevar asociada una Oferta  {}", empleadoPersistido.getIdCiaEmpleado(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NOT_OFFER_ASSOCIATED_IN_LOST_STATUD);
         }
     }
-    //Solo tiene que tener pedido ene stado pedido
-    public void validateProyectoEstadosAndPedidos(PanelProyectoDTO proyectoDTO) throws IntranetException {
+
+    /**
+     * Valida que solo tiene pedido en estado pedido
+     * @param proyectoDTO proyecto que se quiere vlaidad si tiene oferta
+     * @throws IntranetException
+     */
+    private void validateProyectoEstadosAndPedidos(PanelProyectoDTO proyectoDTO) throws IntranetException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.debug("[{}] Validando Pedidos del Proyecto [{}]", trid, proyectoDTO);
         List<PedidoDTO> newPedidos= proyectoDTO.getPedidosNuevos();
@@ -1107,26 +1202,33 @@ public class ProyectoServiceImpl implements ProyectoService {
         if((proyectoDTO.getProyecto().getIdEstadoproyecto()==ACUERDO)){//acuerdo
             if((!prPedidos.isEmpty()) && (deletePedidos.isEmpty())){
                 log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecAcuerdoWithPedido);
+                throw new IntranetException(ErroresEnum.PROJECT_DELIVERY);
             }
             if((!deletePedidos.isEmpty()) && ((!updatePedidos.isEmpty())||(!newPedidos.isEmpty()))){
                 log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecAcuerdoWithPedido);
+                throw new IntranetException(ErroresEnum.PROJECT_DELIVERY);
             }
         }
 
         if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedido
             if((prPedidos ==null || (prPedidos.isEmpty()))  && (!updatePedidos.isEmpty()) && newPedidos.isEmpty()){
                 log.error("[{}] Un proyecto en estado PrPedido no tiene insertada pedido {}", trid, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
+                throw new IntranetException(ErroresEnum.PROJECT_DELIVERY_NULL);
             }
             if(prPedidos !=null && (!prPedidos.isEmpty()) && (!deletePedidos.isEmpty()) && updatePedidos.isEmpty() && newPedidos.isEmpty()){
                 log.error("[{}] Un proyecto en estado PrPedido tiene pedido pero se le va a borrar y no hay otro insertado para actualizar {}", trid, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecPedidoNoPedido);
+                throw new IntranetException(ErroresEnum.PROJECT_DELIVERY_NULL);
             }
         }
     }
-    public void validateProyectoEstadosAndOfertas(PanelProyectoDTO proyectoDTO,String userLoggedIn) throws IntranetException {
+
+    /**
+     * Valida los estados del proyecto y las ofertas
+     * @param proyectoDTO  proyecto a validar
+     * @param userLoggedIn usuario que realiza la accion
+     * @throws IntranetException
+     */
+    private void validateProyectoEstadosAndOfertas(PanelProyectoDTO proyectoDTO,String userLoggedIn) throws IntranetException {
         List<Ofertas> newOfertas = proyectoDTO.getOfertasNuevas();
         List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
         List<Ofertas> updateOfertas = proyectoDTO.getOfertasEditadas();
@@ -1135,23 +1237,126 @@ public class ProyectoServiceImpl implements ProyectoService {
         if((proyectoDTO.getProyecto().getIdEstadoproyecto()==ACUERDO)){//acuerdo
             if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
                 log.error("[{}] Un proyecto en estado acuerdo no tiene insertada oferta {}", userLoggedIn, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecAcuerdoNoOffer);
+                throw new IntranetException(ErroresEnum.PROJECT_WITH_NO_OFFER);
             }
             if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
                 log.error("[{}] Un proyecto en estado acuerdo tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", userLoggedIn, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecAcuerdoNoOffer);
+                throw new IntranetException(ErroresEnum.PROJECT_WITH_NO_OFFER);
             }
         }
         if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedido
             if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
                 log.error("[{}] Un proyecto en estado PrPedido no tiene insertada oferta {}", userLoggedIn, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
+                throw new IntranetException(ErroresEnum.PROJECT_WITH_OFFER);
             }
             if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
                 log.error("[{}] Un proyecto en estado PrPedido tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", userLoggedIn, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.projecPedidoNoOffer);
+                throw new IntranetException(ErroresEnum.PROJECT_WITH_OFFER);
             }
         }
 
     }
+
+    /**
+     * valida que las fechas de los proyectos hijo y padre concuerden
+     * @param proyecto proyecto a vlaidar
+     * @param esHijo si es hijo
+     * @param padre si es padre
+     * @param userLoggedIn usuario que realiza la acción
+     * @throws IntranetException
+     */
+    private void validateProyectoFechasHijoPadre(PrProyectos proyecto, boolean esHijo, boolean padre,String userLoggedIn) throws IntranetException {
+        if (padre && esHijo && proyecto.getIdProyecto() != 0 && proyecto.getIdProyectoPadre() != 0) {
+            log.error("[{}] Hay un problema con el proyecto Padre - Hijo. Lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.PROJECT_FATHER_SON_VALIDATION);
+        }
+        if (esHijo) {
+            // La fecha de inicio de un proyecto hijo (Cuyo padre no sea el 0) debe ser mayor a la  fecha inicio de su padre
+            if (proyecto.getFechaInicio().before(proyectoRepo.findProyectoById(proyecto.getIdProyectoPadre()).getFechaInicio())) {
+                log.error("[{}] La fecha de inicio del  proyecto hijo es menor que la del padre. Lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.PROJECT_FATHER_INITIAL_DATE_BEFORE);
+            }
+        }
+        if (padre) {
+            List<PrProyectos> listaProyectosHijos = proyectoRepo.getProyectosHijosCompletos(proyecto.getIdProyecto());
+            Date greatterDateFechaGarantia = new Date(0);               // Mayor fecha de Garantia entre los hijos
+            Date smallerDateFechaInicio = new Date(64060588800000L);    // Menor fecha de Inicio entre los hijos
+            Date greatterDateFechaFin = new Date(0);// Mayor fecha de Fin entre los hijos
+            for (PrProyectos proyectoAux : listaProyectosHijos) {
+                if (proyectoAux.getFechaGarantia() != null && greatterDateFechaGarantia.before(proyectoAux.getFechaGarantia())) {
+                        greatterDateFechaGarantia = proyectoAux.getFechaGarantia();
+                }
+                if (proyectoAux.getFechaInicio() != null && smallerDateFechaInicio.after(proyectoAux.getFechaInicio())) {
+                        smallerDateFechaInicio = proyectoAux.getFechaInicio();
+                }
+                if (proyectoAux.getFechaFin() != null && greatterDateFechaFin.before(proyectoAux.getFechaFin())) {
+                        greatterDateFechaFin = proyectoAux.getFechaFin();
+                }
+            }
+            if (proyecto.getFechaGarantia().before(greatterDateFechaGarantia)) {
+                log.error("[{}] La fecha de garantía del  proyecto padre es menor a la mayor fecha de garantía de sus hijos. Lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.PROJECT_FATHER_GARANTEE_DATE_SMALLER);
+            }
+            if (proyecto.getFechaFin().before(greatterDateFechaFin)) {
+                log.error("[{}] La fecha de fin del  proyecto padre es menor a la mayor fecha fin de sus hijos. Lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.PROJECT_FATHER_FINAL_DATE_SMALLER);
+            }
+            if (proyecto.getFechaInicio().after(smallerDateFechaInicio)) {
+                log.error("[{}] La fecha de inicio del  proyecto padre es mayor o igual  que la del hijo. Lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.PROJECT_FATHER_FINAL_DATE_SMALLER);
+            }
+        }
+    }
+    /** Se valida el tipo de proyectos para la rentabilidad */
+    /*public void validateTipoProyecto(PanelProyectoDTO proyectoDTO, PrProyectos proyectoBDD) throws  IntranetException{
+        String trid = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}]  - validarTipoProyecto", trid);
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        //Obtenemos si hay datos de rentabilidad para tal proyecto
+        RtEstadosRentabilidad rtEstadosRentabilidad = rtEstadosRentabilidadRepository.getOne(proyectoDTO.getProyecto().getIdProyecto().longValue());
+        if(proyectoBDD != null){
+            if (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
+                    proyectoDTO.getProyecto().getTipoproyecto().getIdTipoProyecto() != 1 && proyectoBDD.getTipoproyecto().getIdTipoProyecto() == 1) {
+                log.error("[{}] Cuando el tipo de proyecto es cliente y hay datos de rentabilidad," +
+                        " exclusivamente puede cambiar el tipo de proyecto a otro Administración {}", trid, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.projecTypeClientWithRentData);
+            }
+            //En el caso de que Admin camnbie de Cliente a Interno o Inversión se deben eliminar los datos de rentabilidad
+            if(empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")) && rtEstadosRentabilidad != null &&
+                    proyectoDTO.getProyecto().getTipoproyecto().getIdTipoProyecto() != 1 && proyectoBDD.getTipoproyecto().getIdTipoProyecto() == 1){
+//                rentabilidadService.deleteRentabilidad(proyectoDTO.getProyecto().getIdProyecto());
+            }
+        }
+    }*/
+
+    /** Metodo para validar que el RT del proyecto no tenga vacaciones para validar del proyecto en el caso de que
+     * modifique fecha fin o RT del propio proyecto*/
+    // public void validateVacacionesProyecto(PanelProyectoDTO proyectoDTO) throws Exception{
+//        String trid = SecurityUtils.getCurrentUserLogin();
+//        log.debug("[{}] Validando vacaciones para el proyecto [{}]",trid, proyectoDTO);
+//
+//        Proyecto proyectoEnBDD = proyectoRepo.findById(proyectoDTO.getProyecto().getId()).orElse(null);
+//
+//        //Se obtienen la vacaiones que tiene pendiente de validar el Responsable Técnico del proyecto
+//        ResponseEntity<List<Auxiliar>> vacacionesPorValidar =  peticionesVacacionesController.getEmpleadoVac(proyectoEnBDD.getEmpresponsable().getId());
+//
+//        //Variable auxiliar que será true en el caso de que haya validaciones de vacaciones pendientes para el proyecto que
+//        // se estaá guardando
+//        boolean vacacionesPendientesDeProyecto = false;
+//
+//        //Se localizan las validaciones pendientes para el proyecto actual
+//        for(Auxiliar aux : vacacionesPorValidar.getBody()){
+//            long idProyectoVacaciones = Long.parseLong(aux.getCampo2());
+//            if(idProyectoVacaciones == proyectoDTO.getProyecto().getId()){
+//                vacacionesPendientesDeProyecto = true;
+//            }
+//        }
+//        // No se permite guardar el proyecto en el caso de que existan validaciones pendientes, y se haya modificado
+//        // el Responsable Técnico y/o la fecha fin
+//        if(vacacionesPendientesDeProyecto && ( (!proyectoEnBDD.getEmpresponsable().getId().equals(proyectoDTO.getProyecto().getEmpresponsable().getId())) ||
+//                (! DateUtils.isSameDay(proyectoEnBDD.getFfin(),proyectoDTO.getProyecto().getFfin())) )){
+//            log.error("[{}] Vacaciones pendientes de validar. Lanzando {}", trid, IntranetException.class.getSimpleName());
+//            throw new IntranetException(ErroresEnum.projecChangeRTValidation);
+//        }
+    //   }
 }
