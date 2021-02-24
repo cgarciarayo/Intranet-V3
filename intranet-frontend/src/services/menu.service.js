@@ -21,7 +21,7 @@ function navBar () {
 function userLogeado () {
   return AXIOS({
     method: 'get',
-    url: 'api/empleados/logeado',
+    url: 'api/empleados/loggedIn',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

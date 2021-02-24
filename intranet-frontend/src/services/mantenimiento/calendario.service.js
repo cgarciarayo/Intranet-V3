@@ -44,7 +44,7 @@ function addJornada (jornada) {
         url: '/api/calendarioJornada',
         // params: {}
         data: JSON.stringify(jornada),
-            // JSON.stringify({ fechaInicio: jornada.fechaInicio, fechaFin: jornada.fechaFin,
+            // JSON.stringify({ mesInicio: jornada.mesInicio, fechaFin: jornada.fechaFin,
             // nombre: jornada.nombre, idOficina: jornada.idOficina, numeroHoras: jornada.numeroHoras }),
         headers: {
             'Content-Type': 'application/json',

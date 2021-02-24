@@ -23,6 +23,10 @@ public interface RtEjecucionesRepository extends JpaRepository<RtEjecuciones, In
     @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto ")
     List<RtEjecuciones> getDatosEjecucionByIdProyecto(@Param("idProyecto") int idProyecto);
 
+    @Query(value = "SELECT count(r) > 0 FROM RtEjecuciones r " +
+            "WHERE r.idProyecto = :idProyecto AND r.idTipoCalculoRentabilidad = :idTipoCalculoRentabilidad AND r.mes = :fMes")
+    boolean datoEjecucionExist(@Param("idProyecto") int idProyecto, @Param("idTipoCalculoRentabilidad") int idTipoCalculoRentabilidad, @Param("fMes") Date fMes);
+
     //Insertar nuevo valor
     @Modifying
     @Query(nativeQuery = true, value = "INSERT INTO RtEjecuciones re (re.idProyecto, re.idTipoCalculoRentabilidad, " +

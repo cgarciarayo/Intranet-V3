@@ -20,6 +20,7 @@
           </template>
 
         <v-tabs-items v-model="tabs">
+<!--          Pestaña de Datos del Proyecto-->
           <v-tab-item>
             <v-card flat>
               <v-card-text>
@@ -326,6 +327,7 @@
               </v-card-text>
             </v-card>
           </v-tab-item>
+<!--      Pestaña de Responsables-->
           <v-tab-item>
             <v-card flat>
               <v-card-text>
@@ -453,6 +455,7 @@
               </v-card-actions>
             </v-card>
           </v-tab-item>
+<!--          Pestaña de Equipo de Trabajo-->
           <v-tab-item>
             <v-card flat>
               <v-card-text>
@@ -546,76 +549,14 @@
               </v-card-actions>
             </v-card>
           </v-tab-item>
-          <v-tab-item>
-            <v-card flat>
-              <v-card-text>
-                <v-container>
-                  <v-divider class="my-3"></v-divider>
-                  <h3>{{ $t('tCostEffectivenessState') }}</h3>
-                  <v-row>
-                    <v-col cols="12" md="4">
-                      <v-text-field
-                          v-model="offers.valor"
-                          class="mr-4"
-                          :label="$t('lOfferValue')"
-                          :rules="[rules.required]"
-                          append-icon="mdi-currency-eur"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col cols="12" md="4">
-                      <v-text-field
-                          v-model="offers.valor"
-                          class="mr-4"
-                          :label="$t('lOfferValue')"
-                          :rules="[rules.required]"
-                          append-icon="mdi-percent-outline"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col cols="12" md="4">
-                      <v-text-field
-                          v-model="offers.valor"
-                          class="mr-4"
-                          :label="$t('lOfferValue')"
-                          :rules="[rules.required]"
-                          append-icon="mdi-percent-outline"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                  <v-col cols="12" md="6" align="center">
-                    <v-card
-                        class="mx-auto"
-                        max-width="344"
-                    >
-                      <v-card-text>
-                        <div>{{ $t('lTotalCostEffectiveness') }}</div>
-                        <p class="display-1 text--primary">
-                          {{element.lenght}} %
-                        </p>
-                      </v-card-text>
-                    </v-card>
-                  </v-col>
-
-                  <v-spacer></v-spacer>
-                  <v-divider class="my-3"></v-divider>
-                  <v-row>
-                    <h3>{{ $t('tEjecutionData') }}</h3>
-                    <v-spacer></v-spacer>
-                    <v-spacer></v-spacer>
-                  </v-row>
-                </v-container>
-              </v-card-text>
-              <v-card-actions>
-                  <v-btn color="secondary">
-                    {{ $t('bCancel')}}
-                  </v-btn>
-                  <v-spacer></v-spacer>
-                  <v-spacer></v-spacer>
-                  <v-btn color="primary" >
-                    {{ $t('bSave') }}
-                  </v-btn>
-              </v-card-actions>
-            </v-card>
+<!--          Pestaña de Rentabilidad-->
+          <v-tab-item >
+            <rentabilidad
+              :tab-item-rentabilidad="true"
+              :estado-proyecto="element"
+            />
           </v-tab-item>
+<!--          Pestaña de Documentación-->
           <v-tab-item>
             <v-card flat>
               <v-card-text>
@@ -808,10 +749,14 @@ import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {tiposProyectosService} from "@/services/mantenimiento/tipoProyectos.service";
 import {tipoDesarrolloService} from "@/services/mantenimiento/tiposDesarrollo.service";
 import {rolesService} from "@/services/mantenimiento/roles.service";
+import rentabilidad from "@/components/Proyectos/Rentabilidad";
 
 const originView = 'Proyecto'
 export default {
   name: 'Proyecto',
+  components: {
+    rentabilidad
+  },
   data () {
     return {
       tabs: null,
@@ -889,7 +834,11 @@ export default {
       },
       defaultProject: {
         idProyecto:-1
-      }
+      },
+      fechaFinDialog: false,
+      fechaGarantiaDialog: false,
+      documentation: [],
+      idTipoDesarrollo: '',
     }
   },
   methods: {

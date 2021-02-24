@@ -36,13 +36,38 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                          @Param("rentActualFinal") BigDecimal rentActualFinal,
                          @Param("idCiaUsuarioModi") int idCiaUsuarioModi);
 
-/*
-    //Obtiene el valor oferta dado un proyecto
-    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getValorOferta(@Param("idProyecto") Integer idProyecto);
     @Modifying
     @Query(nativeQuery = true, value = "DELETE FROM RT_ESTADOS_RENTABILIDAD WHERE idProyecto = :idProyecto")
     void deleteEstadosRentabilidad(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto " +
+            "AND r.valorOferta IS NOT NULL")
+    BigDecimal getValorOfertaNotNull(@Param("idProyecto") Integer idProyecto);
+
+    //Obtiene el valor oferta dado un proyecto
+    @Query(value = "SELECT DISTINCT r.proyecto FROM RtEstadosRentabilidad r")
+    List<PrProyectos> getProyectosRent();
+
+    //Obtiene Rentabilidad Actual-Final de los hijos pasando el id del proyecto padre por parametro
+    @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
+            "WHERE r.proyecto.idProyectoPadre = :idPadre")
+    List<RtEstadosRentabilidad> getRtEstadosRentHijos(@Param("idPadre") Integer idPadre);
+
+    //Obtiene el valor oferta dado un proyecto
+    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
+    BigDecimal getValorOferta(@Param("idProyecto") Integer idProyecto);
+
+    //Obtiene el valor oferta dado un proyecto
+    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
+    BigDecimal getValorOfertaPadre(@Param("idProyecto") Integer idProyecto);
+
+    //Obtiene la rentabilidad inicial dado un proyecto
+    @Query(value = "SELECT r.rentabilidadInicial FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
+    BigDecimal getRentabilidadInicialByIdProyecto(@Param("idProyecto") Integer idProyecto);
+
+
+
+/*
     //Comentario
     @Modifying
     @Query(value = "UPDATE RtEstadosRentabilidad r SET r.valorOferta= :valOfer," +
@@ -59,13 +84,6 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.rentabilidadInicial, r.rentabilidadActualFinal FROM RtEstadosRentabilidad r ")
     List<RtEstadosRentabilidad> proyectosRentabilidadGetAll();
 
-    //Obtiene el valor oferta dado un proyecto
-    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getValorOfertaPadre(@Param("idProyecto") Integer idProyecto);
-
-    //Obtiene la rentabilidad inicial dado un proyecto
-    @Query(value = "SELECT r.rentabilidadInicial FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getRentabilidadInicial(@Param("idProyecto") Integer idProyecto);
 
     //Obtiene Rentabilidad Actual-Final de los hijos pasando el id del proyecto padre por parametro
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r " +
@@ -73,13 +91,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     List<RtEstadosRentabilidad> getRtEstadosRentHijos(@Param("idPadre") Integer idPadre);
 
 
-    @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto " +
-            "AND r.valorOferta IS NOT NULL")
-    BigDecimal getValorOfertaNotNull(@Param("idProyecto") Integer idProyecto);
 
-    //Obtiene el valor oferta dado un proyecto
-    @Query(value = "SELECT DISTINCT r.proyecto FROM RtEstadosRentabilidad r")
-    List<PrProyectos> getProyectosRent();
 
     @Query(value = "SELECT r FROM RtEstadosRentabilidad r")
     List<RtEstadosRentabilidad> getEstadosRent();

@@ -66,7 +66,6 @@
                       <v-spacer></v-spacer>
                         <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
                         <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                      <v-spacer></v-spacer>
                     </v-card-actions>
                   </v-card>
                 </v-form>

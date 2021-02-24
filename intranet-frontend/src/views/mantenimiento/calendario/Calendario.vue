@@ -51,6 +51,7 @@
                   item-text="nombre"
                   item-value="color"
                   :label="$t('lDay')"
+                  @change="disabledNumeroHoras()"
                   return-object
                   outlined
                   single-line
@@ -65,6 +66,7 @@
                   class="pt-3"
                   outlined
                   :label="$t('lHours')"
+                  :disabled = "disabledNumHoras"
               >
               </v-text-field>
             </v-col>
@@ -158,15 +160,14 @@
             </v-card>
           </div>
           <v-row>
-            <v-col class="col-6">
+            <v-col class="text-right">
               <v-btn
                   class="ma-5"
+                  color="secondary"
                   @click="quitarSeleccionados"
               >
                 {{ $t('bCancel') }}
               </v-btn>
-            </v-col>
-            <v-col class="col-6 text-right">
               <v-btn
                   class="ma-5 mr-0"
                   color="error"
@@ -209,6 +210,7 @@ export default {
       fechaCaducidad: new Date,
       language: "es",
       numeroHoras: '',
+      disabledNumHoras: false,
       idCalendarioSeleccionado: null,
       editedIndex: -1,
       dialogCaducidad: false,
@@ -593,7 +595,7 @@ export default {
         }
       }
       else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.numeroHoras.length === 0) {
-        //comprobamos que haya un a jornada debajo del dia a insertar
+        //comprobamos que haya una jornada debajo del dia a insertar
         if (this.longitudSeleccion > 1)
           return gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1615'))
         if(this.idCalendarioSeleccionado != null) {
@@ -624,6 +626,15 @@ export default {
           break
         }
       }
+    },
+
+    disabledNumeroHoras(){
+      if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad') {
+        this.disabledNumHoras = true
+        this.numeroHoras = ''
+      }
+      else
+        this.disabledNumHoras = false
     },
 
     saveItemConfirm() {
