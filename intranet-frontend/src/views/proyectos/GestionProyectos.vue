@@ -95,7 +95,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="item.fechaBaja?true:false"
+                    :disabled="!!item.fechaBaja"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -186,11 +186,11 @@ export default {
         page:1,
         itemsPerPage:20,
         totalItems:0,
-        sortBy:['proyecto.id'],
+        sortBy:['proyecto.idProyecto'],
         sortDesc:[false],
-        sorting: 'proyecto.id' + ',' + 'asc'
+        sorting: 'proyecto.idProyecto' + ',' + 'asc'
       },
-      sortBy:'proyecto.id',
+      sortBy:'proyecto.idProyecto',
       sortDesc:false,
       elements: [],
       filterActive: true,
@@ -205,13 +205,13 @@ export default {
       assignEUSearch: '',
       editedItem: {
         proyecto:{
-          id:-1
+          idProyecto:-1
         }
       },
       headers: [
         { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%'  },
         { text: this.$t('lName'), value: 'proyecto.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCodeFather'), value: 'proyecto.idProyectoPadre', align: 'center', sortable: true, filterable: true, width: '5%' },
+        { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%' },
         { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'center', sortable: true, filterable: true, width: '7,5%' },
         { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'center', sortable: true, filterable: true, width: '7,5%' },
         { text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'center', sortable: true, filterable: true, width: '7,5%' },
@@ -237,23 +237,22 @@ export default {
   },
   methods: {
     addItem () {
-      this.editItem(this.editedItem)
-      console.log(this.selectedFilterOption)
     },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      let idProyectoEdit=this.editedItem.proyecto.id.toString();
+      let idProyectoEdit=this.editedItem.proyecto.idProyecto.toString();
       this.$router.push({name: 'proyecto', params: { idProyecto: idProyectoEdit}});
     },
     getProjects () {
       this.elements = []
       this.sorting ()
-      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption)
+      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption,this.selectedEU)
           .then((response) => {
             this.elements = response.data
             // Paginacion
             this.options.totalItems=parseInt(response.headers["x-total-count"])
+            console.log("datos")
             console.log(this.elements)
           })
           .catch((error) => {
@@ -265,8 +264,9 @@ export default {
     getFilterOptions () {
       rolesService.getFilterOptionsForRoles()
       .then((response) => {
-            console.log(response.data)
             this.filterOptions = this.transformFilterOptions (response.data);
+            console.log("opciones de filtrado")
+            console.log(this.filterOptions)
           })
           .catch((error) => {
             console.log(error)
@@ -281,16 +281,12 @@ export default {
         option.value = record
         filterOptions.push(option)
       }
-      console.log(filterOptions)
       return filterOptions
     },
     getEU () {
-      console.log('Llamada a getEU')
       this.elements = []
       unidadesEjecucionService.getEU(false)
         .then((response) => {
-          console.log('Respuesta de getEU')
-          console.log(response)
           this.elementsEU = response.data
         })
         .catch((error) => {
@@ -312,12 +308,12 @@ export default {
     },
     assignIdEU(){
       this.dialogEUSelector = false; 
-      console.log(this.selectedEU);
-      this.selectedEUIds = []
       for (let executionUnit of this.selectedEU){
         this.selectedEUIds.push(executionUnit.idUnidadEjecucion)
       }
+      console.log("Unidades de ejecucion seleccionadas")
       console.log(this.selectedEUIds)
+      this.getProjects()
     },
     assignEUFromList(){
       this.dialogEUSelector = true
@@ -339,6 +335,7 @@ export default {
           }
         }
       }
+      console.log("Unidades de ejecucion elegidas")
       console.log(this.selectedEU)
     },
     toggleFilterCheckbox () {

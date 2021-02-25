@@ -6,11 +6,11 @@ export const gestionProyectosService = {
 }
 
 // executes the request to get all contacts
-function retrieveProjects (filterActive,search,pagination,rol) {
+function retrieveProjects (filterActive,search,pagination,rol,selectedEU) {
     return AXIOS({
         method: 'get',
         url: '/api/gestionProyectos/getProyectosPageable',
-        params: {page:pagination.page,size:pagination.itemsPerPage,sort:pagination.sorting, activos: filterActive,userTextFilter:search,rol:rol },
+        params: {page:pagination.page,size:pagination.itemsPerPage,sort:pagination.sorting, activos: filterActive,userTextFilter:search,rol:rol, unidadesEjecucionElegidas:selectedEU },
         headers: {
             'Access-Control-Allow-Origin': '*',
             'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, PUT, PATCH, DELETE',

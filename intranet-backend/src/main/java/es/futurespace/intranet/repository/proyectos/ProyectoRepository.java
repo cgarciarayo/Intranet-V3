@@ -1,10 +1,9 @@
 package es.futurespace.intranet.repository.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
@@ -12,9 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.awt.*;
 import java.sql.Date;
-import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -93,10 +90,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
 
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = 0")
-    public PrProyectos getProyecto0();
+    PrProyectos getProyecto0();
 
     @Query(value = "SELECT ep.estadoproyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
-    public Integer getIdEstadosProyecto(@Param("idEstadoProyecto") Integer idProyecto);
+    Integer getIdEstadosProyecto(@Param("idEstadoProyecto") Integer idProyecto);
 
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -111,89 +108,94 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
                                                                    @Param("fechaFin")Date fechaFin,
                                                                    @Param("idsUnidadesEjecucion")List<Integer> idsUnidadesEjecucion);
 //////////////////////////////////////////////////GESTION DE PROYECTOS\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    //@Query(value="SELECT p FROM PrProyectos p")
-    //Page<PrProyectos> getAllProyects(PageRequest pageRequest);
 
-    @Query(value="SELECT COUNT(p) FROM PrProyectos p")
-    Integer getNumberOfAllProjects();
 
-    @Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,p.idCliente,p.idProyectoPadre," +
-            "p.fechaGarantia,p.idEstadoProyecto,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p WHERE (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+
+    @Query(value="SELECT p FROM PrProyectos p " +
+            "WHERE (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
             "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6 ")
-    List<PanelProyectoDTO> getAllProyectsActive(PageRequest pageRequest);
+    Page<PrProyectos> getAllProyectsActive(PageRequest pageRequest);
 
-    @Query(value="SELECT COUNT(p) FROM PrProyectos p  WHERE (p.fechaGarantia IS NULL AND p.fechaFin >= current_date)" +
-            " OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
-            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
-    Integer getNumberOfAllProjectsActive();
+    @Query(value="SELECT p FROM PrProyectos p WHERE  p.idResponsablePR= :idResponsablePR ")
+    Page<PrProyectos> getAllProyectsFromPRResponsable(@Param("idResponsablePR") Integer idResponsablePR,Pageable pageable);
 
-    /*@Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.idEstadoProyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idResponsablePR= :idResponsablePR ")
-    List<Object[]> getAllProyectsFromPRResponsable(@Param("idResponsablePR") Integer idResponsablePR,PageRequest pageRequest);
-
-    @Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.estadoproyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idResponsablePR= :idResponsablePR " +
+    @Query(value="SELECT p FROM PrProyectos p " +
+            "WHERE p.idResponsablePR= :idResponsablePR " +
             "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
             "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
-    List<Object[]> getAllProyectsFromPRResponsableActive(@Param("idResponsablePR") Integer idResponsablePR, PageRequest pageRequest);
+    Page<PrProyectos> getAllProyectsFromPRResponsableActive(@Param("idResponsablePR") Integer idResponsablePR, Pageable pageable);
 
-    @Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.estadoproyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idResponsableCM= :idResponsableCM ")
-    List<Object[]> getAllProyectsFromCMResponsable(@Param("idResponsableCM") Integer idResponsableCM, PageRequest pageRequest);
 
-    @Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.estadoproyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idResponsableCM= :idResponsableCM "+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idResponsableCM= :idResponsableCM ")
+    Page<PrProyectos> getAllProyectsFromCMResponsable(@Param("idResponsableCM") Integer idResponsableCM, Pageable pageable);
+
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idResponsableCM= :idResponsableCM "+
             "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
             "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
-    List<Object[]> getAllProyectsFromCMResponsableActive(@Param("idResponsableCM") Integer idResponsableCM, PageRequest pageRequest);
+    Page<PrProyectos> getAllProyectsFromCMResponsableActive(@Param("idResponsableCM") Integer idResponsableCM,Pageable pageable);
 
-    @Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.estadoproyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idResponsableCM= :idResponsableCM " +
-            "AND P.idResponsablePR = :idResponsablePR")
-    List<Object[]> getAllProyectsFromCMPRResponsable(@Param("idResponsableCM") Integer idResponsableCM,@Param("idResponsablePR") Integer idResponsablePR, PageRequest pageRequest);
 
-    @Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.estadoproyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idResponsableCM= :idResponsableCM " +
-            "AND P.idResponsablePR = :idResponsablePR" +
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idResponsableCM= :idResponsableCM AND p.idResponsablePR = :idResponsablePR")
+    Page<PrProyectos> getAllProyectsFromCMPRResponsable(@Param("idResponsableCM") Integer idResponsableCM,@Param("idResponsablePR") Integer idResponsablePR, Pageable pageable);
+
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idResponsableCM= :idResponsableCM " +
+            "AND p.idResponsablePR = :idResponsablePR AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) " +
+            "OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Page<PrProyectos> getAllProyectsFromCMPRResponsableActive(@Param("idResponsableCM") Integer idResponsableCM,@Param("idResponsablePR") Integer idResponsablePR,Pageable pageable);
+
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN(:idUnidadEjecucion) ")
+    Page<PrProyectos> getAllProyectsFromEU (@Param("idUnidadEjecucion") List<Integer> idunidadEjecucion, Pageable pageable);
+
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN(:idUnidadEjecucion) "+
             "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
             "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
-    List<Object[]> getAllProyectsFromCMPRResponsableActive(@Param("idResponsableCM") Integer idResponsableCM,@Param("idResponsablePR") Integer idResponsablePR, PageRequest pageRequest);
+    Page<PrProyectos> getAllProyectsFromEUActive(@Param("idUnidadEjecucion") List<Integer> idunidadEjecucion, Pageable pageable);
 
-     */
-    /*@Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.idEstadoProyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idUnidadEjecucion IN(:idUnidadEjecucion) ")
-    List<Object[]> getAllProyectsFromEU (@Param("idUnidadEjecucion") List<Integer> idunidadEjecucion, PageRequest pageRequest);
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idCliente IN(:idsCliente)")
+    Page<PrProyectos> getAllProjectFromidCliente(@Param("idsCliente")List<Integer> idsCliente,Pageable pageable);
 
-    @Query(value="SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre,p.fechaGarantia,p.idEstadoProyecto, " +
-            "ep.nombre,p.idResponsablePR,p.idResponsableCM" +
-            " FROM PrProyectos p,CltClientes c,CtEstadosProyecto ep " +
-            "WHERE p.idCliente = c.idCliente AND p.idEstadoProyecto= ep.idEstadosProyecto " +
-            "AND p.idUnidadEjecucion IN(:idUnidadEjecucion) "+
+
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idCliente IN(:idsCliente)" +
             "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
             "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
-    List<Object[]> getAllProyectsFromEUActive(@Param("idUnidadEjecucion") List<Integer> idunidadEjecucion, PageRequest pageRequest);*/
+    Page<PrProyectos> getAllProjectFromidClienteActive(@Param("idsCliente")List<Integer> idsCliente,Pageable pageable);
+
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idCliente IN( SELECT cl.idCliente FROM CltClientes cl WHERE cl.idCiaEmpleadoTAM =:idCiaTAM)")
+    Page<PrProyectos> getAllProjectsByTAM(@Param("idCiaTAM") Integer idCiaTAM,Pageable pageable);
+
+
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idCliente IN( SELECT cl.idCliente FROM CltClientes cl WHERE cl.idCiaEmpleadoTAM =:idCiaTAM)"+
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Page<PrProyectos> getAllProjectsByTAMActive(@Param("idCiaTAM") Integer idCiaTAM,Pageable pageable);
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM)")
+    Page<PrProyectos> getAllProjectsByProductManager(@Param("idCiaPM") Integer idCiaPM,Pageable pageable);
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM)"+
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Page<PrProyectos> getAllProjectsByProductManagerActive(@Param("idCiaPM") Integer idCiaPM,Pageable pageable);
+
+   @Query(value="SELECT p FROM PrProyectos p " +
+            "WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM) " +
+            "AND p.idCliente IN(:idsCliente)")
+    Page<PrProyectos> getAllProjectsByProductManagerAndClient(@Param("idCiaPM") Integer idCiaPM,@Param("idsCliente") List<Integer> idsCliente,Pageable pageablet);
+
+    @Query(value="SELECT p FROM PrProyectos p " +
+            "WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM) " +
+            "AND p.idCliente IN(:idsCliente)"+
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Page<PrProyectos> getAllProjectsByProductManagerActiveAndClient(@Param("idCiaPM") Integer idCiaPM,@Param("idsCliente") List<Integer> idsCliente, Pageable pageable);
+
     @Query(value="SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
@@ -202,5 +204,6 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
 
     @Query(value="SELECT COUNT(p) FROM PrPedido p WHERE p.idProyecto =:idProyecto")
     Integer checkDelivery(@Param("idProyecto") Integer idProyecto);
+
 }
 
