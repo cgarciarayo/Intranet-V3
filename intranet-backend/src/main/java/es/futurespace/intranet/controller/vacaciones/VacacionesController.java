@@ -56,12 +56,12 @@ public class VacacionesController {
     ////////////////////////////////////////////////SOLICITUDES/////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
-     * GET  /vacaciones/calendario: Devuelve lista de peticiones vacaciones del usuario logeado.
+     * GET  /vacaciones/calendario
+     * Devuelve el calendario correspondiente al usuario logueado
      * @return
-     *  - ResponseEntity con status 201 (Created) y body con lista de peticiones de vacaciones,
+     *  - ResponseEntity con status 201 (Created) y body con CalendarioDTO,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el CalendarioDTO
      */
     @GetMapping(value = "/vacaciones/calendario",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -100,16 +100,16 @@ public class VacacionesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
-     * GET  /peticionesVacaciones: Devuelve lista de peticiones vacaciones del usuario logeado.
+     * GET  /vacaciones/solicitud
+     * Devuelve lista de solicitudes de vacaciones correspondientes al usuario logueado.
      * @return
-     *  - ResponseEntity con status 201 (Created) y body con lista de peticiones de vacaciones,
+     *  - ResponseEntity con status 201 (Created) y body con List<VcSolicitudesVacaciones>,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @GetMapping(value = "/vacaciones/solicitud",
@@ -148,36 +148,36 @@ public class VacacionesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
-     * POST  /peticionesVacaciones:
+     * POST  /vacaciones/solicitud
+     * Guarda las solicitudes de la lista de solicitudes de vacaciones
      * @return
-     *  - ResponseEntity con status 201 (Created) ,
+     *  - ResponseEntity con status 201 (Created) Si se pudieron crear las solicitudes y guardarlas,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error)
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron crear las solicitudes
      */
     @PostMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcSolicitudesVacaciones>> createVacationRequests(@RequestBody List<VcSolicitudesVacaciones> peticionesVacaciones) {
+    public ResponseEntity<List<VcSolicitudesVacaciones>> createVacationRequests(@RequestBody List<VcSolicitudesVacaciones> solicitudesVacaciones) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        Integer userIdOficina = SecurityUtils.getCurrentUser().getIdOficina();
+        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
 
         try{
             log.info("[{}] {} - Create {} vacation requests",
-                    userLogin, RequestMethod.POST, peticionesVacaciones.size());
+                    userLogin, RequestMethod.POST, solicitudesVacaciones.size());
 
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(userUidCia, userIdOficina, peticionesVacaciones);
+            List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(userUidCia, userIdOffice, solicitudesVacaciones);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -199,7 +199,7 @@ public class VacacionesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -208,7 +208,6 @@ public class VacacionesController {
      * @return
      *  - ResponseEntity con status 201 (Created) ,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error)
      */
     @PutMapping(value = "/vacaciones/solicitud/{idSolicitudVacaciones}",
@@ -216,7 +215,6 @@ public class VacacionesController {
     public ResponseEntity<VcSolicitudesVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         try{
             log.info("[{}] {} - Canceling vacation request with id: {}",
                     userLogin,
@@ -250,7 +248,7 @@ public class VacacionesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 

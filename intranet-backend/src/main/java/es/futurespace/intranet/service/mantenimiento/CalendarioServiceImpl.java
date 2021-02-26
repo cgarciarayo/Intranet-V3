@@ -150,21 +150,16 @@ public class CalendarioServiceImpl implements CalendarioService{
 
     /**
      * Devuelve la fecha de caducidad de las vacaciones de la oficina dada por su id
-     * @param idOficina
-     * @return java.util.Date Fecha de caducidad de las vacaciones
-     * @throws IntranetException OFFICE_ID_NULL
+     * @param idOficina identificador de la oficina
+     * @return java.util.Date Fecha de caducidad de las vacaciones asociadas a la oficina
+     * @throws IntranetException INVALID_OFFICE
      */
     @Override
     public java.sql.Date getFechaCaducidad(Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            if(idOficina == null){ // TODO: chek also that idOficina exist, throw OFFICE_ID_NOT_FOUND if not exist
-                log.error("[{}] Office with id: {} not found. Throwing {}",
-                        userLoggedIn, idOficina, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
-            }
-
+            validateIdOficina(idOficina,userLoggedIn);
             return calendarioRepository.getFechaCaducidad(idOficina);
         }
         catch (Exception e){
@@ -407,9 +402,9 @@ public class CalendarioServiceImpl implements CalendarioService{
 
     private void validateIdOficina(Integer idOficina, String userLoggedIn) throws IntranetException {
         if (idOficina == null){
-            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
+            log.error("[{}] Id de oficina null. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_WORKDAY);
+            throw new IntranetException(ErroresEnum.INVALID_OFFICE);
         }
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 
@@ -20,10 +21,10 @@ public interface VacacionesService {
     CalendarioDTO getUserVacationCalendar(Integer idCiaempleado, Integer idOficina) throws IntranetException;
 
     //Metodo que almacena las solicitudes de vacaciones
-    List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> peticionesVacacionesList) throws IntranetException;
+    List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> peticionesVacacionesList) throws IntranetException, MessagingException;
 
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
-    List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado);
+    List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado) throws IntranetException;
 
     //Metodo que elimina una solicitud de vacaciones dada por su idPeticionesVacaciones
     VcSolicitudesVacaciones cancelVacationRequest(Integer idPeticionesVacaciones) throws IntranetException;

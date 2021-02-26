@@ -26,6 +26,8 @@ public enum ErroresEnum {
     EMAIL_NULL("1007","null email"),
     EMAIL_ALREADY_EXISTS("1008","email already exists"),
     INVALID_NAME("1009","invalid name"),
+    NULL_ID("1010","Id is null"),
+
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
     INVALID_PROJECT_CODE("1100", "Código de proyecto no válido"),
@@ -38,11 +40,15 @@ public enum ErroresEnum {
     INVALID_ASSOCIATED_EMPLOYEE_CODE("1107","Código de empleado asociado no válido"),
     INVALID_RT_ID("1108","Código de responsable técnico no válido"),
     INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
+
     //Modulo Vacaciones (1200 - 1299)
     RANGE_PERIOT_NULL("1200","Vacations period queried is null or empty"),
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
     NEGATIVE_VACATION_DAYS("1202", "The number of vacation days cannot be negative"),
     VACATION_DAYS_DATES_MISMATCH("1203", "The difference between resquested vacation dates and used vacation days does not match"),
+    NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
+    INVALID_VACATION_STATE("1205","The vacation state is invalid or do not exist"),
+    NOT_A_WORKDAY("1206", "All the vacation days requested must be workdays"),
 
     //Modulo Proyectos (1300 - 1399)
     INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
@@ -165,6 +171,7 @@ public enum ErroresEnum {
     INVALID_DAY("1610", "Invalid day"),
     INVALID_WORKDAY("1611", "Invalid WorkDay"),
     INVALID_EXPIRATION_DAY("1612", "Invalid Expiration Day"),
+    INVALID_OFFICE("1613", "Invalid office"),
 
     //Clientes (1620 - 1629)
     CLIENT_NOT_FOUND("1620", "Client not found"),
