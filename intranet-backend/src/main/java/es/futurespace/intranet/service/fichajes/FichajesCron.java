@@ -5,17 +5,15 @@ import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 
@@ -25,13 +23,12 @@ public class FichajesCron {
 
     private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static Queue<Long> incioBatch;
     private static final String CORRECTO = "Correcto";
     private static final String INCONGRUENTE = "Incongruente";
     private static final String NO_VALIDO = "No Valido";
 
     @Autowired
-    private GestionSinronizacionTarjetas gestionSinronizacionTarjetas;
+    private GestionSinronizacionTarjetas gestionSincronizacionTarjetas;
 
     @Autowired
     private AcFichajesRepository acFichajesRepository;
@@ -49,97 +46,95 @@ public class FichajesCron {
             this.idTipoConexion = idTipoConexion;
         }
     }
-
-    //TODO: No activar cron hasta que este testeado
-    //@Scheduled(cron = "${batch.datos.sincronizacionFichajes}")
+    //@Scheduled(cron = "15 * * * * ?")
     public void getDatosSincronizacionBatch() {
-        log.info("Inicio de sincronizacion de datos");
-        List<Long> peticionesDiarias = new ArrayList<>();
-
-        // If the batch is empty, we synchronize the timings beginning the day before
-        Calendar fechaSincronizacionDiaria = Calendar.getInstance();
-
-        // Fechas de inicio de semanas que contiene el batch
+        log.info("Comienza la migracion de fichajes diario");
+        List<Long> peticionesDiarias = new ArrayList<Long>();
+        // Semanas para traerse del batch, actualmente se trae la totalidad del dato que se establece en el batch
         // 20 semanas es lo que hay en la base de datos mas reciente (a fecha 13/03/2020)
         // 71 semanas es lo que hay en la base de datos antigua
-        int semanas = incioBatch.size();
-        if (incioBatch.isEmpty()) {
-            fechaSincronizacionDiaria.setTime(new Date(System.currentTimeMillis()));
-            fechaSincronizacionDiaria.set(Calendar.HOUR_OF_DAY, 0);
-            fechaSincronizacionDiaria.set(Calendar.MINUTE, 0);
-            fechaSincronizacionDiaria.set(Calendar.SECOND, 0);
-            fechaSincronizacionDiaria.set(Calendar.MILLISECOND, 0);
-            fechaSincronizacionDiaria.add(Calendar.DAY_OF_WEEK, -1); // Yesterday 00:00
-            peticionesDiarias.add(fechaSincronizacionDiaria.getTimeInMillis());
-        } else { // If there are dates in the batch
-            for (int i = 0; i < semanas; i++) {
-                peticionesDiarias.add(incioBatch.remove());
-            }
-        }
 
-        // Loop to retrieve timings of the employees
-        for (Long fechaInicio : peticionesDiarias) {
-            Calendar fechaInicioCalendar = Calendar.getInstance();
-            fechaInicioCalendar.setTime(new Date(fechaInicio));
-            JSONObject jsonObject;
-            JSONArray jsonArray = null;
+            Calendar diario = Calendar.getInstance();
+            java.util.Date date = new java.util.Date();
+            diario.setTime(date);
+            diario.set(Calendar.HOUR_OF_DAY, 0);
+            diario.set(Calendar.MINUTE, 0);
+            diario.set(Calendar.SECOND, 0);
+            diario.set(Calendar.MILLISECOND, 0);
+            diario.add(Calendar.DAY_OF_WEEK, -1);
+            long fecha = diario.getTimeInMillis();
+            peticionesDiarias.add(fecha);
 
-            // We do the petition
-            ResponseEntity<String> respuestaJson = gestionSinronizacionTarjetas.obtenerFichajes(fechaInicioCalendar);
-            if (respuestaJson.hasBody()) {
-                // We parse the JSON body to a POJO
+
+        // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
+        for (Long fechaPeticion : peticionesDiarias) {
+            log.info("Nos traemos desde el timestamp: " + fechaPeticion);
+            log.info("Pidiendo datos desde la fecha: " + new java.sql.Date(fechaPeticion * 1000));
+
+            //Conseguir los datos de la base de datos de Javi
+            Calendar calendar = Calendar.getInstance();
+            Long fechaBatch = fechaPeticion / 1000L; // Antes habia un 100L y daba fallo
+            calendar.setTime(new java.sql.Date(fechaBatch));
+            ResponseEntity<String> response = gestionSincronizacionTarjetas.obtenerFichajes(calendar);
+
+            Object obj;
+            JSONArray data = null;
+            if (response.getBody() != null) { // Si se ha traido dato, si el dato no existe pero no hay error el array de datos viene vacio
                 try {
-                    jsonObject = (JSONObject) new JSONParser().parse(respuestaJson.getBody());
-                    jsonArray = (JSONArray) jsonObject.get("data");
-                } catch (ParseException parseException) {
-                    errorLog.info("[{}] Error al parsear el json de la Raspberry", FichajesCron.class.getSimpleName());
-                    parseException.printStackTrace();
-                } catch (NullPointerException nullPointerException) {
-                    errorLog.info("[{}] Json recibido de la Raspberry es null", FichajesCron.class.getSimpleName());
-                    nullPointerException.printStackTrace();
+                    obj = new JSONParser().parse(response.getBody());
+                    JSONObject jo = (JSONObject) obj;
+                    data = (JSONArray) jo.get("data");
+                } catch (ParseException e) {
+                    e.printStackTrace();
                 }
+                log.info("Llamada a sincronizar trajetas OK");
 
+                List<AcFichajes> listaTarjetas = new ArrayList<>();
 
-                log.info("[{}] Peticion de los fichajes: {}", FichajesCron.class.getSimpleName(),
-                        respuestaJson.getStatusCode());
-                // Here we create the list in which we store all the timings from the Raspberry
-                List<AcFichajes> listaFichajes = new ArrayList<>();
+                for( Object tarjeta:data){
+                    Long id= (long) Integer.parseInt(((JSONObject) tarjeta).get("id").toString());
+                    int idEmpleado = Integer.parseInt(((JSONObject) tarjeta).get("idEmpleado").toString());
+                    int puerta = Integer.parseInt(((JSONObject) tarjeta).get("puerta").toString());
+                    int success  = 0;
+                    long tiempo = Long.parseLong(((JSONObject) tarjeta).get("ts").toString());
+                    tiempo = tiempo * 1000;
+                    java.util.Date ts = new java.util.Date(tiempo);
 
-                //Loop for the storing of the data
-                for (Object fichaje : jsonArray) {
-                    Integer idFichaje = Integer.parseInt(((JSONObject) fichaje).get("id").toString());
-                    Integer idCiaEmpleado = Integer.parseInt(((JSONObject) fichaje).get("idEmpleado").toString());
-                    Integer idTipoFichaje = Integer.parseInt(((JSONObject) fichaje).get("puerta").toString());
-                    long horaFichajeMiliSeg = Long.parseLong(((JSONObject) fichaje).get("ts").toString());
-                    Date horaFichaje = new Date(horaFichajeMiliSeg);
-                    String tarjeta = null;
-                    if (((org.json.simple.JSONObject) fichaje).get("card") != null) {
-                        tarjeta = (String) ((JSONObject) fichaje).get("card");
+                    String card = null;
+                    if(((JSONObject) tarjeta).get("card") != null){
+                        card = (String) ((JSONObject) tarjeta).get("card");
                     }
-
-                    // The data retrieved is from the Madrid office
-                    Integer idProcedencia = ProcedenciaEnum.MADRID.getIdProcedencia();
-
-                    //We create the timing with the retrieved data and store it
-                    AcFichajes acFichaje = new AcFichajes(idFichaje, idCiaEmpleado, tarjeta, horaFichaje,
-                            new AcTipoProcedencia(idProcedencia, "Madrid"), new AcTipoFichaje(idTipoFichaje));
-                    listaFichajes.add(acFichaje);
+                    //String procedencia= "Madrid";
+                    AcFichajes fichaje= new AcFichajes();
+                    fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.MADRID.getIdProcedencia()));
+                    fichaje.setAcTipoFichaje(new AcTipoFichaje(puerta));
+                    fichaje.setHoraFichaje(ts);
+                    fichaje.setIdCiaUsuario(idEmpleado);
+                    fichaje.setTarjeta(card);
+                    listaTarjetas.add(fichaje);
                 }
-                if (!listaFichajes.isEmpty()) {
-                    log.info("[{}] Guardando {} fichajes", FichajesCron.class.getSimpleName(), listaFichajes.size());
-                    acFichajesRepository.saveAll(listaFichajes);
-                } else {
-                    log.info("[{}] Peticion sin fichajes", FichajesCron.class.getSimpleName());
+
+
+                if (!listaTarjetas.isEmpty()) {
+                    log.info("Llamamos al guardado en base de datos");
+                    //Guardar esos datos en la base de datos
+                    for (AcFichajes at : listaTarjetas) {
+                        acFichajesRepository.save(at);
+                    }
+                    log.info("Guardado en base de datos OK");
+
+                } else{
+                    log.info("La peticion con TS: " + fechaPeticion + " no ha fallado pero no ha traido dato");
                 }
             } else {
-                errorLog.info("[{}] Respuesta de la peticion sin cuerpo", FichajesCron.class.getSimpleName());
+                log.info("La peticion con TS: " + fechaPeticion + " Ha fallado, servidor caido u otro fallo");
             }
+            // End
         }
-        log.info("[{}] {} peticiones a la Raspberry completadas", FichajesCron.class.getSimpleName(), peticionesDiarias.size());
-
+        log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");
     }
 
-    @Scheduled(cron = "${fichajeCalculoHorasTotal}")
+    //@Scheduled(cron = "${fichajeCalculoHorasTotal}")
     public void fichajescalculoHorasTotal() {
         log.info("[{}] Inicio de calculo de horas totales de los fichajes traidos ayer",
                 FichajesCron.class.getSimpleName());

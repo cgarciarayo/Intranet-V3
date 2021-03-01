@@ -35,27 +35,32 @@ public class GestionSinronizacionTarjetas {
     private RestTemplate restTemplate;
 
     public ResponseEntity<String> obtenerFichajes(Calendar fechaInicio) {
-        String uri;
+        String uri = "";
         Long date = (fechaInicio.getTime().getTime());
-        String params = "{ \"ts\" : " + date + " }";
-        String paramsMD5 = getMd5(params);
+        String params = "{ \"ts\" : "+date+" }";
+        String paramsMD5=getMd5(params);
 
-        try {
-            uri = env.getProperty("AccessControll.madrid") + "/logAccesoNoDelete";
+        try{
+            RestTemplate rest = new RestTemplate();
+            //            uri = "http://192.168.10.57:8888/logAcceso";
+            uri =  env.getProperty("AccessControll.madrid") + "/logAccesoNoDelete";
+
             String intracrypt = encryptSign(paramsMD5);
+            String depc = decryptSign(intracrypt);
+            //String depc = decryptSign(intracrypt);
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
-            ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + date, HttpMethod.POST, new HttpEntity<>(params), String.class);
+            ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ date,HttpMethod.POST, new HttpEntity<>(params),String.class);
             log.info("El codigo de estado de la comunicación ha sido el :" + response.getStatusCode().value());
             return response;
 
-        } catch (Exception ex) {
+        }catch (Exception ex){
             log.info("Error al pedir los datos de fichajes " + ex);
         }
         return new ResponseEntity<String>(HttpStatus.BAD_REQUEST);
     }
 
-    private String encryptSign(String text) {
+    public String encryptSign(String text) {
         try {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
             text += ":" + new Date().getTime();
@@ -73,6 +78,7 @@ public class GestionSinronizacionTarjetas {
             ex.printStackTrace(System.err);
         }
         return null;
+
     }
 
 
@@ -97,6 +103,23 @@ public class GestionSinronizacionTarjetas {
             return hashtext;
         } catch (NoSuchAlgorithmException e) {
             e.printStackTrace();
+        }
+        return null;
+    }
+    public String decryptSign(String textEncrypt) {
+        try {
+            //Algoritmo para el cifrado
+            Cipher cipher = Cipher.getInstance("AES");
+            //generamos el secrretKey a partir de la clave para poder trabajar con ella
+            Key aeskey = new SecretKeySpec(key.getBytes(), "AES");
+            //descifra el texto
+            cipher.init(Cipher.DECRYPT_MODE, aeskey);
+            //guarda el texto descifrado como byte
+            byte[] bytes = cipher.doFinal(Base64.decodeBase64(textEncrypt));
+            //devuelve el texto descifrado como un string
+            return new String(bytes);
+        } catch (Exception ex) {
+            ex.printStackTrace(System.err);
         }
         return null;
     }

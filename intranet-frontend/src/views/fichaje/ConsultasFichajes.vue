@@ -92,7 +92,7 @@
             type="text"
             :rules="[rules.val.required]"
             readonly
-            append-icon="mdi-briefcase-search"
+            append-icon="mdi-magnify"
             @click="dialogEmpleadoSelector = true"
         >
         </v-text-field>
