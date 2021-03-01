@@ -258,38 +258,38 @@ export default {
       oficinaSeleccionada: '',
       oficinas: [
         {
-          nombre: 'Madrid',
+          nombre: this.$t('tMadrid'),
           id: '1'
         },
         {
-          nombre: 'Cuenca',
+          nombre: this.$t('tCuenca'),
           id: '2'
         }
       ],
       tipoDeDiaSeleccionado: [],
       tipoDeDia: [
         {
-          nombre: 'Jornada Normal',
+          nombre: this.$t('lWorkingScheduleNormal'),
           color: '#E3DAF7'
         },
         {
-          nombre: 'Jornada Intensiva',
+          nombre: this.$t('lWorkingScheduleIntensive'),
           color: '#2ECC71'
         },
         {
-          nombre: 'Jornada Reducida',
+          nombre: this.$t('lWorkingScheduleReduced'),
           color: '#F4D03F',
         },
         {
-          nombre: 'Dia Future',
+          nombre: this.$t('lDayFuture'),
           color: '#5DADE2',
         },
         {
-          nombre: 'Dia Festivo',
+          nombre: this.$t('lDayFestive'),
           color: '#D98880',
         },
         {
-          nombre: 'Caducidad',
+          nombre: this.$t('lExpiration'),
           color: '#546E7A',
         }
       ],
