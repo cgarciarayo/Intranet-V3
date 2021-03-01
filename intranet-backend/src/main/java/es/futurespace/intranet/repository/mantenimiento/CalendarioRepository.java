@@ -90,8 +90,8 @@ public interface CalendarioRepository extends JpaRepository<ClCalendario, Intege
             " OR (:fechaFin BETWEEN c.fechaInicio AND c.fechaFin) " +
             " OR ((c.fechaInicio BETWEEN :fechaInicio AND :fechaFin) AND (c.fechaFin BETWEEN :fechaInicio AND :fechaFin)) ) " +
             " AND c.nombre like 'Dia Future%'")
-    Integer getDiasEnUnIntervalo(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
-                                 @Param("procedencia")Integer procedencia);
+    Integer countDiasEnUnIntervalo(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
+                                   @Param("procedencia")Integer procedencia);
 
     @Query(value = "SELECT c.numeroHoras from ClCalendario c " +
             "WHERE (:fecha between c.fechaInicio AND c.fechaFin) AND (c.idOficina = :idOficina)" +

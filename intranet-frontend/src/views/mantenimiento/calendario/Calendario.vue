@@ -566,7 +566,7 @@ export default {
 
     validateGuardar() {
       if (this.longitudSeleccion === 0){
-        return gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1617'))
+        return gestionarAvisos('warning', this.$t('tErrorAlert'), this.$t('e1617'))
       }
       if ((this.tipoDeDiaSeleccionado.nombre === 'Jornada Normal' ||
           this.tipoDeDiaSeleccionado.nombre === 'Jornada Intensiva' ||
@@ -577,7 +577,7 @@ export default {
           this.guardarJornada()
         }
         else {
-          gestionarAvisos('error', this.$t('tErrorAlert'),
+          gestionarAvisos('warning', this.$t('tErrorAlert'),
               this.$t('e1612'))
         }
       }
@@ -590,24 +590,24 @@ export default {
           this.guardarDias()
         }
         else {
-          gestionarAvisos('error', this.$t('tErrorAlert'),
+          gestionarAvisos('warning', this.$t('tErrorAlert'),
               this.$t('e1613'))
         }
       }
       else if (this.tipoDeDiaSeleccionado.nombre === 'Caducidad' && this.numeroHoras.length === 0) {
         //comprobamos que haya una jornada debajo del dia a insertar
         if (this.longitudSeleccion > 1)
-          return gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1615'))
+          return gestionarAvisos('warning', this.$t('tErrorAlert'), this.$t('e1615'))
         if(this.idCalendarioSeleccionado != null) {
           this.fechaCaducidad = this.diasSeleccionados[this.diasSeleccionados.length - 1].startDate
           this.dialogCaducidad = true
         }
       else {
-          gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1614'))
+          gestionarAvisos('warning', this.$t('tErrorAlert'), this.$t('e1614'))
         }
       }
       else {
-        gestionarAvisos('error', this.$t('tErrorAlert'),
+        gestionarAvisos('warning', this.$t('tErrorAlert'),
             this.$t('e1611'))
       }
     },

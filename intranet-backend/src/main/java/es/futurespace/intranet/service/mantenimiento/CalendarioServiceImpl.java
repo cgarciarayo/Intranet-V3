@@ -144,8 +144,8 @@ public class CalendarioServiceImpl implements CalendarioService{
      */
     // Metodo hecho por dfblanco, hay que cambiarlo para que llame a la cache y esas cosas
     @Override
-    public Integer getDiasFutureEnIntervalo(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idOficina) {
-        return calendarioRepository.getDiasEnUnIntervalo(fechaInicio, fechaFin, idOficina);
+    public Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer idOficina) {
+        return calendarioRepository.countDiasEnUnIntervalo(fechaInicio, fechaFin, idOficina);
     }
 
     /**
