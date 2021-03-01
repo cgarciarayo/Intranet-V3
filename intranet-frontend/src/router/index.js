@@ -36,6 +36,7 @@ import Proyecto from "@/views/proyectos/Proyecto";
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
+import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
 
 Vue.use(VueRouter)
 
@@ -215,44 +216,44 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
         name: 'consultasProyectosAdminRentabilidad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaRentabilidad,
+        meta: { requiresAuth: true, title: i18n.t('tConsultAdminCostEffectiveness') }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosDirectorRentabilidad',
         name: 'consultasProyectosDirectorRentabilidad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaRentabilidad,
+        meta: { requiresAuth: true, title:i18n.t('tConsultDirectorCostEffectiveness') }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableComercialRentabilidad',
         name: 'consultasProyectosResponsableComercialRentabilidad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaRentabilidad,
+        meta: { requiresAuth: true, title:i18n.t('tConsultRcCostEffectiveness')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableTecnicoRentabilidad',
         name: 'consultasProyectosResponsableTecnicoRentabilidad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaRentabilidad,
+        meta: { requiresAuth: true, title:i18n.t('tConsultRtCostEffectiveness')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosPmTamRentabilidad',
         name: 'consultasProyectosPmTamRentabilidad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaRentabilidad,
+        meta: { requiresAuth: true, title:i18n.t('')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
         name: 'consultaRentabilidad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaRentabilidad,
+        meta: { requiresAuth: true, title:i18n.t('tMonthlyIncomeDistribution')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosCalidad',
         name: 'consultasProyectosCalidad',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaRentabilidad,
+        meta: { requiresAuth: true, title: i18n.t('tQuality') }
       },
       {
         path: '/intranet/comunicacion/videos',

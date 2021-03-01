@@ -327,7 +327,7 @@
               </v-card-text>
             </v-card>
           </v-tab-item>
-<!--      Pestaña de Responsables-->
+<!--          Pestaña de Responsables-->
           <v-tab-item>
             <v-card flat>
               <v-card-text>

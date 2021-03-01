@@ -55,37 +55,31 @@
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
         </v-row>
-        <v-row>
-          <v-simple-table
-              class="elevation-1 mt-5"
+        <v-row justify="center">
+          <v-data-table
+              class="elevation-1 mt-5 "
+              :headers="headers"
+              :items="filasEjecucion"
           >
-            <template>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th class="text-center" v-for="mes in headers" :key="mes.index">{{mes.text}}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-
-                </tr>
-              </tbody>
-            </template>
-          </v-simple-table>
+          </v-data-table>
         </v-row>
       </v-container>
     </v-card-text>
 
     <v-card-actions>
-      <v-btn color="secondary">
-        {{ $t('bCancel')}}
-      </v-btn>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-      <v-btn color="primary" >
-        {{ $t('bSave') }}
-      </v-btn>
+      <v-col class="text-right">
+        <v-btn
+            color="secondary"
+        >
+          {{ $t('bCancel') }}
+        </v-btn>
+        <v-btn
+            class="ma-4"
+            color="primary"
+        >
+          {{ $t('bSave') }}
+        </v-btn>
+      </v-col>
     </v-card-actions>
   </v-card>
 </template>
@@ -117,197 +111,44 @@ const currentYear= new Date().getFullYear();
         userLogged: [],
         element: [],
         headers: [],
-        // currentYear: new Date().getFullYear(),
-        meses:[
-          {index: 0, text: currentYear + ' enero'},
-          {index: 1, text: currentYear + ' febrero'},
-          {index: 2, text: currentYear + ' marzo'},
-          {index: 3, text: currentYear + ' abril'},
-          {index: 4, text: currentYear + ' mayo'},
-          {index: 5, text: currentYear + ' junio'},
-          {index: 6, text: currentYear + ' julio'},
-          {index: 7, text: currentYear + ' agosto'},
-          {index: 8, text: currentYear + ' septiembre'},
-          {index: 9, text: currentYear + ' octubre'},
-          {index: 10, text: currentYear + ' noviembre'},
-          {index: 11, text: currentYear + ' diciembre'},
-        ],
         items:[],
 
-        mesInicio: new Date(2021, 0, 1).getMonth(),
-        mesFin: new Date(2021, 4, 31).getMonth(),
-        numeroColumnasEjecucion: 0,
+        primeraFilaEjecucion: {text: ':)', sortable: false},
+        meses:[
+          {index: 0, text: currentYear +  ' enero', sortable: false},
+          {index: 1, text: currentYear + ' febrero', sortable: false},
+          {index: 2, text: currentYear + ' marzo', sortable: false},
+          {index: 3, text: currentYear + ' abril', sortable: false},
+          {index: 4, text: currentYear + ' mayo', sortable: false},
+          {index: 5, text: currentYear + ' junio', sortable: false},
+          {index: 6, text: currentYear + ' julio', sortable: false},
+          {index: 7, text: currentYear + ' agosto', sortable: false},
+          {index: 8, text: currentYear + ' septiembre', sortable: false},
+          {index: 9, text: currentYear + ' octubre', sortable: false},
+          {index: 10, text: currentYear + ' noviembre', sortable: false},
+          {index: 11, text: currentYear + ' diciembre', sortable: false},
+        ],
 
-        filaslEjecucion: [
-            {
-            id: 1,
-            idPosicion:0,
-            name: '% Grado de avance',
-            values: [],
-            columna: vm.dias,
-            ocultar:true,
-            habilitarAdmin:vm.d,
-            mesSiguiente: vm.dE,
-            mostrarAnalistas: true
-          },
-          {
-            id: 2,
-            idPosicion:1,
-            name: 'Distribución Ingresos',
-            values: [],
-            columna: vm.dias,
-            des:true,
-            ocultar:true,
-            modificarAdmin:false,
-            mostrarAnalistas: true
-          },
-          {
-            id: 3,
-            idPosicion:2,
-            name: 'Horas Total',
-            values: [],
-            columna: vm.dias,
-            des:true,
-            modificarAdmin:false,
-            mostrarAnalistas: true
-          },
-          {
-            id: 4,
-            idPosicion:3,
-            name: 'Horas Otros',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            mostrarAnalistas: true
-          },
-          {
-            id: 5,
-            idPosicion:4,
-            name: 'Horas Project Leader',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            mostrarAnalistas: true
-          },
-          {
-            id: 6,
-            idPosicion:5,
-            name: 'Horas Designer',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            mostrarAnalistas: true
-          },
-          {
-            id: 7,
-            idPosicion:6,
-            name: 'Horas Developer',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            mostrarAnalistas: true
-          },
-          {
-            id: 13,
-            idPosicion:7,
-            name: 'Horas Becario',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            mostrarAnalistas: true
-          },
-          {
-            id: 14,
-            idPosicion:8,
-            name: 'Horas Analista de Inteligencia',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            modificarAdmin:true,
-            mostrarAnalistas: vm.projectWithAnalysts.projectWithAnalysts
-          },{
-            id: 15,
-            idPosicion:9,
-            name: 'Horas Analista Junior de Inteligencia',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            modificarAdmin:true,
-            mostrarAnalistas: vm.projectWithAnalysts.projectWithAnalysts
-          },
-          {
-            id: 16,
-            idPosicion:10,
-            name: 'Horas Analista de Datos',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            modificarAdmin:true,
-            mostrarAnalistas: vm.projectWithAnalysts.projectWithAnalysts
-          },
-          {
-            id: 17,
-            idPosicion:11,
-            name: 'Horas Analista Junior de Datos',
-            values: [],
-            columna: vm.dias,
-            habilitarAdmin:vm.dPrueba,
-            mesSiguiente: vm.dPrueba,
-            modificarAdmin:true,
-            mostrarAnalistas: vm.projectWithAnalysts.projectWithAnalysts
-          },
-          {
-            id: 8,
-            idPosicion:12,
-            name: 'Otros Costes',
-            values: [],
-            columna: vm.dias,
-            ocultar:true,
-            habilitarAdmin:vm.d,
-            mesSiguiente: vm.dE,
-            mostrarAnalistas: true
-          },
-          {
-            id: 9,
-            idPosicion:13,
-            name: 'Coste Total',
-            values: [],
-            columna: vm.dias,
-            des:true,
-            ocultar:true,
-            modificarAdmin:false,
-            mostrarAnalistas: true
-          },
-          {
-            id: 10,
-            idPosicion:14,
-            name: 'Margen Bruto',
-            values: [],
-            columna: vm.dias,
-            des:true,
-            ocultar:true,
-            modificarAdmin:false,
-            mostrarAnalistas: true
-          },
-          {
-            id: 11,
-            idPosicion:15,
-            name: '% Rentabilidad',
-            values: [],
-            columna: vm.dias,
-            des:true,
-            ocultar:true,
-            modificarAdmin:false,
-            mostrarAnalistas: true
-          }
+        mesInicio: new Date(2021, 0, 1),//.getMonth(),
+        mesFin: new Date(2021, 4, 31),//.getMonth(),
+
+        filasEjecucion: [
+            {name: '% Grado de avance',},
+            {name: 'Distribución Ingresos',},
+            {name: 'Horas Total',},
+            {name: 'Horas Otros',},
+            {name: 'Horas Project Leader',},
+            {name: 'Horas Designer',},
+            {name: 'Horas Developer',},
+            {name: 'Horas Becario',},
+            {name: 'Horas Analista de Inteligencia',},
+            {name: 'Horas Analista Junior de Inteligencia',},
+            {name: 'Horas Analista de Datos',},
+            {name: 'Horas Analista Junior de Datos',},
+            {name: 'Otros Costes',},
+            {name: 'Coste Total',},
+            {name: 'Margen Bruto',},
+            {name: '% Rentabilidad',}
         ],
       }
     },
@@ -324,29 +165,31 @@ const currentYear= new Date().getFullYear();
         })
       },
       retrieveEstadosRentabilidad() {
-        this.valorOferta = this.proyecto.estadosRentabilidad.valorOferta
-        this.rentMinObjetivo = this.proyecto.estadosRentabilidad.rentabilidadMinimaObjetivo
-        this.rentInicial = this.proyecto.estadosRentabilidad.rentabilidadInicial
-        this.rentActualFinal = this.proyecto.estadosRentabilidad.rentabilidadActualFinal
+        // this.valorOferta = this.proyecto.estadosRentabilidad.valorOferta
+        // this.rentMinObjetivo = this.proyecto.estadosRentabilidad.rentabilidadMinimaObjetivo
+        // this.rentInicial = this.proyecto.estadosRentabilidad.rentabilidadInicial
+        // this.rentActualFinal = this.proyecto.estadosRentabilidad.rentabilidadActualFinal
 
-        console.log(this.proyecto)
+        console.log(this.$props.proyecto)
       },
       retrieveEjecucionesRentabilidad(){
-        this.numeroColumnasEjecucion = this.mesFin - this.mesInicio + 1
-        let i = 0;
-        while(this.meses[i].index <= this.numeroColumnasEjecucion){
-          this.headers.push(this.meses[i])
-          i++
-        }
+        let meses = 0
+        meses = (this.mesFin.getFullYear() - this.mesInicio.getFullYear()) * 12;
+        meses -= this.mesInicio.getMonth();
+        meses += this.mesFin.getMonth();
 
-        console.log(this.headers)
+        let i = 0
+        this.headers.push(this.primeraFilaEjecucion)
+        for (i; i <= meses; i++) {
+          this.headers.push(this.meses[i % 12])
+        }
       },
     },
     computed: {
 
     },
     mounted () {
-      this.retrieveEstadosRentabilidad()
+      // this.retrieveEstadosRentabilidad()
       this.retrieveEjecucionesRentabilidad()
 
     },
