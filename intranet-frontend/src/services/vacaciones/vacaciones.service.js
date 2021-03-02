@@ -4,7 +4,7 @@ export const vacacionesService = {
     saveRequests,
     cancelVacationRequest,
     getRequests,
-    getVacationDays,
+    getUserVacationData,
     getVacationCalendar,
     getValidateByPL,
     getValidateByManager,
@@ -42,10 +42,10 @@ function getRequests () {
     })
 }
 
-function getVacationDays () {
+function getUserVacationData() {
     return AXIOS({
         method: 'get',
-        url: '/api/empleados/diasVacaciones',
+        url: '/api/empleados/loggedIn',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

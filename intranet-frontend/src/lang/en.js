@@ -195,6 +195,7 @@ const messages = {
     lUser: 'User',
     lInvalidCIF: 'Invalid CIF',
     lInvalidContactNumber: 'Invalid contact number',
+    lVacationDaysExplanation: 'Vacation days consumed this year apropos of the sum of all the vacation days availible for the employee',
     lValue: 'Value',
     lVersion:'Version',
     lWarrantyDate:'Warranty Date',
@@ -335,6 +336,18 @@ const messages = {
     bConnect: 'Connect',
     bDisconnect: 'Disconnect',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
+
+    // ====== Módulo Vacaciones (1200 - 1299) ======
+    // Errores back de vacaciones
+
+    // Errores front de vacaciones (no validaciones)
+    e1249: 'There aren`t available vacation days',
+    e1250: 'You can only select dates that are lest than 10 before current date',
+    e1251: 'You can only select dates that are workday',
+    e1252: 'Something went wrong: Requested dates do not match consumed days. ' +
+        'Refresh the page and if the problem persist, please contact with the administrator',
+    e1253: 'There aren`t available vacation days. The available days must be consumed before expiration date',
+
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
     e1402:'Error al mostrar la cuenta del emplead',

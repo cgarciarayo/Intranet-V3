@@ -59,6 +59,8 @@
                             v-bind="attrs"
                             v-on="on"
                             @click="deleteItem(item)"
+                            :disabled="item.estadoVacaciones.estado !== 'Pendiente' &&
+                                        item.estadoVacaciones.estado !== 'Validada'"
                         >
                           mdi-delete
                         </v-icon>
@@ -82,7 +84,7 @@
                     <v-tooltip top>
                       <template v-slot:activator="{ on, attrs }">
                         <v-chip class="ma-2"
-                                :color="colorStatus"
+                                :color="statusColorRenderer(item.estadoVacaciones)"
                                 v-bind="attrs"
                                 v-on="on"
                         >
@@ -175,13 +177,20 @@
               <v-card-title style="font-size:3ex" class="justify-center">
                 <span>{{ $t('tDaysConsumed') }}</span>
               </v-card-title>
-              <v-card-text
-                  style="color:black"
-                  v-show="totalVacationDays>=0 && totalVacationDays>=(presentVacationDays + pastVacationDays)"
-              >
-                <span style="font-size:10ex">{{ totalVacationDays - (presentVacationDays + pastVacationDays) }}</span>
-                <span style="font-size:5ex; color:gray">/{{ totalVacationDays }}</span>
-              </v-card-text>
+              <v-tooltip top :max-width="250">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-card-text
+                      style="color:black"
+                      v-show="totalVacationDays>=0 && totalVacationDays>=(presentVacationDays + pastVacationDays)"
+                      v-bind="attrs"
+                      v-on="on"
+                  >
+                    <span style="font-size:10ex">{{ totalVacationDays - (presentVacationDays + pastVacationDays) }}</span>
+                    <span style="font-size:5ex; color:gray">/{{ totalVacationDays }}</span>
+                  </v-card-text>
+                </template>
+                <span>{{ $t('lVacationDaysExplanation') }}</span>
+              </v-tooltip>
               <v-progress-circular
                   v-show="totalVacationDays<0 || totalVacationDays<(presentVacationDays + pastVacationDays)"
                   justify="center"
@@ -199,7 +208,7 @@
                 <span style="font-size:10ex">{{ pastVacationDays }}</span>
               </v-card-text>
               <v-progress-circular
-                  v-show="totalVacationDays<0"
+                  v-show="pastVacationDays<0"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -215,7 +224,7 @@
                 <span style="font-size:10ex">{{ presentVacationDays }}</span>
               </v-card-text>
               <v-progress-circular
-                  v-show="totalVacationDays<0"
+                  v-show="presentVacationDays<0"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -238,14 +247,23 @@ import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 
+/* Constantes de calendario */
 const EXPIRATION = "Caducidad"
 const FUTURE = "Future"
 const HOLIDAY = "Festivo"
-const PENDING = "Pendiente"
 const SELECTED = "Seleccionado"
 const VALIDATED_ENJOYED = "Validado_Disfrutado"
 const WORKDAY = "Jornada"
 
+/* Constantes estado solicitud */
+const REJECTED = "Rechazada"
+const VALIDATED = "Validada"
+const ENJOYED = "Disfrutada"
+const CANCELLED = "Cancelada"
+const EJOYED_PENDING = "Disfrutada/Pendiente"
+
+/* Constantes comunes */
+const PENDING = "Pendiente"
 const PAST = "Pasado"
 const PRESENT = "Presnte"
 
@@ -261,7 +279,7 @@ export default {
       dataSourceCalendar: [],
       selectedDays: [],
       expirationDate: null,
-      expirationPastDays: true,     // TODO v: obtenerlo de back
+      expirationPastDays: true,
       pastVacationDays: -1,
       presentVacationDays: -1,
       totalPastVacationDays: -1,
@@ -297,7 +315,7 @@ export default {
         { text: this.$t('lStartDate'), value: 'fechaInicio'},
         { text: this.$t('lEndDate'), value: 'fechaFin'},
         { text: this.$t('lDescription'), value: 'descripcion'},
-        { text: this.$t('lState'), value: 'estadoVacaciones', width: '30%' },
+        { text: this.$t('lState'), value: 'estadoVacaciones', sortable: false, width: '30%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
 
       ],
@@ -354,8 +372,7 @@ export default {
               return true
             }
             else {                                                    // NO quedan dias pendientes PRESENTE
-              this.showErrorMessage("No quedan dias por gastar del año en curso," +
-                  " y los que faltan del año pasado caducan el " + this.expirationDate.toLocaleDateString())
+              this.showErrorMessage(this.t('e1253') + this.expirationDate.toLocaleDateString())
               return false
             }
           }
@@ -370,7 +387,7 @@ export default {
                 return true
               }
               else {                                                    // NO quedan dias pendientes PRESENTE
-                this.showErrorMessage("No quedan dias disponibles")
+                this.showErrorMessage(this.$t('e1249'))
                 return false
               }
             }
@@ -387,7 +404,7 @@ export default {
               return true
             }
             else {                                                    // NO quedan dias pendientes PRESENTE
-              this.showErrorMessage("No quedan dias disponibles")
+              this.showErrorMessage(this.$t('e1249'))
               return false
             }
           }
@@ -434,13 +451,13 @@ export default {
       /* Dia seleccionado no puede ser anterior a 10 dias de la fecha actual */
       if(diff>10) {
         valid = false
-        this.showErrorMessage("No se puede seleccionar mas de 10 dias a pasado")
+        this.showErrorMessage(this.$t('e1250'))
       }
 
       /* Dia seleccionado debe ser jornada */
       if(events.length === 0){
         valid = false
-        this.showErrorMessage("No se puede seleccionar dia que no sea Jornada")
+        this.showErrorMessage(this.$t('e1251'))
       }
 
       /* Dia seleccionado solo puede ser jornada o seleccionado*/
@@ -449,14 +466,14 @@ export default {
             events[i].name !== SELECTED &&
             events[i].name !== EXPIRATION)){
           valid = false
-          this.showErrorMessage("No se puede seleccionar dia que no sea Jornada")
+          this.showErrorMessage(this.$t('e1251'))
         }
       }
 
       /* Debe quedar algun dia disponible al seleccionar dia */
       if(this.pastVacationDays === 0 && this.presentVacationDays === 0){
         valid = false
-        this.showErrorMessage("No quedan dias disponibles")
+        this.showErrorMessage(this.$t('e1249'))
       }
 
       return valid
@@ -469,7 +486,7 @@ export default {
       let itemAux
 
       if(daysRequested.length !== (consumedPastDays + consumedPresentDays)){
-        this.showErrorMessage("Algo a ido mal: El numero de dias solicitados no corresponde con el numero de dias gastados.")
+        this.showErrorMessage(this.$t('e1252'))
         return undefined
       }
 
@@ -547,7 +564,7 @@ export default {
     cancelCalendarSelection(){
       this.showCalendar = false
       this.selectedDays = []
-      this.getVacationDays()
+      this.getVacationData()
       this.getVacationRequests()
     },
     saveVacationRequests(){
@@ -556,7 +573,7 @@ export default {
         this.totalPresentVacationDays - this.presentVacationDays)
 
       if(vacationList === undefined) {
-        this.getVacationDays()
+        this.getVacationData()
         this.getVacationCalendar()
         this.selectedDays = []
         return
@@ -565,29 +582,38 @@ export default {
       if(vacationList.length === 0) return
 
       vacacionesService.saveRequests(vacationList)
-          .then((response) => {
-            this.showSuccessMessage("Peticiones de vacaciones guardadas correctamente")
+          .then(() => {
+            this.showSuccessMessage(this.$t('lRegisterAlert'))
             this.selectedDays = []
 
             this.getVacationRequests()
+            this.getVacationData()
             this.showCalendar = false
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+
+            this.selectedDays = []
+            this.getVacationRequests()
+            this.getVacationData()
+            this.showCalendar = false
           })
     },
     cancelVacationRequest(){
       vacacionesService.cancelVacationRequest(this.vacationRequestItem.idSolicitudVacaciones)
           .then(() => {
             Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
-            this.showSuccessMessage("Peticion de vacaciones borrada correctamente")
+            this.showSuccessMessage(this.$t('lDeactivateAlert'))
             this.getVacationRequests()
-            this.getVacationDays()
+            this.getVacationData()
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
+            this.getVacationRequests()
+            this.getVacationData()
           })
     },
     getVacationRequests () {
@@ -602,15 +628,22 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
-    getVacationDays () {
+    getVacationData() {
       this.totalVacationDays = -1
-      vacacionesService.getVacationDays()
+      this.pastVacationDays = -1
+      this.presentVacationDays = -1
+      this.totalVacationDays = -1
+      this.totalPastVacationDays = -1
+      this.totalPresentVacationDays = -1
+      this.expirationPastDays = true
+      vacacionesService.getUserVacationData()
         .then((response) => {
-          this.pastVacationDays = response.data[0]
-          this.presentVacationDays = response.data[1]
-          this.totalVacationDays = response.data[2]
-          this.totalPastVacationDays = response.data[0]
-          this.totalPresentVacationDays = response.data[1]
+          this.pastVacationDays = response.data.diasVacacionesPasado
+          this.presentVacationDays = response.data.diasVacacionesPresente
+          this.totalVacationDays = response.data.diasVacacionesTotal
+          this.totalPastVacationDays = response.data.diasVacacionesPasado
+          this.totalPresentVacationDays = response.data.diasVacacionesPresente
+          this.expirationPastDays = !response.data.vacacionesPasadoNoCaducan
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -733,8 +766,19 @@ export default {
           case SELECTED:
             element.parentElement.style.backgroundColor = '#9E9E9E';
             break
-
         }
+      }
+    },
+    statusColorRenderer: function (status){
+
+      switch (status.estado){
+        case CANCELLED: return '#E3DAF7';
+        case VALIDATED: return '#2ECC71'
+        case ENJOYED: return '#2ECC71'
+        case REJECTED: return 'red'
+        case PENDING: return '#F4D03F'
+        case EJOYED_PENDING: return '#A5CE53'
+
       }
     },
     deleteItem (item) {
@@ -776,23 +820,23 @@ export default {
       })
     },
   },
-
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
     },
-    colorStatus (vm) {
-      return "primary"
-    },
   },
   created () {
-      this.getVacationRequests()
-      this.getVacationDays()
+    this.getVacationRequests()
+    this.getVacationData()
   }
 }
 </script>
 <style>
 .month-container{
   margin-bottom: 35px !important;
+}
+
+.calendar table.month td.disabled, .calendar table.month td.disabled:hover {
+  color: inherit;
 }
 </style>

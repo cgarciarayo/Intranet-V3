@@ -206,6 +206,7 @@ const messages = {
     lUser: 'Usuario',
     lInvalidCIF: 'CIF introducido incorrecto',
     lInvalidContactNumber: 'Numero de contacto incorrecto',
+    lVacationDaysExplanation: 'Dias de vacaciones consumidos este año con respecto a la suma de todos los dias de vacaciones de los que dispone el empleado',
     lValue: 'Valor',
     lVersion:'Version',
     lWarrantyDate:'Fecha Garantia',
@@ -347,6 +348,18 @@ const messages = {
     bConnect: 'Conexión',
     bDisconnect: 'Desconexión',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
+
+    // ====== Módulo Vacaciones (1200 - 1299) ======
+    // Errores back de vacaciones
+
+    // Errores front de vacaciones (no validaciones)
+    e1249: 'No quedan dias disponibles',
+    e1250: 'No se pueden seleccionar mas de 10 dias anteriores a la fecha actual',
+    e1251: 'No se pueden seleccionar dias que no sean Jornada',
+    e1252: 'Algo ha ido mal: Las fechas solicitadas no corresponden con los dias gastados. ' +
+        'Recarge la pagina y si el problema persiste contacte con administracion',
+    e1253: 'No quedan dias disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
+
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
     e1402:'Error al mostrar la cuenta del emplead',

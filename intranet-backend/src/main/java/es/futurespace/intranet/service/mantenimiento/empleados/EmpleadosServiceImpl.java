@@ -93,6 +93,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
+
+
     /**
      * Método para obtener un empleado a partir de su idCia
      * @param idCiaEmpleado idCia del empleado que se quieres obtener
@@ -467,9 +469,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
         try {
             /* Validate input params */
-            if(findEmpleadoByIdCia(idCiaEmpleado) == null){
+            EmEmpleados employee = findEmpleadoByIdCia(idCiaEmpleado);
+            if(employee == null){
                 log.error("[{}] Employee with idCia:{} not found. Throwing {}",
-                        userLoggedIn, idCiaEmpleado, IntranetInvalidParamException.class.getSimpleName());
+                        userLoggedIn, idCiaEmpleado, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
 
@@ -477,8 +480,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     .orElse(0);
             Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado))
                     .orElse(0);
-            Integer totalDays = Optional.ofNullable(empleadosRepository.findTotalVacationDaysEmployee(idCiaEmpleado))
-                    .orElse(0);
+            Integer totalDays = Optional.ofNullable(employee.getDiasVacacionesTotal()).orElse(0);
 
             /* Check the update calling is valid */
             validateVacationDaysUpdate(consumedPastDays, pendingPastDays,
@@ -489,43 +491,19 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             Integer updatedPresentDays = pendingPresentDays - consumedPresentDays;
 
             /* Saving new values in the employee*/
-            empleadosRepository.updatePastVacationdaysEmployee(idCiaEmpleado, updatedPastDays);
-            empleadosRepository.updatePresentVacationdaysEmployee(idCiaEmpleado, updatedPresentDays);
+            empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays);
+            empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays);
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
-    public Integer findNumTotalVacationsAvailableByEmpleado() {
-        Integer numVacationsAvailable;
-        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-        try {
-            numVacationsAvailable = empleadosRepository.findTotalVacationDaysEmployee(idCiaEmpleado);
-        } catch (Exception e) {
-            log.error("Error getting num vacations available employees");
-            throw e;
-        }
-        return numVacationsAvailable;
-    }
-
-    public Integer findNumPendingVacationsByEmpleado() {
-        Integer pendinVacations;
-        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-        try {
-            pendinVacations = empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado);
-        } catch (Exception e) {
-            log.error("Error getting num vacations consumed employees");
-            throw e;
-        }
-        return pendinVacations;
-    }
-
-    public List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException {
+    public List<Integer> getEmpleadosByManager(Integer idCiaManager){
         List<Integer> listaEmpleados;
         try {
             listaEmpleados = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(idCiaManager);

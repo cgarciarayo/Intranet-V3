@@ -130,7 +130,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws IntranetException INVALID_OFFICE
      */
     @Override
-    @Transactional
+    @Transactional(rollbackOn = Exception.class)
     public List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -161,14 +161,14 @@ public class VacacionesServiceImpl implements VacacionesService {
                 // TODO: uncoment when finish
                 // validateSaveVacationRequest(vacationRequest);
 
-                /* Save requested days */
-                solicitudesVacacionesRepository.save(vacationRequest);
-                saveVacationRequestsProject(vacationRequest.getIdSolicitudVacaciones(), idProjectsEmployeeList);
-
                 /* Updating pending vacation days of the employee */
                 empleadosService.updateVacationDaysEmployee(idCiaEmpleado,
                         Optional.ofNullable(vacationRequest.getDiasPasadoConsumidos()).orElse(0),
                         Optional.ofNullable(vacationRequest.getDiasPresenteConsumidos()).orElse(0));
+
+                /* Save requested days */
+                solicitudesVacacionesRepository.save(vacationRequest);
+                saveVacationRequestsProject(vacationRequest.getIdSolicitudVacaciones(), idProjectsEmployeeList);
 
                 /* Sending mails to validators */
                 // TODO: uncoment when finish
@@ -365,8 +365,8 @@ public class VacacionesServiceImpl implements VacacionesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         CtEstadosVacaciones estado = solicitudVacaciones.getEstadoVacaciones();
 
-        if(!estado.getEstado().equals("Pendiente")){
-            log.error("[{}] Cancel vacation request is valid only on pending request: Current state [{}]. Throwing {}",
+        if(!estado.getEstado().equals("Pendiente") && !estado.getEstado().equals("Validada")){
+            log.error("[{}] Cancel vacation request is valid only on pending and validated requesta: Current state [{}]. Throwing {}",
                     userLoggedIn, estado.getDescripcion(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
         }
@@ -512,93 +512,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
         else error = true;
 
-
-
         return error;
-
-        /*
-        //OPERACION DE SELECCION, RESTA DE CONTADORES
-        if(count < 0) {
-            if (selectedDay > this.expirationDate.setHours(0,0,0,0)) {   // Dia seleccionado es POSTERIOR a la fecha de caducidad
-                if (this.expirationPastDays) {                          // Dias a pasado SI caducan
-                    if (this.presentVacationDays > 0) {                       // SI quedan dias pendientes PRESENTE
-                        this.presentVacationDays += count
-                        return true
-                    }
-                    else {                                                    // NO quedan dias pendientes PRESENTE
-                        this.showErrorMessage("No quedan dias por gastar del año en curso," +
-                                " y los que faltan del año pasado caducan el " + this.expirationDate.toLocaleDateString())
-                        return false
-                    }
-                }
-                else {                                                  // Dias a pasado NO caducan
-                    if (this.pastVacationDays > 0) {                        // SI quedan dias pendientes PASADO
-                        this.pastVacationDays += count
-                        return true
-                    }
-                    else {                                                  // NO quedan dias pendientes PASADO
-                        if (this.presentVacationDays > 0) {                       // SI quedan dias pendientes PRESENTE
-                            this.presentVacationDays += count
-                            return true
-                        }
-                        else {                                                    // NO quedan dias pendientes PRESENTE
-                            this.showErrorMessage("No quedan dias disponibles")
-                            return false
-                        }
-                    }
-                }
-            }
-            else {                                                // Dia seleccionado es ANTERIOR o IGUAL a la fecha de caducidad
-                if (this.pastVacationDays > 0) {                        // SI quedan dias pendientes PASADO
-                    this.pastVacationDays += count
-                    return true
-                }
-                else {                                                  // NO quedan dias pendientes PASADO
-                    if (this.presentVacationDays > 0) {                       // SI quedan dias pendientes PRESENTE
-                        this.presentVacationDays += count
-                        return true
-                    }
-                    else {                                                    // NO quedan dias pendientes PRESENTE
-                        this.showErrorMessage("No quedan dias disponibles")
-                        return false
-                    }
-                }
-            }
-        }
-        // OPERACION DE DESELECCION, SUMA DE CONTADORES
-        else if(count > 0){
-            if (selectedDay > this.expirationDate.setHours(0,0,0,0)) {   // Dia deseleccionado es POSTERIOR a la fecha de caducidad
-                if (this.expirationPastDays) {                          // Dias a pasado SI caducan
-                    this.presentVacationDays += count
-                    return true
-                }
-                else {                                                  // Dias a pasado NO caducan
-                    if(this.totalPastVacationDays > this.pastVacationDays){   // NO se ha llegado al maximo de dias a pasado
-                        this.pastVacationDays += count
-                        return true
-                    }
-                    else{                                                     // SI se ha llegado al maximo de dias a pasado
-                        this.presentVacationDays += count
-                        return true
-                    }
-                }
-            }
-            else {                                               // Dia deseleccionado es ANTERIOR o IGUAL a la fecha de caducidad
-                if(this.totalPastVacationDays >= daysConsumedBeforeExpiration){   // NO se han consumido todos los dias PASADO que pueden usarse como PASADO
-                    this.pastVacationDays += count
-                    return true
-                }
-                else{                                                             // SI se han consumido todos los dias PASADO que pueden usarse como PASADO
-                    this.presentVacationDays += count
-                    return true
-                }
-            }
-        }
-        else return false
-         */
-
-
-
 
     }
 

@@ -33,10 +33,6 @@ public interface EmpleadosService {
 
     ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response);
 
-    Integer findNumTotalVacationsAvailableByEmpleado();
-
-    Integer findNumPendingVacationsByEmpleado();
-
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays) throws IntranetException;
 
     List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException;
@@ -46,4 +42,5 @@ public interface EmpleadosService {
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin);
 
     List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers);
+
 }

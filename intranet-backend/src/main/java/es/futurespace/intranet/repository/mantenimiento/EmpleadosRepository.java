@@ -150,30 +150,23 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   void updateCuenta(@Param("idEmpleadoCia") Integer idEmpleadoCia, @Param("encriptada") String encriptada);
 
   ///////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+  @Query("SELECT e.diasVacacionesPasado FROM EmEmpleados e WHERE e.idCiaEmpleado = :idEmpleadoCia")
+  Integer findPastVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia);
 
-  @Query(value = "SELECT e.diasVacacionesTotal FROM EmEmpleados e " +
-          "WHERE e.idCiaEmpleado = :idCiaEmpleado")
-  Integer findTotalVacationDaysEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-  @Query(value = "SELECT e.diasVacacionesPasado FROM EmEmpleados e " +
-          "WHERE e.idCiaEmpleado = :idCiaEmpleado")
-  Integer findPastVacationDaysEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-  @Query(value = "SELECT e.diasVacacionesPresente FROM EmEmpleados e " +
-          "WHERE e.idCiaEmpleado = :idCiaEmpleado")
-  Integer findPresentVacationDaysEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+  @Query("SELECT e.diasVacacionesPresente FROM EmEmpleados e WHERE e.idCiaEmpleado = :idEmpleadoCia")
+  Integer findPresentVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia);
 
   @Modifying
   @Query("UPDATE EmEmpleados e SET e.diasVacacionesPasado =:diasVacacionesPasado  " +
           "WHERE e.idCiaEmpleado = :idEmpleadoCia")
-  void updatePastVacationdaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
-                              @Param("diasVacacionesPasado") Integer diasVacacionesPasado);
+  void updatePastVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
+                                      @Param("diasVacacionesPasado") Integer diasVacacionesPasado);
 
   @Modifying
   @Query("UPDATE EmEmpleados e SET e.diasVacacionesPresente =:diasVacacionesPresente  " +
           "WHERE e.idCiaEmpleado = :idEmpleadoCia")
-  void updatePresentVacationdaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
-                                 @Param("diasVacacionesPresente") Integer diasVacacionesPresente);
+  void updatePresentVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
+                                         @Param("diasVacacionesPresente") Integer diasVacacionesPresente);
 
   ///////////////////////////////////////////// Pendiente de Revisión \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
