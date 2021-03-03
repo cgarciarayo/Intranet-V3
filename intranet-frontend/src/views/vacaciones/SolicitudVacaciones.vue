@@ -170,14 +170,14 @@
 
           </v-col>
 
-          <v-col>
+          <v-col cols="3">
 
             <!-- Cards de contadores de vacaciones -->
             <v-card class="text-center">
               <v-card-title style="font-size:3ex" class="justify-center">
                 <span>{{ $t('tDaysConsumed') }}</span>
               </v-card-title>
-              <v-tooltip top :max-width="250">
+              <v-tooltip top :max-width="300">
                 <template v-slot:activator="{ on, attrs }">
                   <v-card-text
                       style="color:black"
@@ -245,7 +245,7 @@
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 /* Constantes de calendario */
 const EXPIRATION = "Caducidad"
@@ -372,7 +372,7 @@ export default {
               return true
             }
             else {                                                    // NO quedan dias pendientes PRESENTE
-              this.showErrorMessage(this.t('e1253') + this.expirationDate.toLocaleDateString())
+              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.expirationDate.toLocaleDateString())
               return false
             }
           }
@@ -387,7 +387,7 @@ export default {
                 return true
               }
               else {                                                    // NO quedan dias pendientes PRESENTE
-                this.showErrorMessage(this.$t('e1249'))
+                gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
                 return false
               }
             }
@@ -404,7 +404,7 @@ export default {
               return true
             }
             else {                                                    // NO quedan dias pendientes PRESENTE
-              this.showErrorMessage(this.$t('e1249'))
+              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
               return false
             }
           }
@@ -451,13 +451,13 @@ export default {
       /* Dia seleccionado no puede ser anterior a 10 dias de la fecha actual */
       if(diff>10) {
         valid = false
-        this.showErrorMessage(this.$t('e1250'))
+        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1250'))
       }
 
       /* Dia seleccionado debe ser jornada */
       if(events.length === 0){
         valid = false
-        this.showErrorMessage(this.$t('e1251'))
+        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1251'))
       }
 
       /* Dia seleccionado solo puede ser jornada o seleccionado*/
@@ -466,14 +466,14 @@ export default {
             events[i].name !== SELECTED &&
             events[i].name !== EXPIRATION)){
           valid = false
-          this.showErrorMessage(this.$t('e1251'))
+          gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1251'))
         }
       }
 
       /* Debe quedar algun dia disponible al seleccionar dia */
       if(this.pastVacationDays === 0 && this.presentVacationDays === 0){
         valid = false
-        this.showErrorMessage(this.$t('e1249'))
+        gestionarAvisos('error',this.$t('tErrorAlert'), this.$t('e1249'))
       }
 
       return valid
@@ -486,7 +486,7 @@ export default {
       let itemAux
 
       if(daysRequested.length !== (consumedPastDays + consumedPresentDays)){
-        this.showErrorMessage(this.$t('e1252'))
+        gestionarAvisos('error',this.$t('tErrorAlert'), this.$t('e1252'))
         return undefined
       }
 
@@ -583,7 +583,7 @@ export default {
 
       vacacionesService.saveRequests(vacationList)
           .then(() => {
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             this.selectedDays = []
 
             this.getVacationRequests()
@@ -604,7 +604,7 @@ export default {
       vacacionesService.cancelVacationRequest(this.vacationRequestItem.idSolicitudVacaciones)
           .then(() => {
             Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
-            this.showSuccessMessage(this.$t('lDeactivateAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
             this.getVacationRequests()
             this.getVacationData()
           })
@@ -803,20 +803,6 @@ export default {
         } else if (result.isDismissed) {
           Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
         }
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    },
-    showErrorMessage (message) {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: message
       })
     },
   },

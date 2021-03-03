@@ -339,6 +339,11 @@ const messages = {
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
+    e1201: 'The number of vacation days requested exceed the available vacation days',
+    e1203: 'The difference between resquested vacation dates and used vacation days does not match',
+    e1204: 'There is a null field in the vacation request that cannot be null',
+    e1205: 'The vacation state is invalid for this operation',
+    e1206: 'All the vacation days requested must be workdays',
 
     // Errores front de vacaciones (no validaciones)
     e1249: 'There aren`t available vacation days',

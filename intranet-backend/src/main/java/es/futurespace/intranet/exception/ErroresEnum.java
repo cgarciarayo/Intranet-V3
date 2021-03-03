@@ -44,7 +44,6 @@ public enum ErroresEnum {
     //Modulo Vacaciones (1200 - 1299)
     RANGE_PERIOT_NULL("1200","Vacations period requeried is null or empty"),
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
-    NEGATIVE_VACATION_DAYS("1202", "The number of vacation days cannot be negative"),
     VACATION_DAYS_DATES_MISMATCH("1203", "The difference between resquested vacation dates and used vacation days does not match"),
     NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
     INVALID_VACATION_STATE("1205","The vacation state is invalid or do not exist"),

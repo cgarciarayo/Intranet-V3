@@ -351,6 +351,11 @@ const messages = {
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
+    e1201: 'El numero de dias solicitados excede el numero de dias de vacaciones disponibles',
+    e1203: 'El numero de dias solicitados no corresponde con el numero de dias consumidos',
+    e1204: 'Hay alun campo nulo en la solicitud',
+    e1205: 'El estado de la solicitud es invalido para esta operacion',
+    e1206: 'Todos los dias de vacaciones solicitados deben ser jornada laboral',
 
     // Errores front de vacaciones (no validaciones)
     e1249: 'No quedan dias disponibles',
