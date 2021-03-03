@@ -13,11 +13,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Controller;
 
 import java.util.*;
 
 
-@Component
+@Controller
 public class FichajesCron {
 
 
@@ -49,7 +50,7 @@ public class FichajesCron {
     //@Scheduled(cron = "15 * * * * ?")
     public void getDatosSincronizacionBatch() {
         log.info("Comienza la migracion de fichajes diario");
-        List<Long> peticionesDiarias = new ArrayList<Long>();
+        List<Long> peticionesDiarias = new ArrayList<>();
         // Semanas para traerse del batch, actualmente se trae la totalidad del dato que se establece en el batch
         // 20 semanas es lo que hay en la base de datos mas reciente (a fecha 13/03/2020)
         // 71 semanas es lo que hay en la base de datos antigua
@@ -69,13 +70,13 @@ public class FichajesCron {
         // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
         for (Long fechaPeticion : peticionesDiarias) {
             log.info("Nos traemos desde el timestamp: " + fechaPeticion);
-            log.info("Pidiendo datos desde la fecha: " + new java.sql.Date(fechaPeticion * 1000));
+            log.info("Pidiendo datos desde la fecha: " + new java.sql.Date(fechaPeticion));
 
             //Conseguir los datos de la base de datos de Javi
             Calendar calendar = Calendar.getInstance();
             Long fechaBatch = fechaPeticion / 1000L; // Antes habia un 100L y daba fallo
             calendar.setTime(new java.sql.Date(fechaBatch));
-            ResponseEntity<String> response = gestionSincronizacionTarjetas.obtenerFichajes(calendar);
+            ResponseEntity<String> response = gestionSincronizacionTarjetas.obtenerFichajes(calendar, "AccessControll.CPD");
 
             Object obj;
             JSONArray data = null;
@@ -118,9 +119,7 @@ public class FichajesCron {
                 if (!listaTarjetas.isEmpty()) {
                     log.info("Llamamos al guardado en base de datos");
                     //Guardar esos datos en la base de datos
-                    for (AcFichajes at : listaTarjetas) {
-                        acFichajesRepository.save(at);
-                    }
+                    acFichajesRepository.saveAll(listaTarjetas);
                     log.info("Guardado en base de datos OK");
 
                 } else{

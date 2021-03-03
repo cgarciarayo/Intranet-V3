@@ -11,6 +11,7 @@ import org.springframework.web.client.RestTemplate;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
+import javax.inject.Inject;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
@@ -31,10 +32,10 @@ public class GestionSinronizacionTarjetas {
     @Autowired
     private Environment env;
 
-    @Autowired
+    @Inject
     private RestTemplate restTemplate;
 
-    public ResponseEntity<String> obtenerFichajes(Calendar fechaInicio) {
+    public ResponseEntity<String> obtenerFichajes(Calendar fechaInicio, String propertyacceso) {
         String uri = "";
         Long date = (fechaInicio.getTime().getTime());
         String params = "{ \"ts\" : "+date+" }";
@@ -43,7 +44,7 @@ public class GestionSinronizacionTarjetas {
         try{
             RestTemplate rest = new RestTemplate();
             //            uri = "http://192.168.10.57:8888/logAcceso";
-            uri =  env.getProperty("AccessControll.madrid") + "/logAccesoNoDelete";
+            uri =  env.getProperty(propertyacceso) + "/logAccesoNoDelete";
 
             String intracrypt = encryptSign(paramsMD5);
             String depc = decryptSign(intracrypt);
