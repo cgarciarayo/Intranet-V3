@@ -25,7 +25,7 @@ public interface GestionProyectosService {
      * @return Lista de Proyectos (Page = Paginacion)
      */
     Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol,
-                                                           List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente) throws IntranetException;
+                                                           List<Integer> unidadesEjecucionElegidas,List<Integer> idsCliente) throws IntranetException;
 
     /**
      * Metodo que valida una lista de unidades de ejecucion

@@ -21,8 +21,12 @@ import org.springframework.stereotype.Service;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
+import java.math.BigInteger;
+import java.sql.Date;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -52,6 +56,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
     private static final int FiltroResponsableTecnico = 1;
     private static final int FiltroResponsableComercial = 2;
     private static final int FiltroUnidadEjecucion = 3;
+    private static final int FiltroResponsableTecnicoyComercial= 5;
+    private static final int rolTodos = 4;
+    private static final int rolAdmin=6;
+    private static final int rolPM_TAM = 7;
 
     // Logs
     private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
@@ -64,93 +72,66 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
      * @param userTextFilter - String que se utiliza para filtrar por Código, Nombre, Código Padre, Estado o Cliente. Input de busqueda.
      * @param rol - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
      * @param unidadesEjecucionElegidas - Lista de ids de unidades de ejecucion introducidos desde el Front para filtrar.
-     * @param idsCliente - Lista de ids declientes introducidos desde el Front para filtrar.
      * @return Lista de Proyectos (Page = Paginacion)
      */
     public Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol,
-                                                                  List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente) throws IntranetException {
-        Integer resultsNumber=0;// Number of results of the query. It s used for pagination.
+                                                                  List<Integer> unidadesEjecucionElegidas,List<Integer> idsCliente) throws IntranetException {
+        long resultsNumber=0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectos = new ArrayList<>();
 
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        Integer userLogin=empleado.getIdCiaEmpleado();
         if(empleado == null || empleado.getIdCiaEmpleado()== null ){
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
 
         try {
-            PageRequest pageRequest= PageRequest.of(pageable.getPageNumber()-1,pageable.getPageSize());
-            Page<PrProyectos> pages=null;
-            List<PrProyectos> data;
-            if(activos){
-                if (rol == FiltroUnidadEjecucion && !unidadesEjecucionElegidas.isEmpty()) {
-                    if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
+            StringBuilder queryBuilder = new StringBuilder();
+            queryBuilder.append("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre," +
+                    "p.fechaGarantia,ep.idEstadosProyecto," +
+                    "ep.nombre AS nombreEstado,p.idResponsablePR,p.idResponsableCM")
+                    .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
+                    .append(" WHERE p.idCliente = c.idCliente")
+                    .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
 
-                    }else {
-                        pages=proyectoRepository.getAllProyectsFromEUActive(unidadesEjecucionElegidas,pageable);
-                        resultsNumber=proyectoRepository.getAllProyectsFromEUActive(unidadesEjecucionElegidas,pageable).getTotalPages();
-                    }
-                }
-                else if(rol == FiltroResponsableTecnico) {
-                    if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
-
-                    }else {
-                        pages=proyectoRepository.getAllProyectsFromPRResponsableActive(userLogin,pageable);
-                        resultsNumber=proyectoRepository.getAllProyectsFromPRResponsableActive(userLogin,pageable).getTotalPages();
-                    }
-                }
-                else if(rol==FiltroResponsableComercial) {
-                    if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
-
-                    }else {
-                        pages=proyectoRepository.getAllProyectsFromCMResponsableActive(userLogin,pageable);
-                        resultsNumber=proyectoRepository.getAllProyectsFromCMResponsableActive(userLogin,pageable).getTotalPages();
-                    }
-                }
-                else{
-                    pages=proyectoRepository.getAllProyectsActive(pageRequest);
-                    resultsNumber= proyectoRepository.getAllProyectsActive(pageRequest).getTotalPages();
-                }
+            if (activos) {
+                queryBuilder.append(" AND p.idEstadosProyecto IN (3,4,6)")
+                            .append(" AND ((p.fechaGarantia IS NULL AND p.fechaFin >= CURDATE()) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= CURDATE()))");
             }
-            //filtro activo desactivado
-            else{
-                if (rol == FiltroUnidadEjecucion && !unidadesEjecucionElegidas.isEmpty()) {
-                    if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
 
-                    }else {
-                        pages = proyectoRepository.getAllProyectsFromEU(unidadesEjecucionElegidas, pageable);
-                        resultsNumber = proyectoRepository.getAllProyectsFromEU(unidadesEjecucionElegidas, pageable).getTotalPages();
-                    }
+            if (rol == FiltroResponsableTecnico) {
+                queryBuilder.append(" AND p.idResponsablePR = ").append(empleado.getIdEmpleado());
+            } else if (rol == FiltroResponsableComercial) {
+                queryBuilder.append(" AND p.idResponsableCM = ").append(empleado.getIdEmpleado());
+            } else if (rol == FiltroResponsableTecnicoyComercial) {
+                queryBuilder.append(" AND ( p.idResponsableCM = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.idResponsablePR = ").append(empleado.getIdEmpleado() + ")");
+            } else if (rol == rolTodos) {
+                log.info("No se filtra por nada");
+            } else if (rol == FiltroUnidadEjecucion || rol==rolAdmin) {
+                if(!unidadesEjecucionElegidas.isEmpty()) {
+                    queryBuilder.append(" AND p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
+                            .replace("[", "(").replace("]", ")"));
                 }
-                else if(rol == FiltroResponsableTecnico) {
-                    if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
-
-                    }else {
-                        pages=proyectoRepository.getAllProyectsFromPRResponsable(userLogin,pageable);
-                        resultsNumber=proyectoRepository.getAllProyectsFromPRResponsable(userLogin,pageable).getTotalPages();
+            } else if (rol == rolPM_TAM) {
+                if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
+                    if (idsCliente.isEmpty()) {
+                        queryBuilder.append(" AND p.idCliente IN ").append("(SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
+                    } else {
+                        queryBuilder.append(" AND p.idCliente IN ").append(idsCliente.toString()
+                                .replace("[", "(").replace("]", ")"));
                     }
-                }
-                else if(rol==FiltroResponsableComercial) {
-                    if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
+                } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
+                    queryBuilder.append(" AND idUnidadEjecucion IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
 
-                    }else {
-                        pages=proyectoRepository.getAllProyectsFromCMResponsable(userLogin,pageable);
-                        resultsNumber=proyectoRepository.getAllProyectsFromCMResponsable(userLogin,pageable).getTotalPages();
-                    }
-                }
-                else{
-                    if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
-
-                    }else {
-                        pages=proyectoRepository.findAll(pageable);
-                        resultsNumber=proyectoRepository.findAll(pageable).getTotalPages();
+                    if (!idsCliente.isEmpty()) {
+                        queryBuilder.append(" AND p.idCliente IN ").append(idsCliente.toString()
+                                .replace("[", "(").replace("]", ")"));
                     }
                 }
             }
-            data = pages.getContent();
 
-            /*if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
+           if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
                 queryBuilder.append(" AND ( p.idProyecto LIKE CONCAT('%','").append(userTextFilter).append("','%')")
                         .append(" OR LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
                         .append(" OR LOWER(p.idProyectoPadre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
@@ -158,8 +139,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                         .append(" OR LOWER(c.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%')))");
 
             }
+
+
             // sort by column
-            /*if(pageable.getSort()!=null){
+            if(pageable.getSort()!=null){
                 String sort = "";
                 String orderBy = "";
                 Iterator<Sort.Order> i = pageable.getSort().iterator();
@@ -168,7 +151,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                     orderBy = order.getProperty();
                     sort = order.getDirection().name();
                 }
-                if(orderBy != null && (!orderBy.equals(""))) {
+               if(orderBy != null && (!orderBy.equals(""))) {
                     switch (orderBy) {
                         case "proyecto.idProyecto":
                             queryBuilder.append(" ORDER BY p.idProyecto");
@@ -190,15 +173,15 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
                             queryBuilder.append(" ORDER BY p.fechaGarantia");
                             break;
 
-                        case "proyecto.idProyectoPadre.idProyecto":
-                            queryBuilder.append(" ORDER BY p.idProyectoPadre");
+                        case "proyecto.proyectopadre.id":
+                            queryBuilder.append(" ORDER BY p.idProuyectoPadre");
                             break;
 
                         case "proyecto.cliente.nombre":
                             queryBuilder.append(" ORDER BY c.nombre");
                             break;
 
-                        case "proyecto.estadoproyecto.nombre":
+                        case "proyecto.estadosProyecto.nombre":
                             queryBuilder.append(" ORDER BY ep.nombre");
                             break;
 
@@ -208,35 +191,55 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
 
                     queryBuilder.append(" ").append(sort);
                 }
-            }*/
+            }
 
-            for (PrProyectos fields : data) {
+            Query query = em.createNativeQuery(queryBuilder.toString());
+            query.setFirstResult((pageable.getPageNumber()-1) * pageable.getPageSize());
+            query.setMaxResults(pageable.getPageSize());
+
+            List<Object[]> data = query.getResultList();
+
+            if(!data.isEmpty()){
+                resultsNumber = getResultsNumber(queryBuilder.toString());
+            }
+
+            for (Object[] fields : data) {
                 PrProyectos datosProyecto = new PrProyectos();
                 PrProyectos datosProyectoPadre = new PrProyectos();
                 CltClientes datosCliente = new CltClientes();
-                datosProyecto.setId(fields.getIdProyecto());
-                datosCliente.setNombre(clienteRepository.findByIdCliente(fields.getIdCliente()).getNombre());
+                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
+                datosCliente.setIdCliente(clienteRepository.findByNombreLike(fields[4].toString()).getIdCliente());
+                datosCliente.setNombre(fields[4].toString());
+                datosProyecto.setIdCliente(datosCliente.getIdCliente());
                 datosProyecto.setCliente(datosCliente);
-                if(fields.getIdProyectoPadre()!=null){
-                    datosProyectoPadre.setId(fields.getIdProyectoPadre());
+                if(fields[5]!=null){
+                    datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
                 }
-                datosProyecto.setNombre(fields.getNombre());
-                datosProyecto.setFechaInicio(fields.getFechaInicio());
-                datosProyecto.setFechaFin(fields.getFechaFin());
-                datosProyecto.setFechaGarantia(fields.getFechaGarantia());
-                datosProyecto.setEstadoProyecto(fields.getEstadoProyecto());
+               // datosProyecto.setFechaInicio(()fields[2]);
+                datosProyecto.setNombre(fields[1].toString());
+                if(fields[3]!=null){
+                //    datosProyecto.setFechaFin((Date)fields[3]);
+                }
+                if(fields[6]!=null){
+                 //   datosProyecto.setFechaGarantia((Date)fields[6]);
+                }
+                CtEstadosProyecto estadosProyecto=new CtEstadosProyecto(Integer.valueOf(fields[7].toString()),fields[8].toString());
+                datosProyecto.setIdEstadoproyecto(Integer.valueOf(fields[7].toString()));
+                datosProyecto.setEstadoProyecto(estadosProyecto);
                 datosProyecto.setIdProyectoPadre(datosProyectoPadre);
 
                 EmEmpleados empleadoResponsableAux = new EmEmpleados();
-                if(fields.getResponsablePR()!=null) {
-                    empleadoResponsableAux.setIdEmpleado(fields.getIdResponsablePR());
+                if(fields[9]!=null) {
+                    empleadoResponsableAux.setIdEmpleado(Integer.valueOf(fields[9].toString()));
                 }
                 datosProyecto.setResponsablePR(empleadoResponsableAux);
+                datosProyecto.setIdResponsablePR(empleadoResponsableAux.getIdCiaEmpleado());
                 EmEmpleados empleadoComercialAux = new EmEmpleados();
-                if(fields.getIdResponsableCM()!=null) {
-                    empleadoComercialAux.setIdEmpleado(fields.getIdResponsableCM());
+                if(fields[10]!=null) {
+                    empleadoComercialAux.setIdEmpleado(Integer.valueOf(fields[10].toString()));
                 }
                 datosProyecto.setResponsableCM(empleadoComercialAux);
+                datosProyecto.setIdResponsableCM(empleadoComercialAux.getIdCiaEmpleado());
 
                 proyectos.add(datosProyecto);
             }
@@ -249,8 +252,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService{
         return new PageImpl<>(proyectos,pageable,resultsNumber);
     }
 
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+///////////////
 
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+private long getResultsNumber(String queryAux){
+    Query query = em.createNativeQuery("SELECT COUNT(*) FROM ("+ queryAux +") AS total;");
+    return  ((BigInteger) query.getSingleResult()).longValue();
+}
     /**
      * Metodo que valida una lista de unidades de ejecucion
      * @throws IntranetException - Lanza la excepcion si no son validos

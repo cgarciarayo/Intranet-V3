@@ -113,7 +113,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
 
     @Query(value="SELECT p FROM PrProyectos p " +
             "WHERE (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
-            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6 ")
+            "AND p.idEstadoProyecto IN (3,4,6)")//poner los parámetros
     Page<PrProyectos> getAllProyectsActive(PageRequest pageRequest);
 
     @Query(value="SELECT p FROM PrProyectos p WHERE  p.idResponsablePR= :idResponsablePR ")
@@ -204,6 +204,84 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
 
     @Query(value="SELECT COUNT(p) FROM PrPedido p WHERE p.idProyecto =:idProyecto")
     Integer checkDelivery(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p")
+    Integer getNumberOfAllProjects();
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p  WHERE (p.fechaGarantia IS NULL AND p.fechaFin >= current_date)" +
+            " OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberOfAllProjectsActive();
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE  p.idResponsablePR= :idResponsablePR ")
+    Integer getNumberOfProjectsFromPRResponsable(@Param("idResponsablePR") Integer idResponsablePR);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p " +
+            "WHERE p.idResponsablePR= :idResponsablePR " +
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberOfProyectsFromPRResponsableActive(@Param("idResponsablePR") Integer idResponsablePR);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idResponsableCM= :idResponsableCM ")
+    Integer getNumberOfProyectsFromCMResponsable(@Param("idResponsableCM") Integer idResponsableCM);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idResponsableCM =:idResponsableCM "+
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberProyectsFromCMResponsableActive(@Param("idResponsableCM") Integer idResponsableCM);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idResponsableCM= :idResponsableCM AND p.idResponsablePR = :idResponsablePR")
+    Integer getNumberOfProyectsFromCMPRResponsable(@Param("idResponsableCM") Integer idResponsableCM,@Param("idResponsablePR") Integer idResponsablePR);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idResponsableCM= :idResponsableCM " +
+            "AND p = :idResponsablePR AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) " +
+            "OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberOfProyectsFromCMPRResponsableActive(@Param("idResponsableCM") Integer idResponsableCM,@Param("idResponsablePR") Integer idResponsablePR);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idUnidadEjecucion IN(:idUnidadEjecucion)")
+    Integer getNumberOfProjectFromEU(@Param("idUnidadEjecucion") List<Integer> idunidadEjecucion);
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idUnidadEjecucion IN(:idUnidadEjecucion)" +
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberOfProjectFromEUActive(@Param("idUnidadEjecucion") List<Integer> idunidadEjecucion);
+
+    @Query(value = "SELECT COUNT(p) FROM PrProyectos p WHERE p.idCliente IN(:idsCliente)")
+    Integer getNumberProjectFromidCliente(@Param("idsCliente")List<Integer> idsCliente);
+
+    @Query(value = "SELECT COUNT(p) FROM PrProyectos p WHERE p.idCliente IN(:idsCliente)" +
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberProjectFromidClienteActive(@Param("idsCliente")List<Integer> idsCliente);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idCliente IN( SELECT cl.idCliente FROM CltClientes cl WHERE cl.idCiaEmpleadoTAM =:idCiaTAM)")
+    Integer getNumberProjectsByTAM(@Param("idCiaTAM") Integer idCiaTAM);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idCliente IN( SELECT cl.idCliente FROM CltClientes cl WHERE cl.idCiaEmpleadoTAM =:idCiaTAM)"+
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberProjectsByTAMActive(@Param("idCiaTAM") Integer idCiaTAM);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM)")
+    Integer getNumberProjectsByProductManager(@Param("idCiaPM") Integer idCiaPM);
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM)"+
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberProjectsByProductManagerActive(@Param("idCiaPM") Integer idCiaPM);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p " +
+            "WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM) " +
+            "AND p.idCliente IN(:idsCliente)")
+    Integer getNumberProjectsByProductManagerAndClient(@Param("idCiaPM") Integer idCiaPM,@Param("idsCliente") List<Integer> idsCliente);
+
+    @Query(value="SELECT COUNT(p) FROM PrProyectos p " +
+            "WHERE p.idUnidadEjecucion IN( SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idCiaPM =:idCiaPM) " +
+            "AND p.idCliente IN(:idsCliente)"+
+            "AND (p.fechaGarantia IS NULL AND p.fechaFin >= current_date) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= current_date )" +
+            "AND p.idEstadoProyecto = 3 OR p.idEstadoProyecto = 4 OR p.idEstadoProyecto = 6")
+    Integer getNumberProjectsByProductManagerActiveAndClient(@Param("idCiaPM") Integer idCiaPM,@Param("idsCliente") List<Integer> idsCliente);
+
+
 
 }
 

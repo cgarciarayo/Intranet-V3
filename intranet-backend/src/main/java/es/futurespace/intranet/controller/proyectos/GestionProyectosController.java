@@ -18,9 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +42,6 @@ public class GestionProyectosController {
      * @param userTextFilter            - String que se utiliza para filtrar por Código, Nombre, Código Padre, Estado o Cliente. Input de busqueda.
      * @param rol                       - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
      * @param unidadesEjecucionElegidas - Lista de ids de unidades de ejecucion introducidos desde el Front para filtrar.
-     * @param idsCliente                - Lista de ids declientes introducidos
      */
     @RequestMapping(value = "/getProyectosPageable",
             method = RequestMethod.GET,
@@ -83,23 +80,24 @@ public class GestionProyectosController {
             }
 
             // Obtenemos la lista de Proyectos con Paginacion del servicio
-            Page<PrProyectos> proyectos = gestionProyectosService.getProyectosPageableGestionProyectos(pageable, activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
+            Page<PrProyectos> proyectos = null;
+            proyectos = gestionProyectosService.getProyectosPageableGestionProyectos(pageable, activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
 
-            //if (proyectos.getContent().isEmpty()) {
-            //    throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
-            //}
+            if (proyectos.getContent().isEmpty()) {
+                throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
+            }
 
             // Creamos el GestionProyectosDTO
             List<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.createGestionProyectosDTO(proyectos.getContent(), trid);
             HttpHeaders headers = null;
             headers = PaginationUtil.generatePaginationHttpHeaders(proyectos, url);         // Generamos las cabeceras necesarias para la paginacion
+            log.info("[{}] Response {}", trid, httpStatus);
             return new ResponseEntity<>(listaGestionProyectosDTO, headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
         } catch (IntranetException e){
             throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            e.printStackTrace();
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info("[{}] Response {}", trid, httpStatus);
@@ -108,3 +106,4 @@ public class GestionProyectosController {
 
 
 }
+

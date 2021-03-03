@@ -32,7 +32,7 @@
             hide-details="auto"
           ></v-autocomplete>
           <v-text-field v-if="selectedFilterOption === 3"
-              v-model="selectedEUIds"
+              v-model="unidadesEjecucionElegidas"
               class="mr-6 ml-6"
               append-icon="mdi-magnify"
               :label="$t('lRoleFilterByEU')"
@@ -201,7 +201,8 @@ export default {
       search: '',
       elementsEU: [],
       selectedEU: [],
-      selectedEUIds: [],
+      unidadesEjecucionElegidas: [],
+      idsCliente:[],
       assignEUSearch: '',
       editedItem: {
         proyecto:{
@@ -209,14 +210,14 @@ export default {
         }
       },
       headers: [
-        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%'  },
-        { text: this.$t('lName'), value: 'proyecto.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'center', sortable: true, filterable: true, width: '5%' },
-        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'center', sortable: true, filterable: true, width: '7,5%' },
-        { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'center', sortable: true, filterable: true, width: '7,5%' },
-        { text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'center', sortable: true, filterable: true, width: '7,5%' },
-        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'center', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '10%'  },
+        { text: this.$t('lName'), value: 'proyecto.nombre', align: 'center', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'center', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'center', sortable: true, filterable: true, width: '8%' },
+        { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'center', sortable: true, filterable: true, width: '8%' },
+        { text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'center', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'center', sortable: true, filterable: true, width: '11%' },
+        { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'center', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%' },
@@ -247,10 +248,12 @@ export default {
     getProjects () {
       this.elements = []
       this.sorting ()
-      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption,this.selectedEU)
+      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption,this.unidadesEjecucionElegidas,this.idsCliente)
           .then((response) => {
             this.elements = response.data
             // Paginacion
+            console.log("Unidades de ejecucion")
+            console.log(this.unidadesEjecucionElegidas)
             this.options.totalItems=parseInt(response.headers["x-total-count"])
             console.log("datos")
             console.log(this.elements)
@@ -274,7 +277,7 @@ export default {
           })
     },
     transformFilterOptions(data) {
-      let filterOptions = [] 
+      let filterOptions = []
       for (let record of data) {
         var option = {}
         option.label = this.$t('lRoleFilter'+record)
@@ -300,29 +303,29 @@ export default {
         .then((response) => {
           console.log('Respuesta de getListEUByEmployee')
           console.log(response)
-          this.selectedEUIds = response.data
+          this.unidadesEjecucionElegidas = response.data
         })
         .catch((error) => {
           console.log(error)
         })
     },
     assignIdEU(){
-      this.dialogEUSelector = false; 
+      this.dialogEUSelector = false;
       for (let executionUnit of this.selectedEU){
-        this.selectedEUIds.push(executionUnit.idUnidadEjecucion)
+        this.unidadesEjecucionElegidas.push(executionUnit.idUnidadEjecucion)
       }
       console.log("Unidades de ejecucion seleccionadas")
-      console.log(this.selectedEUIds)
+      console.log(this.unidadesEjecucionElegidas)
       this.getProjects()
     },
     assignEUFromList(){
       this.dialogEUSelector = true
       this.selectedEU = []
       let arrayEUIds;
-      if( typeof this.selectedEUIds === 'string' ) {
-          arrayEUIds = this.selectedEUIds.split(',').map(Number);
+      if( typeof this.unidadesEjecucionElegidas === 'string' ) {
+          arrayEUIds = this.unidadesEjecucionElegidas.split(',').map(Number);
       }else{
-        arrayEUIds = this.selectedEUIds
+        arrayEUIds = this.unidadesEjecucionElegidas
       }
       for (let idEU of arrayEUIds){
         if(!Number.isNaN(idEU) && Number.isInteger(idEU)){
@@ -379,7 +382,7 @@ export default {
     selectedFilterOption:{
       handler () {
         this.getProjects()
-      }      
+      }
     }
   },
   mounted () {
