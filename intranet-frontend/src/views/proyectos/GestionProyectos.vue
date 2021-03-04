@@ -252,11 +252,10 @@ export default {
           .then((response) => {
             this.elements = response.data
             // Paginacion
-            console.log("Unidades de ejecucion")
-            console.log(this.unidadesEjecucionElegidas)
             this.options.totalItems=parseInt(response.headers["x-total-count"])
             console.log("datos")
             console.log(this.elements)
+            console.log(this.options.totalItems)
           })
           .catch((error) => {
             console.log(error)

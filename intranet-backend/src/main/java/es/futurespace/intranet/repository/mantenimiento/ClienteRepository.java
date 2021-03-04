@@ -51,5 +51,12 @@ public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
                        @Param("exCliente") Boolean exCliente,
                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+    @Query(value = "SELECT c.idCliente FROM CltClientes c WHERE c.idCliente IN(:idsCliente)")
+    List<Integer> getNumberValidClients(@Param("idsCliente") List<Integer> idsCliente);
+
+    @Query(value = "SELECT c.idCliente FROM CltClientes c WHERE c.idCliente IN(:idsCliente)" +
+            "AND c.idCiaEmpleadoTAM =:idCiaEmpleadoTAM")
+    List<Integer> getNumberValidClientsfromTAM(@Param("idsCliente") List<Integer> idsCliente,
+                                               @Param("idCiaEmpleadoTAM") Integer idCiaEmpleadoTAM) ;
 
 }

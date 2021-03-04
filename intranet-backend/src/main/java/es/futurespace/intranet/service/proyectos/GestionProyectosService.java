@@ -27,17 +27,6 @@ public interface GestionProyectosService {
     Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol,
                                                            List<Integer> unidadesEjecucionElegidas,List<Integer> idsCliente) throws IntranetException;
 
-    /**
-     * Metodo que valida una lista de unidades de ejecucion
-     * @throws IntranetException - Lanza la excepcion si no son validos
-     */
-    void validExecutionUnits(List<Integer> unidadesEjecucionElegidas,String trid) throws IntranetException;
-
-    /**
-     * Metodo que valida una lista de ids de cliente
-     * @throws IntranetException - Lanza la excepcion si no son validos
-     */
-    void validClients(List<Integer> idsCliente,String trid) throws IntranetException;
 
     /**
      * Metodo que crea una lista de GestionProyectoDTO pasandole una lista de Proyectos.
