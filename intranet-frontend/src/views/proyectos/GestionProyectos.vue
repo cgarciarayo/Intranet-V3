@@ -216,7 +216,7 @@ export default {
         { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'center', sortable: true, filterable: true, width: '8%' },
         { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'center', sortable: true, filterable: true, width: '8%' },
         { text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'center', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'center', sortable: true, filterable: true, width: '11%' },
+        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'center', sortable: false, filterable: true, width: '11%' },
         { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'center', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%' },
         { text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
@@ -387,7 +387,7 @@ export default {
   mounted () {
     this.getEU()
     this.getFilterOptions()
-    this.getProjects()
+    //this.getProjects()
     this.getListEUByEmployee()
   }
 }

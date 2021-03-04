@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.controller.mantenimiento.UnidadesEjecucionController;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
@@ -10,8 +9,6 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.EstadosProyectoRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -30,8 +27,6 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  *  Clase y Servicio que implementa las operaciones descritas en la clase GestionProyectosService.
@@ -40,7 +35,6 @@ import java.util.stream.Collectors;
 @Service
 public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
 
     @Autowired
@@ -57,13 +51,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
 
     // Constantes Para las vista del panel de Gestion de Proyectos
-    private static final int FiltroResponsableTecnico = 1;
-    private static final int FiltroResponsableComercial = 2;
-    private static final int FiltroUnidadEjecucion = 3;
-    private static final int FiltroResponsableTecnicoyComercial = 5;
-    private static final int rolTodos = 4;
-    private static final int rolAdmin = 6;
-    private static final int rolPM_TAM = 7;
+    private static final int FILTRORESPONSABLETECNICO = 1;
+        private static final int FILTRORESPONSABLECOMERCIAL = 2;
+    private static final int FILTROUNIDADEJECUCION = 3;
+    private static final int FILTRORESPONSABLETECNICOYCOMERCIAL = 5;
+    private static final int ROLTODOS = 4;
+    private static final int ROLADMIN = 6;
+    private static final int ROLPM_TAM = 7;
 
     // Logs
     private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
@@ -100,22 +94,22 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
 
 
-            if (rol == FiltroResponsableTecnico) {
+            if (rol == FILTRORESPONSABLETECNICO) {
                 queryBuilder.append(" AND p.idResponsablePR = ").append(empleado.getIdEmpleado());
-            } else if (rol == FiltroResponsableComercial) {
+            } else if (rol == FILTRORESPONSABLECOMERCIAL) {
                 queryBuilder.append(" AND p.idResponsableCM = ").append(empleado.getIdEmpleado());
-            } else if (rol == FiltroResponsableTecnicoyComercial) {
+            } else if (rol == FILTRORESPONSABLETECNICOYCOMERCIAL) {
                 queryBuilder.append(" AND ( p.idResponsableCM = ").append(empleado.getIdEmpleado())
                         .append(" OR p.idResponsablePR = ").append(empleado.getIdEmpleado() + ")");
-            } else if (rol == rolTodos) {
+            } else if (rol == ROLTODOS) {
                 log.info("No se filtra por nada");
-            } else if (rol == FiltroUnidadEjecucion || rol == rolAdmin) {
+            } else if (rol == FILTROUNIDADEJECUCION || rol == ROLADMIN) {
                 if (!unidadesEjecucionElegidas.isEmpty()) {
                     validExecutionUnits(unidadesEjecucionElegidas, SecurityUtils.getCurrentUserLogin());
                     queryBuilder.append(" AND p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
                             .replace("[", "(").replace("]", ")"));
                 }
-            } else if (rol == rolPM_TAM) {
+            } else if (rol == ROLPM_TAM) {
                 if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
                         queryBuilder.append(" AND p.idCliente IN ").append("(SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
@@ -180,8 +174,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                             queryBuilder.append(" ORDER BY p.fechaGarantia");
                             break;
 
-                        case "proyecto.proyectopadre.id":
-                            queryBuilder.append(" ORDER BY p.idProuyectoPadre");
+                        case "proyecto.proyectoPadre.idProyecto":
+                            queryBuilder.append(" ORDER BY p.idProyectoPadre");
                             break;
 
                         case "proyecto.cliente.nombre":
@@ -215,7 +209,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 PrProyectos datosProyectoPadre = new PrProyectos();
                 CltClientes datosCliente = new CltClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
-                datosCliente.setIdCliente(clienteRepository.findByNombreLike(fields[4].toString()).getIdCliente());
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setIdCliente(datosCliente.getIdCliente());
                 datosProyecto.setCliente(datosCliente);
@@ -278,13 +271,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         if (!resultList.isEmpty()) {
             for (Integer id : unidadesEjecucionElegidas) {
                 if (!resultList.contains(id)) {
-                    log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid. Throwing {}",
+                    log.error(LOG_ERROR_RESPONSE + " One Ejecution Units Ids not valid. Throwing {}",
                             userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT_PROYECTO);
                 }
             }
         } else {
-            log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid. Throwing {}",
+            log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid . Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT_PROYECTO);
         }
@@ -308,7 +301,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             throw new IntranetException(ErroresEnum.INVALID_CLIENT_ID); // Si algun id de cliente no es valido lanzamos la excepcion
         } else {
             for (Integer id : idsCliente) {
-                if (validClients.contains(idsCliente)) {
+                if (validClients.contains(id)) {
                     log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid. Throwing {}",
                             userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT_PROYECTO);
@@ -327,14 +320,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 throw new IntranetException(ErroresEnum.INVALID_CLIENT_PM_TAM);
             }
 
-        } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-            //List<Integer> clientesUsuario = proyectoRepository.getAllIdCiaClientFromPM(idsCliente, empleado.getIdCiaEmpleado());
-
-            //if (clientesUsuario.isEmpty() || clientesUsuario == null) {
-            //    log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid. Throwing {}",
-            //            userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            //    throw new IntranetException(ErroresEnum.INVALID_CLIENT_PM_TAM);
-            //}
         }
     }
 
@@ -348,7 +333,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     public List<GestionProyectosDTO>createGestionProyectosDTO(List<PrProyectos> listaProyectos, String trid){
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
         for(PrProyectos proyecto : listaProyectos){
-            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto,checkEquipoTrabajo(proyecto,trid),checkOferta(proyecto,trid),checkPedido(proyecto,trid)));
+            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto,checkEquipoTrabajo(proyecto),checkOferta(proyecto),checkPedido(proyecto)));
         }
         return listaGestionProyectosDTO;
     }
@@ -357,10 +342,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * Metodo que compreba si el proyecto introducido por parametros tiene equipo de trabajo. Para tener equipo de trabajo,
      * debe tener asignado a algun empleado ademas de al Responsable Tecnico
      * @param proyecto - Proyecto a comprobar si tiene equipo de trabajo
-     * @param trid - Id usuario que hace la peticion
      * @return booleano que indica si tiene o no
      */
-    private boolean checkEquipoTrabajo(PrProyectos proyecto, String trid){
+    private boolean checkEquipoTrabajo(PrProyectos proyecto){
         boolean tieneEquipoTrabajo = false;
         Integer resultado = proyectoRepository.checkWorkTeam(proyecto.getIdProyecto());
         if(resultado>1){ // Si tiene algun empleado aparte del PL, se considera que tiene equipo de trabajo
@@ -372,10 +356,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     /**
      * Metodo que compreba si el proyecto introducido por parametros tiene oferta subida.
      * @param proyecto - Proyecto a comprobar si tiene oferta
-     * @param trid - Id usuario que hace la peticion
      * @return booleano que indica si tiene o no
      */
-    private boolean checkOferta(PrProyectos proyecto,  String trid){
+    private boolean checkOferta(PrProyectos proyecto){
         boolean tieneOferta = false;
         Integer idP=proyecto.getIdProyecto();
         Integer resultado = proyectoRepository.checkOffers(idP).get(0);
@@ -388,10 +371,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     /**
      * Metodo que compreba si el proyecto introducido por parametros tiene pedido subido.
      * @param proyecto - Proyecto a comprobar si tiene pedido
-     * @param trid - Id usuario que hace la peticion
      * @return booleano que indica si tiene o no
      */
-    private boolean checkPedido(PrProyectos proyecto, String trid){
+    private boolean checkPedido(PrProyectos proyecto){
         boolean tienePedido = false;
         Integer resultado = proyectoRepository.checkDelivery(proyecto.getIdProyecto());
         if(resultado>0){
