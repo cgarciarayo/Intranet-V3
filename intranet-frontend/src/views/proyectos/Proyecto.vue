@@ -342,7 +342,7 @@
                           :items="responsableComercial"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                           item-value="idProyecto"
-                          :label="$t('ComercialResponsable')"
+                          :label="$t('lRoleFilter2')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >
@@ -357,7 +357,7 @@
                           :items="responsableTecnico"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                           item-value="idProyecto"
-                          :label="$t('TechnicalResponsable')"
+                          :label="$t('lRoleFilter1')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
                       >

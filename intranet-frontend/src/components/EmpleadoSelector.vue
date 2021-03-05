@@ -73,18 +73,9 @@ export default {
       default: false
     },
     empleadoSelected: null,
-    idRol: null,
 
     // Multi-selection enable
     singleSelection: {
-      type: Boolean,
-      default: false
-    },
-    selectRC: {
-      type: Boolean,
-      default: false
-    },
-    selectRT: {
       type: Boolean,
       default: false
     },
@@ -117,24 +108,6 @@ export default {
       empleadosService.getAllEmployees(true, originView)
           .then((response) => {
             this.empleados = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-    },
-    retrieveRC () {
-      empleadosService.getEmployeesByIdPuesto(this.idRol)
-          .then((response) => {
-            this.empleadosRC = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-    },
-    retrieveRT () {
-      empleadosService.getEmployeesByIdPuesto(this.idRol)
-          .then((response) => {
-            this.empleadosRT = response.data
           })
           .catch((error) => {
             console.log(error)
@@ -178,8 +151,6 @@ export default {
   },
   mounted () {
     this.retrieveEmpleados()
-    this.retrieveRC()
-    this.retrieveRT()
   }
 }
 </script>

@@ -5,189 +5,162 @@
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4" v-if="this.pageTitle === 'Consulta Rentabilidad Administración'">
-        <v-form>
-          <v-row class="mx-2">
-            <!-- Poner fecha de inicio -->
-            <v-col cols="2">
-              <v-menu
-                  ref="menuMesInicio"
-                  v-model="modalFechaIni"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
-                  transition="scale-transition"
-                  offset-y
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      v-model="fechaInicio"
-                      :rules="[rules.val.required, rules.val.notAfterCurrentDate,
-                                      rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialMonth')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-if="modalFechaIni"
+      <v-card v-if="this.pageTitle === 'Consulta Rentabilidad Administración'" class="ma-5" title elevation="4">
+        <v-row class="mx-2">
+          <!-- Poner fecha de inicio -->
+          <v-col cols="2">
+            <v-menu
+                ref="menuMesInicio"
+                v-model="modalFechaIni"
+                :close-on-content-click="false"
+                :return-value.sync="fechaInicio"
+                transition="scale-transition"
+
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
                     v-model="fechaInicio"
-                    locale="es-ES"
-                >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFechaIni = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Fecha final -->
-            <v-col cols="2">
-              <v-menu
-                  ref="menuMesFin"
-                  v-model="modalFechaFin"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
-                  transition="scale-transition"
-                  offset-y
+                    :rules="[rules.val.required, rules.val.notAfterCurrentDate,
+                        rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
+                    append-icon="mdi-calendar-month"
+                    :label="$t('lInitialMonth')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
+                ></v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="modalFechaIni"
+                  v-model="fechaInicio"
+                  type="month"
+                  locale="es-ES"
               >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      v-model="fechaFin"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lFinalMonth')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-if="modalFechaFin"
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="modalFechaIni = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
+          </v-col>
+          <!-- Fecha final -->
+          <v-col cols="2">
+            <v-menu
+                ref="menuMesFin"
+                v-model="modalFechaFin"
+                :close-on-content-click="false"
+                :return-value.sync="fechaFin"
+                transition="scale-transition"
+                offset-y
+            >
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field
                     v-model="fechaFin"
-                    locale="es-ES"
-                >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFechaFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-            <!-- Checkbox Activos -->
-            <v-col>
-              <v-checkbox
-                  v-model="filterActive"
-                  :label="$t('lSeeActives2')"
-                  @change="toggleFilterCheckbox">
-              </v-checkbox>
-            </v-col>
-          </v-row>
-        </v-form>
+                    :rules="[rules.val.required, rules.val.notAfterCurrentDate]"
+                    append-icon="mdi-calendar-month-outline"
+                    :label="$t('lFinalMonth')"
+                    readonly
+                    v-bind="attrs"
+                    v-on="on"
+                ></v-text-field>
+              </template>
+              <v-date-picker
+                  v-if="modalFechaFin"
+                  v-model="fechaFin"
+                  type="month"
+                  locale="es-ES"
+              >
+                <v-spacer></v-spacer>
+                <v-btn text color="primary" @click="modalFechaFin = false">{{ $t('bCancel') }}</v-btn>
+                <v-btn text color="primary" @click="$refs.menuMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
+              </v-date-picker>
+            </v-menu>
+          </v-col>
+          <!-- Checkbox Activos -->
+          <v-col>
+            <v-checkbox
+                v-model="filterActive"
+                :label="$t('lSeeActives2')"
+                @change="toggleFilterCheckbox">
+            </v-checkbox>
+          </v-col>
+        </v-row>
         <v-row class="mx-2">
           <!-- Text-field para buscar Unidad de Ejecución -->
           <v-col>
-            <v-text-field
-                :value="selectedIds.join(', ')"
-                :label="$t('lRoleFilter3')"
-                type="text"
+            <v-autocomplete
+                v-model="element.unidadEjecucion"
+                :items="unidadesEjecucion"
+                :item-text="item => item.nombre"
+                item-value="idUnidadEjecucion"
+                :label="$t('lEU')"
                 :rules="[rules.val.required]"
-                readonly
-                append-icon="search"
-                @click="dialogUnidadEjecucion = true"
+                multiple
             >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogUnidadEjecucion"
-                :empleadoSelected.sync="selectedUE"
-                :singleSelection="false"
-                @cancel="dialogUnidadEjecucion = false;"
-                @save="saveEmpleadoSelector"
-                class="elevation-2"
-            />
+            </v-autocomplete>
           </v-col>
           <!-- Text-field para buscar Proyecto -->
           <v-col>
             <v-text-field
-                :value="selectedIds.join(', ')"
+                :value="selectedProyecto"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text"
                 :rules="[rules.val.required]"
                 readonly
                 append-icon="search"
-                @click="dialogProyecto = true"
+                @click="dialogProyectoSelector = true"
             >
             </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogProyecto"
-                :empleadoSelected.sync="selectedProyecto"
-                :singleSelection="false"
-                @cancel="dialogProyecto = false;"
-                @save="saveEmpleadoSelector"
+            <proyecto-selector
+                :dialog-proyecto-selector.sync="dialogProyectoSelector"
+                :proyecto-selected.sync="selectedProyecto"
+                @cancel="dialogProyectoSelector=false"
+                @save="saveProyectoSelector"
                 class="elevation-2"
             />
           </v-col>
           <!-- Text-field para buscar RT -->
           <v-col>
-            <v-text-field
-                :value="selectedIdRT"
+            <v-autocomplete
+                v-model="element.responsableTecnico"
+                :items="responsableTecnico"
+                :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
+                item-value="idProyecto"
                 :label="$t('lRoleFilter1')"
-                type="text"
                 :rules="[rules.val.required]"
-                readonly
-                append-icon="search"
-                @click="dialogEmpleadoSelector = true"
+                multiple
             >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                :empleadoSelected.sync="selectedRT"
-                :singleSelection="true"
-                :selectRT="true"
-                :idRol="5"
-                @cancel="dialogEmpleadoSelector = false;"
-                @save="saveRtSelector"
-                class="elevation-2"
-            />
+            </v-autocomplete>
           </v-col>
           <!-- Text-field para buscar RC -->
           <v-col>
-            <v-text-field
-                :value="selectedIds.join(', ')"
+            <v-autocomplete
+                v-model="element.responsableComercial"
+                :items="responsableComercial"
+                :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
+                item-value="idProyecto"
                 :label="$t('lRoleFilter2')"
-                type="text"
+                multiple
                 :rules="[rules.val.required]"
-                readonly
-                append-icon="search"
-                @click="dialogRC = true"
             >
-            </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogRC"
-                :empleadoSelected.sync="selectedRC"
-                :singleSelection="false"
-                @cancel="dialogEmpleadoSelector = false;"
-                @save="saveEmpleadoSelector"
-                class="elevation-2"
-            />
+
+            </v-autocomplete>
           </v-col>
           <!-- Text-field para buscar Cliente -->
           <v-col>
             <v-text-field
-                :value="selectedIds.join(', ')"
+                :value="clientSelected"
                 :label="$t('lClient')"
                 type="text"
                 :rules="[rules.val.required]"
                 readonly
                 append-icon="search"
-                @click="dialogCliente = true"
+                @click="dialogListaClientes = true"
             >
             </v-text-field>
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogCliente"
-                :empleadoSelected.sync="selectedCliente"
-                :singleSelection="false"
-                @cancel="dialogCliente = false;"
-                @save="saveEmpleadoSelector"
+            <cliente-selector
+                :dialog-lista-clientes.sync="dialogListaClientes"
+                @cancel="dialogListaClientes = false;"
+                @save="saveClienteSelector"
                 class="elevation-2"
             />
           </v-col>
@@ -199,9 +172,9 @@
             <v-btn
                 color="primary"
                 class="ma-4 btns-fichajes"
-                @click="searchFichajes"
-                :disabled="selectedIds.length === 0 || !validFechas"
+                @click="searchConsultaAdmin"
             >
+<!--                :disabled="selectedIds.length === 0 || !validFechas"-->
               {{ $t('bSearch') }}
             </v-btn>
             <v-btn
@@ -216,25 +189,52 @@
           </v-col>
         </v-card-actions>
       </v-card>
+      <v-card class="mx-5 mt-10" tile elevation="4" >
+        <v-data-table
+            class="tabla"
+            :headers="headersProyecto"
+            :items="itemsProyecto"
+            sort-by="proyecto.idProyecto"
+            :footer-props="footerProps"
+        >
+        </v-data-table>
+      </v-card>
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4" v-if="this.pageTitle === 'Consulta Rentabilidad Director'">
-
+      <v-card v-if="this.pageTitle === 'Consulta Rentabilidad Director'" class="ma-5" title elevation="4">
         <v-row class="mx-2">
           <!-- Text-field para buscar -->
-          <v-col cols="6">
+          <v-col >
             <label></label>
             <v-text-field
-                :value="selectedIds.join(', ')"
+                v-model="search"
                 :label="$t('bSearch')"
-                type="text"
-                :rules="[rules.val.required]"
-                readonly
-                append-icon="search"
-                @click="dialogEmpleadoSelector = true"
+                append-icon="mdi-magnify"
+                single-line
+            ></v-text-field>
+            <v-data-table
+                :search="search"
             >
-            </v-text-field>
+            </v-data-table>
+<!--            <v-text-field-->
+<!--                :value="selectedIds.join(', ')"-->
+<!--                :label="$t('bSearch')"-->
+<!--                type="text"-->
+<!--                :rules="[rules.val.required]"-->
+<!--                readonly-->
+<!--                append-icon="search"-->
+<!--                @click="dialogEmpleadoSelector = true"-->
+<!--            >-->
+<!--            </v-text-field>-->
+          </v-col>
+          <v-col cols="3">
+            <v-select
+                :items="roles"
+                :label="$t('lRoles')"
+                item-value="id"
+                item-text="nombre"
+            ></v-select>
           </v-col>
           <!-- Checkbox Activos -->
           <v-col>
@@ -243,16 +243,6 @@
                 :label="$t('lSeeActives2')"
                 @change="toggleFilterCheckbox">
             </v-checkbox>
-          </v-col>
-          <v-spacer></v-spacer>
-          <v-col cols="3" class="mr-5">
-            <v-select
-                :items="roles"
-                :label="$t('lRoles')"
-                item-value="id"
-                item-text="nombre"
-                outlined
-            ></v-select>
           </v-col>
         </v-row>
         <hr class="mx-5" style="opacity: 0.5">
@@ -282,7 +272,48 @@
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4" v-if="this.pageTitle === 'Consulta Rentabilidad Responsable Comercial'">
+      <v-card v-if="this.pageTitle === 'Consulta Rentabilidad Responsable Comercial'" class="ma-5" title elevation="4">
+        <v-row class="mx-2">
+          <!-- Text-field para buscar -->
+          <v-col cols="6">
+            <v-text-field
+                :value="selectedIds.join(', ')"
+                :label="$t('bSearch')"
+                type="text"
+                :rules="[rules.val.required]"
+                readonly
+                append-icon="search"
+                @click="dialogEmpleadoSelector = true"
+            >
+            </v-text-field>
+          </v-col>
+          <!-- Checkbox Activos -->
+          <v-col>
+            <v-checkbox
+                v-model="filterActive"
+                :label="$t('lSeeActives2')"
+                @change="toggleFilterCheckbox">
+            </v-checkbox>
+          </v-col>
+          <v-spacer></v-spacer>
+          <v-card-actions>
+            <!-- Botones de ver activos, buscar y exportar-->
+            <v-btn
+                color="primary"
+                class="btns-fichajes"
+                :loading="loadingExcel"
+                @click="exportFichajes"
+                :disabled="selectedIds.length === 0 || !validFechas"
+            >
+              {{ $t('bExport') }}
+            </v-btn>
+          </v-card-actions>
+        </v-row>
+      </v-card>
+    </div>
+
+    <div>
+      <v-card v-if="this.pageTitle === 'Consulta Rentabilidad Responsable Técnico'" class="ma-5" title elevation="4">
         <v-row class="mx-2">
           <!-- Text-field para buscar -->
           <v-col cols="6">
@@ -324,49 +355,7 @@
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4" v-if="this.pageTitle === 'Consulta Rentabilidad Responsable Técnico'">
-        <v-row class="mx-2">
-          <!-- Text-field para buscar -->
-          <v-col cols="6">
-            <label></label>
-            <v-text-field
-                :value="selectedIds.join(', ')"
-                :label="$t('bSearch')"
-                type="text"
-                :rules="[rules.val.required]"
-                readonly
-                append-icon="search"
-                @click="dialogEmpleadoSelector = true"
-            >
-            </v-text-field>
-          </v-col>
-          <!-- Checkbox Activos -->
-          <v-col>
-            <v-checkbox
-                v-model="filterActive"
-                :label="$t('lSeeActives2')"
-                @change="toggleFilterCheckbox">
-            </v-checkbox>
-          </v-col>
-          <v-spacer></v-spacer>
-          <v-card-actions>
-            <!-- Botones de ver activos, buscar y exportar-->
-            <v-btn
-                color="primary"
-                class="btns-fichajes"
-                :loading="loadingExcel"
-                @click="exportFichajes"
-                :disabled="selectedIds.length === 0 || !validFechas"
-            >
-              {{ $t('bExport') }}
-            </v-btn>
-          </v-card-actions>
-        </v-row>
-      </v-card>
-    </div>
-
-    <div>
-      <v-card class="ma-5" title elevation="4" v-if="this.pageTitle === 'Distribución Menusal de Ingresos'">
+      <v-card v-if="this.pageTitle === 'Distribución Menusal de Ingresos'" class="ma-5" title elevation="4">
         <v-form>
           <v-row class="mx-2">
             <!-- Poner fecha de inicio -->
@@ -445,14 +434,14 @@
                   @click="dialogUnidadEjecucion = true"
               >
               </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogUnidadEjecucion"
-                  :empleadoSelected.sync="selectedUE"
-                  :singleSelection="false"
-                  @cancel="dialogUnidadEjecucion = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+              <!--              <empleado-selector-->
+              <!--                  :dialogEmpleadoSelector.sync="dialogUnidadEjecucion"-->
+              <!--                  :empleadoSelected.sync="selectedUE"-->
+              <!--                  :singleSelection="false"-->
+              <!--                  @cancel="dialogUnidadEjecucion = false;"-->
+              <!--                  @save="saveEmpleadoSelector"-->
+              <!--                  class="elevation-2"-->
+              <!--              />-->
             </v-col>
             <!-- Text-field para buscar Proyecto -->
             <v-col>
@@ -466,14 +455,14 @@
                   @click="dialogRC = true"
               >
               </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRC"
-                  :empleadoSelected.sync="selectedRC"
-                  :singleSelection="false"
-                  @cancel="dialogRC = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+              <!--              <empleado-selector-->
+              <!--                  :dialogEmpleadoSelector.sync="dialogRC"-->
+              <!--                  :empleadoSelected.sync="selectedRC"-->
+              <!--                  :singleSelection="false"-->
+              <!--                  @cancel="dialogRC = false;"-->
+              <!--                  @save="saveEmpleadoSelector"-->
+              <!--                  class="elevation-2"-->
+              <!--              />-->
             </v-col>
             <!-- Text-field para buscar Cliente -->
             <v-col>
@@ -487,14 +476,14 @@
                   @click="dialogCliente = true"
               >
               </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogCliente"
-                  :empleadoSelected.sync="selectedCliente"
-                  :singleSelection="false"
-                  @cancel="dialogCliente = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+              <!--              <empleado-selector-->
+              <!--                  :dialogEmpleadoSelector.sync="dialogCliente"-->
+              <!--                  :empleadoSelected.sync="selectedCliente"-->
+              <!--                  :singleSelection="false"-->
+              <!--                  @cancel="dialogCliente = false;"-->
+              <!--                  @save="saveEmpleadoSelector"-->
+              <!--                  class="elevation-2"-->
+              <!--              />-->
             </v-col>
             <!-- Checkbox Activos -->
             <v-col>
@@ -534,7 +523,7 @@
     </div>
 
     <div>
-      <v-card class="ma-5" title elevation="4" v-if="this.pageTitle === 'Calidad'">
+      <v-card v-if="this.pageTitle === 'Calidad'" class="ma-5" title elevation="4">
         <v-form>
           <v-row class="mx-2">
             <!-- Poner fecha de inicio -->
@@ -613,14 +602,14 @@
                   @click="dialogRC = true"
               >
               </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRC"
-                  :empleadoSelected.sync="selectedRC"
-                  :singleSelection="false"
-                  @cancel="dialogRC = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+              <!--              <empleado-selector-->
+              <!--                  :dialogEmpleadoSelector.sync="dialogRC"-->
+              <!--                  :empleadoSelected.sync="selectedRC"-->
+              <!--                  :singleSelection="false"-->
+              <!--                  @cancel="dialogRC = false;"-->
+              <!--                  @save="saveEmpleadoSelector"-->
+              <!--                  class="elevation-2"-->
+              <!--              />-->
             </v-col>
             <!-- Text-field para buscar RT -->
             <v-col>
@@ -634,14 +623,14 @@
                   @click="dialogRT = true"
               >
               </v-text-field>
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRT"
-                  :empleadoSelected.sync="selectedRT"
-                  :singleSelection="false"
-                  @cancel="dialogRT = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
+              <!--              <empleado-selector-->
+              <!--                  :dialogEmpleadoSelector.sync="dialogRT"-->
+              <!--                  :empleadoSelected.sync="selectedRT"-->
+              <!--                  :singleSelection="false"-->
+              <!--                  @cancel="dialogRT = false;"-->
+              <!--                  @save="saveEmpleadoSelector"-->
+              <!--                  class="elevation-2"-->
+              <!--              />-->
             </v-col>
             <!-- Checkbox Activos -->
             <v-col cols="2">
@@ -683,29 +672,35 @@
 </template>
 
 <script>
-import {ProyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
-import rentabilidad from "@/components/Proyectos/Rentabilidad";
-import {consultasFichajes} from "@/services/fichaje/consultasFichajes.service";
-import {gestionarErrores} from "@/mixins/gestionAvisos";
-import empleadoSelector from "@/components/EmpleadoSelector";
+import {consultasFichajes} from "@/services/fichaje/consultasFichajes.service"
+import {gestionarErrores} from "@/mixins/gestionAvisos"
+import {empleadosService} from "@/services/mantenimiento/empleados.service"
+import {ProyectoService} from '@/services/proyectos/proyecto.service'
+// import rentabilidad from "@/components/Proyectos/Rentabilidad"
+import proyectoSelector from "@/components/ProyectoSelector"
 import clienteSelector from "@/components/ClientsSelector"
-import empleadosService from "@/services/mantenimiento/empleados.service"
+import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
 
 export default {
   name: 'consultaRentabilidad',
   components: {
-    empleadoSelector,
-    // clienteSelector,
+    proyectoSelector,
+    clienteSelector,
   },
   data() {
     return {
-      // Validation variable
-      validFechas: false,
+      // Rules of validation
+      rules: {
+        val: validations
+      },
 
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
+
+      // Validation variable
+      validFechas: false,
 
       filterActive: false,
 
@@ -713,6 +708,9 @@ export default {
       modalFechaIni: false,
       modalFechaFin: false,
 
+      buscar: false,
+      element: [],
+      idRol: null,
       roles: [
         {
           id: 1,
@@ -728,43 +726,23 @@ export default {
         }
       ],
 
+      //Dialogs
+      dialogProyectoSelector: false,
       dialogEmpleadoSelector: false,
+      dialogListaClientes: false,
 
-      //Dialog UE
-      dialogUnidadEjecucion: false,
-
-      // Dialog of proyecto
-      dialogProyecto: false,
-
-      // Dialog of responsabel técnico
-      dialogRT: false,
-
-      // Dialog of resoponsablke comercial
-      dialogRC: false,
-
-      // Dialog of cliente
-      dialogCliente: false,
-
-      //Employees to be shown in the tabs
-      selectedEmpleadosTab: null,
-
-      //Employees selected in the component of selecting employees
-      empleadoSelected: null,
-      selectedUE: null,
+      //Data selected in the form
       selectedProyecto: null,
-      selectedRT: null,
-      selectedRC: null,
-      selectedCliente: null,
+      selectedEmpleados: null,
+      clientSelected: null,
 
-
-      // Ids of selected employees
+      // Ids of selected data
       selectedIds: [],
-      selectedIdRT: [],
-
-      // Rules of validation
-      rules: {
-        val: validations
-      },
+      unidadesEjecucion: [],
+      proyecto: [],
+      responsableComercial: [],
+      responsableTecnico: [],
+      cliente: [],
 
       //Map of the relations between the clocks of an employee and its id
       empleadosFichajesMap: null,
@@ -772,33 +750,36 @@ export default {
       // Boolean to model the v-card
       employeesSelected: false,
 
-      // Objeto que modela las tabulaciones
-      tab: null,
-
-      //Headers of the data table
-      headers: [
-        {text: this.$t('lType'), value: 'acTipoFichaje.nombre', align: 'start'},
-        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true},
-        {text: this.$t('lOffice'), value: 'acTipoProcedencia.nombre'},
-        {text: this.$t('lCard'), value: 'tarjeta'}
-      ],
-
       // String for searching
       search: '',
 
-      // Properties for the footer of the data table
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
-      },
-
       // Model of the excel loading
       loadingExcel: false,
+
+      headersProyecto: [
+        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left', sortable: true, filterable: true, width: '8%'  },
+        { text: this.$t('lName'), value: 'proyecto.nombre', align: 'left', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lEU'), value: 'proyecto.UE', align: 'left', sortable: true, filterable: true, width: '10%'},
+        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'left', sortable: true, filterable: true, width: '8%' },
+        { text: this.$t('lOfferValue'), value: 'proyecto.offerValue', align: 'left', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'proyecto.rentMinObj', align: 'left', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessActual'), value: 'proyecto.rentActual', align: 'left', sortable: true, filterable: true, width: '11%' },
+        { text: this.$t('lCostEffectivenessInitial'), value: 'proyecto.rentInicial', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'left', sortable: false, filterable: true, width: '3%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'left', sortable: false, filterable: false, width: '5%' }
+      ],
+      itemsProyecto: [],
+
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+      },
     }
   },
   methods: {
-
-
 
     searchFichajes() {
       if (this.$refs.form.validate()) {
@@ -806,7 +787,7 @@ export default {
             .then((response) => {
               this.empleadosFichajesMap = response.data
               console.log(this.empleadosFichajesMap)
-              this.selectedEmpleadosTab = this.empleadoSelected
+              this.selectedEmpleadosTab = this.selectedEmpleados
               this.employeesSelected = true
             })
             .catch((error) => {
@@ -816,20 +797,58 @@ export default {
       }
     },
 
+    searchConsultaAdmin() {
+      this.buscar = true
+    },
+
     saveEmpleadoSelector(empleados) {
       this.selectedIds = []
-      this.empleadoSelected = empleados.idCiaEmpleado
+      this.selectedEmpleados = empleados.idCiaEmpleado
       for (let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
       }
-      console.log(this.empleadoSelected)
+      console.log(this.selectedEmpleados)
       this.dialogEmpleadoSelector = false
     },
+    saveProyectoSelector(proyectos){
 
-    saveRtSelector(empleados) {
-      this.selectedIdRT = empleados.idCiaEmpleado
-      console.log(this.selectedIdRT)
-      this.dialogEmpleadoSelector = false
+    },
+    saveClienteSelector(proyectos){
+
+    },
+
+    getEU() {
+      this.unidadesEjecucion = []
+      let filteredActive = true;
+      unidadesEjecucionService.getEU(filteredActive)
+          .then((response) => {
+            console.log('Respuesta de getEU')
+            console.log(response)
+            this.unidadesEjecucion = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+    getResponsableComercial() {
+      let idRolRC = 7
+      empleadosService.getEmployeesByIdRol(idRolRC)
+          .then((response) => {
+            this.responsableComercial = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
+    },
+    getResponsableTecnico() {
+      let idRolRT = 5
+      empleadosService.getEmployeesByIdRol(idRolRT)
+          .then((response) => {
+            this.responsableTecnico = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
     },
 
     exportFichajes() {
@@ -859,6 +878,11 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
+  },
+  mounted() {
+    this.getEU()
+    this.getResponsableComercial()
+    this.getResponsableTecnico()
   }
 }
 </script>
