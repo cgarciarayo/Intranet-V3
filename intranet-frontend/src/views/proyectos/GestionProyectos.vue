@@ -54,7 +54,6 @@
         <v-data-table
             :headers="headers"
             :items="elements"
-            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             :footer-props="footerProps"
             :options.sync="options"
@@ -176,6 +175,7 @@
 import { gestionProyectosService } from '@/services/proyectos/gestionProyectos.service'
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import { rolesService } from '@/services/mantenimiento/roles.service'
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 
 export default {
@@ -253,13 +253,16 @@ export default {
             this.elements = response.data
             // Paginacion
             this.options.totalItems=parseInt(response.headers["x-total-count"])
-            console.log("datos")
-            console.log(this.elements)
-            console.log(this.options.totalItems)
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            if(this.selectedFilterOption==2){
+              gestionarAvisos('warning', this.$t('tErrorAlert'),
+                  this.$t('e1326'))
+            }
+            else if(this.selectedFilterOption==1){
+              gestionarAvisos('warning', this.$t('tErrorAlert'),
+                  this.$t('e1327'))
+            }
           })
 
     },
@@ -267,8 +270,7 @@ export default {
       rolesService.getFilterOptionsForRoles()
       .then((response) => {
             this.filterOptions = this.transformFilterOptions (response.data);
-            console.log("opciones de filtrado")
-            console.log(this.filterOptions)
+
           })
           .catch((error) => {
             console.log(error)
@@ -296,12 +298,9 @@ export default {
         })
     },
     getListEUByEmployee () {
-      console.log('Llamada a getListEUByEmployee')
       this.elements = []
       unidadesEjecucionService.getListEUByEmployee()
         .then((response) => {
-          console.log('Respuesta de getListEUByEmployee')
-          console.log(response)
           this.unidadesEjecucionElegidas = response.data
         })
         .catch((error) => {
@@ -313,8 +312,6 @@ export default {
       for (let executionUnit of this.selectedEU){
         this.unidadesEjecucionElegidas.push(executionUnit.idUnidadEjecucion)
       }
-      console.log("Unidades de ejecucion seleccionadas")
-      console.log(this.unidadesEjecucionElegidas)
       this.getProjects()
     },
     assignEUFromList(){
@@ -337,8 +334,7 @@ export default {
           }
         }
       }
-      console.log("Unidades de ejecucion elegidas")
-      console.log(this.selectedEU)
+
     },
     toggleFilterCheckbox () {
       this.getProjects()
@@ -387,7 +383,6 @@ export default {
   mounted () {
     this.getEU()
     this.getFilterOptions()
-    //this.getProjects()
     this.getListEUByEmployee()
   }
 }

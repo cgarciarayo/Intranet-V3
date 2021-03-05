@@ -365,6 +365,10 @@ const messages = {
         'Recarge la pagina y si el problema persiste contacte con administracion',
     e1253: 'No quedan dias disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
 
+    // ====== Módulo Proyectos (1810 - 1899) ======
+    e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
+    e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
+
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
     e1402:'Error al mostrar la cuenta del emplead',
@@ -507,6 +511,7 @@ const messages = {
     e1812:'Fecha inicial es posterior a la actual',
     e1813:'Alguno de los parámetros de búsqueda son nulos',
     e1814:'Fecha inicial es posterior a la final',
+
 }
 
 export default messages
