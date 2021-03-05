@@ -84,8 +84,6 @@ export default {
   data () {
     return {
       empleados: [],
-      empleadosRC: [],
-      empleadosRT: [],
       search: '',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),

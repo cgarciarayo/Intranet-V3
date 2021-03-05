@@ -88,7 +88,7 @@
           <!-- Text-field para buscar Unidad de Ejecución -->
           <v-col>
             <v-autocomplete
-                v-model="element.unidadEjecucion"
+                v-model="selectedUnidadesEjecucion"
                 :items="unidadesEjecucion"
                 :item-text="item => item.nombre"
                 item-value="idUnidadEjecucion"
@@ -101,7 +101,7 @@
           <!-- Text-field para buscar Proyecto -->
           <v-col>
             <v-text-field
-                :value="selectedProyecto"
+                :value="selectedProyectoId.join(', ')"
                 :label="$t('tGestionProyectosProyecto')"
                 type="text"
                 :rules="[rules.val.required]"
@@ -121,7 +121,7 @@
           <!-- Text-field para buscar RT -->
           <v-col>
             <v-autocomplete
-                v-model="element.responsableTecnico"
+                v-model="selectedResponsableTecnico"
                 :items="responsableTecnico"
                 :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                 item-value="idProyecto"
@@ -134,7 +134,7 @@
           <!-- Text-field para buscar RC -->
           <v-col>
             <v-autocomplete
-                v-model="element.responsableComercial"
+                v-model="selectedResponsableComercial"
                 :items="responsableComercial"
                 :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                 item-value="idProyecto"
@@ -148,7 +148,7 @@
           <!-- Text-field para buscar Cliente -->
           <v-col>
             <v-text-field
-                :value="clientSelected"
+                :value="selectedClienteId"
                 :label="$t('lClient')"
                 type="text"
                 :rules="[rules.val.required]"
@@ -728,21 +728,24 @@ export default {
 
       //Dialogs
       dialogProyectoSelector: false,
-      dialogEmpleadoSelector: false,
       dialogListaClientes: false,
 
-      //Data selected in the form
+      //Selected Data in the dialogs
       selectedProyecto: null,
-      selectedEmpleados: null,
-      clientSelected: null,
+      selectedCliente: null,
 
-      // Ids of selected data
+      //Selected data in form
       selectedIds: [],
+      selectedUnidadesEjecucion: [],
+      selectedResponsableComercial: [],
+      selectedResponsableTecnico: [],
+      selectedProyectoId: [],
+      selectedClienteId: [],
+
+      //Data from back-end
       unidadesEjecucion: [],
-      proyecto: [],
       responsableComercial: [],
       responsableTecnico: [],
-      cliente: [],
 
       //Map of the relations between the clocks of an employee and its id
       empleadosFichajesMap: null,
@@ -801,20 +804,21 @@ export default {
       this.buscar = true
     },
 
-    saveEmpleadoSelector(empleados) {
-      this.selectedIds = []
-      this.selectedEmpleados = empleados.idCiaEmpleado
-      for (let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      console.log(this.selectedEmpleados)
-      this.dialogEmpleadoSelector = false
-    },
     saveProyectoSelector(proyectos){
-
+      this.selectedProyectoId = []
+      this.selectedProyecto = proyectos
+      for (let pr of proyectos) {
+        this.selectedProyectoId.push(pr.proyecto.idProyecto)
+      }
+      console.log(this.selectedProyecto)
+      this.dialogProyectoSelector = false
     },
-    saveClienteSelector(proyectos){
 
+    saveClienteSelector(clientes){
+      this.selectedClienteId = []
+      this.selectedCliente = clientes
+      this.selectedClienteId = clientes.nombre
+      this.dialogListaClientes = false
     },
 
     getEU() {

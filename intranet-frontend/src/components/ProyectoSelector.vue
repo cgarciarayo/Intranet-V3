@@ -36,7 +36,7 @@
             :options.sync="options"
             :server-items-length="options.totalItems"
             :footer-props="footerProps"
-            item-key="idProyecto"
+            item-key="proyecto.idProyecto"
             return-object
         >
           <!-- footer de la tabla-->
@@ -93,13 +93,14 @@ export default {
         sortDesc:[false],
         sorting: 'proyecto.idProyecto' + ',' + 'asc'
       },
-      elements: [],
-      proyectos: [],
-      selectedProyecto: [{}],
+      elements: [{}],
+      proyectos: [{}],
+      selectedProyecto: [],
       defaultProyecto: [{}],
-      afterSelectionProyecto: [{}],
-      filterActive: true,
+      emptySelection: [{}],
+
       search: '',
+      filterActive: true,
       selectedFilterOption: 4,
       unidadesEjecucionElegidas: [],
       idsCliente: [],
@@ -119,7 +120,7 @@ export default {
     }
   },
   methods: {
-    retrieveProyectos () {
+    retrieveProyectos (){
       this.elements = []
       this.sorting()
       gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption,this.unidadesEjecucionElegidas,this.idsCliente)
@@ -127,9 +128,9 @@ export default {
             this.elements = response.data
             // Paginacion
             this.options.totalItems=parseInt(response.headers["x-total-count"])
-            console.log("datos")
-            console.log(this.elements)
-            console.log(this.options.totalItems)
+            // console.log("datos")
+            // console.log(this.elements)
+            // console.log(this.options.totalItems)
           })
           .catch((error) => {
             console.log(error)
@@ -139,17 +140,13 @@ export default {
 
     cancel(){
       this.$emit('cancel')
-      this.selectedProyecto = this.afterSelectionProyecto
+      this.selectedProyecto = this.emptySelection
     },
     save(){
       this.$emit('save', this.selectedProyecto)
-      this.afterSelectionProyecto = this.selectedProyecto
-      this.selectedProyecto = this.defaultProyecto
+      // this.selectedProyecto = this.emptySelection
     },
 
-    validate () {
-      return this.$refs.form.validate()
-    },
     showErrorMessage () {
       this.$swal({
         icon: 'error',
@@ -174,28 +171,23 @@ export default {
     },
   },
   watch: {
-    // proyectoSelected: function(){
-    //   if(this.singleSelection) {
-    //     this.afterSelectionProyecto[0] = this.selectedProyecto[0] = this.proyectoSelected
-    //   }
-    //   else {
-    //     this.afterSelectionProyecto = this.selectedProyecto = this.proyectoSelected
-    //   }
-    // },
+    proyectoSelected: function(){
+      this.selectedProyecto = this.proyectoSelected
+    },
     options: {
       handler () {
-        this.getProjects()
+        this.retrieveProyectos()
       },
       deep: true,
     },
     search:{
       handler () {
-        this.getProjects()
+        this.retrieveProyectos()
       }
     },
     selectedFilterOption:{
       handler () {
-        this.getProjects()
+        this.retrieveProyectos()
       }
     }
   },
