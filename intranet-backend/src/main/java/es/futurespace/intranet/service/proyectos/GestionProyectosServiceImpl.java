@@ -187,6 +187,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                             break;
 
                         default:
+                            queryBuilder.append(" ORDER BY p.idProyecto");
                             break;
                     }
 

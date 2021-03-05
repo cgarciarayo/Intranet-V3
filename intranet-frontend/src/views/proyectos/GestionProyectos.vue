@@ -38,7 +38,7 @@
               :label="$t('lRoleFilterByEU')"
               single-line
               hide-details
-              @click:append="assignEUFromList()"
+              @click="assignEUFromList()"
           ></v-text-field>
           <v-spacer></v-spacer>
           <v-btn
@@ -225,7 +225,7 @@ export default {
       ],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        'items-per-page-options': [5, 10, 20]
       },
       assignHeaders: [
         { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true, width: '20%' },
@@ -317,6 +317,7 @@ export default {
     assignEUFromList(){
       this.dialogEUSelector = true
       this.selectedEU = []
+      this.unidadesEjecucionElegidas=[]
       let arrayEUIds;
       if( typeof this.unidadesEjecucionElegidas === 'string' ) {
           arrayEUIds = this.unidadesEjecucionElegidas.split(',').map(Number);
