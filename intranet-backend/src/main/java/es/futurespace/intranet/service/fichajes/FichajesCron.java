@@ -12,7 +12,6 @@ import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 
 import java.util.*;
@@ -47,9 +46,54 @@ public class FichajesCron {
             this.idTipoConexion = idTipoConexion;
         }
     }
-    //@Scheduled(cron = "15 * * * * ?")
-    public void getDatosSincronizacionBatch() {
-        log.info("Comienza la migracion de fichajes diario");
+
+    private enum OrigenRaspBerry {
+        OFICINA_MADRID(0,"Oficina Madrid" ,"AccessControll.madrid"),
+        CPD(1,"CPD","AccessControll.CPD"),
+        ALMACEN(2, "Almacen", "AccessControll.Almacen");
+        int idOrigenRaspBerry;
+        String property;
+        String nombre;
+
+        OrigenRaspBerry(int idOrigenRaspBerry, String nombre, String property){
+            this.idOrigenRaspBerry = idOrigenRaspBerry;
+            this.nombre = nombre;
+            this.property = property;
+        }
+
+        public int getIdOrigenRaspBerry() {
+            return idOrigenRaspBerry;
+        }
+
+        public String getProperty() {
+            return property;
+        }
+
+        public String getNombre() {
+            return nombre;
+        }
+    }
+
+    /*Crons de traida de datos de fichajes*/
+    //@Scheduled(cron = "${batch.datos.sincronizacionFichajesCPD}")
+    public void getFichajesCPD(){
+        getDatosSincronizacionBatch(OrigenRaspBerry.CPD);
+    }
+
+    //@Scheduled(cron = "${batch.datos.sincronizacionFichajesAlmacen}")
+    public void getFichajesAlmacen(){
+        getDatosSincronizacionBatch(OrigenRaspBerry.ALMACEN);
+    }
+
+    //@Scheduled(cron = "${batch.datos.sincronizacionFichajes}")
+    public void getFichajesMadrid(){
+        getDatosSincronizacionBatch(OrigenRaspBerry.OFICINA_MADRID);
+    }
+
+
+    public void getDatosSincronizacionBatch(OrigenRaspBerry origenRaspBerry) {
+        /* CODIGO MAGICAMENTE ARREGLADO ASI QUE NO SE TOCA */
+        log.info("Comienza la migracion de fichajes diario de {}", origenRaspBerry.getNombre());
         List<Long> peticionesDiarias = new ArrayList<>();
         // Semanas para traerse del batch, actualmente se trae la totalidad del dato que se establece en el batch
         // 20 semanas es lo que hay en la base de datos mas reciente (a fecha 13/03/2020)
@@ -76,7 +120,7 @@ public class FichajesCron {
             Calendar calendar = Calendar.getInstance();
             Long fechaBatch = fechaPeticion / 1000L; // Antes habia un 100L y daba fallo
             calendar.setTime(new java.sql.Date(fechaBatch));
-            ResponseEntity<String> response = gestionSincronizacionTarjetas.obtenerFichajes(calendar, "AccessControll.CPD");
+            ResponseEntity<String> response = gestionSincronizacionTarjetas.obtenerFichajes(calendar, origenRaspBerry.getProperty());
 
             Object obj;
             JSONArray data = null;
@@ -93,10 +137,8 @@ public class FichajesCron {
                 List<AcFichajes> listaTarjetas = new ArrayList<>();
 
                 for( Object tarjeta:data){
-                    Long id= (long) Integer.parseInt(((JSONObject) tarjeta).get("id").toString());
                     int idEmpleado = Integer.parseInt(((JSONObject) tarjeta).get("idEmpleado").toString());
                     int puerta = Integer.parseInt(((JSONObject) tarjeta).get("puerta").toString());
-                    int success  = 0;
                     long tiempo = Long.parseLong(((JSONObject) tarjeta).get("ts").toString());
                     tiempo = tiempo * 1000;
                     java.util.Date ts = new java.util.Date(tiempo);
@@ -105,9 +147,18 @@ public class FichajesCron {
                     if(((JSONObject) tarjeta).get("card") != null){
                         card = (String) ((JSONObject) tarjeta).get("card");
                     }
-                    //String procedencia= "Madrid";
                     AcFichajes fichaje= new AcFichajes();
-                    fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.MADRID.getIdProcedencia()));
+                    switch (origenRaspBerry){
+                        case OFICINA_MADRID:
+                            fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.MADRID.getIdProcedencia()));
+                            break;
+                        case CPD:
+                            fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.CPD.getIdProcedencia()));
+                            break;
+                        case ALMACEN:
+                            fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.ALMACEN.getIdProcedencia()));
+                            break;
+                    }
                     fichaje.setAcTipoFichaje(new AcTipoFichaje(puerta));
                     fichaje.setHoraFichaje(ts);
                     fichaje.setIdCiaUsuario(idEmpleado);
@@ -134,7 +185,7 @@ public class FichajesCron {
     }
 
     //@Scheduled(cron = "${fichajeCalculoHorasTotal}")
-    public void fichajescalculoHorasTotal() {
+    public void fichajesCalculoHorasTotal() {
         log.info("[{}] Inicio de calculo de horas totales de los fichajes traidos ayer",
                 FichajesCron.class.getSimpleName());
         Calendar cal = Calendar.getInstance();
@@ -175,7 +226,7 @@ public class FichajesCron {
 
             log.info("[{}] Recopilando fichajes del id {}", FichajesCron.class.getSimpleName(),
                     idCiaEmpleado);
-            List<AcFichajes> acFichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(ayer,
+            List<AcFichajes> acFichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaUsuarioOnlyOffice(ayer,
                     hoy, idCiaEmpleado);
             if (!acFichajesList.isEmpty()) {
                 int longitud = acFichajesList.size();
@@ -255,7 +306,6 @@ public class FichajesCron {
                             }
                             if (entradasSeguidas)
                                 estado = INCONGRUENTE;
-
                             // We loop over the same list but in ASC order
                             for (int j = acFichajesList.size() - 1; j >= 0; j--) {
                                 if (acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {

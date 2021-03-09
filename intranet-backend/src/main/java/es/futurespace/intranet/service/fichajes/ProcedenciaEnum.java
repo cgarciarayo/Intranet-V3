@@ -3,7 +3,9 @@ package es.futurespace.intranet.service.fichajes;
 public enum ProcedenciaEnum {
     FICHAJE_ONLINE(0, "Fichaje Online"),
     MADRID(1, "Madrid"),
-    CUENCA(2, "Cuenca");
+    CUENCA(2, "Cuenca"),
+    CPD(3, "CPD"),
+    ALMACEN(4, "Almacen");
 
     private int idProcedencia;
     private String nombreOficina;
@@ -16,15 +18,9 @@ public enum ProcedenciaEnum {
         return idProcedencia;
     }
 
-    public void setIdProcedencia(int idProcedencia) {
-        this.idProcedencia = idProcedencia;
-    }
 
     public String getNombreOficina() {
         return nombreOficina;
     }
 
-    public void setNombreOficina(String nombreOficina) {
-        this.nombreOficina = nombreOficina;
-    }
 }

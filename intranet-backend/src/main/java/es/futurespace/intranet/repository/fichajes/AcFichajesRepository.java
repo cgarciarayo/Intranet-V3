@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,7 +13,7 @@ import java.util.List;
 @Repository
 @Transactional
 
-/**
+/*
  * Esta clase es el repository de AccessFichaje que sirve de interfaz para realizar operaciones con la base de datos y la tabla
  * ACCESS_FICHAJES
  */
@@ -38,6 +37,9 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
 
     @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario ORDER BY ac.horaFichaje DESC")
     List<AcFichajes> getFichajesByFechasAndIdCiaUsuario(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
+
+    @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario AND ac.acTipoProcedencia.idProcedencia BETWEEN 0 AND 2 ORDER BY ac.horaFichaje DESC")
+    List<AcFichajes> getFichajesByFechasAndIdCiaUsuarioOnlyOffice(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
 
     @Query("SELECT DISTINCT ac.idCiaUsuario FROM AcFichajes ac WHERE ac.horaFichaje >= :fecha")
     List<Integer> getDisctinctIdsEmpleadosCia(@Param("fecha") Date fecha);
