@@ -159,6 +159,7 @@
             </v-text-field>
             <cliente-selector
                 :dialog-lista-clientes.sync="dialogListaClientes"
+                :client-selected.sync="selectedCliente"
                 @cancel="dialogListaClientes = false;"
                 @save="saveClienteSelector"
                 class="elevation-2"

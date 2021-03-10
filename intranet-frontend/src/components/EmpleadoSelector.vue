@@ -24,23 +24,25 @@
           <v-spacer></v-spacer>
         </v-card-title>
         <!-- Tabla -->
-        <v-data-table
-            v-model="selectedEmpleado"
-            :headers="headers"
-            :items="empleados"
-            :single-select="singleSelection"
-            show-select
-            class="elevation-1"
-            :search="search"
-            :footer-props="footerProps"
-            item-key="idCiaEmpleado"
-            return-object
-        >
-          <!-- footer de la tabla-->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
+        <v-container>
+          <v-data-table
+              v-model="selectedEmpleado"
+              :headers="headers"
+              :items="empleados"
+              :single-select="singleSelection"
+              show-select
+              class="elevation-1"
+              :search="search"
+              :footer-props="footerProps"
+              item-key="idCiaEmpleado"
+              return-object
+          >
+            <!-- footer de la tabla-->
+            <template v-slot:[`footer.page-text`]="props">
+              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+            </template>
+          </v-data-table>
+        </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn

@@ -1,9 +1,9 @@
 <template>
   <div>
     <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h1>{{this.pageTitle}}</h1>
+      <h1>{{ this.pageTitle }}</h1>
     </div>
-    <div class="ma-5" >
+    <div class="ma-5">
       <v-card tile elevation="4">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
@@ -23,22 +23,22 @@
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-autocomplete v-if="filterOptions !== undefined && filterOptions.length !== 0"
-            :items="filterOptions"
-            item-value="value"
-            v-model.number="selectedFilterOption"
-            :item-text="item => item.label"
-            :label="$t('lFilterOptions')"
-            :disabled="filterOptions === undefined || filterOptions.length === 0"
-            hide-details="auto"
+                          :items="filterOptions"
+                          item-value="value"
+                          v-model.number="selectedFilterOption"
+                          :item-text="item => item.label"
+                          :label="$t('lFilterOptions')"
+                          :disabled="filterOptions === undefined || filterOptions.length === 0"
+                          hide-details="auto"
           ></v-autocomplete>
           <v-text-field v-if="selectedFilterOption === 3"
-              v-model="unidadesEjecucionElegidas"
-              class="mr-6 ml-6"
-              append-icon="mdi-magnify"
-              :label="$t('lRoleFilterByEU')"
-              single-line
-              hide-details
-              @click="assignEUFromList()"
+                        v-model="unidadesEjecucionElegidas"
+                        class="mr-6 ml-6"
+                        append-icon="mdi-magnify"
+                        :label="$t('lRoleFilterByEU')"
+                        single-line
+                        hide-details
+                        @click="assignEUFromList()"
           ></v-text-field>
           <v-spacer></v-spacer>
           <v-btn
@@ -62,13 +62,19 @@
         >
           <!--  Formatos de fechas       -->
           <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
-            <span v-if="item.proyecto.fechaInicio != null">{{ item.proyecto.fechaInicio.split('-').reverse().join('/') }}</span>
+            <span v-if="item.proyecto.fechaInicio != null">{{
+                item.proyecto.fechaInicio.split('-').reverse().join('/')
+              }}</span>
           </template>
           <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
-            <span v-if="item.proyecto.fechaFin != null">{{ item.proyecto.fechaFin.split('-').reverse().join('/') }}</span>
+            <span v-if="item.proyecto.fechaFin != null">{{
+                item.proyecto.fechaFin.split('-').reverse().join('/')
+              }}</span>
           </template>
           <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
-            <span v-if="item.proyecto.fechaGarantia != null">{{ item.proyecto.fechaGarantia.split('-').reverse().join('/') }}</span>
+            <span v-if="item.proyecto.fechaGarantia != null">{{
+                item.proyecto.fechaGarantia.split('-').reverse().join('/')
+              }}</span>
           </template>
           <!-- Icono de equipo de trabajo-->
           <template v-slot:[`item.tieneEquipoTrabajo`]="{ item }">
@@ -107,61 +113,61 @@
             </v-tooltip>
           </template>
           <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+            {{ props.pageStart }}-{{ props.pageStop }} {{ $t('lFooterOf') }} {{ props.itemsLength }}
           </template>
         </v-data-table>
         <!-- Dialog de recuperación de Unidades de Ejecucion deseadas -->
         <v-dialog v-model="dialogEUSelector" persistent max-width="900px">
           <v-card tile>
             <v-card-title>
-              <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
+              <span class="headline">{{ $t('tAssignEU') }}</span></v-card-title>
             <v-card-text>
               <v-container>
-              <v-row justify="space-between">
+                <v-row justify="space-between">
                   <v-col
-                    cols="12"
-                    md="6"
+                      cols="12"
+                      md="6"
                   >
                     <v-text-field
-                      v-model="assignEUSearch"
-                      class="mr-6"
-                      append-icon="mdi-magnify"
-                      :label="$t('lFilterEUCode')"
-                      single-line
-                      hide-details
+                        v-model="assignEUSearch"
+                        class="mr-6"
+                        append-icon="mdi-magnify"
+                        :label="$t('lFilterEUCode')"
+                        single-line
+                        hide-details
                     ></v-text-field>
                   </v-col>
-              </v-row>
-              <v-row justify="space-between">
+                </v-row>
+                <v-row justify="space-between">
                   <v-col
-                    cols="12"
-                    md="12"
+                      cols="12"
+                      md="12"
                   >
                     <v-data-table
-                      :headers="assignHeaders"
-                      :items="elementsEU"
-                      :search="assignEUSearch"
-                      :loading="this.elementsEU.length === 0"
-                      :loading-text="$t('lLoading')"
-                      sort-by="idUnidadEjecucion"
-                      show-select
-                      :single-select=false
-                      item-key="idUnidadEjecucion"
-                      fixed-header
-                      height="400px"
-                      :hide-default-footer="true"
-                      v-model="selectedEU"
-                      disable-pagination
+                        :headers="assignHeaders"
+                        :items="elementsEU"
+                        :search="assignEUSearch"
+                        :loading="this.elementsEU.length === 0"
+                        :loading-text="$t('lLoading')"
+                        sort-by="idUnidadEjecucion"
+                        show-select
+                        :single-select=false
+                        item-key="idUnidadEjecucion"
+                        fixed-header
+                        height="400px"
+                        :hide-default-footer="true"
+                        v-model="selectedEU"
+                        disable-pagination
                     ></v-data-table>
                   </v-col>
-              </v-row>
+                </v-row>
               </v-container>
             </v-card-text>
 
             <v-card-actions>
               <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogEUSelector = false;">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="assignIdEU()">{{ $t('bSave') }}</v-btn>
+              <v-btn color="secondary" @click="dialogEUSelector = false;">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="assignIdEU()">{{ $t('bSave') }}</v-btn>
               <v-spacer></v-spacer>
             </v-card-actions>
           </v-card>
@@ -172,104 +178,192 @@
 </template>
 
 <script>
-import { gestionProyectosService } from '@/services/proyectos/gestionProyectos.service'
-import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
-import { rolesService } from '@/services/mantenimiento/roles.service'
+import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
+import {unidadesEjecucionService} from '@/services/mantenimiento/unidadEjecucion.service'
+import {rolesService} from '@/services/mantenimiento/roles.service'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
-
 
 export default {
   name: 'gestionProyectos',
-  data () {
+  data() {
     return {
       options: {
-        page:1,
-        itemsPerPage:20,
-        totalItems:0,
-        sortBy:['proyecto.idProyecto'],
-        sortDesc:[false],
+        page: 1,
+        itemsPerPage: 20,
+        totalItems: 0,
+        sortBy: ['proyecto.idProyecto'],
+        sortDesc: [true],
         sorting: 'proyecto.idProyecto' + ',' + 'asc'
       },
-      sortBy:'proyecto.idProyecto',
-      sortDesc:false,
+      sortBy: 'proyecto.idProyecto',
+      sortDesc: false,
       elements: [],
       filterActive: true,
-      filterOptions:[],
-      selectedFilterOption:4,
+      filterOptions: [],
+      selectedFilterOption: 4,
       dialogEUSelector: false,
       selectedRole: '',
       search: '',
       elementsEU: [],
       selectedEU: [],
       unidadesEjecucionElegidas: [],
-      idsCliente:[],
+      idsCliente: [],
       assignEUSearch: '',
       editedItem: {
-        proyecto:{
-          idProyecto:-1
+        proyecto: {
+          idProyecto: -1
         }
       },
       headers: [
-        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'center', sortable: true, filterable: true, width: '10%'  },
-        { text: this.$t('lName'), value: 'proyecto.nombre', align: 'center', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'center', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'center', sortable: true, filterable: true, width: '8%' },
-        { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'center', sortable: true, filterable: true, width: '8%' },
-        { text: this.$t('lWarrantyDate'), value: 'proyecto.fechaGarantia', align: 'center', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'center', sortable: false, filterable: true, width: '11%' },
-        { text: this.$t('lClient'), value: 'proyecto.cliente.nombre', align: 'center', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lTeam'), value: 'tieneEquipoTrabajo', align: 'center', sortable: false, filterable: false, width: '5%' },
-        { text: this.$t('lOffer'), value: 'tieneOferta', align: 'center', sortable: false, filterable: false, width: '5%' },
-        { text: this.$t('lOrder'), value: 'tienePedido', align: 'center', sortable: false, filterable: false, width: '5%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        {
+          text: this.$t('lCode'),
+          value: 'proyecto.idProyecto',
+          align: 'center',
+          sortable: true,
+          filterable: true,
+          width: '10%'
+        },
+        {
+          text: this.$t('lName'),
+          value: 'proyecto.nombre',
+          align: 'start',
+          sortable: true,
+          filterable: true,
+          width: '10%'
+        },
+        {
+          text: this.$t('lCodeFather'),
+          value: 'proyecto.proyectoPadre.idProyecto',
+          align: 'start',
+          sortable: true,
+          filterable: true,
+          width: '8%'
+        },
+        {
+          text: this.$t('lStartDate'),
+          value: 'proyecto.fechaInicio',
+          align: 'start',
+          sortable: true,
+          filterable: true,
+          width: '10%'
+        },
+        {
+          text: this.$t('lEndDate'),
+          value: 'proyecto.fechaFin',
+          align: 'start',
+          sortable: true,
+          filterable: true,
+          width: '9%'
+        },
+        {
+          text: this.$t('lWarrantyDate'),
+          value: 'proyecto.fechaGarantia',
+          align: 'start',
+          sortable: true,
+          filterable: true,
+          width: '12%'
+        },
+        {
+          text: this.$t('lState'),
+          value: 'proyecto.estadoProyecto.nombre',
+          align: 'start',
+          sortable: false,
+          filterable: true,
+          width: '8%'
+        },
+        {
+          text: this.$t('lClient'),
+          value: 'proyecto.cliente.nombre',
+          align: 'start',
+          sortable: true,
+          filterable: true,
+          width: '10%'
+        },
+        {
+          text: this.$t('lTeam'),
+          value: 'tieneEquipoTrabajo',
+          align: 'center',
+          sortable: false,
+          filterable: false,
+          width: '5%'
+        },
+        {
+          text: this.$t('lOffer'),
+          value: 'tieneOferta',
+          align: 'center',
+          sortable: false,
+          filterable: false,
+          width: '5%'
+        },
+        {
+          text: this.$t('lOrder'),
+          value: 'tienePedido',
+          align: 'center',
+          sortable: false,
+          filterable: false,
+          width: '5%'
+        },
+        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20]
       },
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
+        {
+          text: this.$t('lCode'),
+          value: 'idUnidadEjecucion',
+          align: 'start',
+          sortable: true,
+          filterable: true,
+          width: '14%'
+        },
+        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '86%'},
       ],
       defaultProject: {
-        idProyecto:-1
+        idProyecto: -1
       }
     }
   },
   methods: {
-    addItem () {
+    addItem() {
     },
-    editItem (item) {
+    editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      let idProyectoEdit=this.editedItem.proyecto.idProyecto.toString();
-      this.$router.push({name: 'proyecto', params: { idProyecto: idProyectoEdit}});
+      let idProyectoEdit = this.editedItem.proyecto.idProyecto.toString();
+      // this.$router.addRoutes(
+      //     [{
+      //       path: idProyectoEdit,
+      //     }]);
+      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
+      console.log(this.$router.currentRoute.fullPath)
+      // this.$router.push({name: 'proyecto', params: { idProyecto: idProyectoEdit}});
     },
-    getProjects () {
+    getProjects() {
       this.elements = []
-      this.sorting ()
-      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption,this.unidadesEjecucionElegidas,this.idsCliente)
+      this.sorting()
+      gestionProyectosService.retrieveProjects(this.filterActive, this.search, this.options, this.selectedFilterOption, this.unidadesEjecucionElegidas, this.idsCliente)
           .then((response) => {
             this.elements = response.data
             // Paginacion
-            this.options.totalItems=parseInt(response.headers["x-total-count"])
+            this.options.totalItems = parseInt(response.headers["x-total-count"])
           })
           .catch((error) => {
-            if(this.selectedFilterOption==2){
+            if (this.selectedFilterOption == 2) {
               gestionarAvisos('warning', this.$t('tErrorAlert'),
                   this.$t('e1326'))
-            }
-            else if(this.selectedFilterOption==1){
+            } else if (this.selectedFilterOption == 1) {
               gestionarAvisos('warning', this.$t('tErrorAlert'),
                   this.$t('e1327'))
             }
           })
 
     },
-    getFilterOptions () {
+    getFilterOptions() {
       rolesService.getFilterOptionsForRoles()
-      .then((response) => {
-            this.filterOptions = this.transformFilterOptions (response.data);
+          .then((response) => {
+            this.filterOptions = this.transformFilterOptions(response.data);
 
           })
           .catch((error) => {
@@ -281,76 +375,76 @@ export default {
       let filterOptions = []
       for (let record of data) {
         var option = {}
-        option.label = this.$t('lRoleFilter'+record)
+        option.label = this.$t('lRoleFilter' + record)
         option.value = record
         filterOptions.push(option)
       }
       return filterOptions
     },
-    getEU () {
+    getEU() {
       this.elements = []
       unidadesEjecucionService.getEU(false)
-        .then((response) => {
-          this.elementsEU = response.data
-        })
-        .catch((error) => {
-          console.log(error)
-        })
+          .then((response) => {
+            this.elementsEU = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
     },
-    getListEUByEmployee () {
+    getListEUByEmployee() {
       this.elements = []
       unidadesEjecucionService.getListEUByEmployee()
-        .then((response) => {
-          this.unidadesEjecucionElegidas = response.data
-        })
-        .catch((error) => {
-          console.log(error)
-        })
+          .then((response) => {
+            this.unidadesEjecucionElegidas = response.data
+          })
+          .catch((error) => {
+            console.log(error)
+          })
     },
-    assignIdEU(){
+    assignIdEU() {
       this.dialogEUSelector = false;
-      for (let executionUnit of this.selectedEU){
+      for (let executionUnit of this.selectedEU) {
         this.unidadesEjecucionElegidas.push(executionUnit.idUnidadEjecucion)
       }
       this.getProjects()
     },
-    assignEUFromList(){
+    assignEUFromList() {
       this.dialogEUSelector = true
       this.selectedEU = []
-      this.unidadesEjecucionElegidas=[]
+      this.unidadesEjecucionElegidas = []
       let arrayEUIds;
-      if( typeof this.unidadesEjecucionElegidas === 'string' ) {
-          arrayEUIds = this.unidadesEjecucionElegidas.split(',').map(Number);
-      }else{
+      if (typeof this.unidadesEjecucionElegidas === 'string') {
+        arrayEUIds = this.unidadesEjecucionElegidas.split(',').map(Number);
+      } else {
         arrayEUIds = this.unidadesEjecucionElegidas
       }
-      for (let idEU of arrayEUIds){
-        if(!Number.isNaN(idEU) && Number.isInteger(idEU)){
+      for (let idEU of arrayEUIds) {
+        if (!Number.isNaN(idEU) && Number.isInteger(idEU)) {
 
           let result = this.elementsEU.find((elementEU) => {
             return elementEU.idUnidadEjecucion === idEU
           })
-          if(result !== undefined){
+          if (result !== undefined) {
             this.selectedEU.push(result)
           }
         }
       }
 
     },
-    toggleFilterCheckbox () {
+    toggleFilterCheckbox() {
       this.getProjects()
     },
-    validate () {
+    validate() {
       return this.$refs.form.validate()
     },
-    showErrorMessage () {
+    showErrorMessage() {
       this.$swal({
         icon: 'error',
         title: this.$t('tErrorAlert'),
         text: this.$t('lErrorAlert')
       })
     },
-    sorting () {
+    sorting() {
       if (this.options.sortBy.length === 1 && this.options.sortDesc.length === 1) {
         this.options.sorting = this.options.sortBy[0] + ',' + (this.options.sortDesc[0] ? 'desc' : 'asc')
       } else {
@@ -359,29 +453,29 @@ export default {
     }
   },
   computed: {
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     }
   },
   watch: {
     options: {
-      handler () {
+      handler() {
         this.getProjects()
       },
       deep: true,
     },
-    search:{
-      handler () {
+    search: {
+      handler() {
         this.getProjects()
       }
     },
-    selectedFilterOption:{
-      handler () {
+    selectedFilterOption: {
+      handler() {
         this.getProjects()
       }
     }
   },
-  mounted () {
+  mounted() {
     this.getEU()
     this.getFilterOptions()
     this.getListEUByEmployee()

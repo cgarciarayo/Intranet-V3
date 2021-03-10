@@ -7,7 +7,7 @@
       transition="dialog-bottom-transition">
     <div>
       <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitle>
+        <div class="pt-5 pl-5" v-if=this.pageTitle>
           <h1>{{this.pageTitle}}</h1>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
@@ -24,23 +24,25 @@
           <v-spacer></v-spacer>
         </v-card-title>
         <!-- Tabla -->
-        <v-data-table
-            v-model="selectedClient"
-            :headers="headers"
-            :items="clientes"
-            :single-select="true"
-            show-select
-            class="elevation-1"
-            :search="search"
-            :footer-props="footerProps"
-            item-key="idCliente"
-            return-object
-        >
-          <!-- footer de la tabla-->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
+        <v-container>
+          <v-data-table
+              v-model="selectedClient"
+              :headers="headers"
+              :items="clientes"
+              :single-select="true"
+              show-select
+              class="elevation-1"
+              :search="search"
+              :footer-props="footerProps"
+              item-key="idCliente"
+              return-object
+          >
+            <!-- footer de la tabla-->
+            <template v-slot:[`footer.page-text`]="props">
+              {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+            </template>
+          </v-data-table>
+        </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -71,7 +73,7 @@ export default {
       type: Boolean,
       default: false
     },
-    clientSelected: null
+    clientSelected: null,
 
   },
   data () {
@@ -82,6 +84,7 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
+      beforeSelectedCliente: [{}],
       selectedClient: [{}],
       defalutClient: [{}],
       headers: [
@@ -104,10 +107,11 @@ export default {
     },
     cancel(){
       this.$emit('cancel')
+      this.selectedClient = this.beforeSelectedCliente
     },
     save(){
       this.$emit('save', this.selectedClient[0])
-      this.selectedClient = this.defalutClient
+      this.beforeSelectedCliente = this.selectedClient
     }
   },
   computed: {
@@ -117,10 +121,11 @@ export default {
   },
   watch: {
     clientSelected: function(){
-      this.selectedClient[0] = this.clientSelected
+      this.beforeSelectedCliente = this.selectedClient = this.clientSelected
     }
   },
   mounted () {
+    this.selectedClient = this.clientSelected
     this.getClientes()
   }
 }
