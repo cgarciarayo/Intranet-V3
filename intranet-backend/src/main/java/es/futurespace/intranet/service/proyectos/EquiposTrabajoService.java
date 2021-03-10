@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
 
@@ -23,4 +24,8 @@ public interface EquiposTrabajoService {
     List<EmEmpleados> getEmpleadosNoHanImputadoAlProyecto (Integer idProyecto , Date fechaInicio,Date fechaFin, String userLoggedIn) throws IntranetException;
 
     List<Integer> findByIdEmpleado(Integer userLoggedIn, Date valueOf);
+
+    /* Obtiene la lista de proyectos en los que se encuentra el empleado a partir de la fecha dada */
+    List<PrProyectos> getAllProjectsAssignedEmployeeSinceDate(Integer idCiaEmpleado, Date fechaInicio) throws IntranetException;
+
 }

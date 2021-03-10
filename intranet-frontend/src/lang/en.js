@@ -97,6 +97,7 @@ const messages = {
     lHours: 'Hours',
     lPauseHours: 'Start Pause',
     lHoursPerWeek: 'Hours Per Week',
+    lInconsistentVacationDays: 'You have inconsistencies in the vacation days, please contact with the administrator before making any operation',
     lInitialDate: 'Initial Date',
     lInitialDateAterFinalDate: 'Initial date can\'t be after final date',
     lInitialHour: 'Initial Hour',

@@ -455,10 +455,14 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     ////////////////////////////////////////////// Vacaciones > Solicitud \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-
     /**
      * Actualiza los campos de diasVacacionesPasado y diasVacacionesPresente del empleado dado por su idCiaEmpleado
-     * Dichos campos se estableceran de la siguiente forma:
+     * Los parametros consumedPastDays y ConsumedPresentDays pueden tomar valores negativos, y positivos pero no nulos
+     * @param idCiaEmpleado idCia del empleado a modificar dias de vacaciones
+     * @param consumedPastDays dias pasado que se quieren RESTAR del contador de dias a pasad
+     * @param consumedPresentDays dias presente que se quieren RESTAR del contador de dias presente
+     * @return EmEmpleado empleado con los campos actualizados si la operacion es correcta
+     * @throws IntranetException Si fallan las validaciones
      */
     @Transactional
     @Override

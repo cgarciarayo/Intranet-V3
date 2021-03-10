@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.vacaciones;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,15 +24,22 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
                                                          @Param("idsProyectos") List<Integer> idsProyectos,
                                                          @Param("idsEstados") List<Long> idsEstados);
 
-//    @Query(value = "DELETE FROM VcSolicitudesVacacionesProyecto vp WHERE vp.idSolicitudVacaciones = :idSolicitudVacaciones")
-//    void deleteByIdVacationRequest(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
-
     @Transactional
     @Modifying
     @Query(value = "UPDATE VcSolicitudesVacacionesProyecto vc SET vc.idEstadoVacaciones = :idEstadoVacaciones " +
             "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
     void updateStateByIdVacationRequest(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
                                         @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
+
+    @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e " +
+            "WHERE e.idCiaEmpleado IN (" +
+                "SELECT p.idResponsablePR FROM PrProyectos p " +
+                "WHERE p.idProyecto IN (" +
+                    "SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp " +
+                    "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones " +
+                    "AND vcp.solicitudVacaciones.estadoVacaciones.idEstadoVacaciones = 10) " +
+                "GROUP BY (p.idResponsablePR))")
+    List<EmEmpleados> getPLsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 }
 
 

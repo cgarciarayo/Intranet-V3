@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -45,6 +46,10 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     @Query(value = "SELECT pe.proyecto.id FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado  AND pe.fechaInicio > :fechaInicio ORDER BY pe.proyecto.id DESC")
     List<Integer> findIdProjectByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
+
+    //TODO v: añadir al final de la query AND fechaFin IS NULL para que sea correcta y borrar el AND actual
+    @Query(value = "SELECT pe.proyecto FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado AND :fechaInicio = :fechaInicio")
+    List<PrProyectos> findProjectsByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
     @Query(value="SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo  et WHERE et.proyecto.id in:idProyecto " +
             "AND et.fechaInicio in :fechaInicio AND et.fechaFin in:fechaFin ")

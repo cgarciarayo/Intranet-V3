@@ -91,7 +91,11 @@
                           {{item.estadoVacaciones.estado}}
                         </v-chip>
                       </template>
-                      <span>{{item.estadoVacaciones.descripcion}}</span>
+                      <span>
+                        {{item.estadoVacaciones.descripcion}}
+                        <br>
+                        {{item.listaPLFaltaValidar}}
+                      </span>
                     </v-tooltip>
                   </template>
                 </v-data-table>
@@ -359,9 +363,9 @@ export default {
     },
     validateCounterUpdate(date, count){
       let selectedDay = new Date(date).setHours(0,0,0,0)
-      let daysConsumedBeforeExpiration = this.selectedDays.filter(
-          item =>item.startDate.setHours(0,0,0,0) <=
-              this.expirationDate.setHours(0,0,0,0)).length
+      let daysConsumedBeforeExpiration = this.selectedDays.filter(item =>
+          item.startDate.setHours(0,0,0,0) <=
+          this.expirationDate.setHours(0,0,0,0)).length
 
       /* OPERACION DE SELECCION, RESTA DE CONTADORES*/
       if(count < 0) {
@@ -516,14 +520,19 @@ export default {
           }
         }
         else{
-          /* Calculamos los dias de diferencia */
-          let diffDays = (day.startDate.setHours(0,0,0,0) -
+          /* Calculamos los dias de diferencia entre el dia solicitado y la fecha fin de la solicitud */
+          let diffDaysEndDate = (day.startDate.setHours(0,0,0,0) -
               this.vacationRequestItem.fechaFin.setHours(0,0,0,0))
               /(1000*60*60*24)
 
-          /* Si el dia solicitado NO es consecutivo al que hay en la solicitud,
-           se guarda esa solicitud y se crea otra nueva */
-          if(diffDays !== 1){
+          /* Calculamos los dias de diferencia entre el dia solicitado y la fecha actual */
+          let diffDaysCurrentDate = (day.startDate.setHours(0,0,0,0) -
+              new Date().setHours(0,0,0,0))
+              /(1000*60*60*24)
+
+          /* Si el dia solicitado NO es consecutivo al que hay en la solicitud, o es el dia posterior a la fecha actual
+           se guarda la solicitud y crea otra nueva con el dia seleccionado */
+          if(diffDaysEndDate !== 1 || diffDaysCurrentDate === 1){
             itemAux = Object.assign({},this.vacationRequestItem)
             vacationList.push(itemAux)
             Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
@@ -620,7 +629,17 @@ export default {
       this.vacationRequestsList = []
       vacacionesService.getRequests()
         .then((response) => {
-          this.vacationRequestsList = response.data
+
+          this.vacationRequestsList = response.data.map(function (item){
+            let vacationRequest
+            let plNames = item.listaPLFaltaValidar.map(function(plList) {
+              return plList['nombre'] + ' ' + plList['primerApellido'] + ' ' + plList['segundoApellido']
+            })
+            vacationRequest = item.solicitudVacaciones
+            vacationRequest.listaPLFaltaValidar = plNames.length === 0? "" : plNames.join('; ')
+            return vacationRequest
+          })
+
           this.loadingData = false
         })
         .catch((error) => {
@@ -644,6 +663,12 @@ export default {
           this.totalPastVacationDays = response.data.diasVacacionesPasado
           this.totalPresentVacationDays = response.data.diasVacacionesPresente
           this.expirationPastDays = !response.data.vacacionesPasadoNoCaducan
+
+          if(this.pastVacationDays + this.presentVacationDays > this.totalVacationDays ||
+            this.pastVacationDays < 0 || this.presentVacationDays < 0 || this.totalVacationDays < 0 ){
+            gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
+          }
+
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -814,7 +839,8 @@ export default {
   created () {
     this.getVacationRequests()
     this.getVacationData()
-  }
+  },
+
 }
 </script>
 <style>

@@ -1,12 +1,14 @@
 package es.futurespace.intranet.controller.vacaciones;
 
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
+import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
@@ -52,6 +54,9 @@ public class VacacionesController {
     @Autowired
     private EquiposTrabajoService equiposTrabajoService;
 
+    @Autowired
+    private CalendarioService calendarioService;
+
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////SOLICITUDES/////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -79,7 +84,7 @@ public class VacacionesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            CalendarioDTO result = vacacionesService.getUserVacationCalendar(userUidCia, userIdOffice);
+            CalendarioDTO result = calendarioService.getCalendario(userIdOffice, userLogin);
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME))
@@ -106,15 +111,16 @@ public class VacacionesController {
 
     /**
      * GET  /vacaciones/solicitud
-     * Devuelve lista de solicitudes de vacaciones correspondientes al usuario logueado.
+     * Devuelve lista de SolicitudesVacacionesDTO correspondiente al usuario logueado. Cada DTO consta de una solicitud
+     * de vacaciones y una lista de Project Leaders que todavia no han validado dicha solicitud.
      * @return
-     *  - ResponseEntity con status 201 (Created) y body con List<VcSolicitudesVacaciones>,
+     *  - ResponseEntity con status 201 (Created) y body con List<SolicitudesVacacionesDTO>,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @GetMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getVacationRequests() {
+    public ResponseEntity<List<SolicitudesVacacionesDTO>> getVacationRequests() {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -127,13 +133,12 @@ public class VacacionesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            List<VcSolicitudesVacaciones> result = vacacionesService.getUserVacationRequests(userUidCia);
+            List<SolicitudesVacacionesDTO> result = vacacionesService.getUserVacationRequests(userUidCia);
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME))
                     .body(result);
         }
-
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
@@ -204,7 +209,9 @@ public class VacacionesController {
     }
 
     /**
-     * PUT  /vacaciones/solicitudes/{idSolicitudVacaciones}:
+     * PUT  /vacaciones/solicitudes/{idSolicitudVacaciones}
+     * Cancela una solicitud de vacaciones dada por su id. Devolviendole los dias consumidos al usuario correspondiente
+     * a la solicitud
      * @return
      *  - ResponseEntity con status 201 (Created) ,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
@@ -218,7 +225,7 @@ public class VacacionesController {
         try{
             log.info("[{}] {} - Canceling vacation request with id: {}",
                     userLogin,
-                    RequestMethod.DELETE,
+                    RequestMethod.PUT,
                     idSolicitudVacaciones);
 
             /* Check current user */

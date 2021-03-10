@@ -7,6 +7,7 @@ package es.futurespace.intranet.utils.definitions;
 public class MailConstants {
 
     public static final String CORREO_INTERNO = "mail.interno" ;
+    public static final String URL_INTRANET = "http://intranetv3.futurespace.es:8080/#/";
 
     /* CuentaBancariaServiceImpl */
     public static final String EMPLEADO_SUBJECT="Solicitud modificación cuenta bancaria - Empleado: %s %s %s ";
@@ -43,5 +44,35 @@ public class MailConstants {
     public static final String RENTABILIDAD_PADRE_SUBJECT = "Cálculo de la rentabilidad del proyecto %s - %s ";
     public static final String RENTABILIDAD_PADRE_BODY = "Para el cálculo de la rentabilidad del proyecto %s - %s, " +
             "la suma del valor oferta de todos sus proyectos hijos debe ser la totalidad de su valor oferta. <br><br>";
+
+
+    /* Modulo vacaciones */
+    public static final String INFORMATIVE_VACATION_REQUEST_MAIL = "Este correo es informativo, no requiere de ninguna accion.<br>";
+    public static final String NOT_INFORMATIVE_VACATION_REQUEST_MAIL = "Esta accion requiere de su valicacion en la web de la intranet.<br>";
+
+    public static final String SAVE_VACATION_REQUEST_MANAGER_SUBJECT = "Solicitud Vacaciones Manager - Empleado: %s";
+    public static final String SAVE_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha solicitado vacaciones para el periodo %s - %s.<br>";
+
+    public static final String SAVE_VACATION_REQUEST_PL_SUBJECT = "Solicitud Vacaciones - Empleado: %s";
+    public static final String SAVE_VACATION_REQUEST_PL_BODY = "El empleado %s asignado al proyecto %s ha solicitado vacaciones para el periodo %s - %s.<br>";
+
+    public static final String SAVE_VACATION_REQUEST_RRHH_SUBJECT = "Solicitud Vacaciones RRHH - Empleado: %s";
+    public static final String SAVE_VACATION_REQUEST_RRHH_BODY = "El empleado %s ha solicitado vacaciones para el periodo %s - %s.<br>";
+
+    public static final String SAVE_VACATION_REQUEST_EMPLOYEE_SUBJECT = "Solicitud Vacaciones - Empleado: %s";
+    public static final String SAVE_VACATION_REQUEST_EMPLOYEE_BODY = "Has realizado correctamente una solicitud de vacaciones para el periodo %s - %s.<br>" +
+            "Esta solicitud esta pendiente de validacion";
+
+    public static final String CANCEL_VACATION_REQUEST_MANAGER_SUBJECT = "Cancelacion Vacaciones Manager - Empleado: %s";
+    public static final String CANCEL_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha cancelado sus vacaciones para el periodo %s - %s.<br>";
+
+    public static final String CANCEL_VACATION_REQUEST_PL_SUBJECT = "Cancelacion Vacaciones - Empleado: %s";
+    public static final String CANCEL_VACATION_REQUEST_PL_BODY = "El empleado %s asignado al proyecto %s ha cancelado sus vacaciones para el periodo %s - %s.<br>";
+
+    public static final String CANCEL_VACATION_REQUEST_RRHH_SUBJECT = "Cancelacion Vacaciones RRHH - Empleado: %s";
+    public static final String CANCEL_VACATION_REQUEST_RRHH_BODY = "El empleado %s ha cancelado sus vacaciones para el periodo %s - %s.<br>";
+
+    public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_SUBJECT = "Cancelacion Vacaciones - Empleado: %s";
+    public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_BODY = "Has cancelado correctamente la solicitud de vacaciones para el periodo %s - %s.<br>";
 
 }

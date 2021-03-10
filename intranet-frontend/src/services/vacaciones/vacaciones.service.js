@@ -9,6 +9,7 @@ export const vacacionesService = {
     getValidateByPL,
     getValidateByManager,
     getValidateByRRHH,
+
 }
 function saveRequests (solicitudesVacacionesList) {
     return AXIOS({

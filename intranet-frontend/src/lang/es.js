@@ -106,6 +106,7 @@ const messages = {
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
     lHours: 'Horas',
     lHoursPerWeek: 'Núm. Horas Semanales',
+    lInconsistentVacationDays: 'Tienes inconsistencias en los dias de vacaciones, contacte con administracion antes de realizar cualquier operacion',
     lInitialDate: 'Fecha de Inicio',
     lInitialDateAterFinalDate: 'Fecha de inicio no puede ser posterior a fecha final',
     lInitialHour: 'Hora de Inicio',

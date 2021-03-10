@@ -271,6 +271,28 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     }
 
+    /**
+     * Devuelve una lista de los proyectos en los que se encuentra el empleado dado por su idCia a partir de la fechaInicio
+     * @param idCiaEmpleado IdCia del empleado a obtener sus proyetos
+     * @param fechaInicio Fecha a partir de la cual se quiere buscar
+     * @return List<PrProyectos> Lista de proyectos en los que se encuentra el empleado
+     */
+    @Override
+    public List<PrProyectos> getAllProjectsAssignedEmployeeSinceDate(Integer idCiaEmpleado, Date fechaInicio) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
+            validateDates(fechaInicio,fechaInicio,userLoggedIn);
+
+            return equiposTrabajoRepository.findProjectsByIdEmpleadoAndDate(idCiaEmpleado, fechaInicio);
+        }
+        catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
     /////////////////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
