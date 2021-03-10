@@ -61,7 +61,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
 
     @Query(value = "select count(p)" +
             "from PrProyectos p " +
-            "where p.responsableCM.idCiaEmpleado = :idEmpleado " +
+            "where p.responsableComercial.idCiaEmpleado = :idEmpleado " +
             "and p.idProyecto = :idProyecto ")
     boolean isRespComercialProyecto(@Param("idEmpleado") Integer idEmpleado, @Param("idProyecto") Integer proyectoId);
 

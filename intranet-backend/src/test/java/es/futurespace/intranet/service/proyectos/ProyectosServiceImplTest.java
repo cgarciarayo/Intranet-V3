@@ -1,14 +1,11 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
-import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -17,7 +14,6 @@ import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
-import es.futurespace.intranet.utils.Mail;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -100,8 +96,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -133,8 +129,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -168,8 +164,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -203,8 +199,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -238,8 +234,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -273,8 +269,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -308,8 +304,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -341,8 +337,8 @@ public class ProyectosServiceImplTest {
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -376,8 +372,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaInicio(START_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
 
         //When
         when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
@@ -408,8 +404,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaInicio(START_DATE);
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -443,8 +439,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaInicio(START_DATE);
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         Integer idCliente=null;
         CltClientes cliente=new CltClientes();
         cliente.setIdCliente(idCliente);
@@ -466,7 +462,7 @@ public class ProyectosServiceImplTest {
     }
 
     @Test
-    public void givenNullIdResponsableCMSetContratoThrowsIntraneetException() {
+    public void givenNullIdRcSetContratoThrowsIntraneetException() {
         //Given
         PrProyectos proyecto = new PrProyectos();
         proyecto.setId(ID_PROJECT);
@@ -481,7 +477,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
 
         //When
         when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
@@ -513,7 +509,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setIdResponsableCM(CM_RESPONSABLE);
+        proyecto.setIdCiaRC(CM_RESPONSABLE);
         CltClientes cliente=new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
         //When
@@ -547,8 +543,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -583,8 +579,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -619,8 +615,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -659,8 +655,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
 
@@ -759,8 +755,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
         PrProyectos proyectoBDD=new PrProyectos();
@@ -826,8 +822,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
         List<Ofertas> ofertas=new ArrayList<>();
@@ -872,8 +868,8 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
-        proyecto.setResponsableCM(CM_RESPONSABLE);
-        proyecto.setResponsablePR(PR_RESPONSABLE);
+        proyecto.setResponsableComercial(CM_RESPONSABLE);
+        proyecto.setResponsableTecnico(PR_RESPONSABLE);
         CltClientes cliente = new CltClientes();
         cliente.setIdCliente(ID_CLIENT);
         List<Ofertas> ofertas=new ArrayList<>();

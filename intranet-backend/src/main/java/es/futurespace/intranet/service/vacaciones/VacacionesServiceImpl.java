@@ -374,7 +374,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
 
                 proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                emailPL = proyectoAux.getResponsablePR().getEmail();
+                emailPL = proyectoAux.getResponsableTecnico().getEmail();
 
                 asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_SUBJECT, nombreCompletoEmpleado);
                 cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_BODY,
@@ -453,7 +453,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
 
                 proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                emailPL = proyectoAux.getResponsablePR().getEmail();
+                emailPL = proyectoAux.getResponsableTecnico().getEmail();
 
                 asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_SUBJECT, nombreCompletoEmpleado);
                 cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_BODY,

@@ -205,8 +205,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         }
         try {
 //            if(null != proyecto){
-                EmEmpleados responsableCM = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdResponsableCM());
-                EmEmpleados responsablePR = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdResponsablePR());
+                EmEmpleados responsableCM = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC());
+                EmEmpleados responsablePR = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT());
                 //Envío de mail a Admin en el caso de que la rentabilidad del proyecto haya bajado en relación
                 //a la rentabilidad mínima objetivo
                 if(rentMinObjetivo != null && rentActualFinal != null){
@@ -314,7 +314,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         proyectoDTO.getProyecto().getProyectoPadre().getNombre());
                 String textBody = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getIdProyectoPadre(),
                         proyectoDTO.getProyecto().getProyectoPadre().getNombre());
-                correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectoPadre().getResponsableCM().getEmail(),
+                correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectoPadre().getResponsableComercial().getEmail(),
                         textSubject, textBody));
             }
         } else if(!ofertaHijosTotal.equals(ofertaPadre)){
@@ -324,7 +324,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     proyectoDTO.getProyecto().getProyectoPadre().getNombre());
             String textBody = String.format(MailConstants.RENTABILIDAD_PADRE_BODY, proyectoDTO.getProyecto().getIdProyectoPadre(),
                     proyectoDTO.getProyecto().getProyectoPadre().getNombre());
-            correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectoPadre().getResponsableCM().getEmail(),
+            correos.add(new Mail(directorUnidadEjecucion.getEmail(), proyectoDTO.getProyecto().getProyectoPadre().getResponsableComercial().getEmail(),
                     textSubject, textBody));
         }
 
@@ -1581,7 +1581,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
         if(proyecto.getFechaAlta()!=null && ((proyecto.getEstadoProyecto().getIdEstadosProyecto()==6)||(proyecto.getEstadoProyecto().getIdEstadosProyecto()==4)) && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))){
-            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getResponsableCM().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsablePR().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
+            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getResponsableComercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsableTecnico().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);
             }
@@ -1629,7 +1629,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 throw new IntranetException(ErroresEnum.RentMinimoObjetivoValidation);
             }
 
-            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getResponsableCM().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsablePR().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
+            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getResponsableComercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsableTecnico().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);
             }

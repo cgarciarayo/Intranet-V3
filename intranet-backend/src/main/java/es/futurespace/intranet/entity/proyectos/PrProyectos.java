@@ -56,13 +56,13 @@ public class PrProyectos {
     @Type(type = "integer")
     private Integer idUnidadEjecucion;
 
-    @Column(name="idResponsablePR", length = 4,insertable = false,updatable = false)
+    @Column(name="idCiaRT", length = 4,insertable = false,updatable = false)
     @Type(type = "integer")
-    private Integer idResponsablePR;
+    private Integer idCiaRT;
 
-    @Column(name="idResponsableCM", length = 4,insertable = false,updatable = false)
+    @Column(name="idCiaRC", length = 4,insertable = false,updatable = false)
     @Type(type = "integer")
-    private Integer idResponsableCM;
+    private Integer idCiaRC;
 
     @Column(name="idEstadosProyecto", length = 4,insertable = false,updatable = false)
     @Type(type = "integer")
@@ -99,12 +99,12 @@ public class PrProyectos {
     private CltClientes cliente;
 
     @ManyToOne
-    @JoinColumn(name="idResponsablePR", referencedColumnName = "idCiaEmpleado")
-    private EmEmpleados responsablePR;
+    @JoinColumn(name="idCiaRT", referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados responsableTecnico;
 
     @ManyToOne
-    @JoinColumn(name="idResponsableCM", referencedColumnName = "idCiaEmpleado")
-    private EmEmpleados responsableCM;
+    @JoinColumn(name="idCiaRC", referencedColumnName = "idCiaEmpleado")
+    private EmEmpleados responsableComercial;
 
     @ManyToOne
     @JoinColumn(name="idEstadosProyecto", referencedColumnName = "idEstadosProyecto", nullable = false)
@@ -243,19 +243,19 @@ public class PrProyectos {
         this.idCliente = idCliente;
     }
 
-    public Integer getIdResponsablePR() { return idResponsablePR; }
+    public Integer getIdCiaRT() { return idCiaRT; }
 
-    public void setIdResponsablePR(Integer responsablePR){this.idResponsablePR=responsablePR;}
+    public void setIdCiaRT(Integer responsablePR){this.idCiaRT =responsablePR;}
 
-    public Integer getIdResponsableCM() { return idResponsableCM; }
+    public Integer getIdCiaRC() { return idCiaRC; }
 
-    public void setIdResponsableCM(Integer responsableCM){this.idResponsableCM=responsableCM;}
+    public void setIdCiaRC(Integer responsableCM){this.idCiaRC =responsableCM;}
 
-    public void setResponsablePR(Integer responsablePR) {
-        this.idResponsablePR = responsablePR;
+    public void setResponsableTecnico(Integer responsablePR) {
+        this.idCiaRT = responsablePR;
     }
 
-    public void setResponsableCM(Integer responsableCM) { this.idResponsableCM = responsableCM; }
+    public void setResponsableComercial(Integer responsableCM) { this.idCiaRC = responsableCM; }
 
     public Integer getIdEstadoproyecto() {
         return idEstadoProyecto;
@@ -318,13 +318,13 @@ public class PrProyectos {
 
     public void setCliente(CltClientes cliente){this.cliente=cliente;}
 
-    public EmEmpleados getResponsablePR(){return this.responsablePR;}
+    public EmEmpleados getResponsableTecnico(){return this.responsableTecnico;}
 
-    public void setResponsablePR(EmEmpleados responsablePR){this.responsablePR=responsablePR;}
+    public void setResponsablePR(EmEmpleados responsablePR){this.responsableTecnico =responsablePR;}
 
-    public EmEmpleados getResponsableCM(){return this.responsableCM;}
+    public EmEmpleados getResponsableComercial(){return this.responsableComercial;}
 
-    public void setResponsableCM(EmEmpleados responsableCM){this.responsableCM=responsableCM;}
+    public void setResponsableCM(EmEmpleados responsableCM){this.responsableComercial =responsableCM;}
 
     public CtEstadosProyecto getEstadoProyecto(){return this.estadoproyecto;}
 
@@ -362,8 +362,8 @@ public class PrProyectos {
                 ", unidadEjecucion=" + unidadEjecucion +
                 ", proyectopadre=" + idProyectoPadre +
                 ", cliente=" + cliente +
-                ", empresponsable=" + responsablePR +
-                ", empcomercial=" + responsableCM +
+                ", empresponsable=" + responsableTecnico +
+                ", empcomercial=" + responsableComercial +
                 ", estadopro=" + estadoproyecto +
                 ", tipodesarrollo=" + tipodesarrollo +
                 ", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
@@ -390,8 +390,8 @@ public class PrProyectos {
                 Objects.equals(getUnidadEjecucion(), proyecto.getUnidadEjecucion()) &&
                 Objects.equals(getIdProyectoPadre(), proyecto.getIdProyectoPadre()) &&
                 Objects.equals(getCliente(), proyecto.getCliente()) &&
-                Objects.equals(getResponsablePR(), proyecto.getResponsablePR()) &&
-                Objects.equals(getResponsableCM(), proyecto.getResponsableCM()) &&
+                Objects.equals(getResponsableTecnico(), proyecto.getResponsableTecnico()) &&
+                Objects.equals(getResponsableComercial(), proyecto.getResponsableComercial()) &&
                 Objects.equals(getIdEstadoproyecto(), proyecto.getIdEstadoproyecto()) &&
                 Objects.equals(getIdTiposDesarrollo(), proyecto.getIdTiposDesarrollo()) &&
                 Objects.equals(getFechaAlta(), proyecto.getFechaAlta()) &&
@@ -404,7 +404,7 @@ public class PrProyectos {
     public int hashCode() {
         return Objects.hash(getIdProyecto(), getNombre(), getFechaInicio(), getFechaFin(), getFechaGarantia(),
                 getLugar(), getObservaciones(), getIdTipoproyecto(), getIdUnidadEjecucion(), getIdProyectoPadre(), getIdCliente(),
-                getIdResponsablePR(), getIdResponsableCM(), getIdEstadoproyecto(), getIdTiposDesarrollo(), getFechaAlta(),
+                getIdCiaRT(), getIdCiaRC(), getIdEstadoproyecto(), getIdTiposDesarrollo(), getFechaAlta(),
                 getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(),getIdSector(),getTipoGestorDocumental());
     }
 }

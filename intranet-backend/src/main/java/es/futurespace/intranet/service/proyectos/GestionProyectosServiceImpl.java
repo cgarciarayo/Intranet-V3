@@ -88,19 +88,19 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             StringBuilder queryBuilder = new StringBuilder();
             queryBuilder.append("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre," +
                     "p.fechaGarantia,ep.idEstadosProyecto," +
-                    "ep.nombre AS nombreEstado,p.idResponsablePR,p.idResponsableCM")
+                    "ep.nombre AS nombreEstado,p.idCiaRT,p.idCiaRC")
                     .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
                     .append(" WHERE p.idCliente = c.idCliente")
                     .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
 
 
             if (rol == FILTRORESPONSABLETECNICO) {
-                queryBuilder.append(" AND p.idResponsablePR = ").append(empleado.getIdEmpleado());
+                queryBuilder.append(" AND p.idCiaRT = ").append(empleado.getIdEmpleado());
             } else if (rol == FILTRORESPONSABLECOMERCIAL) {
-                queryBuilder.append(" AND p.idResponsableCM = ").append(empleado.getIdEmpleado());
+                queryBuilder.append(" AND p.idCiaRC = ").append(empleado.getIdEmpleado());
             } else if (rol == FILTRORESPONSABLETECNICOYCOMERCIAL) {
-                queryBuilder.append(" AND ( p.idResponsableCM = ").append(empleado.getIdEmpleado())
-                        .append(" OR p.idResponsablePR = ").append(empleado.getIdEmpleado() + ")");
+                queryBuilder.append(" AND ( p.idCiaRC = ").append(empleado.getIdEmpleado())
+                        .append(" OR p.idCiaRT = ").append(empleado.getIdEmpleado() + ")");
             } else if (rol == ROLTODOS) {
                 log.info("No se filtra por nada");
             } else if (rol == FILTROUNIDADEJECUCION || rol == ROLADMIN) {
@@ -216,13 +216,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 if (fields[5] != null) {
                     datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
                 }
-                datosProyecto.setFechaInicio(new Date(((Timestamp) fields[2]).getTime()));
+                datosProyecto.setFechaInicio((Date) fields[2]);
                 datosProyecto.setNombre(fields[1].toString());
                 if (fields[3] != null) {
-                    datosProyecto.setFechaFin(new Date(((Timestamp) fields[3]).getTime()));
+                    datosProyecto.setFechaFin((Date) fields[3]);
                 }
                 if (fields[6] != null) {
-                    datosProyecto.setFechaGarantia(new Date(((Timestamp) fields[6]).getTime()));
+                    datosProyecto.setFechaGarantia((Date) fields[6]);
                 }
                 CtEstadosProyecto estadosProyecto = new CtEstadosProyecto(Integer.valueOf(fields[7].toString()), fields[8].toString());
                 datosProyecto.setIdEstadoproyecto(Integer.valueOf(fields[7].toString()));
@@ -234,13 +234,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     empleadoResponsableAux.setIdEmpleado(Integer.valueOf(fields[9].toString()));
                 }
                 datosProyecto.setResponsablePR(empleadoResponsableAux);
-                datosProyecto.setIdResponsablePR(empleadoResponsableAux.getIdCiaEmpleado());
+                datosProyecto.setIdCiaRT(empleadoResponsableAux.getIdCiaEmpleado());
                 EmEmpleados empleadoComercialAux = new EmEmpleados();
                 if (fields[10] != null) {
                     empleadoComercialAux.setIdEmpleado(Integer.valueOf(fields[10].toString()));
                 }
                 datosProyecto.setResponsableCM(empleadoComercialAux);
-                datosProyecto.setIdResponsableCM(empleadoComercialAux.getIdCiaEmpleado());
+                datosProyecto.setIdCiaRC(empleadoComercialAux.getIdCiaEmpleado());
 
                 proyectos.add(datosProyecto);
             }

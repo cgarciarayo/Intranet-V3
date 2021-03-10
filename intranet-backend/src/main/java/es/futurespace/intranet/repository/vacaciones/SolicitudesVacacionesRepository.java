@@ -39,7 +39,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     //VALIDACION
     @Query(value = "SELECT vc from VcSolicitudesVacaciones vc WHERE vc.idEstadoVacaciones = 10 " +
             "AND vc.idCiaEmpleado IN (SELECT eq.empleado.idEmpleado FROM PrEquiposTrabajo eq " +
-            "WHERE eq.proyecto.idProyecto IN (SELECT pr.idProyecto FROM PrProyectos pr WHERE pr.idResponsablePR = :idCiaPL)) " +
+            "WHERE eq.proyecto.idProyecto IN (SELECT pr.idProyecto FROM PrProyectos pr WHERE pr.idCiaRT = :idCiaPL)) " +
             "ORDER BY vc.fechaAlta desc, vc.fechaInicio")
     List<VcSolicitudesVacaciones> findSolicitudesPorPL(@Param("idCiaPL")Integer idCiaPL);
 

@@ -33,12 +33,12 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
 
     @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e " +
             "WHERE e.idCiaEmpleado IN (" +
-                "SELECT p.idResponsablePR FROM PrProyectos p " +
+                "SELECT p.idCiaRT FROM PrProyectos p " +
                 "WHERE p.idProyecto IN (" +
                     "SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp " +
                     "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones " +
                     "AND vcp.solicitudVacaciones.estadoVacaciones.idEstadoVacaciones = 10) " +
-                "GROUP BY (p.idResponsablePR))")
+                "GROUP BY (p.idCiaRT))")
     List<EmEmpleados> getPLsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 }
 
