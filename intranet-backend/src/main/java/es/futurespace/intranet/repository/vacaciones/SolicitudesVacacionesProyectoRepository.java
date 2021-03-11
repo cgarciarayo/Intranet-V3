@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -40,6 +41,12 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
                     "AND vcp.solicitudVacaciones.estadoVacaciones.idEstadoVacaciones = 10) " +
                 "GROUP BY (p.idCiaRT))")
     List<EmEmpleados> getPLsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+    @Query("SELECT p FROM PrProyectos p " +
+            "WHERE p.idProyecto IN (" +
+                "SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp " +
+                "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones )")
+    List<PrProyectos> getProjectsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 }
 
 

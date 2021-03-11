@@ -60,8 +60,8 @@ public class MailConstants {
     public static final String SAVE_VACATION_REQUEST_RRHH_BODY = "El empleado %s ha solicitado vacaciones para el periodo %s - %s.<br>";
 
     public static final String SAVE_VACATION_REQUEST_EMPLOYEE_SUBJECT = "Solicitud Vacaciones - Empleado: %s";
-    public static final String SAVE_VACATION_REQUEST_EMPLOYEE_BODY = "Has realizado correctamente una solicitud de vacaciones para el periodo %s - %s.<br>" +
-            "Esta solicitud esta pendiente de validacion";
+    public static final String SAVE_VACATION_REQUEST_EMPLOYEE_BODY = "Has realizado correctamente una solicitud de vacaciones para el periodo %s - %s. " +
+            "La solicitud esta pendiente de validacion.<br>";
 
     public static final String CANCEL_VACATION_REQUEST_MANAGER_SUBJECT = "Cancelacion Vacaciones Manager - Empleado: %s";
     public static final String CANCEL_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha cancelado sus vacaciones para el periodo %s - %s.<br>";

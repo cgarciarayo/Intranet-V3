@@ -35,14 +35,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.inject.Inject;
 import javax.mail.MessagingException;
-import javax.transaction.Transactional;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
+
+import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
 public class VacacionesServiceImpl implements VacacionesService {
@@ -58,6 +62,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final String MAIL_CANCEL = "cancel";
     private static final String MAIL_REMINDER = "reminder";
     private static final String MAIL_VALIDATION = "validation";
+    private static final String MAIL_DATE_FORMAT = "dd/MM/yyyy";
 
     private static final String NOMBRE = "nombre";
     private static final String APELLIDO1 = "apellido1";
@@ -163,7 +168,8 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws MessagingException: Error al enviar correos
      */
     @Override
-    @Transactional(rollbackOn = Exception.class, dontRollbackOn = MessagingException.class)
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+    isolation = Isolation.SERIALIZABLE)
     public List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -219,7 +225,8 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws MessagingException: Error al enviar correoos
      */
     @Override
-    @Transactional(rollbackOn = Exception.class, dontRollbackOn = MessagingException.class)
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
     public VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -286,9 +293,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private void vacationRequestMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoSolicitante = empleadosService.findEmpleadoByIdCia(solicitudVacaciones.getIdCiaEmpleado());
-        List<PrProyectos> proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(
-                solicitudVacaciones.getIdCiaEmpleado(),
-                new Date(System.currentTimeMillis()));
+        List<PrProyectos> proyectosEmpleadoList;
 
         log.info("[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}; requestDates: {} - {}",
                 userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones(), solicitudVacaciones.getFechaInicio().toLocalDate(), solicitudVacaciones.getFechaFin().toLocalDate());
@@ -296,10 +301,15 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
             /* Enviar correo de REALIZACION de solicitud */
             if (tipoOperacion.equals(MAIL_SAVE)) {
+                proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(
+                        solicitudVacaciones.getIdCiaEmpleado(),
+                        new Date(System.currentTimeMillis()));
+
                 sendMailSaveVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
             }
             /* Enviar correo de CANCELACION de solicitud */
             if (tipoOperacion.equals(MAIL_CANCEL)) {
+                proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
                 sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
             }
             /* Enviar correo de RECORDATORIO*/
@@ -325,15 +335,15 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws MessagingException Si falla el envio de correos
      */
     private void sendMailCancelVacationRequest(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado, List<PrProyectos> proyectosEmpleadoList) throws MessagingException {
-        Date fechaInicio = solicitudVacaciones.getFechaInicio();
-        Date fechaFin = solicitudVacaciones.getFechaFin();
-        int diasEntreInicioActual = (int) Math.floorDiv(
-                fechaInicio.getTime() - new Date(System.currentTimeMillis()).getTime(),
-                (24 * 60 * 60 * 1000));
+        CtEstadosVacaciones estadoSolicitud = solicitudVacaciones.getEstadoVacaciones();
+        LocalDate fechaInicio = solicitudVacaciones.getFechaInicio().toLocalDate();
+        LocalDate fechaFin = solicitudVacaciones.getFechaFin().toLocalDate();
 
         String emailManager = empleado.getManager().getEmail();
         String emailPL;
         String emailEmpleado = empleado.getEmail();
+        String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+        String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
 
         String asunto;
         String cuerpo;
@@ -341,36 +351,8 @@ public class VacacionesServiceImpl implements VacacionesService {
         String nombreCompletoIdCiaEmpleado = empleado.getIdCiaEmpleado() + " - " + empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
         String proyectoIdNombre;
 
-
-        if(proyectosEmpleadoList.isEmpty()){    // El empleado solicitante NO esta en ningun proyecto
-            if(diasEntreInicioActual == 0){             // Dia solicitado DISTINTO a fecha actual
-
-                // Correito a RRHH para que valide
-                asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_SUBJECT, nombreCompletoIdCiaEmpleado);
-                cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_BODY,
-                        nombreCompletoEmpleado, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
-                        MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
-                        MailConstants.URL_INTRANET;
-                mailSender.send(env.getProperty("mail.rrhh"),"", asunto , cuerpo);
-
-                // Correito informativo al manager para que sepa lo que ha hecho el empleado
-                asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
-                cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
-                        nombreCompletoEmpleado, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
-                        MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
-                        MailConstants.URL_INTRANET;
-                mailSender.send(emailManager,"", asunto , cuerpo);
-            }
-            else{                                       // Dia solicitado DISTINTO a fecha actual
-                asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
-                cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
-                        nombreCompletoEmpleado, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
-                        MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
-                        MailConstants.URL_INTRANET;
-                mailSender.send(emailManager,"", asunto , cuerpo);
-            }
-        }
-        else{                               // El empleado solicitante SI esta en algun proyecto
+        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION PL
+        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones())){
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
 
                 proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
@@ -378,22 +360,49 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_SUBJECT, nombreCompletoEmpleado);
                 cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_BODY,
-                        nombreCompletoEmpleado, proyectoIdNombre, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
+                        nombreCompletoEmpleado, proyectoIdNombre, fechaInicioFormated, fechaFinFormated) +
                         MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
                         MailConstants.URL_INTRANET;
 
                 mailSender.send(emailPL, "", asunto, cuerpo);
             }
         }
+        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION MANAGER
+        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones())){
+            asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
+            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
+                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
+                    MailConstants.URL_INTRANET;
+            mailSender.send(emailManager,"", asunto , cuerpo);
+        }
+        // Si la solicitud a cancelar esta PENDIENTE de VALIDACION RRHH o esta VALIDADA
+        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_RRHH.getIdEstadoVacaciones()) ||
+                estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.VALIDADA.getIdEstadoVacaciones())){
 
-        // Por ultimo enviamos mail al empleado solicitante
+            asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_SUBJECT, nombreCompletoIdCiaEmpleado);
+            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_BODY,
+                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
+                    MailConstants.URL_INTRANET;
+            mailSender.send(env.getProperty("mail.rrhh"),"", asunto , cuerpo);
+
+            asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
+            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
+                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
+                    MailConstants.URL_INTRANET;
+            mailSender.send(emailManager,"", asunto , cuerpo);
+        }
+
+        // Por ultimo enviamos mail informativo al empleado
         asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_SUBJECT, nombreCompletoEmpleado);
         cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_BODY,
-                fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
+                fechaInicioFormated, fechaFinFormated) +
                 MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
                 MailConstants.URL_INTRANET;
-
         mailSender.send(emailEmpleado, "", asunto, cuerpo);
+
     }
 
     /**
@@ -404,15 +413,15 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws MessagingException Si falla el envio de correso
      */
     private void sendMailSaveVacationRequest(VcSolicitudesVacaciones solicitudVacaciones,  EmEmpleados empleado, List<PrProyectos> proyectosEmpleadoList) throws MessagingException {
-        Date fechaInicio = solicitudVacaciones.getFechaInicio();
-        Date fechaFin = solicitudVacaciones.getFechaFin();
-        int diasEntreInicioActual = (int) Math.floorDiv(
-                fechaInicio.getTime() - new Date(System.currentTimeMillis()).getTime(),
-                (24 * 60 * 60 * 1000));
+        LocalDate fechaInicio = solicitudVacaciones.getFechaInicio().toLocalDate();
+        LocalDate fechaFin = solicitudVacaciones.getFechaFin().toLocalDate();
+        int diasEntreInicioActual = (int) DAYS.between(LocalDate.now(), fechaInicio);
 
         String emailManager = empleado.getManager().getEmail();
         String emailPL;
         String emailEmpleado = empleado.getEmail();
+        String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+        String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
 
         String asunto;
         String cuerpo;
@@ -421,54 +430,55 @@ public class VacacionesServiceImpl implements VacacionesService {
         String proyectoIdNombre;
 
 
-        if(proyectosEmpleadoList.isEmpty()){    // El empleado solicitante NO esta en ningun proyecto
-            if(diasEntreInicioActual == 0){             // Dia solicitado DISTINTO a fecha actual
+        if(diasEntreInicioActual <= 0){             // Dia solicitado MEOR o IGUAL a fecha actual
 
-                // Correito a RRHH para que valide
-                asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_RRHH_SUBJECT, nombreCompletoIdCiaEmpleado);
-                cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_RRHH_BODY,
-                        nombreCompletoEmpleado, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
-                        MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
-                        MailConstants.URL_INTRANET;
-                mailSender.send(env.getProperty("mail.rrhh"),"", asunto , cuerpo);
+            // Correito a RRHH para que valide
+            asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_RRHH_SUBJECT, nombreCompletoIdCiaEmpleado);
+            cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_RRHH_BODY,
+                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
+                    MailConstants.URL_INTRANET;
+            mailSender.send(env.getProperty("mail.rrhh"),"", asunto , cuerpo);
 
-                // Correito informativo al manager para que sepa lo que ha hecho el empleado
-                asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
-                cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
-                        nombreCompletoEmpleado, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
-                        MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
-                        MailConstants.URL_INTRANET;
-                mailSender.send(emailManager,"", asunto , cuerpo);
-            }
-            else{                                       // Dia solicitado DISTINTO a fecha actual
-                asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
-                cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
-                        nombreCompletoEmpleado, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
-                        MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
-                        MailConstants.URL_INTRANET;
-                mailSender.send(emailManager,"", asunto , cuerpo);
-            }
+            // Correito informativo al manager para que sepa lo que ha hecho el empleado
+            asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
+            cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
+                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
+                    MailConstants.URL_INTRANET;
+            mailSender.send(emailManager,"", asunto , cuerpo);
         }
-        else{                               // El empleado solicitante SI esta en algun proyecto
-            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+        else{                                       // Dia solicitado MAYOR a fecha actual
+            if(proyectosEmpleadoList.isEmpty()) {    // El empleado solicitante NO esta en ningun proyecto
 
-                proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                emailPL = proyectoAux.getResponsableTecnico().getEmail();
-
-                asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_SUBJECT, nombreCompletoEmpleado);
-                cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_BODY,
-                        nombreCompletoEmpleado, proyectoIdNombre, fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
+                asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
+                cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
+                        nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
                         MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
                         MailConstants.URL_INTRANET;
+                mailSender.send(emailManager,"", asunto , cuerpo);
+            }
+            else{                               // El empleado solicitante SI esta en algun proyecto
+                for (PrProyectos proyectoAux : proyectosEmpleadoList) {
 
-                mailSender.send(emailPL, "", asunto, cuerpo);
+                    proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
+                    emailPL = proyectoAux.getResponsableTecnico().getEmail();
+
+                    asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_SUBJECT, nombreCompletoEmpleado);
+                    cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_BODY,
+                            nombreCompletoEmpleado, proyectoIdNombre, fechaInicioFormated, fechaFinFormated) +
+                            MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
+                            MailConstants.URL_INTRANET;
+
+                    mailSender.send(emailPL, "", asunto, cuerpo);
+                }
             }
         }
 
         // Por ultimo enviamos mail al empleado solicitante
         asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_EMPLOYEE_SUBJECT, nombreCompletoEmpleado);
         cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_EMPLOYEE_BODY,
-                fechaInicio.toLocalDate(), fechaFin.toLocalDate()) +
+                fechaInicioFormated, fechaFinFormated) +
                 MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
                 MailConstants.URL_INTRANET;
 

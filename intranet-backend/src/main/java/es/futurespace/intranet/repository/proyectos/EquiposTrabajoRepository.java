@@ -44,11 +44,10 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     PrEquiposTrabajo findByIdEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                    @Param("idProyecto") Integer idProyecto);
 
-    @Query(value = "SELECT pe.proyecto.id FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado  AND pe.fechaInicio > :fechaInicio ORDER BY pe.proyecto.id DESC")
+    @Query(value = "SELECT pe.proyecto.id FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado AND pe.fechaInicio > :fechaInicio ORDER BY pe.proyecto.id DESC")
     List<Integer> findIdProjectByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
-    //TODO v: añadir al final de la query AND fechaFin IS NULL para que sea correcta y borrar el AND actual
-    @Query(value = "SELECT pe.proyecto FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado AND :fechaInicio = :fechaInicio")
+    @Query("SELECT pe.proyecto FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado AND pe.fechaInicio <= :fechaInicio AND pe.fechaFin > current_date")
     List<PrProyectos> findProjectsByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
     @Query(value="SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo  et WHERE et.proyecto.id in:idProyecto " +
