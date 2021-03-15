@@ -568,7 +568,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         java.sql.Date fechaActual = new java.sql.Date(System.currentTimeMillis());
 
         // Parametros del empleado para comparar
-        List<SolicitudesVacacionesDTO> solicitudesVacacionesEmpleado = getUserVacationRequests(idCiaEmpleado);
+        List<VcSolicitudesVacaciones> solicitudesVacacionesEmpleado = solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
         Integer idOffice = employee.getIdOficina();
         boolean noCaducan = employee.isVacacionesPasadoNoCaducan();
 
@@ -589,7 +589,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         /* Check if the dates are in order */
         if(fechaInicio.getTime() > fechaFin.getTime()){
             log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}",
-                    userLoggedIn, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+                    userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
 
@@ -598,8 +598,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 fechaInicio.getTime() - fechaActual.getTime(),
                 (24 * 60 * 60 * 1000));
         if(diasEntreInicioActual < -10){
-            log.error("[{}] Days requested must be at least 10 days before current date: startDate {}; currentDay {}. Throwing {}",
-                    userLoggedIn, fechaInicio, fechaActual, IntranetException.class.getSimpleName());
+            log.error("[{}] Days requested must be at most 10 days before current date: startDate {}; currentDay {}. Throwing {}",
+                    userLoggedIn, fechaInicio.toLocalDate(), fechaActual.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
 
@@ -620,8 +620,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         /* Check if requested dates are valid dates (workday) */
         if(checkWorkdayDates(jornadasList, diasEspecialesList, fechaInicio, fechaFin)){
-            log.error("[{}] The days requested must be workdays: startDate {}; endDate {}. Throwing {}",
-                    userLoggedIn, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error("[{}] The days requested must be workdays only: startDate {}; endDate {}. Throwing {}",
+                    userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NOT_A_WORKDAY);
         }
     }
@@ -710,13 +710,13 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaFinSolicitud Fecha de fin de los dias de vacaciones de la solicitud a validar
      * @return Devuelve TRUE si la validacion es correcta; FALSE en caso contrario
      */
-    private boolean checkOverlapingDates(List<SolicitudesVacacionesDTO> solicitudesVacacionesList ,
+    private boolean checkOverlapingDates(List<VcSolicitudesVacaciones> solicitudesVacacionesList ,
                                          java.sql.Date fechaInicioSolicitud, java.sql.Date fechaFinSolicitud){
         VcSolicitudesVacaciones solicitudVacacionesEmpleado;
         boolean error = false;
 
         for(int i=0; i<solicitudesVacacionesList.size() && !error; i++){
-            solicitudVacacionesEmpleado = solicitudesVacacionesList.get(i).getSolicitudVacaciones();
+            solicitudVacacionesEmpleado = solicitudesVacacionesList.get(i);
 
             // Solo se comprueban las solicitudes cuyo estado es "Pendiente", "Validada", "Disfrutada", "Disfrutada/Pendiente"
             // o han sido creadas en la misma llamada a save
@@ -755,26 +755,33 @@ public class VacacionesServiceImpl implements VacacionesService {
         ClCalendario jornada;
         ClCalendario diaEspecial;
 
-        boolean error = true;
+        boolean error = false;
+        boolean isInWorkday = false;
+        boolean isInSpecialDay = false;
 
-        for(int i=0; i<jornadasList.size() && error; i++){
+        for(int i=0; i<jornadasList.size() && !isInWorkday; i++){
             jornada = jornadasList.get(i);
 
             // Las fechas de la solicitud estan en una jornada
-            if(jornada.getFechaInicio().getTime()<= fechaInicioSolicitud.getTime() &&
+            if(jornada.getFechaInicio().getTime() <= fechaInicioSolicitud.getTime() &&
                     jornada.getFechaFin().getTime() >= fechaFinSolicitud.getTime()){
 
+                isInWorkday = true;
+
                 // No hay dias especiales entre las fechas de la solicitud
-                for(int j=0; j<diasEspecialesList.size() && error; j++){
+                for(int j=0; j<diasEspecialesList.size() && !isInSpecialDay; j++){
                     diaEspecial = diasEspecialesList.get(j);
 
-                    if(!(fechaInicioSolicitud.getTime() <= diaEspecial.getFechaInicio().getTime() &&
-                            fechaFinSolicitud.getTime() >= diaEspecial.getFechaFin().getTime())) {
-                        error = false;
+                    if(fechaInicioSolicitud.getTime() <= diaEspecial.getFechaInicio().getTime() &&
+                            fechaFinSolicitud.getTime() >= diaEspecial.getFechaFin().getTime()) {
+                        isInSpecialDay = true;
                     }
                 }
             }
         }
+
+        if(!isInWorkday || isInSpecialDay) error = true;
+
         return error;
     }
 

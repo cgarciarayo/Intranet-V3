@@ -321,6 +321,10 @@ public class EmEmpleados implements Serializable {
 		}
 	}
 
+	public void setManager(EmEmpleados manager) {
+		this.manager = manager;
+	}
+
 	public CtOficinas getOficina() {
 		return oficina;
 	}
