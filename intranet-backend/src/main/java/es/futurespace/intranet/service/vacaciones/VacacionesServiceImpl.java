@@ -535,12 +535,19 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     private void validateCancelVacationRequest(VcSolicitudesVacaciones solicitudVacaciones) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         CtEstadosVacaciones estado = solicitudVacaciones.getEstadoVacaciones();
 
         if(!estado.getEstado().equals("Pendiente") && !estado.getEstado().equals("Validada")){
             log.error("[{}] Cancel vacation request is valid only on pending and validated request: Current state [{}]. Throwing {}",
                     userLoggedIn, estado.getDescripcion(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
+        }
+
+        if(!solicitudVacaciones.getIdCiaEmpleado().equals(userUidCia)){
+            log.error("[{}] Only the author of the vacation request is able to cancel it. Author idCia:{}; User idCia {}. Throwing {}",
+                    userLoggedIn, solicitudVacaciones.getIdCiaEmpleado(), userUidCia, IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 
@@ -647,11 +654,13 @@ public class VacacionesServiceImpl implements VacacionesService {
                         fechaFin.getTime() - fechaInicio.getTime(),
                         (24 * 60 * 60 * 1000)));
 
+        if(diasEntreInicioFin != diasPasadoConsumidos + diasPresenteConsumidos) error = true;
+
         /* Repetimos el calculo de front para comprobar si se hizo correctamente */
         for(int i=0; i<diasEntreInicioFin && !error; i++){
 
             // Dia solicitado POSTERIOR a fechaCaducidad
-            if(fechaPuntero.toEpochDay() > fechaCaducidad.getTime()){
+            if(fechaPuntero.isAfter(fechaCaducidad.toLocalDate())){
                 if(noCaducan){      // Dias pasado NO caducan
                     if(diasPasadoAux < diasPasadoConsumidos){       // NO hemos llegado a los dias pasado consumidos
                         diasPasadoAux ++;
@@ -714,15 +723,16 @@ public class VacacionesServiceImpl implements VacacionesService {
                                          java.sql.Date fechaInicioSolicitud, java.sql.Date fechaFinSolicitud){
         VcSolicitudesVacaciones solicitudVacacionesEmpleado;
         boolean error = false;
-
+        Integer idEstado;
         for(int i=0; i<solicitudesVacacionesList.size() && !error; i++){
             solicitudVacacionesEmpleado = solicitudesVacacionesList.get(i);
-
+            idEstado = solicitudVacacionesEmpleado.getIdEstadoVacaciones();
             // Solo se comprueban las solicitudes cuyo estado es "Pendiente", "Validada", "Disfrutada", "Disfrutada/Pendiente"
-            // o han sido creadas en la misma llamada a save
-            if(solicitudVacacionesEmpleado.getEstadoVacaciones() == null ||
-                    (!solicitudVacacionesEmpleado.getEstadoVacaciones().getEstado().equals("Cancelada") &&
-                    !solicitudVacacionesEmpleado.getEstadoVacaciones().getEstado().equals("Rechazada"))) {
+            // o aquellas que han sido creadas en la misma llamada a save
+            if(!idEstado.equals(EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones()) &&
+                            !idEstado.equals(EstadoVacacionesEnum.RECHAZADA_MANAGER.getIdEstadoVacaciones()) &&
+                            !idEstado.equals(EstadoVacacionesEnum.RECHAZADA_PL.getIdEstadoVacaciones()) &&
+                            !idEstado.equals(EstadoVacacionesEnum.RECHAZADA_RRHH.getIdEstadoVacaciones())){
 
                 //CASE Ai - Bf - Af
                 if (fechaFinSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
@@ -733,6 +743,18 @@ public class VacacionesServiceImpl implements VacacionesService {
                 //CASE Ai - Bi - Af
                 if (fechaInicioSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
                         fechaInicioSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaFin().getTime()) {
+                    error = true;
+                }
+
+                //CASE Ai - Bi - Bf - Af
+                if (fechaInicioSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
+                        fechaFinSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaFin().getTime()) {
+                    error = true;
+                }
+
+                //CASE Bi - Ai - Af - Bf
+                if (fechaInicioSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
+                        fechaFinSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaFin().getTime()) {
                     error = true;
                 }
             }
