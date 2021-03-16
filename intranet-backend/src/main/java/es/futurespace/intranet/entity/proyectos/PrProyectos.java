@@ -73,10 +73,6 @@ public class PrProyectos {
     private Integer idTipoDesarrollo;
 
 
-    @Column(name="idSector", length = 4,insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idSector;
-
     @Column(name="idTipoGestorDocumental", length = 4,insertable = false,updatable = false)
     @Type(type = "integer")
     private Integer idTipoGestorDocumental;
@@ -133,13 +129,8 @@ public class PrProyectos {
     //ATRIBUTOS ESPECÍFICOS DE UNA OPORTUNIDAD
 
     @ManyToOne
-    @JoinColumn(name="idSector",referencedColumnName = "idSector")
-    private CtSectores sector;
-
-    @ManyToOne
     @JoinColumn(name="idTipoGestorDocumental", referencedColumnName = "idTipoGestorDocumental")
     private TiposGestorDocumental tipoGestorDocumental;
-
 
 
     /*
@@ -269,12 +260,6 @@ public class PrProyectos {
 
     public void setIdTipoDesarrollo(Integer tipoDesarrollo) { this.idTipoDesarrollo = tipoDesarrollo; }
 
-    public Integer getIdSector() {
-        return idSector;
-    }
-
-    public void setIdSector(Integer idSector) { this.idSector = idSector; }
-
     // Datos auditoria
     public java.util.Date  getFechaAlta() {
         return fechaAlta;
@@ -338,10 +323,6 @@ public class PrProyectos {
 
     public void setIdTipoGestorDocumental(Integer idTipoGestorDocumental) { this.idTipoGestorDocumental = idTipoGestorDocumental;}
 
-    public CtSectores getSector(){return this.sector;}
-
-    public void setSector(CtSectores sector){this.sector=sector;}
-
     public TiposGestorDocumental getTipoGestorDocumental(){return this.tipoGestorDocumental;}
 
     public void setTipoGestorDocumental(TiposGestorDocumental tipoGestorDocumental){this.tipoGestorDocumental=tipoGestorDocumental;}
@@ -396,7 +377,6 @@ public class PrProyectos {
                 Objects.equals(getIdTiposDesarrollo(), proyecto.getIdTiposDesarrollo()) &&
                 Objects.equals(getFechaAlta(), proyecto.getFechaAlta()) &&
                 Objects.equals(getFechaModi(), proyecto.getFechaModi()) &&
-                Objects.equals(getIdSector(), proyecto.getIdSector()) &&
                 Objects.equals(getTipoGestorDocumental(), proyecto.getTipoGestorDocumental());
     }
 
@@ -405,6 +385,6 @@ public class PrProyectos {
         return Objects.hash(getIdProyecto(), getNombre(), getFechaInicio(), getFechaFin(), getFechaGarantia(),
                 getLugar(), getObservaciones(), getIdTipoproyecto(), getIdUnidadEjecucion(), getIdProyectoPadre(), getIdCliente(),
                 getIdCiaRT(), getIdCiaRC(), getIdEstadoproyecto(), getIdTiposDesarrollo(), getFechaAlta(),
-                getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(),getIdSector(),getTipoGestorDocumental());
+                getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(),getTipoGestorDocumental());
     }
 }
