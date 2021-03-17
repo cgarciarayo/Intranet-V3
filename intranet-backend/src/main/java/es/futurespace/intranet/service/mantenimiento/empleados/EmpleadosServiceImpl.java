@@ -656,4 +656,20 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);
         }
     }
+
+    ////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     * Método que busca a un empleado por su tarjeta, si no lo encuentra devuelve -1
+     * @param tarjeta La tarjeta del empleado
+     * @return El id cia del empleado, o -1
+     */
+    @Override
+    public Integer getIdEmpleadoByTarjeta(String tarjeta){
+        List<EmEmpleados> empleadoPorTarjeta = empleadosRepository.findEmpleadoByTarjeta(tarjeta);
+        if(empleadoPorTarjeta.isEmpty())
+            return -1;
+        else
+            return empleadoPorTarjeta.get(0).getIdCiaEmpleado();
+    }
 }

@@ -208,4 +208,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           " (SELECT DISTINCT p.idUnidadEjecucion FROM PrProyectos p WHERE p.idProyecto = :idProyecto))" )
   List<EmEmpleados> getPMProyecto (@Param("idProyecto") Integer idProyecto);
 
+  ///////////////////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+  @Query(value = "SELECT e FROM EmEmpleados e WHERE e.tarjeta = :tarjeta AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >=current_date)")
+  List<EmEmpleados> findEmpleadoByTarjeta(@Param("tarjeta") String tarjeta);
+
 }

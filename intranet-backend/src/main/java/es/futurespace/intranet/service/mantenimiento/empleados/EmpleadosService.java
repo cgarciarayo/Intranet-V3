@@ -43,4 +43,6 @@ public interface EmpleadosService {
 
     List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers);
 
+    Integer getIdEmpleadoByTarjeta(String tarjeta);
+
 }

@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.simple.JSONArray;
@@ -11,7 +12,6 @@ import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
 
 import java.util.*;
@@ -35,6 +35,9 @@ public class FichajesCron {
 
     @Autowired
     private AcHorasTotalesRepository acHorasTotalesRepository;
+
+    @Autowired
+    private EmpleadosService empleadosService;
 
     private enum TipoConexionEnum {
         FICHAJE_ONLINE(0),
@@ -75,16 +78,36 @@ public class FichajesCron {
     }
 
     /*Crons de traida de datos de fichajes*/
+
+    /*
+     * Crones que se traen los fichajes del CPD a la base de datos de la Intranet
+     * CPD -> 6:04 AM todos los dias
+     * Almacen -> 6:03 AM todos los dias
+     * Oficina Madrid -> 6:02 AM todos los dias
+     */
+
+    /**
+     * Cron fichajes del CPD
+     */
+    //@Scheduled(cron = "0 * * * * *")
     //@Scheduled(cron = "${batch.datos.sincronizacionFichajesCPD}")
     public void getFichajesCPD(){
         getDatosSincronizacionBatch(OrigenRaspBerry.CPD);
     }
 
+    /**
+     * Cron Fichajes del Almacen
+     */
+    //@Scheduled(cron = "1 * * * * *")
     //@Scheduled(cron = "${batch.datos.sincronizacionFichajesAlmacen}")
     public void getFichajesAlmacen(){
         getDatosSincronizacionBatch(OrigenRaspBerry.ALMACEN);
     }
 
+    /**
+     * Cron Fichajes de la oficina de Madrid
+     */
+    //@Scheduled(cron = "2 * * * * *")
     //@Scheduled(cron = "${batch.datos.sincronizacionFichajes}")
     public void getFichajesMadrid(){
         getDatosSincronizacionBatch(OrigenRaspBerry.OFICINA_MADRID);
@@ -107,12 +130,7 @@ public class FichajesCron {
             diario.set(Calendar.SECOND, 0);
             diario.set(Calendar.MILLISECOND, 0);
             diario.add(Calendar.DAY_OF_WEEK, -1);
-            long fecha = diario.getTimeInMillis();
-            peticionesDiarias.add(fecha);
-
-
-        // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
-        for (Long fechaPeticion : peticionesDiarias) {
+            long fechaPeticion = diario.getTimeInMillis();
             log.info("Nos traemos desde el timestamp: " + fechaPeticion);
             log.info("Pidiendo datos desde la fecha: " + new java.sql.Date(fechaPeticion));
 
@@ -148,6 +166,8 @@ public class FichajesCron {
                         card = (String) ((JSONObject) tarjeta).get("card");
                     }
                     AcFichajes fichaje= new AcFichajes();
+
+                    // We set the origin
                     switch (origenRaspBerry){
                         case OFICINA_MADRID:
                             fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.MADRID.getIdProcedencia()));
@@ -158,6 +178,11 @@ public class FichajesCron {
                         case ALMACEN:
                             fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.ALMACEN.getIdProcedencia()));
                             break;
+                    }
+
+                    //We set the id, if the recieved id is -1, it means the Rasp didnt recognize
+                    if(idEmpleado == -1){
+                        idEmpleado = empleadosService.getIdEmpleadoByTarjeta(card);
                     }
                     fichaje.setAcTipoFichaje(new AcTipoFichaje(puerta));
                     fichaje.setHoraFichaje(ts);
@@ -180,11 +205,14 @@ public class FichajesCron {
                 log.info("La peticion con TS: " + fechaPeticion + " Ha fallado, servidor caido u otro fallo");
             }
             // End
-        }
+
+
+        // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
         log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");
     }
 
     //@Scheduled(cron = "${fichajeCalculoHorasTotal}")
+    //@Scheduled(cron = "0 25 9 * * *")
     public void fichajesCalculoHorasTotal() {
         log.info("[{}] Inicio de calculo de horas totales de los fichajes traidos ayer",
                 FichajesCron.class.getSimpleName());
