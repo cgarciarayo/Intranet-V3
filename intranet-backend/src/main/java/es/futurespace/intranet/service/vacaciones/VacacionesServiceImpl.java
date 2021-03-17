@@ -727,6 +727,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         for(int i=0; i<solicitudesVacacionesList.size() && !error; i++){
             solicitudVacacionesEmpleado = solicitudesVacacionesList.get(i);
             idEstado = solicitudVacacionesEmpleado.getIdEstadoVacaciones();
+
             // Solo se comprueban las solicitudes cuyo estado es "Pendiente", "Validada", "Disfrutada", "Disfrutada/Pendiente"
             // o aquellas que han sido creadas en la misma llamada a save
             if(!idEstado.equals(EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones()) &&
@@ -734,32 +735,10 @@ public class VacacionesServiceImpl implements VacacionesService {
                             !idEstado.equals(EstadoVacacionesEnum.RECHAZADA_PL.getIdEstadoVacaciones()) &&
                             !idEstado.equals(EstadoVacacionesEnum.RECHAZADA_RRHH.getIdEstadoVacaciones())){
 
-                //CASE Ai - Bf - Af
-                if (fechaFinSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
-                        fechaFinSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaFin().getTime()) {
-                    error = true;
-                }
-
-                //CASE Ai - Bi - Af
-                if (fechaInicioSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
-                        fechaInicioSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaFin().getTime()) {
-                    error = true;
-                }
-
-                //CASE Ai - Bi - Bf - Af
-                if (fechaInicioSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
-                        fechaFinSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaFin().getTime()) {
-                    error = true;
-                }
-
-                //CASE Bi - Ai - Af - Bf
-                if (fechaInicioSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaInicio().getTime() &&
-                        fechaFinSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaFin().getTime()) {
-                    error = true;
-                }
+                error = (fechaInicioSolicitud.getTime() <= solicitudVacacionesEmpleado.getFechaFin().getTime()) &&
+                        (fechaFinSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime());
             }
         }
-
         return error;
     }
 
@@ -777,7 +756,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         ClCalendario jornada;
         ClCalendario diaEspecial;
 
-        boolean error = false;
+        boolean error;
         boolean isInWorkday = false;
         boolean isInSpecialDay = false;
 
@@ -802,7 +781,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
 
-        if(!isInWorkday || isInSpecialDay) error = true;
+        error = !isInWorkday || isInSpecialDay;
 
         return error;
     }
@@ -812,7 +791,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     public List<VcSolicitudesVacaciones> findPeticionesByDateAndByEmployees(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin, List<Long> idsEstados, String userLoggedIn) {
 
-        List<VcSolicitudesVacaciones> peticionesVacaciones = new ArrayList<>();
+        List<VcSolicitudesVacaciones> peticionesVacaciones;
         try{
             peticionesVacaciones =  solicitudesVacacionesRepository.findPeticionesByDateAndByEmployees(idsCiaEmpleados, fechaInicio, fechaFin, idsEstados);
         }catch (Exception e){
