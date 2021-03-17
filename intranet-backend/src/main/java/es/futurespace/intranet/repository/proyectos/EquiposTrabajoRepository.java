@@ -56,6 +56,10 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
                                                                 @Param("fechaInicio") Date fechaInicio,
                                                                 @Param("fechaFin") Date fechaFin);
 
+    @Query(value = "SELECT new PrEquiposTrabajo (et.idEquipoTrabajo, et.empleado, et.fechaInicio, et.fechaFin, et.dedicacion) " +
+            "FROM PrEquiposTrabajo et WHERE et.idProyecto = :idProyecto AND et.fechaFin > current_date ")
+    List<PrEquiposTrabajo> findActiveEquipoTrabajoByIdProyecto(@Param("idProyecto") Integer idProyecto);
+
     //---------NO REVISADO-------//
 
     @Query(value = "SELECT COUNT(pe) FROM PrEquiposTrabajo pe WHERE pe.empleado.idPuesto IN :puestosAnalysts AND pe.proyecto.id = :idProyecto")

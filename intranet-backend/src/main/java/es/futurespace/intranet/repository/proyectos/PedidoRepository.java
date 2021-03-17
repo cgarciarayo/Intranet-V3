@@ -13,7 +13,7 @@ import java.util.List;
 @Transactional
 public interface PedidoRepository extends JpaRepository<PrPedido, Integer> {
 
-    @Query(value = "SELECT p from PrPedido p where p.idProyecto = :idProyecto and p.fechaBaja is null")
+    @Query(value = "SELECT p FROM PrPedido p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedido> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);
 
 }

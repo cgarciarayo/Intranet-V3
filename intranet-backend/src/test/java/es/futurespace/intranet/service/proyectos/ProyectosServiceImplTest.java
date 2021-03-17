@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.CltClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
@@ -783,7 +784,8 @@ public class ProyectosServiceImplTest {
         EmEmpleados empleado=new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_EMPLOYEE);
         PanelProyectoDTO proyectoDTO=new PanelProyectoDTO();
-        Map<String,List<Integer>> equipo=new HashMap<>();
+//        Map<String,List<Integer>> equipo=new HashMap<>();
+        List<PrEquiposTrabajo> equipo = new ArrayList<>();
         PrProyectos proyecto=new PrProyectos();
         proyectoDTO.setProyecto(proyecto);
         proyectoDTO.setEquipo(equipo);
@@ -808,7 +810,8 @@ public class ProyectosServiceImplTest {
     @Test
     public void givenNullEmployeeFromgetTAMYPMThrowsIntranetException(){
         PanelProyectoDTO proyectoDTO=new PanelProyectoDTO();
-        Map<String,List<Integer>> equipo=null;
+//        Map<String,List<Integer>> equipo=null;
+        List<PrEquiposTrabajo> equipo = new ArrayList<>();
         PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);
@@ -854,7 +857,8 @@ public class ProyectosServiceImplTest {
     @Test
     public void givenNullEquipoFromgetTAMYPMThrowsIntranetException(){
         PanelProyectoDTO proyectoDTO=new PanelProyectoDTO();
-        Map<String,List<Integer>> equipo=null;
+//        Map<String,List<Integer>> equipo=null;
+        List<PrEquiposTrabajo> equipo = new ArrayList<>();
         PrProyectos proyecto=new PrProyectos();
         proyecto.setId(ID_PROJECT);
         proyecto.setNombre(PROJECT_NAME);

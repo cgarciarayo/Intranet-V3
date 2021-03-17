@@ -74,7 +74,7 @@ public interface RtEjecucionesRepository extends JpaRepository<RtEjecuciones, In
     void deleteEjecucion(@Param("idProyecto") long idProyecto);
 
     //Obtener lso datos para enviar a FRONT
-    @Query(value = "SELECT r.idTipoCalculoRentabilidad, r.mes, r.valor FROM RtEjecuciones r " +
+    @Query(value = "SELECT r FROM RtEjecuciones r " +
             "WHERE r.idProyecto = :idProyecto")
     List<RtEjecuciones> findAllById(@Param("idProyecto") Integer idProyecto);
 

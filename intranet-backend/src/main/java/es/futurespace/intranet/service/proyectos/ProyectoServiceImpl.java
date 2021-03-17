@@ -183,10 +183,10 @@ public class ProyectoServiceImpl implements ProyectoService {
                             proyectoDTO.getPedidosAEliminar(), proyectoDTO.getProyecto().getIdProyecto());
 
                     /////// Equipo de trabajo ///////
-                    Map<String, List<Integer>> equipo = proyectoDTO.getEquipo();
+                    List<PrEquiposTrabajo> equipo = proyectoDTO.getEquipo();
                     if (equipo!=null) {
-                        for (Map.Entry<String, List<Integer>> entry : equipo.entrySet()) {
-                            List<PrEquiposTrabajo> equipoTrabajo=equiposTrabajoRepository.findById(entry.getValue());
+                        for(PrEquiposTrabajo integranteEquipo: equipo){
+                            List<PrEquiposTrabajo> equipoTrabajo=equiposTrabajoRepository.findById(integranteEquipo.getEmpleado().getIdCiaEmpleado());
                             List<Mail> nuevosmpleadosEquipoTrabajoResponse = equiposTrabajoService.asignarEquipoTrabajo(equipoTrabajo, proyectoDTO.getProyecto().getIdProyecto(),usserLoogedIn);
                             mapaCorreos.put("equipoTrabajo",nuevosmpleadosEquipoTrabajoResponse);
                         }
@@ -641,7 +641,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         MultipartHttpServletRequest multiPartRequest = (MultipartHttpServletRequest) request;
         PanelProyectoDTO panelProyectoDTO;
         panelProyectoDTO = gson.fromJson(multiPartRequest.getParameter("data"), PanelProyectoDTO.class);
-        panelProyectoDTO.setEquipo(gson.fromJson(panelProyectoDTO.getEquipoJson(), Map.class));
+        panelProyectoDTO.setEquipo(gson.fromJson(panelProyectoDTO.getEquipoJson(), List.class));
         Map<String, MultipartFile> files = multiPartRequest.getFileMap();
         panelProyectoDTO.setPedidosNuevos(insertnewPedidos(files, panelProyectoDTO).getPedidosNuevos());
         panelProyectoDTO.setPedidosEditados(insertUpdatedPedidos(files, panelProyectoDTO).getPedidosEditados());
@@ -740,13 +740,11 @@ public class ProyectoServiceImpl implements ProyectoService {
     private String obtenerStringTeamCorreo(PanelProyectoDTO proyectoDTO, EmEmpleados empleadoRT)
     {
         String teamProyecto = "";
-        Collection<List<Integer>> listaEmpleados = proyectoDTO.getEquipo().values();
-        for(List<Integer> equipo: listaEmpleados) {
-            for(Integer empleados: equipo) {
-                if(!empleados.equals(empleadoRT.getIdCiaEmpleado())) {
-                    EmEmpleados empleadoProyecto = empleadosRepository.findByIdCiaEmpleado(empleados);
-                    teamProyecto += empleadoProyecto.getNombre() + " " + empleadoProyecto.getPrimerApellido() + " " + empleadoProyecto.getSegundoApellido() + ".";
-                }
+        List<PrEquiposTrabajo> listaEmpleados = proyectoDTO.getEquipo();
+        for(PrEquiposTrabajo integranteEquipo: listaEmpleados) {
+            if(!integranteEquipo.getEmpleado().getIdCiaEmpleado().equals(empleadoRT.getIdCiaEmpleado())) {
+                EmEmpleados empleadoProyecto = empleadosRepository.findByIdCiaEmpleado(integranteEquipo.getEmpleado().getIdCiaEmpleado());
+                teamProyecto += empleadoProyecto.getNombre() + " " + empleadoProyecto.getPrimerApellido() + " " + empleadoProyecto.getSegundoApellido() + ".";
             }
         }
         return teamProyecto;
@@ -899,8 +897,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         PanelProyectoDTO panelProyectoDTO = new PanelProyectoDTO();
         panelProyectoDTO.setProyecto(proyectoRepo.findById(idProyecto).orElse(null));
         //panelProyectoDTO.setEstadosRentabilidad(rtEstadosRentabilidadRepository.proyectosEstadosRentabilidadByID(idProyecto));
+        panelProyectoDTO.setEquipo(equiposTrabajoRepository.findActiveEquipoTrabajoByIdProyecto(idProyecto));
         panelProyectoDTO.setEjecuciones(rtEjecucionesRepository.findAllById(idProyecto));
         panelProyectoDTO.setNumOfertas(ofertasService.findByProyecto(idProyecto, SecurityUtils.getCurrentUserLogin()));
+        panelProyectoDTO.setPedidos(pedidosProyectoService.getAllPedidos(idProyecto, usserLoggedIn));
         //panelProyectoDTO.setGetPeriodo(rentabilidadService.getPeriodo(Long.valueOf(idProyecto)));
         //panelProyectoDTO.setPadre(estadosRentabilidadService.getPadre(Long.valueOf(idProyecto)));
         panelProyectoDTO.setTiposGestorDocumental(tiposGestorDocumentalService.getAllTiposGestorDocumental(usserLoggedIn));

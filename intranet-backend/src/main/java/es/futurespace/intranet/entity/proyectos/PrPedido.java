@@ -14,10 +14,6 @@ public class PrPedido {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Size(max = 256)
-    @Column(name = "descripcion")
-    private String comentario;
-
     @Column(name = "uri", nullable = false)
     private String uri;
 
@@ -47,10 +43,9 @@ public class PrPedido {
     @JoinColumn(name = "idProyecto", referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
-    public PrPedido(Integer id, String comentario, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta,
+    public PrPedido(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta,
                     Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja, PrProyectos proyecto) {
         this.id = id;
-        this.comentario = comentario;
         this.uri = uri;
         this.idProyecto = idProyecto;
         this.fechaAlta = fechaAlta;
@@ -71,14 +66,6 @@ public class PrPedido {
 
     public void setId(Integer id) {
         this.id = id;
-    }
-
-    public String getComentario() {
-        return comentario;
-    }
-
-    public void setComentario(String comentario) {
-        this.comentario = comentario;
     }
 
     public String getUri() {

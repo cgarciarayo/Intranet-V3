@@ -26,12 +26,18 @@ public class PrEquiposTrabajo implements Serializable{
     @GeneratedValue(strategy=GenerationType.AUTO)
     private Integer idEquipoTrabajo;
 
-    @ManyToOne
-    @JoinColumn(name="idCiaEmpleado",referencedColumnName = "idCiaEmpleado")
-    private EmEmpleados empleado;
+    @Column(name="idCiaEmpleado")
+    private Integer idEmpleado;
 
     @ManyToOne
-    @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "idProyecto")
+    @JoinColumn(name="idCiaEmpleado",referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleado;
+
+    @Column(name="idProyecto")
+    private Integer idProyecto;
+
+    @ManyToOne
+    @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
     @Column (name="fechaInicio")
@@ -66,18 +72,12 @@ public class PrEquiposTrabajo implements Serializable{
 
     public PrEquiposTrabajo(){}
 
-    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, PrProyectos proyecto, Date fechaInicio, Date fechaFin, java.util.Date fechaAlta, Integer idCiaUsuarioAlta,
-                            Date fechaModi, Integer idCiaUsuarioModi, Integer dedicacion){
+    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, java.util.Date fechaInicio, java.util.Date fechaFin, Integer dedicacion){
 
         this.idEquipoTrabajo=idEquipoTrabajo;
-        this.empleado=empleado;
-        this.proyecto=proyecto;
-        this.fechaInicio=fechaInicio;
-        this.fechaFin=fechaFin;
-        this.fechaAlta=fechaAlta;
-        this.idCiaUsuarioAlta=idCiaUsuarioAlta;
-        this.idCiaUsuarioModi=idCiaUsuarioModi;
-        this.fechaModi=fechaModi;
+        this.empleado = new EmEmpleados(empleado.getIdCiaEmpleado(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail());
+        this.fechaInicio=new Date(fechaInicio.getTime());
+        this.fechaFin=new Date(fechaFin.getTime());
         this.dedicacion=dedicacion;
     }
     public PrEquiposTrabajo (PrEquiposTrabajo cmproyectosEmpleados){
