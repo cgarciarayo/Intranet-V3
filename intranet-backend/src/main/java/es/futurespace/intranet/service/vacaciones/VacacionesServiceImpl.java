@@ -385,7 +385,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                     nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
                     MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
                     MailConstants.URL_INTRANET;
-            mailSender.send(env.getProperty("mail.rrhh"),"", asunto , cuerpo);
+            // TODO v: sustituir por env.getProperty("mail.rrhh")
+            mailSender.send("rrhh@futurespace.test","", asunto , cuerpo);
 
             asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
             cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
@@ -438,7 +439,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                     nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
                     MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
                     MailConstants.URL_INTRANET;
-            mailSender.send(env.getProperty("mail.rrhh"),"", asunto , cuerpo);
+            // TODO v: sustituir por env.getProperty("mail.rrhh")
+            mailSender.send("rrhh@futurespace.test","", asunto , cuerpo);
 
             // Correito informativo al manager para que sepa lo que ha hecho el empleado
             asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
