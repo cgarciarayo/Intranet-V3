@@ -302,9 +302,7 @@ export default {
         fax: null,
         web: null,
         exCliente: false,
-        empleadoTAM: {
-          idCiaEmpleado: null,
-        },
+        empleadoTAM: null,
         tipoCliente: null,
         sector: null,
       },
@@ -322,9 +320,7 @@ export default {
         fax: null,
         web: null,
         exCliente: false,
-        empleadoTAM: {
-          idCiaEmpleado: null,
-        },
+        empleadoTAM: null,
         tipoCliente: null,
         sector: null,
       },

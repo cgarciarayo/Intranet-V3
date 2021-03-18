@@ -33,7 +33,8 @@ function createCliente (cliente) {
             fax: cliente.fax,
             web: cliente.web,
             exCliente: cliente.exCliente,
-            idCiaEmpleadoTAM: cliente.empleadoTAM.idCiaEmpleado,
+            idCiaEmpleadoTAM: cliente.empleadoTAM !== null ?
+                cliente.empleadoTAM.idCiaEmpleado : null,
             tipoCliente: cliente.tipoCliente,
             sector: cliente.sector,
         }),
