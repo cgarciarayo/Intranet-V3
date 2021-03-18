@@ -229,7 +229,7 @@
 
           <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [apellido2]-->
           <template v-slot:[`item.empleadoTAM`]="{item}">
-              {{item.empleadoTAM != null ?
+              {{item.empleadoTAM !== null ?
                 item.empleadoTAM.idCiaEmpleado + ' - ' +
                 item.empleadoTAM.nombre + ' ' +
                 item.empleadoTAM.primerApellido + ' ' +
