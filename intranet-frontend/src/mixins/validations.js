@@ -138,9 +138,9 @@ const validations = {
     notAfterOtherDate: (value, otherDate) => checkIfDate1IsBeforeDate2(value, otherDate) || i18n.t('lInitialDateAterFinalDate'),
     noNegativeValue: value => ((!value || (value) && (value >= 0))) || i18n.t('lNoNegativeValue'),
     requiredNumeric: value => value !== null || i18n.t('lRequired'),
-    cif: value => (cifRegex.test(value)) || i18n.t('lInvalidCIF'),
-    phoneNumber: value => (phoneNumberRegex.test(value)) && (value.length <= 13) || i18n.t('lInvalidContactNumber'),
-    web: value => (webRegex.test(value)) && (value.length <= 100) || i18n.t('lInvalidUrl')
+    cif: value => (!value || (value) && cifRegex.test(value) )|| i18n.t('lInvalidCIF'),
+    phoneNumber: value => (!value || (value) && phoneNumberRegex.test(value)  && (value.length <= 13)) || i18n.t('lInvalidContactNumber'),
+    web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl')
 
 }
 
