@@ -161,7 +161,6 @@ public class VacacionesServiceImpl implements VacacionesService {
      * Guarda todas las solicitudes de vacaciones de la lista vacationRequestList en BD del empleado dado por su idCia y
      * su idOficina
      * @param idCiaEmpleado idCia del empleado que al que se le quieren guardar vacaciones
-     * @param idOficina id de la oficina donde se encuentra el empleado
      * @param vacationRequestsList lista de solicitudes de vacaciones que se quieren guardar
      * @return List<VcSolicitudesVacaciones> lista de todas las solicitudes de vacaciones del empleado dado por su idCio e idOficina
      * @throws IntranetException: Error al validar las solicitudes o los parametros de entrada
@@ -170,11 +169,11 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
     isolation = Isolation.SERIALIZABLE)
-    public List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException, MessagingException {
+    public List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, List<VcSolicitudesVacaciones> vacationRequestsList) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] Saving vacation request of employee with idCia: {}; idOficina: {}; number of vacation request: {}",
-                userLoggedIn,idCiaEmpleado, idOficina, vacationRequestsList.size());
+        log.info("[{}] Saving vacation request of employee with idCia: {}; number of vacation request: {}",
+                userLoggedIn,idCiaEmpleado, vacationRequestsList.size());
 
         try {
             List<PrProyectos> proyectsEmployeeList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(idCiaEmpleado, new Date(System.currentTimeMillis()));

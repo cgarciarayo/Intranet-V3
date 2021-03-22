@@ -13,13 +13,12 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
-import java.util.Map;
 
 public interface VacacionesService {
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Metodo que almacena las solicitudes de vacaciones
-    List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, Integer idOficina, List<VcSolicitudesVacaciones> peticionesVacacionesList) throws IntranetException, MessagingException;
+    List<VcSolicitudesVacaciones> saveUserVacationRequests(Integer idCiaEmpleado, List<VcSolicitudesVacaciones> peticionesVacacionesList) throws IntranetException, MessagingException;
 
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
     List<SolicitudesVacacionesDTO> getUserVacationRequests(Integer idCiaEmpleado) throws IntranetException;

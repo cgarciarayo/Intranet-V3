@@ -171,7 +171,6 @@ public class VacacionesController {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
 
         try{
             log.info("[{}] {} - Create {} vacation requests",
@@ -182,7 +181,7 @@ public class VacacionesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(userUidCia, userIdOffice, solicitudesVacaciones);
+            List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(userUidCia, solicitudesVacaciones);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(

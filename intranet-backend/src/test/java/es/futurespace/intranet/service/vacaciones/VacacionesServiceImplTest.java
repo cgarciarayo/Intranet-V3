@@ -269,7 +269,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -315,7 +315,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -361,7 +361,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -408,7 +408,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -454,7 +454,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -503,7 +503,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -551,7 +551,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -598,7 +598,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -648,7 +648,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -707,7 +707,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesExistentes);
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -765,7 +765,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesExistentes);
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -823,7 +823,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesExistentes);
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -879,7 +879,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesExistentes);
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -936,7 +936,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesExistentes);
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -985,7 +985,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -1034,7 +1034,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -1084,7 +1084,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -1134,7 +1134,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -1185,7 +1185,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;
@@ -1236,7 +1236,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getFechaCaducidad(any())).thenReturn(Date.valueOf(jornadaDiasMap.get(5).get(0)));
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), empleadoTest.getIdOficina(), solicitudesList);
+            vacacionesService.saveUserVacationRequests(empleadoTest.getIdCiaEmpleado(), solicitudesList);
 
         } catch (Exception e) {
             exception = e;

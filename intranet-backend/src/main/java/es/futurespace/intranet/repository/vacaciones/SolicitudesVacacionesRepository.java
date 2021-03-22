@@ -14,10 +14,6 @@ import java.util.List;
 @Transactional
 public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicitudesVacaciones, Integer> {
 
-//    @Query(value = "SELECT * FROM EmSolicitudesVacaciones " +
-//            "WHERE(idCiaEmpleado = :idCiaEmpleado) AND YEAR(fechaAlta) = :year", nativeQuery = true)
-//    List<VcSolicitudesVacaciones> findRequestHollidayCurrentYear(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("year") String year);
-
     @Query(value = "SELECT em FROM VcSolicitudesVacaciones em " +
             "WHERE(em.idCiaEmpleado = :idCiaEmpleado)")
     List<VcSolicitudesVacaciones> findByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);

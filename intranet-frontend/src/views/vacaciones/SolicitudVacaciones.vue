@@ -310,7 +310,6 @@ export default {
         descripcion: null,
       },
       search: '',
-      language: "es",
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
