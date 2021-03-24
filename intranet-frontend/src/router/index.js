@@ -180,19 +180,19 @@ const routes = [
       {
         path: '/intranet/vacaciones/validacionVacaciones',
         name: 'validacionVacaciones',
-        component: ValidacionVacaciones,
+        component: PaginaEnDesarrollo,
         meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
       },
       {
         path: '/intranet/vacaciones/validacionVacacionesManager',
         name: 'validacionVacacionesManager',
-        component: ValidacionVacaciones,
+        component: PaginaEnDesarrollo,
         meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
       },
       {
         path: '/intranet/vacaciones/validacionVacacionesRRHH',
         name: 'validacionVacacionesRRHH',
-        component: ValidacionVacaciones,
+        component: PaginaEnDesarrollo,
         meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
       },
       {
