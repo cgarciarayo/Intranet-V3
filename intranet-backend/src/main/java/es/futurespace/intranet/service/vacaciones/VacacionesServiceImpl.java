@@ -58,11 +58,13 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     /* Constantes de clase */
     // Opciones del gestor de envio de correos de vacaciones
-    private static final String MAIL_SAVE = "save";
-    private static final String MAIL_CANCEL = "cancel";
-    private static final String MAIL_REMINDER = "reminder";
-    private static final String MAIL_VALIDATION = "validation";
+    private static final String MAIL_OPTION_SAVE = "save";
+    private static final String MAIL_OPTION_CANCEL = "cancel";
+    private static final String MAIL_OPTION_REMINDER = "reminder";
+    private static final String MAIL_OPTION_VALIDATION = "validation";
     private static final String MAIL_DATE_FORMAT = "dd/MM/yyyy";
+    private static final String ENV_MAIL_RRHH = "mail.rrhh";
+
 
     private static final String NOMBRE = "nombre";
     private static final String APELLIDO1 = "apellido1";
@@ -84,7 +86,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Qualifier("smtpMailSender")
     private MailSender mailSender;
 
-    @Autowired
+    @Inject
     Environment env;
 
     @Autowired
@@ -204,7 +206,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 saveVacationRequestsProject(vacationRequest, proyectsEmployeeList);
 
                 /* Sending mails to validators */
-                vacationRequestMailSender(vacationRequest, MAIL_SAVE);
+                vacationRequestMailSender(vacationRequest, MAIL_OPTION_SAVE);
 
             }
             return solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
@@ -271,7 +273,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones());
 
             /* Sending mails */
-            vacationRequestMailSender(cancelledVacationRequest, MAIL_CANCEL);
+            vacationRequestMailSender(cancelledVacationRequest, MAIL_OPTION_CANCEL);
 
             return cancelledVacationRequest;
         }
@@ -297,34 +299,33 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info("[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}; requestDates: {} - {}",
                 userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones(), solicitudVacaciones.getFechaInicio().toLocalDate(), solicitudVacaciones.getFechaFin().toLocalDate());
 
-        // TODO v: descomentar al solucionar problemas de envio de correos al desplegar el .war
-//        try {
-//            /* Enviar correo de REALIZACION de solicitud */
-//            if (tipoOperacion.equals(MAIL_SAVE)) {
-//                proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(
-//                        solicitudVacaciones.getIdCiaEmpleado(),
-//                        new Date(System.currentTimeMillis()));
-//
-//                sendMailSaveVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
-//            }
-//            /* Enviar correo de CANCELACION de solicitud */
-//            if (tipoOperacion.equals(MAIL_CANCEL)) {
-//                proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
-//                sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
-//            }
-//            /* Enviar correo de RECORDATORIO*/
-//            if (tipoOperacion.equals(MAIL_REMINDER)) {
-//                // TODO v: Implementar al realizar cron
-//            }
-//            /* Enviar correo de VALIDACION*/
-//            if (tipoOperacion.equals(MAIL_VALIDATION)) {
-//                // TODO v: Implementar al realizar validaciones
-//            }
-//        }
-//        catch (MessagingException e){
-//            log.error("[{}] Error al enviar emails de vacacaciones", userLoggedIn);
-//            throw e;
-//        }
+        try {
+            /* Enviar correo de REALIZACION de solicitud */
+            if (tipoOperacion.equals(MAIL_OPTION_SAVE)) {
+                proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(
+                        solicitudVacaciones.getIdCiaEmpleado(),
+                        new Date(System.currentTimeMillis()));
+
+                sendMailSaveVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
+            }
+            /* Enviar correo de CANCELACION de solicitud */
+            if (tipoOperacion.equals(MAIL_OPTION_CANCEL)) {
+                proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
+                sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
+            }
+            /* Enviar correo de RECORDATORIO*/
+            if (tipoOperacion.equals(MAIL_OPTION_REMINDER)) {
+                // TODO v: Implementar al realizar cron
+            }
+            /* Enviar correo de VALIDACION*/
+            if (tipoOperacion.equals(MAIL_OPTION_VALIDATION)) {
+                // TODO v: Implementar al realizar validaciones
+            }
+        }
+        catch (MessagingException e){
+            log.error("[{}] Error al enviar emails de vacacaciones", userLoggedIn);
+            throw e;
+        }
     }
 
     /**
@@ -385,8 +386,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
                     MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL +
                     MailConstants.URL_INTRANET;
-            // TODO v: sustituir por env.getProperty("mail.rrhh")
-            mailSender.send("rrhh@futurespace.test","", asunto , cuerpo);
+            mailSender.send(env.getProperty(ENV_MAIL_RRHH), "", asunto , cuerpo);
 
             asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
             cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
@@ -439,8 +439,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
                     MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
                     MailConstants.URL_INTRANET;
-            // TODO v: sustituir por env.getProperty("mail.rrhh")
-            mailSender.send("rrhh@futurespace.test","", asunto , cuerpo);
+            mailSender.send(env.getProperty(ENV_MAIL_RRHH),"", asunto , cuerpo);
 
             // Correito informativo al manager para que sepa lo que ha hecho el empleado
             asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
