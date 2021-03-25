@@ -167,7 +167,7 @@ public class VacacionesController {
      */
     @PostMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcSolicitudesVacaciones>> createVacationRequests(@RequestBody List<VcSolicitudesVacaciones> solicitudesVacaciones) {
+    public ResponseEntity<Object> createVacationRequests(@RequestBody List<VcSolicitudesVacaciones> solicitudesVacaciones) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -200,7 +200,9 @@ public class VacacionesController {
         }
         catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createAlert(e.getMessage()))
+                    .body(null);
         }
         finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
