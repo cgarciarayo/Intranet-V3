@@ -202,7 +202,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createAlert(e.getMessage()))
-                    .body(null);
+                    .body(e.getStackTrace());
         }
         finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
