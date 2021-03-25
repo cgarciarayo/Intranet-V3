@@ -73,7 +73,6 @@ public class VacacionesController {
     public ResponseEntity<CalendarioDTO> getVacationCalendar(){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
 
         try{
@@ -167,7 +166,7 @@ public class VacacionesController {
      */
     @PostMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Object> createVacationRequests(@RequestBody List<VcSolicitudesVacaciones> solicitudesVacaciones) {
+    public ResponseEntity<List<VcSolicitudesVacaciones>> createVacationRequests(@RequestBody List<VcSolicitudesVacaciones> solicitudesVacaciones) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -200,9 +199,7 @@ public class VacacionesController {
         }
         catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createAlert(e.getMessage()))
-                    .body(e.getStackTrace());
+            return new ResponseEntity<>(httpStatus);
         }
         finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);

@@ -297,33 +297,34 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info("[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}; requestDates: {} - {}",
                 userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones(), solicitudVacaciones.getFechaInicio().toLocalDate(), solicitudVacaciones.getFechaFin().toLocalDate());
 
-        try {
-            /* Enviar correo de REALIZACION de solicitud */
-            if (tipoOperacion.equals(MAIL_SAVE)) {
-                proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(
-                        solicitudVacaciones.getIdCiaEmpleado(),
-                        new Date(System.currentTimeMillis()));
-
-                sendMailSaveVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
-            }
-            /* Enviar correo de CANCELACION de solicitud */
-            if (tipoOperacion.equals(MAIL_CANCEL)) {
-                proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
-                sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
-            }
-            /* Enviar correo de RECORDATORIO*/
-            if (tipoOperacion.equals(MAIL_REMINDER)) {
-                // TODO v: Implementar al realizar cron
-            }
-            /* Enviar correo de VALIDACION*/
-            if (tipoOperacion.equals(MAIL_VALIDATION)) {
-                // TODO v: Implementar al realizar validaciones
-            }
-        }
-        catch (MessagingException e){
-            log.error("[{}] Error al enviar emails de vacacaciones", userLoggedIn);
-            throw e;
-        }
+        // TODO v: descomentar al solucionar problemas de envio de correos al desplegar el .war
+//        try {
+//            /* Enviar correo de REALIZACION de solicitud */
+//            if (tipoOperacion.equals(MAIL_SAVE)) {
+//                proyectosEmpleadoList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(
+//                        solicitudVacaciones.getIdCiaEmpleado(),
+//                        new Date(System.currentTimeMillis()));
+//
+//                sendMailSaveVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
+//            }
+//            /* Enviar correo de CANCELACION de solicitud */
+//            if (tipoOperacion.equals(MAIL_CANCEL)) {
+//                proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
+//                sendMailCancelVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
+//            }
+//            /* Enviar correo de RECORDATORIO*/
+//            if (tipoOperacion.equals(MAIL_REMINDER)) {
+//                // TODO v: Implementar al realizar cron
+//            }
+//            /* Enviar correo de VALIDACION*/
+//            if (tipoOperacion.equals(MAIL_VALIDATION)) {
+//                // TODO v: Implementar al realizar validaciones
+//            }
+//        }
+//        catch (MessagingException e){
+//            log.error("[{}] Error al enviar emails de vacacaciones", userLoggedIn);
+//            throw e;
+//        }
     }
 
     /**
