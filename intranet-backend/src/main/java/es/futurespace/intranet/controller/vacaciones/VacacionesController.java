@@ -73,7 +73,6 @@ public class VacacionesController {
     public ResponseEntity<CalendarioDTO> getVacationCalendar(){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
 
         try{

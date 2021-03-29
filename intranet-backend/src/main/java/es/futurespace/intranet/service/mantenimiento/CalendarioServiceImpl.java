@@ -3,12 +3,12 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
-import es.futurespace.intranet.entity.vacaciones.EmVacacionesAdmin;
+import es.futurespace.intranet.entity.vacaciones.VcVacacionesDatosGenerales;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
-import es.futurespace.intranet.repository.vacaciones.EmVacacionesAdminRepository;
+import es.futurespace.intranet.repository.vacaciones.VcVacacionesDatosGeneralesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -35,7 +35,7 @@ public class CalendarioServiceImpl implements CalendarioService{
     private CalendarioRepository calendarioRepository;
 
     @Autowired
-    private EmVacacionesAdminRepository emVacacionesAdminRepository;
+    private VcVacacionesDatosGeneralesRepository emVacacionesAdminRepository;
 
     /**
      * Metodo para traer los datos del calendario en función de la oficina
@@ -171,13 +171,13 @@ public class CalendarioServiceImpl implements CalendarioService{
 
     /**
      * Método para crear una nueva fecha de caducidad
-     * @param fechaCaducidad objeto de tipo EmVacacionesAdmin con los datos de la fecha de caducidad
+     * @param fechaCaducidad objeto de tipo VcVacacionesDatosGenerales con los datos de la fecha de caducidad
      * @param userLoggedIn usuario persistido en sesión
-     * @return el objeto EmVacacionesAdmin con la nueva fecha de caducidad insertada en bbdd
+     * @return el objeto VcVacacionesDatosGenerales con la nueva fecha de caducidad insertada en bbdd
      * @throws IntranetException si la fecha de caducidad no es válida
      */
     @Override
-    public EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws IntranetException {
+    public VcVacacionesDatosGenerales createCaducidad(VcVacacionesDatosGenerales fechaCaducidad, String userLoggedIn) throws IntranetException {
         try {
             log.debug("[{}] {}", userLoggedIn, fechaCaducidad);
             validateCaducidad(fechaCaducidad, userLoggedIn);
@@ -388,7 +388,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @param userLoggedIn usuario persistido en sesión
      * @throws IntranetException si la fecha de caducidad no es válida
      */
-    private void validateCaducidad(EmVacacionesAdmin caducidad, String userLoggedIn) throws IntranetException{
+    private void validateCaducidad(VcVacacionesDatosGenerales caducidad, String userLoggedIn) throws IntranetException{
         log.debug("Validando dia [{}] [{}]",caducidad, userLoggedIn);
         String descripcion = caducidad.getDescripcion();
         Integer diasVacaciones = caducidad.getNumVacaciones();

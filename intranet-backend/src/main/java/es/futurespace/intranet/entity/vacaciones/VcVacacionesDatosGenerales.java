@@ -3,12 +3,11 @@ package es.futurespace.intranet.entity.vacaciones;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.sql.Date;
 import java.util.Objects;
 
 @Entity
-@Table(name = "EM_VACACIONES_ADMIN")
-public class EmVacacionesAdmin {
+@Table(name = "VC_VACACIONES_DATOS_GENERALES")
+public class VcVacacionesDatosGenerales {
 
     @Id
     @Column(name = "idVacacionesAdmin", nullable = false)
@@ -25,11 +24,8 @@ public class EmVacacionesAdmin {
     @Column(name = "fechaCaducidad")
     private java.sql.Date fechaCaducidad;
 
-    @Type(type = "string")
-    @Column(name = "cargadas", length = 2)
-    private String cargadas;
-
-    public EmVacacionesAdmin(){}
+    @Column(name = "cargadas")
+    private Boolean cargadas;
 
     public Integer getIdVacacionesAdmin() {
         return idVacacionesAdmin;
@@ -63,11 +59,11 @@ public class EmVacacionesAdmin {
         this.fechaCaducidad = fechaCaducidad;
     }
 
-    public String getCargadas() {
+    public Boolean getCargadas() {
         return cargadas;
     }
 
-    public void setCargadas(String cargadas) {
+    public void setCargadas(Boolean cargadas) {
         this.cargadas = cargadas;
     }
 
@@ -75,7 +71,7 @@ public class EmVacacionesAdmin {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        EmVacacionesAdmin that = (EmVacacionesAdmin) o;
+        VcVacacionesDatosGenerales that = (VcVacacionesDatosGenerales) o;
         return Objects.equals(idVacacionesAdmin, that.idVacacionesAdmin) && Objects.equals(descripcion, that.descripcion) && Objects.equals(numVacaciones, that.numVacaciones) && Objects.equals(fechaCaducidad, that.fechaCaducidad) && Objects.equals(cargadas, that.cargadas);
     }
 
@@ -86,7 +82,7 @@ public class EmVacacionesAdmin {
 
     @Override
     public String toString() {
-        return "EmVacacionesAdmin{" +
+        return "VcVacacionesDatosGenerales{" +
                 "idVacacionesAdmin=" + idVacacionesAdmin +
                 ", descripcion='" + descripcion + '\'' +
                 ", numVacaciones=" + numVacaciones +
