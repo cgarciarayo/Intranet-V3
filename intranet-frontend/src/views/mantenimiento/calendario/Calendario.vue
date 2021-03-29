@@ -108,7 +108,7 @@
                     <v-row justify="space-between">
                       <v-text-field
                           v-model="diasVacaciones"
-                          :rules="[rules.val.required]"
+                          :rules="[rules.val.required, rules.val.numeric]"
                           :label="$t('lHolidayDays')"
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
