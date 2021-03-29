@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
-import es.futurespace.intranet.entity.vacaciones.EmVacacionesAdmin;
+import es.futurespace.intranet.entity.vacaciones.VcVacacionesDatosGenerales;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -135,12 +135,12 @@ public class CalendarioController {
     @ResponseBody
     @PostMapping(value = "/calendarioCaducidad",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmVacacionesAdmin> createCaducidad(@RequestBody EmVacacionesAdmin fechaCaducidad) throws IntranetException{
+    public ResponseEntity<VcVacacionesDatosGenerales> createCaducidad(@RequestBody VcVacacionesDatosGenerales fechaCaducidad) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         validateUser(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try{
-            EmVacacionesAdmin createdCaducidad = calendarioService.createCaducidad(fechaCaducidad, userLoggedIn);
+            VcVacacionesDatosGenerales createdCaducidad = calendarioService.createCaducidad(fechaCaducidad, userLoggedIn);
             return new ResponseEntity<>(createdCaducidad, httpStatus);
         } catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;

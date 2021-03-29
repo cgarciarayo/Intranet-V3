@@ -2,10 +2,10 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
-import es.futurespace.intranet.entity.vacaciones.EmVacacionesAdmin;
+import es.futurespace.intranet.entity.vacaciones.VcVacacionesDatosGenerales;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
-import es.futurespace.intranet.repository.vacaciones.EmVacacionesAdminRepository;
+import es.futurespace.intranet.repository.vacaciones.VcVacacionesDatosGeneralesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
@@ -27,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.Matchers.any;
-import static org.mockito.Mockito.validateMockitoUsage;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
@@ -50,7 +49,7 @@ public class CalendarioServiceImplTest {
     private CalendarioRepository calendarioRepository;
 
     @Mock
-    private EmVacacionesAdminRepository emVacacionesAdminRepository;
+    private VcVacacionesDatosGeneralesRepository emVacacionesAdminRepository;
 
     @InjectMocks
     private CalendarioServiceImpl calendarioService;
@@ -404,7 +403,7 @@ public class CalendarioServiceImplTest {
     //Test for createCaducidad
     @Test
     public void givenNullDescripcionWhenCreatingCaducidadThrowException(){
-        EmVacacionesAdmin diaCaducidad = new EmVacacionesAdmin();
+        VcVacacionesDatosGenerales diaCaducidad = new VcVacacionesDatosGenerales();
         diaCaducidad.setNumVacaciones(DIAS_VACACIONES);
         diaCaducidad.setFechaCaducidad(FECHA_CADUCIDAD);
         CalendarioOnStartUpCache calendarioOnStartUpCache = Mockito.mock(CalendarioOnStartUpCache.class);
@@ -426,7 +425,7 @@ public class CalendarioServiceImplTest {
     //Test for createCaducidad
     @Test
     public void givenNullDiasVacacionesWhenCreatingCaducidadThrowException(){
-        EmVacacionesAdmin diaCaducidad = new EmVacacionesAdmin();
+        VcVacacionesDatosGenerales diaCaducidad = new VcVacacionesDatosGenerales();
         diaCaducidad.setDescripcion(NOMBRE);
         diaCaducidad.setFechaCaducidad(FECHA_CADUCIDAD);
         CalendarioOnStartUpCache calendarioOnStartUpCache = Mockito.mock(CalendarioOnStartUpCache.class);
@@ -448,7 +447,7 @@ public class CalendarioServiceImplTest {
     //Test for createCaducidad
     @Test
     public void givenNullFechaCaducidadWhenCreatingCaducidadThrowException(){
-        EmVacacionesAdmin diaCaducidad = new EmVacacionesAdmin();
+        VcVacacionesDatosGenerales diaCaducidad = new VcVacacionesDatosGenerales();
         diaCaducidad.setDescripcion(NOMBRE);
         diaCaducidad.setNumVacaciones(DIAS_VACACIONES);
         CalendarioOnStartUpCache calendarioOnStartUpCache = Mockito.mock(CalendarioOnStartUpCache.class);
@@ -470,7 +469,7 @@ public class CalendarioServiceImplTest {
     //Test for createCaducidad
     @Test
     public void givenCorrectCaducidadWhenCreatingCaducidadThenOk(){
-        EmVacacionesAdmin diaCaducidad = new EmVacacionesAdmin();
+        VcVacacionesDatosGenerales diaCaducidad = new VcVacacionesDatosGenerales();
         diaCaducidad.setDescripcion(NOMBRE);
         diaCaducidad.setNumVacaciones(DIAS_VACACIONES);
         diaCaducidad.setFechaCaducidad(FECHA_CADUCIDAD);
@@ -478,7 +477,7 @@ public class CalendarioServiceImplTest {
 
         when(emVacacionesAdminRepository.save(diaCaducidad)).thenReturn(diaCaducidad);
         when(CalendarioOnStartUpCache.getInstance()).thenReturn(calendarioOnStartUpCache);
-        EmVacacionesAdmin caducidadCreada = new EmVacacionesAdmin();
+        VcVacacionesDatosGenerales caducidadCreada = new VcVacacionesDatosGenerales();
 
         //When
         Exception exception = null;

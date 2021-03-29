@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
-import es.futurespace.intranet.entity.vacaciones.EmVacacionesAdmin;
+import es.futurespace.intranet.entity.vacaciones.VcVacacionesDatosGenerales;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.sql.Date;
@@ -18,7 +18,7 @@ public interface CalendarioService {
     //Da de alta un dia en el calendario
     ClCalendario createJornada(ClCalendario calendario, String userLoggedIn) throws IntranetException;
     //Da de alta la fecha de caducidad de vacaciones
-    EmVacacionesAdmin createCaducidad(EmVacacionesAdmin fechaCaducidad, String userLoggedIn) throws IntranetException;
+    VcVacacionesDatosGenerales createCaducidad(VcVacacionesDatosGenerales fechaCaducidad, String userLoggedIn) throws IntranetException;
     //Modifica una jornada ya existente
     ClCalendario updateJornada(List<ClCalendario> jornadasPrevias, String userLoggedIn) throws IntranetException;
     //Da de baja días especiales
