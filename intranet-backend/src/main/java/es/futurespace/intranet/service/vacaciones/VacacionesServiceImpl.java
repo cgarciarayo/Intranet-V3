@@ -573,7 +573,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         // Parametros generales
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados employee = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-        java.sql.Date fechaActual = new java.sql.Date(System.currentTimeMillis());
+        LocalDate fechaActual = LocalDate.now();
 
         // Parametros del empleado para comparar
         List<VcSolicitudesVacaciones> solicitudesVacacionesEmpleado = solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
@@ -602,12 +602,9 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
 
         /* Check if the days requested to past is less than 10*/
-        int diasEntreInicioActual = (int) Math.floorDiv(
-                fechaInicio.getTime() - fechaActual.getTime(),
-                (24 * 60 * 60 * 1000));
-        if(diasEntreInicioActual < -10){
+        if(DAYS.between(fechaInicio.toLocalDate(), fechaActual) + 1 > 10){
             log.error("[{}] Days requested must be at most 10 days before current date: startDate {}; currentDay {}. Throwing {}",
-                    userLoggedIn, fechaInicio.toLocalDate(), fechaActual.toLocalDate(), IntranetException.class.getSimpleName());
+                    userLoggedIn, fechaInicio.toLocalDate(), fechaActual, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
 
@@ -651,9 +648,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         LocalDate fechaPuntero = fechaInicio.toLocalDate();
         int diasPasadoAux = 0;
         int diasPresenteAux = 0;
-        int diasEntreInicioFin = (int) (1 + Math.floorDiv(
-                        fechaFin.getTime() - fechaInicio.getTime(),
-                        (24 * 60 * 60 * 1000)));
+        int diasEntreInicioFin = (int) DAYS.between(fechaInicio.toLocalDate(), fechaFin.toLocalDate()) + 1;
 
         if(diasEntreInicioFin != diasPasadoConsumidos + diasPresenteConsumidos) error = true;
 
