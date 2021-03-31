@@ -86,8 +86,8 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Qualifier("smtpMailSender")
     private MailSender mailSender;
 
-    @Inject
-    Environment env;
+    @Autowired
+    private Environment env;
 
     @Autowired
     private EmpleadosService empleadosService;
