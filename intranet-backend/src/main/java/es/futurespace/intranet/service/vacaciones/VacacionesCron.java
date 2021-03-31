@@ -28,7 +28,7 @@ class VacacionesCron {
      * hayan caducado. (Flag vacacionesPasadoNoCaducan = 0)
      * Se ejecuta todos los dias a las 23:55
      */
-    @Scheduled(cron = "0 00 10 * * *")
+    @Scheduled(cron = "0 10 10 * * *")
     private void resetPastVacationDaysCounter(){
         log.info("[{}] CRON - ResetPastVacationDaysCounter", VacacionesCron.class.getSimpleName());
 
