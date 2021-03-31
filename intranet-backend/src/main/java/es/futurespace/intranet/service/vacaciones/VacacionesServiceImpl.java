@@ -471,6 +471,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                             MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL +
                             MailConstants.URL_INTRANET;
 
+                    // TODO v: borrar log al terminar las pruebas
+                    log.debug("env: {} \n mailPL: {}\n asunto: {}\n cuerpo: {}\n", env.getProperty(ENV_MAIL_RRHH), emailPL, asunto, cuerpo);
                     mailSender.send(emailPL, "", asunto, cuerpo);
                 }
             }
