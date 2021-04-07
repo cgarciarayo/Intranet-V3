@@ -82,12 +82,13 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final String APELLIDO2M = "apellido2M";
     private static final String ESTADO = "estado";
 
-    @Autowired
+
     @Qualifier("smtpMailSender")
+    @Autowired
     private MailSender mailSender;
 
-    @Inject
-    Environment env;
+    @Autowired
+    private Environment env;
 
     @Autowired
     private EmpleadosService empleadosService;
