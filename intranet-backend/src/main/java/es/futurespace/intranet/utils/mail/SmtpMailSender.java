@@ -37,10 +37,10 @@ public class SmtpMailSender implements MailSender {
             body = getBodyConcatUrl(body);
             javaMailSender.send(montarEmail(to, cc, subject, body));
         } catch (MessagingException me) {
-            log.error("Ha ocurrido un error al mandar el mensage.\t".concat(me.getMessage() + "\n"), me);
+            log.error("Ha ocurrido un error al mandar el mensaje. Excepción: {}", me.getMessage());
             throw me;
         } catch (Exception e){
-            log.error("Error  al mandar el mensaje.\t".concat(e.getMessage() + "\n"), e);
+            log.error("Error  al mandar el mensaje a {}. Excepción: {}", to, e.getMessage());
             throw e;
         }
     }
@@ -52,7 +52,7 @@ public class SmtpMailSender implements MailSender {
             body = getBodyConcatUrl(body);
             javaMailSender.send(montarEmail(to, cc, subject, body));
         } catch (MessagingException me) {
-            log.error("Ha ocurrido un error al mandar el mensage.\t".concat(me.getMessage() + "\n"), me);
+            log.error("Ha ocurrido un error al mandar el mensaje.\t".concat(me.getMessage() + "\n"), me);
             throw me;
         } catch (Exception e){
             log.error("Error  al mandar el mensaje.\t".concat(e.getMessage() + "\n"), e);
