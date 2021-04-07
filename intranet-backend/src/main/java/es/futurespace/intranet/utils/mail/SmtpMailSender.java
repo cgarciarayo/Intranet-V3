@@ -110,6 +110,7 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true); // true indicates html
+
         } else {
             throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
         }
@@ -150,8 +151,9 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true);
+            helper.setFrom("intranet@futurespace.es");
         } else {
-            throw new MessagingException("No se ha encontrado ningun destinatario a quien mandar el correo.");
+            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
         }
         return message;
     }
