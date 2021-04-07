@@ -3,7 +3,9 @@ package es.futurespace.intranet.utils.mail;
 import es.futurespace.intranet.utils.Constants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 
@@ -25,6 +27,9 @@ public class SmtpMailSender implements MailSender {
 
     @Value("${notification.url}")
     private String urlBody;
+
+    @Autowired
+    private Environment env;
 
     public void setJavaMailSender(JavaMailSender javaMailSender) {
         this.javaMailSender = javaMailSender;
@@ -110,7 +115,7 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true); // true indicates html
-            helper.setFrom("intranet@futurespace.es");
+            helper.setFrom(env.getProperty("spring.mail.username"));
 
         } else {
             throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
@@ -132,6 +137,7 @@ public class SmtpMailSender implements MailSender {
             // multipart message
             helper.setSubject(subject);
             helper.setText(body, true); // true indicates html
+            helper.setFrom(env.getProperty("spring.mail.username"));
         } else {
             throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
         }
@@ -152,6 +158,7 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true);
+            helper.setFrom(env.getProperty("spring.mail.username"));
 
         } else {
             throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
