@@ -10,6 +10,7 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
 import es.futurespace.intranet.repository.vacaciones.VcVacacionesDatosGeneralesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -142,7 +143,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @param idOficina oficina de idOficina
      * @return número de días en un  intervalo
      */
-    // Metodo hecho por dfblanco, hay que cambiarlo para que llame a la cache y esas cosas
+    // TODO: Metodo hecho por dfblanco, hay que cambiarlo para que llame a la cache y esas cosas
     @Override
     public Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer idOficina) {
         return calendarioRepository.countDiasEnUnIntervalo(fechaInicio, fechaFin, idOficina);
@@ -167,6 +168,65 @@ public class CalendarioServiceImpl implements CalendarioService{
             errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    /**
+     * Devuelve los dias laborales (dias que son jornada laboral) entre dos fechas y de una oficina concreta
+     * @param fechaInicio fecha donde empezar a contar los dias (puede ser o no ser jornada)
+     * @param fechaFin fecha donde termina de contar los dias (puede ser o no ser jornada)
+     * @param idOficina id de la oficia en la que buscar las jorndadas
+     * @return List<LocalDate> lista de fechas que son jornada y estan entre fechaInicio y fechaFin
+     * @throws IntranetException Si el id de oficina no existe o es erroneo
+     */
+    @Override
+    public List<LocalDate> getWorkdaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<LocalDate> resultDays = new ArrayList<>();
+
+        try {
+            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+            validateIdOficina(idOficina, userLoggedIn);
+            List<ClCalendario> diasJornadaList;
+
+            switch (idOficina) {
+                case Madrid:
+                    diasJornadaList = calendarioCache.getJornadasMadrid();
+                    break;
+                case Cuenca:
+                    diasJornadaList = calendarioCache.getJornadasCuenca();
+                    break;
+                default:
+                    log.error("[{}] Id de oficina no existe. Lanzando {}", userLoggedIn,
+                            IntranetInvalidParamException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.INVALID_OFFICE);
+            }
+
+            // Se puede reducir la complejidad de esta busqueda
+            LocalDate fechaPuntero;
+            for(ClCalendario jornada : diasJornadaList){
+
+                fechaPuntero = jornada.getFechaInicio().toLocalDate();
+
+                // FechaInicioJornada <= FechaPuntero <= FechaFinJornada
+                while(jornada.getFechaInicio().getTime() <= java.sql.Date.valueOf(fechaPuntero).getTime() &&
+                        jornada.getFechaFin().getTime() >= java.sql.Date.valueOf(fechaPuntero).getTime()){
+
+                    if(fechaInicio.getTime() <= java.sql.Date.valueOf(fechaPuntero).getTime() &&
+                    fechaFin.getTime() >= java.sql.Date.valueOf(fechaPuntero).getTime()){
+                        resultDays.add(LocalDate.from(fechaPuntero));
+                    }
+                    fechaPuntero = fechaPuntero.plusDays(1);
+                }
+            }
+
+            return resultDays;
+
+        } catch (Exception e) {
+            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
     }
 
     /**

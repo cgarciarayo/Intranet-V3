@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.vacaciones.VcVacacionesDatosGenerales;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.List;
 
 public interface CalendarioService {
@@ -27,4 +28,6 @@ public interface CalendarioService {
     Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer procedencia);
     //Devuelve la fecha de caducidad de vacaciones de la oficina dada
     java.sql.Date getFechaCaducidad(Integer idOficina) throws IntranetException;
+    //Devuelve los dias laborables que hay entre dos fechas en la oficina dada
+    List<LocalDate> getWorkdaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException;
 }

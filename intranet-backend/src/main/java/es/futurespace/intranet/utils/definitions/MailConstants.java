@@ -7,7 +7,6 @@ package es.futurespace.intranet.utils.definitions;
 public class MailConstants {
 
     public static final String CORREO_INTERNO = "mail.interno" ;
-    public static final String URL_INTRANET = "http://intranetv3.futurespace.es:8080/#/";
 
     /* CuentaBancariaServiceImpl */
     public static final String EMPLEADO_SUBJECT="Solicitud modificación cuenta bancaria - Empleado: %s %s %s ";
@@ -49,6 +48,9 @@ public class MailConstants {
     /* Modulo vacaciones */
     public static final String INFORMATIVE_VACATION_REQUEST_MAIL = "Este correo es informativo, no requiere de ninguna accion.<br>";
     public static final String NOT_INFORMATIVE_VACATION_REQUEST_MAIL = "Esta accion requiere de su valicacion en la web de la intranet.<br>";
+    public static final String URGENT_VACATION_VALIDATION_MAIL_BODY = "Esta solicitud requiere de validacion inmediata ya que comienza el proximo dia laboral.<br>";
+    public static final String URGENT_VACATION_VALIDATION_MAIL_SUBJET = "[URGENTE] ";
+
 
     public static final String SAVE_VACATION_REQUEST_MANAGER_SUBJECT = "Solicitud Vacaciones Manager - Empleado: %s";
     public static final String SAVE_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha solicitado vacaciones para el periodo %s - %s.<br>";
@@ -74,5 +76,19 @@ public class MailConstants {
 
     public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_SUBJECT = "Cancelacion Vacaciones - Empleado: %s";
     public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_BODY = "Has cancelado correctamente la solicitud de vacaciones para el periodo %s - %s.<br>";
+
+
+    public static final String REMINDER_VACATION_REQUEST_MANAGER_SUBJECT = "Recordatorio Validación Vacaciones Manager - Empleado: %s";
+    public static final String REMINDER_VACATION_REQUEST_MANAGER_BODY = "Las solicitud de vacaciones del empleado %s para el periodo %s - %s. Requieren de su validación <br>";
+
+    public static final String REMINDER_VACATION_REQUEST_PL_SUBJECT = "Recordatorio Validación Vacaciones - Empleado: %s";
+    public static final String REMINDER_VACATION_REQUEST_PL_BODY = "Las solicitud de vacaciones del empleado %s asignado al proyecto %s para el periodo %s - %s. Requieren de su validación <br>";
+
+    public static final String REMINDER_VACATION_REQUEST_RRHH_SUBJECT = "Recordatorio Validación Vacaciones RRHH - Empleado: %s";
+    public static final String REMINDER_VACATION_REQUEST_RRHH_BODY = "Las solicitud de vacaciones del empleado %s para el periodo %s - %s. Requieren de su validación <br>";
+
+    public static final String REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Actualización automática de dias de vacaciones";
+    public static final String REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY = "Quedan 7 días para que se incluyan los días de vacaciones futuras a todos los empleados. " +
+            "Por favor, actualice el calendario y la fecha de caducidad de las vacaciones pasadas para que no haya problemas a la hora de las solicitudes.<br>";
 
 }

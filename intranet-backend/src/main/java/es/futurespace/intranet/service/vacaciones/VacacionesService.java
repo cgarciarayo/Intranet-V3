@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
@@ -25,6 +24,9 @@ public interface VacacionesService {
 
     //Metodo que elimina una solicitud de vacaciones dada por su idPeticionesVacaciones
     VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones) throws IntranetException, MessagingException;
+
+    //Gestor de envio de correos de vacaciones, envia correos de vacaciones para las operaicones de guardado, cancelacion, recordatorio y validacion
+    void vacationRequestMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion) throws IntranetException, MessagingException;
 
     ////////////////////////////////////////////////// Consulta \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
