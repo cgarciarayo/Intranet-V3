@@ -17,10 +17,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import javax.mail.MessagingException;
 import java.time.LocalDate;
 import java.util.List;
 
-//TODO v: Incluir crons en el fichero properties una vez finalizada la implementacion de todos los cron de vacaciones
 @Service
 @EnableScheduling
 class VacacionesCron {
@@ -29,6 +29,8 @@ class VacacionesCron {
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String ENV_MAIL_RRHH = "mail.rrhh";
+
 
     @Qualifier("smtpMailSender")
     @Autowired
@@ -49,6 +51,7 @@ class VacacionesCron {
     @Autowired
     private VacacionesService vacacionesService;
 
+    //TODO v: Incluir crons en el fichero properties una vez finalizada la implementacion de todos los cron de vacaciones
     /**
      * Establece el contador de diasVacacionesPasado = 0 a todos aquellos empleados cuyos dias de vacaciones a pasado
      * hayan caducado. (Flag vacacionesPasadoNoCaducan = 0)
@@ -109,24 +112,75 @@ class VacacionesCron {
     /**
      * Envia un correo el 24 de noviembre recordando a RRHH que tengan ya establecidas los dias de vacaciones y su
      * caducidad para el año siguiente. Ya que estos valores seran establecidos en todos los empleados el dia 1 de diciembre
+     *
+     * Se ejecuta cada 24 de noviembre
      */
     @Scheduled(cron = "0 0 8 24 11 *")
     private void sendReminderRRHHSetVacationDaysAndExpirationDate(){
         log.info("[{}] CRON - sendReminderRRHHSetVacationDaysAndExpirationDate", VacacionesCron.class.getSimpleName());
 
         try{
-            log.info("[{}] Sending mail to RRHH at {} to remind setting the vacation days and expiration date for the next year",
+            log.info("[{}] Sending mail to RRHH on {} to remind setting the vacation days and expiration date for the next year",
                     VacacionesCron.class.getSimpleName(), LocalDate.now());
 
-            String asunto = MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT;
-            String cuerpo = MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY;
-
-            mailSender.send(env.getProperty("mail.rrhh"),"", asunto, cuerpo);
+            mailSender.send(
+                    env.getProperty(ENV_MAIL_RRHH),
+                    "",
+                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
+                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY);
 
         }
         catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
+        }
+    }
+
+    /**
+     * Actualiza los contadores de vacaciones de todos los empleados para el año nuevo y notifica con un correo a RRHH
+     * con el resultado de la operacion (tanto si falla como si funciona)
+     *
+     * Se ejecuta cada 1 de enero
+     */
+    @Scheduled(cron = "0 0 0 1 1 ?")
+    private void updateVacationDaysCounterAllEmployee(){
+        log.info("[{}] CRON - updateVacationDaysCounterAllEmployee", VacacionesCron.class.getSimpleName());
+
+        try{
+            log.info("[{}] Updating all vacation days counters of all employees on {} ",
+                    VacacionesCron.class.getSimpleName(), LocalDate.now());
+
+            empleadosRepository.updateVacationDaysCountersNewYear(0);
+
+            mailSender.send(
+                    env.getProperty(ENV_MAIL_RRHH),
+                    "",
+                    MailConstants.UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_SUBJECT,
+                    MailConstants.UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_BODY);
+
+        }
+        catch (MessagingException e){
+            log.error("[{}] Unable to send confirmation mail to RRHH", VacacionesCron.class.getSimpleName());
+            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
+        }
+        catch (Exception e){
+            log.error("[{}] Error updating vacation days counters of all employees. Sending mail to RRHH", VacacionesCron.class.getSimpleName());
+            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
+
+            try {
+                mailSender.send(
+                        env.getProperty(ENV_MAIL_RRHH),
+                        "",
+                        MailConstants.UPDATE_ERROR_NEW_YEAR_VACATION_DATA_SUBJECT,
+                        MailConstants.UPDATE_ERROR_NEW_YEAR_VACATION_DATA_BODY);
+
+            } catch (MessagingException messagingException) {
+                log.error("[{}] Unable to send error mail to RRHH", VacacionesCron.class.getSimpleName());
+                log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
+            }
         }
     }
 

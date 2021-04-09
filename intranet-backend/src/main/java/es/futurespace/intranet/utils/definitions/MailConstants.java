@@ -87,8 +87,23 @@ public class MailConstants {
     public static final String REMINDER_VACATION_REQUEST_RRHH_SUBJECT = "Recordatorio Validación Vacaciones RRHH - Empleado: %s";
     public static final String REMINDER_VACATION_REQUEST_RRHH_BODY = "Las solicitud de vacaciones del empleado %s para el periodo %s - %s. Requieren de su validación <br>";
 
-    public static final String REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Actualización automática de dias de vacaciones";
+    public static final String REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Vacaciones - Recordatorio carga de dias de vacaciones futuras";
     public static final String REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY = "Quedan 7 días para que se incluyan los días de vacaciones futuras a todos los empleados. " +
             "Por favor, actualice el calendario y la fecha de caducidad de las vacaciones pasadas para que no haya problemas a la hora de las solicitudes.<br>";
+
+    public static final String UPDATE_SUCCESS_NEXT_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Vacaciones - Carga de dias de vacaciones futuras correcta";
+    public static final String UPDATE_SUCCESS_NEXT_YEAR_VACATION_DATA_BODY = "Se han cargado correctamente los dias de vacaciones futuras a todos los empleados.";
+
+    public static final String UPDATE_ERROR_NEXT_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Vacaciones - Fallo al cargar dias de vacaciones futuras";
+    public static final String UPDATE_ERROR_NEXT_YEAR_VACATION_DATA_BODY = "Ha ocurrido un error durante la carga de los dias de vacaciones futuras a todos los empleados.<br>" +
+            "Por favor, póngase en contacto con administración para solucionar el problema.<br>";;
+
+    public static final String UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Vacaciones - Actualización contadores de vacaciones correcta";
+    public static final String UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_BODY = "Se han actualizado correctamente los contadores de dias de vacaciones de todos los empleados para este año.<br>";
+
+    public static final String UPDATE_ERROR_NEW_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Vacaciones - Fallo al actualizar contadores de vacaciones";
+    public static final String UPDATE_ERROR_NEW_YEAR_VACATION_DATA_BODY = "Ha ocurrido un error al actualizar los contadores de vacaciones de todos los empleados para este año.<br>" +
+            "Por favor, póngase en contacto con administración para solucionar el problema.<br>";
+
 
 }

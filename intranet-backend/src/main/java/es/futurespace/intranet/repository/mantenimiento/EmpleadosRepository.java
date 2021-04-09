@@ -175,6 +175,16 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "WHERE e.diasVacacionesPasado > 0 AND e.vacacionesPasadoNoCaducan = false AND e.fechaBajaCia IS null")
   void resetPastVacationDaysCounterAllEmployees(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+  // Actualiza los contadores de vacaciones de todos los empelados en año nuevo
+  @Modifying
+  @Query("UPDATE EmEmpleados e SET " +
+          "e.diasVacacionesPasado = e.diasVacacionesPresente, " +
+          "e.diasVacacionesPresente = e.diasVacacionesFuturo, " +
+          "e.diasVacacionesFuturo = 0, " +
+          "e.diasVacacionesTotal = e.diasVacacionesPasado + e.diasVacacionesPresente, " +
+          "e.idCiaUsuarioModi = :idCiaUsuarioModi  " +
+          "WHERE e.fechaBajaCia IS null")
+  void updateVacationDaysCountersNewYear(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
   ///////////////////////////////////////////// Pendiente de Revisión \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= current_date)")
@@ -218,5 +228,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   ///////////////////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   @Query(value = "SELECT e FROM EmEmpleados e WHERE e.tarjeta = :tarjeta AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >=current_date)")
   List<EmEmpleados> findEmpleadoByTarjeta(@Param("tarjeta") String tarjeta);
+
 
 }
