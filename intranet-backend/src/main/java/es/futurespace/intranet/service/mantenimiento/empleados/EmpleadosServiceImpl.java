@@ -461,14 +461,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @param idCiaEmpleado idCia del empleado a modificar dias de vacaciones
      * @param consumedPastDays dias pasado que se quieren RESTAR del contador de dias a pasad
      * @param consumedPresentDays dias presente que se quieren RESTAR del contador de dias presente
+     * @param idCiaUsuarioModi idCia del usuarioQ que va a modificar los registros
      * @return EmEmpleado empleado con los campos actualizados si la operacion es correcta
      * @throws IntranetException Si fallan las validaciones
      */
     @Transactional
     @Override
-    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresenDays: {}",
+    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, Integer idCiaUsuarioModi) throws IntranetException {
+        String userLoggedIn = idCiaUsuarioModi == 0 ?
+                empleadosRepository.findByIdCiaEmpleado(idCiaUsuarioModi).getNombre() :
+                SecurityUtils.getCurrentUserLogin();
+
+        log.info("[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {}",
                 userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays);
 
         try {
@@ -495,8 +499,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             Integer updatedPresentDays = pendingPresentDays - consumedPresentDays;
 
             /* Saving new values in the employee*/
-            empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays);
-            empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays);
+            empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays, idCiaUsuarioModi);
+            empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays, idCiaUsuarioModi);
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
         }

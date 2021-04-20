@@ -6,14 +6,14 @@ package es.futurespace.intranet.utils.definitions;
 
 public class MailConstants {
 
-    public static final String CORREO_INTERNO = "mail.interno" ;
+    public static final String CORREO_INTERNO = "mail.interno";
 
     /* CuentaBancariaServiceImpl */
-    public static final String EMPLEADO_SUBJECT="Solicitud modificación cuenta bancaria - Empleado: %s %s %s ";
-    public static final String EMPLEADO_BODY=" %s %s %s ha modificado su número de cuenta bancaria. Puede visualizarlo en la modificación del empleado.";    /*ProyectosEmpleadosResource*/
+    public static final String EMPLEADO_SUBJECT = "Solicitud modificación cuenta bancaria - Empleado: %s %s %s ";
+    public static final String EMPLEADO_BODY = " %s %s %s ha modificado su número de cuenta bancaria. Puede visualizarlo en la modificación del empleado.";    /*ProyectosEmpleadosResource*/
     /*ProyectosEmpleadosResource*/
-    public static final String PROYECTO_IMPUTADO_SUBJECT= "Ha sido asignado al proyecto %s - %s ";
-    public static final String PROYECTO_IMPUTADO_BODY= "Se le ha asignado al proyecto <strong> %s </strong> con ID: <strong> %s </strong>";
+    public static final String PROYECTO_IMPUTADO_SUBJECT = "Ha sido asignado al proyecto %s - %s ";
+    public static final String PROYECTO_IMPUTADO_BODY = "Se le ha asignado al proyecto <strong> %s </strong> con ID: <strong> %s </strong>";
 
     /*ProyectoResource*/
     public static final String AMPLIACION_PRESUPUESTO_SUBJECT = "Ampliación del presupuesto del proyecto %s - %s ";

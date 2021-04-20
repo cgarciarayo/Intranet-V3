@@ -23,10 +23,10 @@ public interface VacacionesService {
     List<SolicitudesVacacionesDTO> getUserVacationRequests(Integer idCiaEmpleado) throws IntranetException;
 
     //Metodo que elimina una solicitud de vacaciones dada por su idPeticionesVacaciones
-    VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones) throws IntranetException, MessagingException;
+    VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException;
 
     //Gestor de envio de correos de vacaciones, envia correos de vacaciones para las operaicones de guardado, cancelacion, recordatorio y validacion
-    void vacationRequestMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion) throws IntranetException, MessagingException;
+    void vacationRequestMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException;
 
     ////////////////////////////////////////////////// Consulta \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

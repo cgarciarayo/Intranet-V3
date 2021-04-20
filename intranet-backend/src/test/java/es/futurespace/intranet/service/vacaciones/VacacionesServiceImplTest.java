@@ -1282,7 +1282,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(69);
+            vacacionesService.cancelVacationRequest(69, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -1328,7 +1328,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(70);
+            vacacionesService.cancelVacationRequest(70, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -1375,7 +1375,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(null);
+            vacacionesService.cancelVacationRequest(null, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -1422,7 +1422,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(69);
+            vacacionesService.cancelVacationRequest(69, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -1468,7 +1468,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(69);
+            vacacionesService.cancelVacationRequest(69, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -1514,7 +1514,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(8888);
 
-            vacacionesService.cancelVacationRequest(69);
+            vacacionesService.cancelVacationRequest(69, 5555);
 
         } catch (Exception e) {
             exception = e;

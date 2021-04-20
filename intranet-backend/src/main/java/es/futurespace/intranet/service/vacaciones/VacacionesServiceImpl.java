@@ -202,16 +202,18 @@ public class VacacionesServiceImpl implements VacacionesService {
                 validateSaveVacationRequest(vacationRequest);
 
                 /* Updating pending vacation days of the employee */
-                empleadosService.updateVacationDaysEmployee(idCiaEmpleado,
+                empleadosService.updateVacationDaysEmployee(
+                        idCiaEmpleado,
                         Optional.ofNullable(vacationRequest.getDiasPasadoConsumidos()).orElse(0),
-                        Optional.ofNullable(vacationRequest.getDiasPresenteConsumidos()).orElse(0));
+                        Optional.ofNullable(vacationRequest.getDiasPresenteConsumidos()).orElse(0),
+                        userUidCia);
 
                 /* Save requested days */
                 solicitudesVacacionesRepository.save(vacationRequest);
                 saveVacationRequestsProject(vacationRequest, proyectsEmployeeList);
 
                 /* Sending mails to validators */
-                vacationRequestMailSender(vacationRequest, MAIL_OPTION_SAVE);
+                vacationRequestMailSender(vacationRequest, MAIL_OPTION_SAVE, userUidCia);
 
             }
             return solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
@@ -226,16 +228,19 @@ public class VacacionesServiceImpl implements VacacionesService {
     /**
      * Cancela una solicitud de vacaciones dada por su idSolicitudVacaciones
      * @param idSolicitudVacaciones identificador unico de la solicitud de vacaciones
+     * @param userUidCia idCia del usuario que cancela las vacaciones
      * @return VcSolicitudesVacaciones objeto solicitud de vacaciones borrado
      * @throws IntranetException: Fallo de las validaciones
-     * @throws MessagingException: Error al enviar correoos
+     * @throws MessagingException: Error al enviar correos
      */
     @Override
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
-    public VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones) throws IntranetException, MessagingException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+    public VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException {
+        String userLoggedIn = userUidCia == 0?
+                empleadosService.findEmpleadoByIdCia(0).getNombre() :
+                SecurityUtils.getCurrentUserLogin();
+
         log.info("[{}] Canceling vacation request with id: {}",
                 userLoggedIn, idSolicitudVacaciones);
 
@@ -258,27 +263,30 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
             else{
                 cancelledVacationRequest = response.get();
-                validateCancelVacationRequest(cancelledVacationRequest);
+                validateCancelVacationRequest(cancelledVacationRequest, userUidCia);
             }
 
             /* Updating vacation state to cancel */
             empleadosService.updateVacationDaysEmployee(
-                    userUidCia,
+                    cancelledVacationRequest.getIdCiaEmpleado(),
                     - Optional.ofNullable(cancelledVacationRequest.getDiasPasadoConsumidos()).orElse(0),
-                    - Optional.ofNullable(cancelledVacationRequest.getDiasPresenteConsumidos()).orElse(0));
+                    - Optional.ofNullable(cancelledVacationRequest.getDiasPresenteConsumidos()).orElse(0),
+                    userUidCia);
 
             solicitudesVacacionesRepository.updateEstadoVacaciones(
                     idSolicitudVacaciones,
                     EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones(),
                     userUidCia,
-                    EstadoVacacionesEnum.CANCELADA.getDescripcion());
+                    userUidCia !=0 ? EstadoVacacionesEnum.CANCELADA.getDescripcion() : "Cancelada por FUTURE SPACE");
 
             solicitudesVacacionesProyectoRepository.updateStateByIdVacationRequest(
                     idSolicitudVacaciones,
                     EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones());
 
-            /* Sending mails */
-            vacationRequestMailSender(cancelledVacationRequest, MAIL_OPTION_CANCEL);
+            /* Sending mails only if the user is not FUTURE SPACE */
+            if(userUidCia != 0) {
+                vacationRequestMailSender(cancelledVacationRequest, MAIL_OPTION_CANCEL, userUidCia);
+            }
 
             return cancelledVacationRequest;
         }
@@ -293,11 +301,15 @@ public class VacacionesServiceImpl implements VacacionesService {
      * Gestor de envio de correos de vacaciones, dependiendo de la operacion envia un tipo de correo u otro
      * @param solicitudVacaciones solicitud de vacaciones a notificar
      * @param tipoOperacion tipo de correo a enviar, puede ser de cancelacion, guardado, recordatorio o validacion
+     * @param userUidCia idCia del usuario que va a enviar los correos
      * @throws IntranetException Si no se pudo obtener el empleado que realizo la solicitud o los proyectos en los que se encuentra
      * @throws MessagingException Si no se pudo enviar los correos
      */
-    public void vacationRequestMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion) throws IntranetException, MessagingException {
-        String userLoggedIn = Optional.ofNullable(SecurityUtils.getCurrentUserLogin()).orElse("Intranet");
+    public void vacationRequestMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException {
+        String userLoggedIn = userUidCia == 0 ?
+                empleadosService.findEmpleadoByIdCia(0).getNombre() :
+                SecurityUtils.getCurrentUserLogin();
+
         EmEmpleados empleadoSolicitante = empleadosService.findEmpleadoByIdCia(solicitudVacaciones.getIdCiaEmpleado());
         List<PrProyectos> proyectosEmpleadoList;
 
@@ -606,11 +618,13 @@ public class VacacionesServiceImpl implements VacacionesService {
     /**
      * Valida que una solicitud de vacaciones es apta para ser cancelada
      * @param solicitudVacaciones solicitud de vacaciones a validar
+     * @param userUidCia idCia del usuario que va a cancelar las vacaciones
      * @throws IntranetException: INVALID_VACATION_STATE
      */
-    private void validateCancelVacationRequest(VcSolicitudesVacaciones solicitudVacaciones) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+    private void validateCancelVacationRequest(VcSolicitudesVacaciones solicitudVacaciones, Integer userUidCia) throws IntranetException {
+        String userLoggedIn = userUidCia == 0?
+                empleadosService.findEmpleadoByIdCia(0).getNombre() :
+                SecurityUtils.getCurrentUserLogin();
         CtEstadosVacaciones estado = solicitudVacaciones.getEstadoVacaciones();
 
         if(!estado.getEstado().equals("Pendiente") && !estado.getEstado().equals("Validada")){
@@ -619,8 +633,8 @@ public class VacacionesServiceImpl implements VacacionesService {
             throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
         }
 
-        if(!solicitudVacaciones.getIdCiaEmpleado().equals(userUidCia)){
-            log.error("[{}] Only the author of the vacation request is able to cancel it. Author idCia:{}; User idCia {}. Throwing {}",
+        if(!solicitudVacaciones.getIdCiaEmpleado().equals(userUidCia) && userUidCia != 0){
+            log.error("[{}] Only the author of the vacation request or FUTURE SPACE is able to cancel it. Author idCia:{}; User idCia {}. Throwing {}",
                     userLoggedIn, solicitudVacaciones.getIdCiaEmpleado(), userUidCia, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }

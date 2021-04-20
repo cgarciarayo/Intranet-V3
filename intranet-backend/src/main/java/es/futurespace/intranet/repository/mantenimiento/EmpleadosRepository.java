@@ -157,16 +157,18 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   Integer findPresentVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia);
 
   @Modifying
-  @Query("UPDATE EmEmpleados e SET e.diasVacacionesPasado =:diasVacacionesPasado  " +
+  @Query("UPDATE EmEmpleados e SET e.diasVacacionesPasado =:diasVacacionesPasado, e.idCiaUsuarioModi = :idCiaUsuarioModi " +
           "WHERE e.idCiaEmpleado = :idEmpleadoCia")
   void updatePastVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
-                                      @Param("diasVacacionesPasado") Integer diasVacacionesPasado);
+                                      @Param("diasVacacionesPasado") Integer diasVacacionesPasado,
+                                      @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
   @Modifying
-  @Query("UPDATE EmEmpleados e SET e.diasVacacionesPresente =:diasVacacionesPresente  " +
+  @Query("UPDATE EmEmpleados e SET e.diasVacacionesPresente =:diasVacacionesPresente, e.idCiaUsuarioModi = :idCiaUsuarioModi " +
           "WHERE e.idCiaEmpleado = :idEmpleadoCia")
   void updatePresentVacationDaysEmployee(@Param("idEmpleadoCia") Integer idEmpleadoCia,
-                                         @Param("diasVacacionesPresente") Integer diasVacacionesPresente);
+                                         @Param("diasVacacionesPresente") Integer diasVacacionesPresente,
+                                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
   // Establece el contador de diasVacacionesPasado a 0 a todos los empleado que tengan dias de vacaciones del año anterio
   // y ademas esos dias caduquen (flag vacacionesPasadoNoCaducan false)
@@ -185,6 +187,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "e.idCiaUsuarioModi = :idCiaUsuarioModi  " +
           "WHERE e.fechaBajaCia IS null")
   void updateVacationDaysCountersNewYear(@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+  @Query("SELECT e FROM EmEmpleados e WHERE :fechaInicio <= e.fechaBajaCia AND e.fechaBajaCia <= :fechaFin")
+  List<EmEmpleados> getDischargedEmployeesBetweenDates(Date fechaInicio, Date fechaFin);
+
   ///////////////////////////////////////////// Pendiente de Revisión \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= current_date)")
