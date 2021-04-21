@@ -6,6 +6,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.VcVacacionesDatosGeneralesRepository;
 import es.futurespace.intranet.utils.definitions.MailConstants;
+import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 
@@ -54,14 +55,11 @@ class VacacionesCron {
     @Autowired
     private VacacionesService vacacionesService;
 
-    //TODO v: Incluir crons en el fichero properties una vez finalizada la implementacion de todos los cron de vacaciones
     /**
      * Establece el contador de diasVacacionesPasado = 0 a todos aquellos empleados cuyos dias de vacaciones a pasado
      * hayan caducado. (Flag vacacionesPasadoNoCaducan = 0)
-     *
-     * Se ejecuta todos los dias a las 23:55
      */
-    @Scheduled(cron = "0 55 23 * * *")
+    @Scheduled(cron = "${vacaciones.comprobar.caducidad}")
     private void resetPastVacationDaysCounter(){
         log.info("[{}] CRON - ResetPastVacationDaysCounter", USER_LOGGED);
 
@@ -86,10 +84,8 @@ class VacacionesCron {
      * Las solicitudes que se recuerdan para validar son aquellas cuyos dias de vacaciones comienzan 10 dias despues
      * de la fehca actual. En caso de que a la solicitud solo le quede 1 dia LABORAL para comenzar, el corre enviado
      * se marcara con el formato de "urgente"
-     *
-     * Se ejecuta todos los dias a las 8:00
      */
-    @Scheduled(cron = "0 0 8 * * *")
+    @Scheduled(cron = "${vacaciones.recordatorio.validacion}")
     private void sendReminderToVacationValidators(){
         log.info("[{}] CRON - SendReminderToVacationValidators", USER_LOGGED);
 
@@ -115,10 +111,8 @@ class VacacionesCron {
     /**
      * Envia un correo el 24 de noviembre recordando a RRHH que tengan ya establecidas los dias de vacaciones y su
      * caducidad para el año siguiente. Ya que estos valores seran establecidos en todos los empleados el dia 1 de diciembre
-     *
-     * Se ejecuta cada 24 de noviembre
      */
-    @Scheduled(cron = "0 0 8 24 11 *")
+    @Scheduled(cron = "${vacaciones.recordatorio.rrhh}")
     private void sendReminderRRHHSetVacationDaysAndExpirationDate(){
         log.info("[{}] CRON - sendReminderRRHHSetVacationDaysAndExpirationDate", USER_LOGGED);
 
@@ -142,10 +136,8 @@ class VacacionesCron {
     /**
      * Actualiza los contadores de vacaciones de todos los empleados para el año nuevo y notifica con un correo a RRHH
      * con el resultado de la operacion (tanto si falla como si funciona)
-     *
-     * Se ejecuta cada 1 de enero
      */
-    @Scheduled(cron = "0 0 0 1 1 ?")
+    @Scheduled(cron = "${vacaciones.establecer.contadores}")
     private void updateVacationDaysCounterAllEmployee(){
         log.info("[{}] CRON - updateVacationDaysCounterAllEmployee", USER_LOGGED);
 
@@ -190,10 +182,8 @@ class VacacionesCron {
     /**
      * Cancela las solicitudes de vacaciones de todos empleados con fecha de baja correspondiente al dia actual
      * Se cancelaran todas las solicitudes cuya fecha de inicio sea estrictamente mayor a la fecha actual
-     *
-     * Se ejecuta todos los dias a las 23:55
      */
-    @Scheduled(cron = "0 55 23 * * *")
+    @Scheduled(cron = "${vacaciones.comprobar.empleado}")
     private void cancelVacationRequestOfDischargedEmployees(){
         log.info("[{}] CRON - cancelVacationRequestOfDischargedEmployees", USER_LOGGED);
 
@@ -202,8 +192,6 @@ class VacacionesCron {
             List<EmEmpleados> todayDischargedEmployeesList = empleadosRepository.getDischargedEmployeesBetweenDates(today,today);
 
             if(!todayDischargedEmployeesList.isEmpty()){
-                log.info("[{}] Canceling vacation request of {} discharged employees.",
-                        USER_LOGGED, todayDischargedEmployeesList.size());
 
                 List<VcSolicitudesVacaciones> vacationRequestList;
                 for(EmEmpleados dischargedEmployee : todayDischargedEmployeesList){
@@ -229,4 +217,34 @@ class VacacionesCron {
         }
     }
 
+
+    /**
+     * Busca todas las solicitudes de vacaciones en estado "Validada" cuya fecha fin es
+     * estrictamente menor a la fecha actual y cambia su estado a "Disfrutada"
+     */
+    @Scheduled(cron = "${vacaciones.comprobar.disfrutadas}")
+    private void changeVacationRequestStateToEnjoyed(){
+        log.info("[{}] CRON - changeVacationRequestStateToEnjoyed", USER_LOGGED);
+
+        try{
+            List<VcSolicitudesVacaciones> validatedVacationRequestList =
+                    solicitudesVacacionesRepository.findValidatedVacationRequestBeforeDate(new java.sql.Date(System.currentTimeMillis()));
+
+            if(!validatedVacationRequestList.isEmpty()){
+
+                for(VcSolicitudesVacaciones validatedVacationRequest : validatedVacationRequestList){
+                     log.info("[{}] Changing state of vacation request with id {} to {} .",
+                                USER_LOGGED,
+                                validatedVacationRequest.getIdSolicitudVacaciones(),
+                                EstadoVacacionesEnum.DISFRUTADA);
+
+                        vacacionesService.enjoyVacationRequest(validatedVacationRequest.getIdSolicitudVacaciones(), USER_UIDCIA);
+                }
+            }
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
+        }
+    }
 }

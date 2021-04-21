@@ -298,6 +298,66 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
+     * Actualiza el estado de una solicitud de vacaciones a disfrutada
+     * @param idSolicitudVacaciones id de la solicitud de vacaciones a actualizar
+     * @param userUidCia idCia del usuario que realiza la operacion
+     */
+    @Override
+    public void enjoyVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException {
+        String userLoggedIn = userUidCia == 0?
+                empleadosService.findEmpleadoByIdCia(0).getNombre() :
+                SecurityUtils.getCurrentUserLogin();
+
+        log.info("[{}] Updating state of vacation request with id {} to [{}]",
+                userLoggedIn, idSolicitudVacaciones, EstadoVacacionesEnum.DISFRUTADA);
+
+        try {
+            VcSolicitudesVacaciones enjoyedVacationRequest;
+
+            /* Validations */
+            if(idSolicitudVacaciones == null){
+                log.error("[{}] Id vacation request must not be null. Throwing {}",
+                        userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.NULL_ID);
+            }
+
+            Optional<VcSolicitudesVacaciones> response = solicitudesVacacionesRepository.findById(idSolicitudVacaciones);
+
+            if(!response.isPresent()){
+                log.error("[{}] Vacation request with id: {} not found. Throwing {}",
+                        userLoggedIn, idSolicitudVacaciones, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.NULL_ID);
+            }
+            else{
+                enjoyedVacationRequest = response.get();
+                if(!enjoyedVacationRequest.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.VALIDADA.getIdEstadoVacaciones())){
+                    log.error("[{}] Only vacation request with \"Validated\" can be enjoyed: Current state [{}]. Throwing {}",
+                            userLoggedIn, enjoyedVacationRequest.getEstadoVacaciones().getEstado(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
+                }
+
+            }
+
+            /* Updating vacation state to enjoyed */
+            solicitudesVacacionesRepository.updateEstadoVacaciones(
+                    idSolicitudVacaciones,
+                    EstadoVacacionesEnum.DISFRUTADA.getIdEstadoVacaciones(),
+                    userUidCia,
+                    EstadoVacacionesEnum.DISFRUTADA.getDescripcion());
+
+            solicitudesVacacionesProyectoRepository.updateStateByIdVacationRequest(
+                    idSolicitudVacaciones,
+                    EstadoVacacionesEnum.DISFRUTADA.getIdEstadoVacaciones());
+
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
      * Gestor de envio de correos de vacaciones, dependiendo de la operacion envia un tipo de correo u otro
      * @param solicitudVacaciones solicitud de vacaciones a notificar
      * @param tipoOperacion tipo de correo a enviar, puede ser de cancelacion, guardado, recordatorio o validacion

@@ -1514,7 +1514,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(8888);
 
-            vacacionesService.cancelVacationRequest(69, 5555);
+            vacacionesService.cancelVacationRequest(69, 8888);
 
         } catch (Exception e) {
             exception = e;
