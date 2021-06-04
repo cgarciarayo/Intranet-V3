@@ -65,21 +65,36 @@
           </v-img>
         </div>
         <div class="col  mt-5 mr-3">
-          <v-row>
+          <v-row class="mr-4">
             <v-spacer></v-spacer>
             <v-col cols="auto">
-              <v-img class="iso-csq-icon"
+              <v-img class="iso-csq-icon mt-2"
                      :src="require('@/assets/iso_&_csq_icons/SGS-ISO-9001.png')">
               </v-img>
             </v-col>
             <v-col cols="auto">
-              <v-img class="iso-csq-icon"
+              <v-img class="iso-csq-icon mt-2"
                      :src="require('@/assets/iso_&_csq_icons/SGS-ISO-14001.png')">
               </v-img>
             </v-col>
             <v-col cols="auto">
-              <v-img class="iso-csq-icon"
+              <v-img class="iso-csq-icon mt-2"
                      :src="require('@/assets/iso_&_csq_icons/CSQ-ITMS.jpg')">
+              </v-img>
+            </v-col>
+            <v-col cols="auto">
+              <v-img class="ens-icon"
+                     :src="require('@/assets/iso_&_csq_icons/ens.png')">
+              </v-img>
+            </v-col>
+            <v-col cols="auto">
+              <v-img class="sello-pyme-icon"
+                     :src="require('@/assets/iso_&_csq_icons/Sello-Applus-27001.png')">
+              </v-img>
+            </v-col>
+            <v-col cols="auto">
+              <v-img class="ens-icon"
+                     :src="require('@/assets/iso_&_csq_icons/Sello-Pyme.jpg')">
               </v-img>
             </v-col>
           </v-row>
@@ -151,7 +166,7 @@
           cols="auto"
         >
           <v-btn
-            class="mb-6 mr-7"
+            class="mb-1 mr-2"
             v-scroll="onScroll" small
             v-show="fab"
             fab
@@ -215,8 +230,19 @@ export default {
   height: 33px;
 }
 .iso-csq-icon {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
+  display: inline-block;
+}
+.sello-pyme-icon {
+  width: 44px;
+  height: 63px;
+  display: inline-block;
+}
+.ens-icon {
+  width: 44px;
+  height: 61px;
+  display: inline-block;
 }
 .logo-future {
   align-items: center;
