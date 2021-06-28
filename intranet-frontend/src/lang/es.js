@@ -47,7 +47,7 @@ const messages = {
     lCoverVideo: 'Vídeo de la Portada',
     lCreatedProject: 'Proyecto Creado',
     lDadProyect: 'Proyecto Padre',
-    lDay: 'Día',
+    lDays: 'Días',
     lDayFuture: 'Día Future',
     lDayFestive: 'Dia Festivo',
     lDayRequest: 'Dia Solicitado',
