@@ -207,69 +207,60 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteCommitment()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.sendCommitment()
         this.close()
       }
     },
     getCommitments (filterActive) {
-      console.log('Filtro Activo? sí o no')
+
       this.elements = []
       if (filterActive) {
-        console.log('Filtro Activo')
+
       } else {
-        console.log('Filtro NO Activo')
+
       }
-      console.log(filterActive)
       compromisosService.retrieveCommitments(filterActive)
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
+
           this.showErrorMessage()
         })
     },
     deleteCommitment () {
       compromisosService.deleteCommitment(this.editedItem.idCompromiso)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
+
           this.getCommitments(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.showErrorMessage()
         })
     },
     sendCommitment () {
       if (this.editedItem.idCompromiso === -1) {
         compromisosService.addCommitment(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getCommitments(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
       } else {
         compromisosService.updateCommitment(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getCommitments(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
       }

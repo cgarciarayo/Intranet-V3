@@ -29,8 +29,13 @@ public class CompromisosServiceImpl implements CompromisosService{
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
+
+    private final CompromisoRepository compromisoRepository;
+
     @Autowired
-    private CompromisoRepository compromisoRepository;
+    public CompromisosServiceImpl(CompromisoRepository compromisoRepository) {
+        this.compromisoRepository = compromisoRepository;
+    }
 
     /**
      * Metodo que obtiene todos los compromisos existentes

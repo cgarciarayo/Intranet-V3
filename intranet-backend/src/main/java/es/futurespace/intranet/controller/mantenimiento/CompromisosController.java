@@ -28,8 +28,13 @@ public class CompromisosController {
 
 	private static final String RESPONSE = "[{}] Response {}";
 
+
+	private final CompromisosService compromisosService;
+
 	@Autowired
-	private CompromisosService compromisosService;
+	public CompromisosController(CompromisosService compromisosService) {
+		this.compromisosService = compromisosService;
+	}
 
 	private static final String URLCOMPROMISO = "/api/compromiso/";
 
