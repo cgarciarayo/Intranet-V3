@@ -6,15 +6,15 @@ import es.futurespace.intranet.exception.IntranetException;
 import java.util.List;
 
 public interface SectoresService {
-    //Obtiene todos los sectores
+
     List<CtSectores> getAllSectores(String userLoggedIn, boolean filterActive);
-    //Obtiene un sector con idSector pasado por parámetro
+
     CtSectores getSector(Integer idSector, String userLoggedIn) throws IntranetException;
-    //Da de alta un ctSectores
+
     CtSectores createSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
-    //Modifica un puesto
+
     CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
-    //Da de baja un puesto
+
     CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception;
 
 }
