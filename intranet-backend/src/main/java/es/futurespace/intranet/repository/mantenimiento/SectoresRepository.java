@@ -15,12 +15,14 @@ import java.util.List;
 @Transactional
 public interface SectoresRepository extends JpaRepository<CtSectores, Integer>{
 
-	// Method that will return the sectors in asc order
+	// Método que devuelve los sectores ordenados por nombre ascendente
 	List<CtSectores> findByOrderByNombreAsc();
 
-	@Query(value = "SELECT sub FROM CtSectores sub where sub.fechaBaja = null ")
+	// Método que devuelve los sectores cuya fecha de baja sea null
+	@Query(value = "SELECT sub FROM CtSectores sub where sub.fechaBaja IS NULL ")
 	List<CtSectores> getAllNotFbaja();
 
+	// Método que actualiza el nombre de un sector y el idCiaUsuarioModi
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE CtSectores ct SET ct.nombre = :nombre, " +
@@ -30,6 +32,7 @@ public interface SectoresRepository extends JpaRepository<CtSectores, Integer>{
 							@Param("nombre") String nombre,
 							@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+	// Método que actualiza la fecha de baja de un sector y el idCiaUsuarioBaja
 	@Modifying
 	@Transactional
 	@Query(value = "UPDATE CtSectores ct SET ct.fechaBaja = :fechaBaja, " +
