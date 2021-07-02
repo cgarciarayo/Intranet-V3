@@ -328,10 +328,10 @@ export default {
     getAuthorities(authorities){
       let salida = [];
       for (let authority of authorities) {
-        for (let i = 0; i < this.rolesEmpleados.length; i++) {
-          let rol = this.rolesEmpleados[i].idRol;
+        for (const item of this.rolesEmpleados) {
+          let rol = item.idRol;
           if(rol === authority.idRol){
-            salida.push(this.rolesEmpleados[i].label)
+            salida.push(item.label)
           }
         }
       }
