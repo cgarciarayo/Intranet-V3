@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 /**
  * Rest controller for managing CtSectores.
  */
@@ -33,8 +35,8 @@ public class SectoresController {
     private SectoresService sectoresService;
 
     /**
-     * GET /sectores : metodo que devuelve todos los sectores
-     * @param filterActive parametro booleano que define si se devuelven todos
+     * GET /sectores : método que devuelve todos los sectores
+     * @param filterActive parametro booleano que define si se devuelven t0dos
      *                     los sectores o solo los activos
      * @return la lista de todos los sectores
      * @throws IntranetException si el usuario loggeado es null
@@ -53,7 +55,7 @@ public class SectoresController {
     }
 
     /**
-     * GET /sectores/:id : metodo que devuelve el sector con  "idSector"
+     * GET /sectores/:id : método que devuelve el sector con  "idSector"
      * @param idSector id del sector a devolver
      * @return el ResponseEntity con status 200 (OK) y con el cuerpo del sector
      * o status 400 (Bad Request) su el sector no es valido
@@ -80,6 +82,9 @@ public class SectoresController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
+        finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
     }
 
 
@@ -97,14 +102,17 @@ public class SectoresController {
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtSectores> createSector(@RequestBody CtSectores ctSectores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String nuevoSector = ctSectores.getNombre();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info(LOG_INFO+ " create sector: {}", userLoggedIn, RequestMethod.POST, nuevoSector);
+
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
-            return ResponseEntity.created(new URI("/api/ctSectores/" + retrievedSector.getIdSector()))
-                    .headers(HeaderUtil.createEntityCreationAlert("ctSectores",
+            return ResponseEntity.created(new URI("/api/sectores/" + retrievedSector.getIdSector()))
+                    .headers(HeaderUtil.createEntityCreationAlert("sectores",
                             retrievedSector.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -114,12 +122,12 @@ public class SectoresController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
-     * PUT /ctSectores : metodo que actualiza un sector existente
+     * PUT /ctSectores : método que actualiza un sector existente
      * @param ctSectores el sector que va a ser actualizado
      * @return el ResponseEntity con status 200 (OK) y el cuerpo del sector actualizado
      * o status 400 (Bad Request) su el sector no es valido
@@ -132,14 +140,17 @@ public class SectoresController {
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtSectores> updateSector(@RequestBody CtSectores ctSectores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String idSectorUpdate = ctSectores.getIdSector().toString();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info(LOG_INFO+ " update sector with idSector", userLoggedIn, RequestMethod.POST, idSectorUpdate);
+
             CtSectores retrievedSector = sectoresService.updateSector(ctSectores, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores", ctSectores.getIdSector()
-                            .toString())).body(retrievedSector);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores",
+                    ctSectores.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
@@ -149,7 +160,7 @@ public class SectoresController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -183,7 +194,7 @@ public class SectoresController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 }
