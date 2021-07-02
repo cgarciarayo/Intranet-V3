@@ -18,6 +18,10 @@ public final class Constants {
     // Formato error.log para los error logs
     public static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
+    // Formato log.debug para registrar las peticiones del usuario a Spring
+    public static final String TRACE_LOG_IDROL = "[{}] idRol {}";
+    public static final String TRACE_LOG_IDCIA = "[{}] idCia {}";
+
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
     // Spring profile used when deploying with Spring Cloud (used when deploying to CloudFoundry)
