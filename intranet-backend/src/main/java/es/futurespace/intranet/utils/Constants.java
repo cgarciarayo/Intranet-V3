@@ -7,6 +7,17 @@ public final class Constants {
 
     // Spring profile for development and production, see http://jhipster.github.io/profiles/
     public static final String SPRING_PROFILE_DEVELOPMENT = "dev";
+
+    //////////////////// Constantes para el formato de los logs \\\\\\\\\\\\\\\\\\\\\\\
+    // Formato log.info para los log
+    public static final String LOG_INFO = "[{}] {} -";
+    // Formato log.info para los finally
+    public static final String FINALLY_RESPONSE = "[{}] Response {}";
+    // Formato log.error para los log error response
+    public static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
+    // Formato error.log para los error logs
+    public static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
     // Spring profile used when deploying with Spring Cloud (used when deploying to CloudFoundry)
