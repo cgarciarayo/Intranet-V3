@@ -30,8 +30,13 @@ public class PuestosServiceImpl implements PuestosService {
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
     private static final String TRACE_LOG = "[{}] {}";
 
+
+    private final PuestosRepository puestosRepository;
+
     @Autowired
-    private PuestosRepository puestosRepository;
+    public PuestosServiceImpl (PuestosRepository puestosRepository){
+        this.puestosRepository = puestosRepository;
+    }
 
     /**
      * Metodo que obtiene una lista con todos los puestos de la Base de Datos

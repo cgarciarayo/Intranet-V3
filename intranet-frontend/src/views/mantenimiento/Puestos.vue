@@ -242,45 +242,40 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
+
       this.deletePosition()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
+
         this.sendPosition()
         this.close()
       }
     },
     getPositions (filterActive) {
-      console.log('Filtro Activo? sí o no')
+
       this.elements = []
-      if (filterActive) {
-        console.log('Filtro Activo')
-      } else {
-        console.log('Filtro NO Activo')
-      }
-      console.log(filterActive)
+
       puestosService.retrievePositions(filterActive)
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
+
         })
         .catch((error) => {
-          console.log(error)
+
           this.showErrorMessage()
         })
     },
     deletePosition () {
       puestosService.deletePosition(this.editedItem.idPuesto)
         .then((response) => {
-          console.log(response)
+
           this.getPositions(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
-          console.log(error)
+
           this.showErrorMessage()
         })
     },
@@ -288,23 +283,23 @@ export default {
       if (this.editedItem.idPuesto === -1) {
         puestosService.addPosition(this.editedItem)
           .then((response) => {
-            console.log(response)
+
             this.getPositions(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            console.log(error)
+
             this.showErrorMessage()
           })
       } else {
         puestosService.updatePosition(this.editedItem)
           .then((response) => {
-            console.log(response)
+
             this.getPositions(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
           .catch((error) => {
-            console.log(error)
+
             this.showErrorMessage()
           })
       }

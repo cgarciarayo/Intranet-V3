@@ -28,8 +28,13 @@ public class PuestosController {
 
 	private static final String RESPONSE = "[{}] Response {}";
 
+
+	private final PuestosService puestosService;
+
 	@Autowired
-	private PuestosService puestosService;
+	public PuestosController(PuestosService puestosService){
+		this.puestosService = puestosService;
+	}
 
 	/**
 	 * POST  /puestos

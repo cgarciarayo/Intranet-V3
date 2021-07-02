@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
-import java.sql.Date;
+
 import java.util.List;
 
 
@@ -18,7 +18,7 @@ import java.util.List;
 public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
 	@Query(value = "SELECT p FROM CtPuestos p" +
-			" WHERE (p.fechaBaja is null OR p.fechaBaja > NOW()) ORDER BY p.nombre ASC")
+			" WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC")
 	List<CtPuestos> searchActives();
 
 
