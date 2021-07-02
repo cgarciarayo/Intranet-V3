@@ -37,11 +37,15 @@ public class RolesServiceImpl implements RolesService{
     private static final int FILTER_OPTION_EU = 3;
     private static final int FILTER_OPTION_ALL = 4;
 
-    @Autowired
-    private EmpleadosRepository empleadosRepository;
+    private final EmpleadosRepository empleadosRepository;
+
+    private final RolesRepository rolesRepository;
 
     @Autowired
-    private RolesRepository rolesRepository;
+    public RolesServiceImpl(RolesRepository rolesRepository, EmpleadosRepository empleadosRepository){
+        this.empleadosRepository = empleadosRepository;
+        this.rolesRepository = rolesRepository;
+    }
 
     /**
      * Metodo para recoger todos los empleados que no tengan un determinado rol, y para el caso de rol de usuario, que

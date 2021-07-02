@@ -25,8 +25,12 @@ public class RolesController {
 
     private static final String RESPONSE = "[{}] Response {}";
 
+    private final RolesService rolesService;
+
     @Autowired
-    private RolesService rolesService;
+    public RolesController(RolesService rolesService){
+        this.rolesService = rolesService;
+    }
 
     /**
      * GET  api/rolesEmpleadosWithoutIdRol

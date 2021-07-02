@@ -125,7 +125,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           " AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
   List<EmEmpleados> findEmpleadosWithIdRol(@Param("idRol") Integer idRol);
 
-  // Obtiene la lista de empleados que no contiene el idRol indicado
+  // Obtiene la lista de empleados que no contiene el idRol indicado y que no tengan el puesto
+  //     de "Developer" o "Presales"
   @Query("SELECT e FROM EmEmpleados e WHERE e.idPuesto NOT IN (0,7,11)" +
           " AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE )" +
           " AND e.idCiaEmpleado NOT IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere" +
