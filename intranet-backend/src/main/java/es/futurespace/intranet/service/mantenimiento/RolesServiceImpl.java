@@ -15,6 +15,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,11 +28,6 @@ public class RolesServiceImpl implements RolesService{
 
     private static final Logger log = FsLogManager.getLogger(RolesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final String TRACE_LOG_IDROL = "[{}] idRol {}";
-    private static final String TRACE_LOG_IDCIA = "[{}] idCia {}";
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
     private static final int FILTER_OPTION_RESP_TECNICO = 1;
     private static final int FILTER_OPTION_RESP_COMERCIAL = 2;
