@@ -83,7 +83,6 @@
                   v-bind="attrs"
                   v-on="on"
                   @click="editItem(item)"
-                  @
                 >
                   mdi-pencil
                 </v-icon>
@@ -204,25 +203,19 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteSector()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.sendSector()
         this.close()
       }
     },
     getSector () {
-      console.log('Filtro Activo')
-      console.log()
       sectoresService.retrieveSectors(this.filterActive)
         .then((response) => {
-          console.log(response)
           this.elements = response.data
-          console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
@@ -230,10 +223,8 @@ export default {
         })
     },
     deleteSector () {
-      console.log(this.editedItem.idSector)
       sectoresService.deleteSector(this.editedItem.idSector)
         .then((response) => {
-          console.log(response)
           this.getSector()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -244,10 +235,8 @@ export default {
     },
     sendSector () {
       if (this.editedItem.idSector === -1) {
-        console.log('Nuevo sector')
         sectoresService.addSector(this.editedItem)
           .then((response) => {
-            console.log(response)
             this.getSector()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -258,7 +247,6 @@ export default {
       } else {
         sectoresService.updateSector(this.editedItem)
           .then((response) => {
-            console.log(response)
             this.getSector()
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
