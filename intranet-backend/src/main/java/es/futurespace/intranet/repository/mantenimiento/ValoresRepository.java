@@ -14,7 +14,7 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
 
 
 
-    //CtValores findByClaveAndTipo(String clave, Integer tipo);
+
     @Query("SELECT ct from CtValores ct where ct.idValores = :idValores")
     CtValores findCtValoresById(Integer idValores);
 

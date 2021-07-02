@@ -255,7 +255,6 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm() {
-      console.log(this.editedItem)
       this.deleteValue()
       this.closeDelete()
     },
@@ -269,49 +268,38 @@ export default {
       valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
     },
     deleteValue() {
       valoresService.bajaValues(this.editedItem.idValores)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getAllValues()
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
     },
     addValue() {
       if (this.editedItem.idValores === -1) {
-        console.log('new Valor')
-        console.log(this.editedItem.idValores)
         valoresService.createValues(this.editedItem)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getAllValues()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
-            .catch((error) => {
-              console.log(error)
+            .catch(() => {
               this.showErrorMessage()
             })
       } else {
-        console.log(this.editedItem)
         valoresService.updateValues(this.editedItem)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getAllValues()
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
-            .catch((error) => {
-              console.log(error)
+            .catch(() => {
               this.showErrorMessage()
             })
       }
