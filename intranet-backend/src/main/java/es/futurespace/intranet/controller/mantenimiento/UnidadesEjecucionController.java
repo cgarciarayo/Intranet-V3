@@ -31,13 +31,18 @@ public class UnidadesEjecucionController {
 
     private static final String RESPONSE = "[{}] Response {}";
 
+
+    private final UnidadesEjecucionService unidadesEjecucionService;
+
     @Autowired
-    private UnidadesEjecucionService unidadesEjecucionService;
+    public UnidadesEjecucionController (UnidadesEjecucionService unidadesEjecucionService){
+        this.unidadesEjecucionService = unidadesEjecucionService;
+    }
 
 
 	/**
 	 * POST  /unidadesEjecucion
-     * Metodo que crea una nueva undiad de ejecucion
+     * Método que crea una nueva undiad de ejecucion
 	 * @param unidadEjecucion Unidad de Ejecucion a crear
      * @return ResponseEntity con status 201 (Created) y body de la nueva unidad de ejecucion
      *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
@@ -71,7 +76,7 @@ public class UnidadesEjecucionController {
 
     /**
      * PUT  /unidadesEjecucion
-     * Metodo que actualiza la unidad de ejecucion que se pasa por parametro
+     * Método que actualiza la unidad de ejecucion que se pasa por parametro
      * @param unidadEjecucion Unidad de Ejecucion a actualizar
      * @return ResponseEntity con status 200 (OK) y body de la unidad de ejecucion actualizada
      *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
@@ -105,7 +110,7 @@ public class UnidadesEjecucionController {
 
     /**
      * GET  api/unidadesEjecucion
-     * Metodo que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
+     * Método que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
      * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
      * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
      *         ResponseEntity con status 400 (Bad Request)
@@ -173,6 +178,16 @@ public class UnidadesEjecucionController {
             log.info(RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
+    /**
+     * GET  /unidadesEjecucion/activas/rangoFechas
+     * Método que devuelve las unidades de ejecución en un rango de fechas
+     * @param fechaInicio fecha de inicio del período seleccionado por el ususario
+     * @param fechaFin fecha de final del período seleccionado por el ususario
+     * @return  ResponseEntity con status 200 (OK) y body con unidades de ejecución del período
+     *          ResponseEntity con status 400 (Bad Request)
+     *          ResponseEntity con status 500 (Internal Server Error)
+     */
 
     @GetMapping(value = "/unidadesEjecucion/activas/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAllActiveExecutionUnitsOnDateRange(@RequestParam Date fechaInicio,

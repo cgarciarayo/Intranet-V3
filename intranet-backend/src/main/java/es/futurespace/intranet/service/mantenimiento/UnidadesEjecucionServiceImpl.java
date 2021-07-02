@@ -37,11 +37,15 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	private static final String LOG_DEBUG_OUT = "[{}] CtUnidadesEjecucion = {}";
 
 
-	@Autowired
-	private UnidadEjecucionRepository unidadEjecucionRepository;
+	private final UnidadEjecucionRepository unidadEjecucionRepository;
+
+	private final EmpleadosRepository empleadosRepository;
 
 	@Autowired
-	private EmpleadosRepository empleadosRepository;
+	UnidadesEjecucionServiceImpl (UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository){
+		this.unidadEjecucionRepository = unidadEjecucionRepository;
+		this.empleadosRepository = empleadosRepository;
+	}
 
 	/**
 	 * Metodo para dar de alta una nueva unidad de ejecucion
@@ -151,22 +155,32 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 		}
 	}
 
+	/**
+	 * Metodo que obtiene las unidades de ejecucion activas en un período de tiempo
+	 * @param userLoggedIn String con el usuario logado
+	 * @return listado de objetos CtUnidadesEjecucion con las unidades de ejecucion activas en el período seleccionado
+	 */
+
 	// TODO: Terminar de ajustar método, logs y javadoc
 	public List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(java.sql.Date fechaInicio,
 																		   java.sql.Date fechaFin, Integer userUidCia,
 																		   String userLoggedIn){
-		List<CtUnidadesEjecucion> unidadesEjecucion;
 
 		try{
+			List<CtUnidadesEjecucion> unidadesEjecucion;
 
 			unidadesEjecucion = unidadEjecucionRepository.getAllActiveExecutionUnitsOnDateRange(fechaInicio, fechaFin);
+			log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, unidadesEjecucion.size());
+
+			return unidadesEjecucion;
 
 		} catch (Exception e){
-			log.error("",e);
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 
-		return unidadesEjecucion;
+
 	}
 
 	/**

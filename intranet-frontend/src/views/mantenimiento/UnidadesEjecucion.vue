@@ -35,7 +35,7 @@
           :headers="headers"
           :items="elements"
           :search="search"
-          :loading="this.elements.length === 0?true:false"
+          :loading="this.elements.length === 0"
           :loading-text="$t('lLoading')"
           sort-by="nombre"
           :footer-props="footerProps"
@@ -64,8 +64,8 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'#026fc1'"
-                  :disabled="item.fechaBaja?true:false"
-                  class="mr-2"
+                  :disabled="!!item.fechaBaja"
+                class="mr-2"
                   v-bind="attrs"
                   v-on="on"
                   @click="editItem(item)"
@@ -79,7 +79,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="item.fechaBaja?true:false"
+                  :disabled="!!item.fechaBaja"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
