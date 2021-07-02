@@ -26,6 +26,8 @@ public class ClientesController {
 
     private static final Logger log = LogManager.getLogger(ClientesController.class);
     private static final String ENTITY_NAME = "CltClientes";
+    private static final String LOG_INFO = "[{}] {} -";
+    private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String URI_BASE = "/api/clientes/";
 
     @Autowired
@@ -46,7 +48,6 @@ public class ClientesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
-            log.info("[{}] {} - getAll Clientes", userLogin, RequestMethod.GET);
 
             /* Check current user */
             if (userLogin == null) {
@@ -74,7 +75,7 @@ public class ClientesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -92,7 +93,7 @@ public class ClientesController {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - create Cliente", userLogin, RequestMethod.POST);
+            log.info(LOG_INFO+" create Cliente", userLogin, RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {
@@ -122,7 +123,7 @@ public class ClientesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -140,7 +141,7 @@ public class ClientesController {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - update Cliente", userLogin, RequestMethod.PUT);
+            log.info(LOG_INFO+" update Cliente", userLogin, RequestMethod.PUT);
 
             /* Check current user */
             if (userLogin == null) {
@@ -170,7 +171,7 @@ public class ClientesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 

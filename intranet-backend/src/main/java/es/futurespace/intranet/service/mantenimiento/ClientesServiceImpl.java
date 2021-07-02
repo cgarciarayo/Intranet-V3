@@ -23,47 +23,47 @@ public class ClientesServiceImpl implements ClientesService {
 
     private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
+    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
+    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+
+    private final ClienteRepository clienteRepository;
+
+    private final PaisRepository paisRepository;
+
+    private final ProvinciaRepository provinciaRepository;
 
     @Autowired
-    private ClienteRepository clienteRepository;
-
-    @Autowired
-    private PaisRepository paisRepository;
-
-    @Autowired
-    private ProvinciaRepository provinciaRepository;
+    public ClientesServiceImpl(ClienteRepository clienteRepository,
+                               PaisRepository paisRepository,
+                               ProvinciaRepository provinciaRepository){
+        this.clienteRepository = clienteRepository;
+        this.paisRepository = paisRepository;
+        this.provinciaRepository = provinciaRepository;
+    }
 
     /**
-     * Metodo que devuelve una lista con todos los clientes
+     * Método que devuelve una lista con todos los clientes
      * @return Lista de todos los clientes
      * @throws IntranetException Si no se pudo obtener la lista de clientes
      */
     @Override
     public List<CltClientes> getAllClientes() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Clientes", userLoggedIn);
 
         try {
             List<CltClientes> clientesList = clienteRepository.findAll();
 
-            log.debug("[{}] clientesList.size = {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    clientesList.size());
-            if (log.isTraceEnabled()) {
-                clientesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
-            }
-
             return clientesList;
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
     /**
-     * Metodo para dar de alta un nuevo cliente
+     * Método para dar de alta un nuevo cliente
      * @param cliente Objeto cliente a ser almacenado
      * @return CltClientes Objeto cliente que se ha dado de alta
      * @throws IntranetException Si el cliente no se pudo crear
@@ -71,27 +71,27 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public CltClientes createCliente(CltClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] create Cliente", userLoggedIn);
 
+        // Realiza la operación de guardado
         try {
-            /* Check cliente is valid */
+            // Valida los campos de cliente
             validateCliente(cliente);
 
-            /* Saving cliente */
             clienteRepository.save(cliente);
 
+            log.info("Client created");
             return clienteRepository.findByNombreLike(cliente.getNombre());
 
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
     /**
-     * Metodo para actualizar un cliente
+     * Método para actualizar un cliente
      * @param cliente Objeto cliente modificado para actualizar al anterior
      * @return CltClientes objeto cliente actualizddo
      * @throws IntranetException Si el cliente no se pudo actualizar
@@ -99,13 +99,12 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public CltClientes updateCliente(CltClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] update Cliente", userLoggedIn);
 
         try {
-            /* Check cliente is valid */
+            // Valida los campos del cliente
             validateCliente(cliente);
 
-            /* Updating cliente */
+            // Actualiza los campos del cliente
             clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
                     cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(),
                     cliente.getProvincia(), cliente.getPais(),
@@ -113,36 +112,37 @@ public class ClientesServiceImpl implements ClientesService {
                     cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
 
+            log.info("Client updated");
             return clienteRepository.getOne(cliente.getIdCliente());
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
     ////////////////////Validaciones//////////////////////
     /**
-     * Comprueba que los campos del cliente son validos
+     * Comprueba que los campos del cliente son válidos
      * @param cliente Objeto cliente a validar
      * @throws IntranetException INVALID_ID_CLIENT, NAME_NULL, CLIENT_ALREADY_EXISTS, CLIENT_NOT_FOUND
      */
     private void validateCliente (CltClientes cliente) throws IntranetException{
-        Integer idCiente = cliente.getIdCliente();
+        Integer idCliente = cliente.getIdCliente();
         String nombre = cliente.getNombre();
         CltClientes clienteAux;
 
-        // Check idCliente
-        if(idCiente == null || idCiente<-1){
+        // Validación idCliente
+        if(idCliente == null || idCliente<-1){
             log.error("[{}] El id del cliente no es valido [id={}]. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
-                    idCiente,
+                    idCliente,
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
         }
 
-        // Check nombre
+        // Validación nombre
         if (nombre == null) {
             log.error("[{}] El campo nombre del cliente no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
@@ -162,14 +162,14 @@ public class ClientesServiceImpl implements ClientesService {
         }
 
         /* Update validations */
-        if(idCiente > 0){
+        if(idCliente > 0){
             // Check that client exist
-            clienteAux = clienteRepository.findByIdCliente(idCiente);
+            clienteAux = clienteRepository.findByIdCliente(idCliente);
             if(clienteAux == null){
                 log.error("[{}] Cliente con nombre {} no existe existe. Id [{}] no encontrado. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         nombre,
-                        idCiente,
+                        idCliente,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
             }
@@ -186,7 +186,7 @@ public class ClientesServiceImpl implements ClientesService {
      */
     private void validateParamsLength(CltClientes cliente) throws IntranetException{
         if(cliente.getNombre()!=null && cliente.getNombre().length() > 100) {
-                log.error("[{}] El campo nombre del cliente no puede exceder 50 caracteres. Lanzando {}",
+                log.error("[{}] El campo nombre del cliente no puede exceder 100 caracteres. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
