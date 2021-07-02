@@ -16,7 +16,7 @@ import java.util.List;
 public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarrollo, Integer>{
 
     /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
-    @Query(value="SELECT td FROM CtTiposDesarrollo td WHERE td.fechaBaja is null ORDER BY nombre ASC")
+    @Query(value="SELECT td FROM CtTiposDesarrollo td WHERE td.fechaBaja is null ORDER BY td.nombre ASC")
     List<CtTiposDesarrollo> findAllFilterActives();
 
     @Modifying

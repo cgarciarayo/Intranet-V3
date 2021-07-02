@@ -20,8 +20,13 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     private static final Logger log = FsLogManager.getLogger(TipoDesarrolloServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+
+    private final TipoDesarrolloRepository tipoDesarrolloRepository;
+
     @Autowired
-    TipoDesarrolloRepository tipoDesarrolloRepository;
+    TipoDesarrolloServiceImpl(TipoDesarrolloRepository tipoDesarrolloRepository){
+        this.tipoDesarrolloRepository = tipoDesarrolloRepository;
+    }
 
     /**
      * Devuelve una lista con todos los tipos de desarrollo

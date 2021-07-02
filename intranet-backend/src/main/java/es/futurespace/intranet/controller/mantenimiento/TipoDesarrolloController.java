@@ -24,8 +24,13 @@ public class TipoDesarrolloController {
     private static final String ENTITY_NAME = "CtTiposDesarrollo";
     private static final String URI_BASE = "/api/tiposDesarrollo/";
 
+
+    private final TipoDesarrolloService tipoDesarrolloService;
+
     @Autowired
-    TipoDesarrolloService tipoDesarrolloService;
+    TipoDesarrolloController(TipoDesarrolloService tipoDesarrolloService){
+        this.tipoDesarrolloService = tipoDesarrolloService;
+    }
 
     /**
      * POST  /tipoDesarrollo : Crea un nuevo tiepo de desarrollo.

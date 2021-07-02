@@ -213,13 +213,11 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.dischargeTipoDesarrollo()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.addTipoDesarrollo()
         this.close()
       }
@@ -228,46 +226,38 @@ export default {
       tipoDesarrolloService.getAllTiposDesarrollo(this.filterActive)
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
     },
     dischargeTipoDesarrollo () {
       tipoDesarrolloService.dischargeTipoDesarrollo(this.editedItem.idTipoDesarrollo)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getAllTiposDesarrollo()
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
     },
     addTipoDesarrollo () {
       if (this.editedItem.idTipoDesarrollo === -1) {
         tipoDesarrolloService.createTipoDesarrollo(this.editedItem)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getAllTiposDesarrollo()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
-            .catch((error) => {
-              console.log(error)
+            .catch(() => {
               this.showErrorMessage()
             })
       } else {
         tipoDesarrolloService.updateTipoDesarrollo(this.editedItem)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getAllTiposDesarrollo()
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
-            .catch((error) => {
-              console.log(error)
+            .catch(() => {
               this.showErrorMessage()
             })
       }
