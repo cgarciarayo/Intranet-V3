@@ -35,14 +35,19 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     private static final String UPDATE = "update";
     private static final String CONFIRM = "confirm";
 
-    @Autowired
-    private EmpleadosRepository empleadosRepository;
+
+    private final EmpleadosRepository empleadosRepository;
+
+    private final RolesService rolesService;
+
+    private  final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
     @Autowired
-    private RolesService rolesService;
-
-    @Autowired
-    private  EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
+    public EmpleadosServiceImpl (EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView){
+        this.empleadosRepository = empleadosRepository;
+        this.rolesService = rolesService;
+        this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
+    }
 
     /**
      * Método que obtiene la lista de empleados activos o no activos dependiendo se la vista*
@@ -76,21 +81,31 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
         return empleados;
     }
-
-    // TODO: Terminar de ajustar método, logs y javadoc
+    /**
+     * Metodo que obtiene los empleados activas en un período de tiempo
+     * @param userLoggedIn String con el usuario logado
+     * @param fechaInicio Date con la fecha de inicio que selecciona el usuario
+     * @param fechaFin Date con la fecha de final que selecciona el usuario
+     * @param userUidCia Integer con la id del empleado en la compañía
+     * @return listado de objetos EmEmpleados con los emepleados activas en el período seleccionado
+     */
     public List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
                                                               String userLoggedIn){
         List<EmEmpleados> empleados;
 
         try{
             empleados = empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(fechaInicio, fechaFin);
+            log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, empleados.size());
+
+            return empleados;
 
         } catch (Exception e){
-            log.error("",e);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
-        return empleados;
+
     }
 
 
@@ -304,6 +319,14 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
+
+    /**
+     * Metodo que obtiene los empleados activas en un período de tiempo buscándolos por su id
+     * @param fechaInicio Date con la fecha de inicio que selecciona el usuario
+     * @param fechaFin Date con la fecha de final que selecciona el usuario
+     * @param idsCiaEmpleados Lista de enteros con las ids de los empleado en la compañía
+     * @return listado de objetos EmEmpleados con los emepleados activas en el período seleccionado y con la id buscada
+     */
     @Override
     public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin) {
         try {
@@ -318,6 +341,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw e;
         }
     }
+
 
     @Override
     public List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers) {
@@ -344,7 +368,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     public List<EmEmpleados> getAllManager()  {
         try {
             List<EmEmpleados> managers = empleadosRepository.findManagersWithEmployees();
-            System.out.println(managers);
             log.debug("[{}] Managers.size = {}",
                     SecurityUtils.getCurrentUserLogin(),
                     managers.size());
@@ -359,6 +382,13 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Metodo para obtener los empleados activos en un rango de fechas buscando por su manager
+     * @param fechaInicio Date con la fecha de inicio que selecciona el usuario
+     * @param fechaFin Date con la fecha de final que selecciona el usuario
+     * @param idsCiaManagers Lista de enteros con las ids de los managers en la compañía
+     * @return empleadosDeManager listado con los empleados del manager
+     */
     public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
                                                                         List<Integer> idsCiaManagers){
 
@@ -511,6 +541,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Método que devuelve a los empleados con un determinado manager
+     * @param idCiaManager id del manager
+     * @return List liestado de las idCIa de los empleados del manager
+     */
     public List<Integer> getEmpleadosByManager(Integer idCiaManager){
         List<Integer> listaEmpleados;
         try {
@@ -629,6 +664,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
         }
     }
+
+    /**
+     * Método para comprobar que el id de manager introducido es válido
+     * @param idsCiaManagers lista con los idCia de los managers
+     * @throws IntranetException excepción lanzada cuando un id de manager no es válido
+     */
     private void validateExistingManager(List<Integer> idsCiaManagers, String userLoggedIn) throws IntranetException{
         List<EmEmpleados> todosManagers= empleadosRepository.findEmpleadosWithIdRol(6);
         List<Integer> managers=new ArrayList<>();
@@ -644,6 +685,15 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Método para comprobar que no se solicitan más días de vacaciones de los disponibles
+     * @param consumedPastDays entero con los días de vacaciones consumidos antes de la nueva petición
+     * @param pendingPastDays entero con los días de vacaciones pendientes antes de la nueva petición
+     * @param consumedPresentDays entero con los días de vacaciones consumidos después de la nueva petición
+     * @param pendingPresentDays entero con los días de vacaciones pendientes antes de la nueva petición
+     * @param totalDays entero con el número total de días de vacaciones disponibles
+     * @throws IntranetException excepción lanzada cuando el número de días solicitado excede el disponible
+     */
     private void validateVacationDaysUpdate(int consumedPastDays, Integer pendingPastDays,
                                             int consumedPresentDays, Integer pendingPresentDays,
                                             Integer totalDays) throws IntranetException {

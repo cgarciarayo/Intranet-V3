@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -18,7 +17,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.sql.Date;
 import java.util.*;
 
@@ -35,8 +33,13 @@ public class EmpleadosController {
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String EMPLOYEES = "EmEmpleados";
 
+
+    private final EmpleadosService empleadosService;
+
     @Autowired
-    EmpleadosService empleadosService;
+    public EmpleadosController (EmpleadosService empleadosService){
+        this.empleadosService = empleadosService;
+    }
 
     ////////////////////////////////////////////////// Login \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -313,7 +316,6 @@ public class EmpleadosController {
      * GET/empleadosDeManager
      * @param idManager Array con los manager seleccionados para obtener sus empleados
      * @return Empleados de los managers
-     * @throws IntranetException
      */
     @PostMapping(value = "/empleadosDeManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -322,7 +324,7 @@ public class EmpleadosController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
             String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
+            if (userLoggedIn == null) {
                 httpStatus= HttpStatus.UNAUTHORIZED;
                 return new ResponseEntity<>(httpStatus);
             }
@@ -346,7 +348,6 @@ public class EmpleadosController {
      * GET/empleadosdeManager/exportarInforme
      * @param idsEmpleadosManager empleados de manager
      * @return excel con los datos de los empleados que queremos en funcion de los managers
-     * @throws URISyntaxException
      */
 
     @PostMapping(value = "/empleadosDeManager/exportarInforme",

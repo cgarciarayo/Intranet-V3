@@ -383,22 +383,15 @@ export default {
     getEmployees (active) {
       empleadosService.getAllEmployees(active, originView)
           .then((response) => {
-            console.log(response)
             this.employees = response.data
           })
-          .catch((error) => {
-            console.log(error)
-          })
+
     },
     getManagers () {
       let idRolManager = 6
       empleadosService.getEmployeesByIdRol(idRolManager)
           .then((response) => {
-            console.log(response)
             this.managers = response.data
-          })
-          .catch((error) => {
-            console.log(error)
           })
     },
     getActualAccount (idCiaEmpleado) {
@@ -408,34 +401,24 @@ export default {
               this.encryptedActualBankAccount = response.data
               this.decryptedActualBankAccount =
                   Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
-              console.log(this.decryptedActualBankAccount)
               this.splitAccountParts(this.decryptedActualBankAccount)
               this.bankAccountNumberIsEmpty = false
             }
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
     },
     getPositions () {
       puestosService.retrievePositions(false)
           .then((response) => {
-            console.log(response)
             this.positions = response.data
-          })
-          .catch((error) =>{
-            console.log(error)
           })
     },
     getOffices () {
       oficinasService.getAllOffices(originView)
           .then((response) => {
-            console.log(response)
             this.offices = response.data
-          })
-          .catch((error) =>{
-            console.log(error)
           })
     },
     getHolidaysTitles (){
@@ -462,7 +445,6 @@ export default {
       let bankAccountNumber = accountBank.slice(14, 24)
       this.decryptedActualBankAccountSliced = (countryCode+' '+controlDigit+' '+bankCode+' '+bankOfficeCode+' '
                                                 +bankControlDigit+' '+bankAccountNumber)
-      console.log(this.decryptedActualBankAccountSliced)
     },
     actionSelection (editedItem) {
       if (this.$refs.form.validate()) {
@@ -484,8 +466,7 @@ export default {
     },
     newEmployee (editedItem) {
       empleadosService.newEmployee(editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
@@ -496,15 +477,13 @@ export default {
             })
           })
           .catch((error) => {
-            console.log(error)
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
@@ -514,8 +493,7 @@ export default {
               text: this.$t('lEditAlert')
             })
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.$swal({
               icon: 'error',
               title: this.$t('tErrorAlert'),
