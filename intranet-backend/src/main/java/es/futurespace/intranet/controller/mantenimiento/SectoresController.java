@@ -146,7 +146,7 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO+ " update sector with idSector", userLoggedIn, RequestMethod.POST, idSectorUpdate);
+            log.info(LOG_INFO+ " update sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSectorUpdate);
 
             CtSectores retrievedSector = sectoresService.updateSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores",
@@ -182,6 +182,8 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info(LOG_INFO+ " delete sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSector);
+
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("sector", ctSectores.toString())).build();
