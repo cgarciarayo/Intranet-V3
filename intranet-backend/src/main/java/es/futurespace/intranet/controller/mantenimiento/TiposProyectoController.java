@@ -15,6 +15,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -26,10 +28,13 @@ public class TiposProyectoController {
     private static final Logger log = LogManager.getLogger(TiposProyectoController.class);
     private static final String TIPOPROYECTOCONTROLLER_ENTITY_NAME = "Tipo Proyecto Controller";
 
+
+    private final TiposProyectoService tiposProyectoService;
+
     @Autowired
-    private TiposProyectoService tiposProyectoService;
-
-
+    public TiposProyectoController(TiposProyectoService tiposProyectoService) {
+        this.tiposProyectoService = tiposProyectoService;
+    }
 
     /**
      * POST  /tiposProyecto :Crear un nuevo tipo de proyecto
@@ -40,13 +45,12 @@ public class TiposProyectoController {
      */
     @PostMapping(value = "/tiposProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws URISyntaxException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] {} - create tiposProyecto", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO +"create tiposProyecto", userLoggedIn, RequestMethod.POST);
         try{
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
             if(idCiaUserLogged == null){
@@ -68,7 +72,7 @@ public class TiposProyectoController {
             log.error("Exception - {} Throw returning 500", e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -80,16 +84,16 @@ public class TiposProyectoController {
      */
     @GetMapping(value = "/tiposProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
+
     @ResponseBody
     public List<CtTiposProyecto> getAllTiposProyecto(@RequestParam boolean filterActive){
         // We measure the execution time of this petition
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - get tiposProyecto", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " get tiposProyecto", userLoggedIn, RequestMethod.GET);
         // We call the service that will get us the filtered project types
         List<CtTiposProyecto> results = tiposProyectoService.getAllTipoProyectos(userLoggedIn,filterActive);
-        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
+        log.info(LOG_INFO, userLoggedIn, HttpStatus.OK);
         log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis()-startTime);
         return results;
     }
@@ -105,12 +109,11 @@ public class TiposProyectoController {
      */
     @PutMapping(value = "/tiposProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto){
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - update tiposProyecto", userLoggedIn, RequestMethod.PUT);
+        log.info(LOG_INFO + "update tiposProyecto", userLoggedIn, RequestMethod.PUT);
         try{
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -132,7 +135,7 @@ public class TiposProyectoController {
             log.error("Exception - {} Throw returning 500", e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -146,11 +149,10 @@ public class TiposProyectoController {
      */
     @GetMapping(value = "/tiposProyecto/{idTipoProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<CtTiposProyecto> getTipoProyecto(@PathVariable Integer idTipoProyecto){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info("[{}] {} - get tiposProyecto", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO+ " get tiposProyecto", userLoggedIn, RequestMethod.GET);
         try{
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -170,7 +172,7 @@ public class TiposProyectoController {
             log.error("Exception - {} Throw returning 500", e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -183,11 +185,10 @@ public class TiposProyectoController {
      */
     @DeleteMapping(value = "/tiposProyecto/{idTipoProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<CtTiposProyecto> BajaTiposProyecto(@PathVariable Integer idTipoProyecto){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - delete tiposProyecto", userLoggedIn, RequestMethod.DELETE);
+        log.info(LOG_INFO + "delete tiposProyecto", userLoggedIn, RequestMethod.DELETE);
         try{
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -206,7 +207,7 @@ public class TiposProyectoController {
             log.error("Exception - {} Throw returning 500", e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 

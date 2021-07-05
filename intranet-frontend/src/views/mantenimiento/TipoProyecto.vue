@@ -241,7 +241,6 @@ export default {
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
     deleteItemConfirm () {
-      console.log(this.editedProjectType)
       this.deleteProjectType()
       this.closeDelete()
     },
@@ -250,7 +249,6 @@ export default {
      */
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedProjectType)
         this.sendProjectType()
         this.close()
       }
@@ -264,7 +262,6 @@ export default {
       tiposProyectosService.retrieveTiposProyectos(filterActive)
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
           })
           .catch((error) => {
             console.log(error)
@@ -277,8 +274,7 @@ export default {
      */
     deleteProjectType () {
       tiposProyectosService.deleteTipoProyecto(this.editedProjectType.idTipoProyecto)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getProjectTypes(this.filterActive)
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
@@ -293,8 +289,7 @@ export default {
     sendProjectType () {
       if (this.editedProjectType.idTipoProyecto === -1) {
         tiposProyectosService.addTipoProyecto(this.editedProjectType)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getProjectTypes(this.filterActive)
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
@@ -304,8 +299,7 @@ export default {
             })
       } else {
         tiposProyectosService.updateTipoProyecto(this.editedProjectType)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getProjectTypes(this.filterActive)
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
