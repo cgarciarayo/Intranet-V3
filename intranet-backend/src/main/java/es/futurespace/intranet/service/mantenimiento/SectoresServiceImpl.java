@@ -12,6 +12,7 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Date;
 import java.util.List;
@@ -99,6 +100,11 @@ public class SectoresServiceImpl implements SectoresService{
             ctSectores = sectoresRepository.save(ctSectores);
             sectoresCache.reconfigure();
 
+            log.info(LOG_INFO + " - created sector with nombre:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    nombre);
+
             return ctSectores;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -135,6 +141,12 @@ public class SectoresServiceImpl implements SectoresService{
                     ctSectores.getNombre(),
                     ctSectores.getIdCiaUsuarioModi());
             sectoresCache.reconfigure();
+
+            log.info(LOG_INFO + " - updated sector with idSector:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    idSector);
+
             return ctSectores;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -152,7 +164,9 @@ public class SectoresServiceImpl implements SectoresService{
      */
     @Override
     public CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception {
+
         try {
+
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             CtSectores ctSectores = sectoresCache.getSectoresById(idSector);
             if (ctSectores == null) {
@@ -160,14 +174,22 @@ public class SectoresServiceImpl implements SectoresService{
                         userLoggedIn, idSector, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND);
             }
+
             validateIdSector(idSector, userLoggedIn);
             ctSectores.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctSectores.setFechaBaja(new Date(System.currentTimeMillis()));
+
             sectoresRepository.dischargeSector(
                     ctSectores.getIdSector(),
                     ctSectores.getFechaBaja(),
                     ctSectores.getIdCiaUsuarioBaja());
             sectoresCache.reconfigure();
+
+            log.info(LOG_INFO + " - deleted sector with idSector:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    idSector);
+
             return ctSectores;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
