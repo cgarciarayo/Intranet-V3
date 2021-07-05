@@ -26,7 +26,6 @@ public class CtTiposProyecto {
     private String nombre;
 
     @Column(name="fechaAlta")
-    //@Temporal(TemporalType.TIMESTAMP)
     private Date fechaAlta;
 
     @Column(name="idCiaUsuarioAlta", nullable = false)
@@ -34,15 +33,12 @@ public class CtTiposProyecto {
     private Integer idCiaUsuarioAlta;
 
     @Column(name="fechaModi")
-    //@Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 
     @Column(name="idCiaUsuarioModi")
-    //@Type(type = "string")
     private Integer idCiaUsuarioModi;
 
     @Column(name="fechaBaja")
-    //@Temporal(TemporalType.TIMESTAMP)
     private Date fechaBaja;
 
     @Column(name="idCiaUsuarioBaja")
