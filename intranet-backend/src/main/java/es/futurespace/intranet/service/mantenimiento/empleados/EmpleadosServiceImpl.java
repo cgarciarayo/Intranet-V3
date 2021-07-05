@@ -23,14 +23,15 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
+
 @Service
 public class EmpleadosServiceImpl implements EmpleadosService{
 
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
     private static final String CREATE = "create";
     private static final String UPDATE = "update";
     private static final String CONFIRM = "confirm";
@@ -43,7 +44,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     private  final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
     @Autowired
-    public EmpleadosServiceImpl (EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView){
+    public EmpleadosServiceImpl (EmpleadosRepository empleadosRepository, RolesService rolesService,
+                                 EmpleadosPorManagerExcelView empleadosDeManagerExcelView){
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
@@ -81,6 +83,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
         return empleados;
     }
+
     /**
      * Metodo que obtiene los empleados activas en un período de tiempo
      * @param userLoggedIn String con el usuario logado
@@ -319,14 +322,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
-
-    /**
-     * Metodo que obtiene los empleados activas en un período de tiempo buscándolos por su id
-     * @param fechaInicio Date con la fecha de inicio que selecciona el usuario
-     * @param fechaFin Date con la fecha de final que selecciona el usuario
-     * @param idsCiaEmpleados Lista de enteros con las ids de los empleado en la compañía
-     * @return listado de objetos EmEmpleados con los emepleados activas en el período seleccionado y con la id buscada
-     */
     @Override
     public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin) {
         try {
@@ -341,7 +336,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw e;
         }
     }
-
 
     @Override
     public List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers) {
@@ -407,7 +401,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * devuelve todos los empleados de los manager seleccionados, y en caso de no seleccionar niguno, de vuelve los empleados de todos los managers activos
      * @param idCiaManagers lista de los ids de los managers
      * @return lista de todos los empleados de esos managers
-     * @throws IntranetException
+     *
      */
     @Override
     public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
@@ -457,7 +451,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      */
     public ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response){
        try{
-           List<Integer> idMan = new ArrayList<>();
+           List<Integer> idMan;
            List<EmEmpleados> listaEmpleados;
 
            if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
@@ -541,11 +535,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
-    /**
-     * Método que devuelve a los empleados con un determinado manager
-     * @param idCiaManager id del manager
-     * @return List liestado de las idCIa de los empleados del manager
-     */
     public List<Integer> getEmpleadosByManager(Integer idCiaManager){
         List<Integer> listaEmpleados;
         try {
@@ -664,12 +653,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
         }
     }
-
-    /**
-     * Método para comprobar que el id de manager introducido es válido
-     * @param idsCiaManagers lista con los idCia de los managers
-     * @throws IntranetException excepción lanzada cuando un id de manager no es válido
-     */
     private void validateExistingManager(List<Integer> idsCiaManagers, String userLoggedIn) throws IntranetException{
         List<EmEmpleados> todosManagers= empleadosRepository.findEmpleadosWithIdRol(6);
         List<Integer> managers=new ArrayList<>();

@@ -22,6 +22,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
+
 /**
  * Clase que implementa interfaz UnidadesEjecucionService para la gestion de operaciones relativas a Unidades de Ejecucion
  */
@@ -31,8 +34,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionServiceImpl.class);
 	private static final Logger errorLog = FsLogManager.getErrorLog();
 
-	private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-	private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 	private static final String LOG_DEBUG_IN = "[{}] {}";
 	private static final String LOG_DEBUG_OUT = "[{}] CtUnidadesEjecucion = {}";
 

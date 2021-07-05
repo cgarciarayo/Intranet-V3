@@ -18,6 +18,11 @@ public final class Constants {
     // Formato error.log para los error logs
     public static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
+    // Formato log.debug para los log debug
+    public static final String LOG_DEBUG_IN = "[{}] {}";
+    //Formato trace.log para los trace logs
+    public static final String TRACE_LOG = "[{}] {}";
+
     // Formato log.debug para registrar las peticiones del usuario a Spring
     public static final String TRACE_LOG_IDROL = "[{}] idRol {}";
     public static final String TRACE_LOG_IDCIA = "[{}] idCia {}";

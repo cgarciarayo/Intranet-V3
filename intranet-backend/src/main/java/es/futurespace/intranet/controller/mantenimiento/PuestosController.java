@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 
 /**
  * Contoller para gestionar Puestos
@@ -25,9 +27,6 @@ import java.util.List;
 public class PuestosController {
 
 	private static final Logger log = FsLogManager.getLogger(PuestosController.class);
-
-	private static final String RESPONSE = "[{}] Response {}";
-
 
 	private final PuestosService puestosService;
 
@@ -49,7 +48,7 @@ public class PuestosController {
 	public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puestos){
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - create puestos", userLoggedIn, RequestMethod.POST);
+		log.info(LOG_INFO + " create puestos", userLoggedIn, RequestMethod.POST);
 		try {
 			CtPuestos retrievedPuestos = puestosService.createPuestos(puestos, userLoggedIn);
 
@@ -66,7 +65,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -83,7 +82,7 @@ public class PuestosController {
 	public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - update puestos", userLoggedIn, RequestMethod.POST);
+		log.info(LOG_INFO + " update puestos", userLoggedIn, RequestMethod.POST);
 		try {
 			CtPuestos result = puestosService.updatePuestos(puestos, userLoggedIn);
 			return ResponseEntity.ok()
@@ -98,7 +97,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -115,7 +114,7 @@ public class PuestosController {
 	public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) {
 		long startTime = System.currentTimeMillis();
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-		log.info("[{}] {} - all puestos", userLoggedIn, RequestMethod.GET);
+		log.info(LOG_INFO + " all puestos", userLoggedIn, RequestMethod.GET);
 		List<CtPuestos> resultList;
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try{
@@ -134,7 +133,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -152,7 +151,7 @@ public class PuestosController {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
-			log.info("[{}] {} - puestos [{}]", userLoggedIn, RequestMethod.GET, id);
+			log.info(LOG_INFO + " puestos [{}]", userLoggedIn, RequestMethod.GET, id);
 			CtPuestos puestos = puestosService.getPuestos(id, userLoggedIn);
 			httpStatus = HttpStatus.OK;
 			return new ResponseEntity<>(puestos, httpStatus);
@@ -163,7 +162,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -180,7 +179,7 @@ public class PuestosController {
 	public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id){
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - baja puestos id[{}]", userLoggedIn, RequestMethod.DELETE, id);
+		log.info(LOG_INFO + " baja puestos id[{}]", userLoggedIn, RequestMethod.DELETE, id);
 		try {
 			CtPuestos result = puestosService.bajaPuestos(id, userLoggedIn);
 			return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtPuestos.class.getName(), result.toString())).build();
@@ -193,7 +192,7 @@ public class PuestosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
