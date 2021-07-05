@@ -179,7 +179,7 @@ export default {
           .then((response) => {
             this.elementsManager=response.data
           })
-          .catch((error) => {
+          .catch(() => {
             this.showErrorMessage()
           })
     },
@@ -189,7 +189,7 @@ export default {
         if(this.managerSelected.length!==0){
           for(let todos of this.elementsManager){
             for(let manager of this.managerSelected){
-              if(todos.idCiaEmpleado==manager){
+              if(todos.idCiaEmpleado===manager){
                 this.menu.push(todos)
               }
             }
@@ -244,7 +244,7 @@ export default {
               document.body.appendChild(link);
               link.click();
             })
-            .catch((error) => {
+            .catch(() => {
               this.showErrorMessage()
             })
     },
@@ -256,7 +256,6 @@ export default {
         if (editedItem.idEmpleado != null) {
           this.updateEmployee(editedItem)
         }
-        this.$refs.form.reset()
       }
     },
     toggle (isSelected, select, e) {
@@ -269,7 +268,7 @@ export default {
     },
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
-          .then((response) => {
+          .then(() => {
             this.getAllManagers()
             this.getAllManagerList()
             console.log(this.managers)

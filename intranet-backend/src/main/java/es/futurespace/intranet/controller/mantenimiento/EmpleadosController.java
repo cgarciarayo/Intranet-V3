@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -17,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.sql.Date;
 import java.util.*;
 
@@ -323,8 +325,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            if (userLoggedIn == null) {
+            if (userLogin == null) {
                 httpStatus= HttpStatus.UNAUTHORIZED;
                 return new ResponseEntity<>(httpStatus);
             }
@@ -345,7 +346,7 @@ public class EmpleadosController {
     }
 
     /**
-     * GET/empleadosdeManager/exportarInforme
+     * POST/empleadosdeManager/exportarInforme
      * @param idsEmpleadosManager empleados de manager
      * @return excel con los datos de los empleados que queremos en funcion de los managers
      */
