@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 @Controller
 @RequestMapping("/api")
 @CrossOrigin
@@ -26,8 +28,6 @@ public class ClientesController {
 
     private static final Logger log = LogManager.getLogger(ClientesController.class);
     private static final String ENTITY_NAME = "CltClientes";
-    private static final String LOG_INFO = "[{}] {} -";
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String URI_BASE = "/api/clientes/";
 
     @Autowired
@@ -132,7 +132,7 @@ public class ClientesController {
      * @return
      *  - ResponseEntity con status 201 (Created) y body con cliente actualizado,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
     @PutMapping(value = "/clientes",
