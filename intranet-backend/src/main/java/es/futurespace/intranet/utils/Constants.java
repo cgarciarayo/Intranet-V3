@@ -20,8 +20,6 @@ public final class Constants {
 
     // Formato log.debug para los log debug
     public static final String LOG_DEBUG_IN = "[{}] {}";
-    //Formato trace.log para los trace logs
-    public static final String TRACE_LOG = "[{}] {}";
 
     // Formato log.debug para registrar las peticiones del usuario a Spring
     public static final String TRACE_LOG_IDROL = "[{}] idRol {}";
