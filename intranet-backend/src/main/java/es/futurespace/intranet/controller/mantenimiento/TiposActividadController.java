@@ -14,6 +14,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.net.URI;
 import java.sql.Date;
 import java.util.List;
@@ -27,7 +29,7 @@ import java.util.List;
 public class TiposActividadController {
 
     private static final Logger log = FsLogManager.getLogger(TiposActividadController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
+
 
     @Autowired
     private TiposActividadService tiposActividadService;
@@ -45,7 +47,7 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> createTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - create ctTiposActividad", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO+"create ctTiposActividad", userLoggedIn, RequestMethod.POST);
         try {
             CtTiposActividad retrievedCtTiposActividad = tiposActividadService.createTipoActividad(ctTiposActividad, userLoggedIn);
 
@@ -78,7 +80,7 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> updateTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - update ctTiposActividad", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO+"update ctTiposActividad", userLoggedIn, RequestMethod.POST);
         try {
             CtTiposActividad result = tiposActividadService.updateTipoActividad(ctTiposActividad, userLoggedIn);
             return ResponseEntity.ok()
@@ -109,7 +111,7 @@ public class TiposActividadController {
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - baja tipoActividad id[{}]", userLoggedIn, RequestMethod.DELETE, idTipoActividad);
+        log.info(LOG_INFO+ "baja tipoActividad id[{}]", userLoggedIn, RequestMethod.DELETE, idTipoActividad);
         try {
             CtTiposActividad result = tiposActividadService.bajaTipoActividad(idTipoActividad, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("tipoActividad", result.toString())).build();
@@ -138,7 +140,7 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividad(boolean filterActive) {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - all tipoActividad", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO+"all tipoActividad", userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList;
         if (filterActive) {
             resultList = tiposActividadService.getTipoActividadActivas(userLoggedIn, filterActive);
@@ -162,7 +164,7 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> getTipoActividad(@PathVariable Integer idTipoActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info("[{}] {} - tipoActividad [{}]", userLoggedIn, RequestMethod.GET, idTipoActividad);
+        log.info(LOG_INFO+ "tipoActividad [{}]", userLoggedIn, RequestMethod.GET, idTipoActividad);
         try {
             CtTiposActividad ctTiposActividad = tiposActividadService.getTipoActividad(idTipoActividad, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -190,7 +192,7 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividadIQA() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - tipoActividad 20, 21", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO+"tipoActividad 20, 21", userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList = tiposActividadService.getAllTipoActividadIQA(userLoggedIn);
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
@@ -209,7 +211,7 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividadIQAFuture() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - tipoActividad 1, 21", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO+"tipoActividad 1, 21", userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList = tiposActividadService.getAllTipoActividadIQAFuture(userLoggedIn);
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
@@ -228,7 +230,7 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - tipoActividad 21", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO+"tipoActividad 21", userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList = tiposActividadService.getAllTipoActividadIQAFutureLargoPlazo(userLoggedIn);
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
@@ -248,7 +250,7 @@ public class TiposActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get all active activity types on date range: {} - {}",
+        log.info(LOG_INFO+"get all active activity types on date range: {} - {}",
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
         try{

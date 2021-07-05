@@ -14,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.net.URI;
 import java.util.List;
 
@@ -25,9 +27,6 @@ import java.util.List;
 public class CompromisosController {
 
 	private static final Logger log = LogManager.getLogger(CompromisosController.class);
-
-	private static final String RESPONSE = "[{}] Response {}";
-
 
 	private final CompromisosService compromisosService;
 
@@ -53,7 +52,7 @@ public class CompromisosController {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
 		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - create compromiso", userLoggedIn, RequestMethod.POST);
+		log.info(LOG_INFO+ " create compromiso", userLoggedIn, RequestMethod.POST);
 		try {
 			compromiso.setIdCiaUsuarioAlta(idEmpleadoCia);
 			CtCompromisos retrievedCompromiso = compromisosService.createCompromiso(compromiso, userLoggedIn);
@@ -68,7 +67,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -86,7 +85,7 @@ public class CompromisosController {
 	@ResponseBody
 	public ResponseEntity<List<CtCompromisos>> getCompromisos(boolean filtroActivo) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-		log.info("[{}] {} - GET CtCompromisos", userLoggedIn, RequestMethod.GET);
+		log.info(LOG_INFO+ "GET CtCompromisos", userLoggedIn, RequestMethod.GET);
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
 			List<CtCompromisos> compromisosList;
@@ -104,7 +103,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -121,7 +120,7 @@ public class CompromisosController {
 	public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) {
 		String trid = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.OK;
-		log.info("[{}] {} - update compromiso", trid, RequestMethod.PUT);
+		log.info(LOG_INFO+" update compromiso", trid, RequestMethod.PUT);
 		try{
 			CtCompromisos retrievedCompromiso = compromisosService.updateCompromiso(compromiso, trid);
 
@@ -137,7 +136,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info(RESPONSE, trid, httpStatus);
+			log.info(FINALLY_RESPONSE, trid, httpStatus);
 		}
 	}
 
@@ -155,7 +154,7 @@ public class CompromisosController {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
 		try {
-			log.info("[{}] {} - compromisos [{}]", userLoggedIn, RequestMethod.GET, id);
+			log.info(LOG_INFO+"compromisos [{}]", userLoggedIn, RequestMethod.GET, id);
 			CtCompromisos compromiso = compromisosService.getCompromiso(id, userLoggedIn);
 			httpStatus = HttpStatus.OK;
 			return new ResponseEntity<>(compromiso, httpStatus);
@@ -166,7 +165,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally{
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 
@@ -183,7 +182,7 @@ public class CompromisosController {
 	public ResponseEntity<Void> bajaCompromiso(@PathVariable Integer id) {
 		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 		HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-		log.info("[{}] {} - baja compromiso id[{}]", userLoggedIn, RequestMethod.DELETE, id);
+		log.info(LOG_INFO+" baja compromiso id[{}]", userLoggedIn, RequestMethod.DELETE, id);
 		try{
 			CtCompromisos compromiso = compromisosService.bajaCompromiso(id, userLoggedIn);
 			httpStatus = HttpStatus.OK;
@@ -196,7 +195,7 @@ public class CompromisosController {
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 			return new ResponseEntity<>(httpStatus);
 		} finally {
-			log.info(RESPONSE, userLoggedIn, httpStatus);
+			log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
 		}
 	}
 }

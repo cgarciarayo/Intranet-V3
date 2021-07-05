@@ -13,6 +13,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -26,9 +28,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     private static final Logger log = FsLogManager.getLogger(TiposActividadServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String LOG_DEBUG_IN = "[{}] {}";
 
 
     private final TiposActividadRepository tiposActividadRepository;
@@ -48,7 +48,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     @Override
     public CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, ctTiposActividad);
+            log.debug(LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
 
             // validacion
@@ -86,7 +86,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     @Override
     public CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception {
         try {
-            log.debug("[{}] {}", userLoggedIn, ctTiposActividad);
+            log.debug(LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             Integer idTipoActividad = ctTiposActividad.getIdTipoActividad();
             String nombre = ctTiposActividad.getNombre();
@@ -172,7 +172,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             List<CtTiposActividad> ctTiposActividadList = tipoActividadCache.getAllTipoActividad();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
             if(log.isTraceEnabled()){
-                ctTiposActividadList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
+                ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
         } catch (Exception e){
@@ -194,7 +194,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadActivos();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
             if(log.isTraceEnabled()){
-                ctTiposActividadList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
+                ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
         } catch (Exception e){

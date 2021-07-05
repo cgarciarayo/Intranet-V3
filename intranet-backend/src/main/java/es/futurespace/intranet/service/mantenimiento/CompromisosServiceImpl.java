@@ -13,6 +13,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -25,10 +27,6 @@ public class CompromisosServiceImpl implements CompromisosService{
 
     private static final Logger log = FsLogManager.getLogger(CompromisosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
-
 
     private final CompromisoRepository compromisoRepository;
 

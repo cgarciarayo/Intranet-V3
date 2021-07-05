@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
 
 import java.net.URI;
 import java.util.List;
@@ -51,7 +52,7 @@ public class ValoresController {
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) {
         HttpStatus httpStatus= HttpStatus.OK;
         try {
-            log.info("[{}] {} - create valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LOG_INFO + "create valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             CtValores valoresNew = new CtValores();
 
@@ -92,7 +93,7 @@ public class ValoresController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
@@ -109,7 +110,7 @@ public class ValoresController {
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
         public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
             try{
-                log.info("[{}] {} - getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+                log.info(LOG_INFO +"getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
                 /* Check current user */
                 String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -141,7 +142,7 @@ public class ValoresController {
                 return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
             }
             finally{
-                log.info("[{}] Response {}",
+                log.info(FINALLY_RESPONSE,
                         SecurityUtils.getCurrentUserLogin(),
                         HttpStatus.OK);
             }
@@ -160,7 +161,7 @@ public class ValoresController {
     public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) {
 
         try {
-            log.info("[{}] {} - discharge valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LOG_INFO + "discharge valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -193,7 +194,7 @@ public class ValoresController {
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
@@ -211,7 +212,7 @@ public class ValoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores){
         try{
-            log.info("[{}] {} - update valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
+            log.info(LOG_INFO + "update valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
@@ -255,7 +256,7 @@ public class ValoresController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
@@ -274,7 +275,7 @@ public class ValoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) {
         try{
-            log.info("[{}] {} - get valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LOG_INFO + " get valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -304,7 +305,7 @@ public class ValoresController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }

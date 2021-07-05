@@ -13,6 +13,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.Date;
 import java.util.List;
 
@@ -24,8 +26,6 @@ public class ValoresServiceImpl implements ValoresService {
     private static final Logger log = FsLogManager.getLogger(ValoresServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
     private static final String LOG_TRACE_RESPONSE = "[{}] {}";
 
 
@@ -71,7 +71,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores createValores(CtValores valores) throws Exception {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(),valores);
+            log.debug(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(),valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -112,7 +112,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores updateValores(CtValores valores) throws Exception {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -159,7 +159,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores bajaValores(CtValores valores) throws Exception {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -202,7 +202,7 @@ public class ValoresServiceImpl implements ValoresService {
                     SecurityUtils.getCurrentUserLogin(),
                     valoresList.size());
             if (log.isTraceEnabled()) {
-                valoresList.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
+                valoresList.forEach(e -> log.trace(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), e));
             }
             return  valoresList;
         }
