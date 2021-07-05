@@ -17,6 +17,8 @@ import java.net.URI;
 import java.util.Date;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 @RestController
 @RequestMapping("/api")
 public class EstadosOfertaController {
@@ -32,7 +34,7 @@ public class EstadosOfertaController {
      * @param estadoOferta Objeto estado de oferta a crear
      * @return
      *  - ResponseEntity con status 201 (Created) y body con estadoOferta creado,
-     * 	- ResponseEntity con status 400 (Bad Request) si estadoOferta no es valido,
+     * 	- ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
      * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
@@ -41,7 +43,7 @@ public class EstadosOfertaController {
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) {
         HttpStatus httpStatus= HttpStatus.OK;
         try{
-            log.info("[{}] {} - create estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LOG_INFO + " create estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             /* Check current user */
             Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
@@ -78,7 +80,7 @@ public class EstadosOfertaController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
@@ -86,8 +88,8 @@ public class EstadosOfertaController {
 
 
     /**
-     * GET  /estadoOferta : Devuelve todos los estados de oferta segun el filtro de entrada.
-     * @param filtroActivos Valor booleano que indicia si debemos devolver la lista filtrada por activos o no
+     * GET  /estadoOferta : Devuelve todos los estados de oferta según el filtro de entrada.
+     * @param filtroActivos Valor booleano que indica si debemos devolver la lista filtrada por activos o no
      * @return
      *  - ResponseEntity con status 200 (OK) y body con una lista de estados de oferta,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet exception,
@@ -99,7 +101,7 @@ public class EstadosOfertaController {
     public ResponseEntity<List<CtEstadosOferta>> getAllEstadosOferta(@RequestParam boolean filtroActivos) {
         HttpStatus httpStatus= HttpStatus.OK;
         try{
-            log.info("[{}] {} - getAll estadosOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LOG_INFO + " getAll estadosOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -131,7 +133,7 @@ public class EstadosOfertaController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
@@ -142,7 +144,7 @@ public class EstadosOfertaController {
      * @param estadoOferta Objeto estado de oferta a actualizar
      * @return
      *  - ResponseEntity con status 200 (OK) y body con el estado de oferta actualizado,
-     * 	- ResponseEntity con status 400 (Bad Request) si estadoOferta no es valido,
+     * 	- ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
      * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
      */
@@ -151,7 +153,7 @@ public class EstadosOfertaController {
     public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta){
         HttpStatus httpStatus= HttpStatus.OK;
         try{
-            log.info("[{}] {} - update estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
+            log.info(LOG_INFO +" update estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
@@ -186,7 +188,7 @@ public class EstadosOfertaController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
@@ -206,7 +208,7 @@ public class EstadosOfertaController {
     public ResponseEntity<CtEstadosOferta> getEstadoOferta(@PathVariable Integer idEstadoOferta) {
         HttpStatus httpStatus= HttpStatus.OK;
         try{
-            log.info("[{}] {} - get estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LOG_INFO + " get estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -238,7 +240,7 @@ public class EstadosOfertaController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
@@ -259,7 +261,7 @@ public class EstadosOfertaController {
     public ResponseEntity<CtEstadosOferta> dischargeEstadoOferta(@PathVariable Integer idEstadoOferta) {
         HttpStatus httpStatus= HttpStatus.OK;
         try{
-            log.info("[{}] {} - discharge estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LOG_INFO +" discharge estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -296,7 +298,7 @@ public class EstadosOfertaController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
