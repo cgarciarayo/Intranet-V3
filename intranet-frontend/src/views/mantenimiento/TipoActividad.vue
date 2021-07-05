@@ -199,13 +199,11 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteActivity()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.sendActivity()
         this.close()
       }
@@ -222,7 +220,6 @@ export default {
       tipoActividadService.retrieveActivities(filterActive)
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
@@ -231,8 +228,7 @@ export default {
     },
     deleteActivity () {
       tipoActividadService.deleteActivity(this.editedItem.idTipoActividad)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getActivities(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -244,8 +240,7 @@ export default {
     sendActivity () {
       if (this.editedItem.idTipoActividad === -1) {
         tipoActividadService.addActivity(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getActivities(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -255,8 +250,7 @@ export default {
           })
       } else {
         tipoActividadService.updateActivity(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getActivities(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })

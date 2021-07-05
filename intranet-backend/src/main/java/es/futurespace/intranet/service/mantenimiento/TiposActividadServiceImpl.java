@@ -27,8 +27,16 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     private static final Logger log = FsLogManager.getLogger(TiposActividadServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
+    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+
+
+    private final TiposActividadRepository tiposActividadRepository;
+
     @Autowired
-    private TiposActividadRepository tiposActividadRepository;
+    public TiposActividadServiceImpl(TiposActividadRepository tiposActividadRepository) {
+        this.tiposActividadRepository = tiposActividadRepository;
+    }
 
     /**
      * Método para dar de alta un nuevo ctTiposActividad
@@ -62,8 +70,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
             return ctTiposActividad;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -110,8 +118,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
             return tiposActividadReturn.orElseGet(CtTiposActividad::new);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -145,8 +153,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
             return ctTiposActividad;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -168,8 +176,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             }
             return ctTiposActividadList;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -190,8 +198,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             }
             return ctTiposActividadList;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -218,8 +226,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             }
             return ctTiposActividad;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -238,8 +246,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             return tipoActividadCache.getTipoActividadByIdTipoActIsNotInList(idProNoSeleccionables);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -258,8 +266,8 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             return tipoActividadCache.getTipoActividadByIdTipoActIsNotInList(idProNoSeleccionables);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -277,27 +285,31 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             return tipoActividadCache.getTipoActividadByIdTipoActIsNotInList(idProNoSeleccionables);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
-    // TODO: Terminar de ajustar método, logs y javadoc
+    /**
+     * Método que obtiene la lista de actividades activas en un rango de fechas
+     * @param fechaInicio Date fecha de incio  que selecciona el usuario
+     * @param fechaFin Date fecha de fin que selecciona el usuario
+     * @param userUidCia id del empleado de la empresa
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @return listado de objetos CtTiposActividad con las actividades activas en un rango de fechas
+     */
     public List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(java.sql.Date fechaInicio,java.sql.Date fechaFin,
                                                                        Integer userUidCia,String userLoggedIn){
         List<CtTiposActividad> tiposActividad;
-
         try{
-
             tiposActividad = tiposActividadRepository.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
-
+            return tiposActividad;
         } catch (Exception e){
-            log.error("",e);
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
-        return tiposActividad;
     }
 
 
