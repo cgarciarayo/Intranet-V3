@@ -15,7 +15,11 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
+
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 
 @Service
@@ -23,8 +27,6 @@ public class ClientesServiceImpl implements ClientesService {
 
     private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
     private final ClienteRepository clienteRepository;
 
@@ -71,6 +73,7 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public CltClientes createCliente(CltClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String idCliente = cliente.getIdCliente().toString();
 
         // Realiza la operación de guardado
         try {
@@ -79,7 +82,11 @@ public class ClientesServiceImpl implements ClientesService {
 
             clienteRepository.save(cliente);
 
-            log.info("Client created");
+            log.info(LOG_INFO + " - created cliente with idCliente:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    idCliente);
+
             return clienteRepository.findByNombreLike(cliente.getNombre());
 
         }
@@ -99,7 +106,7 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public CltClientes updateCliente(CltClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
+        String idCliente = cliente.getIdCliente().toString();
         try {
             // Valida los campos del cliente
             validateCliente(cliente);
@@ -112,7 +119,11 @@ public class ClientesServiceImpl implements ClientesService {
                     cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
 
-            log.info("Client updated");
+            log.info(LOG_INFO + " - updated cliente with idCliente:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    idCliente);
+
             return clienteRepository.getOne(cliente.getIdCliente());
         }
         catch (Exception e){
@@ -135,7 +146,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         // Validación idCliente
         if(idCliente == null || idCliente<-1){
-            log.error("[{}] El id del cliente no es valido [id={}]. Lanzando {}",
+            log.error("[{}] El id del cliente no es válido [id={}]. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     idCliente,
                     IntranetException.class.getSimpleName());
