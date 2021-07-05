@@ -235,7 +235,6 @@ export default {
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
     deleteItemConfirm () {
-      console.log(this.editedProbVentas)
       this.deleteProbVentas()
       this.closeDelete()
     },
@@ -244,7 +243,6 @@ export default {
      */
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedProbVentas)
         this.sendProbVentas()
         this.close()
       }
@@ -260,7 +258,6 @@ export default {
           this.elements = response.data
           for(let elemento of this.elements)
             elemento.probabilidad = String(elemento.probabilidad + '%')
-          console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
@@ -273,7 +270,6 @@ export default {
     deleteProbVentas () {
       probVentasService.deleteProbVentas(this.editedProbVentas.idProbabilidadVentas)
         .then((response) => {
-          console.log(response)
           this.getProbVentas(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -290,7 +286,6 @@ export default {
       if (this.editedProbVentas.idProbabilidadVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
           .then((response) => {
-            console.log(response)
             this.getProbVentas(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -301,7 +296,6 @@ export default {
       } else {
         probVentasService.updateProbVentas(this.editedProbVentas)
           .then((response) => {
-            console.log(response)
             this.getProbVentas(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
