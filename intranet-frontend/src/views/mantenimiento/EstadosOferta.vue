@@ -213,13 +213,12 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.dischargeEstadoOferta()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
+
         this.saveEstadoOferta()
         this.close()
       }
@@ -228,7 +227,7 @@ export default {
       estadosOfertaService.getAllEstadosOferta(this.filterActive)
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
+
           })
           .catch((error) => {
             console.log(error)
@@ -238,7 +237,6 @@ export default {
     dischargeEstadoOferta () {
       estadosOfertaService.dischargeEstadoOferta(this.editedItem.idEstadoOferta)
           .then((response) => {
-            console.log(response)
             this.retrieveEstadosOferta()
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
@@ -251,7 +249,6 @@ export default {
       if (this.editedItem.idEstadoOferta === -1) {
         estadosOfertaService.createEstadoOferta(this.editedItem)
             .then((response) => {
-              console.log(response)
               this.retrieveEstadosOferta()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
@@ -262,7 +259,6 @@ export default {
       } else {
         estadosOfertaService.updateEstadoOferta(this.editedItem)
             .then((response) => {
-              console.log(response)
               this.retrieveEstadosOferta()
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
