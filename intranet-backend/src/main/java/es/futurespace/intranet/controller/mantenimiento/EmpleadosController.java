@@ -22,6 +22,9 @@ import java.net.URISyntaxException;
 import java.sql.Date;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
+
 /**
  * REST controller for managing EmEmpleados.
  */
@@ -31,8 +34,6 @@ public class EmpleadosController {
 
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
-    private static final String LOG_INFO = "[{}] {} -";
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String EMPLOYEES = "EmEmpleados";
 
 
@@ -84,7 +85,7 @@ public class EmpleadosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get all employees. Active:{}, Origin View:{}",
+        log.info(LOG_INFO + " get all employees. Active:{}, Origin View:{}",
                 userLoggedIn, RequestMethod.GET, active, originView);
 
         try{
@@ -113,7 +114,7 @@ public class EmpleadosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO+"get all active employees on date range: {} - {}",
+        log.info(LOG_INFO + "get all active employees on date range: {} - {}",
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
         try{
@@ -193,7 +194,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - update employee with idCia:{}", userLoggedIn, RequestMethod.POST, idCiaEmpleado);
+            log.info(LOG_INFO + " update employee with idCia:{}", userLoggedIn, RequestMethod.POST, idCiaEmpleado);
 
             EmEmpleados result = empleadosService.updateEmployee(empleado, userUidCia, userLoggedIn);
 
@@ -239,7 +240,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] {} - get all employees with position id:{}", userLoggedIn, RequestMethod.GET, idPuesto);
+        log.info(LOG_INFO + " get all employees with position id:{}", userLoggedIn, RequestMethod.GET, idPuesto);
 
         try{
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
@@ -255,6 +256,13 @@ public class EmpleadosController {
 
     //////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+    /**
+     * Método para obtener los empleados con un ROL determinado
+     * @param idRol id del rol por el que se ha filtrado
+     * @return la lista de empleados que tienen ese rol y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
     @GetMapping(value = "/empleados/rol",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadoWithRol(@RequestParam Integer idRol) throws IntranetException{
@@ -266,7 +274,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] {} - get all employees with role id:{}", userLoggedIn, RequestMethod.GET, idRol);
+        log.info(LOG_INFO + "get all employees with role id:{}", userLoggedIn, RequestMethod.GET, idRol);
 
         try{
             List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
@@ -300,7 +308,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] {} - get all managers", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " get all managers", userLoggedIn, RequestMethod.GET);
 
         try {
             List<EmEmpleados> managers = empleadosService.getAllManager();

@@ -23,14 +23,15 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
+
 @Service
 public class EmpleadosServiceImpl implements EmpleadosService{
 
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
     private static final String CREATE = "create";
     private static final String UPDATE = "update";
     private static final String CONFIRM = "confirm";

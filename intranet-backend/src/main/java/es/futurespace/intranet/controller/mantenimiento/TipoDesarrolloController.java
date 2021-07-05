@@ -17,6 +17,9 @@ import java.net.URI;
 import java.util.Date;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
+
 @RestController
 @RequestMapping("/api")
 public class TipoDesarrolloController {
@@ -46,7 +49,7 @@ public class TipoDesarrolloController {
     public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
         HttpStatus httpStatus= HttpStatus.OK;
         try{
-            log.info("[{}] {} - create tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LOG_INFO + " create tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             CtTiposDesarrollo tipoDesarrolloNew = new CtTiposDesarrollo();
 
@@ -87,7 +90,7 @@ public class TipoDesarrolloController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
@@ -107,7 +110,7 @@ public class TipoDesarrolloController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) {
         try{
-            log.info("[{}] {} - getAll tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LOG_INFO + " getAll tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -137,7 +140,7 @@ public class TipoDesarrolloController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
@@ -189,7 +192,7 @@ public class TipoDesarrolloController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
@@ -238,7 +241,7 @@ public class TipoDesarrolloController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
@@ -258,7 +261,7 @@ public class TipoDesarrolloController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
         try{
-            log.info("[{}] {} - discharge tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LOG_INFO + " discharge tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -293,7 +296,7 @@ public class TipoDesarrolloController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }

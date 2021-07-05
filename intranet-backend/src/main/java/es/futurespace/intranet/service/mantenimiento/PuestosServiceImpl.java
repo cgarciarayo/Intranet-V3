@@ -17,6 +17,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 /**
  * Clase que implementa interfaz PuestosService para la gestion de operaciones relativas a Puestos
  */
@@ -25,11 +27,6 @@ public class PuestosServiceImpl implements PuestosService {
 
     private static final Logger log = FsLogManager.getLogger(PuestosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
-    private static final String TRACE_LOG = "[{}] {}";
-
 
     private final PuestosRepository puestosRepository;
 
