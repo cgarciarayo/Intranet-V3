@@ -156,16 +156,16 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	}
 
 	/**
-	 * Metodo que obtiene las unidades de ejecucion activas en un período de tiempo
+	 * Metodo que obtiene las unidades de ejecución activas en un período de tiempo
 	 * @param userLoggedIn String con el usuario logado
-	 * @return listado de objetos CtUnidadesEjecucion con las unidades de ejecucion activas en el período seleccionado
+	 * @param fechaInicio Date con la fecha de inicio que selecciona el usuario
+	 * @param fechaFin Date con la fecha de final que selecciona el usuario
+	 * @param userUidCia Integer con la id del empleado en la compañía
+	 * @return listado de objetos CtUnidadesEjecucion con las unidades de ejecución activas en el período seleccionado
 	 */
-
-	// TODO: Terminar de ajustar método, logs y javadoc
 	public List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(java.sql.Date fechaInicio,
 																		   java.sql.Date fechaFin, Integer userUidCia,
 																		   String userLoggedIn){
-
 		try{
 			List<CtUnidadesEjecucion> unidadesEjecucion;
 
