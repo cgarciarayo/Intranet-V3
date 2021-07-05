@@ -47,7 +47,7 @@ public class PuestosServiceImpl implements PuestosService {
             List<CtPuestos> puestosList = puestosCache.getAllPuestos();
             log.debug("[{}] puestosList.size = {}", userLoggedIn, puestosList.size());
             if(log.isTraceEnabled()){
-                puestosList.forEach(e -> log.trace(TRACE_LOG, userLoggedIn, e));
+                puestosList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
             return puestosList;
         } catch (Exception e){
@@ -96,7 +96,7 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public CtPuestos createPuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
-            log.debug(TRACE_LOG, userLoggedIn, puestos);
+            log.debug(LOG_DEBUG_IN, userLoggedIn, puestos);
             PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
 
             String nombre = puestos.getNombre();
@@ -132,7 +132,7 @@ public class PuestosServiceImpl implements PuestosService {
     @Override
     public CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
-            log.debug(TRACE_LOG, userLoggedIn, puestos);
+            log.debug(LOG_DEBUG_IN, userLoggedIn, puestos);
             PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             int idPuesto = puestos.getIdPuesto();
             String nombre = puestos.getNombre();
