@@ -233,7 +233,6 @@ export default {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
-      console.log(this.directores)
     },
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
@@ -271,55 +270,42 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteEU()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.saveEU()
         this.close()
       }
     },
     deleteEU () {
       unidadesEjecucionService.deleteEU(this.editedItem.idUnidadEjecucion)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getEU(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.showErrorMessage()
         })
     },
     saveEU () {
       if (this.editedItem.idUnidadEjecucion === -1) {
-        console.log('new EU')
-        console.log(this.editedItem.idUnidadEjecucion)
         unidadesEjecucionService.addEU(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEU(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
       } else {
-        console.log('update EU')
-        console.log(this.editedItem.idUnidadEjecucion)
-        console.log(this.editedItem)
         unidadesEjecucionService.updateEU(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEU(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
       }
@@ -333,45 +319,25 @@ export default {
       }
     },
     getEU (filteredActive) {
-      console.log('Llamada a getEU')
       this.elements = []
       unidadesEjecucionService.getEU(filteredActive)
         .then((response) => {
-          console.log('Respuesta de getEU')
-          console.log(response)
           this.elements = response.data
-        })
-        .catch((error) => {
-          console.log(error)
         })
     },
     getEmpleadosPM () {
-      console.log('Llamada a getEmpleadosPM')
       let idPuestoPM = 12
       empleadosService.getEmployeesByIdPuesto(idPuestoPM)
         .then((response) => {
-          console.log('Respuesta de getEmpleadosPM')
-          console.log(response)
           this.productManagers = response.data
           this.productManagers.unshift(this.emptyPM)
-          console.log(this.productManagers)
-        })
-        .catch((error) => {
-          console.log(error)
         })
     },
     getDirectores () {
-      console.log('Llamada a getDirectores')
       let idRolDirector = 4
       empleadosService.getEmployeesByIdRol(idRolDirector)
         .then((response) => {
-          console.log('Respuesta de getDirectores')
-          console.log(response)
           this.directores = response.data
-          console.log(this.directores)
-        })
-        .catch((error) => {
-          console.log(error)
         })
     },
     toggleFilterCheckbox () {
@@ -400,14 +366,12 @@ export default {
       return this.$route.meta.title
     },
     directorPlaceholder () {
-      console.log(this.editedItem)
       if (this.editedItem.idCiaDirector && this.editedItem.empleadoDirector) {
         return this.editedItem.empleadoDirector.nombre + ' ' + this.editedItem.empleadoDirector.primerApellido + ' ' + this.editedItem.empleadoDirector.segundoApellido
       }
       return this.$t('lRequiredPlaceholder')
     },
     pmPlaceholder () {
-      console.log(this.editedItem)
       if (this.editedItem.idCiaPM && this.editedItem.empleadoPM) {
         return this.editedItem.empleadoPM.nombre + ' ' + this.editedItem.empleadoPM.primerApellido + ' ' + this.editedItem.empleadoPM.segundoApellido
       }
