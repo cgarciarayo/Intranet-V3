@@ -19,19 +19,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 @Service
 public class ComunicacionServiceImpl implements ComunicacionService {
 
     private static final Logger log = LogManager.getLogger(ComunicacionServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+
+
+
+    private final VideosRepository videosRepository;
+    private final DocumentosRepository documentosRepository;
 
     @Autowired
-     private VideosRepository videosRepository;
-
-    @Autowired
-     private DocumentosRepository documentosRepository;
+    public ComunicacionServiceImpl (VideosRepository videosRepository, DocumentosRepository documentosRepository){
+        this.videosRepository = videosRepository;
+        this.documentosRepository = documentosRepository;
+    }
 
     /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

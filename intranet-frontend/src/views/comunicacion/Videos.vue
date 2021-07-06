@@ -180,12 +180,9 @@ export default {
 
       comunicacionService.getVideos(originView)
         .then((response) => {
-          console.log(response)
           this.videos = response.data
         })
-        .catch((error) => {
-          console.log(error)
-        })
+
     },
     actionSelection (editedItem) {
       if (this.$refs.form.validate()) {
@@ -228,8 +225,7 @@ export default {
     },
     newVideo (editedItem) {
       comunicacionService.newVideo(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getVideos()
           this.$swal({
             icon: 'success',
@@ -237,8 +233,7 @@ export default {
             text: this.$t('lEditAlert')
           })
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.$swal({
             icon: 'error',
             title: this.$t('tErrorAlert'),
@@ -248,8 +243,7 @@ export default {
     },
     updateVideo (editedItem) {
       comunicacionService.updateVideo(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getVideos()
           this.$swal({
             icon: 'success',
@@ -257,8 +251,7 @@ export default {
             text: this.$t('lEditAlert')
           })
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.$swal({
             icon: 'error',
             title: this.$t('tErrorAlert'),
@@ -270,8 +263,7 @@ export default {
       const idVideo = item.idVideo
 
       comunicacionService.deleteVideo(idVideo)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getVideos()
           this.$swal({
             icon: 'success',
@@ -279,8 +271,7 @@ export default {
             text: this.$t('lEditAlert')
           })
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.$swal({
             icon: 'error',
             title: this.$t('tErrorAlert'),

@@ -17,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.net.URI;
 import java.util.List;
 
@@ -25,13 +27,15 @@ import java.util.List;
 public class ComunicacionController {
 
     private static final Logger log = LogManager.getLogger(ComunicacionController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String DOCUMENTS = "CmDocumentos";
     private static final String VIDEOS = "CmVideos";
 
+    private final ComunicacionService comunicacionService;
 
     @Autowired
-    private ComunicacionService comunicacionService;
+    public ComunicacionController (ComunicacionService comunicacionService){
+        this.comunicacionService = comunicacionService;
+    }
 
     /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -84,7 +88,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - new document: {}", userLoggedIn, RequestMethod.POST, nombre);
+            log.info(LOG_INFO + " new document: {}", userLoggedIn, RequestMethod.POST, nombre);
 
             CmDocumentos result = comunicacionService.newDocument(documento, userUidCia, userLoggedIn);
 
@@ -128,7 +132,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - update document with id:{}", userLoggedIn, RequestMethod.POST, idDocument);
+            log.info(LOG_INFO + " update document with id:{}", userLoggedIn, RequestMethod.POST, idDocument);
 
             CmDocumentos result = comunicacionService.updateDocument(documento,userUidCia,userLoggedIn);
 
@@ -170,7 +174,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {}: {} - delete document id:{}",
+            log.info(LOG_ERROR_RESPONSE+ " - delete document id:{}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idDocumento);
 
              CmDocumentos result = comunicacionService.deleteDocument(idDocumento, userLoggedIn);
@@ -264,7 +268,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {}: {} - new video: {}",
+            log.info(LOG_ERROR_RESPONSE + " - new video: {}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, nombre);
 
             CmVideos result = comunicacionService.newVideo(video, userUidCia , userLoggedIn);
@@ -309,7 +313,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {}: {} - update video with id:{}",
+            log.info(LOG_ERROR_RESPONSE + " - update video with id:{}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, idVideo);
 
             CmVideos result = comunicacionService.updateVideo(video, userUidCia, userLoggedIn);
@@ -352,7 +356,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {}: {} - delete video id:{}",
+            log.info(LOG_ERROR_RESPONSE + " - delete video id:{}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
 
             CmVideos result = comunicacionService.deleteVideo(idVideo, userLoggedIn);
