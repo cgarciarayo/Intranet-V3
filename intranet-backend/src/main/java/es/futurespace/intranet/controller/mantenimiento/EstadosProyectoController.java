@@ -27,21 +27,23 @@ public class EstadosProyectoController {
 
     private static final Logger log = LogManager.getLogger(EstadosProyectoController.class);
 
-    @Autowired
-    private EstadosProyectoService estadosProyectoService;
 
+    private final EstadosProyectoService estadosProyectoService;
+
+    @Autowired
+    public EstadosProyectoController(EstadosProyectoService estadosProyectoService) {
+        this.estadosProyectoService = estadosProyectoService;
+    }
 
     /**
      * GET /estadosProyecto: metodo que devuelve todos los estados Proyecto
-     * @param filterActive  parametro booleano que define si se devuelven todos
-     *                      los EstadosProyecto o solo los activos
+     * @param filterActive parametro booleano que define si se devuelven todos los EstadosProyecto o solo los activos
      * @return la lista de todos los estados proyecro
      * @throws IntranetException si el usuario loggeado es null
      */
     @GetMapping(value = "/estadosProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    //@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "')")
     public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
@@ -62,7 +64,7 @@ public class EstadosProyectoController {
      */
     @PostMapping(value = "/estadosProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
+
     public ResponseEntity<CtEstadosProyecto> createEstadosProyecto(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
@@ -95,7 +97,6 @@ public class EstadosProyectoController {
      */
     @PutMapping(value = "/estadosProyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.COMERCIAL + "')")
     public ResponseEntity<CtEstadosProyecto> updateEstadoOferta(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
@@ -121,7 +122,7 @@ public class EstadosProyectoController {
 
     /**
      * DELETE  /estadosProyecto/:id : metodo que da de baja el estado proyecto con "id" sin eliminarlo de la bbdd
-     * @param idEstadoProyecto
+     * @param idEstadoProyecto id del Estado Proyecto
      * @return el ResponseEntity con status 200 (OK)
      * o status 400 (Bad Request) si el estado proyecto no es valido
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
@@ -129,7 +130,7 @@ public class EstadosProyectoController {
      */
     @DeleteMapping(value = "/estadosProyecto/{idEstadoProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "')")
+
     public ResponseEntity<Void> BajaEstadoProyecto(@PathVariable Integer idEstadoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {

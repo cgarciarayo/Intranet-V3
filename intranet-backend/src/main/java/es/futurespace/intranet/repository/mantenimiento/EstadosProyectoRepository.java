@@ -5,7 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.security.core.parameters.P;
 
 import javax.transaction.Transactional;
 import java.util.Date;
@@ -15,7 +14,7 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
 
     List<CtEstadosProyecto> findByOrderByNombreAsc();
 
-    @Query(value = "SELECT ep FROM CtEstadosProyecto ep where ep.fechaBaja = null ")
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep where ep.fechaBaja is NULL ")
     List<CtEstadosProyecto> getAllNotFbaja();
 
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadosProyecto =: idEstadosProyecto")

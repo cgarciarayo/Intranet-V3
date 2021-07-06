@@ -204,13 +204,11 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteEstadosProyecto()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.sendEstadosProyecto()
         this.close()
       }
@@ -219,7 +217,6 @@ export default {
       estadosProyectoService.retrieveEstadosProyecto( this.filterActive )
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
@@ -227,10 +224,8 @@ export default {
         })
     },
     deleteEstadosProyecto () {
-      console.log(this.editedItem.idEstadosProyecto)
       estadosProyectoService.deleteEstadosProyecto(this.editedItem.idEstadosProyecto)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getEstadosProyecto()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -241,10 +236,8 @@ export default {
     },
     sendEstadosProyecto () {
       if (this.editedItem.idEstadosProyecto === -1) {
-        console.log('Nuevo EstadosProyecto')
         estadosProyectoService.addEstadosProyecto(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEstadosProyecto()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -254,8 +247,7 @@ export default {
           })
       } else {
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEstadosProyecto()
             this.showSuccessMessage(this.$t('lEditAlert'))
           })

@@ -13,6 +13,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.Date;
 import java.util.List;
 
@@ -22,15 +24,19 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     private static final Logger log = FsLogManager.getLogger(EstadosProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+
+    private final EstadosProyectoRepository estadosProyectoRepository;
+
     @Autowired
-    private EstadosProyectoRepository estadosProyectoRepository;
+    public EstadosProyectoServiceImpl(EstadosProyectoRepository estadosProyectoRepository) {
+        this.estadosProyectoRepository = estadosProyectoRepository;
+    }
 
     /**
      * método que devuelve una lista con todos los estadosProyecto. El parametro booleano que define
      * si se devuelven todos los estadosProyecto o solo los activos
      * @param userLoggedIn usuario persistido en sesion (usuario logeado)
-     * @param filterActive parametro booleano que define si se devuelven todos
-     *                     los estadosProyecto o solo los activos
+     * @param filterActive parametro booleano que define si se devuelven todos los estadosProyecto o solo los activos
      * @return la lista de estadosProyecto con status 200 (OK)
      */
     @Override
@@ -40,8 +46,8 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             List<CtEstadosProyecto> ctEstadosProyectoList = estadosProyectoCache.getAllEstadosProyecto(filterActive);
             return ctEstadosProyectoList;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -67,8 +73,8 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             estadosProyectoCache.reconfigure();
             return ctEstadosProyecto;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -103,8 +109,8 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             estadosProyectoCache.reconfigure();
             return ctEstadosProyecto;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -136,8 +142,8 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             estadosProyectoCache.reconfigure();
             return ctEstadosProyecto;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -180,7 +186,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @param estadosProyectoCache lista con todos los estadosProyecto en caché
      * @param nombre nombre del estadosProyecto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException
+     * @throws IntranetException si el estadoProyecto ya existe
      */
     private void validateNameEstadosProyectoNotExists(EstadosProyectoOnStartupCache estadosProyectoCache, String nombre,
                                    String userLoggedIn) throws IntranetException {
