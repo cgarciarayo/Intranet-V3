@@ -9,17 +9,22 @@ import es.futurespace.intranet.utils.CryptographyUtils;
 import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
+
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con la cuenta bancaria del empleado.
@@ -29,7 +34,7 @@ import java.util.Base64;
 public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
     private static final Logger log = FsLogManager.getLogger(CuentaBancariaServiceImpl.class);
-    private static final Logger logError = FsLogManager.getErrorLog();
+    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String keyCifradoBBDD = "cuentabancaria";
 
     @Autowired
@@ -47,21 +52,33 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * Metodo para actualizar el numero de cuenta de un empleado.
      * NOTA: La cuenta bancaria viene encriptada desde el Front
      * @param nCuentaEncriptadaFront - Numero de Cuenta del empleado.
-     * @return
+     * @return número de cuenta encriptado
      */
     public String updateCuentaBancaria (String nCuentaEncriptadaFront) throws Exception {
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] CuentaBancariaServiceImpl-updateCuentaBancaria - REST request to update an employees nCuenta : ", SecurityUtils.getCurrentUserLogin());
+        try{
 
-        String nCuenta = desencriptarCuentaBancariaFront (nCuentaEncriptadaFront);
-        String nCuentaEncriptadoBBDD = encriptarCuentaBancariaBBDD(nCuenta);
-        empleadosRepository.updateCuenta(empleadoLogeado.getIdCiaEmpleado(), nCuentaEncriptadoBBDD);
+            String nCuenta = desencriptarCuentaBancariaFront (nCuentaEncriptadaFront);
+            String nCuentaEncriptadoBBDD = encriptarCuentaBancariaBBDD(nCuenta);
+            empleadosRepository.updateCuenta(empleadoLogeado.getIdCiaEmpleado(), nCuentaEncriptadoBBDD);
 
-        // Mandamos el email a rrhh de actualizacion de cuenta bancaria
-        sendMailUpdateBankAccount(empleadoLogeado);
-        log.debug("Número de cuenta cambiado, OK");
-        return nCuentaEncriptadoBBDD;
+            // Mandamos el email a rrhh de actualizacion de cuenta bancaria
+            sendMailUpdateBankAccount(empleadoLogeado);
+
+            log.info(LOG_INFO + " CuentaBancariaServiceImpl-updateCuentaBancaria - " +
+                            "REST request to update an employees nCuenta : ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
+            return nCuentaEncriptadoBBDD;
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
@@ -69,28 +86,36 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * @param empleado - empleado que actualiza el numero de cuenta.
      */
     private void sendMailUpdateBankAccount(EmEmpleados empleado) throws IntranetException {
-        log.info("[{}] CuentaBancariaServiceImpl-updateCuentaBancaria - REST request to show an employees nCuenta : ",SecurityUtils.getCurrentUserLogin());
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
         try{
             String textoSubject=String.format(MailConstants.EMPLEADO_SUBJECT,empleado.getNombre(),empleado.getPrimerApellido(),empleado.getSegundoApellido());
             String textoBody=String.format(MailConstants.EMPLEADO_BODY,empleado.getNombre(),empleado.getPrimerApellido(),empleado.getSegundoApellido());
             mailSender.send(env.getProperty("mail.rrhh"),"",textoSubject,textoBody);
-        }catch (Exception ex){
-            log.info("[{}] - {}",SecurityUtils.getCurrentUserLogin(), IntranetGlobalDefinitions.EMPLEADORESOURCE_ERROR_ERROR_MAIL);
-            logError.info("[{}] - {}",SecurityUtils.getCurrentUserLogin(),IntranetGlobalDefinitions.EMPLEADORESOURCE_ERROR_ERROR_MAIL);
+
+            log.info(LOG_INFO + " CuentaBancariaServiceImpl-updateCuentaBancaria - " +
+                            "REST request to update an employees nCuenta : ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_MAIL);
         }
     }
 
     /////////////// Metodos para el cifrado y descifrado del numero de cuenta en bbdd /////////////////////////////////
     /**
-     * Aplica la encriptacion AES a la cadena de texto usando la clave indicada.
+     * Aplica la encriptación AES a la cadena de texto usando la clave indicada.
      * Utilizado para el encriptado del numero de cuenta bancaria  antes de su guardado en bbdd
      * @param datos Cadena a encriptarCuentaBancariaBBDD.
      * @return Información encriptada.
      */
     public String encriptarCuentaBancariaBBDD(String datos) throws IntranetException {
-        log.info("[{}] - encriptarCuentaBancariaBBDD ", SecurityUtils.getCurrentUserLogin());
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String encriptado="";
+
         try{
             SecretKeySpec secretKey = this.crearClaveCifradoBBDD();
             Cipher cipher = Cipher.getInstance("AES");
@@ -98,22 +123,29 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             byte[] datosEncriptar = datos.getBytes("UTF-8");
             byte[] bytesEncriptados = cipher.doFinal(datosEncriptar);
             encriptado = Base64.getEncoder().encodeToString(bytesEncriptados);
-        }catch (Exception e){
-            log.error("[{}] - error al encriptarCuentaBancariaBBDD", SecurityUtils.getCurrentUserLogin());
-            logError.info("[{}] - error al dencriptar", SecurityUtils.getCurrentUserLogin());
+
+            log.info(LOG_INFO + " encriptarCuentaBancariaBBDD ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
+            return encriptado;
+
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE + " error al encriptar ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE + " error al encriptar ", userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT);
         }
-        return encriptado;
     }
 
     /**
-     * Desencripta la cadena de texto indicada usando la clave de encriptacion.
+     * Desencripta la cadena de texto indicada usando la clave de encriptación.
      * Utilizado para el desencriptado del numero de cuenta bancaria  al recuperarlo de base de de datos
      * @param datosEncriptados Datos encriptados.
-     * @return Informacion desencriptada.
+     * @return Información desencriptada.
      */
     public String desencriptarCuentaBancariaBBDD(String datosEncriptados) throws IntranetException {
-        log.info("[{}] - desencriptarCuentaBancariaBBDD ", SecurityUtils.getCurrentUserLogin());
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String datos="";
         try {
             SecretKeySpec secretKey = this.crearClaveCifradoBBDD();
@@ -122,12 +154,19 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             byte[] bytesEncriptados = Base64.getDecoder().decode(datosEncriptados);
             byte[] datosDesencriptados = cipher.doFinal(bytesEncriptados);
             datos = new String(datosDesencriptados);
-        }catch (Exception e){
-            log.error("[{}] - error al desencriptarCuentaBancariaBBDD", SecurityUtils.getCurrentUserLogin());
-            logError.info("[{}] - error al desencriptarCuentaBancariaBBDD clave de encriptacion", SecurityUtils.getCurrentUserLogin());
+
+            log.info(LOG_INFO + " desencriptarCuentaBancariaBBDD ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
+            return datos;
+
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE + " error al desencriptarCuentaBancariaBBDD", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE + " error al desencriptarCuentaBancariaBBDD", userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT);
         }
-        return datos;
     }
 
     /**
@@ -136,60 +175,90 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * @return Clave de encriptacion.
      */
     private SecretKeySpec crearClaveCifradoBBDD() throws IntranetException {
-        log.info("[{}] - crearClaveCifradoBBDD ", SecurityUtils.getCurrentUserLogin());
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         SecretKeySpec secretKey = null;
+
         try{
             byte[] claveEncriptacion = keyCifradoBBDD.getBytes("UTF-8");
             MessageDigest sha = MessageDigest.getInstance("SHA-1");
             claveEncriptacion = sha.digest(claveEncriptacion);
             claveEncriptacion = Arrays.copyOf(claveEncriptacion, 16);
             secretKey = new SecretKeySpec(claveEncriptacion, "AES");
-        }catch (Exception e){
-            log.error("[{}] - error al crear clave de encriptacion ", SecurityUtils.getCurrentUserLogin());
-            logError.info("[{}] - error al crear clave de encriptacion  ", SecurityUtils.getCurrentUserLogin());
+            log.info(LOG_INFO + " crearClaveCifradoBBDD ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
+            return secretKey;
+
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY);
         }
-        return secretKey;
     }
 
-    /////////////// Metodos para el manejo de la cuenta bancaria cifrada (cifra y descifra con los algortimos para /////
+    /////////////// Métodos para el manejo de la cuenta bancaria cifrada (cifra y descifra con los algortimos para /////
     /////////////// devolver la cuenta o guardar la cuenta en bbdd                                                //////
 
     /**
-     * Aplica la encriptacion al numero de cuenta bancaria que vamos a mandar al front.
-     * Recibe un numero de cuenta plano sin cifrar
+     * Aplica la encriptación al número de cuenta bancaria que vamos a mandar al front.
+     * Recibe un número de cuenta plano sin cifrar
      *
-     * @param nCuenta numero de cuenta plano
-     * @return Información encriptada con el algoritmo que encripta para enviar la informacion sensible al front.
+     * @param nCuenta número de cuenta plano
+     * @return Información encriptada con el algoritmo que encripta para enviar la información sensible al front.
      */
     public String encriptarCuentaBancariaFront(String nCuenta) throws IntranetException {
-        log.info("[{}] - encriptarCuentaBancariaFront ", SecurityUtils.getCurrentUserLogin());
-        // Encriptamos la cuenta con el algoritmo  que se utiliza en front
-        CryptographyUtils crypto = new CryptographyUtils();
-        String cuentaEncriptadaFront = crypto.encrypt(CryptographyUtils.salt,CryptographyUtils.iv,CryptographyUtils.password,CryptographyUtils.iterationCountFront,CryptographyUtils.keySizeFront,nCuenta);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            // Encriptamos la cuenta con el algoritmo  que se utiliza en front
+            CryptographyUtils crypto = new CryptographyUtils();
+            String cuentaEncriptadaFront = crypto.encrypt(CryptographyUtils.salt, CryptographyUtils.iv, CryptographyUtils.password, CryptographyUtils.iterationCountFront, CryptographyUtils.keySizeFront, nCuenta);
 
-        return cuentaEncriptadaFront;
+            log.info(LOG_INFO + " crearClaveCifradoBBDD ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
+            return cuentaEncriptadaFront;
+        }
+        catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
-     * Desencripta la informacion de la cuenta bancaria que viene del front (encriptada en front)
-     * Recibe un numero de cuenta cifrado del front
+     * Desencripta la información de la cuenta bancaria que viene del front (encriptada en front)
+     * Recibe un número de cuenta cifrado del front
      * Utilizado para el encriptado del numero de cuenta bancaria  antes de su guardado en bbdd
      *
-     * @param nCuentaCifrado numero de cuenta plano
-     * @return Información encriptada con el algoritmo que encripta el numero de cuenta para guardarlo en base de datos.
+     * @param nCuentaCifrado número de cuenta plano
+     * @return Información encriptada con el algoritmo que encripta el número de cuenta para guardarlo en base de datos.
      */
     public String desencriptarCuentaBancariaFront(String nCuentaCifrado) throws Exception {
-        log.info("[{}] - encriptarCuentaBancariaFront ", SecurityUtils.getCurrentUserLogin());
-        // Desencriptamos la Cuenta cifrada con el algoritmo utilizado en front
-        CryptographyUtils crypto = new CryptographyUtils();
-        String desencriptadaFront = crypto.decrypt(CryptographyUtils.salt,CryptographyUtils.iv,CryptographyUtils.password,CryptographyUtils.iterationCountFront,CryptographyUtils.keySizeFront,nCuentaCifrado);
-        return desencriptadaFront;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            // Desencriptamos la Cuenta cifrada con el algoritmo utilizado en front
+            CryptographyUtils crypto = new CryptographyUtils();
+            String desencriptadaFront = crypto.decrypt(CryptographyUtils.salt,CryptographyUtils.iv,CryptographyUtils.password,CryptographyUtils.iterationCountFront,CryptographyUtils.keySizeFront,nCuentaCifrado);
+
+            log.info(LOG_INFO + " encriptarCuentaBancariaFront ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
+            return desencriptadaFront;
+        }
+        catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
-     * Validamos el numero de cuenta bancaria
-     * @param nCuenta Numero de cuenta a validar
+     * Validamos el número de cuenta bancaria
+     * @param nCuenta Número de cuenta a validar
      */
     public void validarCuentaBancaria(String nCuenta) throws IntranetException {
         log.info("[{}] - validarCuentaBancaria ", SecurityUtils.getCurrentUserLogin());
@@ -237,7 +306,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
     }
 
     /**
-     * Metodo para validar que el contenido del iban es correcto
+     * Método para validar que el contenido del iban es correcto
      * @param iban - iban a validar
      * @return boolean que indica si es valido o no
      */
