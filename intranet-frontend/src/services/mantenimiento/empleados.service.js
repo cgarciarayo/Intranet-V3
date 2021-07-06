@@ -56,13 +56,15 @@ function  getAllActiveEmployeesOnDateRange (startDate, endDate) {
     }
   })
 }
-// executes the request to get all managers
-function getAllManagers (activeManagers) {
+// executes the request to get all managers, if activeManagers is true, then only the non terminated managers are getted
+// if withRole is true, then only managers with manager role are getted
+function getAllManagers (activeManagers, withManagerRole) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/managers',
     params:{
-      managersActive: activeManagers
+      managersActive: activeManagers,
+      withManagerRole: withManagerRole
     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',

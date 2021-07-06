@@ -54,7 +54,7 @@
         </v-tabs>
         <v-tabs-items v-model="tab">
           <v-tab-item
-              v-for="item in elementsMap"
+              v-for="item in empleadosForEachManager"
               :key="item.tab"
           >
 
@@ -90,8 +90,8 @@
                             <v-col>
                               <v-select
                                   v-model="editedItem.idCiaManager"
-                                  :items="allManagers"
-                                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
+                                  :items="allActiveManagersWithRole"
+                                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido +' - Empleados: '+ item.countEmpleado"
                                   item-value="idCiaEmpleado"
                                   label="Manager"
                                   type="number"
@@ -147,10 +147,10 @@ export default {
       tab: null,
       elementsManager:[],
       managerSelected:[],
-      allManagers:[],
+      allActiveManagersWithRole:[],
       managersEdicion:[],
       menu:[],
-      elementsMap:new Map(),
+      empleadosForEachManager:[],
       selectedManager:[],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -182,8 +182,8 @@ export default {
   methods: {
     getAllManagerList () {
       this.managerSelected=[]
-      this.elementsMap=[]
-      empleadosService.getAllManagers(this.filterActive)
+      this.empleadosForEachManager=[]
+      empleadosService.getAllManagers(this.filterActive, false)
           .then((response) => {
             this.elementsManager=response.data
             let idCiaArray = []
@@ -208,7 +208,6 @@ export default {
             }).catch((error) => {
               console.log(error)
             })
-
           })
           .catch(() => {
             this.showErrorMessage()
@@ -231,7 +230,7 @@ export default {
         }
         empleadosService.getAllEmpleadosManager(this.managerSelected)
             .then((response) => {
-              this.elementsMap = response.data
+              this.empleadosForEachManager = response.data
               this.managers=this.managerSelected
               this.managerSelected=[]
             })
@@ -255,11 +254,24 @@ export default {
         text: message
       })
     },
-    getAllManagers(){
-      let idRolManager = 6
-      empleadosService.getEmployeesByIdRol(idRolManager)
+    //Get only the active managers with manager role
+    getAllActiveManagersWithRole(){
+      empleadosService.getAllManagers(true,true)
           .then((response) => {
-            this.allManagers = response.data
+            this.allActiveManagersWithRole = response.data
+            let idCiaArray = []
+            for (const manager of this.allActiveManagersWithRole){
+              idCiaArray.push(manager.idCiaEmpleado)
+            }
+            empleadosService.getCountEmpleadoAssigned2Manager(idCiaArray).then((response2)=>{
+              let index = 0
+              for(const value of response2.data){
+                this.allActiveManagersWithRole[index].countEmpleado = value
+                index = index+1
+              }
+            }).catch((error) => {
+              console.log(error)
+            })
           })
           .catch((error) => {
             console.log(error)
@@ -303,7 +315,7 @@ export default {
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then(() => {
-            this.getAllManagers()
+            this.getAllActiveManagersWithRole()
             this.getAllManagerList()
             console.log(this.managers)
             this.managerSelected=this.managers
@@ -335,7 +347,7 @@ export default {
   },
   mounted () {
     this.getAllManagerList()
-    this.getAllManagers()
+    this.getAllActiveManagersWithRole()
   },
 }
 </script>
