@@ -1,9 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
@@ -16,11 +14,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
 
 import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 /**
@@ -33,8 +29,12 @@ public class TipoClienteController {
     private static final String ENTITY_NAME = "CtTipoCliente";
     private static final String URI_BASE="/api/tiposCliente/";
 
+    private final TipoClienteService tipoClienteService;
+
     @Autowired
-    private TipoClienteService tipoClienteService;
+    public TipoClienteController(TipoClienteService tipoClienteService){
+        this.tipoClienteService = tipoClienteService;
+    }
 
     /**
      * POST /TipoCliente : Create a new TipoCliente.
@@ -44,15 +44,13 @@ public class TipoClienteController {
      * @return the ResponseEntity with status 201 (Created) and with body the
      *         new tipoCliente, or with status 400 (Bad Request) if the
      *         tipoCliente has already an ID
-     * @throws URISyntaxException
-     *             if the Location URI syntax is incorrect
      */
     @PostMapping(value = "/tiposCliente",
                 produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoCliente> createTipoCliente(@RequestBody CtTipoCliente tipoCliente) {
         HttpStatus httpStatus = HttpStatus.OK;
         try{
-            log.info("[{}] {} - create tiposCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LOG_INFO + " create tiposCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
             CtTipoCliente tipoClienteNew= new CtTipoCliente();
             Integer idCiaUsuarioAlta=SecurityUtils.getCurrentUserUidCia();
             if(idCiaUsuarioAlta== null){
@@ -81,7 +79,7 @@ public class TipoClienteController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally{
-            log.info("[{}] Response {}", SecurityUtils.getCurrentUserLogin(), httpStatus);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
 
@@ -94,8 +92,6 @@ public class TipoClienteController {
      *         tipoCliente, or with status 400 (Bad Request) if the tipoCliente
      *         is not valid, or with status 500 (Internal Server Error) if the
      *         tipoCliente couldnt be updated
-     * @throws URISyntaxException
-     *             if the Location URI syntax is incorrect
      */
     @PutMapping(value = "/tiposCliente",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -129,7 +125,7 @@ public class TipoClienteController {
                 return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
             }
         finally{
-                log.info("[{}] Response {}",
+                log.info(FINALLY_RESPONSE,
                         SecurityUtils.getCurrentUserLogin(),
                         HttpStatus.OK);
             }
@@ -145,7 +141,7 @@ public class TipoClienteController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTipoCliente>> getAlltipoCliente( @RequestParam boolean filtroActivo) {
         try{
-            log.info("[{}] {} - getAll tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LOG_INFO + " getAll tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -173,7 +169,7 @@ public class TipoClienteController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
@@ -192,7 +188,7 @@ public class TipoClienteController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoCliente> getTipoCliente(@PathVariable Integer idTipoCli) {
         try {
-            log.info("[{}] {} - get tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LOG_INFO + " get tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -219,7 +215,7 @@ public class TipoClienteController {
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
@@ -237,7 +233,7 @@ public class TipoClienteController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTipoCliente> bajaTipoCliente(@PathVariable Integer idTipoCli){
         try{
-            log.info("[{}] {} - discharge tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LOG_INFO + " discharge tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -273,7 +269,7 @@ public class TipoClienteController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }

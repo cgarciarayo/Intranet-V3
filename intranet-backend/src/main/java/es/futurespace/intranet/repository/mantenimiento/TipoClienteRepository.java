@@ -22,7 +22,7 @@ public interface TipoClienteRepository extends JpaRepository<CtTipoCliente, Inte
 	 * @return TipoCliente que no tenga fecha de baja
 	 */
 	//Returns all TipoCliente that do not have fechabaja or is null
-	@Query(value = "SELECT tipo FROM CtTipoCliente tipo WHERE tipo.fechaBaja is null ORDER BY nombre ASC ")
+	@Query(value = "SELECT tipo FROM CtTipoCliente tipo WHERE tipo.fechaBaja is null ORDER BY tipo.nombre ASC ")
 	List<CtTipoCliente> findAllFilterActives();
 
 	@Modifying
