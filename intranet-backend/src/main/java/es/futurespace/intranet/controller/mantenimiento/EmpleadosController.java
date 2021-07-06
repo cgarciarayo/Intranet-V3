@@ -292,15 +292,18 @@ public class EmpleadosController {
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     *Método que obtiene los empleados que son manager y tienen empleados asignados
+     *Método que obtiene los empleados que son manager en activo y, opcionalmente, también los managers dados de baja
+     * que aún tengan empleados asignados
+     * @param managersActive booleano que indica que solo devuelva los managers en activo si está a True o que devuelva
+     *                       también los empleados dados de baja que aún tengan empleados asignados si está a false
      * @return devuelve una lista de empleados que son manager y tienen empleados a su cargo
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
     @GetMapping(value = "/empleados/managers",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllManagersWithAssignedEmployees() throws IntranetException {
-
+    public ResponseEntity<List<EmEmpleados>> getAllManagers(@RequestParam Boolean managersActive)
+            throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -311,7 +314,7 @@ public class EmpleadosController {
         log.info(LOG_INFO + " get all managers", userLoggedIn, RequestMethod.GET);
 
         try {
-            List<EmEmpleados> managers = empleadosService.getAllManager();
+            List<EmEmpleados> managers = empleadosService.getAllManager(managersActive);
             return  new ResponseEntity<>(managers,httpStatus);
 
         } catch (Exception e) {
@@ -321,6 +324,71 @@ public class EmpleadosController {
             log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
         }
     }
+
+    /**
+     *Método que obtiene una lista de booleanos para indicar si el manager tiene el rol de manager asignado
+     * @param idCiaManagers lista de los idCia de los empleados que se supone que son managers
+     * @return devuelve una lista de booleanos indicando con true que tienen el rol de manager asignado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @PostMapping(value = "/empleados/managerHaveManagerRole",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Boolean>> getIfManagersHaveManagerRole(@RequestBody List<Integer> idCiaManagers)
+            throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get if empleado has manager role", userLoggedIn, RequestMethod.GET);
+
+        try {
+            List<Boolean> haveManagerRoleList = empleadosService.getIfEmployeesHaveManagerRole(idCiaManagers);
+            return  new ResponseEntity<>(haveManagerRoleList,httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
+
+    /**
+     *Método para obtener el número de empleados asignados a cada manager
+     * @param idCiaManagers lista de los idCia de los empleados que se supone que son managers
+     * @return devuelve una lista de enteros indicando el número de empleados asignados
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @PostMapping(value = "/empleados/empleadosAssigned2Manager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> getEmpleadosAssigned2Manager(@RequestBody List<Integer> idCiaManagers)
+            throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get count empleados assigned to manager", userLoggedIn, RequestMethod.GET);
+
+        try {
+            List<Integer> haveManagerRoleList = empleadosService.getCountEmployeesAssigned2Managers(idCiaManagers);
+            return  new ResponseEntity<>(haveManagerRoleList,httpStatus);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
+        }
+    }
+
 
     /**
      * GET/empleadosDeManager
