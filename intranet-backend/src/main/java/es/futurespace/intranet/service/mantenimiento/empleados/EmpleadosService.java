@@ -24,13 +24,13 @@ public interface EmpleadosService {
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    List<EmEmpleados> getAllManager(Boolean managersActive) throws IntranetException;
+    List<EmEmpleados> getAllManager(Boolean managersActive, Boolean withManagerRole) throws IntranetException;
 
     List<Boolean> getIfEmployeesHaveManagerRole(List<Integer> idCiaManagers);
 
     List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados);
 
-    Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
+    List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
                                                                  List<Integer> idsCiaManagers);

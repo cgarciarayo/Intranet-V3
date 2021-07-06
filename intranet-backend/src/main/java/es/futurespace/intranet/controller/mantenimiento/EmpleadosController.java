@@ -302,7 +302,8 @@ public class EmpleadosController {
      */
     @GetMapping(value = "/empleados/managers",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllManagers(@RequestParam Boolean managersActive)
+    public ResponseEntity<List<EmEmpleados>> getAllManagers(@RequestParam Boolean managersActive,
+                                                            @RequestParam Boolean withManagerRole)
             throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -314,7 +315,7 @@ public class EmpleadosController {
         log.info(LOG_INFO + " get all managers", userLoggedIn, RequestMethod.GET);
 
         try {
-            List<EmEmpleados> managers = empleadosService.getAllManager(managersActive);
+            List<EmEmpleados> managers = empleadosService.getAllManager(managersActive, withManagerRole);
             return  new ResponseEntity<>(managers,httpStatus);
 
         } catch (Exception e) {
@@ -397,7 +398,7 @@ public class EmpleadosController {
      */
     @PostMapping(value = "/empleadosDeManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer,List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager){
+    public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager){
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
@@ -405,7 +406,7 @@ public class EmpleadosController {
                 httpStatus= HttpStatus.UNAUTHORIZED;
                 return new ResponseEntity<>(httpStatus);
             }
-            Map<Integer,List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
+           List<List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
             httpStatus= HttpStatus.OK;
             return new ResponseEntity<>(empleados, httpStatus);
 

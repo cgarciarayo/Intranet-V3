@@ -359,21 +359,23 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * Metodo para obtener todos los managers
      * @param  managersActive Si está a true devuelve solo los managers en activo, si está a false devuelve tambien los
      *                        managers dados de baja que tienen asignados empleados
+     * @param withManagerRole Si está a true solo devuelve los empleados con rol de manager
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<EmEmpleados> getAllManager(Boolean managersActive)  {
+    public List<EmEmpleados> getAllManager(Boolean managersActive, Boolean withManagerRole)  {
         try {
-            List<EmEmpleados> managers;
+            List<EmEmpleados> managers = new ArrayList<>();
 
-            //Se busca primero los empleados activos que son managers de alguien pero no tienen rol de manager
-            managers = empleadosRepository.findEmpleadoWithNoManagerRoleButIsManagerOfEmployees();
-
+            if(Boolean.FALSE.equals(withManagerRole)) {
+                //Se busca primero los empleados activos que son managers de alguien pero no tienen rol de manager
+                managers.addAll(empleadosRepository.findEmpleadoWithNoManagerRoleButIsManagerOfEmployees());
+            }
             if(Boolean.FALSE.equals(managersActive)){
                 //Si esta a false managersActive, se buscan a los empleados dados de baja que figuran como manager de
                 // alguien
                 managers.addAll(empleadosRepository.findEmpleadoTerminatedAndIsManagerOfActiveEmployees());
             }
-            //Despues se busca a los empleados activos que tienen rol de manager managers
+            //Despues se busca a los empleados activos que tienen rol de manager
             managers.addAll(empleadosRepository.findEmpleadosWithIdRol(6));
 
             log.debug("[{}] Managers.size = {}",
@@ -470,17 +472,17 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      *
      */
     @Override
-    public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
+    public List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
         try {
             List<EmEmpleados> empleados;
             List<Integer> idCiaMan=new ArrayList<>();
             List<EmEmpleados> auxManagers;
             //Map to separate the employees for managers
-            Map<Integer, List<EmEmpleados>> mapEmpleados = new TreeMap<>();
+            List<List<EmEmpleados>> mapEmpleados = new ArrayList<>();
             List<EmEmpleados> aux=new ArrayList<>();
 
             if(idCiaManagers.isEmpty()){
-                auxManagers=this.getAllManager(false);
+                auxManagers=this.getAllManager(false, false);
                 for(EmEmpleados e:auxManagers){
                     idCiaMan.add(e.getIdCiaEmpleado());
                 }
@@ -496,7 +498,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                         aux.add(emp);
                     }
                 }
-                mapEmpleados.put(id, aux);
+                mapEmpleados.add(aux);
                 aux= new ArrayList<>();
             }
             return mapEmpleados;
