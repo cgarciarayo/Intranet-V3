@@ -15,9 +15,12 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Date;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 @Service
 public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService {
@@ -26,10 +29,6 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
 
     private static final Logger log = FsLogManager.getLogger(ProbabilidadVentasServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String STRING_DEFAULT_DEBUG = "[{}] {}";
-    private static final String STRING_DEFAULT_ERROR = "[{}] {} : {}";
-    private static final String STRING_DEFAULT_ERROR_LOG = "[{}] - {}";
-
 
     /**
      * Método que obtiene una lista con todos los tipos de proyecto de la Base de Datos
@@ -41,14 +40,11 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
         try {
             ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = ProbabilidadVentasOnStartupCache.getInstance();
             List<CtProbabilidadVentas> ctProbabilidadVentasList = probabilidadVentasOnStartupCache.getAllProbabilidadVentas(soloActivos);
-            log.debug("[{}] ctProbabilidadVentasList.size = {}", userLoggedIn, ctProbabilidadVentasList.size());
-            if(log.isTraceEnabled()){
-                ctProbabilidadVentasList.forEach(e -> log.trace(STRING_DEFAULT_DEBUG, userLoggedIn, e));
-            }
+
             return ctProbabilidadVentasList;
         } catch (Exception e){
-            log.error(STRING_DEFAULT_ERROR, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(STRING_DEFAULT_ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -67,16 +63,17 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
             //validacion
             validateId(userLoggedIn, idProbabilidadVentas);
             CtProbabilidadVentas ctProbabilidadVentas = probabilidadVentasOnStartupCache.getProbabilidadVentasById(idProbabilidadVentas);
-            log.debug("[{}] probabilidad ventas = ", ctProbabilidadVentas);
+
             if(ctProbabilidadVentas == null){
                 log.error("[{}] probabilidad ventas con id[{}] = null. Lanzando {}", userLoggedIn, idProbabilidadVentas,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND);
             }
+
             return ctProbabilidadVentas;
         } catch (Exception e){
-            log.error(STRING_DEFAULT_ERROR, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(STRING_DEFAULT_ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -92,8 +89,10 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
      */
     @Override
     public CtProbabilidadVentas createProbabilidadVentas(String userLoggedIn, CtProbabilidadVentas ctProbabilidadVentas) throws IntranetException {
-            log.debug(STRING_DEFAULT_DEBUG, userLoggedIn, ctProbabilidadVentas);
-            ProbabilidadVentasOnStartupCache probabilidadVentasOnStartUpCache = ProbabilidadVentasOnStartupCache.getInstance();
+
+        ProbabilidadVentasOnStartupCache probabilidadVentasOnStartUpCache = ProbabilidadVentasOnStartupCache.getInstance();
+
+        try {
             //validation of the name given
             Integer probabilidad = ctProbabilidadVentas.getProbabilidad();
             validateProbabilidad(userLoggedIn, probabilidad);
@@ -110,11 +109,20 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
 
             // we save the new type in the repository and reconfigure the cache to have the new type in it
             ctProbabilidadVentas = probabilidadVentasRepository.save(ctProbabilidadVentas);
-            log.debug("[{}] Probabilidad Ventas = {}",userLoggedIn, ctProbabilidadVentas);
+
             probabilidadVentasOnStartUpCache.reconfigure();
 
-            return ctProbabilidadVentas;
+            log.info(LOG_INFO + " - created probabilidad",
+                    userLoggedIn,
+                    RequestMethod.POST);
 
+            return ctProbabilidadVentas;
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
@@ -128,11 +136,13 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
     @Override
     public CtProbabilidadVentas updateProbabilidadVentas(String userLoggedIn, CtProbabilidadVentas ctProbabilidadVentas) throws IntranetException
     {
-            log.debug(STRING_DEFAULT_DEBUG, userLoggedIn, ctProbabilidadVentas);
-            ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = ProbabilidadVentasOnStartupCache.getInstance();
-            Integer idProbabilidadVentas = ctProbabilidadVentas.getIdProbabilidadVentas();
-            Integer probabilidad = ctProbabilidadVentas.getProbabilidad();
-            CtProbabilidadVentas result = probabilidadVentasOnStartupCache.getProbabilidadVentasById(idProbabilidadVentas);
+        ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = ProbabilidadVentasOnStartupCache.getInstance();
+        Integer idProbabilidadVentas = ctProbabilidadVentas.getIdProbabilidadVentas();
+        Integer probabilidad = ctProbabilidadVentas.getProbabilidad();
+        CtProbabilidadVentas result = probabilidadVentasOnStartupCache.getProbabilidadVentasById(idProbabilidadVentas);
+
+        try{
+
             // If the project doesnt exists we throw an exception
             if (result == null) {
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE);
@@ -148,8 +158,6 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
             //Validation of the name
             validateProbabilidad(userLoggedIn, probabilidad);
 
-            log.debug("[{}] Actualizando Probabilidad Ventas con id[{}]", userLoggedIn, ctProbabilidadVentas.getIdProbabilidadVentas());
-
             // We set the id cia of the user who modified this type
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             ctProbabilidadVentas.setIdCiaUsuarioModi(usuarioModificacion);
@@ -159,12 +167,21 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
                     ctProbabilidadVentas.getProbabilidad(),
                     ctProbabilidadVentas.getIdCiaUsuarioModi()
             );
-            log.debug("[{}] Tipo de Proyecto = {}", userLoggedIn, ctProbabilidadVentas);
 
             // We reset the cacha to have the modified
             probabilidadVentasOnStartupCache.reconfigure();
 
+            log.info(LOG_INFO + " - updated probabilidad",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
             return probabilidadVentasOnStartupCache.getProbabilidadVentasById(ctProbabilidadVentas.getIdProbabilidadVentas());
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
@@ -176,16 +193,15 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
      */
     @Override
     public CtProbabilidadVentas bajaProbabilidadVentas(String userLoggedIn, Integer idProbabilidadVentas) throws IntranetException {
-            ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = ProbabilidadVentasOnStartupCache.getInstance();
-            CtProbabilidadVentas ctProbabilidadVentas = probabilidadVentasOnStartupCache.getProbabilidadVentasById(idProbabilidadVentas);
+
+        ProbabilidadVentasOnStartupCache probabilidadVentasOnStartupCache = ProbabilidadVentasOnStartupCache.getInstance();
+        CtProbabilidadVentas ctProbabilidadVentas = probabilidadVentasOnStartupCache.getProbabilidadVentasById(idProbabilidadVentas);
+        try{
             if (ctProbabilidadVentas == null) {
                 log.error("[{}] Intentando dar de baja un Tipo Proyecto con id[{}] no existente. Lanzando {}",
                         userLoggedIn, idProbabilidadVentas, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND);
             }
-            log.debug("[{}] Dando de baja Probabilidad Ventas con id[{}]", userLoggedIn, idProbabilidadVentas);
-
-
 
             ctProbabilidadVentas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ctProbabilidadVentas.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
@@ -195,21 +211,31 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
                     ctProbabilidadVentas.getFechaBaja(),
                     ctProbabilidadVentas.getIdCiaUsuarioBaja()
             );
-            log.debug("[{}] probabilidad ventas con id[{}] dada de baja. Usuario_modificacion=[{}]",
-                    userLoggedIn, idProbabilidadVentas, ctProbabilidadVentas.getIdCiaUsuarioModi());
+
             probabilidadVentasOnStartupCache.reconfigure();
 
+            log.info(LOG_INFO + " - discharged probabilidad",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
             return ctProbabilidadVentas;
+        }
+        catch(Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
+
     /**
-     * Método para validar que la nombre de un tipo de proyecto no sea nulo
+     * Método para validar que la probabilidad de un tipo de proyecto no sea nulo
      * @param probabilidad nombre de un tipo de proyecto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre es nulo
      */
     private void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException{
-        log.debug("[{}] Validando probabilidad [{}]",userLoggedIn, probabilidad);
+
         if(probabilidad == null){
             log.error("[{}] El campo probabilidad no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
@@ -222,7 +248,6 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
         }
     }
 
-
     /**
      * Método para validar que el id de un tipo de proyecto no sea nulo
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
@@ -230,7 +255,7 @@ public class ProbabilidadVentasServiceImpl implements ProbabilidadVentasService 
      * @throws IntranetException si el id no existe
      */
     private void validateId(String userLoggedIn, Integer idProbabilidadVentas) throws IntranetException{
-        log.debug("[{}] Validando id [{}]",userLoggedIn, idProbabilidadVentas);
+
         if(idProbabilidadVentas == null || idProbabilidadVentas < 0){
             log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
