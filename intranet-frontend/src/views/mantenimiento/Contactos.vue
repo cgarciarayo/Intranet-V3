@@ -423,7 +423,7 @@ export default {
     },
     deleteContact () {
       contactosService.deleteContact(this.editedItem.idContacto,this.editedItem.cliente.idCliente)
-        .then((response) => {
+        .then(() => {
           this.getContacts()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -435,7 +435,7 @@ export default {
     sendContact () {
       if (this.editedItem.idContacto=== -1) {
         contactosService.addContact(this.editedItem)
-          .then((response) => {
+          .then(() => {
             this.getContacts()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -445,7 +445,7 @@ export default {
           })
       } else {
         contactosService.updateContact(this.editedItem)
-          .then((response) => {
+          .then(() => {
             this.getContacts()
             this.showSuccessMessage(this.$t('lEditAlert'))
           })

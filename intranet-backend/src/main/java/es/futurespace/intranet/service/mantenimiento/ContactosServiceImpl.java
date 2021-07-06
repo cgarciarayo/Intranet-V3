@@ -4,7 +4,6 @@ import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -15,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
+import static es.futurespace.intranet.utils.Constants.*;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con los contactos.
@@ -25,25 +25,26 @@ public class ContactosServiceImpl implements ContactosService {
 
     private static final Logger log = FsLogManager.getLogger(ContactosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    @Autowired
-    private ContactosRepository contactosRepository;
+    private static final String STRING_DEFAULT_ERROR_LENGTH = "[{}] El campo excede el tamaño maximo establecido. Lanzando {}";
 
+    private final  ContactosRepository contactosRepository;
     @Autowired
-    private ClienteRepository clienteRepository;
+    public ContactosServiceImpl(ContactosRepository contactosRepository) {
+        this.contactosRepository = contactosRepository;
+    }
 
     /**
      * Método que obtiene una lista con todos los Contactos de la Base de Datos
      * @return La lista de Contactos
-     * @throws IntranetException en el caso de que se produzca un error o no se encuente el CtContactos
      */
-    public List<CtContactos> getAllContactos() throws IntranetException {
+    public List<CtContactos> getAllContactos(){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getAll Contactos", userLoggedIn);
         try {
             return contactosRepository.findAll();
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -66,8 +67,8 @@ public class ContactosServiceImpl implements ContactosService {
             }
             return contacto.orElseGet(null);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -97,11 +98,10 @@ public class ContactosServiceImpl implements ContactosService {
 
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            CtContactos result = contactosRepository.save(ctContactos);
-            return result;
+            return contactosRepository.save(ctContactos);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -134,8 +134,8 @@ public class ContactosServiceImpl implements ContactosService {
             Optional<CtContactos> contactoReturn = contactosRepository.findById(ctContactos.getIdContacto());
             return contactoReturn.orElseGet(CtContactos::new);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -145,22 +145,22 @@ public class ContactosServiceImpl implements ContactosService {
      * @param idContacto id del contacto al que se quiere dar de baja
      * @param idCliente usuario persistido en sesión (usuario logeado)
      * @throws IntranetException en el caso de que se produzca un error o validacion
-     * @return
      */
     @Transactional
     public int deleteContacto(Integer idContacto, Integer idCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateContacto", userLoggedIn);
-        int numeroBorrados=0;
+        int numeroBorrados;
         try {
-            log.info("[{}] Se va a eliminar definitivamente el contacto con idContacto {} y idCliente {}", userLoggedIn, idContacto, idCliente);
+            log.info("[{}] Se va a eliminar definitivamente el contacto con idContacto {} y idCliente {}",
+                    userLoggedIn, idContacto, idCliente);
             validateIdContacto(idContacto);
             validateIdCliente(idCliente);
             numeroBorrados=contactosRepository.removeContactoByIdAndCliente(idContacto,idCliente);
             contactosRepository.removeContactoByIdAndClienteHistoric(idContacto,idCliente);
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return numeroBorrados;
@@ -181,6 +181,7 @@ public class ContactosServiceImpl implements ContactosService {
         }
 
     }
+
     /**
      *  Metodo para validar los Ids de Cliente asociados al CtContactos
      * @param idCliente - id de CtContactos
@@ -195,6 +196,7 @@ public class ContactosServiceImpl implements ContactosService {
             throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
         }
     }
+
     /**
      *  Metodo para validar los Ids de CtContactos
      * @param ctContactos -  CtContactos
@@ -226,6 +228,7 @@ public class ContactosServiceImpl implements ContactosService {
 
         validateLengthsContacto(ctContactos);
     }
+
     /**
      *  Metodo para validar el tamaño de CtContactos
      * @param ctContactos -  CtContactos
@@ -234,82 +237,71 @@ public class ContactosServiceImpl implements ContactosService {
     private void validateLengthsContacto(CtContactos ctContactos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] validate Length Contacto [{}]",userLoggedIn, ctContactos);
-        if((ctContactos.getNombre() != null)){
-            if((ctContactos.getNombre().length()>30)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getNombre() != null)&&(ctContactos.getNombre().length()>30)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getApellido1() != null)){
-            if((ctContactos.getApellido1().length()>60)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getApellido1() != null)&&(ctContactos.getApellido1().length()>60)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getApellido2() != null)){
-            if((ctContactos.getApellido2().length()>60)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getApellido2() != null)&&(ctContactos.getApellido2().length()>60)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getEmail() != null)){
-            if((ctContactos.getEmail().length()>40)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getEmail() != null)&&(ctContactos.getEmail().length()>40)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getDepartamento() != null)){
-            if((ctContactos.getDepartamento().length()>25)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getDepartamento() != null)&&(ctContactos.getDepartamento().length()>25)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getTelefono1() != null)){
-            if((ctContactos.getTelefono1().length()>12)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getTelefono1() != null)&&(ctContactos.getTelefono1().length()>12)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getTelefono2() != null)){
-            if((ctContactos.getTelefono2().length()>12)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getTelefono2() != null)&&(ctContactos.getTelefono2().length()>12)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getCargo() != null)){
-            if((ctContactos.getCargo().length()>100)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getCargo() != null)&&(ctContactos.getCargo().length()>100)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getDireccion() != null)){
-            if((ctContactos.getDireccion().length()>40)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getDireccion() != null)&&(ctContactos.getDireccion().length()>40)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getLocalidad() != null)){
-            if((ctContactos.getLocalidad().length()>30)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getLocalidad() != null)&&(ctContactos.getLocalidad().length()>30)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
-        if((ctContactos.getCodigoPostal() != null)){
-            if((ctContactos.getCodigoPostal().length()>5)) {
-                log.error("[{}] El campo excede el tamaño maximo establecido. Lanzando {}", userLoggedIn,
+        if((ctContactos.getCodigoPostal() != null)&&(ctContactos.getCodigoPostal().length()>5)){
+            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-            }
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
         }
     }
 
