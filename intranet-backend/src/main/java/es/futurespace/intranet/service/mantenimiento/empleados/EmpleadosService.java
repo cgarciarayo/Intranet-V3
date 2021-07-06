@@ -24,7 +24,11 @@ public interface EmpleadosService {
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    List<EmEmpleados> getAllManager() throws IntranetException;
+    List<EmEmpleados> getAllManager(Boolean managersActive) throws IntranetException;
+
+    List<Boolean> getIfEmployeesHaveManagerRole(List<Integer> idCiaManagers);
+
+    List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados);
 
     Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 

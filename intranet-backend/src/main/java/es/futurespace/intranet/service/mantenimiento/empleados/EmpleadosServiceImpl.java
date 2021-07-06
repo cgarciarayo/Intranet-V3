@@ -356,19 +356,85 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     * Metodo para obtener todos los managers que tienen algun empleado a su cargo en ese momento
-     * @return empleados manager
+     * Metodo para obtener todos los managers
+     * @param  managersActive Si está a true devuelve solo los managers en activo, si está a false devuelve tambien los
+     *                        managers dados de baja que tienen asignados empleados
+     * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<EmEmpleados> getAllManager()  {
+    public List<EmEmpleados> getAllManager(Boolean managersActive)  {
         try {
-            List<EmEmpleados> managers = empleadosRepository.findManagersWithEmployees();
+            List<EmEmpleados> managers;
+
+            //Se busca primero los empleados activos que son managers de alguien pero no tienen rol de manager
+            managers = empleadosRepository.findEmpleadoWithNoManagerRoleButIsManagerOfEmployees();
+
+            if(Boolean.FALSE.equals(managersActive)){
+                //Si esta a false managersActive, se buscan a los empleados dados de baja que figuran como manager de
+                // alguien
+                managers.addAll(empleadosRepository.findEmpleadoTerminatedAndIsManagerOfActiveEmployees());
+            }
+            //Despues se busca a los empleados activos que tienen rol de manager managers
+            managers.addAll(empleadosRepository.findEmpleadosWithIdRol(6));
+
             log.debug("[{}] Managers.size = {}",
                     SecurityUtils.getCurrentUserLogin(),
                     managers.size());
             if (log.isTraceEnabled()) {
                 managers.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
             }
+
             return managers;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Metodo para obtener si los manager tienen rol de manager o no, solo se comprueban los managers que aparecen en
+     * empleado de manager
+     * @param  idCiaManagers Lista con los idCia de los managers a los que hay que comprobar si tienen el rol de manager
+     * @return lista de booleans que indica con true si tiene el rol
+     */
+    public List<Boolean> getIfEmployeesHaveManagerRole(List<Integer> idCiaManagers){
+        try {
+            List<Boolean> managersActiveList = new ArrayList<>();
+            List<EmEmpleados> managerList = empleadosRepository.findEmpleadosWithIdRol(6);
+            List<Integer> idCiaEmpleados = new ArrayList<>();
+
+            for(EmEmpleados manager:managerList){
+                idCiaEmpleados.add(manager.getIdCiaEmpleado());
+            }
+
+            for (Integer idManager :idCiaManagers
+            ) {
+                managersActiveList.add(idCiaEmpleados.contains(idManager));
+            }
+
+            return managersActiveList;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Metodo para obtener el número de empleados asignados a los managers
+     * @param  empleados Lista con los managers de los que hay que ver el número de empleados asignados
+     * @return lista de enteros que indica el número de empleados
+     */
+    public List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados){
+        try {
+            List<Integer> countEmployees = new ArrayList<>();
+
+            for (Integer idEmpleado :empleados
+            ) {
+                countEmployees.add(empleadosRepository.countEmployeesAssigned2Manager(idEmpleado));
+            }
+
+            return countEmployees;
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
@@ -406,8 +472,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     @Override
     public Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
         try {
-            String user=SecurityUtils.getCurrentUserLogin();
-            validateExistingManager(idCiaManagers,user);
             List<EmEmpleados> empleados;
             List<Integer> idCiaMan=new ArrayList<>();
             List<EmEmpleados> auxManagers;
@@ -416,7 +480,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             List<EmEmpleados> aux=new ArrayList<>();
 
             if(idCiaManagers.isEmpty()){
-                auxManagers=empleadosRepository.findManagersWithEmployees();
+                auxManagers=this.getAllManager(false);
                 for(EmEmpleados e:auxManagers){
                     idCiaMan.add(e.getIdCiaEmpleado());
                 }

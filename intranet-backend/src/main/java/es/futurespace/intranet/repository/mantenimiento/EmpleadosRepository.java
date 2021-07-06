@@ -95,6 +95,22 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
+  //Obtiene una lista con los empleados en activo que no tienen el rol de manager pero que estan asignados como manager
+  //de alguien
+  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE e.idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM "+
+          "EM_EMPLEADOS WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) "+
+          "AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date()) AND e.idCiaEmpleado NOT IN "+
+          "(SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN (6)) "+
+          "ORDER BY e.idCiaEmpleado ASC;", nativeQuery = true)
+  List<EmEmpleados> findEmpleadoWithNoManagerRoleButIsManagerOfEmployees();
+
+  //Obtiene una lista con los empleados dados de baja que están asignados como manager de algún empleado activo
+  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE e.idCiaEmpleado IN (SELECT DISTINCT idCiaManager "+
+          "FROM EM_EMPLEADOS WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL "+
+          "OR fechaBajaCia >= current_date())) AND (fechaBajaCia IS NOT NULL AND fechaBajaCia < current_date())"
+          , nativeQuery = true)
+  List<EmEmpleados> findEmpleadoTerminatedAndIsManagerOfActiveEmployees();
+
   // Obtiene una lista con los empleados activos en un rango de fechas asociados a un manager
   @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND e.fechaAltaCia <= :fechaFin" +
           " AND (e.fechaBajaCia IS NULL OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
@@ -107,6 +123,12 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +
           " ORDER BY e.idCiaManager")
   List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
+
+  // Obtiene el número de empleados asignados a un manager, como parámetro necesita el idCiaEmpleado del empleado que
+  //es manager
+  @Query(value = "SELECT count(e) FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager "+
+          "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date)")
+  Integer countEmployeesAssigned2Manager(@Param("idCiaManager")Integer idCiaManager);
 
   //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -196,12 +218,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= current_date)")
   EmEmpleados findByEmailAndActive(@Param("email") String email);
-
-  @Query(value="SELECT * FROM EM_EMPLEADOS WHERE idCiaEmpleado IN"+
-          "(SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS WHERE idCiaManager IS NOT NULL)"+
-          "AND (fechaBajaCia IS NULL OR (fechaBajaCia IS NOT NULL AND fechaBajaCia >= current_date()))",nativeQuery = true)
-  List<EmEmpleados> findManagersWithEmployees();
-
 
   @Query("SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
           "ORDER BY e.idCiaManager")
