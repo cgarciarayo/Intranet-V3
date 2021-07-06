@@ -189,6 +189,7 @@ const messages = {
     lSector: 'Sector',
     lSeeActive: 'Ver Activas',
     lSeeActives2: "Ver Activos",
+    lSeeActiveManagers: "Ver solo los managers activos",
     lSeeAll: 'Ver Todas',
     lSelectOffice: 'Seleccionar Oficina',
     lSelectRol: 'Seleccione un Rol',
