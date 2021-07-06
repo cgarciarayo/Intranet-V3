@@ -14,6 +14,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -25,10 +27,12 @@ public class ProbabilidadVentasController {
     private static final Logger log = LogManager.getLogger(ProbabilidadVentasController.class);
     private static final String PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME = "Probabilidad Ventas Controller";
 
+    private final ProbabilidadVentasService probabilidadVentasService;
+
     @Autowired
-    private ProbabilidadVentasService probabilidadVentasService;
-
-
+    public ProbabilidadVentasController(ProbabilidadVentasService probabilidadVentasService){
+        this.probabilidadVentasService = probabilidadVentasService;
+    }
 
     /**
      * POST  /probabilidadVentas :Crear una nueva probabilidad de ventas
@@ -45,7 +49,7 @@ public class ProbabilidadVentasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] {} - create probabilidadVentas", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO + " - create probabilidadVentas", userLoggedIn, RequestMethod.POST);
         try{
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
             if(idCiaUserLogged == null){
@@ -63,17 +67,16 @@ public class ProbabilidadVentasController {
             httpStatus = response.getStatusCode();
             return response;
         }catch (Exception e) {
-            // Any other error
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
 
     /**
-     * GET  /probabilidadVentas : Devuelve todas las probabilidades de ventas de la cache <br>
+     * GET  /probabilidadVentas : Devuelve todas las probabilidades de ventas de la caché <br>
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
      * @return ResponseEntity con la lista de todas los probabilidades
      */
@@ -83,13 +86,14 @@ public class ProbabilidadVentasController {
     @ResponseBody
     public List<CtProbabilidadVentas> getAllProbabilidadVentas(@RequestParam boolean filterActive){
         // We measure the execution time of this petition
-        long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - get probabilidadVentas", userLoggedIn, RequestMethod.GET);
+
+        log.info(LOG_INFO + " get probabilidadVentas", userLoggedIn, RequestMethod.GET);
+
         // We call the service that will get us the filtered sell probabilities
         List<CtProbabilidadVentas> results = probabilidadVentasService.getAllProbabilidadVentas(userLoggedIn, filterActive);
-        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis()-startTime);
+
+        log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         return results;
     }
 
@@ -109,7 +113,7 @@ public class ProbabilidadVentasController {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - update probabilidadVentas", userLoggedIn, RequestMethod.PUT);
+        log.info(LOG_INFO + " update probabilidadVentas", userLoggedIn, RequestMethod.PUT);
         try{
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -127,13 +131,11 @@ public class ProbabilidadVentasController {
             httpStatus = response.getStatusCode();
             return response;
         }catch (Exception e) {
-            // Something unexpectd happened
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
-
     }
 
     /**
@@ -149,7 +151,7 @@ public class ProbabilidadVentasController {
     public ResponseEntity<CtProbabilidadVentas> getProbabilidadVentas(@PathVariable Integer idProbabilidadVentas){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info("[{}] {} - get probabilidadVentas", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " get probabilidadVentas", userLoggedIn, RequestMethod.GET);
         try{
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -166,11 +168,10 @@ public class ProbabilidadVentasController {
             httpStatus = response.getStatusCode();
             return response;
         }catch (Exception e) {
-            // Something unexpectd happened
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -187,7 +188,7 @@ public class ProbabilidadVentasController {
     public ResponseEntity<CtProbabilidadVentas> bajaProbabilidadVentas(@PathVariable Integer idProbabilidadVentas){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - delete probabilidadVentas", userLoggedIn, RequestMethod.DELETE);
+        log.info(LOG_INFO + " delete probabilidadVentas", userLoggedIn, RequestMethod.DELETE);
         try{
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -204,15 +205,15 @@ public class ProbabilidadVentasController {
             httpStatus = response.getStatusCode();
             return response;
         }catch (Exception e) {
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
-     * Metodo que maneja la excepcion de IntranetExcepcion, y cambia el httpStatus en funcion de que error de, retornando la respuesta pertinente
+     * Método que maneja la excepción de IntranetExcepcion, y cambia el httpStatus en funcion de que error de, retornando la respuesta pertinente
      * @param e La IntranetExcepcion encontrada
      * @return ResponseEntity con el error que marcaba la intranetException
      */
