@@ -8,7 +8,7 @@
         <v-select
             v-model="managerSelected"
             :items="elementsManager"
-            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido +' - Empleados: '+ item.countEmpleado"
             :menu-props="{ maxHeight: '400' }"
             label="Selecione los managers que desee"
             item-value="idCiaEmpleado"
@@ -17,13 +17,19 @@
         ></v-select>
         <v-btn
             class="ml-2"
-            right
             hide-details
             color="primary"
             @click="searchEmployeesManagerByMap()"
         >{{ $t('bSearch') }}
         </v-btn>
-        <v-spacer></v-spacer>
+
+        <v-checkbox
+            v-model="filterActive"
+            class="ml-2"
+            hide-details
+            :label="$t('lSeeActiveManagers')"
+            @change="toggleFilterCheckbox"
+        ></v-checkbox>
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
         <v-btn
@@ -166,18 +172,43 @@ export default {
       employees: [],
       idCiaEditable: true,
       managers: [],
+      managersWithRol: [],
       rules: validations,
       search: '',
       selected: [],
+      filterActive: true,
     }
   },
   methods: {
     getAllManagerList () {
       this.managerSelected=[]
       this.elementsMap=[]
-      empleadosService.getAllManagers()
+      empleadosService.getAllManagers(this.filterActive)
           .then((response) => {
             this.elementsManager=response.data
+            let idCiaArray = []
+            for (const manager of this.elementsManager){
+              idCiaArray.push(manager.idCiaEmpleado)
+            }
+            empleadosService.getIfManagersHaveManagerRole(idCiaArray).then((response2)=>{
+              let index = 0
+              for(const value of response2.data){
+                this.elementsManager[index].hasRole = value
+                index = index+1
+              }
+            }).catch((error) => {
+              console.log(error)
+            })
+            empleadosService.getCountEmpleadoAssigned2Manager(idCiaArray).then((response2)=>{
+              let index = 0
+              for(const value of response2.data){
+                this.elementsManager[index].countEmpleado = value
+                index = index+1
+              }
+            }).catch((error) => {
+              console.log(error)
+            })
+
           })
           .catch(() => {
             this.showErrorMessage()
@@ -260,6 +291,9 @@ export default {
     },
     toggle (isSelected, select, e) {
       select(!isSelected)
+    },
+    toggleFilterCheckbox () {
+      this.getAllManagerList()
     },
     editItem (item) {
       this.editedIndex = this.employees.indexOf(item)

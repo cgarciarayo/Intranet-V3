@@ -12,6 +12,8 @@ export const empleadosService = {
   exportEmpleadosManager,
   getAllEmpleadosManagerById,
   getAllEmpleadosManager,
+  getIfManagersHaveManagerRole,
+  getCountEmpleadoAssigned2Manager,
 }
 
 // executes the request to get the logged in employee
@@ -54,11 +56,14 @@ function  getAllActiveEmployeesOnDateRange (startDate, endDate) {
     }
   })
 }
-
-function getAllManagers () {
+// executes the request to get all managers
+function getAllManagers (activeManagers) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/managers',
+    params:{
+      managersActive: activeManagers
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -184,6 +189,31 @@ function getAllEmpleadosManager (idManager) {
     url: '/api/empleadosDeManager',
     data:JSON.stringify(idManager),
     //params: {idManager : idManager},
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get if the managers have the manager role
+function getIfManagersHaveManagerRole(idCiaList) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleados/managerHaveManagerRole',
+    data: JSON.stringify(idCiaList),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+// executes the request to get the number of empleados assigned to a manager
+function getCountEmpleadoAssigned2Manager(idCiaList) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleados/empleadosAssigned2Manager',
+    data: JSON.stringify(idCiaList),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
