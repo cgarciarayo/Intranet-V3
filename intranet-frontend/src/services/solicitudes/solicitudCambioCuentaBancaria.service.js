@@ -20,7 +20,6 @@ function retrieveActualAccount (idCiaEmpleado) {
 
 // executes the request to change the account of the employ for a new one
 function updateAccount (newAccount) {
-  console.log(newAccount)
   return AXIOS({
     method: 'post',
     url: '/api/Solicitudes/SolicitudCambioCuentaBancaria/actualizarCuentaBancariaEmpleado',
