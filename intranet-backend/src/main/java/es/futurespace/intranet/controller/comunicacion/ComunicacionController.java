@@ -240,7 +240,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            cmVideosList = comunicacionService.getHomeCoverVideo(userLoggedIn);
+            cmVideosList = comunicacionService.getHomeCoverVideo();
 
             return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
         } catch (Exception e) {

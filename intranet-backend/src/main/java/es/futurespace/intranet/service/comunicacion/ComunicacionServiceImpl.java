@@ -27,7 +27,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     private static final Logger log = LogManager.getLogger(ComunicacionServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-
+    private static final String DOCUMENTS = "CmDocumentos";
+    private static final String VIDEOS = "CmVideos";
 
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
@@ -53,7 +54,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         List <CmDocumentos> listDocumentos = new ArrayList<>();
 
         try{
-            if (vistaOrigen.equals("cmDocumentos")) {
+            if (vistaOrigen.equals(DOCUMENTS)) {
                 listDocumentos = documentosRepository.findAll();
             }
             else if (vistaOrigen.equals("home")) {
@@ -186,13 +187,11 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
 
-    /** REVISAR
+    /**
      * Método para obtener el vídeo que se mostrará en la portada de la pantalla Home
-     * @param userLoggedIn ombre de usuario persistido en sesión
-     * @return vista "home": devuelve una lista con los últimos 3 vídeos publicados.
-     *         vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
+     * @return vista "home": devuelve una lista con el vídeo de portada.
      */
-    public List <CmVideos> getHomeCoverVideo(String userLoggedIn) {
+    public List <CmVideos> getHomeCoverVideo() {
 
         List <CmVideos> listVideos;
 
@@ -201,6 +200,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         } catch (Exception e) {
             log.error ("Error getting home cover video", e);
+
             throw e;
         }
         return listVideos;
@@ -209,7 +209,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     /**
      * Método para obtener la lista de vídeos dependiendo de la vista desde la que se realice la petición
      * @param vistaOrigen vista desde la que se reliza la petición
-     * @return vista "home": devuelve una lista con los últimos 3 vídeos publicados.
+     * @return vista "home": devuelve una lista con los últimos 10 vídeos publicados.
      *         vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
      */
     public List <CmVideos> getAllVideos(String vistaOrigen) {
@@ -217,7 +217,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         List <CmVideos> listVideos = new ArrayList<>();
 
         try{
-            if (vistaOrigen.equals("cmVideos")) {
+            if (vistaOrigen.equals(VIDEOS)) {
                 listVideos = videosRepository.findAll();
             }
             else if (vistaOrigen.equals("home")) {

@@ -13,7 +13,7 @@ public interface ComunicacionService {
 
     List<CmVideos> getAllVideos(String vistaOrigen);
 
-    List<CmVideos> getHomeCoverVideo(String userLoggedIn);
+    List<CmVideos> getHomeCoverVideo();
 
     CmVideos newVideo(CmVideos video, Integer userUidCia, String userLoggedIn) throws IntranetException;
 

@@ -165,21 +165,13 @@ export default {
 
       comunicacionService.getDocuments(originView)
         .then((response) => {
-          console.log(response)
           this.documents = response.data
-        })
-        .catch((error) => {
-          console.log(error)
         })
     },
     getAllOffices() {
       oficinasService.getAllOffices(originView)
           .then((response) => {
-            console.log(response)
             this.offices = response.data
-          })
-          .catch((error) =>{
-            console.log(error)
           })
     },
     parseDate (date) {
@@ -228,8 +220,7 @@ export default {
     },
     newDocument (editedItem) {
       comunicacionService.newDocument(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getDocuments()
           this.$swal({
             icon: 'success',
@@ -237,8 +228,7 @@ export default {
             text: this.$t('lEditAlert')
           })
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.$swal({
             icon: 'error',
             title: this.$t('tErrorAlert'),
@@ -248,8 +238,7 @@ export default {
     },
     updateDocument (editedItem) {
       comunicacionService.updateDocument(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getDocuments()
           this.$swal({
             icon: 'success',
@@ -257,8 +246,7 @@ export default {
             text: this.$t('lEditAlert')
           })
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.$swal({
             icon: 'error',
             title: this.$t('tErrorAlert'),
@@ -270,8 +258,7 @@ export default {
       const idDocumento = item.idDocumento
 
       comunicacionService.deleteDocument(idDocumento)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getDocuments()
           this.$swal({
             icon: 'success',
@@ -279,8 +266,7 @@ export default {
             text: this.$t('lEditAlert')
           })
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.$swal({
             icon: 'error',
             title: this.$t('tErrorAlert'),
