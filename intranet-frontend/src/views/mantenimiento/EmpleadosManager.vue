@@ -7,8 +7,8 @@
       <v-card-title>
         <v-select
             v-model="managerSelected"
-            :items="elementsManager"
-            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido +' - Empleados: '+ item.countEmpleado"
+            :items="managersList"
+            :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido +' - '+ $t('lEmployees') + ': '+ item.countEmpleado"
             :menu-props="{ maxHeight: '400' }"
             label="Selecione los managers que desee"
             item-value="idCiaEmpleado"
@@ -47,9 +47,10 @@
           <v-tab
               v-for="n in menu"
               :key="n.tab"
+              @change="idCiaSelectedManager=n.idCiaEmpleado;
+                        checkIfCanAssingNewEmployee();"
           >
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
-
           </v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
@@ -57,7 +58,17 @@
               v-for="item in empleadosForEachManager"
               :key="item.tab"
           >
-
+            <p></p>
+            <!--Button for open de v-dialog to assign new employee to a manager-->
+            <div class="ma-5" >
+              <v-btn
+                  :disabled="assignEmployeeButtonDisabled"
+                  right
+                  color="primary"
+                  @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
+              >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
+              <v-spacer></v-spacer>
+            </div>
             <v-data-table
                 :headers="headers"
                 :items="item"
@@ -91,7 +102,7 @@
                               <v-select
                                   v-model="editedItem.idCiaManager"
                                   :items="allActiveManagersWithRole"
-                                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido +' - Empleados: '+ item.countEmpleado"
+                                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido +' - '+$t('bEmployees')+': '+ item.countEmpleado"
                                   item-value="idCiaEmpleado"
                                   label="Manager"
                                   type="number"
@@ -125,6 +136,58 @@
             </v-data-table>
           </v-tab-item>
         </v-tabs-items>
+        <!-- Dialog de editar los roles de un empleado-->
+        <v-dialog v-model="dialogAssignEmployee2Manager" persistent max-width="900px">
+
+          <v-card tile>
+            <v-card-title>
+              <span class="headline">{{$t('tAssignEmployees')}}</span></v-card-title>
+            <v-card-text>
+              <v-container>
+                <v-row justify="space-between">
+                  <v-text-field
+                      v-model="assignSearch"
+                      class="mr-6"
+                      append-icon="mdi-magnify"
+                      :label="$t('lFilterCiaCode')"
+                      single-line
+                      hide-details
+                  ></v-text-field>
+                </v-row>
+                <v-row justify="space-between">
+                  <v-col
+                      cols="12"
+                      md="12"
+                  >
+                    <v-data-table
+                        :headers="assignHeaders"
+                        :items="assignElements"
+                        :search="assignSearch"
+                        :loading="this.assignElements.length === 0"
+                        :loading-text="$t('lLoading')"
+                        sort-by="idCiaEmpleado"
+                        show-select
+                        :single-select=false
+                        item-key="idCiaEmpleado"
+                        fixed-header
+                        height="400px"
+                        :hide-default-footer="true"
+                        v-model="selectedEmployees"
+                        disable-pagination
+                    ></v-data-table>
+                  </v-col>
+                </v-row>
+              </v-container>
+            </v-card-text>
+
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn color="secondary" @click="dialogAssignEmployee2Manager = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
+              <v-btn color="primary" @click="saveAssignEmployees()">{{ $t('bSave') }}</v-btn>
+              <v-spacer></v-spacer>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
       </v-card>
     </v-card>
   </div>
@@ -145,13 +208,32 @@ export default {
       downloadLoading: false,
       managerExsist: false,
       tab: null,
-      elementsManager:[],
+      tabItem:null,
+      managersList:[],
       managerSelected:[],
       allActiveManagersWithRole:[],
       managersEdicion:[],
       menu:[],
       empleadosForEachManager:[],
       selectedManager:[],
+      selectedEmployees:[],
+      dialog: false,
+      editedIndex: -1,
+      editedItem: {},
+      employees: [],
+      idCiaEditable: true,
+      managers: [],
+      managersWithRol: [],
+      rules: validations,
+      search: '',
+      selected: [],
+      filterActive: true,
+      dialogAssignEmployee2Manager: false,
+      assignSearch: "",
+      assignElements:[],
+      idCiaSelectedManager:-1,
+      assignEmployeeButtonDisabled: false,
+
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
@@ -165,18 +247,13 @@ export default {
         {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: false, filterable: false, width: '40%'},
         {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
+      assignHeaders: [
+        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '25%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '25%' },
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '25%'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '25%'},
 
-      dialog: false,
-      editedIndex: -1,
-      editedItem: {},
-      employees: [],
-      idCiaEditable: true,
-      managers: [],
-      managersWithRol: [],
-      rules: validations,
-      search: '',
-      selected: [],
-      filterActive: true,
+      ],
     }
   },
   methods: {
@@ -185,24 +262,15 @@ export default {
       this.empleadosForEachManager=[]
       empleadosService.getAllManagers(this.filterActive, false)
           .then((response) => {
-            this.elementsManager=response.data
+            this.managersList=response.data
             let idCiaArray = []
-            for (const manager of this.elementsManager){
+            for (const manager of this.managersList){
               idCiaArray.push(manager.idCiaEmpleado)
             }
-            empleadosService.getIfManagersHaveManagerRole(idCiaArray).then((response2)=>{
-              let index = 0
-              for(const value of response2.data){
-                this.elementsManager[index].hasRole = value
-                index = index+1
-              }
-            }).catch((error) => {
-              console.log(error)
-            })
             empleadosService.getCountEmpleadoAssigned2Manager(idCiaArray).then((response2)=>{
               let index = 0
               for(const value of response2.data){
-                this.elementsManager[index].countEmpleado = value
+                this.managersList[index].countEmpleado = value
                 index = index+1
               }
             }).catch((error) => {
@@ -214,31 +282,67 @@ export default {
           })
     },
     searchEmployeesManagerByMap(){
-        this.managerExsist = true
-        this.menu=[]
+      let managerSelectedAux = []
+      this.managerExsist = true
+      this.empleadosForEachManager = []
+      this.menu=[]
         if(this.managerSelected.length!==0){
-          for(let todos of this.elementsManager){
+          for(let todos of this.managersList){
             for(let manager of this.managerSelected){
               if(todos.idCiaEmpleado===manager){
                 this.menu.push(todos)
+                managerSelectedAux = this.managerSelected
               }
             }
           }
         }
         else{
-          this.menu=this.elementsManager
+          this.menu=this.managersList
+          for(let manager of this.managersList){
+            managerSelectedAux.push(manager.idCiaEmpleado)
+          }
         }
-        empleadosService.getAllEmpleadosManager(this.managerSelected)
+        empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
               this.empleadosForEachManager = response.data
               this.managers=this.managerSelected
               this.managerSelected=[]
+              this.idCiaSelectedManager = managerSelectedAux[this.tab]
+              this.checkIfCanAssingNewEmployee()
             })
-            .catch((error) => {
-              console.log(error)
+            .catch(() => {
               this.showErrorMessage()
             })
+    },
 
+    async saveAssignEmployees(){
+      for(let employee of this.selectedEmployees){
+        console.log(this.idCiaSelectedManager)
+        employee.idCiaManager = this.idCiaSelectedManager
+        await empleadosService.updateEmployee(employee)
+            .catch((e)=>{console.log(e)})
+      }
+      this.dialogAssignEmployee2Manager = false
+      this.selectedEmployees=[]
+      this.assignSearch=''
+      this.getAllManagerList()
+      this.managerSelected=this.managers
+      this.searchEmployeesManagerByMap()
+      this.$swal({
+        icon: 'success',
+        title: this.$t('tOkAlert'),
+        text: this.$t('lEditAlert'),
+      })
+    },
+    getEmployeesCanBeAssigned2Manager(idCiaManager){
+      empleadosService.getEmpleadosCanBeAssigned2Manager(idCiaManager)
+          .then((response) => {
+            this.assignElements = response.data
+            this.dialogAssignEmployee2Manager = true
+          })
+          .catch(() => {
+            this.showErrorMessage()
+          })
     },
     showErrorMessage() {
       this.$swal({
@@ -317,9 +421,7 @@ export default {
           .then(() => {
             this.getAllActiveManagersWithRole()
             this.getAllManagerList()
-            console.log(this.managers)
             this.managerSelected=this.managers
-            console.log(this.managerSelected)
             this.searchEmployeesManagerByMap()
             this.$swal({
               icon: 'success',
@@ -335,6 +437,24 @@ export default {
               text: this.$t('lErrorAlert')
             })
           })
+    },
+    //Check if the manager has manager role and if is active and enable the button for assign new employees
+    checkIfCanAssingNewEmployee(){
+      let managerSelected = this.managersList.find(manager => manager.idCiaEmpleado === this.idCiaSelectedManager)
+
+      //Check if manager is active
+      if(managerSelected.fechaBajaCia != null) {
+        if(new Date(managerSelected.fechaBajaCia).getDate() < new Date().getDate()) {
+          this.assignEmployeeButtonDisabled = false
+          return
+        }
+      }
+      if((managerSelected.authorities.find(role => role.idRol === 6)===undefined)){
+        this.assignEmployeeButtonDisabled=true
+      }
+      else{
+        this.assignEmployeeButtonDisabled=false
+      }
     },
   },
   computed: {

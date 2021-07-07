@@ -64,6 +64,7 @@ const messages = {
     lEmailTemplate: 'E-mail Template',
     lEmailColumn: 'Email Column',
     lEmailRequired:'Required Email',
+    lEmployees: 'Employees',
     lEmployeeCompleteName: 'Employee\'s complete name',
     lEmployeesForManagerFilter: 'Filter from name or code of Manager',
     lEmployeeJoiningDate: 'Joining Date',
@@ -210,6 +211,7 @@ const messages = {
     // ====== TITLES ======
     tActualBankAccount: '',
     tAssignEU: 'Assign Execution Units',
+    tAssignEmployees: 'Assign Employees',
     tAssignRoles: 'Assign Roles',
     tBadUserPass: 'Wrong user or password',
     tConsultaFichajes: 'Worker\'s Signings',
@@ -329,6 +331,7 @@ const messages = {
     bAddOrder:'Add Order',
     bAddValidators:'Add Validators',
     bAddWorkTeam:'Add Work Team',
+    bAssignNewEmployee2Manager:'Assign new employee',
     bCancel: 'Cancel',
     bEdit: 'Edit',
     bLogin: 'Login',

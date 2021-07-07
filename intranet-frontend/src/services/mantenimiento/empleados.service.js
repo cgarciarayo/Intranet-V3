@@ -11,9 +11,10 @@ export const empleadosService = {
   updateEmployee,
   exportEmpleadosManager,
   getAllEmpleadosManagerById,
-  getAllEmpleadosManager,
+  getAllEmpleadosByManager,
   getIfManagersHaveManagerRole,
   getCountEmpleadoAssigned2Manager,
+  getEmpleadosCanBeAssigned2Manager,
 }
 
 // executes the request to get the logged in employee
@@ -58,13 +59,12 @@ function  getAllActiveEmployeesOnDateRange (startDate, endDate) {
 }
 // executes the request to get all managers, if activeManagers is true, then only the non terminated managers are getted
 // if withRole is true, then only managers with manager role are getted
-function getAllManagers (activeManagers, withManagerRole) {
+function getAllManagers (activeManagers) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/managers',
     params:{
       managersActive: activeManagers,
-      withManagerRole: withManagerRole
     },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -185,7 +185,7 @@ function exportEmpleadosManager (idManager) {
   })
 }
 
-function getAllEmpleadosManager (idManager) {
+function getAllEmpleadosByManager (idManager) {
   return AXIOS({
     method: 'post',
     url: '/api/empleadosDeManager',
@@ -210,12 +210,25 @@ function getIfManagersHaveManagerRole(idCiaList) {
     }
   })
 }
-// executes the request to get the number of empleados assigned to a manager
+// executes the request to get the number of employees assigned to a manager
 function getCountEmpleadoAssigned2Manager(idCiaList) {
   return AXIOS({
     method: 'post',
     url: '/api/empleados/empleadosAssigned2Manager',
     data: JSON.stringify(idCiaList),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+//executes a request to get the employees that a manager can assign
+function getEmpleadosCanBeAssigned2Manager(idCiaManager){
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/empleadosManagerCanAssign',
+    params: { idCiaManager : idCiaManager},
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

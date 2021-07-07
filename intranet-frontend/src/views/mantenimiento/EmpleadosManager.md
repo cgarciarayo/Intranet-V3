@@ -26,7 +26,7 @@ Al pulsar sobre el icono de búsqueda, se abrirá una ventana dialog que contien
 | defaultPosition | Elemento que recoge la información por defecto del estado de oferta| Object | | {idEstadoOferta: -1, nombre: '', fechaAlta: 0, fechaBaja: null, fechaModi: 0, idCiaUsuarioAlta: '', idCiaUsuarioModi: ''}
 | managerExsist| Booleano que permite la visibilidad de las tbalas con los empleados por manager| Boolean | true/false | false
 |tab| Muestra las diferentes pestañas con los manager por empleados indicados|Objetct ||
-|elementsManager| Elemento que recoge todos los managers actualmente activos | Array|| Vacío
+|managersList| Elemento que recoge todos los managers actualmente activos | Array|| Vacío
 |ManagerSelected|Elemento de todos los managers que escogemos para buscar los empleados relacionados con el |Array||Vacío
 |menu| Lista con todos los id de los managers para buscar los empleados|Array||vacío
 |elementsMap| Mapa con los empleados por manager, dónde la clave el el idCiaManager y el valor el empleado|Mapa||vacío

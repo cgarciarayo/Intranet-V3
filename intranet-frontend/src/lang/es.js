@@ -74,6 +74,7 @@ const messages = {
     lEmailColumn: 'Columna del Email',
     lEmailRequired:'Email Requerido',
     lEmailTemplate: 'Plantilla del E-mail',
+    lEmployees: 'Empleados',
     lEmployeeCompleteName: 'Nombre Completo Empleado',
     lEmployeesForManagerFilter: 'Filtrar por nombre o código de Manager',
     lEmployeeJoiningDate: 'Fecha de Alta',
@@ -221,6 +222,7 @@ const messages = {
     lWorkingScheduleReduced: 'Jornada Reducida',
     // ====== TITLES ======
     tActualBankAccount: 'Cuenta Bancaria Actual',
+    tAssignEmployees: 'Asignar Empleados',
     tAssignEU: 'Asignar Unidades de Ejecución',
     tAssignRoles: 'Asignar Roles',
     tBadUserPass: 'Usuario o contraseña incorrectos',
@@ -343,6 +345,7 @@ const messages = {
     bAddOrder:'Añadir pedido',
     bAddWorkTeam:'Añadir equipo de trabajo',
     bAddValidators:'Añadir Validadores',
+    bAssignNewEmployee2Manager:'Asignar nuevo empleado',
     bCancel: 'Cancelar',
     bEdit: 'Editar',
     bLogin: 'Login',
