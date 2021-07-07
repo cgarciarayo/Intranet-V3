@@ -94,6 +94,16 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
   ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+  //Obtiene una lista con todos los empleados activos que son managers, utilizando como criterio si tienen el rol de
+  // manager o si estan asignados en el idCiaManager de algun empleado activo. Aquellos empleados que se tengan a si
+  // mismos como managers se excluyen de la consulta, se presupone que son registros incorrectos que quedaron alli
+  // durante las pruebas de depuración
+  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE (idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS"+
+          " WHERE idCiaManager IS NOT NULL) AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date()) OR "+
+          "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN (6))) "+
+          "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) AND e.idCiaEmpleado <> e.idCiaManager "+
+          "ORDER BY e.idCiaEmpleado ASC",nativeQuery = true)
+  List<EmEmpleados> findAllActiveManagers();
 
   //Obtiene una lista con los empleados en activo que no tienen el rol de manager pero que estan asignados como manager
   //de alguien
@@ -120,15 +130,21 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers)" +
           " AND e.fechaBajaCia is NULL " +
-          "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" +
+          "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=CURRENT_DATE)" +
           " ORDER BY e.idCiaManager")
   List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
   // Obtiene el número de empleados asignados a un manager, como parámetro necesita el idCiaEmpleado del empleado que
   //es manager
   @Query(value = "SELECT count(e) FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager "+
-          "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date)")
+          "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)")
   Integer countEmployeesAssigned2Manager(@Param("idCiaManager")Integer idCiaManager);
+
+  //Buscar a los empleados activos que pueden ser asignados a un manager a partir de su idCiaManager
+  @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND "+
+          "e.idCiaEmpleado <> :idCiaManager AND " +
+          "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
+  List<EmEmpleados> findActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager);
 
   //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

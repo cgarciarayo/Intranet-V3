@@ -359,30 +359,26 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * Metodo para obtener todos los managers
      * @param  managersActive Si está a true devuelve solo los managers en activo, si está a false devuelve tambien los
      *                        managers dados de baja que tienen asignados empleados
-     * @param withManagerRole Si está a true solo devuelve los empleados con rol de manager
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<EmEmpleados> getAllManager(Boolean managersActive, Boolean withManagerRole)  {
+    public List<EmEmpleados> getAllManager(Boolean managersActive)  {
         try {
             List<EmEmpleados> managers = new ArrayList<>();
 
-            if(Boolean.FALSE.equals(withManagerRole)) {
+            /*if(Boolean.FALSE.equals(withManagerRole)) {
                 //Se busca primero los empleados activos que son managers de alguien pero no tienen rol de manager
                 managers.addAll(empleadosRepository.findEmpleadoWithNoManagerRoleButIsManagerOfEmployees());
-            }
+            }*/
             if(Boolean.FALSE.equals(managersActive)){
                 //Si esta a false managersActive, se buscan a los empleados dados de baja que figuran como manager de
                 // alguien
                 managers.addAll(empleadosRepository.findEmpleadoTerminatedAndIsManagerOfActiveEmployees());
             }
             //Despues se busca a los empleados activos que tienen rol de manager
-            managers.addAll(empleadosRepository.findEmpleadosWithIdRol(6));
+            managers.addAll(empleadosRepository.findAllActiveManagers());
 
-            log.debug("[{}] Managers.size = {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    managers.size());
             if (log.isTraceEnabled()) {
-                managers.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
+                managers.forEach(e -> log.trace(LOG_DEBUG_IN , SecurityUtils.getCurrentUserLogin(), e));
             }
 
             return managers;
@@ -445,6 +441,22 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
+     * Metodo para obtener los empleados activos que no estan asignados a un determinado manager
+     * @param idCiaManager idCia del manager al que no deben tener los empleados
+     * @return empleadosDeManager listado con los empleados del manager
+     */
+    public List<EmEmpleados> getAllActiveEmployeesNotAssigned2ThisManager(Integer idCiaManager){
+        try{
+            List<EmEmpleados> empleadosDeManager = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
+            return empleadosDeManager;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
      * Metodo para obtener los empleados activos en un rango de fechas buscando por su manager
      * @param fechaInicio Date con la fecha de inicio que selecciona el usuario
      * @param fechaFin Date con la fecha de final que selecciona el usuario
@@ -482,7 +494,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             List<EmEmpleados> aux=new ArrayList<>();
 
             if(idCiaManagers.isEmpty()){
-                auxManagers=this.getAllManager(false, false);
+                auxManagers=this.getAllManager(false);
                 for(EmEmpleados e:auxManagers){
                     idCiaMan.add(e.getIdCiaEmpleado());
                 }
