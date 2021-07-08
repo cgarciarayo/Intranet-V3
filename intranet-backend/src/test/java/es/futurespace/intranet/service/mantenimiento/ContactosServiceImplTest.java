@@ -20,6 +20,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
 
@@ -43,7 +44,11 @@ public class ContactosServiceImplTest {
 
     @Before
     public void init(){
+
         MockitoAnnotations.initMocks(this);
+        ReflectionTestUtils.setField(contactosService,
+                "contactosRepository",
+                contactosRepository);
     }
 
     //Create

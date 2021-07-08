@@ -19,6 +19,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -53,6 +54,10 @@ public class TiposActividadServiceImplTest {
     public void init() {
         MockitoAnnotations.initMocks(this);
         PowerMockito.mockStatic(TipoActividadOnStartupCache.class);
+        ReflectionTestUtils.setField(tiposActividadService,
+                "tiposActividadRepository",
+                tiposActividadRepository);
+
     }
 
     /**
