@@ -14,6 +14,7 @@ import org.mockito.*;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -37,6 +38,9 @@ public class ClientesServiceImplTest {
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
+        ReflectionTestUtils.setField(clientesService,
+                "clienteRepository",
+                clientesRepository);
     }
 
     //Create
