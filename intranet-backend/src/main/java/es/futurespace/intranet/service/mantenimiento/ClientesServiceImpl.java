@@ -106,7 +106,6 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public CltClientes updateCliente(CltClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String idCliente = cliente.getIdCliente().toString();
         try {
             // Valida los campos del cliente
             validateCliente(cliente);
@@ -119,10 +118,9 @@ public class ClientesServiceImpl implements ClientesService {
                     cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
 
-            log.info(LOG_INFO + " - updated cliente with idCliente:{}",
+            log.info(LOG_INFO + " - updated cliente ",
                     userLoggedIn,
-                    RequestMethod.POST,
-                    idCliente);
+                    RequestMethod.POST);
 
             return clienteRepository.getOne(cliente.getIdCliente());
         }
