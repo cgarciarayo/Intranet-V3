@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
@@ -7,7 +8,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
-import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
@@ -22,8 +22,14 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
-import java.util.*;
-import static org.mockito.Matchers.*;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
@@ -41,6 +47,9 @@ public class UnidadesEjecucionServiceImplTest {
     public void init() {
         MockitoAnnotations.initMocks(this);
         PowerMockito.mockStatic(UnidadesEjecucionOnStartupCache.class);
+        ReflectionTestUtils.setField(unidadesEjecucionService,
+                "unidadEjecucionRepository",
+                unidadEjecucionRepository);
     }
 
     @Test
