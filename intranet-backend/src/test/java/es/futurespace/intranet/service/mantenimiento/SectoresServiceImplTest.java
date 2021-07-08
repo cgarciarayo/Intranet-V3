@@ -19,6 +19,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,6 +48,9 @@ public class SectoresServiceImplTest {
     public void init(){
         MockitoAnnotations.initMocks(this);
         PowerMockito.mockStatic(SectoresOnStartupCache.class);
+        ReflectionTestUtils.setField(sectoresService,
+                "sectoresRepository",
+                sectoresRepository);
     }
 
     //CREATE
