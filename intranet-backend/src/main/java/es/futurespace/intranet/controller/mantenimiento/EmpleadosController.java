@@ -326,38 +326,6 @@ public class EmpleadosController {
     }
 
     /**
-     *Método que obtiene una lista de booleanos para indicar si el manager tiene el rol de manager asignado
-     * @param idCiaManagers lista de los idCia de los empleados que se supone que son managers
-     * @return devuelve una lista de booleanos indicando con true que tienen el rol de manager asignado
-     * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                           o su sesión ha caducado
-     */
-    @PostMapping(value = "/empleados/managerHaveManagerRole",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Boolean>> getIfManagersHaveManagerRole(@RequestBody List<Integer> idCiaManagers)
-            throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        log.info(LOG_INFO + " get if empleado has manager role", userLoggedIn, RequestMethod.GET);
-
-        try {
-            List<Boolean> haveManagerRoleList = empleadosService.getIfEmployeesHaveManagerRole(idCiaManagers);
-            return  new ResponseEntity<>(haveManagerRoleList,httpStatus);
-
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn,httpStatus);
-        }
-    }
-
-    /**
      *Método para obtener los empleados que se pueden asignar a un manager
      * @param idCiaManager idCia del manager para el que se quiere buscar los empleados que se puede asignar
      * @return devuelve una lista de empleados
@@ -378,7 +346,7 @@ public class EmpleadosController {
         log.info(LOG_INFO + " get employees that a manager can assign", userLoggedIn, RequestMethod.GET);
 
         try {
-            List<EmEmpleados> empleadosList = empleadosService.getAllActiveEmployeesNotAssigned2ThisManager(idCiaManager);
+            List<EmEmpleados> empleadosList = empleadosService.getAllActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
             return  new ResponseEntity<>(empleadosList,httpStatus);
 
         } catch (Exception e) {

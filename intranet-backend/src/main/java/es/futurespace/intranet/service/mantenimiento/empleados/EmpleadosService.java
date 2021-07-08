@@ -26,13 +26,11 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllManager(Boolean managersActive) throws IntranetException;
 
-    List<Boolean> getIfEmployeesHaveManagerRole(List<Integer> idCiaManagers);
-
     List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados);
 
     List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
-    List<EmEmpleados> getAllActiveEmployeesNotAssigned2ThisManager(Integer idCiaManager);
+    List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager);
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
                                                                  List<Integer> idsCiaManagers);

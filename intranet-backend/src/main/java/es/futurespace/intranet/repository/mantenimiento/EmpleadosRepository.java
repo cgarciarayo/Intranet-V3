@@ -99,20 +99,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   // mismos como managers se excluyen de la consulta, se presupone que son registros incorrectos que quedaron alli
   // durante las pruebas de depuración
   @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE (idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS"+
-          " WHERE idCiaManager IS NOT NULL) AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date()) OR "+
-          "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN (6))) "+
+          " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR "+
+          "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN (6))) " +
           "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) AND e.idCiaEmpleado <> e.idCiaManager "+
-          "ORDER BY e.idCiaEmpleado ASC",nativeQuery = true)
+          "ORDER BY e.idCiaEmpleado ASC;",nativeQuery = true)
   List<EmEmpleados> findAllActiveManagers();
-
-  //Obtiene una lista con los empleados en activo que no tienen el rol de manager pero que estan asignados como manager
-  //de alguien
-  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE e.idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM "+
-          "EM_EMPLEADOS WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) "+
-          "AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date()) AND e.idCiaEmpleado NOT IN "+
-          "(SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN (6)) "+
-          "ORDER BY e.idCiaEmpleado ASC;", nativeQuery = true)
-  List<EmEmpleados> findEmpleadoWithNoManagerRoleButIsManagerOfEmployees();
 
   //Obtiene una lista con los empleados dados de baja que están asignados como manager de algún empleado activo
   @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE e.idCiaEmpleado IN (SELECT DISTINCT idCiaManager "+
@@ -128,6 +119,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                                            @Param("fechaFin")Date fechaFin,
                                                            @Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
+  //Obtiene solo los idCia de los empleados asignados a un determinado manager
   @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers)" +
           " AND e.fechaBajaCia is NULL " +
           "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=CURRENT_DATE)" +

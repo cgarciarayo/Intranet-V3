@@ -390,35 +390,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
-     * Metodo para obtener si los manager tienen rol de manager o no, solo se comprueban los managers que aparecen en
-     * empleado de manager
-     * @param  idCiaManagers Lista con los idCia de los managers a los que hay que comprobar si tienen el rol de manager
-     * @return lista de booleans que indica con true si tiene el rol
-     */
-    public List<Boolean> getIfEmployeesHaveManagerRole(List<Integer> idCiaManagers){
-        try {
-            List<Boolean> managersActiveList = new ArrayList<>();
-            List<EmEmpleados> managerList = empleadosRepository.findEmpleadosWithIdRol(6);
-            List<Integer> idCiaEmpleados = new ArrayList<>();
-
-            for(EmEmpleados manager:managerList){
-                idCiaEmpleados.add(manager.getIdCiaEmpleado());
-            }
-
-            for (Integer idManager :idCiaManagers
-            ) {
-                managersActiveList.add(idCiaEmpleados.contains(idManager));
-            }
-
-            return managersActiveList;
-        }catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
      * Metodo para obtener el número de empleados asignados a los managers
      * @param  empleados Lista con los managers de los que hay que ver el número de empleados asignados
      * @return lista de enteros que indica el número de empleados
@@ -441,11 +412,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
-     * Metodo para obtener los empleados activos que no estan asignados a un determinado manager
+     * Metodo para obtener los empleados activos que se pueden asignar a un determinado manager, se excluyen a los que
+     * estan dados de baja y al propio manager
      * @param idCiaManager idCia del manager al que no deben tener los empleados
      * @return empleadosDeManager listado con los empleados del manager
      */
-    public List<EmEmpleados> getAllActiveEmployeesNotAssigned2ThisManager(Integer idCiaManager){
+    public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager){
         try{
             List<EmEmpleados> empleadosDeManager = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
             return empleadosDeManager;
@@ -478,10 +450,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
 
     /**
-     * devuelve todos los empleados de los manager seleccionados, y en caso de no seleccionar niguno, de vuelve los empleados de todos los managers activos
-     * @param idCiaManagers lista de los ids de los managers
+     * devuelve todos los empleados de los manager seleccionados, y en caso de no seleccionar niguno, de vuelve
+     * los empleados de todos los managers activos
+     * @param idCiaManagers lista de los ids de los managers, si está vacio devuelve las listas para todos los managers,
+     *                      si el parámetro es null, salta una excepcion
      * @return lista de todos los empleados de esos managers
-     *
+     * @throws IntranetException cuando el pa´rametro de entrada es null
      */
     @Override
     public List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
@@ -493,6 +467,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             List<List<EmEmpleados>> mapEmpleados = new ArrayList<>();
             List<EmEmpleados> aux=new ArrayList<>();
 
+            auxManagers=this.getAllManager(false);
+
+            if(idCiaManagers == null){
+                throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_LIST_NULL);
+            }
             if(idCiaManagers.isEmpty()){
                 auxManagers=this.getAllManager(false);
                 for(EmEmpleados e:auxManagers){
@@ -501,6 +480,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             }
             else{
                 idCiaMan=idCiaManagers;
+            }
+            for (Integer idCia: idCiaMan
+                 ) {
+                if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado()==idCia).findAny().orElse(null)==null)
+                    throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
             }
             empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
             //Carga el Mapa clave (Id- IdCia del manager) valor : (lista de empleados a su cargo)
