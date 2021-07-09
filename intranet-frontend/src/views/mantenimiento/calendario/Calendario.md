@@ -21,11 +21,11 @@ La vista de calendario se compone de varios componentes:
    La selección puede realizarse por rango (click en un dia y arrastrar el puntero manteniendo la pulsación hasta otro dia) o 
     por selección dia (click en el dia a guardar). Si el tipo de dia seleccionado es "Fecha de caducidad" el comportamiento
     de la selección de dias estará fijo en selección de único dia.
- * **Botón Guardar:** Guarda el estado actual de la pantalla llamando al servicio del back. Solo se realizará la operación de
-    guardado en caso de que se hayan realizado modificaciones en los modales o se hayan seleccionado dias de calendario. 
-   Solo se hara operación de guardado de aquellos elementos que hayan sido modificados.
- * **Botón Cancelar:** Devuelve la pantalla a su estado original, es decir, si se habían seleccionado dias o modificado el contenido
-    de los modales, estos volverán a su estado original. No se realiza petición al back para esta operativa.
+ * **Botones Guardar:** Guardan el estado actual del calendario. El superior guarda los cambios realizados en las horas 
+   de jornada y dias de vacaciones, y el inferior guarda los dias seleccionados del calendario. En caso de que no hubiera 
+   modificaciones en ninguno de los formularios, se mostrara un mensaje de alerta.
+ * **Botones Cancelar:** Devuelve cada formulario a su estado original, en el caso del formulario de horas de jornada, restablece
+   los valores que había anteriormente, y en caso del calendario, vacía la lista de los dias seleccionados
  * **Botón Eliminar:** Elimina el evento seleccionado a las fechas seleccionadas. Primero muestra un mensaje de confirmación
     en pantalla indicando el tipo de dia que se va a eliminar de los dias seleccionados. Una vez se pulse el botón Aceptar
     de ese diálogo, se realizará una petición al back para eliminar el tipo de dia indicado de los dias seleccionados 
@@ -68,8 +68,10 @@ de la API https://year-calendar.github.io/
 | changeTypeOfDay | Se ejecuta al cambiar el tipo de dia. Valida que no haya cambios en la pantalla sin guardar antes cambiar el tipo de dia | Objeto de tipo tipoDia |
 | changeCalendarYear | Se ejecuta al cambiar el año del calendario y llama al método para obtener los datos de calendario del año seleccionado | String del año en formato 'yyyy' |
 | selectDays | Se ejecuta cada vez que se realiza una selección del calendario. Valida que este seleccionado el tipo de dia y guarda un objeto de tipo calendario con las fechas seleccionadas | Objeto de tipo event (devuelto por el componente v-year-calendar) |
-| cancelCalendar | Se ejecuta cada vez que se pulsa al botón de Cancelar. Restablece los registros a su valor por defecto |  |
-| saveCalendar | Se ejecuta cada vez que se pulsa al botón de Guardar. Valida los formularios y detecta si ha habido modificaciones y en que registros, si hay modificaciones, hace petición al back para guardar los cambios |  |
+| cancelForm | Se ejecuta cada vez que se pulsa al botón de Cancelar superior. Restablece los registros a su valor por defecto |  |
+| saveForm | Se ejecuta cada vez que se pulsa al botón de Guardar superior. Valida los formularios y detecta si ha habido modificaciones y en que registros, si hay modificaciones, hace petición al back para guardar los cambios |  |
+| cancelCalendar | Se ejecuta cada vez que se pulsa al botón de Cancelar inferior. Restablece los registros a su valor por defecto |  |
+| saveCalendar | Se ejecuta cada vez que se pulsa al botón de Guardar inferior. Detecta si se han seleccionado dias de calendario, si hay dias seleccionados, hace petición al back para guardar los cambios |  |
 | deleteCalendarDialog | Se ejecuta cada vez que se pulsa al botón de Eliminar. Abre un dialogo de confirmación de borrado de dias del calendario |  |
 | deleteCalendar | Se ejecuta cada vez que se pulsa al botón de Aceptar del dialogo de confirmación de borrado de dias del calendario. Realiza petición al back para borrar los dias de calendario seleccionados | Array de objetos de tipo calendario |
 | isDateSelected | Método auxiliar que comprueba si una fecha ha sido seleccionada por el usuario, devuelve true o false | Date |

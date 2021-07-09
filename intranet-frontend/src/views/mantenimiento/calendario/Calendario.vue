@@ -149,6 +149,26 @@
                   </v-form>
                 </v-container>
               </v-row>
+              <v-row justify="end">
+                <v-col md="auto">
+                  <v-btn
+                      class="ma-5"
+                      color="secondary"
+                      @click="cancelForm"
+                  >
+                    {{ $t('bCancel') }}
+                  </v-btn>
+                </v-col>
+                <v-col md="auto">
+                  <v-btn
+                      class="ma-5"
+                      color="primary"
+                      @click="saveForm"
+                  >
+                    {{ $t('bSave') }}
+                  </v-btn>
+                </v-col>
+              </v-row>
               <!-- Leyendas de dias del calendario -->
               <v-row>
                 <v-col class="text-center pa-3" >
@@ -461,18 +481,15 @@ export default {
       }
       this.selectedCalendarItemsList.push(selectedItem)
     },
-    cancelCalendar(){
-      this.selectedCalendarItemsList = []
-
+    cancelForm(){
       this.horasJornadaNormal = this.horasJornadaNormalDefault
       this.horasJornadaIntensiva = this.horasJornadaIntensivaDefault
       this.horasJornadaReducida = this.horasJornadaReducidaDefault
       this.diasVacacionesFuturos = this.diasVacacionesFuturosDefault
 
       this.$refs.form.resetValidation()
-      this.$refs.formSelection.resetValidation()
     },
-    saveCalendar(){
+    saveForm(){
       if(!this.$refs.form.validate()) return
 
       let modified = false
@@ -488,8 +505,27 @@ export default {
       if(this.diasVacacionesFuturos !== this.diasVacacionesFuturosDefault){
         modified = true
       }
+      if(!modified){
+        gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'))
+      }
+      else{
+        gestionarAvisos('success', this.$t('tOkAlert'), "")
+      }
+
+      this.$refs.form.resetValidation();
+    },
+    cancelCalendar(){
+      this.selectedCalendarItemsList = []
+
+      this.$refs.formSelection.resetValidation()
+    },
+    saveCalendar(){
+      if(!this.$refs.formSelection.validate()) return
+
+      let modified = false
+
       if(this.selectedCalendarItemsList.length !==0){
-        calendarioService.saveCalendar()
+        //calendarioService.saveCalendar()
         modified = true
       }
       if(!modified){
