@@ -365,10 +365,6 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         try {
             List<EmEmpleados> managers = new ArrayList<>();
 
-            /*if(Boolean.FALSE.equals(withManagerRole)) {
-                //Se busca primero los empleados activos que son managers de alguien pero no tienen rol de manager
-                managers.addAll(empleadosRepository.findEmpleadoWithNoManagerRoleButIsManagerOfEmployees());
-            }*/
             if(Boolean.FALSE.equals(managersActive)){
                 //Si esta a false managersActive, se buscan a los empleados dados de baja que figuran como manager de
                 // alguien
@@ -483,7 +479,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             }
             for (Integer idCia: idCiaMan
                  ) {
-                if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado()==idCia).findAny().orElse(null)==null)
+                if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null)==null)
                     throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
             }
             empleados=empleadosRepository.findEmpleadoByIdCiaManager(idCiaMan);
