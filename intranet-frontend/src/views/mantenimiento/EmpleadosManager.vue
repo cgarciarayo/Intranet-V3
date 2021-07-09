@@ -104,7 +104,7 @@
               :key="item.tab"
           >
             <p></p>
-            <!--Button for open de v-dialog to assign new employee to a manager-->
+            <!--Button for open de v-dialogEditManager to assign new employee to a manager-->
             <div class="ma-5" >
               <v-row>
                 <span v-if="getFechaBajaCiaManagerById(idCiaSelectedManager)!=null">
@@ -141,7 +141,7 @@
               </template>
 
               <template v-slot:top>
-                <v-dialog v-model="dialog" persistent max-width="30%">
+                <v-dialog v-model="dialogEditManager" persistent max-width="30%">
                   <v-form ref="form">
                     <v-card tile>
                       <v-card-title>
@@ -152,8 +152,8 @@
                             <v-col>
                               <v-select
                                   v-model="editedItem.idCiaManager"
-                                  :items="allActiveManagersWithRole"
-                                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido +' - '+$t('bEmployees')+': '+ item.countEmpleado"
+                                  :items="allAssignableManagers"
+                                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
                                   item-value="idCiaEmpleado"
                                   label="Manager"
                                   type="number"
@@ -171,8 +171,7 @@
                       <v-card-actions>
                         <v-spacer></v-spacer>
                         <v-btn color="secondary"
-                               @click="dialog = false;
-                         $refs.form.reset(); bankAccountNumberIsEmpty = true; decryptedActualBankAccountSliced = ''">{{ $t('bCancel') }}</v-btn>
+                               @click="dialogEditManager = false">{{ $t('bCancel') }}</v-btn>
                         <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                         <v-spacer></v-spacer>
                       </v-card-actions>
@@ -187,50 +186,42 @@
             </v-data-table>
           </v-tab-item>
         </v-tabs-items>
+
         <!-- Dialog to assign employees to a manager-->
-        <v-dialog v-model="dialogAssignEmployee2ManagerActive" persistent max-width="70%">
+        <v-dialog v-model="dialogAssignEmployee2ManagerActive" persistent max-width="80%">
 
           <v-card tile>
             <v-card-title>
-              <span class="headline">{{$t('tAssignEmployees')}}</span></v-card-title>
+              <span class="headline">{{$t('tAssignEmployees')}}</span>
+            </v-card-title>
             <v-card-text>
-              <v-container>
-                <v-row justify="space-between">
-                  <v-text-field
-                      v-model="assignSearch"
-                      class="mr-6"
-                      append-icon="mdi-magnify"
-                      :label="$t('lFilterCiaCode')"
-                      single-line
-                      hide-details
-                  ></v-text-field>
-                </v-row>
-                <v-row justify="space-between">
-                  <v-col
-                      cols="12"
-                      md="12"
-                  >
-                    <v-data-table
-                        :headers="assignHeaders"
-                        :items="assignEmpleados"
-                        :search="assignSearch"
-                        :loading="this.assignEmpleados.length === 0"
-                        :loading-text="$t('lLoading')"
-                        sort-by="idCiaEmpleado"
-                        show-select
-                        :single-select=false
-                        item-key="idCiaEmpleado"
-                        fixed-header
-                        height="60%"
-                        :hide-default-footer="true"
-                        v-model="selectedEmployees"
-                        disable-pagination
-                    ></v-data-table>
-                  </v-col>
-                </v-row>
-              </v-container>
+              <v-text-field
+                  v-model="assignSearch"
+                  class="mr-6"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterCiaCode')"
+                  single-line
+                  hide-details
+              ></v-text-field>
             </v-card-text>
-
+            <v-card-text>
+              <v-data-table
+                  v-model="selectedEmployees"
+                  class="elevation-1"
+                  :headers="assignHeaders"
+                  :items="assignEmpleados"
+                  :search="assignSearch"
+                  :loading="this.assignEmpleados.length === 0"
+                  :loading-text="$t('lLoading')"
+                  sort-by="idCiaEmpleado"
+                  show-select
+                  :single-select=false
+                  item-key="idCiaEmpleado"
+                  height="50%"
+                  :footer-props="footerProps"
+              >
+              </v-data-table>
+            </v-card-text>
             <v-card-actions>
               <v-spacer></v-spacer>
               <v-btn color="secondary" @click="dialogAssignEmployee2ManagerActive = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
@@ -262,13 +253,13 @@ export default {
       tabItem:null,
       managersList:[],
       managerSelected:[],
-      allActiveManagersWithRole:[],
+      allAssignableManagers:[],
       managersEdicion:[],
       menu:[],
       empleadosForEachManager:[],
-      selectedManager:[],
+
       selectedEmployees:[],
-      dialog: false,
+      dialogEditManager: false,
       editedIndex: -1,
       editedItem: {},
       employees: [],
@@ -297,11 +288,13 @@ export default {
         {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       assignHeaders: [
-        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '25%' },
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '25%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '25%'},
-
+        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '16%' },
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '16%'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lCiaCodeManager'), value: 'manager.idCiaEmpleado', align: 'start', sortable: false, filterable: false, width: '10%'},
+        {text: this.$t('lNameManager'), value: 'manager.nombre', align: 'start', sortable: false, filterable: false, width: '16%'},
+        {text: this.$t('lSurnameManager'), value: 'manager.primerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
       ],
     }
   },
@@ -425,7 +418,7 @@ export default {
 
     actionSelection (editedItem) {
       if (this.$refs.form[0].validate()) {
-        this.dialog = false
+        this.dialogEditManager = false
         if (editedItem.idEmpleado != null) {
           this.updateEmployee(editedItem)
         }
@@ -435,17 +428,34 @@ export default {
       select(!isSelected)
     },
     toggleFilterCheckbox () {
+      let i = -1
+      let selectedManagers = JSON.parse(JSON.stringify(this.managerSelected))
+      if(this.managerSelected.length!==0){
+        console.log(this.managerSelected)
+        for(let idCiaEmpleado of selectedManagers){
+          //Check if manager is active
+          if(this.managersList.find(manager =>(manager.idCiaEmpleado == idCiaEmpleado)).fechaBajaCia != null) {
+            if(new Date(idCiaEmpleado).getDate() < new Date().getDate()) {
+              i = this.managerSelected.indexOf(idCiaEmpleado);
+              if ( i !== -1 ) {
+                this.managerSelected.splice( i, 1 );
+              }
+            }
+          }
+        }
+        this.searchEmployeesAssigned2Manager()
+      }
       this.getAllManagerList()
     },
     editItem (item) {
+      this.setAssignableManagersForEmpleado(item)
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.dialog = true
+      this.dialogEditManager = true
     },
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then(() => {
-            this.getAllActiveManagersWithRole()
             this.getAllManagerList()
             this.managerSelected=this.managers
             this.searchEmployeesAssigned2Manager()
@@ -492,6 +502,26 @@ export default {
       let empleado = this.managersList.find(manager => manager.idCiaEmpleado === idCiaManager)
       return empleado.fechaBajaCia
     },
+    setAssignableManagersForEmpleado(empleado){
+      //Copy the content of the array
+      this.allAssignableManagers = JSON.parse(JSON.stringify(this.managersList))
+
+      let i = this.allAssignableManagers.indexOf(this.allAssignableManagers
+          .find(manager => manager.idCiaEmpleado === empleado.idCiaEmpleado));
+
+      if ( i !== -1 ) {
+        this.allAssignableManagers.splice( i, 1 );
+      }
+
+      for(let manager of this.allAssignableManagers){
+        if(manager.authorities.find(role => role.idRol === 6)===undefined){
+          i = this.allAssignableManagers.indexOf(manager)
+          if ( i !== -1 ) {
+            this.allAssignableManagers.splice( i, 1 );
+          }
+        }
+      }
+    }
   },
   computed: {
     itemDialogTitle () {
