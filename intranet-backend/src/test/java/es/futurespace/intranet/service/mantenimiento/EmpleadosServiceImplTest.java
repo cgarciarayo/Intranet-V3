@@ -19,6 +19,7 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 
+import javax.servlet.http.HttpServletResponse;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.LocalDate;
@@ -82,6 +83,71 @@ import static org.mockito.Mockito.when;
             }
 
             //Then
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+
+        @Test
+        public void givenNonExistingManagerWhenExportToExcelThrowException() {
+            //Given
+            List<Integer> idCiaManager =new ArrayList<>();
+            idCiaManager.add(1111);
+
+            when(empleadosRepository.save(any())).thenReturn(null);
+            when(empleadosRepository.getOne(any())).thenReturn(null);
+
+            //When
+            Exception exception = null;
+            try{
+                empleadosService.getEmpleadosIdDeManagerExcelView(idCiaManager, null);
+            } catch (IntranetException e){
+                exception = e;
+            }
+
+            //Then
+            assert exception != null;
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+
+        @Test
+        public void givenNonExistingManagerWhenGetCountEmpleadosThrowException() {
+            //Given
+            List<Integer> idCiaManager =new ArrayList<>();
+            idCiaManager.add(1111);
+
+            when(empleadosRepository.save(any())).thenReturn(null);
+            when(empleadosRepository.getOne(any())).thenReturn(null);
+
+            //When
+            Exception exception = null;
+            try{
+                empleadosService.getCountEmployeesAssigned2Managers(idCiaManager);
+            } catch (IntranetException e){
+                exception = e;
+            }
+
+            //Then
+            assert exception != null;
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+
+        @Test
+        public void givenNonExistingManagerGetEmpleadosCanBeAssigned2ManagerThrowException() {
+            //Given
+            Integer idCiaManager = 1111;
+
+            when(empleadosRepository.save(any())).thenReturn(null);
+            when(empleadosRepository.getOne(any())).thenReturn(null);
+
+            //When
+            Exception exception = null;
+            try{
+                empleadosService.getAllActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
+            } catch (IntranetException e){
+                exception = e;
+            }
+
+            //Then
+            assert exception != null;
             Assert.assertEquals(IntranetException.class, exception.getClass());
         }
 
