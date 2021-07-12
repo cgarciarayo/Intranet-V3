@@ -243,6 +243,7 @@ const messages = {
     tDeleteItem: 'Dar de baja el registro',
     tDocuments: 'Documentos',
     tEditActivity: 'Editar Actividad',
+    tEditCard: 'Editar Tarjeta',
     tEditClient: 'Editar Cliente',
     tEditCommitment: 'Editar Compromiso',
     tEditContact: 'Editar Contacto',
@@ -299,6 +300,7 @@ const messages = {
     tMonthlyIncomeDistribution: 'Distribución Menusal de Ingresos',
     tNewActivity: 'Alta Actividad',
     tNewBankAccount: 'Nueva Cuenta Bancaria',
+    tNewCard: 'Nueva Tarjeta',
     tNewClient: 'Alta Cliente',
     tNewCommitment: 'Alta Compromiso',
     tNewContact: 'Alta Contacto',
@@ -347,6 +349,7 @@ const messages = {
     ttEmailColumn : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
     ttExcelExport: 'Exportar a Excel',
     ttModify: 'Modificar',
+    ttModifyEmployee: 'Modificar empleado',
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
     bAdd: 'Alta',
