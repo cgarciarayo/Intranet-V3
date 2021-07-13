@@ -200,7 +200,7 @@ function getAllEmpleadosByManager (idManager) {
 function getCountEmpleadoAssigned2Manager(idCiaList) {
   return AXIOS({
     method: 'post',
-    url: '/api/empleados/empleadosAssigned2Manager',
+    url: '/api/empleados/countEmpleadosAssigned2Manager',
     data: JSON.stringify(idCiaList),
     headers: {
       'Content-Type': 'application/json',

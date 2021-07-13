@@ -9,7 +9,7 @@
             v-model="managerSelected"
             :items="managersList"
             :item-value="item => item.idCiaEmpleado"
-            label="Managers"
+            :label="$t('lManager')"
             dense clearable chips multiple
         >
           <template v-slot:selection="{item}">
@@ -45,18 +45,28 @@
                 <v-checkbox :input-value="active"></v-checkbox>
               </v-list-item-action>
               <!--This is the object that contain the information, it can be separated in to columns-->
-              <v-list-item-content>
-                <v-list-item-title>
-                  <v-row>
-                  <v-col cols="10">
-                    <span :style=determineTextColor(item)>{{item.idCiaEmpleado}} - {{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}}</span>
-                  </v-col>
-                  <v-col cols="2" >
-                    <span :style=determineTextColor(item)>{{item.countEmpleado}}</span>
-                  </v-col>
-                  </v-row>
-                </v-list-item-title>
-              </v-list-item-content>
+              <v-tooltip top
+              :disabled="determineTooltipText(item)===''">
+                <span>{{determineTooltipText(item)}}</span>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-list-item-content>
+                    <v-list-item-title>
+                      <v-row>
+                        <v-col cols="10">
+                          <span :style=determineTextColor(item)
+                                v-bind="attrs"
+                                v-on="on"
+                          >{{item.idCiaEmpleado}} - {{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}}
+                          </span>
+                        </v-col>
+                        <v-col cols="2" >
+                          <span :style=determineTextColor(item)>{{item.countEmpleado}}</span>
+                        </v-col>
+                      </v-row>
+                    </v-list-item-title>
+                  </v-list-item-content>
+                </template>
+              </v-tooltip>
             </v-list-item>
           </template>
         </v-select>
@@ -87,13 +97,13 @@
         >{{ $t('bExport') }}
         </v-btn>
       </v-card-title>
-      <v-card v-model="managerExsist">
+      <v-card v-model="managerExist">
         <v-tabs v-model="tab">
           <v-tab
               v-for="n in menu"
               :key="n.tab"
               @change="idCiaSelectedManager=n.idCiaEmpleado;
-                        checkIfCanAssingNewEmployee();"
+                        checkIfCanAssignNewEmployee();"
           >
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
           </v-tab>
@@ -248,13 +258,11 @@ export default {
   data() {
     return {
       downloadLoading: false,
-      managerExsist: false,
+      managerExist: false,
       tab: null,
-      tabItem:null,
       managersList:[],
       managerSelected:[],
       allAssignableManagers:[],
-      managersEdicion:[],
       menu:[],
       empleadosForEachManager:[],
 
@@ -264,8 +272,7 @@ export default {
       editedItem: {},
       employees: [],
       idCiaEditable: true,
-      managers: [],
-      managersWithRol: [],
+      managers2Export: [],
       rules: validations,
       filterActive: true,
       dialogAssignEmployee2ManagerActive: false,
@@ -300,8 +307,6 @@ export default {
   },
   methods: {
     getAllManagerList () {
-
-
       empleadosService.getAllManagers(this.filterActive, false)
           .then((response) => {
             this.managersList=response.data
@@ -325,7 +330,7 @@ export default {
     },
     searchEmployeesAssigned2Manager(){
       let managerSelectedAux = []
-      this.managerExsist = true
+      this.managerExist = true
       this.empleadosForEachManager = []
       this.menu=[]
         if(this.managerSelected.length!==0){
@@ -348,10 +353,9 @@ export default {
         empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
               this.empleadosForEachManager = response.data
-              this.managers=this.managerSelected
 
               this.idCiaSelectedManager = managerSelectedAux[this.tab]
-              this.checkIfCanAssingNewEmployee()
+              this.checkIfCanAssignNewEmployee()
             })
             .catch(() => {
               this.showErrorMessage()
@@ -369,7 +373,6 @@ export default {
       this.selectedEmployees=[]
       this.assignSearch=''
       this.getAllManagerList()
-      this.managerSelected=this.managers
       this.searchEmployeesAssigned2Manager()
       this.$swal({
         icon: 'success',
@@ -402,7 +405,16 @@ export default {
       })
     },
     Export(){
-        empleadosService.exportEmpleadosManager(this.managers)
+      if (this.managerSelected.length===0){
+        this.managers2Export= []
+        for(let manager of this.managersList){
+          this.managers2Export.push(manager.idCiaEmpleado)
+        }
+      }else{
+        this.managers2Export = this.managerSelected
+      }
+
+        empleadosService.exportEmpleadosManager(this.managers2Export)
             .then((response) => {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
@@ -431,11 +443,10 @@ export default {
       let i = -1
       let selectedManagers = JSON.parse(JSON.stringify(this.managerSelected))
       if(this.managerSelected.length!==0){
-        console.log(this.managerSelected)
         for(let idCiaEmpleado of selectedManagers){
           //Check if manager is active
-          if(this.managersList.find(manager =>(manager.idCiaEmpleado == idCiaEmpleado)).fechaBajaCia != null) {
-            if(new Date(idCiaEmpleado).getDate() < new Date().getDate()) {
+          if(this.managersList.find(manager =>(manager.idCiaEmpleado === idCiaEmpleado)).fechaBajaCia != null) {
+            if(Date.parse(this.managersList.find(manager =>(manager.idCiaEmpleado === idCiaEmpleado)).fechaBajaCia) < Date.now()) {
               i = this.managerSelected.indexOf(idCiaEmpleado);
               if ( i !== -1 ) {
                 this.managerSelected.splice( i, 1 );
@@ -443,7 +454,12 @@ export default {
             }
           }
         }
-        this.searchEmployeesAssigned2Manager()
+        if(this.managerSelected.length===0){
+          this.empleadosForEachManager = []
+          this.menu = []
+        }else{
+          this.searchEmployeesAssigned2Manager()
+        }
       }
       this.getAllManagerList()
     },
@@ -457,7 +473,6 @@ export default {
       empleadosService.updateEmployee(editedItem)
           .then(() => {
             this.getAllManagerList()
-            this.managerSelected=this.managers
             this.searchEmployeesAssigned2Manager()
             this.$swal({
               icon: 'success',
@@ -474,22 +489,17 @@ export default {
             })
           })
     },
-    checkIfCanAssingNewEmployee(){
+    checkIfCanAssignNewEmployee(){
       let managerSelected = this.managersList.find(manager => manager.idCiaEmpleado === this.idCiaSelectedManager)
 
       //Check if manager is active
       if(managerSelected.fechaBajaCia != null) {
-        if(new Date(managerSelected.fechaBajaCia).getDate() < new Date().getDate()) {
-          this.assignEmployeeButtonDisabled = false
+        if(Date.parse(managerSelected.fechaBajaCia) < Date.now()) {
+          this.assignEmployeeButtonDisabled = true
           return
         }
       }
-      if((managerSelected.authorities.find(role => role.idRol === 6)===undefined)){
-        this.assignEmployeeButtonDisabled=true
-      }
-      else{
-        this.assignEmployeeButtonDisabled=false
-      }
+      this.assignEmployeeButtonDisabled = (managerSelected.authorities.find(role => role.idRol === 6) === undefined);
     },
     determineTextColor(manager){
       if(manager.authorities.find(role => role.idRol === 6)===undefined){
@@ -521,7 +531,26 @@ export default {
           }
         }
       }
-    }
+    },
+    determineTooltipText(empleado){
+      let text = ''
+
+      if(empleado.authorities.find(role => role.idRol === 6)===undefined) {
+        text = text + this.$t('tManagerWithNoRoleTooltip')
+      }
+
+      if(empleado.fechaBajaCia != null) {
+        if(Date.parse(empleado.fechaBajaCia) < Date.now()) {
+
+          text = text + this.$t('tManagerLeaveTooltip')
+        }else{
+          text = text + 'Este empleado aun no se ha dado de baja pero tiene fecha de baja Cia asignada. Es recomendable' +
+              ' revisar sus empleados asignados por si se les debe cambiar el manager antes de que este manager sea dado' +
+              ' de baja. '
+        }
+      }
+      return text
+    },
   },
   computed: {
     itemDialogTitle () {

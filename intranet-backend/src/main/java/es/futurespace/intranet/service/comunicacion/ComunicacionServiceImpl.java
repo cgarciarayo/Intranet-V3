@@ -27,8 +27,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     private static final Logger log = LogManager.getLogger(ComunicacionServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private static final String DOCUMENTS = "CmDocumentos";
-    private static final String VIDEOS = "CmVideos";
+    private static final String DOCUMENTS = "cmDocumentos";
+    private static final String VIDEOS = "cmVideos";
 
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
@@ -56,17 +56,23 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         try{
             if (vistaOrigen.equals(DOCUMENTS)) {
                 listDocumentos = documentosRepository.findAll();
+
+
             }
+
             else if (vistaOrigen.equals("home")) {
                 Integer idOficina = documentosRepository.getIdOficina(oficina);
 
                 listDocumentos = documentosRepository.getAllDocumentsHome(idOficina);
             }
+
+            return listDocumentos;
+
         } catch (Exception e) {
             log.error ("Error getting list of documents for {}", vistaOrigen, e);
             throw e;
         }
-        return listDocumentos;
+
     }
 
     /**

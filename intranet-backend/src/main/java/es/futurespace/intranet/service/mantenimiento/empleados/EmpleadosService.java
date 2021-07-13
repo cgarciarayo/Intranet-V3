@@ -26,16 +26,16 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllManager(Boolean managersActive) throws IntranetException;
 
-    List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados);
+    List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException;
 
     List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
-    List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager);
+    List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
                                                                  List<Integer> idsCiaManagers);
 
-    ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response);
+    ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response) throws IntranetException;
 
     List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException;
 

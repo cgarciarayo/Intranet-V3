@@ -364,9 +364,9 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PostMapping(value = "/empleados/empleadosAssigned2Manager",
+    @PostMapping(value = "/empleados/countEmpleadosAssigned2Manager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getEmpleadosAssigned2Manager(@RequestBody List<Integer> idCiaManagers)
+    public ResponseEntity<List<Integer>> getCountEmpleadosAssigned2Manager(@RequestBody List<Integer> idCiaManagers)
             throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -424,15 +424,42 @@ public class EmpleadosController {
     /**
      * POST/empleadosdeManager/exportarInforme
      * @param idsEmpleadosManager empleados de manager
-     * @return excel con los datos de los empleados que queremos en funcion de los managers
+     * @return excel con los datos de los empleados que queremos en función de los managers
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
      */
 
     @PostMapping(value = "/empleadosDeManager/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@ResponseBody
-    public ModelAndView getEmpleadosIdDeManagerExcelView(@RequestBody List<Integer> idsEmpleadosManager, HttpServletResponse response) {
-        log.debug("REST request to get list  Empleado with Manager id ");
-        return empleadosService.getEmpleadosIdDeManagerExcelView(idsEmpleadosManager,response);
+    public ModelAndView getEmpleadosIdDeManagerExcelView(@RequestBody List<Integer> idsEmpleadosManager,
+                                                         HttpServletResponse response) throws IntranetException{
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ModelAndView modelAndView = new ModelAndView();
+
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info(LOG_INFO + " export employees to excel. Managers list: {}",
+                userLogin, RequestMethod.POST, idsEmpleadosManager);
+
+        try {
+            modelAndView = empleadosService.getEmpleadosIdDeManagerExcelView(idsEmpleadosManager, response);
+            modelAndView.setStatus(httpStatus);
+            return modelAndView;
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            modelAndView.setStatus(httpStatus);
+            return modelAndView;
+        } catch (Exception e) {
+            e.printStackTrace();
+            modelAndView.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+            return modelAndView;
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
 
     }
 

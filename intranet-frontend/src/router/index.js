@@ -37,6 +37,7 @@ import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
+import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 
 Vue.use(VueRouter)
 
@@ -402,9 +403,10 @@ const routes = [
       {
         path: '/intranet/fichaje/tarjetas',
         name: 'tarjetas',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: GestionTarjetas,
+        meta: { requiresAuth: true , title: i18n.t('tGestionTarjetas')}
       }
+
     ]
   }
 ]

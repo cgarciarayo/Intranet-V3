@@ -389,11 +389,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * Metodo para obtener el número de empleados asignados a los managers
      * @param  empleados Lista con los managers de los que hay que ver el número de empleados asignados
      * @return lista de enteros que indica el número de empleados
+     * @throws IntranetException si el id de algún manager no existe
      */
-    public List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados){
+    public List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException{
         try {
+            List<EmEmpleados> auxManagers = this.getAllManager(false);
             List<Integer> countEmployees = new ArrayList<>();
 
+            for (Integer idCia: empleados
+            ) {
+                if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null)==null)
+                    throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
+            }
             for (Integer idEmpleado :empleados
             ) {
                 countEmployees.add(empleadosRepository.countEmployeesAssigned2Manager(idEmpleado));
@@ -412,11 +419,19 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * estan dados de baja y al propio manager
      * @param idCiaManager idCia del manager al que no deben tener los empleados
      * @return empleadosDeManager listado con los empleados del manager
+     * @throws IntranetException si el id de algún manager no existe
      */
-    public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager){
+    public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
+            throws IntranetException {
+        List<EmEmpleados> auxManagers = this.getAllManager(false);
+
+        if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCiaManager))
+                .findAny().orElse(null) == null){
+            throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
+        }
+
         try{
-            List<EmEmpleados> empleadosDeManager = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
-            return empleadosDeManager;
+            return empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
@@ -451,7 +466,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @param idCiaManagers lista de los ids de los managers, si está vacio devuelve las listas para todos los managers,
      *                      si el parámetro es null, salta una excepcion
      * @return lista de todos los empleados de esos managers
-     * @throws IntranetException cuando el pa´rametro de entrada es null
+     * @throws IntranetException cuando el id de alguno de los managers no coincide con ningún manager existente
      */
     @Override
     public List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> idCiaManagers) throws IntranetException {
@@ -506,13 +521,21 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @param idsEmpleadosManager Lista con los IdCia de lo managers que queremos obtener la información
      * @param response respuesta del servidor al crear el excel
      * @return Excel con una lista de los empleados por manager
+     * @throws IntranetException si el id de algún manager no existe
      */
-    public ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response){
+    public ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager,
+                                                         HttpServletResponse response) throws IntranetException{
        try{
            List<Integer> idMan;
            List<EmEmpleados> listaEmpleados;
+           List<EmEmpleados> auxManagers=this.getAllManager(false);
 
            if (!idsEmpleadosManager.isEmpty()) { //Si se ha filtrado por algún manager
+               for (Integer idCia: idsEmpleadosManager
+               ) {
+                   if(auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCia)).findAny().orElse(null)==null)
+                       throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
+               }
                idMan=idsEmpleadosManager;
                listaEmpleados=empleadosRepository.findEmpleadoByIdCiaManager(idsEmpleadosManager);
            }else{ //En el caso de no filtrar por ningún manager, se devuelven todos.
