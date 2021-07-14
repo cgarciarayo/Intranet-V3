@@ -10,7 +10,7 @@
             v-model="search"
             class="mr-6"
             append-icon="mdi-magnify"
-            :label="$t('lFilterCiaCode')"
+            :label="$t('lFilterEUCode')"
             single-line
             hide-details
           ></v-text-field>
@@ -96,7 +96,7 @@
                       v-model="assignSearch"
                       class="mr-6"
                       append-icon="mdi-magnify"
-                      :label="$t('lFilterCiaCode')"
+                      :label="$t('lFilterEUCode')"
                       single-line
                       hide-details
                     ></v-text-field>
@@ -215,13 +215,13 @@ export default {
         nombre: null,
       },
       headers: [
-        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '35%' },
         { text: this.$t('lRoles'), value: 'authorities', align: 'start', sortable: false, filterable: false, width: '35%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       assignHeaders: [
-        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
       ]
     }
