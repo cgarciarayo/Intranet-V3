@@ -259,6 +259,7 @@ const messages = {
     tErrorAlert: 'Error',
     tGestionProyectos:'Proyect Management',
     tGestionProyectosProyecto:'Proyect',
+    tGestionTarjetas: 'Card Management',
     tHolidays: 'Holidays',
     tHolidaysValidation: 'Holidays Validation',
     tInfoAlert: 'Info',
