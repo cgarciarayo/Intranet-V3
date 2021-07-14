@@ -9,7 +9,7 @@
             v-model="managerSelected"
             :items="managersList"
             :item-value="item => item.idCiaEmpleado"
-            :label="$t('lManager')"
+            :label="$t('lManagers')"
             dense clearable chips multiple
         >
           <template v-slot:selection="{item}">
@@ -21,17 +21,14 @@
               <v-list-item-content>
                 <v-list-item-title>
                   <v-row no-gutters align="center">
-                    <v-col
-                        cols=9
-                        style="background-color:white"
-                    offset="1">
-                      <span  style="color:gray">Nombre</span>
+                    <v-col style="background-color:white; min-width:40%; max-width:80%;
+                      margin-left: 70px;text-align: left">
+                      <span style="color:gray"
+                             >Nombre</span>
                     </v-col>
-                    <v-col
-                        cols=2
-                        style="background-color:white"
-                        align="center">
-                      <span  style="color:gray">Empleados</span>
+                    <v-col style="background-color:white; width: 10%">
+                      <span style="color:gray"
+                      >Empleados</span>
                     </v-col>
                   </v-row>
                 </v-list-item-title>
@@ -52,15 +49,18 @@
                   <v-list-item-content>
                     <v-list-item-title>
                       <v-row>
-                        <v-col cols="10">
+                          <v-col style="min-width:40%; max-width:80%; margin-left: 20px;text-align: left">
                           <span :style=determineTextColor(item)
+
                                 v-bind="attrs"
                                 v-on="on"
                           >{{item.idCiaEmpleado}} - {{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}}
                           </span>
-                        </v-col>
-                        <v-col cols="2" >
-                          <span :style=determineTextColor(item)>{{item.countEmpleado}}</span>
+                          </v-col>
+                        <v-col style="width: 10%; margin-left: 25px; background: white">
+                          <span :style=determineTextColor(item)
+
+                          >{{item.countEmpleado}}</span>
                         </v-col>
                       </v-row>
                     </v-list-item-title>
@@ -71,31 +71,37 @@
           </template>
         </v-select>
 
-        <v-btn
-            class="ml-2"
-            hide-details
-            color="primary"
-            @click="searchEmployeesAssigned2Manager()"
-        >{{ $t('bSearch') }}
-        </v-btn>
-
         <v-checkbox
             v-model="filterActive"
             class="ml-2"
             hide-details
-            :label="$t('lSeeActiveManagers')"
+            :label="$t('lSeeActives2')"
+            style="margin: 1%"
             @change="toggleFilterCheckbox"
         ></v-checkbox>
+
         <v-spacer></v-spacer>
         <v-btn
+            class="ml-2"
+            hide-details
+            max-width="5%"
+            color="primary"
+            @click="searchEmployeesAssigned2Manager()"
+            style="margin: 1%"
+        >{{$t('bSearch')}}
+        </v-btn>
+
+        <v-btn
             :loading="downloadLoading"
-            right
             append-icon="el-icon-document"
             hide-details
+            style="margin: 1%"
             color="primary"
             @click="Export()"
-        >{{ $t('bExport') }}
+        ><v-icon>mdi-microsoft-excel</v-icon>
         </v-btn>
+
+
       </v-card-title>
       <v-card v-model="managerExist">
         <v-tabs v-model="tab">
@@ -209,7 +215,7 @@
                   v-model="assignSearch"
                   class="mr-6"
                   append-icon="mdi-magnify"
-                  :label="$t('lFilterCiaCode')"
+                  :label="$t('lCode')"
                   single-line
                   hide-details
               ></v-text-field>
@@ -295,11 +301,11 @@ export default {
         {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       assignHeaders: [
-        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '10%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '10%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '16%' },
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '16%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
-        {text: this.$t('lCiaCodeManager'), value: 'manager.idCiaEmpleado', align: 'start', sortable: false, filterable: false, width: '10%'},
+        {text: this.$t('lCodeManager'), value: 'manager.idCiaEmpleado', align: 'start', sortable: false, filterable: false, width: '10%'},
         {text: this.$t('lNameManager'), value: 'manager.nombre', align: 'start', sortable: false, filterable: false, width: '16%'},
         {text: this.$t('lSurnameManager'), value: 'manager.primerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
       ],
@@ -320,8 +326,8 @@ export default {
                 this.managersList[index].countEmpleado = value
                 index = index+1
               }
-            }).catch((error) => {
-              console.log(error)
+            }).catch(() => {
+              this.showErrorMessage()
             })
           })
           .catch(() => {
@@ -367,7 +373,7 @@ export default {
         console.log(this.idCiaSelectedManager)
         employee.idCiaManager = this.idCiaSelectedManager
         await empleadosService.updateEmployee(employee)
-            .catch((e)=>{console.log(e)})
+            .catch(()=>{this.showErrorMessage()})
       }
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees=[]
@@ -480,13 +486,8 @@ export default {
               text: this.$t('lEditAlert'),
             })
           })
-          .catch((error) => {
-            console.log(error)
-            this.$swal({
-              icon: 'error',
-              title: this.$t('tErrorAlert'),
-              text: this.$t('lErrorAlert')
-            })
+          .catch(() => {
+            this.showErrorMessage()
           })
     },
     checkIfCanAssignNewEmployee(){
