@@ -4,7 +4,7 @@
       <v-col>
         <h1 class="pl-6 py-3">
           <a style="text-decoration-line: initial;"
-             href="http://comunicaciones.futurespace.es/"
+             href="http://comunicacionesprueba.futurespace.es/"
              target="_blank"><span class="t1">Future</span><span class="t2"> Comunica</span></a>
         </h1>
       </v-col>
@@ -12,7 +12,7 @@
       <v-col class="text-right" id="explore">
         <h3 class="pa-6">
           <a style="text-decoration-line: initial;"
-             href="http://comunicaciones.futurespace.es/"
+             href="http://comunicacionesprueba.futurespace.es/"
              target="_blank"><span class="t2">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
