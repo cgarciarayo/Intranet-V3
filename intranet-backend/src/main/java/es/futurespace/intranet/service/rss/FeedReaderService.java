@@ -37,6 +37,7 @@ public class FeedReaderService {
     private static final Pattern patternImg = Pattern.compile("src=\"(http(s)?://.*?.futurespace.es.*?/.*?)\"");
     private static final Pattern PATTERN_IMG_SIZE = Pattern.compile("size-full");
     private static final Pattern PATTERN_P_IMG = Pattern.compile("<p>.*?<img");
+    private static final Pattern PATTERN_FIGURE_IMG = Pattern.compile("<figure.*?<img");
     private static final Pattern patternImgBlog = Pattern.compile(".*?content=\"(http(s)?://.*?.futurespace.es.*?/.*?)\"");
     private static final Pattern patternImgBlog2 = Pattern.compile(".*?https?:/(?:/[^/]+)+\\.(?:jpg|gif|png)");
     private static final Logger log = FsLogManager.getLogger(FeedReaderService.class);
@@ -168,7 +169,7 @@ public class FeedReaderService {
             BufferedReader br = new BufferedReader(inputStreamReader);
 
             while ((line = br.readLine()) != null) {
-                if (PATTERN_IMG_SIZE.matcher(line).find() || PATTERN_P_IMG.matcher(line).find()) {
+                if (PATTERN_IMG_SIZE.matcher(line).find() || PATTERN_P_IMG.matcher(line).find() || PATTERN_FIGURE_IMG.matcher(line).find()) {
                     return getImgFromContent(line);
                 }
             }
