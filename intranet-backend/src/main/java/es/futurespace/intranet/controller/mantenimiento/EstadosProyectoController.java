@@ -106,8 +106,8 @@ public class EstadosProyectoController {
         log.debug("REST request to update ctEstadosProyecto : {}", userLoggedIn, RequestMethod.PUT);
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.updateEstadosProyecto(estadosProyecto, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("ctEstadosProyecto", estadosProyecto.getIdEstadosProyecto()
-                    .toString())).body(retrievedES);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("ctEstadosProyecto",
+                    estadosProyecto.getIdEstadosProyecto().toString())).body(retrievedES);
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
