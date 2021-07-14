@@ -15,12 +15,14 @@ import java.util.List;
 @Transactional
 public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecucion, Integer> {
 
+	//Devuelve una lista con las unidades de ejecución activas
 	@Query(value = "SELECT p FROM CtUnidadesEjecucion p" +
 			" WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP ) ORDER BY p.nombre ASC")
 	List<CtUnidadesEjecucion> searchActives();
 
 	@Modifying
 	@Transactional
+	//Actualiza la unidad de ejecución con el id que le pasemos
 	@Query(value = "UPDATE CtUnidadesEjecucion ct SET ct.nombre = :nombre," +
 			" ct.idCiaUsuarioModi=:idCiaUsuarioModi,"+
 			" ct.idCiaDirector=:idCiaDirector,"+
@@ -38,11 +40,12 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 	List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(@Param("fechaInicio") Date fechaInicio,
 																	@Param("fechaFin") Date fechaFin);
 
-
+	//Devuelve una lista con los id de las unidades de ejecución asignadas al director que le pasemos
 	@Query(value = "SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +
 			"WHERE ue.idCiaDirector = :idCiaDirector")
 	List<Integer> findIdUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector")Integer idCiaDirector);
 
+	//Devuelve una lista con las unidades de ejecución que estén incluidas en la lista que le pasemos
 	@Query(value="SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idUnidadEjecucion IN(:unidadesEjecucionElegidas)")
 	List<Integer> getUnidadesEjecucionValidas(@Param("unidadesEjecucionElegidas") List<Integer> unidadesEjecucionElegidas);
 

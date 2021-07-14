@@ -391,14 +391,10 @@ tbody tr:nth-of-type(odd) {
 
   font-size: 18px !important;
 }
-.titlefont{
-  font-family: 'Montserrat';
-  font-size: 24px !important;
-  font-weight: 400;
-}
+
 
 .filtro {
-  font-family:'Montserrat' !important;
+  font-family:'Roboto' !important;
   font-size: 15px !important;
 }
 
