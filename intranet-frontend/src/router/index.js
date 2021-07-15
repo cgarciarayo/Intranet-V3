@@ -398,7 +398,7 @@ const routes = [
         path: '/intranet/fichaje/horasTotales',
         name: 'horasTotales',
         component: ConsultaHorasTotales,
-        meta: { requiresAuth: true , title: i18n.t('tConsultaHorasTotales')}
+        meta: { requiresAuth: true , title: i18n.t('tConsultTotalHours')}
       },
       {
         path: '/intranet/fichaje/tarjetas',
