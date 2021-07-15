@@ -10,6 +10,7 @@
             :items="managersList"
             :item-value="item => item.idCiaEmpleado"
             :label="$t('lManagers')"
+            append-icon="mdi-magnify"
             dense clearable chips multiple
         >
           <template v-slot:selection="{item}">
@@ -43,8 +44,8 @@
               </v-list-item-action>
               <!--This is the object that contain the information, it can be separated in to columns-->
               <v-tooltip top
-              :disabled="determineTooltipText(item)===''">
-                <span>{{determineTooltipText(item)}}</span>
+              :disabled="determineTooltipTextForSelect(item)===''">
+                <span>{{ determineTooltipTextForSelect(item) }}</span>
                 <template v-slot:activator="{ on, attrs }">
                   <v-list-item-content>
                     <v-list-item-title>
@@ -81,13 +82,14 @@
         ></v-checkbox>
 
         <v-spacer></v-spacer>
+        <v-spacer></v-spacer>
         <v-btn
             class="ml-2"
             hide-details
-            max-width="5%"
+            width="96px"
             color="primary"
             @click="searchEmployeesAssigned2Manager()"
-            style="margin: 1%"
+
         >{{$t('bSearch')}}
         </v-btn>
 
@@ -95,10 +97,11 @@
             :loading="downloadLoading"
             append-icon="el-icon-document"
             hide-details
-            style="margin: 1%"
+            width="96px"
+            style="margin-left: 1%"
             color="primary"
             @click="Export()"
-        ><v-icon>mdi-microsoft-excel</v-icon>
+        >{{$t('bExport')}}
         </v-btn>
 
 
@@ -120,17 +123,28 @@
               :key="item.tab"
           >
             <p></p>
-            <!--Button for open de v-dialogEditManager to assign new employee to a manager-->
+            <!--Button for open de v-dialog EditManager to assign new employee to a manager-->
+            <span v-if="getFechaBajaCiaManagerById(idCiaSelectedManager)!=null"
+                  style="margin-left: 1%">
+                  {{$t('lEmployeeLeavingDate')}}: {{ getFechaBajaCiaManagerById(idCiaSelectedManager).split('-').reverse().join('/') }}
+            </span>
+
             <div class="ma-5" >
               <v-row>
-                <span v-if="getFechaBajaCiaManagerById(idCiaSelectedManager)!=null">
-                  Fecha baja Cia: {{ getFechaBajaCiaManagerById(idCiaSelectedManager).split('-').reverse().join('/') }}
-                </span>
-
+                <v-text-field
+                    v-model="empleadoSearch"
+                    class="mr-6"
+                    append-icon="mdi-magnify"
+                    :label="$t('lFilterEUCode')"
+                    single-line
+                    hide-details
+                ></v-text-field>
+                <v-spacer></v-spacer>
                 <v-spacer></v-spacer>
                 <v-btn
                     :disabled="assignEmployeeButtonDisabled"
                     right
+                    width="96px"
                     color="primary"
                     @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
                 >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
@@ -139,6 +153,7 @@
             <v-data-table
                 :headers="headers"
                 :items="item"
+                :search="empleadoSearch"
                 sort-by="idCiaEmpleado"
                 :footer-props="footerProps"
             >
@@ -157,11 +172,15 @@
               </template>
 
               <template v-slot:top>
-                <v-dialog v-model="dialogEditManager" persistent max-width="30%">
+                <v-dialog v-model="dialogEditManager" persistent width="fit-content">
                   <v-form ref="form">
                     <v-card tile>
                       <v-card-title>
-                        <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
+                        <v-row>
+                        <span class="headline">{{ itemDialogTitle }}</span>
+                        </v-row>
+                      </v-card-title>
+
                       <v-card-text>
                         <v-container>
                           <v-row>
@@ -178,7 +197,6 @@
                               >
                               </v-select>
                             </v-col>
-                            <v-spacer></v-spacer>
                             <v-spacer></v-spacer>
                           </v-row>
                         </v-container>
@@ -211,14 +229,19 @@
               <span class="headline">{{$t('tAssignEmployees')}}</span>
             </v-card-title>
             <v-card-text>
+              <v-row>
               <v-text-field
                   v-model="assignSearch"
                   class="mr-6"
+                  style="margin-left: 1%"
                   append-icon="mdi-magnify"
-                  :label="$t('lCode')"
+                  :label="$t('lFilterEUCode')"
                   single-line
                   hide-details
               ></v-text-field>
+              <v-spacer></v-spacer>
+              <v-spacer></v-spacer>
+              </v-row>
             </v-card-text>
             <v-card-text>
               <v-data-table
@@ -255,6 +278,7 @@
 <script>
 
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
+import {gestionarErrores} from '@/mixins/gestionAvisos.js'
 import validations from '@/mixins/validations'
 
 
@@ -283,6 +307,7 @@ export default {
       filterActive: true,
       dialogAssignEmployee2ManagerActive: false,
       assignSearch: "",
+      empleadoSearch:"",
       assignEmpleados:[],
       idCiaSelectedManager:-1,
       assignEmployeeButtonDisabled: false,
@@ -326,12 +351,14 @@ export default {
                 this.managersList[index].countEmpleado = value
                 index = index+1
               }
-            }).catch(() => {
-              this.showErrorMessage()
+            }).catch((error) => {
+                gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
           })
-          .catch(() => {
-            this.showErrorMessage()
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     searchEmployeesAssigned2Manager(){
@@ -363,8 +390,9 @@ export default {
               this.idCiaSelectedManager = managerSelectedAux[this.tab]
               this.checkIfCanAssignNewEmployee()
             })
-            .catch(() => {
-              this.showErrorMessage()
+            .catch((error) => {
+              gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
     },
 
@@ -373,7 +401,9 @@ export default {
         console.log(this.idCiaSelectedManager)
         employee.idCiaManager = this.idCiaSelectedManager
         await empleadosService.updateEmployee(employee)
-            .catch(()=>{this.showErrorMessage()})
+            .catch((error) => {
+              gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))})
       }
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees=[]
@@ -392,8 +422,9 @@ export default {
             this.assignEmpleados = response.data
             this.dialogAssignEmployee2ManagerActive = true
           })
-          .catch(() => {
-            this.showErrorMessage()
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     showErrorMessage() {
@@ -429,8 +460,9 @@ export default {
               document.body.appendChild(link);
               link.click();
             })
-            .catch(() => {
-              this.showErrorMessage()
+            .catch((error) => {
+              gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
     },
 
@@ -486,8 +518,9 @@ export default {
               text: this.$t('lEditAlert'),
             })
           })
-          .catch(() => {
-            this.showErrorMessage()
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     checkIfCanAssignNewEmployee(){
@@ -533,7 +566,7 @@ export default {
         }
       }
     },
-    determineTooltipText(empleado){
+    determineTooltipTextForSelect(empleado){
       let text = ''
 
       if(empleado.authorities.find(role => role.idRol === 6)===undefined) {

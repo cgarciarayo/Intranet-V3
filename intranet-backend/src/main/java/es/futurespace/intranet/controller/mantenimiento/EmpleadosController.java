@@ -343,7 +343,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees that a manager can assign", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " get employees that manager with idCia={} can assign", userLoggedIn, RequestMethod.GET, idCiaManager);
 
         try {
             List<EmEmpleados> empleadosList = empleadosService.getAllActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
@@ -375,7 +375,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get count empleados assigned to manager", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " get count empleados assigned to managers with idCia={}", userLoggedIn, RequestMethod.GET,idCiaManagers);
 
         try {
             List<Integer> haveManagerRoleList = empleadosService.getCountEmployeesAssigned2Managers(idCiaManagers);

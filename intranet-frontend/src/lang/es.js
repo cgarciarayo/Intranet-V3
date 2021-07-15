@@ -448,9 +448,9 @@ const messages = {
     e1641:'null hours per week',
     e1642:'null employee joining date',
     e1643:'null company id of employee\'s manager',
-    e1644:'employee not found',
+    e1644:'Empleado no encontrado',
     e1645:'invalid company leaving date', 
-    e1646:'manager without associated employees',
+    e1646:'El manager no tiene empleados asociados',
     e1647:'No se ha podido leer la lista con los managers seleccionados',
     e1648:'El manager seleccionado no se ha podido encontrar en la base de datos',
     // ====== Estados Oferta (1670 - 1679) ====== 
