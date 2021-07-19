@@ -19,6 +19,7 @@ const messages = {
     lAll: 'Todas',
     lAlphaNumeric: 'Valor Numérico o Texto Requerido',
     lArea: 'Area',
+    lAssignAlert:'Asignación completada correctamente',
     lAuthor:'Autor',
     lBadProbability: 'Un porcentaje válido es requerido',
     lBankCode: 'Entidad',

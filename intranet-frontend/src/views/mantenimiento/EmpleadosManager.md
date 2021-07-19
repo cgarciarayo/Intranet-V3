@@ -53,9 +53,10 @@ pantalla.
 | managers2Export | Array con los idCiaEmpleado de los managers seleccionados para exportar sus datos | Array | Números enteros | []
 |filterActive| Booleano asignado al check que indica si se están buscando solo a los managers activos o también a los dados de baja| Boolean | true/false | true
 |dialogAssignEmployee2ManagerActive | Booleano para controlar si el modal con la tabla para asignar empleados a un manager se muestra o no| Boolean | true/false/ false
-|assignSearch| String para almacenar el campo de busqueda de la tabla del modal de asignar | String | Caracteres | Vacío
+|assignSearch| String para almacenar el campo de búsqueda de la tabla del modal de asignar | String | Caracteres | Vacío
+|empleadoSearch| String para almacenar el campo de búsqueda de las tablas con los empleados asignados a cada manager | String | Caracteres | Vacio
 |assignEmpleados| Array con los empleados que se pueden asignar a un manager y que a su vez se muestra en la tabla de asignar nuevos empleados | Array de empleados| Vacio
-|assignEmployeesButtonDisabled| Booleano para controlar si el boton de asignar nuevos empleados está habilitado o no, estando en false está activo| Boolean| true/false |false
+|assignEmployeesButtonDisabled| Booleano para controlar si el botón de asignar nuevos empleados está habilitado o no, estando en false está activo| Boolean| true/false |false
 |idCiaSelectedManager| Entero para almacenar el idCia del manager de la pestaña que está seleccionada| Integer |number|-1 
 ## Methods
 

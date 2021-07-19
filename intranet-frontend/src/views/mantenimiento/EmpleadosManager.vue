@@ -5,73 +5,135 @@
     </div>
     <v-card class="ma-5" tile elevation="4">
       <v-card-title>
-        <v-select
-            v-model="managerSelected"
-            :items="managersList"
-            :item-value="item => item.idCiaEmpleado"
-            :label="$t('lManagers')"
+        <!--Text field for manager selection -->
+        <v-text-field
+            :value="idCiaSelectedManagersList.join(', ')"
+            :label="$t('tSelectEmployee')"
+            type="text"
+            readonly
             append-icon="mdi-magnify"
-            dense clearable chips multiple
+            @click="dialogEmpleadoSelector = true"
         >
-          <template v-slot:selection="{item}">
-            <span>{{item.idCiaEmpleado}} - {{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}}, </span>
-          </template>
-          <template v-slot:prepend-item>
-            <v-list-item
-            >
-              <v-list-item-content>
-                <v-list-item-title>
-                  <v-row no-gutters align="center">
-                    <v-col style="background-color:white; min-width:40%; max-width:80%;
-                      margin-left: 70px;text-align: left">
-                      <span style="color:gray"
-                             >Nombre</span>
-                    </v-col>
-                    <v-col style="background-color:white; width: 10%">
-                      <span style="color:gray"
-                      >Empleados</span>
-                    </v-col>
-                  </v-row>
-                </v-list-item-title>
-              </v-list-item-content>
+        </v-text-field>
+        <!-- Dialog for manager selection-->
+        <v-dialog
+            v-model="dialogEmpleadoSelector"
+            persistent
+            max-width="1000px"
+            hide-overlay
+            transition="dialog-bottom-transition">
+          <div>
+            <v-card>
+              <div class="mt-5 pl-5" v-if=this.pageTitle>
+                <h1>{{this.pageTitle}}</h1>
+              </div>
+              <!-- Card with search filter -->
+              <v-card-title>
+                <v-text-field
+                    v-model="managerSearch"
+                    class="mr-6"
+                    append-icon="mdi-magnify"
+                    :label="$t('lFilter')"
+                    single-line
+                    hide-details
+                ></v-text-field>
+                <v-spacer></v-spacer>
+                <v-spacer></v-spacer>
+              </v-card-title>
+              <!-- Tabla -->
+              <v-container>
+                <v-data-table
+                    v-model="managerSelected"
+                    :headers="selectManagersHeaders"
+                    :items="managersList"
+                    show-select
+                    class="elevation-1"
+                    :search="managerSearch"
+                    :footer-props="footerProps"
+                    item-key="idCiaEmpleado"
+                >
+                  <!--Show Code column-->
+                  <template v-slot:item.idCiaEmpleado="{ item }">
+                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                      <template v-slot:activator="{ on }">
+                        <div :style="determineTextColor(item)" v-on="on">
+                          {{item.idCiaEmpleado}}
+                        </div>
+                      </template>
+                      <span>{{ determineTooltipTextForSelect(item) }}</span>
+                    </v-tooltip>
+                  </template>
+                  <!--Show name column-->
+                  <template v-slot:item.nombre="{ item }">
+                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                      <template v-slot:activator="{ on }">
+                        <div :style="determineTextColor(item)" v-on="on">
+                          {{item.nombre}}
+                        </div>
+                      </template>
+                      <span>{{ determineTooltipTextForSelect(item) }}</span>
+                    </v-tooltip>
+                  </template>
+                  <!--Show surname column-->
+                  <template v-slot:item.primerApellido="{ item }">
+                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                      <template v-slot:activator="{ on }">
+                        <div :style="determineTextColor(item)" v-on="on">
+                          {{item.primerApellido}}
+                        </div>
+                      </template>
+                      <span>{{ determineTooltipTextForSelect(item) }}</span>
+                    </v-tooltip>
+                  </template>
+                  <!--Show second surname column-->
+                  <template v-slot:item.segundoApellido="{ item }">
+                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                      <template v-slot:activator="{ on }">
+                        <div :style="determineTextColor(item)" v-on="on">
+                          {{item.segundoApellido}}
+                        </div>
+                      </template>
+                      <span>{{ determineTooltipTextForSelect(item) }}</span>
+                    </v-tooltip>
+                  </template>
+                  <!--Show leaving date column-->
+                  <template v-slot:item.fechaBajaCia="{ item }">
+                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                      <template v-slot:activator="{ on }">
+                        <div :style="determineTextColor(item)" v-on="on">
+                          {{getDateInCorrectFormat(item.fechaBajaCia)}}
+                        </div>
+                      </template>
+                      <span>{{ determineTooltipTextForSelect(item) }}</span>
+                    </v-tooltip>
+                  </template>
+                  <!-- footer de la tabla-->
+                  <template v-slot:[`footer.page-text`]="props">
+                    {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                  </template>
+                </v-data-table>
+              </v-container>
+              <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn
+                    color="secondary"
+                    @click="cancelSelectManager"
+                >
+                  {{ $t('bCancel') }}
+                </v-btn>
+                <v-btn
+                    color="primary"
+                    @click="confirmSelectedManagers"
+                >
+                  {{ $t('bAccept') }}
+                </v-btn>
+                <v-spacer></v-spacer>
+              </v-card-actions>
+            </v-card>
+          </div>
+        </v-dialog>
 
-            </v-list-item>
-          </template>
-          <template v-slot:item="{ active, item, attrs, on }">
-            <v-list-item v-on="on" v-bind="attrs" #default="{ active }">
-              <v-list-item-action>
-                <v-checkbox :input-value="active"></v-checkbox>
-              </v-list-item-action>
-              <!--This is the object that contain the information, it can be separated in to columns-->
-              <v-tooltip top
-              :disabled="determineTooltipTextForSelect(item)===''">
-                <span>{{ determineTooltipTextForSelect(item) }}</span>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-list-item-content>
-                    <v-list-item-title>
-                      <v-row>
-                          <v-col style="min-width:40%; max-width:80%; margin-left: 20px;text-align: left">
-                          <span :style=determineTextColor(item)
-
-                                v-bind="attrs"
-                                v-on="on"
-                          >{{item.idCiaEmpleado}} - {{ item.nombre }} {{item.primerApellido}} {{item.segundoApellido}}
-                          </span>
-                          </v-col>
-                        <v-col style="width: 10%; margin-left: 25px; background: white">
-                          <span :style=determineTextColor(item)
-
-                          >{{item.countEmpleado}}</span>
-                        </v-col>
-                      </v-row>
-                    </v-list-item-title>
-                  </v-list-item-content>
-                </template>
-              </v-tooltip>
-            </v-list-item>
-          </template>
-        </v-select>
-
+        <!-- Checkbox to show only active managers -->
         <v-checkbox
             v-model="filterActive"
             class="ml-2"
@@ -83,6 +145,8 @@
 
         <v-spacer></v-spacer>
         <v-spacer></v-spacer>
+
+        <!--Button to search employees assigned to selected managers-->
         <v-btn
             class="ml-2"
             hide-details
@@ -92,7 +156,7 @@
 
         >{{$t('bSearch')}}
         </v-btn>
-
+        <!--Button to export data-->
         <v-btn
             :loading="downloadLoading"
             append-icon="el-icon-document"
@@ -103,7 +167,6 @@
             @click="Export()"
         >{{$t('bExport')}}
         </v-btn>
-
 
       </v-card-title>
       <v-card v-model="managerExist">
@@ -125,7 +188,7 @@
             <p></p>
             <!--Button for open de v-dialog EditManager to assign new employee to a manager-->
             <span v-if="getFechaBajaCiaManagerById(idCiaSelectedManager)!=null"
-                  style="margin-left: 1%">
+                  style="margin-left: 5px">
                   {{$t('lEmployeeLeavingDate')}}: {{ getFechaBajaCiaManagerById(idCiaSelectedManager).split('-').reverse().join('/') }}
             </span>
 
@@ -193,7 +256,6 @@
                                   label="Manager"
                                   type="number"
                                   :placeholder="$t('lRequiredPlaceholder')"
-                                  :rules="[rules.required]"
                               >
                               </v-select>
                             </v-col>
@@ -258,7 +320,11 @@
                   item-key="idCiaEmpleado"
                   height="50%"
                   :footer-props="footerProps"
+
               >
+                <template v-slot:[`footer.page-text`]="props">
+                  {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                </template>
               </v-data-table>
             </v-card-text>
             <v-card-actions>
@@ -278,39 +344,70 @@
 <script>
 
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
-import {gestionarErrores} from '@/mixins/gestionAvisos.js'
-import validations from '@/mixins/validations'
-
+import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
+import validations from "@/mixins/validations";
 
 const originView = 'empleadosDeManager'
 export default {
   name: 'empleadosDeManager',
   data() {
     return {
+      // To control dialogs
+      dialogEmpleadoSelector: false,
+      dialogEditManager: false,
+      dialogAssignEmployee2ManagerActive: false,
+
+      // To disable assign button
+      assignEmployeeButtonDisabled: false,
+
+      // List with all managers
+      managersList:[],
+
+      //List with selected managers
+      managerSelected:[],
+
+      //List with managers that can be assigned to a employee
+      allAssignableManagers:[],
+
+      //List with list of employees assigned to a manager
+      empleadosForEachManager:[],
+
+      //List with selected employees in assign modal
+      selectedEmployees:[],
+
+      //To search fields
+      assignSearch: "",
+      empleadoSearch:"",
+      managerSearch:'',
+
+      //To know the idCia of the selected manager tab
+      idCiaSelectedManager:-1,
+
+      //To active the only active managers filter
+      filterActive: true,
+
+      //List with employees that can be assigned to a manager
+      assignEmpleados:[],
+
+      //Rules for select managers field
+      rules: {
+        val: validations
+      },
+
+      //Ids of selected managers
+      idCiaSelectedManagersList:[],
+
       downloadLoading: false,
       managerExist: false,
       tab: null,
-      managersList:[],
-      managerSelected:[],
-      allAssignableManagers:[],
-      menu:[],
-      empleadosForEachManager:[],
 
-      selectedEmployees:[],
-      dialogEditManager: false,
+      menu:[],
+
       editedIndex: -1,
       editedItem: {},
       employees: [],
       idCiaEditable: true,
       managers2Export: [],
-      rules: validations,
-      filterActive: true,
-      dialogAssignEmployee2ManagerActive: false,
-      assignSearch: "",
-      empleadoSearch:"",
-      assignEmpleados:[],
-      idCiaSelectedManager:-1,
-      assignEmployeeButtonDisabled: false,
 
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -334,6 +431,13 @@ export default {
         {text: this.$t('lNameManager'), value: 'manager.nombre', align: 'start', sortable: false, filterable: false, width: '16%'},
         {text: this.$t('lSurnameManager'), value: 'manager.primerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
       ],
+      selectManagersHeaders: [
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '20%'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '20%'},
+        {text: this.$t('lEmployeeLeavingDate'), value: 'fechaBajaCia', align: 'start', sortable: false, filterable: false, width: '20%'},
+        ],
     }
   },
   methods: {
@@ -352,31 +456,35 @@ export default {
                 index = index+1
               }
             }).catch((error) => {
+              console.log(error.response.headers["x-intranetbaseapp-errorkey"])
                 gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
           })
           .catch((error) => {
+            console.log(error.response.headers["x-intranetbaseapp-errorkey"])
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     searchEmployeesAssigned2Manager(){
       let managerSelectedAux = []
+      let i = -1
       this.managerExist = true
       this.empleadosForEachManager = []
       this.menu=[]
-        if(this.managerSelected.length!==0){
-          for(let todos of this.managersList){
-            for(let manager of this.managerSelected){
-              if(todos.idCiaEmpleado===manager){
-                this.menu.push(todos)
-                managerSelectedAux.push(todos.idCiaEmpleado)
 
-              }
+      if(this.idCiaSelectedManagersList.length!==0){
+        for(let todos of this.managersList){
+          for(let manager of this.idCiaSelectedManagersList){
+            if(todos.idCiaEmpleado===manager){
+              this.menu.push(todos)
+              managerSelectedAux.push(todos.idCiaEmpleado)
+
             }
           }
         }
+      }
         else{
           this.menu=this.managersList
           for(let manager of this.managersList){
@@ -398,7 +506,6 @@ export default {
 
     async saveAssignEmployees(){
       for(let employee of this.selectedEmployees){
-        console.log(this.idCiaSelectedManager)
         employee.idCiaManager = this.idCiaSelectedManager
         await empleadosService.updateEmployee(employee)
             .catch((error) => {
@@ -410,11 +517,7 @@ export default {
       this.assignSearch=''
       this.getAllManagerList()
       this.searchEmployeesAssigned2Manager()
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: this.$t('lEditAlert'),
-      })
+      gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'))
     },
     getEmployeesCanBeAssigned2Manager(idCiaManager){
       empleadosService.getEmpleadosCanBeAssigned2Manager(idCiaManager)
@@ -442,13 +545,13 @@ export default {
       })
     },
     Export(){
-      if (this.managerSelected.length===0){
+      if (this.idCiaSelectedManagersList.length===0){
         this.managers2Export= []
         for(let manager of this.managersList){
           this.managers2Export.push(manager.idCiaEmpleado)
         }
       }else{
-        this.managers2Export = this.managerSelected
+        this.managers2Export = this.idCiaSelectedManagersList
       }
 
         empleadosService.exportEmpleadosManager(this.managers2Export)
@@ -479,20 +582,20 @@ export default {
     },
     toggleFilterCheckbox () {
       let i = -1
-      let selectedManagers = JSON.parse(JSON.stringify(this.managerSelected))
-      if(this.managerSelected.length!==0){
+      let selectedManagers = JSON.parse(JSON.stringify(this.idCiaSelectedManagersList))
+      if(this.idCiaSelectedManager.length!==0){
         for(let idCiaEmpleado of selectedManagers){
           //Check if manager is active
           if(this.managersList.find(manager =>(manager.idCiaEmpleado === idCiaEmpleado)).fechaBajaCia != null) {
             if(Date.parse(this.managersList.find(manager =>(manager.idCiaEmpleado === idCiaEmpleado)).fechaBajaCia) < Date.now()) {
-              i = this.managerSelected.indexOf(idCiaEmpleado);
+              i = this.idCiaSelectedManagersList.indexOf(idCiaEmpleado);
               if ( i !== -1 ) {
-                this.managerSelected.splice( i, 1 );
+                this.idCiaSelectedManagersList.splice( i, 1 );
               }
             }
           }
         }
-        if(this.managerSelected.length===0){
+        if(this.idCiaSelectedManagersList.length===0){
           this.empleadosForEachManager = []
           this.menu = []
         }else{
@@ -512,11 +615,7 @@ export default {
           .then(() => {
             this.getAllManagerList()
             this.searchEmployeesAssigned2Manager()
-            this.$swal({
-              icon: 'success',
-              title: this.$t('tOkAlert'),
-              text: this.$t('lEditAlert'),
-            })
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -585,10 +684,34 @@ export default {
       }
       return text
     },
+    confirmSelectedManagers() {
+      this.idCiaSelectedManagersList = []
+      if (this.managerSelected.length !== 0) {
+        for (let manager of this.managerSelected) {
+          this.idCiaSelectedManagersList.push(manager.idCiaEmpleado)
+        }
+      }
+      this.dialogEmpleadoSelector = false
+    },
+    cancelSelectManager(){
+      this.managerSelected=[]
+      if (this.idCiaSelectedManagersList.length !== 0) {
+        for (let idCiaManager of this.idCiaSelectedManagersList) {
+          this.managerSelected.push(this.managersList.find(manager => manager.idCiaEmpleado === idCiaManager))
+        }
+      }
+      this.dialogEmpleadoSelector = false
+    },
+    getDateInCorrectFormat(fecha){
+      if (fecha==null){
+        return null
+      }
+      return fecha.split('-').reverse().join('/')
+    },
   },
   computed: {
     itemDialogTitle () {
-      return this.editedIndex !== -1 ? this.$t('tEditEmployee') : this.$t('tEditEmployee')
+      return this.$t('tEditEmployee')
     },
     pageTitle() {
       return this.$route.meta.title

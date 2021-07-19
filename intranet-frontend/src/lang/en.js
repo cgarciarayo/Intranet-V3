@@ -10,6 +10,7 @@ const messages = {
     lAll: 'All',
     lAlphaNumeric: 'Text or numeric value required',
     lArea: 'Area',
+    lAssignAlert:'Assignment completed correctly',
     lAuthor:'Author',
     lBadProbability: 'A valid percentage is required',
     lBankCode: 'Bank',
