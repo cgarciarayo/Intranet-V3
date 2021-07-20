@@ -96,6 +96,17 @@
                       <span>{{ determineTooltipTextForSelect(item) }}</span>
                     </v-tooltip>
                   </template>
+                  <!--Show number of employees assigned column-->
+                  <template v-slot:item.countEmpleado="{ item }">
+                    <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
+                      <template v-slot:activator="{ on }">
+                        <div :style="determineTextColor(item)" v-on="on">
+                          {{item.countEmpleado}}
+                        </div>
+                      </template>
+                      <span>{{ determineTooltipTextForSelect(item) }}</span>
+                    </v-tooltip>
+                  </template>
                   <!--Show leaving date column-->
                   <template v-slot:item.fechaBajaCia="{ item }">
                     <v-tooltip top :disabled="determineTooltipTextForSelect(item)===''">
@@ -170,7 +181,8 @@
 
       </v-card-title>
       <v-card v-model="managerExist">
-        <v-tabs v-model="tab">
+        <v-tabs v-model="tab" show-arrows>
+          <v-tabs-slider></v-tabs-slider>
           <v-tab
               v-for="n in menu"
               :key="n.tab"
@@ -185,13 +197,6 @@
               v-for="item in empleadosForEachManager"
               :key="item.tab"
           >
-            <p></p>
-            <!--Button for open de v-dialog EditManager to assign new employee to a manager-->
-            <span v-if="getFechaBajaCiaManagerById(idCiaSelectedManager)!=null"
-                  style="margin-left: 5px">
-                  {{$t('lEmployeeLeavingDate')}}: {{ getFechaBajaCiaManagerById(idCiaSelectedManager).split('-').reverse().join('/') }}
-            </span>
-
             <div class="ma-5" >
               <v-row>
                 <v-text-field
@@ -234,6 +239,7 @@
                 </v-tooltip>
               </template>
 
+              <!--Dialog to edit manager of an employee-->
               <template v-slot:top>
                 <v-dialog v-model="dialogEditManager" persistent width="fit-content">
                   <v-form ref="form">
@@ -256,10 +262,11 @@
                                   label="Manager"
                                   type="number"
                                   :placeholder="$t('lRequiredPlaceholder')"
+                                  required
+                                  :rules="[rules.required]"
                               >
                               </v-select>
                             </v-col>
-                            <v-spacer></v-spacer>
                           </v-row>
                         </v-container>
                       </v-card-text>
@@ -267,7 +274,9 @@
                       <v-card-actions>
                         <v-spacer></v-spacer>
                         <v-btn color="secondary"
-                               @click="dialogEditManager = false">{{ $t('bCancel') }}</v-btn>
+                               @click="dialogEditManager = false; $refs.form[0].resetValidation()"
+                        >{{ $t('bCancel') }}
+                        </v-btn>
                         <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                         <v-spacer></v-spacer>
                       </v-card-actions>
@@ -390,30 +399,35 @@ export default {
       assignEmpleados:[],
 
       //Rules for select managers field
-      rules: {
-        val: validations
-      },
+      rules: validations,
 
       //Ids of selected managers
       idCiaSelectedManagersList:[],
 
-      downloadLoading: false,
-      managerExist: false,
+      //Stores the object of the active tab
       tab: null,
 
+      //Stores the object of all tabs
       menu:[],
+
+      //Stores the idCia of selected managers to export
+      managers2Export: [],
+
+      downloadLoading: false,
+      managerExist: false,
 
       editedIndex: -1,
       editedItem: {},
       employees: [],
       idCiaEditable: true,
-      managers2Export: [],
 
+      //Properties of data tables footer's
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
 
+      //Headers of data table for employees assigned to a manager
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%'},
         {text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '20%'},
@@ -432,11 +446,12 @@ export default {
         {text: this.$t('lSurnameManager'), value: 'manager.primerApellido', align: 'start', sortable: false, filterable: false, width: '16%'},
       ],
       selectManagersHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '13%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '17%' },
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '20%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '20%'},
-        {text: this.$t('lEmployeeLeavingDate'), value: 'fechaBajaCia', align: 'start', sortable: false, filterable: false, width: '20%'},
+        {text: this.$t('lEmployees'), value: 'countEmpleado', align: 'start', sortable: false, filterable: false, width: '15%'},
+        {text: this.$t('lEmployeeLeavingDate'), value: 'fechaBajaCia', align: 'start', sortable: false, filterable: false, width: '15%'},
         ],
     }
   },
@@ -460,8 +475,7 @@ export default {
                 gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
-          })
-          .catch((error) => {
+          }).catch((error) => {
             console.log(error.response.headers["x-intranetbaseapp-errorkey"])
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
@@ -469,7 +483,6 @@ export default {
     },
     searchEmployeesAssigned2Manager(){
       let managerSelectedAux = []
-      let i = -1
       this.managerExist = true
       this.empleadosForEachManager = []
       this.menu=[]
@@ -610,11 +623,30 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogEditManager = true
     },
-    updateEmployee (editedItem) {
-      empleadosService.updateEmployee(editedItem)
+    async updateEmployee (editedItem) {
+      let idCiaManager = this.idCiaSelectedManager
+      await empleadosService.updateEmployee(editedItem)
           .then(() => {
-            this.getAllManagerList()
-            this.searchEmployeesAssigned2Manager()
+            let manager = this.managersList.find(manager2 => manager2.idCiaEmpleado === idCiaManager)
+            if (manager.countEmpleado === 1){
+              if(manager.authorities.find(role => role.idRol === 6) === undefined){
+                this.idCiaSelectedManagersList.splice(this.idCiaSelectedManagersList.indexOf(idCiaManager),1)
+                this.cancelSelectManager()
+              }else if(manager.fechaBajaCia != null){
+                if(Date.parse(manager.fechaBajaCia) < Date.now()) {
+                  this.idCiaSelectedManagersList.splice(this.idCiaSelectedManagersList.indexOf(idCiaManager),1)
+                  this.cancelSelectManager()
+
+                }
+              }
+            }
+            if (this.idCiaSelectedManagersList.length===0){
+              this.empleadosForEachManager = []
+              this.menu=[]
+            }else{
+              this.getAllManagerList()
+              this.searchEmployeesAssigned2Manager()
+            }
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
@@ -656,13 +688,26 @@ export default {
         this.allAssignableManagers.splice( i, 1 );
       }
 
-      for(let manager of this.allAssignableManagers){
+      for(let manager of this.managersList){
         if(manager.authorities.find(role => role.idRol === 6)===undefined){
-          i = this.allAssignableManagers.indexOf(manager)
+          i = this.allAssignableManagers.indexOf(
+              this.allAssignableManagers.find(manager3 => manager3.idCiaEmpleado === manager.idCiaEmpleado))
           if ( i !== -1 ) {
             this.allAssignableManagers.splice( i, 1 );
           }
+        }else if(manager.fechaBajaCia !==null){
+          if(Date.parse(manager.fechaBajaCia) < Date.now()){
+            i = this.allAssignableManagers.indexOf(
+                this.allAssignableManagers.find(manager3 => manager3.idCiaEmpleado === manager.idCiaEmpleado))
+            if ( i !== -1 ) {
+              this.allAssignableManagers.splice( i, 1 );
+            }
+          }
         }
+      }
+
+      if (this.allAssignableManagers.find(manager2 => manager2.idCiaEmpleado === empleado.idCiaManager)===undefined){
+        empleado.idCiaManager = null
       }
     },
     determineTooltipTextForSelect(empleado){
