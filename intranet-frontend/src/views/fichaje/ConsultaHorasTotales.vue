@@ -195,6 +195,63 @@
                     <span style="background-color:#0064CB; padding-left:19px; margin-left:5px" ></span>
                   </v-col>
                 </v-row>
+<!--                Diálogo de ayuda con estados-->
+                <v-card
+                    elevation="0"
+                    align="right">
+                  <template>
+                    <div class="text-right">
+                      <v-dialog
+                          v-model="dialogState"
+                          width="500"
+                      >
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-btn
+                              color="primary"
+                              v-bind="attrs"
+                              v-on="on"
+                              class="px-3 ma-3"
+                              right
+                          >
+                            Ayuda estados
+                          </v-btn>
+                        </template>
+
+                        <v-card>
+                          <v-card-title class="text-h6 white">
+                            Descripción del estado
+                          </v-card-title>
+                          <v-card-text>
+                            <v-spacer></v-spacer>
+                            Estado CORRECTO:      El fichaje ha sido correcto.
+                            El cálculo de horas se ha realizado correctamente.
+                            <v-spacer></v-spacer>
+                            Estado INCONGRUENTE:  El fichaje no es correcto, existen dos entradas seguidas sin una desconexión por parte del usuario en medio.
+                            El cálculo de horas se realiza a partir de la segunda entrada sucesiva sin desconexión por parte del usuario.
+                            <v-spacer></v-spacer>
+                            Estado NO VÁLIDO:     El fichaje no es correcto, el empleado no tiene un último registro de desconexión.
+                            El cálculo de horas no se realiza, el resultado es un registro nulo para esa jornada.
+
+                          </v-card-text>
+
+                          <v-divider></v-divider>
+
+                          <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <v-btn
+                                color="primary"
+                                text
+                                @click="dialogState = false"
+                            >
+                              Aceptar
+                            </v-btn>
+                          </v-card-actions>
+                        </v-card>
+                      </v-dialog>
+                    </div>
+                  </template>
+
+                </v-card>
                 <!-- Horas totales -->
                 <v-card
                   elevation="0">
@@ -280,6 +337,8 @@ export default {
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
 
+      // Dialogo de ayuda con estados
+      dialogState: false,
       //Employees selected
       selectedEmpleados: null,
 
