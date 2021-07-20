@@ -366,12 +366,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             List<EmEmpleados> managers = new ArrayList<>();
 
             if(Boolean.FALSE.equals(managersActive)){
-                //Si esta a false managersActive, se buscan a los empleados dados de baja que figuran como manager de
-                // alguien
-                managers.addAll(empleadosRepository.findEmpleadoTerminatedAndIsManagerOfActiveEmployees());
+                managers.addAll(empleadosRepository.findAllManagers());
+            }else{
+                managers.addAll(empleadosRepository.findAllActiveManagers());
             }
-            //Despues se busca a los empleados activos que tienen rol de manager
-            managers.addAll(empleadosRepository.findAllActiveManagers());
 
             if (log.isTraceEnabled()) {
                 managers.forEach(e -> log.trace(LOG_DEBUG_IN , SecurityUtils.getCurrentUserLogin(), e));

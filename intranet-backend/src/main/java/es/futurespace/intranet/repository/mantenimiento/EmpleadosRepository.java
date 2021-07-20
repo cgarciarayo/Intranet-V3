@@ -94,23 +94,30 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
   ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+  //Obtiene una lista con todos los empleados activos que son managers y los que están inactivos y siguen estando
+  // asignados como manager de alguien, utilizando como criterio si tienen el rol de manager o si están asignados en
+  // el idCiaManager de algún empleado activo. Aquellos empleados que se tengan a si mismos como managers se excluyen
+  // de la consulta, se presupone que son registros incorrectos que quedaron alli durante las pruebas de depuración
+  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE ((idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS" +
+          " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR " +
+          "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN (6))) " +
+          "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) OR (idCiaEmpleado IN (SELECT DISTINCT " +
+          "idCiaManager FROM EM_EMPLEADOS WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia " +
+          ">= current_date())) AND (fechaBajaCia IS NOT NULL AND fechaBajaCia < current_date()))) AND " +
+          "IF(ISNULL(e.idCiaManager) ,TRUE,e.idCiaEmpleado <> e.idCiaManager) ORDER BY e.idCiaEmpleado;"
+          , nativeQuery = true)
+  List<EmEmpleados> findAllManagers();
   //Obtiene una lista con todos los empleados activos que son managers, utilizando como criterio si tienen el rol de
   // manager o si estan asignados en el idCiaManager de algun empleado activo. Aquellos empleados que se tengan a si
   // mismos como managers se excluyen de la consulta, se presupone que son registros incorrectos que quedaron alli
   // durante las pruebas de depuración
-  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE (idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS"+
-          " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR "+
+  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE (idCiaEmpleado IN (SELECT DISTINCT idCiaManager FROM EM_EMPLEADOS" +
+          " WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL OR fechaBajaCia >= current_date())) OR " +
           "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EM_ROLES_EMPLEADO ere WHERE ere.idRol IN (6))) " +
-          "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) AND e.idCiaEmpleado <> e.idCiaManager "+
-          "ORDER BY e.idCiaEmpleado ASC;",nativeQuery = true)
+          "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= current_date()) AND " +
+          "IF(ISNULL(e.idCiaManager) ,TRUE,e.idCiaEmpleado <> e.idCiaManager) ORDER BY e.idCiaEmpleado ASC;"
+          ,nativeQuery = true)
   List<EmEmpleados> findAllActiveManagers();
-
-  //Obtiene una lista con los empleados dados de baja que están asignados como manager de algún empleado activo
-  @Query(value = "SELECT * FROM EM_EMPLEADOS e WHERE e.idCiaEmpleado IN (SELECT DISTINCT idCiaManager "+
-          "FROM EM_EMPLEADOS WHERE idCiaManager IS NOT NULL AND (fechaBajaCia IS NULL "+
-          "OR fechaBajaCia >= current_date())) AND (fechaBajaCia IS NOT NULL AND fechaBajaCia < current_date())"
-          , nativeQuery = true)
-  List<EmEmpleados> findEmpleadoTerminatedAndIsManagerOfActiveEmployees();
 
   // Obtiene una lista con los empleados activos en un rango de fechas asociados a un manager
   @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND e.fechaAltaCia <= :fechaFin" +
@@ -132,7 +139,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)")
   Integer countEmployeesAssigned2Manager(@Param("idCiaManager")Integer idCiaManager);
 
-  //Buscar a los empleados activos que pueden ser asignados a un manager a partir de su idCiaManager
+  //Buscar a los empleados activos que pueden ser asignados a un manager a partir de su idCiaManager, en la lista no
+  // aparecerán los que tengan como idCiaManager un Null (el presidente por ejemplo), ni tampoco el propio manager (
+  // un empleado no se puede asignar a si mismo como manager)
   @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND "+
           "e.idCiaEmpleado <> :idCiaManager AND " +
           "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
