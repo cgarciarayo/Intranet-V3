@@ -433,7 +433,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     /**
      * Metodo para obtener los empleados activos que se pueden asignar a un determinado manager, se excluyen a los que
-     * estan dados de baja y al propio manager
+     * estan dados de baja y al propio manager. Despues de obtener la lista de la base de datos se eliminan de ella, en
+     * caso necesario los managers que estén por encima en la jerarquia de este manager. Para evitar por ejemplo que se
+     * asigne como manager de su propio manager.
      * @param idCiaManager idCia del manager al que no deben tener los empleados
      * @return empleadosDeManager listado con los empleados del manager
      * @throws IntranetException si el id de algún manager no existe
@@ -441,6 +443,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     public List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager)
             throws IntranetException {
         List<EmEmpleados> auxManagers = this.getAllManager(false);
+        List<EmEmpleados> empleadosList;
+        EmEmpleados manager2Check;
 
         if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCiaManager))
                 .findAny().orElse(null) == null){
@@ -448,7 +452,19 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
 
         try{
-            return empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
+            empleadosList = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
+            manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+            while (true) {
+                if (manager2Check.getIdCiaManager() != null) {
+                    empleadosList.remove(manager2Check);
+                    manager2Check = empleadosRepository.findByIdCiaEmpleado(manager2Check.getIdCiaManager());
+
+                }
+                else{
+                    break;
+                }
+            }
+            return empleadosList;
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));

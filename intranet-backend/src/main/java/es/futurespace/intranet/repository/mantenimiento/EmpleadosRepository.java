@@ -141,9 +141,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   //Buscar a los empleados activos que pueden ser asignados a un manager a partir de su idCiaManager, en la lista no
   // aparecerán los que tengan como idCiaManager un Null (el presidente por ejemplo), ni tampoco el propio manager (
-  // un empleado no se puede asignar a si mismo como manager)
+  // un empleado no se puede asignar a si mismo como manager). Igualmente, por si acaso, se comprueba que no tenga el
+  // idPuesto 20, que es el del presidente
   @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND "+
-          "e.idCiaEmpleado <> :idCiaManager AND " +
+          "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
           "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
   List<EmEmpleados> findActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager);
 
