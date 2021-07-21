@@ -44,9 +44,6 @@ public class CtUnidadesEjecucion {
 	@Column(name="idCiaUsuarioBaja", length = 4)
 	private Integer idCiaUsuarioBaja;
 
-	@Transient
-	private String nombreResponsable;
-
 
     public Integer getIdUnidadEjecucion() {
 		return idUnidadEjecucion;
@@ -104,14 +101,6 @@ public class CtUnidadesEjecucion {
 		this.fechaBaja = fechaBaja;
 	}
 
-	public String getNombreResponsable() {
-		return nombreResponsable;
-	}
-
-	public void setNombreResponsable(String nombreResponsable) {
-		this.nombreResponsable = nombreResponsable;
-	}
-
 	public Integer getIdCiaDirector() {
 		return idCiaDirector;
 	}
@@ -150,13 +139,12 @@ public class CtUnidadesEjecucion {
 				Objects.equals(fechaModi, that.fechaModi) &&
 				Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
 				Objects.equals(fechaBaja, that.fechaBaja) &&
-				Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja) &&
-				Objects.equals(nombreResponsable, that.nombreResponsable);
+				Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(idUnidadEjecucion, nombre, idCiaDirector, idCiaPM, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja, nombreResponsable);
+		return Objects.hash(idUnidadEjecucion, nombre, idCiaDirector, idCiaPM, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
 	}
 
 	@Override

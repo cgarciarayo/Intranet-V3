@@ -6,144 +6,132 @@
       </div>
       <v-form ref="form" lazy-validation v-model="validFechas">
         <v-card class="ma-5 card-consultas" tile elevation="4">
-          <v-row>
-
-            <!-- Fecha inicio -->
-
-            <v-col
-                cols="6"
-                md="2">
-              <v-menu
-                  ref="dialogMesInicio"
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
-                  transition="scale-transition"
-                  offset-y
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
+          <v-card-title>
+            <v-row>
+              <!-- Fecha inicio -->
+              <v-col
+                  cols="6"
+                  md="2">
+                <v-menu
+                    class="px-4 ma-4"
+                    ref="dialogMesInicio"
+                    v-model="modalInit"
+                    :close-on-content-click="false"
+                    :return-value.sync="fechaInicio"
+                    transition="scale-transition"
+                    offset-y
+                >
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field
+                        v-model="fechaInicio"
+                        :rules="[rules.val.required]"
+                        append-icon="mdi-calendar-month"
+                        :label="$t('lStartDate')"
+                        readonly
+                        v-bind="attrs"
+                        v-on="on"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                      v-if="modalInit"
                       v-model="fechaInicio"
-                      :rules="[rules.val.required, rules.val.notAfterCurrentDate, rules.val.notAfterOtherDate(fechaInicio + '-01', fechaFin + '-01')]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lStartDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-if="modalInit"
-                    v-model="fechaInicio"
-                    type="month"
-                    locale="es-ES"
+                      :max="fechaFin"
+                      type="month"
+                      locale="es-ES"
+                  >
+                    <v-spacer></v-spacer>
+                    <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
+                    <v-btn text color="primary" @click="$refs.dialogMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+              <!-- Fecha final -->
+              <v-col
+                  cols="6"
+                  md="2">
+                <v-menu
+                    ref="dialogMesFin"
+                    v-model="modalFin"
+                    :close-on-content-click="false"
+                    :return-value.sync="fechaFin"
+                    transition="scale-transition"
+                    offset-y
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.dialogMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-
-            <!-- Fecha final -->
-            <v-col
-                cols="6"
-                md="2">
-              <v-menu
-                  ref="dialogMesFin"
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
-                  transition="scale-transition"
-                  offset-y
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-text-field
+                        v-model="fechaFin"
+                        :rules="[rules.val.required]"
+                        append-icon="mdi-calendar-month"
+                        :label="$t('lEndDate')"
+                        readonly
+                        v-bind="attrs"
+                        v-on="on"
+                    ></v-text-field>
+                  </template>
+                  <v-date-picker
+                      v-if="modalFin"
                       v-model="fechaFin"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lEndDate')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-if="modalFin"
-                    v-model="fechaFin"
-                    type="month"
-                    locale="es-ES"
+                      :min="fechaInicio"
+                      type="month"
+                      locale="es-ES"
+                  >
+                    <v-spacer></v-spacer>
+                    <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
+                    <v-btn text color="primary" @click="$refs.dialogMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
+                  </v-date-picker>
+                </v-menu>
+              </v-col>
+              <!-- Campo de texto para buscar empleados -->
+              <v-col
+                  cols="6"
+                  md="4">
+                <v-text-field
+                    :value="selectedIds.join(', ')"
+                    :label="$t('tSelectEmployee')"
+                    type="text"
+                    :rules="[rules.val.required]"
+                    readonly
+                    append-icon="mdi-magnify"
+                    @click="dialogEmpleadoSelector = true"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.dialogMesFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-
-            <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="12"
-                md="3"
-            >
-              <v-text-field
-                  :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
-                  type="text"
-                  :rules="[rules.val.required]"
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="dialogEmpleadoSelector = true"
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
-
-            </v-col>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
+                </v-text-field>
+                <!-- Dialog de seleccion de empleado-->
+                <empleado-selector
+                    :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                    :empleadoSelected.sync="selectedEmpleados"
+                    :singleSelection="false"
+                    @cancel="dialogEmpleadoSelector = false;"
+                    @save="saveEmpleadoSelector"
+                    class="elevation-2"
+                />
+              </v-col>
+            </v-row>
             <!-- Botones de buscar y exportar-->
-            <v-col
-                cols="6"
-                md="1">
-              <v-btn
-                  @click="reset"
-                  color="primary"
-                  class="btns-fichajes"
-                  :disabled="selectedIds.length === 0 || !validFechas"
-              >{{$t('bSearch')}}</v-btn>
-            </v-col>
-            <v-col
-                cols="6"
-                md="1">
-              <v-tooltip top>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-btn
-                      :loading="loadingExcel"
+            <v-btn
+                class="px-3 ma-3"
+                right
+                @click="searchHorasTotales"
+                color="primary"
+                :disabled="selectedIds.length === 0 || !validFechas"
+            >{{$t('bSearch')}}</v-btn>
 
-                      @click="exportHorasTotales"
-                      v-bind="attrs"
-                      v-on="on"
-                      color="primary"
-                      class="btns-fichajes"
-                      :disabled="selectedIds.length === 0 || !validFechas"
-                  >{{$t('bExport')}}</v-btn>
-                </template>
-                <span>{{$t('ttExcelExport')}}</span>
-              </v-tooltip>
-            </v-col>
-          </v-row>
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                    class="px-3 ma-3"
+                    right
+                    :loading="loadingExcel"
+                    @click="exportHorasTotales"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="selectedIds.length === 0 || !validFechas"
+                >{{$t('bExport')}}</v-btn>
+              </template>
+              <span>{{$t('ttExcelExport')}}</span>
+            </v-tooltip>
 
-
+          </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
 
           <v-card v-model="employeesSelected" style="margin: 20px;">
@@ -207,29 +195,103 @@
                     <span style="background-color:#0064CB; padding-left:19px; margin-left:5px" ></span>
                   </v-col>
                 </v-row>
-<!--                &lt;!&ndash; Horas totales &ndash;&gt;-->
-<!--                <v-card>-->
-<!--                  <v-card-title>{{$t('lTotalTime')}}</v-card-title>-->
-<!--                  <v-card-text>{{parserToH(horasTotales)}}</v-card-text>-->
-<!--                </v-card>-->
+<!--                Diálogo de ayuda con estados-->
+                <v-card
+                    elevation="0"
+                    align="right">
+                  <template>
+                    <div class="text-right">
+                      <v-dialog
+                          v-model="dialogState"
+                          width="500"
+                      >
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-btn
+                              color="primary"
+                              v-bind="attrs"
+                              v-on="on"
+                              class="px-3 ma-3"
+                              right
+                          >
+                            Ayuda estados
+                          </v-btn>
+                        </template>
+
+                        <v-card>
+                          <v-card-title class="text-h6 white">
+                            Descripción del estado
+                          </v-card-title>
+                          <v-card-text>
+                            <v-spacer></v-spacer>
+                            Estado CORRECTO:      El fichaje ha sido correcto.
+                            El cálculo de horas se ha realizado correctamente.
+                            <v-spacer></v-spacer>
+                            Estado INCONGRUENTE:  El fichaje no es correcto, existen dos entradas seguidas sin una desconexión por parte del usuario en medio.
+                            El cálculo de horas se realiza a partir de la segunda entrada sucesiva sin desconexión por parte del usuario.
+                            <v-spacer></v-spacer>
+                            Estado NO VÁLIDO:     El fichaje no es correcto, el empleado no tiene un último registro de desconexión.
+                            El cálculo de horas no se realiza, el resultado es un registro nulo para esa jornada.
+
+                          </v-card-text>
+
+                          <v-divider></v-divider>
+
+                          <v-card-actions>
+                            <v-spacer></v-spacer>
+                            <v-btn
+                                color="primary"
+                                text
+                                @click="dialogState = false"
+                            >
+                              Aceptar
+                            </v-btn>
+                          </v-card-actions>
+                        </v-card>
+                      </v-dialog>
+                    </div>
+                  </template>
+
+                </v-card>
+                <!-- Horas totales -->
+                <v-card
+                  elevation="0">
+                  <v-card-title>{{$t('lTotalTime')}}</v-card-title>
+                  <v-card-text>{{parserToH(items.segundosTotales)}}</v-card-text>
+                </v-card>
                 <!-- data table con datos de cada empleado-->
                 <v-data-table
                     :headers="headers"
                     :items=items
-                    :search="search"
                     :loading="items.length === 0"
                     :loading-text="$t('lLoading')"
                     sort-by="fechaJornada"
                     :footer-props="footerProps"
                 >
-                  <template v-slot:[`item.acFichajesHorasTotalesPK`]="{item}">
-                    {{new Date(Date.parse(item.acFichajesHorasTotalesPK.fechaJornada)).toLocaleDateString()}}
-                  </template>
-                  <template v-slot:[`item.tiempoTotal`]="{item}">
-                    {{secondsToHms(item.tiempoTotal)}}
+<!--       Fecha anterior new Date(Date.parse(item.acFichajesHorasTotalesPK.fechaJornada)).toLocaleDateString()-->
+                  <template v-slot:[`item.fechaJornada`]="{item}">
+                    {{
+                      (new Date(Date.parse(item.fechaJornada)).getDay())
+                          .toLocaleString(
+                              undefined,
+                              {
+                                minimumIntegerDigits: 2,
+                                useGrouping:false
+                              }) + '/'
+                      + (new Date(Date.parse(item.fechaJornada)).getMonth() + 1)
+                          .toLocaleString(
+                              undefined,
+                              {
+                                minimumIntegerDigits: 2,
+                                useGrouping:false
+                              }) + '/'
+                      + new Date(Date.parse(item.fechaJornada)).getFullYear()
+                    }}
                   </template>
                   <template v-slot:[`item.estado`]="{item}">
                     {{item.estado}}
+                  </template>
+                  <template v-slot:[`item.segundosJornada`]="{item}">
+                    {{secondsToHms(item.segundosJornada)}}
                   </template>
                 </v-data-table>
 
@@ -275,6 +337,8 @@ export default {
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
 
+      // Dialogo de ayuda con estados
+      dialogState: false,
       //Employees selected
       selectedEmpleados: null,
 
@@ -287,7 +351,7 @@ export default {
       },
 
       //Mapa que relaciona empleados on fichajes
-      empleadosFichajesMap: null,
+      empleadosFichajesMap: [],
 
       // Boolean to model the v-card
       employeesSelected: false,
@@ -297,13 +361,11 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lSigningDate'), value: 'acFichajesHorasTotalesPK', sortable: true, width: 3},
-        {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 1},
-        {text: this.$t('lState'), value: 'estado', width: 6},
+        {text: this.$t('lSigningDate'), value: 'acFichajesHorasTotalesPK', sortable: true, width: 3, align: 'center'},
+        {text: this.$t('lState'), value: 'estado', width: 6, align: 'center'},
+        {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 1, align: 'center'},
       ],
 
-      // String for searching
-      search: '',
 
       // Properties for the footer of the data table
       footerProps: {
@@ -313,7 +375,6 @@ export default {
       // Model of the excel loading
       loadingExcel: false,
 
-      horasTotales: 0,
     }
   },
   methods: {
@@ -328,6 +389,7 @@ export default {
               this.employeesSelected = true
 
             })
+
             .catch((error) => {
               gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
@@ -335,8 +397,9 @@ export default {
       }
     },
     /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados. Mete la lista en una variable, y sus ids en otra
-     * @param empleados los empleados
+     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
+     * Mete la lista en una variable y sus ids en otra
+     * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
@@ -349,11 +412,11 @@ export default {
 
     /**
      * Mét0do que elimina un empleado de la lista de empleados seleccionados
-     * @param idCiaEmpleado idCia del empleado que se va a eliminar
+     * @param empleado empleado que se va a eliminar
      */
     removeEmpleado(empleado){
-      var i = this.selectedIds.indexOf( empleado.idCiaEmpleado )
-      var j = this.selectedEmpleados.indexOf( empleado );
+      let i = this.selectedIds.indexOf( empleado.idCiaEmpleado )
+      let j = this.selectedEmpleados.indexOf( empleado );
 
       if ( i !== -1 ) {
         this.selectedIds.splice( i, 1 );
@@ -364,7 +427,8 @@ export default {
     },
 
     /**
-     * Mét0do que envia el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back y que este devuelve la exportación a excel
+     * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
+     * y que este devuelve la exportación a excel
      */
     exportHorasTotales(){
       if(this.$refs.form.validate()) {
@@ -394,10 +458,13 @@ export default {
      */
     secondsToHms(d) {
       d = Number(d);
-      this.horasTotales += d
       let h = Math.floor(d / 3600)
+      if(h<10)
+        h = "0" + h;
       let m = Math.floor(d % 3600 / 60)
-      return h + ' ' + this.$t('lHours') + ' : ' + m + ' '  + this.$t('lMinutes')
+      if(m<10)
+        m = "0" + m;
+      return h + ':' + m + ' '  + this.$t('lHours')
     },
 
     /**
@@ -411,14 +478,6 @@ export default {
       return h + ' ' + this.$t('lHours')
     },
 
-    /**
-     * Mét0do que reinicia las variables en cada búsqueda
-     */
-    reset(){
-      this.horasTotales = 0  //resetea el contador de horas totales
-      this.empleadosFichajesMap = null // resetea el mapa de empleados que se habían traído
-      this.searchHorasTotales()
-    },
   },
   computed: {
     pageTitle () {
@@ -429,10 +488,6 @@ export default {
 </script>
 
 <style scoped>
-.btns-fichajes{
-  margin-top: 16px;
-}
-
 .card-consultas{
   padding-right: 20px;
   padding-left: 20px;
