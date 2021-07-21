@@ -20,6 +20,8 @@ public interface EmpleadosService {
 
     List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto);
 
+    List<EmEmpleados> findEmpleadoByIdPuestoTamSdm ();
+
     EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn ) throws IntranetException;
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;

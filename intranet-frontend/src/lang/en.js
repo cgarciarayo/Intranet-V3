@@ -73,7 +73,7 @@ const messages = {
     lEmployeesForManagerFilter: 'Filter from name or code of Manager',
     lEmployeeJoiningDate: 'Joining Date',
     lEmployeeLeavingDate: 'Leaving Date',
-    lEmployeeTam: 'TAM Employee',
+    lEmployeeTamSdm: 'TAM/SDM Employee',
     lEndDate: "End date",
     lEndPause: "End pause",
     lErrorAlert: 'An error occurred while performing the operation',

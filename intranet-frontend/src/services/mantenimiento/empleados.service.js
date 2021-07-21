@@ -5,6 +5,7 @@ export const empleadosService = {
   getAllActiveEmployeesOnDateRange,
   getAllManagers,
   getEmployeesByIdPuesto,
+  getEmployeesByIdPuestoTamSdm,
   getEmployeesByIdRol,
   getUserLoggedIn,
   newEmployee,
@@ -78,6 +79,16 @@ function getEmployeesByIdPuesto (idPuesto) {
     method: 'get',
     url: '/api/empleados/puesto',
     params: {idPuesto: idPuesto},
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeesByIdPuestoTamSdm () {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/puestoTamSdm',
     headers: {
       Authorization: sessionStorage.getItem('token')
     }

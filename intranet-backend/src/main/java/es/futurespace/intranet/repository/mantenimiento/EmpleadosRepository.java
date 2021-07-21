@@ -145,6 +145,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           " FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado")
   List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
+  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+          " FROM EmEmpleados e WHERE e.idPuesto =15 or e.idPuesto = 21 ORDER BY e.idCiaEmpleado")
+  List<EmEmpleados> findEmpleadoByIdPuestoTamSdm();
+
   ///////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
   /* Obtiene una lista de empleados (capados*) a partir del idRol indicado

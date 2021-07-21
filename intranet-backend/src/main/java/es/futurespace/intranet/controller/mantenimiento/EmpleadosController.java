@@ -254,6 +254,38 @@ public class EmpleadosController {
         }
     }
 
+    /**
+     * Método para obtener los empleados con con el puesto de TAM y de SDM
+     * @return la lista de empleados que tienen esos puesto
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleados/puestoTamSdm",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuestoTamSdm()
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get all employees with position id:{}", userLoggedIn, RequestMethod.GET);
+
+        try{
+            List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuestoTamSdm();
+            return new ResponseEntity<>(empleados, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
     //////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**

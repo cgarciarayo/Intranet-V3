@@ -300,6 +300,25 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         return empleados;
     }
 
+    /**
+     * Método para obtener los empleados con los puestos de TAM y SDM
+     * @return devuelve una lista con los empleados que tienen esos puestos
+     */
+    public List<EmEmpleados> findEmpleadoByIdPuestoTamSdm(){
+
+        List<EmEmpleados> empleados;
+
+        try {
+            empleados = empleadosRepository.findEmpleadoByIdPuestoTamSdm();
+
+        }catch (Exception e) {
+            log.error("Error getting list of employees with position id:{}", e);
+            throw e;
+        }
+
+        return empleados;
+    }
+
     //////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**

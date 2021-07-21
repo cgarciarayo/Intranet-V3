@@ -6,7 +6,7 @@ Pantalla para la gestión del mantenimiento de Clientes
 
 La pantalla de mantenimiento Clientes carga sobre una tabla la información relativa a los Clientes existentes, que se obtiene de una invocación al servicio de back.
 Si aún no se ha cargado la información, aparecerá un elemento loading activo con un texto indicativo de que los datos se están cargando
-Para cada registro obtenido, se mostrará el nombre, sector, tipo de cliente y empleado TAM al que esta asociado, adicionalmente, se incluye sobre cada fila unos botones asociados al registro, que permiten realizar acciones de modificación (O ver mas informacion del Cliente)
+Para cada registro obtenido, se mostrará el nombre, sector, tipo de cliente y empleado TAM/SDM al que esta asociado, adicionalmente, se incluye sobre cada fila unos botones asociados al registro, que permiten realizar acciones de modificación (O ver mas informacion del Cliente)
 Existe un botón de alta para la inclusión de un nuevo registro en la tabla y un campo de búsqueda que filtra por los campos que se muestran en las columnas.
 Al pulsar sobre el botón de alta o sobre el botón de edición de un registro, se abrirá una ventana dialog que contiene la información relativa a los campos del Cliente (o se encontrarán vacíos para el alta). Al pulsar sobre el botón de Guardar, se realizará una validación del campo nombre (campo requerido y no vacío).
 En ambos casos (alta y modificación) se realiza una invocación al servicio back pertinente, almacenándose en base de datos el resultado de la acción solicitada. El usuario verá mediante una ventana emergente de tipo SweetAlert el rseultado de la ejecución correcta o incorrecta del proceso. Del mismo modo, se actualizará el contenido de la tabla.
@@ -23,7 +23,7 @@ En ambos casos (alta y modificación) se realiza una invocación al servicio bac
 | provincias | Elemento que recoge el listado de Provincias resultante de la invocación al servicio de Clientes | Array | | vacío |
 | tiposCliente | Elemento que recoge el listado de tiposCliente resultante de la invocación al servicio de tiposCliente | Array | | vacío |
 | dialogSave | Elemento que determina la visibilidad de la ventana dialog de guardado | boolean | true/false | false
-| dialogEmpleadoSelector | Elemento que determina la visibilidad de la ventana dialog de seleccion de empleado TAM | boolean | true/false | false
+| dialogEmpleadoSelectorByPuesto | Elemento que determina la visibilidad de la ventana dialog de seleccion de empleado TAM/SDM | boolean | true/false | false
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
 | rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
