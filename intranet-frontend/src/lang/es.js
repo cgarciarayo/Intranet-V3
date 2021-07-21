@@ -345,6 +345,7 @@ const messages = {
     tSelectClient:'Seleccionar Cliente',
     tSelectEmployee:'Seleccionar Empleado',
     tSelectEmployeeTamSdm: 'Seleccionar Empleado TAM/SDM',
+    tSelectManagers:'Seleccionar Managers',
     tSolicitudCambioCuentaBancaria: 'Solicitud Cambio Cuenta Bancaria',
     tTweets: 'Tweets',
     tVacations: 'Vacaciones',

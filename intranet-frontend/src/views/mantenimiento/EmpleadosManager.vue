@@ -8,7 +8,7 @@
         <!--Text field for manager selection -->
         <v-text-field
             :value="idCiaSelectedManagersList.join(', ')"
-            :label="$t('tSelectEmployee')"
+            :label="$t('tSelectManagers')"
             type="text"
             readonly
             append-icon="mdi-magnify"
@@ -19,14 +19,14 @@
         <v-dialog
             v-model="dialogEmpleadoSelector"
             persistent
-            max-width="1000px"
+            max-width="80%"
             hide-overlay
             transition="dialog-bottom-transition">
-          <div>
-            <v-card>
-              <div class="mt-5 pl-5" v-if=this.pageTitle>
-                <h1>{{this.pageTitle}}</h1>
-              </div>
+
+            <v-card tile>
+              <v-card-title>
+                <span class="headline">{{ $t('tSelectManagers')}}</span>
+              </v-card-title>
               <!-- Card with search filter -->
               <v-card-title>
                 <v-text-field
@@ -41,7 +41,9 @@
                 <v-spacer></v-spacer>
               </v-card-title>
               <!-- Tabla -->
-              <v-container>
+              <v-card-text>
+                <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
+                  <v-flex style="overflow: auto">
                 <v-data-table
                     v-model="managerSelected"
                     :headers="selectManagersHeaders"
@@ -123,7 +125,10 @@
                     {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
                   </template>
                 </v-data-table>
-              </v-container>
+                    </v-flex>
+                    </v-layout>
+
+              </v-card-text>
               <v-card-actions>
                 <v-spacer></v-spacer>
                 <v-btn
@@ -141,7 +146,7 @@
                 <v-spacer></v-spacer>
               </v-card-actions>
             </v-card>
-          </div>
+
         </v-dialog>
 
         <!-- Checkbox to show only active managers -->
@@ -173,7 +178,7 @@
             append-icon="el-icon-document"
             hide-details
             width="96px"
-            style="margin-left: 1%"
+            style="margin-left: 15px"
             color="primary"
             @click="Export()"
         >{{$t('bExport')}}
@@ -197,8 +202,8 @@
               v-for="item in empleadosForEachManager"
               :key="item.tab"
           >
-            <div class="ma-5" >
-              <v-row>
+            <div class="ma-5">
+              <v-row style="align-items: center">
                 <v-text-field
                     v-model="empleadoSearch"
                     class="mr-6"
@@ -211,9 +216,9 @@
                 <v-spacer></v-spacer>
                 <v-btn
                     :disabled="assignEmployeeButtonDisabled"
-                    right
                     width="96px"
                     color="primary"
+                    style="margin-right: 8px"
                     @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
                 >{{ $t('bAssignNewEmployee2Manager') }}</v-btn>
               </v-row>
@@ -245,9 +250,7 @@
                   <v-form ref="form">
                     <v-card tile>
                       <v-card-title>
-                        <v-row>
                         <span class="headline">{{ itemDialogTitle }}</span>
-                        </v-row>
                       </v-card-title>
 
                       <v-card-text>
@@ -293,18 +296,19 @@
         </v-tabs-items>
 
         <!-- Dialog to assign employees to a manager-->
-        <v-dialog v-model="dialogAssignEmployee2ManagerActive" persistent max-width="80%">
-
+        <v-dialog v-model="dialogAssignEmployee2ManagerActive"
+                  persistent
+                  hide-overlay
+                  transition="dialog-bottom-transition"
+                  max-width="80%">
           <v-card tile>
             <v-card-title>
               <span class="headline">{{$t('tAssignEmployees')}}</span>
             </v-card-title>
-            <v-card-text>
-              <v-row>
+            <v-card-title>
               <v-text-field
                   v-model="assignSearch"
                   class="mr-6"
-                  style="margin-left: 1%"
                   append-icon="mdi-magnify"
                   :label="$t('lFilterEUCode')"
                   single-line
@@ -312,9 +316,10 @@
               ></v-text-field>
               <v-spacer></v-spacer>
               <v-spacer></v-spacer>
-              </v-row>
-            </v-card-text>
+            </v-card-title>
             <v-card-text>
+              <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
+                <v-flex style="overflow: auto">
               <v-data-table
                   v-model="selectedEmployees"
                   class="elevation-1"
@@ -335,6 +340,8 @@
                   {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
                 </template>
               </v-data-table>
+                  </v-flex>
+              </v-layout>
             </v-card-text>
             <v-card-actions>
               <v-spacer></v-spacer>
@@ -475,10 +482,10 @@ export default {
                 gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
-          }).catch((error) => {
-            console.log(error.response.headers["x-intranetbaseapp-errorkey"])
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          }).catch((error2) => {
+            console.log(error2.response.headers["x-intranetbaseapp-errorkey"])
+            gestionarErrores(error2,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error2.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     searchEmployeesAssigned2Manager(){
@@ -673,10 +680,6 @@ export default {
         return "color:black"
       }
     },
-    getFechaBajaCiaManagerById(idCiaManager){
-      let empleado = this.managersList.find(manager => manager.idCiaEmpleado === idCiaManager)
-      return empleado.fechaBajaCia
-    },
     setAssignableManagersForEmpleado(empleado){
       //Copy the content of the array
       this.allAssignableManagers = JSON.parse(JSON.stringify(this.managersList))
@@ -698,7 +701,7 @@ export default {
         }else if(manager.fechaBajaCia !==null){
           if(Date.parse(manager.fechaBajaCia) < Date.now()){
             i = this.allAssignableManagers.indexOf(
-                this.allAssignableManagers.find(manager3 => manager3.idCiaEmpleado === manager.idCiaEmpleado))
+                this.allAssignableManagers.find(manager4 => manager4.idCiaEmpleado === manager.idCiaEmpleado))
             if ( i !== -1 ) {
               this.allAssignableManagers.splice( i, 1 );
             }
@@ -706,6 +709,31 @@ export default {
         }
       }
 
+      if (empleado.authorities.find(role => role.idRol === 6)!==undefined){
+        let idCiaEmpleadoList = []
+        let i2 = 0
+        //Search idCiaEmpleado of all managers that can not be assigned to this employee to avoid that a manager can be manager of his manager
+        i = this.allAssignableManagers.findIndex(empleadoInList => empleadoInList.idCiaManager === empleado.idCiaEmpleado)
+        while (true){
+
+          if(i!==-1){
+            console.log(i)
+            console.log(this.allAssignableManagers[i])
+            idCiaEmpleadoList.push(this.allAssignableManagers[i].idCiaEmpleado)
+            this.allAssignableManagers.splice(i,1)
+            i = this.allAssignableManagers.findIndex(empleadoInList => empleadoInList.idCiaManager === idCiaEmpleadoList[i2])
+
+          }else {
+            if (i2 === idCiaEmpleadoList.length){
+              break
+            }else {
+              i2 = i2+1
+              i = this.allAssignableManagers.findIndex(empleadoInList => empleadoInList.idCiaManager === idCiaEmpleadoList[i2])
+            }
+          }
+        }
+
+      }
       if (this.allAssignableManagers.find(manager2 => manager2.idCiaEmpleado === empleado.idCiaManager)===undefined){
         empleado.idCiaManager = null
       }
@@ -769,3 +797,6 @@ export default {
 }
 </script>
 
+<style scoped>
+
+</style>
