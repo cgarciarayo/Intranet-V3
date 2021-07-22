@@ -33,14 +33,15 @@ pantalla.
 | Attribute | Description | Type | Accepted Values | Default |
 | ---------:| :-----------| ----:| ---------------:| -------:| 
 | assignHeaders| Headers para la tabla de asignar nuevos empleados a un manager |  Array | Valores de los campos
-| dialogSave | Elemento que determina la visibilidad de la ventana dialog de guardado | boolean | true/false | false
-| dialogDelete | Elemento que determina la visibilidad de la ventana dialog de borrado | boolean | true/false | false
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
+|assignSearch| String para almacenar el campo de búsqueda de la tabla del modal de asignar | String | Caracteres | Vacío
+|empleadoSearch| String para almacenar el campo de búsqueda de las tablas con los empleados asignados a cada manager | String | Caracteres | Vacio
 | rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
 | editedItem | Elemento que recoge la información del tipo de puesto a dar de alta, editar o dar de baja | Object | | {idEstadoOferta: -1, nombre: '', fechaAlta: 0, fechaBaja: null, fechaModi: 0, idCiaUsuarioAlta: '', idCiaUsuarioModi: ''} ,
 | headers | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío
-| defaultPosition | Elemento que recoge la información por defecto del estado de oferta| Object | | {idEstadoOferta: -1, nombre: '', fechaAlta: 0, fechaBaja: null, fechaModi: 0, idCiaUsuarioAlta: '', idCiaUsuarioModi: ''}
+| assignHeaders| Elemento que contiene la información necesaria para las cabeceras de la tabla que se utiliza para asignar empelados a un manager | Array | Configuraciones de cabeceras | Contiene la configuración necesaria |
+|selectManagersHeaders| Elemento que contiene la información necesaria para las cabeceras de la tabla que se utiliza para asignar empelados a un manager | Array | Configuraciones de cabeceras | Contiene la configuración necesaria |
 | managerExist| Booleano que permite la visibilidad de las tbalas con los empleados por manager| Boolean | true/false | false
 |tab| Muestra las diferentes pestañas con los manager por empleados indicados|Objetct ||
 |managersList| Elemento que recoge todos los managers actualmente activos | Array|| Vacío
@@ -53,8 +54,6 @@ pantalla.
 | managers2Export | Array con los idCiaEmpleado de los managers seleccionados para exportar sus datos | Array | Números enteros | []
 |filterActive| Booleano asignado al check que indica si se están buscando solo a los managers activos o también a los dados de baja| Boolean | true/false | true
 |dialogAssignEmployee2ManagerActive | Booleano para controlar si el modal con la tabla para asignar empleados a un manager se muestra o no| Boolean | true/false/ false
-|assignSearch| String para almacenar el campo de búsqueda de la tabla del modal de asignar | String | Caracteres | Vacío
-|empleadoSearch| String para almacenar el campo de búsqueda de las tablas con los empleados asignados a cada manager | String | Caracteres | Vacio
 |assignEmpleados| Array con los empleados que se pueden asignar a un manager y que a su vez se muestra en la tabla de asignar nuevos empleados | Array de empleados| Vacio
 |assignEmployeesButtonDisabled| Booleano para controlar si el botón de asignar nuevos empleados está habilitado o no, estando en false está activo| Boolean| true/false |false
 |idCiaSelectedManager| Entero para almacenar el idCia del manager de la pestaña que está seleccionada| Integer |number|-1 
@@ -67,7 +66,7 @@ pantalla.
 | saveItemConfirm | Método que valida si los parámetros del formulario son válidos para a continuación llamar a los métodos que invoca al servicio de alta/edición y cierran la ventana dialog. | |
 | getAllManagerList | Método que llama al servicio de recuperar los managers. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
 | searchEmployeesAssigned2Manager | Método que llama al servicio de obtención de los empleados en función de los idmanagers ||
-| getEmployeesCanBeAssigned2Manager| Método que obtiene los empleados que se pueden asignar a un manager | idCiaEmpleado del manager
+| getEmployeesCanBeAssigned2Manager| Método que obtiene los empleados que se pueden asignar a un manager a partir del idCiaEmpleado del manager | Integer|
 | showErrorMessage | Método que muestra el mensaje de alerta de que ha habido un error en el proceso ||
 | showSuccessMessage | Método que muestra el mensaje de alerta de que el proceso ha finalizado correctamente || |
 | Export | Método que descarga un excel con todos los empleados por manager || |
@@ -78,6 +77,12 @@ pantalla.
 | getFechaBajaCiaManagerById| Método para obtener la fechaBajaCia de un manager que este en managersList a partir de su idCia| Integer
 | setAssignableManagersForEmpleado| Método que establece en allAssignableManagers todos los managers que se pueden asignar a un empleado. Estos datos se muestran en el modal de cambiar el manager a un empleado| empleado
 | determineTextColor | Método que decide que texto mostrar en los tooltips del desplegable a partir de un objeto empleado| empleado
+| determineTooltipTextForSelect | Método que decide el texto a mostrar en los tooltip de la tabla de selección de managers a partir de un objeto empleado| empleado
+| confirmSelectedManagers| Método que es llamado cuando se pulsa el botón de aceptar en el modal de selección de managers | | 
+| cancelSelectedManager | Método que es llamado cuando se pulsa el botón de cancelar en el modal de selección de managers | | 
+| getDateInCorrectFormat | Método que devuelve una fecha en el formato que se utiliza en front a partir de una fecha del formato de MySql | String |
+| toggleSelectAllItemsInManagerTable | Método que es llamado cuando se pulsa en la tabla de selección de managers el checkbox de seleccionar todo. Al llamar a la función se seleccionan o deseleccionan todos los elementos de la tabla| {items:array, value:boolean}
+| toggleSelectAllItemsInAssignTable | Método que es llamado cuando se pulsa en la tabla de asignación de empleados el checkbox de seleccionar todo. Al llamar a la función se seleccionan o deseleccionan todos los elementos de la tabla| {items:array, value:boolean}
 
 ## Computed
 | Computed Name | Description | Parameters |
