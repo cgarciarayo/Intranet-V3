@@ -67,8 +67,6 @@ pantalla.
 | getAllManagerList | Método que llama al servicio de recuperar los managers. Si el proceso es correcto carga la información o, en caso contrario, muestra un mensaje informativo. ||
 | searchEmployeesAssigned2Manager | Método que llama al servicio de obtención de los empleados en función de los idmanagers ||
 | getEmployeesCanBeAssigned2Manager| Método que obtiene los empleados que se pueden asignar a un manager a partir del idCiaEmpleado del manager | Integer|
-| showErrorMessage | Método que muestra el mensaje de alerta de que ha habido un error en el proceso ||
-| showSuccessMessage | Método que muestra el mensaje de alerta de que el proceso ha finalizado correctamente || |
 | Export | Método que descarga un excel con todos los empleados por manager || |
 | checkIfCanAssignNewEmployee | Método que comprueba si el manager de la pestaña que está seleccionada actualmente cumple con los requisitos para poder asignarse nuevos empleados (que tenga rol de manager y este activo). Si se cumplen las condiciones el boton de asignar queda activo
 | saveAssignEmployees | Método para guardar los datos de los empleados que se han asignado a un manager a traves del modal para asignar empleados| | |

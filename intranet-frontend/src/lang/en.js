@@ -314,6 +314,8 @@ const messages = {
     tNewSector: 'New Sector',
     tNewTypeClient: 'New Type of Client',
     tNewVideo: 'New Video',
+    tNoEmployeeAssigned: 'No assigned employees',
+    tNoDataAvailable: 'No data available',
     tNotificationEmail: 'Notification E-mail',
     tOffers:'Offers',
     tOrders:'Orders',
@@ -440,6 +442,7 @@ const messages = {
     e1646:'Manager without associated employees',
     e1647:'The list of selected managers could not be read.',
     e1648:'The selected manager could not be found in the database.',
+    e1649:'The hierarchy between managers has caused an error, the relationship between managers should start with the president (who does not have a manager) and end with the employees',
     // ====== Estados Oferta (1670 - 1679) ====== 
     e1670:'Offer status not found',
     e1671:'Offer status already exist',

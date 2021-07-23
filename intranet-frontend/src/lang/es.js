@@ -329,6 +329,8 @@ const messages = {
     tNewSector: 'Alta Sector',
     tNewTypeClient: 'Nuevo Tipo de Cliente',
     tNewVideo: 'Alta Vídeo',
+    tNoEmployeeAssigned: 'No hay empleados asignados',
+    tNoDataAvailable: 'No hay datos disponibles',
     tNotificationEmail: 'E-mail de Notificación',
     tOffers:'Ofertas',
     tOrders:'Pedidos',
@@ -462,6 +464,7 @@ const messages = {
     e1646:'El manager no tiene empleados asociados',
     e1647:'No se ha podido leer la lista con los managers seleccionados',
     e1648:'El manager seleccionado no se ha podido encontrar en la base de datos',
+    e1649:'La jerarquía entre managers ha provocado un error, la relación entre managers debe empezar en el presidente (que no tiene manager) y acabar en los empleados',
     // ====== Estados Oferta (1670 - 1679) ====== 
     e1670:'Offer status not found',
     e1671:'Offer status already exist',

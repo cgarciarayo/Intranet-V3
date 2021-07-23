@@ -49,6 +49,7 @@
                     :headers="selectManagersHeaders"
                     :items="managersList"
                     show-select
+                    :no-data-text="$t('tNoDataAvailable')"
                     class="elevation-1"
                     :search="managerSearch"
                     :footer-props="footerProps"
@@ -232,6 +233,7 @@
             <v-data-table
                 :headers="headers"
                 :items="item"
+                :no-data-text="$t('tNoEmployeeAssigned')"
                 :search="empleadoSearch"
                 sort-by="idCiaEmpleado"
                 :footer-props="footerProps"
@@ -330,6 +332,7 @@
                   :search="assignSearch"
                   :loading="this.assignEmpleados.length === 0"
                   :loading-text="$t('lLoading')"
+                  :no-data-text="$t('tNoDataAvailable')"
                   sort-by="idCiaEmpleado"
                   show-select
                   :single-select=false
@@ -470,12 +473,10 @@ export default {
                 index = index+1
               }
             }).catch((error) => {
-              console.log(error.response.headers["x-intranetbaseapp-errorkey"])
                 gestionarErrores(error,'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
           }).catch((error2) => {
-            console.log(error2.response.headers["x-intranetbaseapp-errorkey"])
             gestionarErrores(error2,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error2.response.headers["x-intranetbaseapp-errorkey"]))
           })
@@ -532,30 +533,19 @@ export default {
       gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'))
     },
     getEmployeesCanBeAssigned2Manager(idCiaManager){
+      this.dialogAssignEmployee2ManagerActive = true
       empleadosService.getEmpleadosCanBeAssigned2Manager(idCiaManager)
           .then((response) => {
             this.assignEmpleados = response.data
-            this.dialogAssignEmployee2ManagerActive = true
+
           })
           .catch((error) => {
+            this.dialogAssignEmployee2ManagerActive = false
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    showErrorMessage() {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage(message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    },
+
     Export(){
       if (this.idCiaSelectedManagersList.length===0){
         this.managers2Export= []
