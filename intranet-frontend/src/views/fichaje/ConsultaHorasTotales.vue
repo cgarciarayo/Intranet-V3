@@ -287,7 +287,23 @@
                       + new Date(Date.parse(item.fechaJornada)).getFullYear()
                     }}
                   </template>
+<!--                  Todo poner tooltip en cada item de estado explicando qué es-->
                   <template v-slot:[`item.estado`]="{item}">
+<!--                    <v-tooltip top>-->
+<!--                      <template v-slot:activator="{ on, attrs }">-->
+<!--                        <v-chip class="ma-2"-->
+<!--                                v-bind="attrs"-->
+<!--                                v-on="on"-->
+<!--                        >-->
+<!--                          {{item.estadoVacaciones.estado}}-->
+<!--                        </v-chip>-->
+<!--                      </template>-->
+<!--                      <span>-->
+<!--                        {{item.estadoVacaciones.descripcion}}-->
+<!--                        <br>-->
+<!--                        {{item.listaPLFaltaValidar}}-->
+<!--                      </span>-->
+<!--                    </v-tooltip>-->
                     {{item.estado}}
                   </template>
                   <template v-slot:[`item.segundosJornada`]="{item}">
