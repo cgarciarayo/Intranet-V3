@@ -453,7 +453,16 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
         try{
             empleadosList = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
-            manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+            try {
+                manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+                //This line is to check if there is a StackOverFlowError
+                manager2Check.toString();
+            }catch(StackOverflowError e){
+                log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+                throw new IntranetException(ErroresEnum.MANAGER_STACK_OVERFLOW);
+
+            }
             while (true) {
                 if (manager2Check.getIdCiaManager() != null) {
                     empleadosList.remove(manager2Check);
@@ -464,12 +473,12 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     break;
                 }
             }
-            return empleadosList;
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
+        return empleadosList;
     }
 
     /**

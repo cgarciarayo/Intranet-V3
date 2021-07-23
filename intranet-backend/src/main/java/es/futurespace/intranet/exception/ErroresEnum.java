@@ -195,6 +195,7 @@ public enum ErroresEnum {
     MANAGER_WITHOUT_ASSOCIATED_EMPLOYEES("1646","manager without associated employees"),
     ID_CIA_MANAGER_LIST_NULL("1647","List with managers idCiaEmpleado list is null"),
     MANAGER_NOT_EXIST("1648","This idCiaEmpleado does not correspond to any manager"),
+    MANAGER_STACK_OVERFLOW("1649","The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
