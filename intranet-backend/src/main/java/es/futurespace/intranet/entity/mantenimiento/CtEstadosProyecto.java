@@ -11,7 +11,7 @@ public class CtEstadosProyecto {
 
     @Id
     @Type(type = "integer")
-    @Column(name = "idEstadosProyecto", nullable = false)
+    @Column(name = "idEstadoProyecto", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadosProyecto;
 
@@ -101,7 +101,6 @@ public class CtEstadosProyecto {
     public Date getFechaAlta() {
         return fechaAlta;
     }
-    public void setFechaAlta(Date fechaAlta) { this.fechaAlta = fechaAlta; }
 
     public Integer getIdCiaUsuarioAlta() {
         return idCiaUsuarioAlta;
@@ -113,9 +112,6 @@ public class CtEstadosProyecto {
     public Date getFechaModi() {
         return fechaModi;
     }
-    public void setFechaModi(Date fechaModi) {
-        this.fechaModi = fechaModi;
-    }
 
     public Integer getIdCiaUsuarioModi() {
         return idCiaUsuarioModi;
@@ -126,9 +122,6 @@ public class CtEstadosProyecto {
 
     public Date getFechaBaja() {
         return fechaBaja;
-    }
-    public void setFechaBaja(Date fechaBaja) {
-        this.fechaBaja = fechaBaja;
     }
 
     public Integer getIdCiaUsuarioBaja() {

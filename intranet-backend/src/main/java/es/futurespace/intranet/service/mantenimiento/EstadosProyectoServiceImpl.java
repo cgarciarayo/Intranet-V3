@@ -134,7 +134,6 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             }
             validateIdEstadosProyecto(idEstadosProyecto, userLoggedIn);
             ctEstadosProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            ctEstadosProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
             estadosProyectoRepository.dischargeEstadosProyecto(
                     ctEstadosProyecto.getIdEstadosProyecto(),
                     ctEstadosProyecto.getFechaBaja(),
