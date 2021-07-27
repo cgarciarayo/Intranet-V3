@@ -188,7 +188,6 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
 
             ctTiposProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ctTiposProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            ctTiposProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
             tipoProyectoRepository.dischargeTipoProyecto(
                     ctTiposProyecto.getIdTipoProyecto(),
                     ctTiposProyecto.getFechaBaja(),
