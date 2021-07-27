@@ -11,7 +11,7 @@ public class CtEstadosProyecto {
 
     @Id
     @Type(type = "integer")
-    @Column(name = "idEstadoProyecto", nullable = false)
+    @Column(name = "idEstadosProyecto", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadosProyecto;
 
