@@ -30,7 +30,8 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 	@Modifying
 	@Transactional
 	@Query("DELETE FROM CtContactos ct WHERE (ct.idContacto=:idContacto and ct.cliente.idCliente=:idCliente)")
-	int removeContactoByIdAndCliente(@Param("idContacto") Integer idContacto,@Param("idCliente") Integer idCliente);
+	int removeContactoByIdAndCliente(@Param("idContacto") Integer idContacto,
+									 @Param("idCliente") Integer idCliente);
 
 	/**
 	 *  Query para eliminar definitvamente del historico todas las entradas de un contacto mediante su ID y el ID de cliente Asoacido
@@ -40,9 +41,9 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 	 */
 	@Modifying
 	@Transactional
-	@Query( value = "DELETE FROM CT_CONTACTOS ct WHERE (ct.idContacto = :idContacto AND ct.idCliente = :idCliente)",nativeQuery = true)
-	int removeContactoByIdAndClienteHistoric(@Param("idContacto") Integer idContacto,@Param("idCliente") long idCliente);
-
+	@Query( value = "DELETE FROM CT_CONTACTOS_H  WHERE idContacto = :idContacto AND idCliente = :idCliente",nativeQuery = true)
+	int removeContactoByIdAndClienteHistoric(@Param("idContacto") Integer idContacto,
+											 @Param("idCliente") long idCliente);
 
 	@Modifying
 	@Transactional
