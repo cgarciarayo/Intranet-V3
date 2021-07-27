@@ -297,6 +297,7 @@ const messages = {
     tMonthlyIncomeDistribution: 'Monthly Income Distribution',
     tNewActivity: 'New Activity',
     tNewBankAccount: '',
+    tNewCard: 'New Card',
     tNewClient: 'New Client',
     tNewCommitment: 'New Commitment',
     tNewContact: 'New Contact',
@@ -347,6 +348,7 @@ const messages = {
     ttEmailColumn : 'This field is the position of the e-mail\'s column in the query inserted in the "Query"\'s field. If the email is in the first position, the field will have a 0, if it\'s in the second, it will have a 1 and so on',
     ttExcelExport: 'Export to Excel',
     ttModify: 'Modify',
+    ttModifyEmployee: 'Modify employee',
     // ====== BUTTONS ======
     bAccept: 'Accept',
     bAdd: 'Add',

@@ -179,7 +179,6 @@ public class CompromisosServiceImpl implements CompromisosService{
             log.debug("[{}] Dando de baja CtCompromisos con id[{}]", userLoggedIn, idCompromiso);
 
             deleteCompromiso.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            deleteCompromiso.setFechaBaja(new Date(System.currentTimeMillis()));
             deleteCompromiso = compromisoRepository.saveAndFlush(deleteCompromiso);
             compromisosCache.reconfigure();
             log.debug("[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn,
