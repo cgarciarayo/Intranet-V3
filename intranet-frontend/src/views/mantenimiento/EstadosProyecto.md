@@ -27,7 +27,7 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1 |
 | editedItem | Elemento que recoge la información del tipo de estado proyecto a dar de alta, editar o dar de baja | Object | | {nombre: '', id: -1, usuarioAlta: ''} |
 | headers | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío |
-| defaultEstadosProyecto | Elemento que recoge la información por defecto del tipo de estado proyecto | Object | | { idEstadosProyecto: -1, nombre: '', fechaAlta: 0, idCiaUsuarioAlta: '', fechaModi: 0, idCiaUsuarioModi: '', fechaBaja: null, idCiaUsuarioBaja: ''  } |
+| defaultEstadosProyecto | Elemento que recoge la información por defecto del tipo de estado proyecto | Object | | { idEstadoProyecto: -1, nombre: '', fechaAlta: 0, idCiaUsuarioAlta: '', fechaModi: 0, idCiaUsuarioModi: '', fechaBaja: null, idCiaUsuarioBaja: ''  } |
 
 
 ## Methods

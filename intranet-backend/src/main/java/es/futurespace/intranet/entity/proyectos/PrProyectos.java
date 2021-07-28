@@ -64,7 +64,7 @@ public class PrProyectos {
     @Type(type = "integer")
     private Integer idCiaRC;
 
-    @Column(name="idEstadosProyecto", length = 4,insertable = false,updatable = false)
+    @Column(name="idEstadoProyecto", length = 4,insertable = false,updatable = false)
     @Type(type = "integer")
     private Integer idEstadoProyecto;
 
@@ -103,7 +103,7 @@ public class PrProyectos {
     private EmEmpleados responsableComercial;
 
     @ManyToOne
-    @JoinColumn(name="idEstadosProyecto", referencedColumnName = "idEstadosProyecto", nullable = false)
+    @JoinColumn(name="idEstadoProyecto", referencedColumnName = "idEstadoProyecto", nullable = false)
     private CtEstadosProyecto estadoproyecto;
 
     @ManyToOne

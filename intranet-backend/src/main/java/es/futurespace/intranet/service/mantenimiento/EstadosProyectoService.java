@@ -19,6 +19,6 @@ public interface EstadosProyectoService {
     CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception;
 
     //Da de baja un puesto
-    CtEstadosProyecto bajaEstadosProyecto(Integer idEstadosProyecto, String userLoggedIn) throws Exception;
+    CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto, String userLoggedIn) throws Exception;
 
 }

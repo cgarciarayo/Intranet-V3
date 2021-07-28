@@ -45,7 +45,8 @@
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span></v-card-title>
+                    <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span>
+                  </v-card-title>
                   <v-card-text>
                     <v-container>
                       <v-row>
@@ -78,11 +79,9 @@
                               append-icon="mdi-account-outline"
                           ></v-text-field>
                         </v-col>
-                        </v-row>
+                      </v-row>
 
                       <v-row>
-
-
                         <v-col cols="4">
                           <v-select
                               v-model="editedItem.tipoTarjeta"
@@ -227,6 +226,7 @@
                           </v-text-field>
                         </v-col>
                       </v-row>
+
                       <v-row>
                         <v-col>
                           <v-text-field
@@ -256,6 +256,7 @@
                           ></v-text-field>
                         </v-col>
                       </v-row>
+
                       <v-row>
                         <v-col>
                           <v-text-field
@@ -294,6 +295,7 @@
                           ></v-select>
                         </v-col>
                       </v-row>
+
                       <v-row>
                         <v-col cols="4">
                           <v-text-field
@@ -330,6 +332,7 @@
                         <v-spacer></v-spacer>
                       </v-row>
                       <v-divider class="my-3"></v-divider>
+
                       <v-row>
                         <v-col>
                           <h3>{{ $t('tVacations') }}</h3>
@@ -380,6 +383,7 @@
                         <v-spacer></v-spacer>
                       </v-row>
                       <v-divider class="my-3"></v-divider>
+
                       <v-row>
                         <v-col>
                           <v-autocomplete

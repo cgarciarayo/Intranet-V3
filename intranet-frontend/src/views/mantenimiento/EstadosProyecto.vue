@@ -140,7 +140,7 @@ export default {
       editedIndex: -1,
       editedItem: {
         nombre: '',
-        idEstadosProyecto: -1,
+        idEstadoProyecto: -1,
         idCiaUsuarioAlta: ''
       },
       headers: [
@@ -148,7 +148,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' }
       ],
       defaultEstadosProyecto: {
-        idEstadosProyecto: -1,
+        idEstadoProyecto: -1,
         nombre: '',
         fechaAlta: 0,
         idCiaUsuarioAlta: '',
@@ -224,7 +224,7 @@ export default {
         })
     },
     deleteEstadosProyecto () {
-      estadosProyectoService.deleteEstadosProyecto(this.editedItem.idEstadosProyecto)
+      estadosProyectoService.deleteEstadosProyecto(this.editedItem.idEstadoProyecto)
         .then(() => {
           this.getEstadosProyecto()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
@@ -235,7 +235,7 @@ export default {
         })
     },
     sendEstadosProyecto () {
-      if (this.editedItem.idEstadosProyecto === -1) {
+      if (this.editedItem.idEstadoProyecto === -1) {
         estadosProyectoService.addEstadosProyecto(this.editedItem)
           .then(() => {
             this.getEstadosProyecto()

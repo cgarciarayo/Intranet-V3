@@ -17,15 +17,15 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep where ep.fechaBaja is NULL ")
     List<CtEstadosProyecto> getAllNotFbaja();
 
-    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadosProyecto =: idEstadosProyecto")
-    CtEstadosProyecto getEstadoProyectoById(@Param("idEstadosPryecto") Integer idEstadosProyecto);
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto =: idEstadoProyecto")
+    CtEstadosProyecto getEstadoProyectoById(@Param("idEstadosPryecto") Integer idEstadoProyecto);
 
     @Modifying
     @Transactional
     @Query(value = "UPDATE CtEstadosProyecto ct SET ct.nombre = :nombre, " +
             "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE ct.idEstadosProyecto = :idEstadosProyecto")
-    void updateEstadosProyecto(@Param("idEstadosProyecto") Integer idEstadosProyecto,
+            "WHERE ct.idEstadoProyecto = :idEstadoProyecto")
+    void updateEstadosProyecto(@Param("idEstadoProyecto") Integer idEstadoProyecto,
                             @Param("nombre") String nombre,
                             @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
@@ -33,8 +33,8 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     @Transactional
     @Query(value = "UPDATE CtEstadosProyecto ct SET ct.fechaBaja = :fechaBaja, " +
             "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
-            "WHERE ct.idEstadosProyecto = :idEstadosProyecto")
-    void dischargeEstadosProyecto(@Param("idEstadosProyecto") Integer idEstadosProyecto,
+            "WHERE ct.idEstadoProyecto = :idEstadoProyecto")
+    void dischargeEstadosProyecto(@Param("idEstadoProyecto") Integer idEstadoProyecto,
                                @Param("fechaBaja") Date fechaBaja,
                                @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 }

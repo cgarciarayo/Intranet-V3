@@ -87,11 +87,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             StringBuilder queryBuilder = new StringBuilder();
             queryBuilder.append("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre," +
-                    "p.fechaGarantia,ep.idEstadosProyecto," +
+                    "p.fechaGarantia,ep.idEstadoProyecto," +
                     "ep.nombre AS nombreEstado,p.idCiaRT,p.idCiaRC")
                     .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
                     .append(" WHERE p.idCliente = c.idCliente")
-                    .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
+                    .append(" AND p.idEstadoProyecto = ep.idEstadoProyecto ");
 
 
             if (rol == FILTRORESPONSABLETECNICO) {
@@ -127,7 +127,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 }
             }
             if (activos) {
-                queryBuilder.append(" AND (p.idEstadosProyecto=3 OR p.idEstadosProyecto=4 OR p.idEstadosProyecto=6)");
+                queryBuilder.append(" AND (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
                        // .append(" AND (((p.fechaGarantia IS NULL AND p.fechaFin >= CURDATE()) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= CURDATE())))");
             }
 

@@ -73,9 +73,9 @@ public class EstadosProyectoController {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.createEstadosProyecto(estadosProyecto, userLoggedIn);
-            return ResponseEntity.created(new URI("/api/ctEstadosProyecto/" + retrievedES.getIdEstadosProyecto()))
+            return ResponseEntity.created(new URI("/api/ctEstadosProyecto/" + retrievedES.getIdEstadoProyecto()))
                     .headers(HeaderUtil.createEntityCreationAlert("ctEstadosProyecto",
-                            retrievedES.getIdEstadosProyecto().toString())).body(retrievedES);
+                            retrievedES.getIdEstadoProyecto().toString())).body(retrievedES);
         } catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
@@ -107,7 +107,7 @@ public class EstadosProyectoController {
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.updateEstadosProyecto(estadosProyecto, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("ctEstadosProyecto",
-                    estadosProyecto.getIdEstadosProyecto().toString())).body(retrievedES);
+                    estadosProyecto.getIdEstadoProyecto().toString())).body(retrievedES);
         } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert

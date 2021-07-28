@@ -40,9 +40,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
             "where p.idProyecto = :idProyecto AND p.idProyectoPadre <> 0 ")
     boolean isProyectHijo(@Param("idProyecto") Integer idProyecto);
 
-    @Query(nativeQuery =true, value = "SELECT PR_PROYECTOS_H.idEstadosProyecto FROM PR_PROYECTOS_H " +
+    @Query(nativeQuery =true, value = "SELECT PR_PROYECTOS_H.idEstadoProyecto FROM PR_PROYECTOS_H " +
             "WHERE idProyecto= :idProyecto " +
-            "AND (idEstadosProyecto = 4  OR idEstadosProyecto = 6)")
+            "AND (idEstadoProyecto = 4  OR idEstadoProyecto = 6)")
     List<Integer> getEstadosAnterioresProyecto (@Param("idProyecto")Integer idProyecto);
 
     @Query(value = "select count(p) " +
@@ -93,7 +93,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
     PrProyectos getProyecto0();
 
     @Query(value = "SELECT ep.estadoproyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
-    Integer getIdEstadosProyecto(@Param("idEstadoProyecto") Integer idProyecto);
+    Integer getidEstadoProyecto(@Param("idEstadoProyecto") Integer idProyecto);
 
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

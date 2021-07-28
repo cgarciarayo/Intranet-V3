@@ -85,7 +85,7 @@
                           v-model="element.proyecto.estadoProyecto"
                           :items="estadosProyecto"
                           :item-text="item => item.nombre"
-                          item-value="idEstadosProyecto"
+                          item-value="idEstadoProyecto"
                           append-icon="mdi-history"
                           :label="$t('lState')"
                           :placeholder="$t('lRequiredPlaceholder')"

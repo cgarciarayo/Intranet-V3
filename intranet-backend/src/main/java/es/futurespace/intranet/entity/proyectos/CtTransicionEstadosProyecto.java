@@ -15,12 +15,12 @@ public class CtTransicionEstadosProyecto {
 
     @ManyToOne
     @JoinColumn(name = "idEstadoProyecto", nullable = false,
-            referencedColumnName = "idEstadosProyecto",insertable = false, updatable = false)
+            referencedColumnName = "idEstadoProyecto",insertable = false, updatable = false)
     private CtEstadosProyecto estadosProyecto;
 
     @ManyToOne
     @JoinColumn(name = "idSiguienteEstadoProyecto", nullable = false,
-            referencedColumnName = "idEstadosProyecto",insertable = false, updatable = false)
+            referencedColumnName = "idEstadoProyecto",insertable = false, updatable = false)
     private CtEstadosProyecto siguienteEstadoProyecto;
 
 

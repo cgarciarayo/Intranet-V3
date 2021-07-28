@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
-import java.util.Date;
 import java.util.List;
 
 @Service
@@ -90,20 +89,20 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     public CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception {
         try {
             EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
-            Integer idEstadosProyecto = ctEstadosProyecto.getIdEstadosProyecto();
+            Integer idEstadoProyecto = ctEstadosProyecto.getIdEstadoProyecto();
             String nombre = ctEstadosProyecto.getNombre();
-            CtEstadosProyecto result = estadosProyectoCache.getEstadosProyectoById(ctEstadosProyecto.getIdEstadosProyecto());
+            CtEstadosProyecto result = estadosProyectoCache.getEstadosProyectoById(ctEstadosProyecto.getIdEstadoProyecto());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND_TO_UPDATE);
             }
             //validacion
-            validateIdEstadosProyecto(idEstadosProyecto, userLoggedIn);
+            validateidEstadoProyecto(idEstadoProyecto, userLoggedIn);
             validateNameEstadosProyecto(nombre, userLoggedIn);
             validateNameEstadosProyectoNotExists(estadosProyectoCache, nombre, userLoggedIn);
             //setteamos el id del usuario de modificación
             ctEstadosProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             estadosProyectoRepository.updateEstadosProyecto(
-                    ctEstadosProyecto.getIdEstadosProyecto(),
+                    ctEstadosProyecto.getIdEstadoProyecto(),
                     ctEstadosProyecto.getNombre(),
                     ctEstadosProyecto.getIdCiaUsuarioBaja());
             estadosProyectoCache.reconfigure();
@@ -117,25 +116,25 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Método para dar de baja un estadosProyecto  sin borrarlo de la base de datos
-     * @param idEstadosProyecto id del estadosProyecto al que se quiere dar de baja
+     * @param idEstadoProyecto id del estadosProyecto al que se quiere dar de baja
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return el estadosProyecto dado de baja
      * @throws Exception en el caso de que no se pueda dar de baja un estadosProyecto porque no exista
      */
     @Override
-    public CtEstadosProyecto bajaEstadosProyecto(Integer idEstadosProyecto, String userLoggedIn) throws Exception {
+    public CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto, String userLoggedIn) throws Exception {
         try {
             EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
-            CtEstadosProyecto ctEstadosProyecto = estadosProyectoCache.getEstadosProyectoById(idEstadosProyecto);
+            CtEstadosProyecto ctEstadosProyecto = estadosProyectoCache.getEstadosProyectoById(idEstadoProyecto);
             if (ctEstadosProyecto == null) {
                 log.error("[{}] Intentando dar de baja un EstadosProyecto con id[{}] no existente. Lanzando {}",
-                        userLoggedIn, idEstadosProyecto, IntranetException.class.getSimpleName());
+                        userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
             }
-            validateIdEstadosProyecto(idEstadosProyecto, userLoggedIn);
+            validateidEstadoProyecto(idEstadoProyecto, userLoggedIn);
             ctEstadosProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             estadosProyectoRepository.dischargeEstadosProyecto(
-                    ctEstadosProyecto.getIdEstadosProyecto(),
+                    ctEstadosProyecto.getIdEstadoProyecto(),
                     ctEstadosProyecto.getFechaBaja(),
                     ctEstadosProyecto.getIdCiaUsuarioBaja());
             estadosProyectoCache.reconfigure();
@@ -168,12 +167,12 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Método para validar que el id de un estadosProyecto no sea nulo
-     * @param idEstadosProyecto id del estadosProyecto
+     * @param idEstadoProyecto id del estadosProyecto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el id no existe
      */
-    private void validateIdEstadosProyecto(Integer idEstadosProyecto, String userLoggedIn) throws IntranetException{
-        if(idEstadosProyecto == null){
+    private void validateidEstadoProyecto(Integer idEstadoProyecto, String userLoggedIn) throws IntranetException{
+        if(idEstadoProyecto == null){
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_ESTADOS_PROYECTO);

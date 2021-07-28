@@ -36,10 +36,10 @@ function addEstadosProyecto (estadosProyecto) {
 }
 
 // executes the request to add a new Proyect state
-function deleteEstadosProyecto (idEstadosProyecto) {
+function deleteEstadosProyecto (idEstadoProyecto) {
   return AXIOS({
     method: 'delete',
-    url: '/api/estadosProyecto/' + idEstadosProyecto,
+    url: '/api/estadosProyecto/' + idEstadoProyecto,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
