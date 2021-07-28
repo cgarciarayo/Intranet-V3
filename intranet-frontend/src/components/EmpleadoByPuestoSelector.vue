@@ -33,6 +33,7 @@
               show-select
               class="elevation-1"
               :search="search"
+              :custom-filter="filterSearch"
               :footer-props="footerProps"
               item-key="idCiaEmpleado"
               return-object
@@ -96,11 +97,11 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: false, width: 'auto' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
         { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto' }
+        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: false, width: 'auto' }
       ],
     }
   },
@@ -120,6 +121,7 @@ export default {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
     },
+
     save(){
       if(this.singleSelection) {
         this.$emit('save', this.selectedEmpleado[0])
@@ -135,7 +137,20 @@ export default {
         this.afterSelectionEmpleado = this.selectedEmpleado
       }
       this.selectedEmpleado = this.defaultEmpleado
-    }
+    },
+
+    filterSearch(nombre,search,item) {
+
+      let nombreNormalizado = nombre.normalize("NFD").replace
+      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1").toLowerCase()
+      let searchNormalizado = search.normalize("NFD").replace
+      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1", "").toLowerCase()
+
+      if(nombreNormalizado.includes(searchNormalizado)){
+        return item;
+      }
+
+    },
   },
   computed: {
     pageTitle () {

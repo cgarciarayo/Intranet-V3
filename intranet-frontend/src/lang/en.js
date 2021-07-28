@@ -332,6 +332,7 @@ const messages = {
     tTimeRegistration: 'Time Registration',
     tSelectClient:'Select Client',
     tSelectEmployee:'Select Employee',
+    tSelectEmployeeTamSdm: 'Select Employee TAM/SDM',
     tSelectManagers:'Select Managers',
     tSolicitudCambioCuentaBancaria: '',
     tTweets: 'Tweets',

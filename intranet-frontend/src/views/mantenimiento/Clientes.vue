@@ -31,10 +31,12 @@
             :headers="headers"
             :items="elements"
             :search="search"
+            :custom-filter="filterSearch"
             :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="idCliente"
             :footer-props="footerProps"
+
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
@@ -249,15 +251,15 @@
 
 <script>
 import validations from '@/mixins/validations'
-
 import empleadoByPuestoSelector from "@/components/EmpleadoByPuestoSelector"
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 const originView = 'selectorEmpleadosByPuesto'
+
 
 export default {
   name: 'clientes',
@@ -265,7 +267,8 @@ export default {
     empleadoByPuestoSelector,
   },
 
-  data () {
+
+  data() {
     return {
       elements: [],
       sectores: [],
@@ -277,6 +280,7 @@ export default {
       search: '',
       rules: {
         validations: validations,
+
         maxLength100: value => {
           return (!value || (value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
         },
@@ -290,7 +294,7 @@ export default {
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       editedIndex: -1,
       editedItem: {
@@ -330,69 +334,71 @@ export default {
         sector: null,
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lSector'), value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        {text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: false, width: '10%'},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%'},
+        {text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: false, width: '10%'},
+        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: false, width: '15%'},
+        {text: this.$t('lSector'),value: 'sector.nombre', align: 'start', sortable: true, filterable: false, width: '10%'},
+        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: false, width: '20%'},
+        {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
       ],
       empleados: [],
       selectedEmpleado: [{}],
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headersEmpleados: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto' }
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto'},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto'},
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto'},
+        {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto'}
       ]
     }
   },
   methods: {
-    addItem () {
+    addItem() {
       this.editItem(this.editedItem)
     },
-    editItem (item) {
+    editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
     },
-    close () {
+    close() {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultItem)
       this.editedIndex = -1
       this.clearValidations()
     },
-    cancelEmpleadoSelector(){
+    cancelEmpleadoSelector() {
       this.dialogEmpleadoByPuestoSelector = false
     },
-    saveEmpleadoSelector(empleado){
+    saveEmpleadoSelector(empleado) {
       this.dialogEmpleadoByPuestoSelector = false
       empleado != null ?
           this.editedItem.empleadoTAM = empleado :
           this.editedItem.empleadoTAM = null
     },
-    saveItemConfirm () {
+    saveItemConfirm() {
       if (this.validate()) {
         this.saveCliente()
         this.close()
       }
     },
-    retrieveClientes () {
+    retrieveClientes() {
       this.elements = []
       clientesService.getAllClientes()
           .then((response) => {
             this.elements = response.data
+
           })
           .catch((error) => {
             console.log(error)
             this.showErrorMessage()
           })
+
     },
-    retrieveSectores () {
+    retrieveSectores() {
       sectoresService.retrieveSectors(true)
           .then((response) => {
             this.sectores = response.data
@@ -402,7 +408,7 @@ export default {
             this.showErrorMessage()
           })
     },
-    retrieveTiposCliente () {
+    retrieveTiposCliente() {
       tipoclientesService.getAllTipoCliente(true)
           .then((response) => {
             this.tiposCliente = response.data
@@ -412,7 +418,7 @@ export default {
             this.showErrorMessage()
           })
     },
-    retrieveUbicaciones(){
+    retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
             this.paises = response.data.paisesList
@@ -423,7 +429,7 @@ export default {
             this.showErrorMessage()
           })
     },
-    saveCliente () {
+    saveCliente() {
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
@@ -432,7 +438,8 @@ export default {
             })
             .catch((error) => {
               console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       } else {
         clientesService.updateCliente(this.editedItem)
@@ -447,22 +454,22 @@ export default {
       }
     },
 
-    validate () {
+    validate() {
       return this.$refs.form.validate()
     },
-    clearValidations () {
+    clearValidations() {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
     },
-    showErrorMessage () {
+    showErrorMessage() {
       this.$swal({
         icon: 'error',
         title: this.$t('tErrorAlert'),
         text: this.$t('lErrorAlert')
       })
     },
-    showSuccessMessage (message) {
+    showSuccessMessage(message) {
       this.$swal({
         icon: 'success',
         title: this.$t('tOkAlert'),
@@ -470,7 +477,21 @@ export default {
       })
     },
 
+    filterSearch(nombre,search,item) {
+
+      let nombreNormalizado = nombre.normalize("NFD").replace
+      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1").toLowerCase()
+      let searchNormalizado = search.normalize("NFD").replace
+      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1", "").toLowerCase()
+
+      if(nombreNormalizado.includes(searchNormalizado)){
+        return item;
+      }
+
+    },
+
   },
+
   computed: {
 
     itemDialogTitle () {
