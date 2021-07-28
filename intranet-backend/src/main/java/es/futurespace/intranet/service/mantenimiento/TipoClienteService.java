@@ -61,9 +61,9 @@ public interface TipoClienteService {
 
     /**
      * Devuelve el tipo cliente que contenga le nombre pasado por parámetro
-     * @param idTipoCli String con el id a buscar
+     * @param idTipoCliente String con el id a buscar
      * @return TipoCliente que contenga le nombre especificado por parámetro
      * @throws IntranetException
      */
-    CtTipoCliente getTipoClienteById (Integer idTipoCli) throws IntranetException;
+    CtTipoCliente getTipoClienteById (Integer idTipoCliente) throws IntranetException;
     }

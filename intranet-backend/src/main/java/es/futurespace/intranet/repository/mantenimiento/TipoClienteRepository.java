@@ -29,8 +29,8 @@ public interface TipoClienteRepository extends JpaRepository<CtTipoCliente, Inte
 	@Transactional
 	@Query(value = "UPDATE CtTipoCliente ct SET ct.nombre = :nombre," +
 			" ct.idCiaUsuarioModificacion = :idCiaUsuarioModificacion"+
-			" WHERE ct.idTipoCli = :idTipoCli")
-	void updateTiposCliente(@Param("idTipoCli") Integer idTipoCli,
+			" WHERE ct.idTipoCliente = :idTipoCliente")
+	void updateTiposCliente(@Param("idTipoCliente") Integer idTipoCliente,
 						   @Param("nombre") String nombre,
 						   @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
 }

@@ -138,7 +138,7 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idTipoCli: -1,
+        idTipoCliente: -1,
         nombre: '',
         idCiaUsuarioAlta: '',
         fechaAlta: 0,
@@ -151,7 +151,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', align: 'right', filterable: false, width: '30%' }
       ],
       defaultTypeClient: {
-        idTipoCli: -1,
+        idTipoCliente: -1,
         nombre: '',
         fechaAlta: 0,
         fechaBaja: null,
@@ -225,7 +225,7 @@ export default {
         })
     },
     deleteTipocliente () {
-      tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCli)
+      tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCliente)
         .then(() => {
           this.getAllTipoCliente()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
@@ -235,7 +235,7 @@ export default {
         })
     },
     addTipoCliente () {
-      if (this.editedItem.idTipoCli === -1) {
+      if (this.editedItem.idTipoCliente === -1) {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
