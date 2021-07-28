@@ -261,7 +261,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<Integer> findIdCiaEmpleadoByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
   @Query(value = "SELECT e FROM EmEmpleados e " +
-          "WHERE e.idCiaEmpleado IN (SELECT DISTINCT cli.idCiaEmpleadoTAM FROM CltClientes cli " +
+          "WHERE e.idCiaEmpleado IN (SELECT DISTINCT cli.idCiaEmpleadoTamSdm FROM CltClientes cli " +
           "WHERE cli.idCliente IN (SELECT DISTINCT p.idCliente FROM PrProyectos p WHERE p.idProyecto= :idProyecto ) )" )
   List<EmEmpleados> getTAMProyecto(@Param("idProyecto") Integer idProyecto);
 

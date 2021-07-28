@@ -30,7 +30,7 @@ public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
             "ct.nombre = :nombre, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
             "ct.codigoPostal=:codigoPostal, ct.provincia=:provincia, ct.pais=:pais, " +
             "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.fax=:fax, ct.web=:web, " +
-            "ct.tipoCliente=:idTipoCliente, ct.sector=:idSector, ct.empleadoTAM=:idCiaEmpleadoTAM, " +
+            "ct.tipoCliente=:idTipoCliente, ct.sector=:idSector, ct.empleadoTAM=:idCiaEmpleadoTamSdm, " +
             "ct.exCliente=:exCliente, ct.idCiaUsuarioModi=:idCiaUsuarioModi " +
             "WHERE ct.idCliente=:idCliente")
     void updateCliente(@Param("idCliente") Integer idCliente,
@@ -47,7 +47,7 @@ public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
                        @Param("web") String web,
                        @Param("idTipoCliente") CtTipoCliente idTipoCliente,
                        @Param("idSector") CtSectores idSector,
-                       @Param("idCiaEmpleadoTAM") EmEmpleados idCiaEmpleadoTAM,
+                       @Param("idCiaEmpleadoTamSdm") EmEmpleados idCiaEmpleadoTamSdm,
                        @Param("exCliente") Boolean exCliente,
                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
@@ -55,8 +55,8 @@ public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
     List<Integer> getNumberValidClients(@Param("idsCliente") List<Integer> idsCliente);
 
     @Query(value = "SELECT c.idCliente FROM CltClientes c WHERE c.idCliente IN(:idsCliente)" +
-            "AND c.idCiaEmpleadoTAM =:idCiaEmpleadoTAM")
+            "AND c.idCiaEmpleadoTamSdm =:idCiaEmpleadoTamSdm")
     List<Integer> getNumberValidClientsfromTAM(@Param("idsCliente") List<Integer> idsCliente,
-                                               @Param("idCiaEmpleadoTAM") Integer idCiaEmpleadoTAM) ;
+                                               @Param("idCiaEmpleadoTamSdm") Integer idCiaEmpleadoTamSdm) ;
 
 }
