@@ -10,7 +10,7 @@ import java.util.Date;
 
 @Entity
 @Table(name="CT_TIPOS_CLIENTE")
-public class CtTipoCliente {
+public class CtTiposCliente {
 	@Id
     @Column(name="idTipoCliente", nullable = false)
 	@GeneratedValue(strategy=GenerationType.IDENTITY)
@@ -33,7 +33,7 @@ public class CtTipoCliente {
     private Date fechaModi;
 	
 	@Column(name="idCiaUsuarioModi")
-	private Integer idCiaUsuarioModificacion;
+	private Integer idCiaUsuarioModi;
 	
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name="fechaBaja")
@@ -42,7 +42,7 @@ public class CtTipoCliente {
 	@Column(name="idCiaUsuarioBaja")
 	private Integer idCiaUsuarioBaja;
 
-	public CtTipoCliente (){ }
+	public CtTiposCliente (){ }
 
 	/**
 	 * Contructor de la clase TipoCliente que incluye el Id de tipo cliente
@@ -51,19 +51,19 @@ public class CtTipoCliente {
 	 * @param fechaAlta fecha en la que se crea un nuevo tipo de cliente
 	 * @param idCiaUsuarioAlta idCia del usuario que genera el tipo de cliente
 	 * @param fechaModi fecha de modificación del tippo cliente que inicialmente será null.
-	 * @param idCiaUsuarioModificacion usuario que modficia el tipo cliente
+	 * @param idCiaUsuarioModi usuario que modficia el tipo cliente
 	 * @param fechaBaja fecha de baja que inicialmente será null y solo varía en caso de dar de baja el tipo cliente
 	 * @param idCiaUsuarioBaja usuario que da de baja el tipo cliente
 	 */
-	public CtTipoCliente(Integer idTiposCliente, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
-			Integer idCiaUsuarioModificacion, Date fechaBaja, Integer idCiaUsuarioBaja) {
+	public CtTiposCliente(Integer idTiposCliente, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
+			Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja) {
 		super();
 		this.idTipoCliente = idTiposCliente;
 		this.nombre = nombre;
 		this.fechaAlta = fechaAlta;
 		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
 		this.fechaModi = fechaModi;
-		this.idCiaUsuarioModificacion = idCiaUsuarioModificacion;
+		this.idCiaUsuarioModi = idCiaUsuarioModi;
 		this.fechaBaja = fechaBaja;
 		this.idCiaUsuarioBaja=idCiaUsuarioBaja;
 	}
@@ -74,18 +74,18 @@ public class CtTipoCliente {
 	 * @param fechaAlta fecha en la que se crea un nuevo tipo de cliente
 	 * @param idCiaUsuarioAlta idCia del usuario que genera el tipo de cliente
 	 * @param fechaModi fecha de modificación del tippo cliente que inicialmente será null.
-	 * @param idCiaUsuarioModificacion usuario que modficia el tipo cliente
+	 * @param idCiaUsuarioModi usuario que modficia el tipo cliente
 	 * @param fechaBaja fecha de baja que inicialmente será null y solo varía en caso de dar de baja el tipo cliente
 	 * @param idCiaUsuarioBaja usuario que da de baja el tipo cliente
 	 */
-	public CtTipoCliente(String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
-					   Integer idCiaUsuarioModificacion, Date fechaBaja, Integer idCiaUsuarioBaja) {
+	public CtTiposCliente(String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
+					   Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja) {
 		super();
 		this.nombre = nombre;
 		this.fechaAlta = fechaAlta;
 		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
 		this.fechaModi = fechaModi;
-		this.idCiaUsuarioModificacion = idCiaUsuarioModificacion;
+		this.idCiaUsuarioModi = idCiaUsuarioModi;
 		this.fechaBaja = fechaBaja;
 		this.idCiaUsuarioBaja=idCiaUsuarioBaja;
 	}
@@ -182,16 +182,16 @@ public class CtTipoCliente {
 	 * Devuelve el usuario que ha realizado al modificación de un tipo cliente
 	 * @return Integer con el identificador del usuario que ha modificado un tipo cliente
 	 */
-	public Integer getIdCiaUsuarioModificacion() {
-		return idCiaUsuarioModificacion;
+	public Integer getidCiaUsuarioModi() {
+		return idCiaUsuarioModi;
 	}
 
 	/**
 	 * Modifica el usuario que ha modificado un tipo cliente
-	 * @param idCiaUsuarioModificacion Integer con el nuevo usuario que ha modificado un tipo cliente
+	 * @param idCiaUsuarioModi Integer con el nuevo usuario que ha modificado un tipo cliente
 	 */
-	public void setIdCiaUsuarioModificacion(Integer idCiaUsuarioModificacion) {
-		this.idCiaUsuarioModificacion = idCiaUsuarioModificacion;
+	public void setidCiaUsuarioModi(Integer idCiaUsuarioModi) {
+		this.idCiaUsuarioModi = idCiaUsuarioModi;
 	}
 
 	/**
@@ -239,7 +239,7 @@ public class CtTipoCliente {
 		result = prime * result + ((fechaModi == null) ? 0 : fechaModi.hashCode());
 		result = prime * result + ((idTipoCliente == null) ? 0 : idTipoCliente.hashCode());
 		result = prime * result + ((idCiaUsuarioAlta== null) ? 0 : idCiaUsuarioAlta.hashCode());
-		result = prime * result + ((idCiaUsuarioModificacion == null) ? 0 : idCiaUsuarioModificacion.hashCode());
+		result = prime * result + ((idCiaUsuarioModi == null) ? 0 : idCiaUsuarioModi.hashCode());
 		result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
 		return result;
 	}
@@ -252,7 +252,7 @@ public class CtTipoCliente {
 			return false;
 		if (getClass() != obj.getClass())
 			return false;
-		CtTipoCliente other = (CtTipoCliente) obj;
+		CtTiposCliente other = (CtTiposCliente) obj;
 		if (nombre == null) {
 			if (other.nombre != null)
 				return false;
@@ -283,10 +283,10 @@ public class CtTipoCliente {
 				return false;
 		} else if (!idCiaUsuarioAlta.equals(other.idCiaUsuarioAlta))
 			return false;
-		if (idCiaUsuarioModificacion == null) {
-			if (other.idCiaUsuarioModificacion != null)
+		if (idCiaUsuarioModi == null) {
+			if (other.idCiaUsuarioModi != null)
 				return false;
-		} else if (!idCiaUsuarioModificacion.equals(other.idCiaUsuarioModificacion))
+		} else if (!idCiaUsuarioModi.equals(other.idCiaUsuarioModi))
 			return false;
 		if(idCiaUsuarioBaja==null){
 			if(other.idCiaUsuarioBaja !=null )
@@ -299,8 +299,8 @@ public class CtTipoCliente {
 	@Override
 	public String toString() {
 		return "TipoCliente [id=" + idTipoCliente + ", nombre=" + nombre +  ", fechaAlta=" + fechaAlta +
-				", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModificacion=" + fechaModi +
-				", idCiaUsuarioModificacion=" + idCiaUsuarioModificacion + ", fechaBaja=" + fechaBaja +
+				", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModi=" + fechaModi +
+				", idCiaUsuarioModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja +
 				",idCiaUsuarioBaja=" + idCiaUsuarioBaja+"]";
 	}
 }

@@ -27,7 +27,7 @@ Finalmente cuenta con un filtro para mostrar unicamente los tipo cliente activos
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
 | editedItem | Elemento que recoge la información del tipo de cliente a dar de alta, editar o dar de baja | Object | | {nombre: '', idTipoCliente: -1, idCiaUsuarioAlta: ''},
 | headers | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío
-| defaultPosition | Elemento que recoge la información por defecto del tipo de puesto | Object || {nombre: '', fechaAlta: 0, fechaBaja: null, fechaModificacion: 0,                   idTipoCliente: -1, idCiaUsuarioalta: '', idCiaUsuarioModificacion: ''}
+| defaultPosition | Elemento que recoge la información por defecto del tipo de puesto | Object || {nombre: '', fechaAlta: 0, fechaBaja: null, fechaModi: 0,                   idTipoCliente: -1, idCiaUsuarioalta: '', idCiaUsuarioModi: ''}
 
 
 

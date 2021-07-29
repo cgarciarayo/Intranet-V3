@@ -65,7 +65,7 @@ public class ClClientes {
 
 	@ManyToOne
 	@JoinColumn(name= "idTipoCliente")
-	private CtTipoCliente tipoCliente;
+	private CtTiposCliente tipoCliente;
 
 	@ManyToOne
 	@JoinColumn(name= "idSector")
@@ -195,11 +195,11 @@ public class ClClientes {
 		this.web = web;
 	}
 
-	public CtTipoCliente getTipoCliente() {
+	public CtTiposCliente getTipoCliente() {
 		return tipoCliente;
 	}
 
-	public void setTipoCliente(CtTipoCliente tipoCliente) {
+	public void setTipoCliente(CtTiposCliente tipoCliente) {
 		this.tipoCliente = tipoCliente;
 	}
 

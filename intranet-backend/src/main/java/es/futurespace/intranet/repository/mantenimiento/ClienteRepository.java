@@ -2,7 +2,7 @@ package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
-import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
@@ -45,7 +45,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
                        @Param("telefono2") String telefono2,
                        @Param("fax") String fax,
                        @Param("web") String web,
-                       @Param("idTipoCliente") CtTipoCliente idTipoCliente,
+                       @Param("idTipoCliente") CtTiposCliente idTipoCliente,
                        @Param("idSector") CtSectores idSector,
                        @Param("idCiaEmpleadoTamSdm") EmEmpleados idCiaEmpleadoTamSdm,
                        @Param("exCliente") Boolean exCliente,
