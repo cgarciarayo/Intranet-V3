@@ -47,8 +47,8 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 
 	@Modifying
 	@Transactional
-	@Query(value = "UPDATE CtContactos ct SET ct.nombre = :nombre, ct.apellido1=:apellido1, " +
-			"ct.apellido2=:apellido2, ct.email=:email, ct.departamento=:departamento," +
+	@Query(value = "UPDATE CtContactos ct SET ct.nombre = :nombre, ct.primerApellido=:apellido1, " +
+			"ct.segundoApellido=:apellido2, ct.email=:email, ct.departamento=:departamento," +
 			" ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.cargo=:cargo, " +
 			"ct.direccion=:direccion, ct.localidad=:localidad, ct.provincia=:provincia, " +
 			"ct.pais=:pais, ct.codigoPostal=:codigoPostal, ct.cliente=:cliente," +

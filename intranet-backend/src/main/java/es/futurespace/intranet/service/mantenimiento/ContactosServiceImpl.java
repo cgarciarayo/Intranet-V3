@@ -125,8 +125,8 @@ public class ContactosServiceImpl implements ContactosService {
 
             contactosRepository.updateContacto(
                     ctContactos.getIdContacto(),
-                    ctContactos.getNombre(),ctContactos.getApellido1(),
-                    ctContactos.getApellido2(),ctContactos.getEmail(),ctContactos.getDepartamento(),
+                    ctContactos.getNombre(),ctContactos.getPrimerApellido(),
+                    ctContactos.getSegundoApellido(),ctContactos.getEmail(),ctContactos.getDepartamento(),
                     ctContactos.getTelefono1(),ctContactos.getTelefono2(),ctContactos.getCargo(),
                     ctContactos.getDireccion(),ctContactos.getLocalidad(),ctContactos.getProvincia(),
                     ctContactos.getPais(),ctContactos.getCodigoPostal(),ctContactos.getCliente(),
@@ -243,13 +243,13 @@ public class ContactosServiceImpl implements ContactosService {
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
-        if((ctContactos.getApellido1() != null)&&(ctContactos.getApellido1().length()>60)){
+        if((ctContactos.getPrimerApellido() != null)&&(ctContactos.getPrimerApellido().length()>60)){
             log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
-        if((ctContactos.getApellido2() != null)&&(ctContactos.getApellido2().length()>60)){
+        if((ctContactos.getSegundoApellido() != null)&&(ctContactos.getSegundoApellido().length()>60)){
             log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
