@@ -919,7 +919,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
 //
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);
 //                datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
@@ -1049,7 +1049,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //            for (Object[] fields : data) {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);
@@ -1239,7 +1239,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
 //
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);
 //                datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
@@ -1417,7 +1417,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //            for (Object[] fields : data) {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);

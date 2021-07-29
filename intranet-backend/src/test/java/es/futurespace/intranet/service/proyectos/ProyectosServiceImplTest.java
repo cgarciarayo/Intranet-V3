@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
@@ -99,7 +99,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -132,7 +132,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -167,7 +167,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -202,7 +202,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -237,7 +237,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -272,7 +272,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -307,7 +307,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -340,7 +340,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -407,7 +407,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -443,7 +443,7 @@ public class ProyectosServiceImplTest {
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
         Integer idCliente=null;
-        CltClientes cliente=new CltClientes();
+        ClClientes cliente=new ClClientes();
         cliente.setIdCliente(idCliente);
 
 
@@ -511,7 +511,7 @@ public class ProyectosServiceImplTest {
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setIdCiaRC(CM_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        ClClientes cliente=new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
@@ -546,7 +546,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -582,7 +582,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -618,7 +618,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -658,7 +658,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -695,7 +695,7 @@ public class ProyectosServiceImplTest {
         proyectos.setIdCliente(ID_CLIENT);
         proyectos.setResponsableCM(CM_RESPONSABLE);
         proyectos.setResponsablePR(PR_RESPONSABLE);
-        CltClientes cliente=new CltClientes();
+        ClClientes cliente=new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
 
         //When
@@ -758,7 +758,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
         PrProyectos proyectoBDD=new PrProyectos();
         proyectoBDD.setId(23);
@@ -827,7 +827,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
         List<Ofertas> ofertas=new ArrayList<>();
         //When
@@ -874,7 +874,7 @@ public class ProyectosServiceImplTest {
         proyecto.setIdCliente(ID_CLIENT);
         proyecto.setResponsableComercial(CM_RESPONSABLE);
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
         List<Ofertas> ofertas=new ArrayList<>();
         //When

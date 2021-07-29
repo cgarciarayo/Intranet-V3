@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -47,7 +47,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNullNameWhenCreateClienteThrowException() throws Exception {
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID);
 
         when(clientesRepository.save(any())).thenReturn(null);
@@ -68,11 +68,11 @@ public class ClientesServiceImplTest {
     @Test
     public void givenExistingNameWhenCreateClienteThenTrowException() throws Exception {
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID);
         cliente.setNombre(NAME);
 
-        CltClientes clienteAux = new CltClientes();
+        ClClientes clienteAux = new ClClientes();
         clienteAux.setIdCliente(ID+1);
         clienteAux.setNombre(NAME);
 
@@ -95,7 +95,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenValidNotExistingNameWhenCreateClienteThenOk() throws Exception {
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(-1);
         cliente.setNombre(NAME);
 
@@ -104,7 +104,7 @@ public class ClientesServiceImplTest {
         when(clientesRepository.getOne(any())).thenReturn(cliente);
 
         //When
-        CltClientes createdCliente = clientesService.createCliente(cliente);
+        ClClientes createdCliente = clientesService.createCliente(cliente);
 
         //Then
         Assert.assertEquals(cliente, createdCliente);
@@ -114,7 +114,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNullIdWhenUpdateClienteThrowException(){
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
 
         when(clientesRepository.getOne(any())).thenReturn(null);
 
@@ -133,7 +133,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNullNameWhenUpdateClienteThrowException(){
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID);
 
         when(clientesRepository.getOne(any())).thenReturn(null);
@@ -153,7 +153,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNotExistingIdWhenUpdateClienteThrowException(){
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
 
         when(clientesRepository.getOne(any())).thenReturn(null);
         when(clientesRepository.findByIdCliente(any())).thenReturn(null);
@@ -172,11 +172,11 @@ public class ClientesServiceImplTest {
     @Test
     public void givenExistingNameWhenUpdateClienteThrowException(){
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID);
         cliente.setNombre(NAME);
 
-        CltClientes clienteAux = new CltClientes();
+        ClClientes clienteAux = new ClClientes();
         clienteAux.setIdCliente(ID+1);
         clienteAux.setNombre(NAME);
 
@@ -198,7 +198,7 @@ public class ClientesServiceImplTest {
     @Test
     public void givenNotExistingNameWhenUpdateClienteOk() throws IntranetException {
         //Given
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID);
         cliente.setNombre(NAME);
 
@@ -207,7 +207,7 @@ public class ClientesServiceImplTest {
         when(clientesRepository.findByNombreLike(any())).thenReturn(null);
 
         //When
-        CltClientes clienteUpdated = clientesService.updateCliente(cliente);
+        ClClientes clienteUpdated = clientesService.updateCliente(cliente);
 
         //Then
         Assert.assertEquals(clienteUpdated, cliente);

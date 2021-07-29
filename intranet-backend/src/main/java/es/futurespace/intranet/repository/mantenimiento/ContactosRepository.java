@@ -1,7 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
@@ -68,7 +68,7 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 						@Param("provincia") CtProvincias provincia,
 						@Param("pais") CtPaises pais,
 						@Param("codigoPostal") String codigoPostal,
-						@Param("cliente") CltClientes cliente,
+						@Param("cliente") ClClientes cliente,
 						@Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
 						@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 

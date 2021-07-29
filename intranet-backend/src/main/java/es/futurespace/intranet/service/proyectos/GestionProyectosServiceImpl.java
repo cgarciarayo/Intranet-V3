@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -208,7 +208,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             for (Object[] fields : data) {
                 PrProyectos datosProyecto = new PrProyectos();
                 PrProyectos datosProyectoPadre = new PrProyectos();
-                CltClientes datosCliente = new CltClientes();
+                ClClientes datosCliente = new ClClientes();
                 datosProyecto.setId(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setIdCliente(datosCliente.getIdCliente());

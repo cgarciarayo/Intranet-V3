@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.vacaciones;
 import es.futurespace.intranet.controller.vacaciones.VacacionesController;
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
@@ -1739,7 +1739,7 @@ public class VacacionesServiceImplTest {
         /*
         MOCK CLIENTE
          */
-        CltClientes cliente = new CltClientes();
+        ClClientes cliente = new ClClientes();
         cliente.setIdCliente(1);
         cliente.setNombre("FUTURE SPACE");
         cliente.setCif("A81508723");

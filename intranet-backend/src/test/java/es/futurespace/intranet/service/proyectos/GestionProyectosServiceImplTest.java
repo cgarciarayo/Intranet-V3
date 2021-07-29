@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.Ofertas;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;

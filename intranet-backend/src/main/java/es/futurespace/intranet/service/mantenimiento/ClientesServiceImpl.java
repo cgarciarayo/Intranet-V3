@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -49,11 +49,11 @@ public class ClientesServiceImpl implements ClientesService {
      * @throws IntranetException Si no se pudo obtener la lista de clientes
      */
     @Override
-    public List<CltClientes> getAllClientes() throws IntranetException {
+    public List<ClClientes> getAllClientes() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            List<CltClientes> clientesList = clienteRepository.findAll();
+            List<ClClientes> clientesList = clienteRepository.findAll();
 
             return clientesList;
         }
@@ -67,11 +67,11 @@ public class ClientesServiceImpl implements ClientesService {
     /**
      * Método para dar de alta un nuevo cliente
      * @param cliente Objeto cliente a ser almacenado
-     * @return CltClientes Objeto cliente que se ha dado de alta
+     * @return ClClientes Objeto cliente que se ha dado de alta
      * @throws IntranetException Si el cliente no se pudo crear
      */
     @Override
-    public CltClientes createCliente(CltClientes cliente) throws IntranetException {
+    public ClClientes createCliente(ClClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String idCliente = cliente.getIdCliente().toString();
 
@@ -100,11 +100,11 @@ public class ClientesServiceImpl implements ClientesService {
     /**
      * Método para actualizar un cliente
      * @param cliente Objeto cliente modificado para actualizar al anterior
-     * @return CltClientes objeto cliente actualizddo
+     * @return ClClientes objeto cliente actualizddo
      * @throws IntranetException Si el cliente no se pudo actualizar
      */
     @Override
-    public CltClientes updateCliente(CltClientes cliente) throws IntranetException {
+    public ClClientes updateCliente(ClClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             // Valida los campos del cliente
@@ -137,10 +137,10 @@ public class ClientesServiceImpl implements ClientesService {
      * @param cliente Objeto cliente a validar
      * @throws IntranetException INVALID_ID_CLIENT, NAME_NULL, CLIENT_ALREADY_EXISTS, CLIENT_NOT_FOUND
      */
-    private void validateCliente (CltClientes cliente) throws IntranetException{
+    private void validateCliente (ClClientes cliente) throws IntranetException{
         Integer idCliente = cliente.getIdCliente();
         String nombre = cliente.getNombre();
-        CltClientes clienteAux;
+        ClClientes clienteAux;
 
         // Validación idCliente
         if(idCliente == null || idCliente<-1){
@@ -193,7 +193,7 @@ public class ClientesServiceImpl implements ClientesService {
      * @param cliente Objeto cliente a validar
      * @throws IntranetException MAX_LENGTH_FIELD_EXCEEDED
      */
-    private void validateParamsLength(CltClientes cliente) throws IntranetException{
+    private void validateParamsLength(ClClientes cliente) throws IntranetException{
         if(cliente.getNombre()!=null && cliente.getNombre().length() > 100) {
                 log.error("[{}] El campo nombre del cliente no puede exceder 100 caracteres. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),

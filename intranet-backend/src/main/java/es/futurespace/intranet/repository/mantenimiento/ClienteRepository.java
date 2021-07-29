@@ -1,6 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -17,16 +17,16 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
+public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
 
-    CltClientes findByIdCliente(Integer idCliente);
-    CltClientes findByNombreLike(String nombre);
+    ClClientes findByIdCliente(Integer idCliente);
+    ClClientes findByNombreLike(String nombre);
 
-    @Query(value = "SELECT c.idCliente FROM CltClientes c")
+    @Query(value = "SELECT c.idCliente FROM ClClientes c")
     List<Integer> findAllIdsCliente();
 
     @Modifying
-    @Query(value = "UPDATE CltClientes ct SET " +
+    @Query(value = "UPDATE ClClientes ct SET " +
             "ct.nombre = :nombre, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
             "ct.codigoPostal=:codigoPostal, ct.provincia=:provincia, ct.pais=:pais, " +
             "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.fax=:fax, ct.web=:web, " +
@@ -51,10 +51,10 @@ public interface ClienteRepository extends JpaRepository<CltClientes, Integer> {
                        @Param("exCliente") Boolean exCliente,
                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-    @Query(value = "SELECT c.idCliente FROM CltClientes c WHERE c.idCliente IN(:idsCliente)")
+    @Query(value = "SELECT c.idCliente FROM ClClientes c WHERE c.idCliente IN(:idsCliente)")
     List<Integer> getNumberValidClients(@Param("idsCliente") List<Integer> idsCliente);
 
-    @Query(value = "SELECT c.idCliente FROM CltClientes c WHERE c.idCliente IN(:idsCliente)" +
+    @Query(value = "SELECT c.idCliente FROM ClClientes c WHERE c.idCliente IN(:idsCliente)" +
             "AND c.idCiaEmpleadoTamSdm =:idCiaEmpleadoTamSdm")
     List<Integer> getNumberValidClientsfromTAM(@Param("idsCliente") List<Integer> idsCliente,
                                                @Param("idCiaEmpleadoTamSdm") Integer idCiaEmpleadoTamSdm) ;

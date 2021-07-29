@@ -92,7 +92,7 @@ public class PrProyectos {
 
     @ManyToOne
     @JoinColumn(name="idCliente", nullable = false, referencedColumnName = "idCliente")
-    private CltClientes cliente;
+    private ClClientes cliente;
 
     @ManyToOne
     @JoinColumn(name="idCiaRT", referencedColumnName = "idCiaEmpleado")
@@ -141,7 +141,7 @@ public class PrProyectos {
     }
 
     public PrProyectos(Integer idProyecto, String nombre, Integer idProyectoPadre, CtUnidadesEjecucion unidadEjecucion,
-                       CltClientes cliente) {
+                       ClClientes cliente) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.idProyectoPadre = idProyectoPadre;
@@ -154,7 +154,7 @@ public class PrProyectos {
         String nombreAux = proyecto.getNombre();
         Integer idProyectoPadreAux = proyecto.getIdProyectoPadre();
         CtUnidadesEjecucion unidadEjecucionAux = proyecto.unidadEjecucion;
-        CltClientes clienteAux = proyecto.cliente;
+        ClClientes clienteAux = proyecto.cliente;
         return new PrProyectos(idProyectoAux, nombreAux, idProyectoPadreAux, unidadEjecucionAux,clienteAux);
     }
 
@@ -299,9 +299,9 @@ public class PrProyectos {
 
     public void setIdProyectoPadre(PrProyectos proyectoPadre){this.proyectoPadre=proyectoPadre;}
 
-    public CltClientes getCliente() { return cliente; }
+    public ClClientes getCliente() { return cliente; }
 
-    public void setCliente(CltClientes cliente){this.cliente=cliente;}
+    public void setCliente(ClClientes cliente){this.cliente=cliente;}
 
     public EmEmpleados getResponsableTecnico(){return this.responsableTecnico;}
 

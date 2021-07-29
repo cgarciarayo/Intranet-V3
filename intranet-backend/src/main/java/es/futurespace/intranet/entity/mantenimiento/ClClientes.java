@@ -9,8 +9,8 @@ import java.util.Date;
 import java.util.Objects;
 
 @Entity
-@Table(name="CLT_CLIENTES")
-public class CltClientes {
+@Table(name="CL_CLIENTES")
+public class ClClientes {
 
 	@Id
 	@Type(type = "integer")
@@ -271,7 +271,7 @@ public class CltClientes {
 	public boolean equals(Object o) {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
-		CltClientes that = (CltClientes) o;
+		ClClientes that = (ClClientes) o;
 		return idCliente.equals(that.idCliente) && Objects.equals(nombre, that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && Objects.equals(provincia, that.provincia) && Objects.equals(pais, that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(web, that.web) && Objects.equals(tipoCliente, that.tipoCliente) && Objects.equals(sector, that.sector) && Objects.equals(empleadoTAM, that.empleadoTAM) && Objects.equals(exCliente, that.exCliente) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
 	}
 
@@ -282,7 +282,7 @@ public class CltClientes {
 
 	@Override
 	public String toString() {
-		return "CltClientes{" +
+		return "ClClientes{" +
 				"idCliente=" + idCliente +
 				", nombre='" + nombre + '\'' +
 				", cif='" + cif + '\'' +
