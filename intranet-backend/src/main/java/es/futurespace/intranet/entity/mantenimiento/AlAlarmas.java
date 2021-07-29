@@ -39,19 +39,19 @@ public class AlAlarmas {
     @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-    @Column(name = "idCiaUsuarioBaja")
+    @Column(name = "idCiaUsuarioBaja", length = 11)
     private Integer idCiaUsuarioBaja;
 
     @Column(name = "fechaAlta")
     private Date fechaAlta;
 
-    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
     private Date fechaModi;
 
-    @Column(name = "idCiaUsuarioModi")
+    @Column(name = "idCiaUsuarioModi", length = 11)
     private Integer idCiaUsuarioModi;
 
     @Column(name = "fechaInicio")
