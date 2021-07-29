@@ -104,7 +104,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             estadosProyectoRepository.updateEstadosProyecto(
                     ctEstadosProyecto.getIdEstadoProyecto(),
                     ctEstadosProyecto.getNombre(),
-                    ctEstadosProyecto.getIdCiaUsuarioBaja());
+                    ctEstadosProyecto.getIdCiaUsuarioModi());
             estadosProyectoCache.reconfigure();
             return ctEstadosProyecto;
         } catch (Exception e){
