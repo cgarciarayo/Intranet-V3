@@ -87,7 +87,7 @@
                   mdi-pencil
                 </v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">

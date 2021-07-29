@@ -88,7 +88,7 @@
               mdi-pencil
             </v-icon>
           </template>
-          <span>{{ $t('ttModify') }}</span>
+          <span>{{ $t('ttEdit') }}</span>
         </v-tooltip>
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
@@ -144,7 +144,7 @@ export default {
         fechaAlta: 0,
         fechaBaja: null,
         fechaModi: 0,
-        idCiaUsuarioModificacion: ''
+        idCiaUsuarioModi: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '70%' },
@@ -157,7 +157,7 @@ export default {
         fechaBaja: null,
         fechaModi: 0,
         idCiaUsuarioAlta: -1,
-        idCiaUsuarioModificacion: -1
+        idCiaUsuarioModi: -1
       }
     }
   },
