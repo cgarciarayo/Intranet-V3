@@ -209,7 +209,7 @@ public enum ErroresEnum {
     ESTADOS_PROYECTO_NAME_NULL("1683", " Proyect states name is null"),
     INVALID_ID_ESTADOS_PROYECTO("1684", "Invalid Proyect state id"),
 
-    //Modulo CtProbabilidadVentas (1690-1699)
+    //Modulo CtProbabilidadesVenta (1690-1699)
     PROBABILIDAD_VENTAS_NOT_FOUND("1690", "Sell Probability not found"),
     PROBABILIDAD_VENTAS_ALREADY_EXISTS("1691", "Sell Probability already exists"),
     PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE("1692", "Mdifying non-existing Sell Probability"),

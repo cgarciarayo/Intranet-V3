@@ -377,10 +377,10 @@ const routes = [
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoValores') }
       },
       {
-        path: '/intranet/mantenimiento/probabilidadVentas',
-        name: 'probabilidadVentas',
+        path: '/intranet/mantenimiento/probabilidadesVenta',
+        name: 'probabilidadesVenta',
         component: ProbVentas,
-        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadVentas')}
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadesVenta')}
       },
       {
         path: '/intranet/fichaje/fichajeOnline',

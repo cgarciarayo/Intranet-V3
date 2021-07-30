@@ -139,7 +139,7 @@ public class NavBarController {
     private final SubMenu empleadosDeManager = new SubMenu("empleadosDeManager", "Empleados por Manager", false, "empleadosDeManager");
     private final SubMenu estadosOferta = new SubMenu("estadosOferta", "Estados Oferta", false, "estadosOferta");
     private final SubMenu estadosProyecto = new SubMenu("estadosProyecto", "Estados Proyecto", false, "estadosProyecto");
-    private final SubMenu probabilidadVentas = new SubMenu("probabilidadVentas", "Probabilidad ventas", false, "probabilidadVentas");
+    private final SubMenu probabilidadesVenta = new SubMenu("probabilidadesVenta", "Probabilidades venta", false, "probabilidadesVenta");
     private final SubMenu puestos = new SubMenu("puestos", "Puestos", false, "puestos");
     private final SubMenu roles = new SubMenu("roles", "Roles", false, "rolEmpleados");
     private final SubMenu sectores = new SubMenu("sectores", "Sectores", false, "subsector");
@@ -490,7 +490,7 @@ public class NavBarController {
         menuMantenimiento.subMenu.add(empleadosDeManager);
         menuMantenimiento.subMenu.add(estadosOferta);
         menuMantenimiento.subMenu.add(estadosProyecto);
-        menuMantenimiento.subMenu.add(probabilidadVentas);
+        menuMantenimiento.subMenu.add(probabilidadesVenta);
         menuMantenimiento.subMenu.add(puestos);
         menuMantenimiento.subMenu.add(roles);
         menuMantenimiento.subMenu.add(sectores);

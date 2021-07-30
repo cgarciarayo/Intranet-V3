@@ -28,7 +28,7 @@ public class OnStartupCacheLoader {
         TipoActividadOnStartupCache.getInstance();
         UnidadesEjecucionOnStartupCache.getInstance();
         CompromisosOnStartupCache.getInstance();
-        ProbabilidadVentasOnStartupCache.getInstance();
+        ProbabilidadesVentaOnStartupCache.getInstance();
         TipoClienteOnStartupCache.getInstance();
         ValoresOnStartupCache.getInstance();
         AlarmasOnStartUpCache.getInstance();

@@ -282,7 +282,7 @@ const messages = {
     tMantenimientoEstadosProyecto: 'Proyect State',
     tMantenimientoEstadosOferta: 'Offer States Management',
     tMantenimientoPuestos: 'Positions Management',
-    tMantenimientoProbabilidadVentas: 'Mantenimiento Sell Probability',
+    tMantenimientoProbabilidadesVenta: 'Mantenimiento Sell Probability',
     tMantenimientoRoles: 'Roles Management',
     tMantenimientoSectores: 'Sector Management',
     tMantenimientoTipoActividad: 'Activity Types Management',
@@ -456,7 +456,7 @@ const messages = {
     e1682:'Modifying non-existing Proyect state',
     e1683:'Proyect states name is null',
     e1684:'Invalid Proyect state id',
-    // ====== Módulo CtProbabilidadVentas (1690-1699) ======
+    // ====== Módulo CtProbabilidadesVenta (1690-1699) ======
     e1690:'Sell Probability not found',
     e1691:'Sell Probability already exists',
     e1692:'Mdifying non-existing Sell Probability',

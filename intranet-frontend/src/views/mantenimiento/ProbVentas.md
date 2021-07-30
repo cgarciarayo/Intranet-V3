@@ -1,6 +1,6 @@
-# Mantenimiento Probabilidad Ventas
+# Mantenimiento Probabilidades Venta
 
-Pantalla para la gestión del mantenimiento de Probabilidad Ventas
+Pantalla para la gestión del mantenimiento de Probabilidades Venta
 
 ## Basic use
 
@@ -28,9 +28,9 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
 | rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
 | editedIndex | Elemento que recoge el índice de la tabla del elemento que se va a modificar | int | number | -1
-| editedProbVentas | Elemento que recoge la información del probabilidad de ventas a dar de alta, editar o dar de baja | Object | | editedProbVentas: { idProbabilidadVentas: -1, probabilidad: '', fechaAlta: 0, fechaBaja: null, fechaModificacion: 0, idCiaUsuarioAlta: 0, idCiaUsuarioModificacion: 0, idCiaUsuarioBaja: 0 }
+| editedProbVentas | Elemento que recoge la información del probabilidad de ventas a dar de alta, editar o dar de baja | Object | | editedProbVentas: { idProbabilidadesVentas: -1, probabilidad: '', fechaAlta: 0, fechaBaja: null, fechaModificacion: 0, idCiaUsuarioAlta: 0, idCiaUsuarioModificacion: 0, idCiaUsuarioBaja: 0 }
 | headers | Elemento que recoge la información relativa a las cabeceras de la tabla | Array | |vacío
-| defaultProbVentas | Elemento que recoge la información por defecto del probabilidad de ventas | Object || defaultProbventas: { idProbabilidadVentas: -1, probabilidad: '', fechaAlta: 0, fechaBaja: null, fechaModificacion: 0, idCiaUsuarioAlta: 0, idCiaUsuarioModificacion: 0, idCiaUsuarioBaja: 0 }
+| defaultProbVentas | Elemento que recoge la información por defecto del probabilidad de ventas | Object || defaultProbventas: { idProbabilidadesVentas: -1, probabilidad: '', fechaAlta: 0, fechaBaja: null, fechaModificacion: 0, idCiaUsuarioAlta: 0, idCiaUsuarioModificacion: 0, idCiaUsuarioBaja: 0 }
 
 
 

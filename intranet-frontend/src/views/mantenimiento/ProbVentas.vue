@@ -145,7 +145,7 @@ export default {
       },
       editedIndex: -1,
       editedProbVentas: {
-        idProbabilidadVentas: -1,
+        idProbabilidadesVentas: -1,
         probabilidad: '',
         fechaAlta: 0,
         fechaBaja: null,
@@ -159,7 +159,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultProbVentas: {
-        idProbabilidadVentas: -1,
+        idProbabilidadesVentas: -1,
         probabilidad: '',
         fechaAlta: 0,
         fechaBaja: null,
@@ -268,7 +268,7 @@ export default {
      * Metodo que llama al servicio de eliminar las probabilidades de ventas, mostrando un mensaje si ha ido bien o mal
      */
     deleteProbVentas () {
-      probVentasService.deleteProbVentas(this.editedProbVentas.idProbabilidadVentas)
+      probVentasService.deleteProbVentas(this.editedProbVentas.idProbabilidadesVentas)
         .then((response) => {
           this.getProbVentas(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
@@ -283,7 +283,7 @@ export default {
      */
     sendProbVentas () {
         this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
-      if (this.editedProbVentas.idProbabilidadVentas === -1) {
+      if (this.editedProbVentas.idProbabilidadesVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
           .then((response) => {
             this.getProbVentas(this.filterActive)

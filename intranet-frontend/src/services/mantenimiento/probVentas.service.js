@@ -7,11 +7,11 @@ export const probVentasService = {
     updateProbVentas
 }
 
-// executes the request to get all probabilidadVentas
+// executes the request to get all probabilidadesVenta
 function retrieveProbVentas (filterActive) {
     return AXIOS({
         method: 'get',
-        url: '/api/probabilidadVentas',
+        url: '/api/probabilidadesVenta',
         params: { filterActive: filterActive },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -20,12 +20,12 @@ function retrieveProbVentas (filterActive) {
     })
 }
 
-// executes the request to add a new probabilidadVenta
-function addProbVentas (probabilidadVenta) {
+// executes the request to add a new probabilidadesVenta
+function addProbVentas (probabilidadesVenta) {
     return AXIOS({
         method: 'post',
-        url: '/api/probabilidadVentas',
-        data: JSON.stringify({ probabilidad: probabilidadVenta.probabilidad }),
+        url: '/api/probabilidadesVenta',
+        data: JSON.stringify({ probabilidad: probabilidadesVenta.probabilidad }),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -33,11 +33,11 @@ function addProbVentas (probabilidadVenta) {
     })
 }
 
-// executes the request to add a new probabilidadVenta
+// executes the request to add a new probabilidadesVenta
 function deleteProbVentas (id) {
     return AXIOS({
         method: 'delete',
-        url: '/api/probabilidadVentas/' + id,
+        url: '/api/probabilidadesVenta/' + id,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -45,12 +45,12 @@ function deleteProbVentas (id) {
     })
 }
 
-// executes the request to update a probabilidadVenta
-function updateProbVentas (probabilidadVenta) {
+// executes the request to update a probabilidadesVenta
+function updateProbVentas (probabilidadesVenta) {
     return AXIOS({
         method: 'put',
-        url: '/api/probabilidadVentas',
-        data: JSON.stringify({ idProbabilidadVentas: probabilidadVenta.idProbabilidadVentas, probabilidad: probabilidadVenta.probabilidad, idCiaUsuarioAlta: probabilidadVenta.idCiaUsuarioAlta, fechaAlta: probabilidadVenta.fechaAlta}),
+        url: '/api/probabilidadesVenta',
+        data: JSON.stringify({ idProbabilidadesVenta: probabilidadesVenta.idProbabilidadesVenta, probabilidad: probabilidadesVenta.probabilidad, idCiaUsuarioAlta: probabilidadesVenta.idCiaUsuarioAlta, fechaAlta: probabilidadesVenta.fechaAlta}),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

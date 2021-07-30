@@ -6,12 +6,12 @@ import java.util.Date;
 import java.util.Objects;
 
 @Entity
-@Table(name="CT_PROBABILIDAD_VENTAS")
-public class CtProbabilidadVentas {
+@Table(name="CT_PROBABILIDADES_VENTA")
+public class CtProbabilidadesVenta {
     @Id
-    @Column(name="idProbabilidadVentas")
+    @Column(name="idProbabilidadesVenta")
     @GeneratedValue(strategy= GenerationType.IDENTITY)
-    private Integer idProbabilidadVentas;
+    private Integer idProbabilidadesVenta;
 
     @Column(name="probabilidad", nullable = false)
     private Integer probabilidad;
@@ -39,10 +39,10 @@ public class CtProbabilidadVentas {
     @Column(name="idCiaUsuarioBaja")
     private Integer idCiaUsuarioBaja;
 
-    public CtProbabilidadVentas(){}
+    public CtProbabilidadesVenta(){}
 
-    public CtProbabilidadVentas(CtProbabilidadVentas ctTiposProyecto) {
-        this.idProbabilidadVentas = ctTiposProyecto.idProbabilidadVentas;
+    public CtProbabilidadesVenta(CtProbabilidadesVenta ctTiposProyecto) {
+        this.idProbabilidadesVenta = ctTiposProyecto.idProbabilidadesVenta;
         this.probabilidad = ctTiposProyecto.probabilidad;
         this.fechaAlta = ctTiposProyecto.fechaAlta;
         this.idCiaUsuarioAlta = ctTiposProyecto.idCiaUsuarioAlta;
@@ -52,12 +52,12 @@ public class CtProbabilidadVentas {
         this.idCiaUsuarioBaja = ctTiposProyecto.idCiaUsuarioBaja;
     }
 
-    public Integer getIdProbabilidadVentas() {
-        return idProbabilidadVentas;
+    public Integer getIdProbabilidadesVenta() {
+        return idProbabilidadesVenta;
     }
 
-    public void setidProbabilidadVentas(Integer idProbabilidadVentas) {
-        this.idProbabilidadVentas = idProbabilidadVentas;
+    public void setIdProbabilidadesVenta(Integer idProbabilidadesVenta) {
+        this.idProbabilidadesVenta = idProbabilidadesVenta;
     }
 
     public Integer getProbabilidad() {
@@ -121,8 +121,8 @@ public class CtProbabilidadVentas {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        CtProbabilidadVentas that = (CtProbabilidadVentas) o;
-        return Objects.equals(idProbabilidadVentas, that.idProbabilidadVentas) &&
+        CtProbabilidadesVenta that = (CtProbabilidadesVenta) o;
+        return Objects.equals(idProbabilidadesVenta, that.idProbabilidadesVenta) &&
                 probabilidad.equals(that.probabilidad) &&
                 Objects.equals(fechaAlta, that.fechaAlta) &&
                 Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
@@ -134,12 +134,12 @@ public class CtProbabilidadVentas {
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProbabilidadVentas, probabilidad, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
+        return Objects.hash(idProbabilidadesVenta, probabilidad, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
     }
 
     @Override
     public String toString() {
-        return "CtProbabilidadVentas{" +
+        return "CtProbabilidadesVenta{" +
                 "idCiaUsuarioModi=" + idCiaUsuarioModi+
                 ", probabilidad='" + probabilidad + '\'' +
                 ", fechaAlta=" + fechaAlta +
