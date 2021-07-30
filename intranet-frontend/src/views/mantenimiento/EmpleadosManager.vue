@@ -199,6 +199,16 @@
                         checkIfCanAssignNewEmployee();"
           >
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
+            <v-divider></v-divider>
+            <!--botón para eliminar el empleado de la selección-->
+            <v-btn
+                icon
+                small
+                plain
+                @click="removeTab(n)"
+            >
+              <v-icon>mdi-close</v-icon>
+            </v-btn>
           </v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
@@ -776,6 +786,25 @@ export default {
       } else {
         this.selectedEmployees = []
       }
+    },
+    removeTab(manager){
+
+      let iMenu = this.menu.indexOf(manager)
+      let iSelectedIds = this.idCiaSelectedManagersList.indexOf(manager.idCiaEmpleado)
+      let iManagerSelected = this.managerSelected.indexOf(manager)
+      if(iMenu !== -1){
+        this.menu.splice(iMenu,1);
+        this.empleadosForEachManager.splice(iMenu,1);
+
+      }
+
+      if ( iSelectedIds !== -1 ) {
+        this.idCiaSelectedManagersList.splice( iSelectedIds, 1 );
+      }
+      if ( iManagerSelected !== -1 ) {
+        this.managerSelected.splice( iManagerSelected , 1 );
+      }
+
     },
   },
   computed: {
