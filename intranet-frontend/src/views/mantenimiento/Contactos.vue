@@ -56,7 +56,7 @@
                           </v-col>
                           <v-col cols="3">
                             <v-text-field
-                                v-model.trim="editedItem.apellido1"
+                                v-model.trim="editedItem.primerApellido"
                                 :label="$t('lSurname')"
                                 type="text"
                                 :rules="[rules.length60ValidationMax]"
@@ -64,7 +64,7 @@
                           </v-col>
                           <v-col cols="3">
                             <v-text-field
-                                v-model.trim="editedItem.apellido2"
+                                v-model.trim="editedItem.segundoApellido"
                                 :label="$t('lSecondSurname')"
                                 type="text"
                                 :rules="[rules.length60ValidationMax]"
@@ -228,7 +228,7 @@
             </v-tooltip>
           </template>
 
-          <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [apellido2]-->
+          <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [primerApellido] [segundoApellido]-->
           <template v-slot:[`item.cliente`]="{item}">
             {{item.cliente != null ?
               item.cliente.nombre
@@ -299,8 +299,8 @@ export default {
       editedItem: {
         idContacto:-1,
         nombre:'',
-        apellido1: '',
-        apellido2: '',
+        primerApellido: '',
+        segundoApellido: '',
         telefono1: '',
         telefono2: '',
         email: '',
@@ -318,16 +318,16 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '15%' },
-        { text: this.$t('lSurname'), value: 'apellido1', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lSecondSurname'), value: 'apellido2', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lClient'), value: 'cliente', align: 'start', sortable: true, filterable: true, width: '45%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultContact: {
         idContacto:-1,
         nombre:'',
-        apellido1: '',
-        apellido2: '',
+        primerApellido: '',
+        segundoApellido: '',
         telefono1: '',
         telefono2: '',
         email: '',
