@@ -159,7 +159,6 @@ public class RolesServiceImpl implements RolesService{
             for(Integer idRol: idRoles){
                 List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
                 EmRolesEmpleado rolEmpleado = rolesEmpleados.get(0);
-                rolEmpleado.setIdCiaUsuarioBorrado(SecurityUtils.getCurrentUserUidCia());
                 rolesRepository.save(rolEmpleado);
                 rolesRepository.deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
             }
