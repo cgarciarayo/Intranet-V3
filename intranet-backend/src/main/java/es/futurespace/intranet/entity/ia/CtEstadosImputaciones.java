@@ -1,4 +1,4 @@
-package es.futurespace.intranet.entity.estados_imputaciones;
+package es.futurespace.intranet.entity.ia;
 
 import javax.persistence.*;
 import java.util.Objects;
