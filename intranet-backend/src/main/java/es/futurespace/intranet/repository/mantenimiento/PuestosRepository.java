@@ -26,12 +26,10 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 	@Transactional
 	@Query(value = "UPDATE CtPuestos ct SET ct.nombre = :nombre," +
 			" ct.idCiaUsuarioModi=:idCiaUsuarioModi,"+
-			" ct.abreviatura=:abreviatura,"+
 			" ct.costeHora=:costeHora"+
 			" WHERE ct.idPuesto = :idPuesto")
 	void updatePuestos(@Param("idPuesto") Integer idPuesto,
 							   @Param("nombre") String nombre,
-							   @Param("abreviatura") String abreviatura,
 							   @Param("costeHora") BigDecimal costeHora,
 							   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 

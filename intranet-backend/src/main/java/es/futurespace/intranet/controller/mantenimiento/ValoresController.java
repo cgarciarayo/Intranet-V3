@@ -227,7 +227,7 @@ public class ValoresController {
             valoresNew.setValor(valores.getValor());
             valoresNew.setTipo(valores.getTipo());
             valoresNew.setClave(valores.getClave());
-            valoresNew.setIdCiaUsuarioModificacion(idCiaUsuarioModi);
+            valoresNew.setIdCiaUsuarioModi(idCiaUsuarioModi);
 
 
 

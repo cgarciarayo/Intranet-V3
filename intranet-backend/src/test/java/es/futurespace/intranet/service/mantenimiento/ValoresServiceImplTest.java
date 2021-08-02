@@ -181,7 +181,7 @@ public class ValoresServiceImplTest {
         valores.setClave(CLAVE1);
         valores.setTipo(TIPO1);
         valores.setValor(VALOR1);
-        valores.setIdCiaUsuarioModificacion(1023);
+        valores.setIdCiaUsuarioModi(1023);
         valores.setIdCiaUsuarioAlta(1223);
         valores.setFechaModi(new Date(System.currentTimeMillis()));
 

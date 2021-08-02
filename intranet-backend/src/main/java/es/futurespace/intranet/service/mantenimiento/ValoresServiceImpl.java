@@ -130,12 +130,12 @@ public class ValoresServiceImpl implements ValoresService {
             valoresAux.setValor(valores.getValor());
             valoresAux.setTipo(valores.getTipo());
             valoresAux.setClave(valores.getClave());
-            valoresAux.setIdCiaUsuarioModificacion(valores.getIdCiaUsuarioModificacion());
+            valoresAux.setIdCiaUsuarioModi(valores.getIdCiaUsuarioModi());
 
             /* Saving valores */
             valoresRepository.updateValores(valoresAux.getIdValores(),valoresAux.getDescripcion(),
                     valoresAux.getTipo(),valoresAux.getClave(), valoresAux.getValor(),
-                    valoresAux.getIdCiaUsuarioModificacion());
+                    valoresAux.getIdCiaUsuarioModi());
             valoresCache.reconfigure();
             CtValores valoresReturn=valoresRepository.findCtValoresById(valoresAux.getIdValores());
 

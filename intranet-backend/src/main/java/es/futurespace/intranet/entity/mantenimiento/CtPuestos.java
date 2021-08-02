@@ -22,10 +22,6 @@ public class CtPuestos implements Serializable {
     @Column(name = "nombre", length = 60, nullable = false)
     private String nombre;
 
-	@Type(type = "string")
-    @Column(name = "abreviatura", length = 4)
-    private String abreviatura;
-
     @Column(name = "fechaAlta")
     private Date fechaAlta;
 
@@ -61,14 +57,6 @@ public class CtPuestos implements Serializable {
 
 	public void setNombre(String nombre) {
 		this.nombre = nombre;
-	}
-
-	public String getAbreviatura() {
-		return abreviatura;
-	}
-
-	public void setAbreviatura(String abreviatura) {
-		this.abreviatura = abreviatura;
 	}
 
 	public Date getFechaAlta() {
@@ -118,7 +106,6 @@ public class CtPuestos implements Serializable {
 		CtPuestos ctPuestos = (CtPuestos) o;
 		return Objects.equals(idPuesto, ctPuestos.idPuesto) &&
 				Objects.equals(nombre, ctPuestos.nombre) &&
-				Objects.equals(abreviatura, ctPuestos.abreviatura) &&
 				Objects.equals(fechaAlta, ctPuestos.fechaAlta) &&
 				Objects.equals(idCiaUsuarioAlta, ctPuestos.idCiaUsuarioAlta) &&
 				Objects.equals(fechaModi, ctPuestos.fechaModi) &&
@@ -130,7 +117,7 @@ public class CtPuestos implements Serializable {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(idPuesto, nombre, abreviatura, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, costeHora, idCiaUsuarioBaja);
+		return Objects.hash(idPuesto, nombre, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, costeHora, idCiaUsuarioBaja);
 	}
 
 
@@ -148,7 +135,6 @@ public class CtPuestos implements Serializable {
 		return "CtPuestos{" +
 				"id=" + idPuesto +
 				", nombre='" + nombre + '\'' +
-				", abreviatura='" + abreviatura + '\'' +
 				", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
 				", idCiaUsuarioModi='" + idCiaUsuarioModi + '\'' +
 				", fechaBaja=" + fechaBaja +

@@ -136,20 +136,18 @@ public class PuestosServiceImpl implements PuestosService {
             PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             int idPuesto = puestos.getIdPuesto();
             String nombre = puestos.getNombre();
-            String abreviatura = puestos.getAbreviatura();
             CtPuestos result = puestosCache.getPuestosById(puestos.getIdPuesto());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
             }
             //validacion
             validateNombre(nombre, userLoggedIn);
-            validateNombreExists(puestosCache, idPuesto, nombre, abreviatura, userLoggedIn);
+            validateNombreExists(puestosCache, idPuesto, nombre, userLoggedIn);
             log.debug("[{}] Actualizando puestos con id[{}]", userLoggedIn, puestos.getIdPuesto());
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             puestos.setIdCiaUsuarioModi(usuarioModificacion);
-            puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(),
-                    puestos.getAbreviatura(), puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
+            puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(), puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
 
             puestosCache.reconfigure();
             Optional<CtPuestos> puestosReturn = puestosRepository.findById(result.getIdPuesto());
@@ -242,10 +240,9 @@ public class PuestosServiceImpl implements PuestosService {
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException excepcion por validacion de nombre de puesto existente
      */
-    private void validateNombreExists(PuestosOnStartupCache puestosCache, int idPuesto, String nombre,
-                                          String abreviatura, String userLoggedIn) throws IntranetException {
+    private void validateNombreExists(PuestosOnStartupCache puestosCache, int idPuesto, String nombre, String userLoggedIn) throws IntranetException {
         CtPuestos puestos = puestosCache.getPuestosByDesc(nombre);
-        if(puestos != null && nombreExists(puestos, nombre, abreviatura, idPuesto)){
+        if(puestos != null && nombreExists(puestos, nombre, idPuesto)){
             log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, nombre, idPuesto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
@@ -277,9 +274,8 @@ public class PuestosServiceImpl implements PuestosService {
      * @param idPuesto id del puesto
      * @return true si el nombre existe para un puesto no dado de baja
      */
-    private static boolean nombreExists(CtPuestos puestos, String nombre, String abreviatura, int idPuesto){
-        return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null &&
-                puestos.getAbreviatura().equals(abreviatura) && !puestos.getIdPuesto().equals(idPuesto);
+    private static boolean nombreExists(CtPuestos puestos, String nombre, int idPuesto){
+        return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null && !puestos.getIdPuesto().equals(idPuesto);
     }
 
 }
