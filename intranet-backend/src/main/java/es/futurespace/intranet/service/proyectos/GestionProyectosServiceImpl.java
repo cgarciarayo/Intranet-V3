@@ -89,7 +89,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             queryBuilder.append("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre," +
                     "p.fechaGarantia,ep.idEstadoProyecto," +
                     "ep.nombre AS nombreEstado,p.idCiaRT,p.idCiaRC")
-                    .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
+                    .append(" FROM PR_PROYECTOS p,CL_CLIENTES c, CT_ESTADOS_PROYECTO ep")
                     .append(" WHERE p.idCliente = c.idCliente")
                     .append(" AND p.idEstadoProyecto = ep.idEstadoProyecto ");
 
@@ -112,7 +112,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             } else if (rol == ROLPM_TAM) {
                 if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
                     if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.idCliente IN ").append("(SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
+                        queryBuilder.append(" AND p.idCliente IN ").append("(SELECT idCliente FROM CL_CLIENTES WHERE idCiaEmpleadoTamSdm =" + empleado.getIdEmpleado() + ")");
                     } else {
                         queryBuilder.append(" AND p.idCliente IN ").append(idsCliente.toString()
                                 .replace("[", "(").replace("]", ")"));
