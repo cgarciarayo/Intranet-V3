@@ -43,7 +43,7 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-              <v-dialog v-model="dialogSave" persistent max-width="500px">
+              <v-dialog v-model="dialogSave" persistent max-width="40%">
                 <v-form ref="form">
                   <v-card tile>
                     <v-card-title>
