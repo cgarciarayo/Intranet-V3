@@ -37,14 +37,16 @@
             :headers="headers"
             :items="elements"
             :search="search"
-            :loading="this.elements.length === 0?true:false"
+            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="nombre"
             :footer-props="footerProps"
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="500px">
+            <v-dialog v-model="dialogSave"
+                      persistent
+                      max-width="35%">>
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -61,6 +63,7 @@
                               :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLengthName]"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :label="$t('lName')"
+                              append-icon="mdi-account-outline"
                           ></v-text-field>
                         </v-col>
                       </v-row>
@@ -84,7 +87,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="item.fechaBaja?true:false"
+                    :disabled="!!item.fechaBaja"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -93,13 +96,13 @@
                   mdi-pencil
                 </v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'error'"
-                    :disabled="item.fechaBaja?true:false"
+                    :disabled="!!item.fechaBaja"
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
@@ -136,7 +139,7 @@ export default {
       rules: {
         validations: validations,
         maxLengthName: value => {
-          return ((!value || (value) && (value.trim().length <= 50))) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         },
       },
       footerProps: {
@@ -236,7 +239,7 @@ export default {
     },
     dischargeEstadoOferta () {
       estadosOfertaService.dischargeEstadoOferta(this.editedItem.idEstadoOferta)
-          .then((response) => {
+          .then(() => {
             this.retrieveEstadosOferta()
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
@@ -248,7 +251,7 @@ export default {
     saveEstadoOferta () {
       if (this.editedItem.idEstadoOferta === -1) {
         estadosOfertaService.createEstadoOferta(this.editedItem)
-            .then((response) => {
+            .then(() => {
               this.retrieveEstadosOferta()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
@@ -258,7 +261,7 @@ export default {
             })
       } else {
         estadosOfertaService.updateEstadoOferta(this.editedItem)
-            .then((response) => {
+            .then(() => {
               this.retrieveEstadosOferta()
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
@@ -313,46 +316,6 @@ tbody tr:nth-of-type(odd) {
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th
 {
   font-size: 18px !important;
-}
-
-#swal2-title {
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 24px !important;
-  font-weight: 400;
-}
-
-#swal2-content{
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 14px !important;
-}
-
-.swal2-cancel{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-.swal2-confirm{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-button.swal2-confirm{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #dc3545;
-  border-color: #dc3545 !important;
-  margin: 0px 0px 0px 8px;
-}
-
-button.swal2-cancel{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #424242;
-  border-color: #424242 !important;
 }
 
 :focus {
