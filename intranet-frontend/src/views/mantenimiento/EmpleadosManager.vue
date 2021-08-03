@@ -20,8 +20,7 @@
             v-model="dialogManagerSelector"
             persistent
             max-width="80%"
-            hide-overlay
-            transition="dialog-bottom-transition">
+            >
 
             <v-card tile>
               <v-card-title>
@@ -170,7 +169,7 @@
         <v-btn
             class="ml-2"
             hide-details
-            width="96px"
+            width="6.65%"
             color="primary"
             @click="searchEmployeesAssigned2Manager()"
 
@@ -181,7 +180,7 @@
             :loading="downloadLoading"
             append-icon="el-icon-document"
             hide-details
-            width="96px"
+            width="6.65%"
             style="margin-left: 15px"
             color="primary"
             @click="Export()"
@@ -232,7 +231,7 @@
                 <!--Button to open the employee assignment modal-->
                 <v-btn
                     :disabled="assignEmployeeButtonDisabled"
-                    width="96px"
+                    width="6.65%"
                     color="primary"
                     style="margin-right: 8px"
                     @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"
@@ -312,8 +311,6 @@
         <!-- Dialog to assign employees to a manager-->
         <v-dialog v-model="dialogAssignEmployee2ManagerActive"
                   persistent
-                  hide-overlay
-                  transition="dialog-bottom-transition"
                   max-width="80%">
           <v-card tile>
             <v-card-title>
