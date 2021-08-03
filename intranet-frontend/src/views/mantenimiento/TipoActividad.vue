@@ -43,7 +43,7 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-              <v-dialog v-model="dialogSave" persistent max-width="40%">
+              <v-dialog v-model="dialogSave" persistent max-width="35%">
                 <v-form ref="form">
                   <v-card tile>
                     <v-card-title>
@@ -85,7 +85,7 @@
                   @click="editItem(item)"
                 > mdi-pencil</v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
