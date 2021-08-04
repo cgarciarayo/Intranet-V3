@@ -92,7 +92,6 @@ const messages = {
     lEventAlarm: 'Evento',
     lExClient: 'Ex-Cliente',
     lExcludeNotifications: 'Excluir de Notificaciones',
-    lExecutionUnit: 'Descripción',
     lExecutionUnitFilter: 'Filtre por Descripción de Unidad de Ejecución',
     lExecutionUnitsPerPage: 'Unidades Ejecución por página',
     lExpiration: 'Caducidad',
