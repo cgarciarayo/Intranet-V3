@@ -73,7 +73,7 @@
                   mdi-pencil
                 </v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -97,7 +97,7 @@
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
           </template>
         </v-data-table>
-        <v-dialog v-model="dialogSave" persistent max-width="500px">
+        <v-dialog v-model="dialogSave" persistent max-width="35%">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
@@ -113,7 +113,7 @@
                         v-model.trim="editedItem.nombre"
                         :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                         :placeholder="$t('lRequiredPlaceholder')"
-                        :label="$t('lExecutionUnit')"
+                        :label="$t('lName')"
                       ></v-text-field>
                     </v-col>
                 </v-row>
@@ -172,6 +172,7 @@
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import validations from '@/mixins/validations'
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -286,7 +287,8 @@ export default {
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
         .catch(() => {
-          this.showErrorMessage()
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     saveEU () {
@@ -297,7 +299,8 @@ export default {
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
           .catch(() => {
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       } else {
         unidadesEjecucionService.updateEU(this.editedItem)
@@ -306,7 +309,8 @@ export default {
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
           .catch(() => {
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       }
     },
@@ -396,40 +400,6 @@ tbody tr:nth-of-type(odd) {
 .filtro {
   font-family:'Roboto' !important;
   font-size: 15px !important;
-}
-
-#swal2-content{
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 14px !important;
-}
-
-.swal2-cancel{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-.swal2-confirm{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-button.swal2-confirm{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #dc3545;
-  border-color: #dc3545 !important;
-  margin: 0px 0px 0px 8px;
-}
-
-button.swal2-cancel{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #424242;
-  border-color: #424242 !important;
 }
 
 :focus {
