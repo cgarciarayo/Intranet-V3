@@ -50,7 +50,7 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="500px">
+            <v-dialog v-model="dialogSave" persistent max-width="35%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -99,7 +99,7 @@
                   mdi-pencil
                 </v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -131,6 +131,7 @@
 <script>
 import { tiposProyectosService } from '@/services/mantenimiento/tipoProyectos.service.js'
 import validations from '@/mixins/validations'
+import {gestionarErrores} from '@/mixins/gestionAvisos.js'
 
 export default {
   data () {
@@ -264,8 +265,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -279,8 +280,8 @@ export default {
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     /**
@@ -294,8 +295,8 @@ export default {
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       } else {
         tiposProyectosService.updateTipoProyecto(this.editedProjectType)
@@ -304,8 +305,8 @@ export default {
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }
     },
