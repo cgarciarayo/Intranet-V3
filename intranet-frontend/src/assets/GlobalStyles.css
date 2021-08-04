@@ -11,9 +11,12 @@
 }
 
 /*Style for normal button*/
+/*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
+/*The normal style is affected by default settings that have priority, among other things, here you can not select the
+background color, if you need to make changes that have no effect here, it is better to edit the style for the enabled
+status*/
 .v-application .primary{
     color: var(--text-button-white) !important;
-    background: var(--blue-primary) !important;
 }
 .v-application .primary:hover{
     color: var(--text-button-white) !important;
@@ -64,6 +67,10 @@ button.swal2-confirm:hover{
     color: var(--text-button-white);
     background: var(--blue-mouse-over);
 }
+/*This is to prevent the button from highlighting if it is in the focus state.*/
+button.swal2-confirm:focus{
+    box-shadow: none !important;
+}
 
 button.swal2-cancel:enabled{
     color: var(--text-button-cancel) !important;
@@ -84,6 +91,9 @@ button.swal2-cancel:hover{
     width: 125px;
     height: 43px;
 }
+button.swal2-cancel:focus{
+    box-shadow: none !important;
+}
 
 
 .button-accept{
@@ -97,4 +107,8 @@ button.swal2-cancel:hover{
     background: var(--error-button-mouse-over) !important;
     width: 125px;
     height: 43px;
+
+}
+.button-accept:focus{
+    box-shadow: none !important;
 }
