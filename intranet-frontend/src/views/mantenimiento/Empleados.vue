@@ -57,14 +57,16 @@
         </template>
 
         <template v-slot:top>
-          <v-dialog v-model="dialog" persistent max-width="80%">
+          <v-dialog v-model="dialog" persistent max-width="78%">
             <v-form ref="form">
               <v-card tile>
                 <v-card-title>
                   <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span></v-card-title>
                 <v-card-text>
-                  <v-container>
-                    <v-row>
+                  <v-layout style="height: 70vh" class="mx-3"> <!--vh is equivalent to %-->
+                    <v-container class="mx-3">
+
+                      <v-row>
                       <v-col cols="auto">
                         <v-text-field
                             v-model="editedItem.idCiaEmpleado"
@@ -287,7 +289,9 @@
                       <v-spacer></v-spacer>
                       <v-spacer></v-spacer>
                     </v-row>
-                  </v-container>
+                    </v-container>
+                  </v-layout>
+
                 </v-card-text>
 
                 <v-card-actions>
@@ -512,5 +516,9 @@ export default {
 </script>
 
 <style scoped>
+
+.mx-3{
+  overflow-x: hidden;
+}
 
 </style>
