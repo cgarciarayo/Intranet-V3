@@ -50,8 +50,6 @@ En ambos casos (alta y modificación) se realiza una invocación al servicio bac
 | saveCliente | Método que llama a los servicios de alta o edicion de Cliente segun la operacion seleccionada, mostrara mensaje de exito en caso de que la operacion de alta/edicion sea exitosa o un mensaje de error en caso contrario | editedItem |
 | validate | Método que valida el formulario ||
 | clearValidations | Método que elimina las validaciones del formulario ||
-| showErrorMessage | Método que muestra el mensaje de alerta de que ha habido un error en el proceso ||
-| showSuccessMessage | Método que muestra el mensaje de alerta de que el proceso ha finalizado correctamente || |
 
 ## Computed
 | Computed Name | Description | Parameters |
