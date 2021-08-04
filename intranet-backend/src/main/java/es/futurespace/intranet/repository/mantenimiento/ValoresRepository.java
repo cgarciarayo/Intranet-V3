@@ -29,8 +29,8 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
     @Query(value = "DELETE FROM CtValores p WHERE p.idValor = ?1")
     int deleteValores(Integer idValores); //Al ser un cambio en la BD, no se lleva a Caché
 
-    /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
-    @Query(value="SELECT td FROM CtValores td WHERE td.fechaBaja is null")
+    /* Devuelve una lista con los tipos de desarrollo*/
+    @Query(value="SELECT td FROM CtValores td")
     List<CtValores> findAllFilterActives();
 
     @Modifying

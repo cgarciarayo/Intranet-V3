@@ -169,8 +169,6 @@ public class ValoresServiceImpl implements ValoresService {
 
             /* Set params for valores */
             CtValores valoresAux = valoresCache.getValoresById(valores.getIdValores());
-            valoresAux.setIdCiaUsuarioBaja(valores.getIdCiaUsuarioBaja());
-            valoresAux.setFechaBaja(new Date(System.currentTimeMillis()));
 
             /* Saving valores */
             valoresRepository.save(valoresAux);
@@ -224,7 +222,7 @@ public class ValoresServiceImpl implements ValoresService {
         try {
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
-            /* Chech if valores is valid*/
+            /* Check if valores is valid*/
             CtValores valores = new CtValores();
             valores.setDescripcion(descripcion);
             validateDescripcion(descripcion);
@@ -399,7 +397,7 @@ public class ValoresServiceImpl implements ValoresService {
     }
 
     private static boolean descripcionExists(CtValores valores, String descripcion, Integer id){
-        return valores.getDescripcion().equals(descripcion) && valores.getFechaBaja() == null &&
+        return valores.getDescripcion().equals(descripcion) &&
                 !valores.getIdValores().equals(id);
     }
 }

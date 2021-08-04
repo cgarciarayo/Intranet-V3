@@ -171,7 +171,6 @@ public class ValoresController {
 
             /* Set params for Valores */
             CtValores valoresAux = valoresService.findValoresByIdValores(idValores);
-            valoresAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
 
             /* Updating Valores in the database */
             valoresService.bajaValores(valoresAux);
