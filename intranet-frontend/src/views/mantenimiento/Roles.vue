@@ -55,7 +55,7 @@
                   mdi-pencil
                 </v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
           </template>
 
@@ -66,13 +66,15 @@
         </v-data-table>
 
         <!-- Dialog de asignar los roles a uno o varios usuarios -->
-        <v-dialog v-model="dialogAssignRoles" persistent max-width="900px">
+        <v-dialog v-model="dialogAssignRoles"
+                  persistent
+                  max-width="55%">
 
           <v-card tile>
             <v-card-title>
               <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
             <v-card-text>
-              <v-container>
+
               <v-row justify="space-between">
                   <v-col
                     cols="12"
@@ -104,31 +106,36 @@
                   </v-col>
               </v-row>
               <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="12"
-                  >
+                <v-col
+                  cols="12"
+                  md="12"
+                >
                   <span v-if="this.selectedRole">
-                    <v-data-table
-                      :headers="assignHeaders"
-                      :items="assignElements"
-                      :search="assignSearch"
-                      :loading="this.assignElements.length === 0"
-                      :loading-text="$t('lLoading')"
-                      sort-by="idCiaEmpleado"
-                      show-select
-                      :single-select=false
-                      item-key="idCiaEmpleado"
-                      fixed-header
-                      height="400px"
-                      :hide-default-footer="true"
-                      v-model="selectedEmployees"
-                      disable-pagination
-                    ></v-data-table>
+                    <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
+                      <v-flex style="overflow: auto">
+                        <v-data-table
+                          :headers="assignHeaders"
+                          :items="assignElements"
+                          :search="assignSearch"
+                          :loading="this.assignElements.length === 0"
+                          :loading-text="$t('lLoading')"
+                          sort-by="idCiaEmpleado"
+                          show-select
+                          :single-select=false
+                          item-key="idCiaEmpleado"
+                          fixed-header
+                          height="50%"
+                          :hide-default-footer="true"
+                          v-model="selectedEmployees"
+                          disable-pagination
+                        >
+                        </v-data-table>
+                      </v-flex>
+                    </v-layout>
                   </span>
-                  </v-col>
+                 </v-col>
               </v-row>
-              </v-container>
+
             </v-card-text>
 
             <v-card-actions>
@@ -141,30 +148,36 @@
         </v-dialog>
 
         <!-- Dialog de editar los roles de un empleado-->
-        <v-dialog v-model="dialogEditRoles" persistent max-width="600px">
+        <v-dialog v-model="dialogEditRoles"
+                  persistent
+                  max-width="40%">
           <v-card tile>
             <v-card-title>
               <span class="headline">{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</span>
             </v-card-title>
-            <v-card-text>
-              <v-container>
-              <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="12"
-                  >
-                    <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
-                    <v-checkbox
-                      v-model="selectedCheckRoles"
-                      :label="rol.label"
-                      :value="rol.idRol"
-                      :key="rol.idRol"
-                    ></v-checkbox>
-                    </span>
-                  </v-col>
-              </v-row>
-              </v-container>
-            </v-card-text>
+              <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
+                <v-flex style="overflow: auto">
+
+                    <v-col
+                      cols="12"
+                      md="12"
+                    >
+                      <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
+
+                      <v-checkbox
+                        v-model="selectedCheckRoles"
+                        :label="rol.label"
+                        :value="rol.idRol"
+                        :key="rol.idRol"
+                      >
+
+                      </v-checkbox>
+
+                      </span>
+                    </v-col>
+
+                </v-flex>
+              </v-layout>
 
             <v-card-actions>
               <v-spacer></v-spacer>
@@ -384,3 +397,4 @@ export default {
   }
 }
 </script>
+
