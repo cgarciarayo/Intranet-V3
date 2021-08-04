@@ -65,7 +65,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			String nombre = unidadEjecucion.getNombre();
 			validateNombre(nombre, userLoggedIn);
 			log.debug("[{}] Buscando unidadEjecucion con nombre=[{}]", userLoggedIn, nombre);
-			if (unidadesEjecucionCache.getUnidadEjecucionByDesc(nombre) != null) {
+			if (unidadesEjecucionCache.getUnidadEjecucionByName(nombre) != null) {
 				log.error("[{}] unidad de ejecucion con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
 						userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion(), IntranetException.class.getSimpleName());
 				throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
@@ -301,7 +301,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	public CtUnidadesEjecucion findUnidadEjecucionByName(String nombre, String userLoggedIn) throws IntranetException{
 		try {
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
-			CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionCache.getUnidadEjecucionByDesc(nombre);
+			CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionCache.getUnidadEjecucionByName(nombre);
 			if (unidadEjecucion == null) {
 				throw new IntranetException(ErroresEnum.EU_NOT_FOUND_BY_NAME);
 			}
