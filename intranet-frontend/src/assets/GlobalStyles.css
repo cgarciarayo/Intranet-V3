@@ -1,0 +1,100 @@
+/*Colours are defined as global variables*/
+:root {
+    /*For buttons*/
+    --text-button-white:#FFFFFF;
+    --blue-primary: #026fc1;
+    --blue-mouse-over: #002844;
+    --text-button-cancel:#026fc1;
+    --error-button-mouse-over:#f29ea5;
+    --error-button-normal:#dc3545;
+
+}
+
+/*Style for normal button*/
+.v-application .primary{
+    color: var(--text-button-white) !important;
+    background: var(--blue-primary) !important;
+}
+.v-application .primary:hover{
+    color: var(--text-button-white) !important;
+    background: var(--blue-mouse-over) !important;
+}
+
+/*Style for cancel button or anyone in transparent box*/
+/*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
+.v-application .secondary:enabled{
+    color: var(--text-button-cancel) !important;
+    border-color: var(--blue-primary) !important;
+    border-style: solid !important;
+    border-width: 1px 1px 1px 1px !important;
+
+}
+.v-application .secondary:hover{
+    color: var(--text-button-white) !important;
+    background-color: var(--blue-mouse-over) !important;
+}
+
+/*Style for delete button*/
+.v-application .error{
+    color: var(--text-button-white) !important;
+}
+.v-application .error:hover{
+    color: var(--text-button-white) !important;
+    background: var(--error-button-mouse-over) !important;
+}
+
+/*Styles for delete and leave confirmation messages*/
+#swal2-title {
+    font-family: 'Roboto', sans-serif !important;
+    font-size: 24px !important;
+    font-weight: 400;
+}
+
+#swal2-content{
+    font-family: 'Roboto', sans-serif !important;
+    font-size: 14px !important;
+}
+
+button.swal2-confirm{
+    color: var(--text-button-white);
+    background: var(--blue-primary);
+
+}
+button.swal2-confirm:hover{
+    color: var(--text-button-white);
+    background: var(--blue-mouse-over);
+}
+
+button.swal2-cancel:enabled{
+    color: var(--text-button-cancel) !important;
+    background-color: transparent !important;
+    border-color: var(--blue-primary) !important;
+    border-style: solid;
+    border-width: 1px 1px 1px 1px;
+    width: 125px;
+    height: 43px;
+}
+
+button.swal2-cancel:hover{
+    color: var(--text-button-white) !important;
+    background-color: var(--blue-mouse-over) !important;
+    border-color: var(--blue-mouse-over) !important;
+    border-style: solid;
+    border-width: 1px 1px 1px 1px;
+    width: 125px;
+    height: 43px;
+}
+
+
+.button-accept{
+    color: var(--text-button-white) !important;
+    background: var(--error-button-normal) !important;
+    width: 125px;
+    height: 43px;
+}
+.button-accept:hover{
+    color: var(--text-button-white) !important;
+    background: var(--error-button-mouse-over) !important;
+    width: 125px;
+    height: 43px;
+}

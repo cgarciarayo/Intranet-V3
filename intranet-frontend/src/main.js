@@ -6,6 +6,7 @@ import store from "./store";
 import vuetify from "./plugins/vuetify";
 import { i18n } from "@/plugins/i18n"
 import VueSweetalert2 from 'vue-sweetalert2'
+import "./assets/GlobalStyles.css"
 
 Vue.config.productionTip = false;
 Vue.use(VueSweetalert2)
