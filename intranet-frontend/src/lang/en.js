@@ -52,7 +52,7 @@ const messages = {
     lDeleteCalendarItem: 'Do you want to delete type of day "%1" of the selected dates?',
     lDeleteDocument: 'Do you want to delete this document?',
     lDeactivateItem: 'Do you want to deactivate this record?',
-    lDeleteItem: 'Do you want to cancel this record?',
+    lDeleteItem: 'Do you want to delete this record?',
     lDeleteItemDefinitely: '¿Do you want to delete this record?',
     lDeleteVideo: 'Do you want to delete this video?',
     lDescription: 'Description',

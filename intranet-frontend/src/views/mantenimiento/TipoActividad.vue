@@ -115,6 +115,7 @@
 <script>
 import { tipoActividadService } from '@/services/mantenimiento/tipoActividades.service'
 import validations from '@/mixins/validations'
+import {mostrarSolicitudConfirmarOperacion, gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -141,7 +142,7 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '50%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
       defaultActivity: {
         nombre: '',
@@ -166,20 +167,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'), this.$t('lDeleteItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -222,19 +211,19 @@ export default {
           this.elements = response.data
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     deleteActivity () {
       tipoActividadService.deleteActivity(this.editedItem.idTipoActividad)
         .then(() => {
           this.getActivities(this.filterActive)
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     sendActivity () {
@@ -242,21 +231,22 @@ export default {
         tipoActividadService.addActivity(this.editedItem)
           .then(() => {
             this.getActivities(this.filterActive)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       } else {
         tipoActividadService.updateActivity(this.editedItem)
           .then(() => {
             this.getActivities(this.filterActive)
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       }
     },
@@ -270,13 +260,6 @@ export default {
     },
     toggleFilterCheckbox () {
       this.getActivities(this.filterActive)
-    },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
     },
     showSuccessMessage (message) {
       this.$swal({
