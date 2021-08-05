@@ -352,7 +352,7 @@ export default {
         {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: false, width: '15%'},
         {text: this.$t('lSector'),value: 'sector.nombre', align: 'start', sortable: true, filterable: false, width: '10%'},
         {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: false, width: '20%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%'}
+        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       empleados: [],
       selectedEmpleado: [{}],

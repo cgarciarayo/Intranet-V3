@@ -150,7 +150,7 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '70%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '70%' }
       ],
       defaultCommitment: {
         nombre: '',
