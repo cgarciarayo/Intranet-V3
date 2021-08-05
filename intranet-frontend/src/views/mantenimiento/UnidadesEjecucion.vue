@@ -63,9 +63,9 @@
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
-                  :color="item.fechaBaja? 'secondary':'#026fc1'"
+                  :color="item.fechaBaja? 'secondary':'primary'"
                   :disabled="!!item.fechaBaja"
-                class="mr-2"
+                  class="mr-2"
                   v-bind="attrs"
                   v-on="on"
                   @click="editItem(item)"
@@ -79,7 +79,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                   :color="item.fechaBaja? 'secondary':'error'"
-                  :disabled="!!item.fechaBaja"
+                  :disabled="item.fechaBaja?true:false"
                   class="mr-2"
                   v-bind="attrs"
                   v-on="on"
@@ -156,7 +156,7 @@
               <v-card-actions>
                 <v-spacer></v-spacer>
                   <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                  <v-btn class="white--text"  color="#026fc1" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
                 <v-spacer></v-spacer>
               </v-card-actions>
             </v-card>
