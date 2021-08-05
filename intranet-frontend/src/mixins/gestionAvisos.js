@@ -23,14 +23,14 @@ export const mostrarMensajeError = (mensaje) => {
   console.log('mensaje', mensaje);
 };
 
-export const mostrarSolicitudConfirmarOperacion = (icono, titulo, texto)=>{
+export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButtonText, confirmButtonText)=>{
   return Swal.fire({
-    title: titulo,
-    text: texto,
-    icon: icono,
+    title: title,
+    text: text,
+    icon: icon,
     showCancelButton: true,
-    cancelButtonText: i18n.t('bCancel').toUpperCase(),
-    confirmButtonText: i18n.t('bAccept').toUpperCase(),
+    cancelButtonText: cancelButtonText,
+    confirmButtonText: confirmButtonText,
     confirmButtonClass:"button-accept",
     buttonsStyling: true,
     reverseButtons: true,

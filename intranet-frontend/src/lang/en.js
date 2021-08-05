@@ -358,6 +358,8 @@ const messages = {
     bAddWorkTeam:'Add Work Team',
     bAssignNewEmployee2Manager:'Assign',
     bCancel: 'Cancel',
+    bDeactivate: 'Deactivate',
+    bDelete: 'Delete',
     bEdit: 'Edit',
     bLogin: 'Login',
     bPause: 'Pause',

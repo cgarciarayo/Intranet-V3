@@ -373,6 +373,8 @@ const messages = {
     bAddValidators:'Añadir Validadores',
     bAssignNewEmployee2Manager:'Asignar',
     bCancel: 'Cancelar',
+    bDeactivate: 'Dar de baja',
+    bDelete: 'Eliminar',
     bEdit: 'Editar',
     bLogin: 'Login',
     bPause: 'Pausa',
