@@ -59,7 +59,7 @@
       </template>
 
       <template v-slot:top>
-        <v-dialog v-model="dialogEdit" persistent max-width="600px">
+        <v-dialog v-model="dialogEdit" persistent max-width="45%">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
@@ -141,6 +141,7 @@
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import validations from '@/mixins/validations'
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   name: 'videos',
@@ -159,7 +160,7 @@ export default {
         { text: this.$t('lName'), value: 'nombre', sortable: false, filterable: true, width: '30%' },
         { text: this.$t('lCover'), value: 'portada', align: 'center', sortable: false, width: '5%' },
         { text: this.$t('lUrl'), value: 'url', sortable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, width: '10%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       rules: validations,
       search: '',
@@ -204,19 +205,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteVideo'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowOutsideClick: true
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
+          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteVideo(item)
         }
@@ -230,15 +220,12 @@ export default {
           this.$swal({
             icon: 'success',
             title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
+            text: this.$t('lRegisterAlert')
           })
         })
         .catch(() => {
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     updateVideo (editedItem) {
@@ -252,11 +239,8 @@ export default {
           })
         })
         .catch(() => {
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     deleteVideo (item) {
@@ -268,15 +252,12 @@ export default {
           this.$swal({
             icon: 'success',
             title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
+            text: this.$t('lDeleteAlert')
           })
         })
         .catch(() => {
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
     }
