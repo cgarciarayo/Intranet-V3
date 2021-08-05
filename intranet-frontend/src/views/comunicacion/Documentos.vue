@@ -133,7 +133,7 @@
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 
 const originView = 'cmDocumentos'
 
@@ -210,19 +210,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.documents.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteDocument'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowOutsideClick: true
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
+          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteDocument(item)
         }
@@ -233,11 +222,7 @@ export default {
       comunicacionService.newDocument(editedItem)
         .then(() => {
           this.getDocuments()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lRegisterAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
         })
         .catch(() => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -248,11 +233,7 @@ export default {
       comunicacionService.updateDocument(editedItem)
         .then(() => {
           this.getDocuments()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
         })
         .catch(() => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -265,11 +246,7 @@ export default {
       comunicacionService.deleteDocument(idDocumento)
         .then(() => {
           this.getDocuments()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lDeactivateAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
         })
         .catch(() => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
