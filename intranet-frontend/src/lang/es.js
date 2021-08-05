@@ -57,6 +57,7 @@ const messages = {
     lDateAfterCurrent: 'Fecha seleccionada no puede ser después que la actual',
     lDateBeforeCurrent: 'Fecha seleccionada no puede ser antes que la actual',
     lDedicationPercentage: '% Dedicación',
+    lDeleteAlert: 'Operación de borrado realizada correctamente',
     lDeleteCalendarItem: '¿Desea eliminar el tipo de dia "%1" de las fechas seleccionadas?',
     lDeleteDocument: '¿Desea eliminar este documento?',
     lDeleteItem: '¿Desea dar de baja este registro?',

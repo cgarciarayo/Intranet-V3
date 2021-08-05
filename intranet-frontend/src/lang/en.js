@@ -48,6 +48,7 @@ const messages = {
     lDateAfterCurrent: 'Selected date can\'t be after the current',
     lDateBeforeCurrent: 'Selected date can\'t be before the current',
     lDedicationPercentage: 'Dedication Percentage',
+    lDeleteAlert: 'Successful deletion operation',
     lDeleteCalendarItem: 'Do you want to delete type of day "%1" of the selected dates?',
     lDeleteDocument: 'Do you want to delete this document?',
     lDeleteItem: 'Do you want to cancel this record?',
