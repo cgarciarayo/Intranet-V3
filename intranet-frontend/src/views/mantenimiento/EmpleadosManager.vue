@@ -438,10 +438,10 @@ export default {
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%'},
         {text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '20%'},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '30%'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '30%'},
-        {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: false, filterable: false, width: '40%'},
-        {text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
+        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', filterable: true, width: '20%'},
+        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: false, filterable: false, width: '20%'},
+        {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: false, filterable: false, width: '25%'},
+        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
       //Headers of data table for assign employees to a manager
       assignHeaders: [
