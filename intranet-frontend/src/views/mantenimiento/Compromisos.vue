@@ -149,8 +149,8 @@ export default {
         idCompromiso: -1
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '70%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '50%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
       defaultCommitment: {
         nombre: '',
