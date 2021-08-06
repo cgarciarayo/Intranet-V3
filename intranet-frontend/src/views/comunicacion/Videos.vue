@@ -45,14 +45,14 @@
       <template v-slot:[`item.actions`]="{ item }">
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
-            <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
+            <v-icon color="primary" v-bind="attrs" class="mr-2" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
           </template>
           <span>{{ $t('ttEdit') }}</span>
         </v-tooltip>
 
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
-            <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
+            <v-icon color="error" v-bind="attrs" class="mr-2" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
           </template>
           <span>Eliminar</span>
         </v-tooltip>
@@ -141,7 +141,7 @@
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import validations from '@/mixins/validations'
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   name: 'videos',
@@ -217,11 +217,7 @@ export default {
       comunicacionService.newVideo(editedItem)
         .then(() => {
           this.getVideos()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lRegisterAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
         })
         .catch(() => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -232,11 +228,7 @@ export default {
       comunicacionService.updateVideo(editedItem)
         .then(() => {
           this.getVideos()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
         })
         .catch(() => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -249,11 +241,7 @@ export default {
       comunicacionService.deleteVideo(idVideo)
         .then(() => {
           this.getVideos()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lDeleteAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
         })
         .catch(() => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
