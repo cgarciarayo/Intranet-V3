@@ -120,7 +120,7 @@
 <script>
 import { sectoresService } from '@/services/mantenimiento/sectores.service'
 import validations from '@/mixins/validations'
-import {mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -209,19 +209,19 @@ export default {
           this.elements = response.data
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     deleteSector () {
       sectoresService.deleteSector(this.editedItem.idSector)
         .then((response) => {
           this.getSector()
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     sendSector () {
@@ -229,21 +229,21 @@ export default {
         sectoresService.addSector(this.editedItem)
           .then((response) => {
             this.getSector()
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       } else {
         sectoresService.updateSector(this.editedItem)
           .then((response) => {
             this.getSector()
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       }
     },
@@ -258,20 +258,6 @@ export default {
     toggleFilterCheckbox () {
       this.getSector()
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {
