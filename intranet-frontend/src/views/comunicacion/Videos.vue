@@ -33,7 +33,7 @@
       </template>
 
       <template v-slot:[`item.nombre`]="{ item }">
-        <v-tooltip max-width="600" top>
+        <v-tooltip max-width="50%" top>
           <template v-slot:activator="{ on, attrs }">
           <p v-bind="attrs" v-on="on">{{ item.nombre }}</p>
           </template>
@@ -157,7 +157,7 @@ export default {
       },
       headers: [
         { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: true, align: 'center', width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', sortable: false, filterable: true, width: '30%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: false, filterable: true, width: '30%' },
         { text: this.$t('lCover'), value: 'portada', align: 'center', sortable: false, width: '5%' },
         { text: this.$t('lUrl'), value: 'url', sortable: false, width: '30%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
