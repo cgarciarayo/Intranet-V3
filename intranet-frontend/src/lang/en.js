@@ -340,7 +340,7 @@ const messages = {
     tTweets: 'Tweets',
     tVacations: 'Vacations',
     tValidators:'Validators',
-    tVideos: 'Videos',
+    tVideos: 'Vídeos',
     tWeeklyActivityReport: 'Weekly Activity Report',
     tVacationRequest: 'Vacation Request',
     // ====== TOOLTIPS ======
