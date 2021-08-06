@@ -98,7 +98,7 @@
                   @click="deleteItem(item)"
                 > mdi-delete </v-icon>
               </template>
-              <span>{{ $t('ttDelete') }}</span>
+              <span>{{ $t('ttDeactivate') }}</span>
             </v-tooltip>
           </template>
 
