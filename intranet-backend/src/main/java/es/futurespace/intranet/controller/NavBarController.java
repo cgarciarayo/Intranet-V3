@@ -273,7 +273,7 @@ public class NavBarController {
         navBar.add(menuProyectos);
         //Menu Mantenimiento
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(contactos);
+        //menuMantenimiento.subMenu.add(contactos);
 
         navBar.add(menuMantenimiento);
     }
@@ -350,7 +350,7 @@ public class NavBarController {
 
         //Menu Mantenimiento
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(contactos);
+        //menuMantenimiento.subMenu.add(contactos);
 
         navBar.add(menuMantenimiento);
     }
@@ -484,18 +484,18 @@ public class NavBarController {
         menuMantenimiento.subMenu.add(alarmas);
         menuMantenimiento.subMenu.add(calendario);
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(compromisos);
-        menuMantenimiento.subMenu.add(contactos);
+        //menuMantenimiento.subMenu.add(compromisos);
+        //menuMantenimiento.subMenu.add(contactos);
         menuMantenimiento.subMenu.add(empleado);
         menuMantenimiento.subMenu.add(empleadosDeManager);
         menuMantenimiento.subMenu.add(estadosOferta);
         menuMantenimiento.subMenu.add(estadosProyecto);
-        menuMantenimiento.subMenu.add(probabilidadesVenta);
+        //menuMantenimiento.subMenu.add(probabilidadesVenta);
         menuMantenimiento.subMenu.add(puestos);
         menuMantenimiento.subMenu.add(roles);
         menuMantenimiento.subMenu.add(sectores);
         menuMantenimiento.subMenu.add(tipoActividad);
-        menuMantenimiento.subMenu.add(tipoCliente);
+        //menuMantenimiento.subMenu.add(tipoCliente);
         menuMantenimiento.subMenu.add(tipoDesarrollo);
         menuMantenimiento.subMenu.add(tipoProyecto);
         menuMantenimiento.subMenu.add(unidadesEjecucion);
