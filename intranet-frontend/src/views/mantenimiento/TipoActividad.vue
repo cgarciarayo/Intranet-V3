@@ -98,7 +98,7 @@
                   @click="deleteItem(item)"
                 > mdi-delete </v-icon>
               </template>
-              <span>{{ $t('ttDeactivate') }}</span>
+              <span>{{ $t('ttDelete') }}</span>
             </v-tooltip>
           </template>
 
@@ -142,7 +142,7 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '50%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultActivity: {
         nombre: '',
@@ -167,8 +167,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'), this.$t('lDeleteItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -198,14 +198,7 @@ export default {
       }
     },
     getActivities (filterActive) {
-      console.log('Filtro Activo? sí o no')
       this.elements = []
-      if (filterActive) {
-        console.log('Filtro Activo')
-      } else {
-        console.log('Filtro NO Activo')
-      }
-      console.log(filterActive)
       tipoActividadService.retrieveActivities(filterActive)
         .then((response) => {
           this.elements = response.data
@@ -261,13 +254,6 @@ export default {
     toggleFilterCheckbox () {
       this.getActivities(this.filterActive)
     },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {
