@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -367,7 +367,7 @@ public class UnidadesEjecucionServiceImplTest {
         PowerMockito.mock(AuthoritiesConstants.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        Authority authority = new Authority(AuthoritiesConstants.ADMIN);
+        CtRoles ctRoles = new CtRoles(AuthoritiesConstants.ADMIN);
 
         unidadEjecucion.setNombre("un nombre");
         String trid = "id";
@@ -394,7 +394,7 @@ public class UnidadesEjecucionServiceImplTest {
         PowerMockito.mockStatic(UnidadesEjecucionOnStartupCache.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        Authority authority = new Authority(AuthoritiesConstants.JEFE_PROYECTO);
+        CtRoles ctRoles = new CtRoles(AuthoritiesConstants.JEFE_PROYECTO);
 
         unidadEjecucion.setNombre("un nombre");
         String trid = "id";

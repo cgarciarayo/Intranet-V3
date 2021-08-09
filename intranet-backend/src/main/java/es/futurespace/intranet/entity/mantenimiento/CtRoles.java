@@ -1,4 +1,4 @@
-package es.futurespace.intranet.entity;
+package es.futurespace.intranet.entity.mantenimiento;
 
 
 import javax.persistence.*;
@@ -9,7 +9,7 @@ import java.util.Objects;
  */
 @Entity
 @Table(name = "CT_ROLES")
-public class Authority {
+public class CtRoles {
 
     @Id
     @Column(name="idRol")
@@ -20,15 +20,15 @@ public class Authority {
     @Column(name="nombre")
     private String nombre;
     
-    public Authority() {
+    public CtRoles() {
 
     }
 
-    public Authority(String nombre) {
+    public CtRoles(String nombre) {
     	this.nombre = nombre;
 	}
 
-    public Authority(Integer idRol, String nombre) {
+    public CtRoles(Integer idRol, String nombre) {
         this.idRol = idRol;
         this.nombre = nombre;
     }
@@ -53,9 +53,9 @@ public class Authority {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        Authority authority = (Authority) o;
-        return Objects.equals(idRol, authority.idRol) &&
-                Objects.equals(nombre, authority.nombre);
+        CtRoles ctRoles = (CtRoles) o;
+        return Objects.equals(idRol, ctRoles.idRol) &&
+                Objects.equals(nombre, ctRoles.nombre);
     }
 
     @Override

@@ -8,7 +8,7 @@ import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapter;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.*;
@@ -938,7 +938,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(ErroresEnum.PROJECT_WORK_TEAM_NULL);
             }
 
-            if(!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) {
+            if(!empleado.getRoles().contains(new CtRoles("ROLE_ADMIN"))) {
                 // Validamos las ofertas
                 validateProyectoEstadosAndPedidos(proyectoDTO);
 
@@ -1135,18 +1135,18 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     private void validateStatusProject(PrProyectos proyectoBDD, PanelProyectoDTO proyectoDTO, EmEmpleados empleadoPersistido) throws IntranetException {
 
-        List<Authority> authorities = empleadoPersistido.getAuthorities();
+        List<CtRoles> roles = empleadoPersistido.getRoles();
         boolean esAdmin = false;
         boolean esDirector = false;
         boolean esRC = false;
         boolean rolRC = false;
 
-        for (Authority authority : authorities) {
-            if (authority.getNombre().equals("ROLE_ADMIN")) {
+        for (CtRoles ctRoles : roles) {
+            if (ctRoles.getNombre().equals("ROLE_ADMIN")) {
                 esAdmin = true;
-            } else if (authority.getNombre().equals("ROLE_DIRECTOR")) {
+            } else if (ctRoles.getNombre().equals("ROLE_DIRECTOR")) {
                 esDirector = true;
-            } else if (authority.getNombre().equals("ROLE_RESP_COMERCIAL")) {
+            } else if (ctRoles.getNombre().equals("ROLE_RESP_COMERCIAL")) {
                 rolRC = true;
             }
         }

@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.RolesRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -13,7 +13,6 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
@@ -35,7 +34,7 @@ public class RolesServiceImplTest {
     private final static Integer ID_ROL_NOT_USER = 4;
 
     @Mock
-    private RolesRepository rolesRepository;
+    private RolesEmpleadoRepository rolesEmpleadoRepository;
 
     @Mock
     private EmpleadosRepository empleadosRepository;
@@ -47,8 +46,8 @@ public class RolesServiceImplTest {
     public void init(){
         MockitoAnnotations.initMocks(this);
         ReflectionTestUtils.setField(rolesService,
-                "rolesRepository",
-                rolesRepository);
+                "rolesEmpleadoRepository",
+                rolesEmpleadoRepository);
     }
 
 
@@ -219,7 +218,7 @@ public class RolesServiceImplTest {
 
         rolesEmpleados.add(rolEmpleado);
 
-        when(rolesRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
+        when(rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
 
         try{
             rolesService.addRolesToAnEmpleado(ID_CIA_EMPLEADO, idRoles, ID_USER);
@@ -247,7 +246,7 @@ public class RolesServiceImplTest {
         rolEmpleado.setIdCiaEmpleado(2);
         rolEmpleado.setIdCiaUsuarioAlta(3);
 
-        when(rolesRepository.save(rolEmpleado)).thenReturn(new EmRolesEmpleado());
+        when(rolesEmpleadoRepository.save(rolEmpleado)).thenReturn(new EmRolesEmpleado());
 
         try{
             rolesService.addRolesToAnEmpleado(ID_CIA_EMPLEADO, idRoles, ID_USER);
@@ -348,7 +347,7 @@ public class RolesServiceImplTest {
 
         rolesEmpleados.add(rolEmpleado);
 
-        when(rolesRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
+        when(rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
 
         try{
             rolesService.addRoleToEmpleados(ID_CIA_EMPLEADO, idRoles, ID_USER);
@@ -376,7 +375,7 @@ public class RolesServiceImplTest {
         rolEmpleado.setIdCiaEmpleado(2);
         rolEmpleado.setIdCiaUsuarioAlta(3);
 
-        when(rolesRepository.save(rolEmpleado)).thenReturn(new EmRolesEmpleado());
+        when(rolesEmpleadoRepository.save(rolEmpleado)).thenReturn(new EmRolesEmpleado());
 
         try{
             rolesService.addRoleToEmpleados(ID_CIA_EMPLEADO, idRoles, ID_USER);
@@ -474,7 +473,7 @@ public class RolesServiceImplTest {
 
         List<EmRolesEmpleado> rolesEmpleados = new ArrayList<>();
 
-        when(rolesRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
+        when(rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
 
         try{
             rolesService.deleteRolesFromAnEmpleado(ID_CIA_EMPLEADO, idRoles, ID_USER);
@@ -504,7 +503,7 @@ public class RolesServiceImplTest {
 
         rolesEmpleados.add(rolEmpleado);
 
-        when(rolesRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
+        when(rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(1, ID_CIA_EMPLEADO)).thenReturn(rolesEmpleados);
 
         try{
             rolesService.deleteRolesFromAnEmpleado(ID_CIA_EMPLEADO, idRoles, ID_USER);

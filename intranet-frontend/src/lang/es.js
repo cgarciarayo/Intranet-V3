@@ -124,6 +124,7 @@ const messages = {
     lLeavingDate: 'Fecha de baja',
     lLoading: 'Cargando... Por favor, espere',
     lLoginError: 'Usuario o contraseña incorrectos, inténtelo de nuevo',
+    lManager: 'Manager',
     lManagers: 'Managers',
     lMarriage: 'Matrimonio',
     lMaxDaysPerYear: 'El numero máximo de dias es ',

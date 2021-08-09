@@ -34,8 +34,8 @@
           :footer-props="footerProps"
         >
 
-          <template v-slot:[`item.authorities`]="{ item }">
-            <span v-for="ctRoles in getAuthorities(item.authorities)" :key="ctRoles.name">
+          <template v-slot:[`item.roles`]="{ item }">
+            <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
               {{ ctRoles }}
               <br>
             </span>
@@ -230,7 +230,7 @@ export default {
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lRoles'), value: 'authorities', align: 'start', sortable: false, filterable: false, width: '35%' },
+        { text: this.$t('lRoles'), value: 'roles', align: 'start', sortable: false, filterable: false, width: '35%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       assignHeaders: [
@@ -248,10 +248,10 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogEditRoles = true
       this.selectedCheckRoles = []
-      let authorities = item.authorities
-      for (let authority of authorities){
-        if(authority.idRol !== 8){
-          this.selectedCheckRoles.push(authority.idRol)
+      let roles = item.roles
+      for (let ctRoles of roles){
+        if(ctRoles.idRol !== 8){
+          this.selectedCheckRoles.push(ctRoles.idRol)
         }
       }
     },
@@ -277,20 +277,20 @@ export default {
       }
     },
     saveChecksRoles () {
-      let authorities = []
-      for(let authority of this.editedItem.authorities){
-        authorities.push(authority.idRol)
+      let roles = []
+      for(let ctRoles of this.editedItem.roles){
+        roles.push(ctRoles.idRol)
       }
       let insertRoles = []
       for(let idRole of this.selectedCheckRoles){
-        if(!authorities.includes(idRole)){
+        if(!roles.includes(idRole)){
           insertRoles.push(idRole)
         }
       }
       let deleteRoles = []
-      for(let authority of authorities){
-        if(!this.selectedCheckRoles.includes(authority)) { 
-          deleteRoles.push(authority)
+      for(let ctRoles of roles){
+        if(!this.selectedCheckRoles.includes(ctRoles)) {
+          deleteRoles.push(ctRoles)
         }
       }
       if(insertRoles.length > 0 || deleteRoles.length > 0){
@@ -338,12 +338,12 @@ export default {
           this.showErrorMessage()
         }) 
     },
-    getAuthorities(authorities){
+    getAuthorities(roles){
       let salida = [];
-      for (let authority of authorities) {
+      for (let ctRoles of roles) {
         for (const item of this.rolesEmpleados) {
           let rol = item.idRol;
-          if(rol === authority.idRol){
+          if(rol === ctRoles.idRol){
             salida.push(item.label)
           }
         }
@@ -354,7 +354,7 @@ export default {
       let resultado = [] 
       for (let registro of data) {
         registro.nombre = registro.nombre + ' ' + registro.primerApellido + ' ' + registro.segundoApellido
-        registro.authorities = registro.authorities.filter(authority => authority.idRol !== 8).sort(this.compare)
+        registro.roles = registro.roles.filter(ctRoles => ctRoles.idRol !== 8).sort(this.compare)
         resultado.push(registro)
       }
       return resultado

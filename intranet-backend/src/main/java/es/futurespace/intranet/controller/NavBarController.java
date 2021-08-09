@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller;
 
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -26,13 +26,13 @@ public class NavBarController {
 
     // TODO: SUSTITUIR POR ENUM DE ROLES
     /*Conjunto de Roles*/
-    private static final Authority ROLE_ADMIN = new Authority(1, AuthoritiesConstants.ADMIN);
-    private static final Authority ROLE_COMUNICACION = new Authority(3, AuthoritiesConstants.COMUNICACION);
-    private static final Authority ROLE_DIRECTOR = new Authority(4, AuthoritiesConstants.DIRECTOR);
-    private static final Authority ROLE_JEFE_PROYECTO = new Authority(5, AuthoritiesConstants.JEFE_PROYECTO);
-    private static final Authority ROLE_MANAGER = new Authority(6, AuthoritiesConstants.MANAGER);
-    private static final Authority ROLE_RESP_COMERCIAL = new Authority(7, AuthoritiesConstants.COMERCIAL);
-    private static final Authority ROLE_VALIDADOR = new Authority(9, AuthoritiesConstants.VALIDADOR);
+    private static final CtRoles ROLE_ADMIN = new CtRoles(1, AuthoritiesConstants.ADMIN);
+    private static final CtRoles ROLE_COMUNICACION = new CtRoles(3, AuthoritiesConstants.COMUNICACION);
+    private static final CtRoles ROLE_DIRECTOR = new CtRoles(4, AuthoritiesConstants.DIRECTOR);
+    private static final CtRoles ROLE_JEFE_PROYECTO = new CtRoles(5, AuthoritiesConstants.JEFE_PROYECTO);
+    private static final CtRoles ROLE_MANAGER = new CtRoles(6, AuthoritiesConstants.MANAGER);
+    private static final CtRoles ROLE_RESP_COMERCIAL = new CtRoles(7, AuthoritiesConstants.COMERCIAL);
+    private static final CtRoles ROLE_VALIDADOR = new CtRoles(9, AuthoritiesConstants.VALIDADOR);
 
     /*Conjunto de Menús*/
     private final HeaderMenu menuIA = new HeaderMenu("menuIA", "IA", true);
@@ -160,7 +160,7 @@ public class NavBarController {
 
     private final LinkedHashSet<HeaderMenu> navBar = new LinkedHashSet<>();
 
-    private LinkedHashSet<Authority> listaRoles;
+    private LinkedHashSet<CtRoles> listaRoles;
 
     /**
      * REST para pintar los menús correspondientes al usuario logado en el navbar
@@ -178,7 +178,7 @@ public class NavBarController {
         EmEmpleados empleadoConectado = SecurityUtils.getCurrentUser();
 
         if (empleadoConectado != null) {
-            listaRoles = new LinkedHashSet<>(empleadoConectado.getAuthorities());
+            listaRoles = new LinkedHashSet<>(empleadoConectado.getRoles());
             clear();
         } else
             return new ResponseEntity<>(HttpStatus.FORBIDDEN);

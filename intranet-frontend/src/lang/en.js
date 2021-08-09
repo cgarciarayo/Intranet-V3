@@ -115,6 +115,7 @@ const messages = {
     lLeavingDate: 'Leaving Date',
     lLoading: 'Loading... Please wait',
     lLoginError: 'User or pass wrong, try again',
+    lManager: 'Manager',
     lManagers: 'Managers',
     lMarriage: 'Marriage',
     lMaxDaysPerYear: 'Max number of days is ',

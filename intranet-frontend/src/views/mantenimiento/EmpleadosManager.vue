@@ -625,7 +625,7 @@ export default {
           .then(() => {
             let manager = this.managersList.find(manager2 => manager2.idCiaEmpleado === idCiaManager)
             if (manager.countEmpleado === 1){
-              if(manager.authorities.find(role => role.idRol === 6) === undefined){
+              if(manager.roles.find(role => role.idRol === 6) === undefined){
                 this.idCiaSelectedManagersList.splice(this.idCiaSelectedManagersList.indexOf(idCiaManager),1)
                 this.cancelSelectedManager()
               }else if(manager.fechaBajaCia != null){
@@ -660,10 +660,10 @@ export default {
           return
         }
       }
-      this.assignEmployeeButtonDisabled = (managerSelected.authorities.find(role => role.idRol === 6) === undefined);
+      this.assignEmployeeButtonDisabled = (managerSelected.roles.find(role => role.idRol === 6) === undefined);
     },
     determineTextColor(manager){
-      if(manager.authorities.find(role => role.idRol === 6)===undefined){
+      if(manager.roles.find(role => role.idRol === 6)===undefined){
         return "color:red"
       }else{
         return "color:black"
@@ -681,7 +681,7 @@ export default {
       }
 
       for(let manager of this.managersList){
-        if(manager.authorities.find(role => role.idRol === 6)===undefined){
+        if(manager.roles.find(role => role.idRol === 6)===undefined){
           i = this.allAssignableManagers.indexOf(
               this.allAssignableManagers.find(manager3 => manager3.idCiaEmpleado === manager.idCiaEmpleado))
           if ( i !== -1 ) {
@@ -698,7 +698,7 @@ export default {
         }
       }
 
-      if (empleado.authorities.find(role => role.idRol === 6)!==undefined){
+      if (empleado.roles.find(role => role.idRol === 6)!==undefined){
         let idCiaEmpleadoList = []
         let i2 = 0
         //Search idCiaEmpleado of all managers that can not be assigned to this employee to avoid that a manager can be manager of his manager
@@ -730,7 +730,7 @@ export default {
     determineTooltipTextForSelect(empleado){
       let text = ''
 
-      if(empleado.authorities.find(role => role.idRol === 6)===undefined) {
+      if(empleado.roles.find(role => role.idRol === 6)===undefined) {
         text = text + this.$t('tManagerWithNoRoleTooltip')
       }
 

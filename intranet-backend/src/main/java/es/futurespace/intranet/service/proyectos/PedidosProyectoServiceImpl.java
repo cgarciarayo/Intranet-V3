@@ -1,13 +1,12 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrPedido;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -115,7 +114,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         PrProyectos proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
 
                         // si el proyecto no esta activo pero es admin si tiene que poder guardar la oferta
-                        if(proyecto == null && (empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN)))){
+                        if(proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))){
                             proyecto = proyectoRepository.findById(idProyecto).orElse(null);
                         }
 
@@ -334,12 +333,12 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto) {
 
         if (empleadoPeticion != null) {
-            if (empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN))
-                    || empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.DIRECTOR))) {
+            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN))
+                    || empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.DIRECTOR))) {
                 //Siempre que es admin se le deja subir pedidos
                 return true;
                 //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.COMERCIAL)))
+            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.COMERCIAL)))
                 return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getIdEmpleado(), idProyecto);
         }
         return false;

@@ -1,7 +1,5 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
-import es.futurespace.intranet.entity.Authority;
-
 import javax.persistence.*;
 import java.util.Date;
 import java.util.Objects;
@@ -30,7 +28,7 @@ public class EmRolesEmpleado {
     @ManyToOne
     @JoinColumn(name= "idRol", nullable = false,
             referencedColumnName = "idRol", insertable = false, updatable = false)
-    private Authority authority;
+    private CtRoles ctRoles;
 
     public Integer getIdRolEmpleado() {
         return idRolEmpleado;
@@ -72,12 +70,12 @@ public class EmRolesEmpleado {
         this.fechaAlta = fechaAlta;
     }
 
-    public Authority getAuthority() {
-        return authority;
+    public CtRoles getRole() {
+        return ctRoles;
     }
 
-    public void setAuthority(Authority authority) {
-        this.authority = authority;
+    public void setRole(CtRoles ctRoles) {
+        this.ctRoles = ctRoles;
     }
 
     @Override
@@ -90,12 +88,12 @@ public class EmRolesEmpleado {
                 Objects.equals(idRol, that.idRol) &&
                 Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
                 Objects.equals(fechaAlta, that.fechaAlta) &&
-                Objects.equals(authority, that.authority);
+                Objects.equals(ctRoles, that.ctRoles);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idRolEmpleado, idCiaEmpleado, idRol, idCiaUsuarioAlta, fechaAlta, authority);
+        return Objects.hash(idRolEmpleado, idCiaEmpleado, idRol, idCiaUsuarioAlta, fechaAlta, ctRoles);
     }
 
     @Override
@@ -106,7 +104,7 @@ public class EmRolesEmpleado {
                 ", idRol=" + idRol +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaAlta=" + fechaAlta +
-                ", authority=" + authority +
+                ", authority=" + ctRoles +
                 '}';
     }
 }

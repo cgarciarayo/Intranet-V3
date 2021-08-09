@@ -58,7 +58,7 @@ class TokenAuthenticationService {
                 String user = userAndUidCia.split("/")[0];
                 String uidCia = userAndUidCia.split("/")[1];
                 EmEmpleados e = empleadosRepository.findByIdCiaEmpleado(Integer.parseInt(uidCia));
-                List<GrantedAuthority> grantedAuthorities = e.getAuthorities().stream()
+                List<GrantedAuthority> grantedAuthorities = e.getRoles().stream()
                         .map(authority -> {
                             GrantedAuthority auth = new SimpleGrantedAuthority(authority.getNombre());
                             return auth;

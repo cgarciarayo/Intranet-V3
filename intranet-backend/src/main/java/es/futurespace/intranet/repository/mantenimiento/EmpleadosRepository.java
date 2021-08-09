@@ -165,7 +165,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
    */
   @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
-          " FROM EmEmpleados e JOIN e.authorities  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
+          " FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
           " AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
   List<EmEmpleados> findEmpleadosWithIdRol(@Param("idRol") Integer idRol);
 
