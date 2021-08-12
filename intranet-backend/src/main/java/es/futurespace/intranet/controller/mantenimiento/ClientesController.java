@@ -7,9 +7,13 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.PaginationUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -34,31 +38,36 @@ public class ClientesController {
     private ClientesService clientesService;
 
     /**
-     * GET  /clientes: Devuelve la lista de clientes.
+     *  GET  /clientes: Devuelve la lista de clientes con paginación dependiendo del
+     *  parametro que se introduzca en el fintro de busqueda.
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF, Tipo Cliente o Sector. Input de busqueda.
      * @return
-     *  - ResponseEntity con status 201 (Created) y body con lista de clientes,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
+     *  - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo dependiendo
+     *                  de la paginación y del filtro de busqueda,
+     *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *  - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
     @GetMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClClientes>> getAllClientes() {
+    public ResponseEntity<Page<ClClientes>>getClientsPageable(Pageable pageable ,
+                                                              @RequestParam ( value="userTextFilter",required = false,
+                                                                      defaultValue = "") String userTextFilter) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
-
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
+            // Obtenemos la lista de Clientes con Paginacion del servicio
 
-            List<ClClientes> clientesList = clientesService.getAllClientes();
+            Page<ClClientes> clientes = clientesService.getClientsPageable(pageable,userTextFilter);
+            HttpHeaders   headers = PaginationUtil.generatePaginationHttpHeaders(clientes, ENTITY_NAME);
 
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
-                    .body(clientesList);
+            return ResponseEntity.ok().headers(headers).body(clientes);
         }
 
         catch (IntranetException e){

@@ -1,9 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
-import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
-import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
@@ -14,10 +11,11 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
-import java.util.List;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -44,20 +42,22 @@ public class ClientesServiceImpl implements ClientesService {
     }
 
     /**
-     * Método que devuelve una lista con todos los clientes
-     * @return Lista de todos los clientes
-     * @throws IntranetException Si no se pudo obtener la lista de clientes
+     * Método que devuelve una lista de los cientes con paginación y
+     * filtra la lista según la palabra introducida en el filtro de busqueda
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF, Tipo Cliente o Sector. Input de busqueda.
+     * @return Devuelve la lista de clientes con paginación dependiendo del filtro de busqueda
+     * @throws IntranetException IntranetException
      */
     @Override
-    public List<ClClientes> getAllClientes() throws IntranetException {
+    public Page<ClClientes> getClientsPageable(Pageable pageable, String userTextFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            List<ClClientes> clientesList = clienteRepository.findAll();
 
-            return clientesList;
-        }
-        catch (Exception e){
+            return clienteRepository.findClientesPageable(pageable.previousOrFirst(),userTextFilter);
+
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -169,7 +169,6 @@ public class ClientesServiceImpl implements ClientesService {
                 throw new IntranetException(ErroresEnum.CLIENT_ALREADY_EXISTS);
             }
         }
-
         /* Update validations */
         if(idCliente > 0){
             // Check that client exist

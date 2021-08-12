@@ -8,7 +8,7 @@
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
-              v-model="search"
+              v-model="userTextFilter"
               class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
@@ -30,12 +30,14 @@
         <v-data-table
             :headers="headers"
             :items="elements"
-            :search="search"
-            :custom-filter="filterSearch"
+            :search="userTextFilter"
             :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="idCliente"
             :footer-props="footerProps"
+            :options.sync="pageOptions"
+            :server-items-length="pageOptions.totalItems"
+
 
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
@@ -285,10 +287,19 @@ export default {
       sectores: [],
       tiposCliente: [],
       paises: [],
+      pageOptions: {
+        page:1,
+        itemsPerPage:10,
+        totalItems:0,
+        sortBy:['idCliente'],
+        sortDesc:[false],
+        sorting: 'idCliente' + ',' + 'asc'
+
+      },
       provincias: [],
       dialogSave: false,
       dialogEmpleadoByPuestoSelector: false,
-      search: '',
+      userTextFilter: '',
       addButtonColor: this.$vuetify.theme.themes.light.primary,
       rules: {
         validations: validations,
@@ -306,7 +317,7 @@ export default {
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value:-1}]
       },
       editedIndex: -1,
       editedItem: {
@@ -346,11 +357,11 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: false, width: '10%'},
+        {text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%'},
-        {text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: false, width: '10%'},
-        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: false, width: '15%'},
-        {text: this.$t('lSector'),value: 'sector.nombre', align: 'start', sortable: true, filterable: false, width: '10%'},
+        {text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lSector'),value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%'},
         {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: false, width: '20%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
@@ -358,13 +369,6 @@ export default {
       selectedEmpleado: [{}],
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
-      headersEmpleados: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto'},
-        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto'},
-        {text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto'},
-        {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto'},
-        {text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto'}
-      ]
     }
   },
   methods: {
@@ -399,16 +403,16 @@ export default {
     },
     retrieveClientes() {
       this.elements = []
-      clientesService.getAllClientes()
-          .then((response) => {
-            this.elements = response.data
-
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-
+      clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
+            .then((response) => {
+              this.elements = response.data.content
+              this.pageOptions.totalItems=response.data.totalElements
+              this.footerProps["items-per-page-options"][3].value= this.pageOptions.totalItems
+            })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -480,19 +484,6 @@ export default {
       console.log('out')
     },
 
-    filterSearch(nombre,search,item) {
-
-      let nombreNormalizado = nombre.normalize("NFD").replace
-      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1").toLowerCase()
-      let searchNormalizado = search.normalize("NFD").replace
-      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1", "").toLowerCase()
-
-      if(nombreNormalizado.includes(searchNormalizado)){
-        return item;
-      }
-
-    },
-
   },
 
   computed: {
@@ -503,6 +494,22 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
+  },
+
+  watch:{
+
+    userTextFilter: {
+      handler(){
+        this.retrieveClientes()
+      },
+    },
+
+    pageOptions: {
+      handler() {
+        this.retrieveClientes()
+      },
+      deep: true,
+    }
   },
 
   created () {
