@@ -31,13 +31,14 @@
             :headers="headers"
             :items="elements"
             :search="userTextFilter"
-            :loading="this.elements.length === 0"
-            :loading-text="$t('lLoading')"
             sort-by="idCliente"
+            fixed-header
             :footer-props="footerProps"
             :options.sync="pageOptions"
-            :server-items-length="pageOptions.totalItems"
-
+            :loading="loading"
+            :loading-text="$t('lLoading')"
+            :no-reults="this.elements.length===0"
+            :no-data-text="this.$t('tNoDataAvailable')"
 
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
@@ -315,9 +316,11 @@ export default {
         },
 
       },
+      loading: false,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value:-1}]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value:-1}],
+
       },
       editedIndex: -1,
       editedItem: {
@@ -403,16 +406,20 @@ export default {
     },
     retrieveClientes() {
       this.elements = []
+      this.loading =true
       clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
             .then((response) => {
               this.elements = response.data.content
               this.pageOptions.totalItems=response.data.totalElements
               this.footerProps["items-per-page-options"][3].value= this.pageOptions.totalItems
+              this.loading=false
+
             })
             .catch((error) => {
               gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
+
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
