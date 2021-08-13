@@ -1,29 +1,29 @@
 package es.futurespace.intranet.dto.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 
 import java.util.List;
 import java.util.Objects;
 
 public class CalendarioDTO {
 
-    private List<ClCalendario> listaJornadas;
+    private List<CaCalendarios> listaJornadas;
 
-    private  List<ClCalendario> listaDias;
+    private  List<CaCalendarios> listaDias;
 
     //Getters & Setters
 
-    public List<ClCalendario> getListaJornadas() {
+    public List<CaCalendarios> getListaJornadas() {
         return listaJornadas;
     }
-    public void setListaJornadas(List<ClCalendario> listaJornadas) {
+    public void setListaJornadas(List<CaCalendarios> listaJornadas) {
         this.listaJornadas = listaJornadas;
     }
 
-    public List<ClCalendario> getListaDias() {
+    public List<CaCalendarios> getListaDias() {
         return listaDias;
     }
-    public void setListaDias(List<ClCalendario> listaDias) {
+    public void setListaDias(List<CaCalendarios> listaDias) {
         this.listaDias = listaDias;
     }
 

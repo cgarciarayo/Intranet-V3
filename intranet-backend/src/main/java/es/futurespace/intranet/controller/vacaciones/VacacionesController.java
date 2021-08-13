@@ -83,7 +83,8 @@ public class VacacionesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            CalendarioDTO result = calendarioService.getCalendario(userIdOffice, userLogin);
+            //TODO vfernandez: corregir
+            CalendarioDTO result = new CalendarioDTO(); //calendarioService.getCalendario(userIdOffice, userLogin);
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME))

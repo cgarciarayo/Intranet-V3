@@ -421,9 +421,9 @@ const messages = {
     e1605:'Alarm already exists',
     e1606:'Thread of alarm is not found',    
     // ====== Calendario (1610 - 1619) ======
-    // e1610:'Save error',
-    // e1611: 'Select a correct type of day and number of hours',
-    // e1612: 'You must select just the first and last day of the Workingday',
+    e1610: 'Selected office is invalid',
+    e1611: 'Selected year is invalid',
+    e1612: 'Unable to save/update workday hours',
     e1613: 'Save or Cancel selected days before change office',
     e1614: 'Save or Cancel selected days before change type',
     e1615: 'Expiration date already selected',

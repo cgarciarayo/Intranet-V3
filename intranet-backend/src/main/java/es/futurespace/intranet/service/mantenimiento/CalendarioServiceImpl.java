@@ -1,16 +1,16 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
-import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
-import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
-import es.futurespace.intranet.entity.vacaciones.VcVacacionesDatosGenerales;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
+import es.futurespace.intranet.entity.vacaciones.CaCalendariosVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
-import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
-import es.futurespace.intranet.repository.vacaciones.VcVacacionesDatosGeneralesRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
+import es.futurespace.intranet.repository.vacaciones.CaCalendariosVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -18,10 +18,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
 @Service
 public class CalendarioServiceImpl implements CalendarioService{
@@ -29,143 +34,217 @@ public class CalendarioServiceImpl implements CalendarioService{
     private static final Logger log = FsLogManager.getLogger(CalendarioServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private static final int Madrid = 1;
-    private static final int Cuenca = 2;
+    private static final Integer ID_OFICINA_MADRID = 1;
+    private static final Integer ID_OFICINA_CUENCA = 2;
+    private static final Integer ID_DIA_FUTURE = 1;
+    private static final String NOMBRE_JORNADA_NORMAL = "Jornada Normal";
+    private static final String NOMBRE_JORNADA_INTENSIVA = "Jornada Intensiva";
+    private static final String NOMBRE_JORNADA_REDUCIDA = "Jornada Reducida";
+
+
+    private final CalendarioRepository calendarioRepository;
+    private final TiposJornadasRepository tiposJornadasRepository;
+    private final CaCalendariosVacacionesRepository vacacionesDatosGeneralesRepository;
 
     @Autowired
-    private CalendarioRepository calendarioRepository;
-
-    @Autowired
-    private VcVacacionesDatosGeneralesRepository emVacacionesAdminRepository;
-
-    /**
-     * Metodo para traer los datos del calendario en función de la oficina
-     * @param idOficina id de la oficia de la cual se traen los datos
-     * @param userLoggedIn usuario persistido en sesión
-     * @return un DTO con  la lista de jornadas y dias en bbdd
-     * @throws IntranetException si el idOficina es null
-     */
-    @Override
-    public CalendarioDTO getCalendario(Integer idOficina, String userLoggedIn) throws IntranetException {
-        CalendarioDTO calendarioDTO = new CalendarioDTO();
-        try{
-            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-            validateIdOficina(idOficina, userLoggedIn);
-            if (idOficina == Madrid){
-                List<ClCalendario> clJornadasMadrid = calendarioCache.getJornadasMadrid();
-                List<ClCalendario> clDiasEspecialesMadrid = calendarioCache.getDiasMadrid();
-                log.debug("[{}] clJornadasMadrid.size = {}", userLoggedIn, clJornadasMadrid.size());
-                calendarioDTO.setListaJornadas(clJornadasMadrid);
-                calendarioDTO.setListaDias(clDiasEspecialesMadrid);
-            }
-            else if (idOficina == Cuenca){
-                List<ClCalendario> clJornadasCuenca = calendarioCache.getJornadasCuenca();
-                List<ClCalendario> clDiasEspecialesCuenca = calendarioCache.getDiasCuenca();
-                log.debug("[{}] clJornadasCuenca.size = {}", userLoggedIn, clJornadasCuenca.size());
-                calendarioDTO.setListaJornadas(clJornadasCuenca);
-                calendarioDTO.setListaDias(clDiasEspecialesCuenca);
-            }
-            return calendarioDTO;
-        } catch (Exception e){
-            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public CalendarioServiceImpl(CalendarioRepository calendarioRepository,
+                                 TiposJornadasRepository tiposJornadasRepository,
+                                 CaCalendariosVacacionesRepository vacacionesDatosGeneralesRepository) {
+        this.calendarioRepository = calendarioRepository;
+        this.tiposJornadasRepository = tiposJornadasRepository;
+        this.vacacionesDatosGeneralesRepository = vacacionesDatosGeneralesRepository;
     }
 
-    /**
-     * Metodo que crea inserta nuevos dias en el calendario
-     * @param dias lista de objetos calendario con los datos de los dias que sevan a inaertar
-     * @param userLoggedIn usuario persistido en sesión
-     * @return la lista de dias guardados correctamente
-     * @throws IntranetException si algun día no es válido
-     */
-    @Override
-    public List<ClCalendario> createDia(List<ClCalendario> dias, String userLoggedIn) throws IntranetException {
-        try {
-            log.debug("[{}] {} {}", userLoggedIn, dias, dias.size());
-            List<ClCalendario> diasGuardados = new ArrayList<>();
-            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-            for (int i=0 ; i<dias.size() ; i++) {
-                //añadimos el usuario creación al objeto y lo insertamos
-                dias.get(i).setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                //Validacion
-                validateDia(dias.get(i), userLoggedIn);
-                log.info("{}", dias);
-                calendarioRepository.save(dias.get(i));
-                diasGuardados.add(dias.get(i));
-            }
-            log.debug("[{}] {} Calendario", userLoggedIn, dias);
-            calendarioCache.reconfigure();
-            return diasGuardados;
-        } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
     /**
-     * Metodo que inserta una nueva jornada en el calendario y elimina las jornadas
-     * que queden dentro de su intervalo de fechas en caso de haberlas
-     * @param jornada objeto calenario con los datos de la jornada que se va crear
-     * @param userLoggedIn usuario persisitdo en sesión
-     * @return la nueva jornada insertada en el calendario
-     * @throws IntranetException si la jornada no es válida
+     * Devuelve una lista de objetos calendario correspondientes a la oficina y al año especificados
+     * @param idOffice identificador de la oficina
+     * @param year año del que se quiere obtener el calendario
+     * @return List<CaCalendarios> lista de objetos calendario correspondientes al año y la oficina
+     * @throws IntranetException INVALID_OFFICE, INVALID_YEAR
      */
     @Override
-    public ClCalendario createJornada(ClCalendario jornada, String userLoggedIn) throws IntranetException {
-        try {
-            log.debug("[{}] {}", userLoggedIn, jornada);
-            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-            List<Integer> jornadasEnIntervalo = calendarioRepository.getIdsJornadasEnIntervalo(jornada.getFechaInicio(), jornada.getFechaFin(), jornada.getIdOficina());
-            eliminarDias(jornadasEnIntervalo, userLoggedIn);
-            //Validacion
-            validateDia(jornada, userLoggedIn);
-            //añadimos el usuario creación al objeto y lo insertamos
-            jornada.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            log.info("{}", jornada);
-            jornada = calendarioRepository.save(jornada);
-            log.debug("[{}] {} Calendario", userLoggedIn, jornada);
-            calendarioCache.reconfigure();
-            return jornada;
-        } catch (Exception e) {
-            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Metodo para obtener el numero de dias de tipo future en un intervalo de fechas
-     * @param fechaInicio fecha de inicio del intervalo
-     * @param fechaFin fecha de fin del intervalo
-     * @param idOficina oficina de idOficina
-     * @return número de días en un  intervalo
-     */
-    // TODO: Metodo hecho por dfblanco, hay que cambiarlo para que llame a la cache y esas cosas
-    @Override
-    public Integer getDiasFutureEnIntervalo(Date fechaInicio, Date fechaFin, Integer idOficina) {
-        return calendarioRepository.countDiasEnUnIntervalo(fechaInicio, fechaFin, idOficina);
-    }
-
-    /**
-     * Devuelve la fecha de caducidad de las vacaciones de la oficina dada por su id
-     * @param idOficina identificador de la oficina
-     * @return java.util.Date Fecha de caducidad de las vacaciones asociadas a la oficina
-     * @throws IntranetException INVALID_OFFICE
-     */
-    @Override
-    public java.sql.Date getFechaCaducidad(Integer idOficina) throws IntranetException {
+    public List<CaCalendarios> getCalendarByIdOfficeAndYear(Integer idOffice, Integer year) throws IntranetException {
+        CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        try {
-            validateIdOficina(idOficina,userLoggedIn);
-            return calendarioRepository.getFechaCaducidad(idOficina);
+        log.info("[{}] Getting calendar of the office with id {} for the year {}", userLoggedIn, idOffice, year);
+
+        try{
+            // Validaciones
+            validateIdOffice(idOffice, userLoggedIn);
+            validateYear(year, userLoggedIn);
+
+            return calendarioCache.findCalendarByOfficeAndYear(idOffice, year);
         }
         catch (Exception e){
-            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw  e;
+        }
+    }
+
+    /**
+     * Devuelve una lista con los tipos de jornada correspondientes a la oficina y el periodo de su aplicacion
+     * @param idOffice identificador de la oficina
+     * @param year periodo en el que se aplica el tipo de jornada
+     * @return List<CaTiposJornadas>
+     * @throws IntranetException INVALID_OFFICE, INVALID_YEAR
+     */
+    public List<CaTiposJornadas> getWorkdayTypesByIdOfficeAndYear (Integer idOffice, Integer year) throws IntranetException{
+        CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        log.info("[{}] Getting workday types of the office with id {} for the year {}", userLoggedIn, idOffice, year);
+
+        try{
+            // Validaciones
+            validateIdOffice(idOffice, userLoggedIn);
+            validateYear(year, userLoggedIn);
+
+            return calendarioCache.findWorkdayTypesByIdOfficeAndYear(idOffice, year);
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw  e;
+        }
+    }
+
+    /**
+     * Devuelve el objeto de tipo CaCalendariosVacaciones correspondiente al id de oficina y el año de entrada
+     * @param idOffice identificador de la oficina
+     * @param year año
+     * @return CaCalendariosVacaciones objeto correspondiente al idOffice y al year
+     * @throws IntranetException INVALID_OFFICE, INVALID_YEAR
+     */
+    @Override
+    public CaCalendariosVacaciones getVacationDataByIdOfficeAndYear(Integer idOffice, Integer year) throws IntranetException {
+        CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        log.info("[{}] Getting vacation data of the office with id {} for the year {}", userLoggedIn, idOffice, year);
+
+        try{
+            // Validaciones
+            validateIdOffice(idOffice, userLoggedIn);
+            validateYear(year, userLoggedIn);
+
+            return calendarioCache.findVacationCalendarByYear(year);
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw  e;
+        }
+    }
+
+    /**
+     * Crea un nuevo tipo de jornada o en caso de existir dicho tipo de jornada para la oficina y el año
+     * especificados, actualiza las horas de dicho tipo de jornada existente
+     * @param tipoJornada Objeto tipo de jornada a guardar/actualizar horas
+     * @return Objeto tipo de jornada actualizado/creado
+     * @throws IntranetException INVALID_WORKDAY_TYPE, INVALID_YEAR, INVALID_OFFICE si no se pudo validar tipoJornada
+     */
+    @Override
+    public CaTiposJornadas saveOrUpdateWorkdayType(CaTiposJornadas tipoJornada) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        CaTiposJornadas result;
+        try {
+            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+
+            validateWorkdayType(tipoJornada, userLoggedIn);
+
+            CaTiposJornadas tipoJornadaAux = tiposJornadasRepository.findWorkdayTypesByIdOfficeYearName(
+                    tipoJornada.getNombre(), tipoJornada.getIdOficina(), tipoJornada.getPeriodoAplicacion());
+
+            if(tipoJornadaAux == null){
+                tipoJornadaAux = new CaTiposJornadas();
+                tipoJornadaAux.setNombre(tipoJornada.getNombre());
+                tipoJornadaAux.setHoras(tipoJornada.getHoras().setScale(2, RoundingMode.DOWN));
+                tipoJornadaAux.setPeriodoAplicacion(tipoJornada.getPeriodoAplicacion());
+                tipoJornadaAux.setIdOficina(tipoJornada.getIdOficina());
+                tipoJornadaAux.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+                log.info("[{}] Saving workday type: {}", userLoggedIn, tipoJornadaAux);
+
+                result = tiposJornadasRepository.save(tipoJornadaAux);
+
+                log.info("[{}] Workday type saved successfully. Returning {}", userLoggedIn, result);
+            }
+            else{
+                tipoJornadaAux.setHoras(tipoJornada.getHoras().setScale(2, RoundingMode.DOWN));
+                tipoJornadaAux.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+                log.info("[{}] Updating workday type: {}", userLoggedIn, tipoJornadaAux);
+
+                tiposJornadasRepository.updateHoursById(
+                        tipoJornadaAux.getIdTipoJornada(),
+                        tipoJornadaAux.getHoras(),
+                        tipoJornadaAux.getIdCiaUsuarioModi());
+
+                result = tiposJornadasRepository.getOne(tipoJornadaAux.getIdTipoJornada());
+
+                log.info("[{}] Workday type updated successfully. Returning {}", userLoggedIn, result);
+            }
+
+            calendarioCache.reconfigure();
+
+            return result;
+        }
+        catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public CaCalendariosVacaciones saveOrUpdateVacationData(CaCalendariosVacaciones datosVacaciones) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        CaCalendariosVacaciones result;
+        try {
+            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+
+            CaCalendariosVacaciones datosVacacionesAux = vacacionesDatosGeneralesRepository.findByYear(
+                    datosVacaciones.getFechaCaducidad().toLocalDate().getYear());
+
+            validateVacationData(datosVacaciones, datosVacacionesAux, userLoggedIn);
+
+            if(datosVacacionesAux == null){
+                datosVacacionesAux = new CaCalendariosVacaciones();
+                datosVacacionesAux.setDiasVacaciones(datosVacaciones.getDiasVacaciones());
+                datosVacacionesAux.setFechaCaducidad(datosVacaciones.getFechaCaducidad());
+
+                log.info("[{}] Saving vacation data: {}",userLoggedIn, datosVacacionesAux);
+
+                result = vacacionesDatosGeneralesRepository.save(datosVacacionesAux);
+
+                log.info("[{}] Workday type saved successfully. Returning {}", userLoggedIn, result);
+            }
+            else{
+                datosVacacionesAux.setDiasVacaciones(datosVacaciones.getDiasVacaciones());
+                datosVacacionesAux.setFechaCaducidad(datosVacaciones.getFechaCaducidad());
+
+                log.info("[{}] Updating vacation data: {}", userLoggedIn, datosVacacionesAux);
+
+                vacacionesDatosGeneralesRepository.updateById(
+                        datosVacacionesAux.getIdCalendarioVacaciones(),
+                        datosVacacionesAux.getDiasVacaciones(),
+                        datosVacacionesAux.getFechaCaducidad());
+
+                result = vacacionesDatosGeneralesRepository.getOne(datosVacacionesAux.getIdCalendarioVacaciones());
+
+                log.info("[{}] Vacation data updated successfully. Returning {}", userLoggedIn, result);
+            }
+
+            calendarioCache.reconfigure();
+
+            return result;
+        }
+        catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -174,297 +253,251 @@ public class CalendarioServiceImpl implements CalendarioService{
      * Devuelve los dias laborales (dias que son jornada laboral) entre dos fechas y de una oficina concreta
      * @param fechaInicio fecha donde empezar a contar los dias (puede ser o no ser jornada)
      * @param fechaFin fecha donde termina de contar los dias (puede ser o no ser jornada)
-     * @param idOficina id de la oficia en la que buscar las jorndadas
-     * @return List<LocalDate> lista de fechas que son jornada y estan entre fechaInicio y fechaFin
-     * @throws IntranetException Si el id de oficina no existe o es erroneo
+     * @param idOficina id de la oficia en la que buscar las jornadas
+     * @return List<LocalDate> lista de fechas que son jornada y están entre fechaInicio y fechaFin
+     * @throws IntranetException Si el id de oficina no existe o es erróneo
      */
     @Override
-    public List<LocalDate> getWorkdaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException {
+    public List<java.sql.Date> getWorkdaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<LocalDate> resultDays = new ArrayList<>();
+        List<java.sql.Date> resultDays = new ArrayList<>();
 
         try {
-            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-            validateIdOficina(idOficina, userLoggedIn);
-            List<ClCalendario> diasJornadaList;
+            log.info("[{}] Getting workdays between {} and {}", userLoggedIn, fechaInicio, fechaFin);
+            validateIdOffice(idOficina, userLoggedIn);
 
-            switch (idOficina) {
-                case Madrid:
-                    diasJornadaList = calendarioCache.getJornadasMadrid();
-                    break;
-                case Cuenca:
-                    diasJornadaList = calendarioCache.getJornadasCuenca();
-                    break;
-                default:
-                    log.error("[{}] Id de oficina no existe. Lanzando {}", userLoggedIn,
-                            IntranetInvalidParamException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.INVALID_OFFICE);
+            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+            List<CaCalendarios> calendarioList = calendarioCache.findCalendarByOfficeAndYear(idOficina, fechaInicio.toLocalDate().getYear()) ;
+
+            LocalDate fechaPuntero = fechaInicio.toLocalDate();
+            boolean isWorkday = true;
+            boolean isWeekend;
+            boolean isSpecialDay;
+            LocalDate fechaInicioCalendario;
+            LocalDate fechaFinCalendario;
+
+            while (fechaPuntero.isBefore(fechaFin.toLocalDate()) || fechaPuntero.isEqual(fechaFin.toLocalDate())){
+
+                for(int i=0; i<calendarioList.size() && isWorkday; i++){
+                    fechaInicioCalendario = calendarioList.get(i).getFechaInicio().toLocalDate();
+                    fechaFinCalendario = calendarioList.get(i).getFechaFin().toLocalDate();
+
+                    isWeekend = fechaPuntero.getDayOfWeek().getValue() == 6
+                            || fechaPuntero.getDayOfWeek().getValue() == 7;
+
+                    isSpecialDay = !fechaPuntero.isBefore(fechaInicioCalendario)
+                            && !fechaPuntero.isAfter(fechaFinCalendario)
+                            && calendarioList.get(i).getIdTipoDia() != null;
+
+                    isWorkday = !isWeekend && !isSpecialDay;
+                }
+                if(isWorkday){
+                    resultDays.add(java.sql.Date.valueOf(fechaPuntero));
+                }
+
+                fechaPuntero = fechaPuntero.plusDays(1);
             }
 
-            // Se puede reducir la complejidad de esta busqueda
-            LocalDate fechaPuntero;
-            for(ClCalendario jornada : diasJornadaList){
+            log.info("[{}] Obtained {} workdays between {} and {}", userLoggedIn, resultDays.size(), fechaInicio, fechaFin);
+            return resultDays;
+        }
+        catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
 
-                fechaPuntero = jornada.getFechaInicio().toLocalDate();
+    /**
+     * Devuelve los dias Future de una oficina entre dos fechas
+     * @param fechaInicio fecha de inicio de búsqueda
+     * @param fechaFin fecha de fin de búsqueda
+     * @param idOficina id de la oficia en la que buscar los dias future
+     * @return List<LocalDate> lista de fechas que son dias future y están entre fechaInicio y fechaFin
+     * @throws IntranetException Si el id de oficina no existe o es erróneo
+     */
+    @Override
+    public List<Date> getFutureDaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<java.sql.Date> resultDays = new ArrayList<>();
 
-                // FechaInicioJornada <= FechaPuntero <= FechaFinJornada
-                while(jornada.getFechaInicio().getTime() <= java.sql.Date.valueOf(fechaPuntero).getTime() &&
-                        jornada.getFechaFin().getTime() >= java.sql.Date.valueOf(fechaPuntero).getTime()){
+        try{
+            log.info("[{}] Getting Future days of the office with id {} between {} and {}",
+                    userLoggedIn, idOficina, fechaInicio, fechaFin);
+            validateIdOffice(idOficina, userLoggedIn);
 
-                    if(fechaInicio.getTime() <= java.sql.Date.valueOf(fechaPuntero).getTime() &&
-                    fechaFin.getTime() >= java.sql.Date.valueOf(fechaPuntero).getTime()){
-                        resultDays.add(LocalDate.from(fechaPuntero));
-                    }
-                    fechaPuntero = fechaPuntero.plusDays(1);
+            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+            List<CaCalendarios> calendarioList = calendarioCache.findCalendarByOfficeAndYear(idOficina, fechaInicio.toLocalDate().getYear()) ;
+
+            LocalDate fechaPuntero = fechaInicio.toLocalDate();
+            boolean isFutureDay = false;
+            LocalDate fechaInicioCalendario;
+            LocalDate fechaFinCalendario;
+
+            while (fechaPuntero.isBefore(fechaFin.toLocalDate()) || fechaPuntero.isEqual(fechaFin.toLocalDate())){
+
+                for(int i=0; i<calendarioList.size() && !isFutureDay; i++){
+                    fechaInicioCalendario = calendarioList.get(i).getFechaInicio().toLocalDate();
+                    fechaFinCalendario = calendarioList.get(i).getFechaFin().toLocalDate();
+
+                    isFutureDay = !fechaPuntero.isBefore(fechaInicioCalendario)
+                            && !fechaPuntero.isAfter(fechaFinCalendario)
+                            && ID_DIA_FUTURE.equals(calendarioList.get(i).getIdTipoDia());
+
                 }
+                if(isFutureDay){
+                    resultDays.add(java.sql.Date.valueOf(fechaPuntero));
+                }
+
+                fechaPuntero = fechaPuntero.plusDays(1);
             }
 
             return resultDays;
-
-        } catch (Exception e) {
-            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
         }
-
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw  e;
+        }
     }
 
-    /**
-     * Método para crear una nueva fecha de caducidad
-     * @param fechaCaducidad objeto de tipo VcVacacionesDatosGenerales con los datos de la fecha de caducidad
-     * @param userLoggedIn usuario persistido en sesión
-     * @return el objeto VcVacacionesDatosGenerales con la nueva fecha de caducidad insertada en bbdd
-     * @throws IntranetException si la fecha de caducidad no es válida
-     */
+    //TODO vfernandez: borrar tras corregir test de vacaciones
     @Override
-    public VcVacacionesDatosGenerales createCaducidad(VcVacacionesDatosGenerales fechaCaducidad, String userLoggedIn) throws IntranetException {
-        try {
-            log.debug("[{}] {}", userLoggedIn, fechaCaducidad);
-            validateCaducidad(fechaCaducidad, userLoggedIn);
-            emVacacionesAdminRepository.save(fechaCaducidad);
-            return fechaCaducidad;
-        } catch (Exception e) {
-            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public Object getCalendario(Object any, Object any1) {
+        return null;
     }
-
-    /**
-     * Método que crea una nueva Jornada y actualiza la que había anteriormente para que no coincidan sus fechas
-     * @param jornadas objeto ClCalendario con las jornadas nueva y las que hay que actualizar
-     * @param userLoggedIn usuario persistido en sesión
-     * @return la nueva jornada creada
-     * @throws IntranetException si alguna de las jornadas no es válida
-     */
+    //TODO vfernandez: borrar tras corregir test de vacaciones
     @Override
-    public ClCalendario updateJornada(List<ClCalendario> jornadas, String userLoggedIn) throws IntranetException {
-        try{
-            log.debug("{}", jornadas);
-            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-            //El primer elemento del array jornadasPrevias contiene la nueva jornada que se quiere crear
-            ClCalendario nuevaJornada = jornadas.get(0);
-            validateDia(nuevaJornada, userLoggedIn);
-            //El segundo elemento de jornadasPrevias contiene la jornada que había anteriormente y se va a modificar
-            ClCalendario jornadaModificada1 = calendarioCache.getDiasById(jornadas.get(1).getIdCalendario());
-            validateDia(jornadaModificada1, userLoggedIn);
-            //nuevas fechas para modificar las jornadas
-            LocalDate fechaInicioMasUno = nuevaJornada.getFechaInicio().toLocalDate().plusDays(1);
-            LocalDate fechaInicioMenosUno = nuevaJornada.getFechaInicio().toLocalDate().minusDays(1);
-            LocalDate fechaFinMasUno = nuevaJornada.getFechaFin().toLocalDate().plusDays(1);
-            //situación en la que se han de modificar dos jornadas (la jornada anterior se divide en dos)
-            if (jornadas.size() == 3){
-                //si hay un terecer elemento en la lista tenemos que crear una tercera jornada que será posterior a las otras dos
-                ClCalendario jornadaModificada2 = calendarioCache.getDiasById(jornadas.get(2).getIdCalendario());
-                validateDia(jornadaModificada2, userLoggedIn);
-                //comprobamos que jornada es anterior o si hay que modificar dos veces la misma
-                if (jornadaModificada1.getIdCalendario().equals(jornadaModificada2.getIdCalendario())){
-                    nuevaJornadaAuxiliar(fechaFinMasUno, jornadaModificada2);
-                    modificarFechaFin(fechaInicioMenosUno, jornadaModificada1);
-                }
-                else if (jornadaModificada1.getFechaFin().before(jornadaModificada2.getFechaInicio())){
-                    modificarFechaFin(fechaInicioMenosUno, jornadaModificada1);
-                    modificarFechaInicio(fechaFinMasUno, jornadaModificada2);
-                }
-                else if (jornadaModificada1.getFechaInicio().after(jornadaModificada2.getFechaFin())){
-                    modificarFechaInicio(fechaFinMasUno, jornadaModificada1);
-                    modificarFechaFin(fechaInicioMenosUno, jornadaModificada2);
-                }
-            }
-            //solo se modifica una jornada
-            else {
-                if (nuevaJornada.getFechaInicio().equals(nuevaJornada.getFechaFin())){
-                    modificarFechaFin(fechaInicioMenosUno, jornadaModificada1);
-                    nuevaJornadaAuxiliar(fechaInicioMasUno, jornadaModificada1);
-                }
-                else if (jornadaModificada1.getFechaInicio().before(nuevaJornada.getFechaInicio()))
-                    modificarFechaFin(fechaInicioMenosUno, jornadaModificada1);
-                else if (jornadaModificada1.getFechaInicio().after(nuevaJornada.getFechaInicio()))
-                    modificarFechaInicio(fechaFinMasUno, jornadaModificada1);
-            }
-            //eliminamos cualqiuer jornada que quede dentro de la nueva jornada
-            List<Integer> jornadasAEliminar = calendarioRepository.getIdsJornadasEnIntervalo(nuevaJornada.getFechaInicio(), nuevaJornada.getFechaFin(), nuevaJornada.getIdOficina());
-            for (Integer idJornada : jornadasAEliminar) {
-                calendarioRepository.deleteDia(idJornada);
-            }
-            //creamos la nueva jornada
-            validateDia(nuevaJornada, userLoggedIn);
-            nuevaJornada.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            ClCalendario jornadaGuardada = calendarioRepository.save(nuevaJornada);
-            calendarioCache.reconfigure();
-            return jornadaGuardada;
-        } catch (Exception e){
-            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{} - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public Object getFechaCaducidad(Object any) {
+        return null;
     }
 
-    /**
-     * Método auxiliar para modificar la fecha fin de una jornada
-     * @param nuevaFechaFin nueva fecha fin que se va a settear
-     * @param jornadaModificada jornada de la cual se va a modificar la fecha fin
-     */
-    private void modificarFechaFin(LocalDate nuevaFechaFin, ClCalendario jornadaModificada) {
-        try {
-            jornadaModificada.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            calendarioRepository.updateJornada(
-                    jornadaModificada.getIdCalendario(),
-                    jornadaModificada.getFechaInicio(),
-                    Date.valueOf(nuevaFechaFin),
-                    jornadaModificada.getIdCiaUsuarioModi());
-        } catch (Exception e) {
-            log.error("{} : {}", e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{}", Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
+
+    /* METODOS PRIVADOS *************************/
 
     /**
-     * Método auxiliar para modificar la fecha inicio de una jornada
-     * @param nuevaFechaInicio nueva fecha de inicio de la jornada
-     * @param jornadaModificada jornada que se va a modificar
+     * Compara 2 objetos de tipo CaCalendariosVacaciones para ver si la operation de guardado/actualization
+     * es valida.
+     * El guardado es valido si:
+     *  - El objeto nuevo no es nulo
+     *  - El numero de dias de vacaciones es un entero valido [0-365]
+     * La actualización es valida si:
+     *  - Cumple todas las condiciones del guardado
+     *  - La antigua y la nueva fecha de caducidad deben ser posteriores a la fecha actual
+     *  - Los nuevos dias de vacaciones solo se pueden actualizar si no ha comenzado el año de su aplicación
+     * @param datosVacacionesNew Objeto con datos de vacaciones nuevos o actualizados
+     * @param datosVacacionesOld Objeto anterior con datos de vacaciones antiguos
+     * @param userLoggedIn Usuario que invoca el método
+     * @throws IntranetException INVALID_EXPIRATION_DATE, INVALID_VACATION_DAYS
      */
-    private void modificarFechaInicio(LocalDate nuevaFechaInicio, ClCalendario jornadaModificada) {
-        try {
-            jornadaModificada.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            calendarioRepository.updateJornada(
-                    jornadaModificada.getIdCalendario(),
-                    Date.valueOf(nuevaFechaInicio),
-                    jornadaModificada.getFechaFin(),
-                    jornadaModificada.getIdCiaUsuarioModi());
-        } catch (Exception e) {
-            log.error(" {} : {}", e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{}", Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método auxiliar para crear un asegunda jornada al actualizar una jornada
-     * @param nuevaFecha nueva fecha con la que se va a modificar la fecha fin de la jornadaModificada
-     * @param jornadaModificada jornada que se va a modificar en bbdd
-     * @throws IntranetException si la jornada no es válida
-     */
-    private void nuevaJornadaAuxiliar(LocalDate nuevaFecha, ClCalendario jornadaModificada) throws IntranetException {
-        try {
-            ClCalendario nuevaJornada2 = new ClCalendario();
-            java.sql.Date fecha = new java.sql.Date(System.currentTimeMillis());
-            nuevaJornada2.setFechaInicio(Date.valueOf(nuevaFecha));
-            nuevaJornada2.setFechaFin(jornadaModificada.getFechaFin());
-            nuevaJornada2.setNombre(jornadaModificada.getNombre());
-            nuevaJornada2.setIdOficina(jornadaModificada.getIdOficina());
-            nuevaJornada2.setNumeroHoras(jornadaModificada.getNumeroHoras());
-            nuevaJornada2.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            nuevaJornada2.setFechaModi(fecha);
-            nuevaJornada2.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            validateDia(nuevaJornada2, SecurityUtils.getCurrentUserLogin());
-            calendarioRepository.save(nuevaJornada2);
-        } catch (Exception e) {
-            log.error(" {} : {}", e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("{}", Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método para eliminar dias del calendario
-     * @param idDias id de los días que se van al eliminar
-     * @param userLoggedIn usuario persistido en sesión
-     * @return la lista de ids de los días eliminados
-     * @throws IntranetException si el día eliminado no es válido
-     */
-    @Override
-    public List<Integer> eliminarDias(List<Integer> idDias, String userLoggedIn) throws IntranetException {
-        try {
-            CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-            ClCalendario diaEliminado;
-            for (Integer idDia : idDias) {
-                log.info("{}", idDia);
-                diaEliminado = calendarioCache.getDiasById(idDia);
-                validateDia(diaEliminado, userLoggedIn);
-                diaEliminado.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-                calendarioRepository.save(diaEliminado);
-                calendarioRepository.deleteDia(diaEliminado.getIdCalendario());
-                log.debug("[{}] Dia con id[{}] elimiado. Usuario_baja=[{}], fBaja=[{}]",
-                        userLoggedIn, idDia, diaEliminado.getIdCiaUsuarioModi(), diaEliminado.getFechaModi());
-            }
-            calendarioCache.reconfigure();
-            return idDias;
-        } catch (Exception e){
-            log.error("{} {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método para validar que una dia/jornada no sea nul@
-     * @param dia dia/jornada que se desea validar
-     * @param userLoggedIn usuario persistido en sesión
-     */
-    private void validateDia(ClCalendario dia, String userLoggedIn) throws IntranetException{
-        log.debug("Validando dia [{}] [{}]",dia, userLoggedIn);
-        if(dia==null){
-            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
+    private void validateVacationData(CaCalendariosVacaciones datosVacacionesNew, CaCalendariosVacaciones datosVacacionesOld, String userLoggedIn) throws IntranetException {
+        if (datosVacacionesNew == null || datosVacacionesNew.getDiasVacaciones() == null
+                || datosVacacionesNew.getFechaCaducidad() == null){
+            log.error("[{}] Vacation data is null. Throwing {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_DAY);
+            throw new IntranetException(ErroresEnum.INVALID_EXPIRATION_DATE);
         }
-        Date fechaInicio = dia.getFechaInicio();
-        Date fechaFin = dia.getFechaFin();
-        String nombre = dia.getNombre();
-        Integer idOficina = dia.getIdOficina();
-        BigDecimal numeroHoras = dia.getNumeroHoras();
-        if(fechaInicio == null || fechaFin == null || nombre == null || idOficina == null || numeroHoras == null){
-            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
+        if(datosVacacionesNew.getDiasVacaciones() < 0 || datosVacacionesNew.getDiasVacaciones() > 365){
+            log.error("[{}] Number of vacation days must be an integer between [0-365] current is {}. Throwing {}", userLoggedIn,
+                    datosVacacionesNew.getDiasVacaciones(),
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_DAY);
+            throw new IntranetException(ErroresEnum.INVALID_VACATION_DAYS);
+        }
+        if(datosVacacionesOld != null){
+            if(LocalDate.now().isAfter(datosVacacionesNew.getFechaCaducidad().toLocalDate())
+                && LocalDate.now().isAfter(datosVacacionesOld.getFechaCaducidad().toLocalDate())){
+                log.error("[{}] Cannot update expiration date to a past date: current date {}, new expiration date {}. Throwing {}", userLoggedIn,
+                        LocalDate.now(),
+                        datosVacacionesNew.getFechaCaducidad(),
+                        IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_EXPIRATION_DATE);
+            }
+            if(!datosVacacionesNew.getDiasVacaciones().equals(datosVacacionesOld.getDiasVacaciones())
+                && datosVacacionesNew.getFechaCaducidad().toLocalDate().getYear() <= LocalDate.now().getYear()){
+                log.error("[{}] Cannot update vacation days for the year {} once the date {} has past. Throwing {}", userLoggedIn,
+                        datosVacacionesNew.getFechaCaducidad().toLocalDate().getYear(),
+                        LocalDate.of(datosVacacionesNew.getFechaCaducidad().toLocalDate().getYear(),1,1),
+                        IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_VACATION_DAYS);
+            }
+        }
+
+    }
+
+    /**
+     * Comprueba que tipoJornada sea valido:
+     *  - No debe ser nulo
+     *  - Debe tener un nombre valido
+     *  - Debe tener un numero de horas valido (0-24)
+     *  - Debe tener un id de oficina valido
+     *  - Debe tener un periodo de application valido
+     * @param tipoJornada Objeto CaTiposJornada a validar
+     * @param userLoggedIn usuario que invoca el método
+     * @throws IntranetException INVALID_WORKDAY_TYPE, INVALID_YEAR, INVALID_OFFICE si no cumple alguno de los requisitos
+     */
+    private void validateWorkdayType(CaTiposJornadas tipoJornada, String userLoggedIn) throws IntranetException {
+        if (tipoJornada == null){
+            log.error("[{}] Workday type is null. Throwing {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
+        }
+        if(tipoJornada.getHoras() == null
+                || BigDecimal.ZERO.compareTo(tipoJornada.getHoras()) > 0
+                || new BigDecimal(24).compareTo(tipoJornada.getHoras()) < 0){
+            log.error("[{}] Workday hours must be between 0 and 24, current is {}. Throwing {}", userLoggedIn,
+                    tipoJornada.getHoras(),
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
+        }
+        if(!NOMBRE_JORNADA_INTENSIVA.equals(tipoJornada.getNombre())
+                && !NOMBRE_JORNADA_NORMAL.equals(tipoJornada.getNombre())
+                && !NOMBRE_JORNADA_REDUCIDA.equals(tipoJornada.getNombre())){
+            log.error("[{}] Invalid workday name \"{}\". Throwing {}", userLoggedIn,
+                    tipoJornada.getNombre(),
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
+        }
+        validateIdOffice(tipoJornada.getIdOficina(), userLoggedIn);
+        validateYear(tipoJornada.getPeriodoAplicacion(), userLoggedIn);
+    }
+
+    /**
+     * Valida que un año sea valido, debe ser un entero no nulo comprendido entre los valores de la clase Year
+     * @param year año a comprobar
+     * @param userLoggedIn usuario que invoca el método
+     * @throws IntranetException si el año es nulo o no esta dentro del rango
+     */
+    private void validateYear(Integer year, String userLoggedIn) throws IntranetException {
+        if (year == null){
+            log.error("[{}] Year parameter is null. Throwing {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_YEAR);
+        }
+        if (!(2018 <= year && year <= Year.MAX_VALUE)){
+            log.error("[{}] Invalid year {}. Throwing {}", userLoggedIn, year,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_YEAR);
         }
     }
 
     /**
-     * Método para validar que la fecha de caducidad es válida
-     * @param caducidad objeto EmVacacionesAmdin con los datos de la nuieva fecha de faducidad
-     * @param userLoggedIn usuario persistido en sesión
-     * @throws IntranetException si la fecha de caducidad no es válida
+     * Valida que el id de oficina sea valido, es decir, que no sea nulo y que exista oficina con ese id
+     * @param idOficina id de la oficina
+     * @param userLoggedIn usuario que invoca el método
+     * @throws IntranetException si el id es nulo o no existe
      */
-    private void validateCaducidad(VcVacacionesDatosGenerales caducidad, String userLoggedIn) throws IntranetException{
-        log.debug("Validando dia [{}] [{}]",caducidad, userLoggedIn);
-        String descripcion = caducidad.getDescripcion();
-        Integer diasVacaciones = caducidad.getNumVacaciones();
-        Date fechaCaducidad = caducidad.getFechaCaducidad();
-        if(descripcion == null || diasVacaciones == null || fechaCaducidad == null){
-            log.error("[{}] Fecha con campo null. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_WORKDAY);
-        }
-    }
-
-    private void validateIdOficina(Integer idOficina, String userLoggedIn) throws IntranetException {
+    private void validateIdOffice(Integer idOficina, String userLoggedIn) throws IntranetException {
         if (idOficina == null){
-            log.error("[{}] Id de oficina null. Lanzando {}", userLoggedIn,
+            log.error("[{}] Office id is null. Throwing {}", userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_OFFICE);
+        }
+        if (!ID_OFICINA_MADRID.equals(idOficina)
+                && !ID_OFICINA_CUENCA.equals(idOficina)){
+            log.error("[{}] Office id not found. Throwing {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);
         }
     }
+
 }

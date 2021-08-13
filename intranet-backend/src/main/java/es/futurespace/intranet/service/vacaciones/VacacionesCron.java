@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
-import es.futurespace.intranet.repository.vacaciones.VcVacacionesDatosGeneralesRepository;
+import es.futurespace.intranet.repository.vacaciones.CaCalendariosVacacionesRepository;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -44,7 +44,7 @@ class VacacionesCron {
     private Environment env;
 
     @Autowired
-    private VcVacacionesDatosGeneralesRepository vacacionesAdminRepository;
+    private CaCalendariosVacacionesRepository vacacionesAdminRepository;
 
     @Autowired
     private EmpleadosRepository empleadosRepository;

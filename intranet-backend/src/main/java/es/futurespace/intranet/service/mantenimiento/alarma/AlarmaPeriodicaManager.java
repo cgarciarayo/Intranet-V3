@@ -662,8 +662,9 @@ public class AlarmaPeriodicaManager {
         LocalDate fInip = Instant.ofEpochMilli(fechaFinImputacion.getTime()).atZone(ZoneId.systemDefault())
                 .toLocalDate().minusDays(6); //We substract 6 days from the end of imputations date, to get a full week
 
-        int calendario = calendarioService.getDiasFutureEnIntervalo(java.sql.Date.valueOf(fInip), new java.sql.Date(fechaFinImputacion.getTime()),
-                empleado.getIdOficina());
+        int calendario = calendarioService.getFutureDaysBetweenDates(java.sql.Date.valueOf(fInip),
+                new java.sql.Date(fechaFinImputacion.getTime()),
+                empleado.getIdOficina()).size();
         int diasActividadesGracia = 0; // Devolvera 0 hasta que Imputaciones Hora este refactorizado
         return diasSemanaHastaHoy - calendario - diasActividadesGracia;
     }

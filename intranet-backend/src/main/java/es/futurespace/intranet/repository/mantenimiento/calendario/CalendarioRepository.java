@@ -1,0 +1,22 @@
+package es.futurespace.intranet.repository.mantenimiento.calendario;
+
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import javax.transaction.Transactional;
+
+import java.util.List;
+
+@Repository
+@Transactional
+public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integer> {
+
+    @Query("SELECT ca FROM CaCalendarios ca " +
+            "WHERE ca.tipoJornada.periodoAplicacion = :periodo " +
+            "AND ca.tipoJornada.idOficina = :idOficina")
+    List<CaCalendarios> findByIdOfficeAndYear(@Param("idOficina") Integer idOficina, @Param("periodo") Integer periodo);
+
+}

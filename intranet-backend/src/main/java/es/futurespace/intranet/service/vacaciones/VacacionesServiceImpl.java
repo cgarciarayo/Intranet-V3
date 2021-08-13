@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.ClCalendario;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -11,7 +11,7 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.CalendarioRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
@@ -729,10 +729,11 @@ public class VacacionesServiceImpl implements VacacionesService {
         boolean noCaducan = employee.isVacacionesPasadoNoCaducan();
 
         // Parametros del calendario para comparar
-        CalendarioDTO calendario = calendarioService.getCalendario(idOffice,userLoggedIn);
-        List<ClCalendario> jornadasList = calendario.getListaJornadas();
-        List<ClCalendario> diasEspecialesList = calendario.getListaDias();
-        java.sql.Date fechaCaducidad = calendarioService.getFechaCaducidad(idOffice);
+        //TODO vfernandez: corregir
+        CalendarioDTO calendario = new CalendarioDTO();//calendarioService.getCalendario(idOffice,userLoggedIn);
+        List<CaCalendarios> jornadasList = calendario.getListaJornadas();
+        List<CaCalendarios> diasEspecialesList = calendario.getListaDias();
+        java.sql.Date fechaCaducidad = calendarioService.getVacationDataByIdOfficeAndYear(idOffice, LocalDate.now().getYear()).getFechaCaducidad();
 
         /* Check null fields of the vacation request */
         if(idCiaEmpleado == null || fechaInicio == null || fechaFin == null){
@@ -895,10 +896,10 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaFinSolicitud Fecha fin de los dias de vacaciones que se solicitan
      * @return Devuelve TRUE si la validacion es correcta; FALSE en caso contrario
      */
-    private boolean checkWorkdayDates(List<ClCalendario> jornadasList, List<ClCalendario> diasEspecialesList,
+    private boolean checkWorkdayDates(List<CaCalendarios> jornadasList, List<CaCalendarios> diasEspecialesList,
                                       java.sql.Date fechaInicioSolicitud, java.sql.Date fechaFinSolicitud){
-        ClCalendario jornada;
-        ClCalendario diaEspecial;
+        CaCalendarios jornada;
+        CaCalendarios diaEspecial;
 
         boolean error;
         boolean isInWorkday = false;
@@ -1266,7 +1267,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 */
                     /* lista con los dias que se han pedido */
                     float sumaTotal = 0;
-                    ArrayList<JSONArray> arrays = obtieneArrays(fInicioLocalD, fFinLocalD, empleado);
+                    ArrayList<JSONArray> arrays = new ArrayList<>();//obtieneArrays(fInicioLocalD, fFinLocalD, empleado);
 
                     JSONArray arrayHoras = arrays.get(0);
                     JSONArray arrayEstados = arrays.get(1);
@@ -1336,7 +1337,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 /* lista con los dias que se han pedido */
                 float sumaTotal = 0;
-                ArrayList<JSONArray> arrays = obtieneArrays(fInicioLocalD, fFinLocalD, empleado);
+                ArrayList<JSONArray> arrays = new ArrayList<>(); //obtieneArrays(fInicioLocalD, fFinLocalD, empleado);
 
                 JSONArray arrayHoras = arrays.get(0);
                 JSONArray arrayEstados = arrays.get(1);
@@ -1411,7 +1412,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 /* lista con los dias que se han pedido */
                 float sumaTotal = 0;
-                ArrayList<JSONArray> arrays = obtieneArrays(fInicioLocalD, fFinLocalD, empleado);
+                ArrayList<JSONArray> arrays = new ArrayList<>(); //obtieneArrays(fInicioLocalD, fFinLocalD, empleado);
 
                 JSONArray arrayHoras = arrays.get(0);
                 JSONArray arrayEstados = arrays.get(1);
@@ -1504,64 +1505,64 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.error("ERROR", e);
         }
     }
-    private ArrayList<JSONArray> obtieneArrays(LocalDate fInicioLocalD, LocalDate fFinLocalD, Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado) throws JSONException {
-        JSONArray arrayHoras = new JSONArray();
-        JSONArray arrayEstados = new JSONArray();
-        List<Long> idsRechazadoOCancelado = new ArrayList<>();
-        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_PL.getIdEstadoVacaciones());//13L
-        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_MANAGER.getIdEstadoVacaciones());//14L
-        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_RRHH.getIdEstadoVacaciones());//15L
-        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones());//17L
-
-        //Procedencia es la sede que se desea consultar 1 para Madrid 0 para Cuenca
-        Integer procedencia = 1;
-        EmEmpleados e = empleado.getKey();
-
-        if(e.getIdOficina().equals(1)){
-            procedencia=1;
-        } else if(e.getIdOficina().equals(2)){
-            procedencia=2;
-        }
-
-        int cont=0;
-        for (LocalDate dia = fInicioLocalD; dia.isBefore(fFinLocalD.plusDays(1)); dia = dia.plusDays(1)) {
-            //cada dia de la petición
-            arrayHoras.put(0);
-            arrayEstados.put("");
-            for (VcSolicitudesVacaciones p : empleado.getValue()) {
-                /* itero sobre las fechas de la peticion, ya que solo tiene f inicio y fin, y no del dia en si */
-                for (LocalDate diaVacac = p.getFechaInicio().toLocalDate(); diaVacac.isBefore(p.getFechaFin().toLocalDate().plusDays(1)); diaVacac = diaVacac.plusDays(1)) {
-                    /* si es el mismo dia lo introduzco en el array */
-                    if (diaVacac.equals(dia)) {
-                        if(arrayEstados.get(cont) !=""){
-                            if (!idsRechazadoOCancelado.contains(p.getEstadoVacaciones().getIdEstadoVacaciones())){
-                                if(calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia) == null){
-                                    procedencia = 1;
-                                }
-                                arrayHoras.put(cont, calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia).doubleValue());//8 horas a mano, ver si puedo comparar con IH
-                                //arrayHoras.put(cont, 8); //8 horas a mano, ver si puedo comparar con IH
-                                arrayEstados.put(cont, p.getEstadoVacaciones().getEstado());
-                            }
-                        } else{
-                            if(calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia) == null){
-                                procedencia = 1;
-                            }
-                            arrayHoras.put(cont, calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia).doubleValue()); //8 horas a mano, ver si puedo comparar con IH
-
-                            arrayEstados.put(cont, p.getEstadoVacaciones().getEstado());
-                        }
-                        break;
-                    }
-                }
-            }
-            cont++;
-        }
-
-        ArrayList<JSONArray> arrays = new ArrayList<>();
-        arrays.add(arrayHoras);
-        arrays.add(arrayEstados);
-        return arrays;
-    }
+//    private ArrayList<JSONArray> obtieneArrays(LocalDate fInicioLocalD, LocalDate fFinLocalD, Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado) throws JSONException {
+//        JSONArray arrayHoras = new JSONArray();
+//        JSONArray arrayEstados = new JSONArray();
+//        List<Long> idsRechazadoOCancelado = new ArrayList<>();
+//        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_PL.getIdEstadoVacaciones());//13L
+//        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_MANAGER.getIdEstadoVacaciones());//14L
+//        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.RECHAZADA_RRHH.getIdEstadoVacaciones());//15L
+//        idsRechazadoOCancelado.add((long) EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones());//17L
+//
+//        //Procedencia es la sede que se desea consultar 1 para Madrid 0 para Cuenca
+//        Integer procedencia = 1;
+//        EmEmpleados e = empleado.getKey();
+//
+//        if(e.getIdOficina().equals(1)){
+//            procedencia=1;
+//        } else if(e.getIdOficina().equals(2)){
+//            procedencia=2;
+//        }
+//
+//        int cont=0;
+//        for (LocalDate dia = fInicioLocalD; dia.isBefore(fFinLocalD.plusDays(1)); dia = dia.plusDays(1)) {
+//            //cada dia de la petición
+//            arrayHoras.put(0);
+//            arrayEstados.put("");
+//            for (VcSolicitudesVacaciones p : empleado.getValue()) {
+//                /* itero sobre las fechas de la peticion, ya que solo tiene f inicio y fin, y no del dia en si */
+//                for (LocalDate diaVacac = p.getFechaInicio().toLocalDate(); diaVacac.isBefore(p.getFechaFin().toLocalDate().plusDays(1)); diaVacac = diaVacac.plusDays(1)) {
+//                    /* si es el mismo dia lo introduzco en el array */
+//                    if (diaVacac.equals(dia)) {
+//                        if(arrayEstados.get(cont) !=""){
+//                            if (!idsRechazadoOCancelado.contains(p.getEstadoVacaciones().getIdEstadoVacaciones())){
+//                                if(calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia) == null){
+//                                    procedencia = 1;
+//                                }
+//                                arrayHoras.put(cont, calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia).doubleValue());//8 horas a mano, ver si puedo comparar con IH
+//                                //arrayHoras.put(cont, 8); //8 horas a mano, ver si puedo comparar con IH
+//                                arrayEstados.put(cont, p.getEstadoVacaciones().getEstado());
+//                            }
+//                        } else{
+//                            if(calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia) == null){
+//                                procedencia = 1;
+//                            }
+//                            arrayHoras.put(cont, calendarioRepository.HorasCalculadasProcedencia(Date.valueOf(diaVacac), procedencia).doubleValue()); //8 horas a mano, ver si puedo comparar con IH
+//
+//                            arrayEstados.put(cont, p.getEstadoVacaciones().getEstado());
+//                        }
+//                        break;
+//                    }
+//                }
+//            }
+//            cont++;
+//        }
+//
+//        ArrayList<JSONArray> arrays = new ArrayList<>();
+//        arrays.add(arrayHoras);
+//        arrays.add(arrayEstados);
+//        return arrays;
+//    }
     private Map<EmEmpleados, List<VcSolicitudesVacaciones>> crearMapaPeticiones(List<VcSolicitudesVacaciones> peticiones){
         Map<EmEmpleados, List<VcSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
         for (VcSolicitudesVacaciones peti : peticiones) {

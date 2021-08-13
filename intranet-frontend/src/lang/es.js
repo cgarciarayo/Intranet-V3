@@ -440,9 +440,9 @@ const messages = {
     e1605:'Alarm already exists',
     e1606:'Thread of alarm is not found',    
     // ====== Calendario (1610 - 1619) ======
-    // e1610:'Error al guardar',
-    // e1611: 'Seleccione un tipo de día y un número de horas correcto',
-    // e1612: 'Para guardar una Jornada solamente debe seleccionar los dias de inicio y fin de la misma',
+    e1610: 'La oficina seleccionada no es valida',
+    e1611: 'El año seleccionado no es valido',
+    e1612: 'No se ha podido guardar/actualizar las horas de jornada',
     e1613: 'Guarde o Cancele los dias seleccionados antes de cambiar la oficina',
     e1614: 'Guarde o Cancele los dias seleccionados antes de cambiar el tipo',
     e1615: 'Ya ha seleccionado una fecha de caducidad',
