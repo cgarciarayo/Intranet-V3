@@ -222,7 +222,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         validateParameters(fechaInicio, fechaFin, idList);
         for(Integer id : idList){
             log.info("[{}] Poniendo Horas Totales de id {}", userLogin, id);
-            result.put(id, acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaUsuario(fechaInicio, fechaFin, id));
+            result.put(id, acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id));
         }
         return result;
     }

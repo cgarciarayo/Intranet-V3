@@ -9,10 +9,10 @@ import org.springframework.data.repository.query.Param;
 import java.util.Date;
 import java.util.List;
 
-public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasTotales, AcFichajesHorasTotalesPK> {
+public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasTotales, Integer> {
 
 
-    @Query( "SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.acFichajesHorasTotalesPK.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.acFichajesHorasTotalesPK.idCiaUsuario = :idCiaUsuario")
-    List<AcFichajesHorasTotales> getHorasTotalesByFechasAndIdCiaUsuario(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
+    @Query( "SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado")
+    List<AcFichajesHorasTotales> getHorasTotalesByFechasAndIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
 }

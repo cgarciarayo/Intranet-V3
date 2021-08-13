@@ -422,9 +422,8 @@ public class FichajesCron {
                     // Now we put the hours calculated into the tables
                     horasEnSegundos = horasEnSegundos / 1000;
                     AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
-                    horasTotales.setAcFichajesHorasTotalesPK(
-                            new AcFichajesHorasTotalesPK(idCiaEmpleado, ayer)
-                    );
+                    horasTotales.setFechaJornada(ayer);
+                    horasTotales.setIdCiaEmpleado(idCiaEmpleado);
                     horasTotales.setTiempoTotal(horasEnSegundos);
                     horasTotales.setEstado(estado);
                     acHorasTotalesRepository.save(horasTotales);
@@ -435,7 +434,8 @@ public class FichajesCron {
                     estado = NO_VALIDO;
                     AcFichajesHorasTotales horaTotalAux =
                             new AcFichajesHorasTotales();
-                    horaTotalAux.setAcFichajesHorasTotalesPK(new AcFichajesHorasTotalesPK(idCiaEmpleado, ayer));
+                    horaTotalAux.setFechaJornada(ayer);
+                    horaTotalAux.setIdCiaEmpleado(idCiaEmpleado);
                     horaTotalAux.setEstado(estado);
                     horaTotalAux.setTiempoTotal(horasEnSegundos);
                     acHorasTotalesRepository.save(horaTotalAux);

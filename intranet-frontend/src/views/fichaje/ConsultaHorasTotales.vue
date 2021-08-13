@@ -377,7 +377,7 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lSigningDate'), value: 'acFichajesHorasTotalesPK', sortable: true, width: 3, align: 'center'},
+        {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 3, align: 'center'},
         {text: this.$t('lState'), value: 'estado', width: 6, align: 'center'},
         {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 1, align: 'center'},
       ],
