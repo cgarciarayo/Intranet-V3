@@ -2,9 +2,12 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
 import org.junit.Before;
@@ -40,6 +43,9 @@ public class PuestosServiceImplTest {
 
     @Mock
     private PuestosRepository puestosRepository;
+
+    @Mock
+    private EmpleadosServiceImpl empleadosService;
 
     @InjectMocks
     private PuestosServiceImpl puestosService;
@@ -217,11 +223,13 @@ public class PuestosServiceImplTest {
         //Given
         CtPuestos puestos = new CtPuestos();
         puestos.setIdPuesto(ID);
+        List<EmEmpleados> listaE = new ArrayList<>();
 
         PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
 
         when(puestosOnStartupCache.getPuestosById(any())).thenReturn(puestos);
         when(PuestosOnStartupCache.getInstance()).thenReturn(puestosOnStartupCache);
+        when(empleadosService.getAllEmployees(true,"empleados")).thenReturn(listaE);
 
         //When
         CtPuestos deletedPuesto = puestosService.bajaPuestos(puestos.getIdPuesto(), ID_USER);
