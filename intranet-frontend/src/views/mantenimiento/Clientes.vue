@@ -32,13 +32,14 @@
             :items="elements"
             :search="userTextFilter"
             sort-by="idCliente"
-            fixed-header
             :footer-props="footerProps"
             :options.sync="pageOptions"
+            :server-items-length="pageOptions.totalItems"
             :loading="loading"
             :loading-text="$t('lLoading')"
             :no-reults="this.elements.length===0"
             :no-data-text="this.$t('tNoDataAvailable')"
+
 
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
