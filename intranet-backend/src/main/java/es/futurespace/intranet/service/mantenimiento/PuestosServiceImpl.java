@@ -2,11 +2,13 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -29,10 +31,13 @@ public class PuestosServiceImpl implements PuestosService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final PuestosRepository puestosRepository;
+    private final EmpleadosService empleadosService;
 
     @Autowired
-    public PuestosServiceImpl (PuestosRepository puestosRepository){
+    public PuestosServiceImpl(PuestosRepository puestosRepository, EmpleadosService empleadosService){
         this.puestosRepository = puestosRepository;
+
+        this.empleadosService = empleadosService;
     }
 
     /**
@@ -147,7 +152,9 @@ public class PuestosServiceImpl implements PuestosService {
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             puestos.setIdCiaUsuarioModi(usuarioModificacion);
-            puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(), puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
+            log.debug("[{}] idCia Usuario Modificacion[{}]", userLoggedIn, puestos.getIdCiaUsuarioModi());
+            puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(), puestos.getConRentabilidad(),
+                    puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
 
             puestosCache.reconfigure();
             Optional<CtPuestos> puestosReturn = puestosRepository.findById(result.getIdPuesto());
@@ -173,22 +180,26 @@ public class PuestosServiceImpl implements PuestosService {
         try {
             PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
-            if (puestos == null) {
-                log.error("[{}] Intentando dar de baja un CtPuestos con id[{}] no existente. Lanzando {}",
-                        userLoggedIn, idPuesto, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
+            log.debug("[{}] id[{}]", userLoggedIn, idPuesto);
+            if(!comprobarUsoPuesto(idPuesto)) {
+                if (puestos == null) {
+                    log.error("[{}] Intentando dar de baja un CtPuestos con id[{}] no existente. Lanzando {}",
+                            userLoggedIn, idPuesto, IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
+                }
+                log.debug("[{}] Dando de baja CtPuestos con id[{}]", userLoggedIn, idPuesto);
+
+                puestos.setFechaBaja(new Date(System.currentTimeMillis()));
+                puestos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+                puestos.setConRentabilidad(false);
+                puestosRepository.save(puestos);
+                log.debug("[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
+                        userLoggedIn, idPuesto, puestos.getIdCiaUsuarioModi(), puestos.getFechaBaja());
+
+                puestosCache.reconfigure();
+            }else{
+                throw new IntranetException(ErroresEnum.POSITION_ID_FOUND);
             }
-            log.debug("[{}] Dando de baja CtPuestos con id[{}]", userLoggedIn, idPuesto);
-
-
-            puestos.setFechaBaja(new Date(System.currentTimeMillis()));
-            puestos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            puestosRepository.save(puestos);
-            log.debug("[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
-                    userLoggedIn, idPuesto, puestos.getIdCiaUsuarioModi(), puestos.getFechaBaja());
-
-            puestosCache.reconfigure();
-
             return puestos;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -276,6 +287,25 @@ public class PuestosServiceImpl implements PuestosService {
      */
     private static boolean nombreExists(CtPuestos puestos, String nombre, int idPuesto){
         return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null && !puestos.getIdPuesto().equals(idPuesto);
+    }
+
+    private boolean comprobarUsoPuesto(Integer idPuesto){
+
+        boolean encontrado = false;
+        List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, "empleados");
+        try {
+            if(idPuesto!=null) {
+                for (EmEmpleados e : empleados) {
+                    if (idPuesto.equals(e.getIdPuesto())) {
+                        log.debug("El id del empleado con este puesto asignado es: {}", e.getIdEmpleado());
+                        encontrado = true;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+        return encontrado;
     }
 
 }

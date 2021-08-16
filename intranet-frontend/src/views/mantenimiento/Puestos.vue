@@ -42,6 +42,12 @@
           sort-by="nombre"
           :footer-props="footerProps"
         >
+          <template v-slot:item.conRentabilidad="{ item }">
+            <span>
+               <v-icon color="green" v-if="item.conRentabilidad === true">mdi-check-circle-outline</v-icon>
+            </span>
+          </template>
+
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
               <v-dialog v-model="dialogSave" persistent max-width="500px">
@@ -63,31 +69,28 @@
                               :label="$t('lPosition')"
                             ></v-text-field>
                           </v-col>
-                      </v-row>
-                      <v-row justify="space-between">
+
                           <v-col
-                            cols="12"
-                            md="6"
+                              cols="12"
+                              md="12"
                           >
                             <v-text-field
-                              v-model.trim="editedItem.abreviatura"
-                              :rules="[rules.maxLengthAbbreviation]"
-                              :label="$t('lAbbreviature')"
+                                v-model.number="editedItem.costeHora"
+                                :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
+                                :label="$t('lCostpHour')"
                             ></v-text-field>
                           </v-col>
-                          <v-col
-                            cols="12"
-                            md="6"
-                          >
-                            <v-text-field
-                              v-model.number="editedItem.costeHora"
-                              :rules="[rules.validations.noNegativeValue]"
-                              :label="$t('lCostpHour')"
-                              reverse
-                              type="number"
-                            ></v-text-field>
+
+                          <v-col cols="auto">
+                            <v-checkbox
+                                v-model="editedItem.conRentabilidad"
+                                :label="$t('lWithProfitability')"
+                                append-icon="mdi-clipboard-text-outline"
+                            >
+                            </v-checkbox>
                           </v-col>
                       </v-row>
+
                       </v-container>
                     </v-card-text>
 
@@ -148,23 +151,27 @@
 
 <script>
 import { puestosService } from '@/services/mantenimiento/puestos.service'
+import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import validations from '@/mixins/validations'
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+
 
 export default {
   data () {
     return {
       filterActive: true,
+      profitUpdate: false,
+      conRentabilidad: undefined,
       elements: [],
+      employees: [],
       dialogSave: false,
       search: '',
       rules: {
         validations: validations,
-        maxLengthAbbreviation: value => {
-          return ((!value || (value) && (value.trim().length <= 4))) || this.$t('lMaxLengthAbbreviation')
-        },
         maxLengthName: value => {
           return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
         },
+
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -172,28 +179,29 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        abreviatura: '',
         costeHora: null,
         nombre: '',
+        conRentabilidad: false,
         idPuesto: -1,
         idCiaUsuarioAlta: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lAbbreviature'), value: 'abreviatura', align: 'center', sortable: false, filterable: false, width: '20%' },
+        { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'center', width: '30%', type: 'checkbox'},
         { text: this.$t('lCostpHour'), value: 'costeHora', align: 'center', sortable: false, filterable: false, width: '30%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' }
       ],
       defaultPosition: {
-        abreviatura: '',
         costeHora: null,
         nombre: '',
+        conRentabilidad: false,
         fechaAlta: 0,
         fechaBaja: null,
         fechaModi: 0,
         idPuesto: -1,
         idCiaUsuarioAlta: '',
-        idCiaUsuarioModi: ''
+        idCiaUsuarioModi: '',
+        profitUpdate: false,
       }
     }
   },
@@ -202,6 +210,11 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem (item) {
+
+      if(item.conRentabilidad){
+        this.profitUpdate = true
+      }
+
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
@@ -209,20 +222,9 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -247,11 +249,32 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm () {
-      if (this.validate()) {
 
-        this.sendPosition()
-        this.close()
+      if (this.profitUpdate===true && this.editedItem.conRentabilidad===false){
+        this.profitUpdate=false
+        mostrarSolicitudConfirmarOperacion('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
+            this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            if (this.validate()) {
+
+              this.sendPosition()
+              this.close()
+            }
+          } else if (result.isDismissed) {
+            this.closeDelete()
+            this.close()
+          }
+        })
+
+      }else{
+        if (this.validate()) {
+
+          this.sendPosition()
+          this.close()
+        }
       }
+
+
     },
     getPositions (filterActive) {
 
@@ -264,19 +287,24 @@ export default {
         })
         .catch((error) => {
 
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+
         })
     },
     deletePosition () {
+      this.editedItem.conRentabilidad=false
       puestosService.deletePosition(this.editedItem.idPuesto)
         .then((response) => {
 
           this.getPositions(this.filterActive)
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
 
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+
         })
     },
     sendPosition () {
@@ -285,23 +313,23 @@ export default {
           .then((response) => {
 
             this.getPositions(this.filterActive)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
 
-            this.showErrorMessage()
-          })
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))          })
       } else {
         puestosService.updatePosition(this.editedItem)
           .then((response) => {
 
             this.getPositions(this.filterActive)
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
 
-            this.showErrorMessage()
-          })
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))          })
       }
     },
     validate () {
@@ -314,21 +342,8 @@ export default {
     },
     toggleFilterCheckbox () {
       this.getPositions(this.filterActive)
-    },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
     }
+
   },
   computed: {
     itemDialogTitle () {

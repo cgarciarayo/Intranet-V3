@@ -174,23 +174,6 @@ public class CtValores {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    /**
-     * Devuelve la fecha de baja de un tipo cliente
-     * @return Date generado en el back con la fecha de baja de un tipo cliente
-     */
-
-
-    /**
-     * Modifica la fehca de baja de un tipo cliente
-     * @param fechaBaja Date con la nueva fecha de baja de un tipo cliente
-     */
-
-
-    /**
-     * Devuelve el usuario que da de baja un tipo cliente
-     * @return integer con el identificador dle ususario que da de baja un tipo cliente.
-     */
-
 
 
     @Override

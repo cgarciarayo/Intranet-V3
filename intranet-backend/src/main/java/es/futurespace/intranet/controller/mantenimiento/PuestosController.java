@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
+import es.futurespace.intranet.service.mantenimiento.PuestosServiceImpl;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -75,7 +76,7 @@ public class PuestosController {
 	 * @param puestos Parametro con la informacion del puesto a actualizar
 	 * @return ResponseEntity con status 200 (OK) y body del puesto actualizado
 	 *         ResponseEntity con status 400 (Bad Request) si el puesto no es valido
-	 *         ResponseEntity con status 500 (Internal Server Error) si el upesto no se pudo actualizar
+	 *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo actualizar
 	 */
 	@PutMapping(value = "/puestos",
 			produces = MediaType.APPLICATION_JSON_VALUE)

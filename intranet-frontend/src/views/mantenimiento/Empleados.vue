@@ -414,7 +414,7 @@ export default {
           })
     },
     getPositions () {
-      puestosService.retrievePositions(false)
+      puestosService.retrievePositions(true)
           .then((response) => {
             this.positions = response.data
           })

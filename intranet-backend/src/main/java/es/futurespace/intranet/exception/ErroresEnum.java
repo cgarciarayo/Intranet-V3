@@ -225,6 +225,7 @@ public enum ErroresEnum {
     PUESTO_NOT_FOUND_TO_UPDATE("1712", "Modifying non-existing position"),
     INVALID_ID_PUESTOS("1713", "Invalid position id"),
     POSITION_ID_NULL("1714","null position id"),
+    POSITION_ID_FOUND("1715","Position found"),
 
     //Modulo EmRolesEmpleado (1720 - 1729)
     INVALID_ROLE_ID("1720", "Invalid role id"),

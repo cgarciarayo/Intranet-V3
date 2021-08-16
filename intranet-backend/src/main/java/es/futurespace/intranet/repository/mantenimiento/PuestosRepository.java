@@ -17,19 +17,21 @@ import java.util.List;
 @Repository
 public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
+	//Query para obtener los puestos activos, aquellos que no están dados de baja
 	@Query(value = "SELECT p FROM CtPuestos p" +
 			" WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC")
 	List<CtPuestos> searchActives();
 
-
+	//Query para actualizar un puesto seleccionándolo por id
 	@Modifying
-	@Transactional
 	@Query(value = "UPDATE CtPuestos ct SET ct.nombre = :nombre," +
 			" ct.idCiaUsuarioModi=:idCiaUsuarioModi,"+
+			" ct.conRentabilidad=:conRentabilidad,"+
 			" ct.costeHora=:costeHora"+
 			" WHERE ct.idPuesto = :idPuesto")
 	void updatePuestos(@Param("idPuesto") Integer idPuesto,
 							   @Param("nombre") String nombre,
+							   @Param("conRentabilidad") Boolean conRentabilidad,
 							   @Param("costeHora") BigDecimal costeHora,
 							   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
