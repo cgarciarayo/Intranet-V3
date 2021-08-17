@@ -67,7 +67,7 @@ public class FichajesController {
 
             AcFichajes acFichajesAux = new AcFichajes();
 
-            acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
+            acFichajesAux.setIdCiaEmpleado(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
             acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
             acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
@@ -118,7 +118,7 @@ public class FichajesController {
 
             AcFichajes acFichajesAux = new AcFichajes();
 
-            acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
+            acFichajesAux.setIdCiaEmpleado(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
             acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
             acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
@@ -177,7 +177,7 @@ public class FichajesController {
 
             AcFichajes acFichajesAux = new AcFichajes();
 
-            acFichajesAux.setIdCiaUsuario(empleadoLogueado.getIdCiaEmpleado());
+            acFichajesAux.setIdCiaEmpleado(empleadoLogueado.getIdCiaEmpleado());
             acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
             acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
             acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));

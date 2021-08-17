@@ -43,7 +43,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsView {
             List<AcFichajes> listaFichajes = map.get(idCiaEmpleado);
             for(AcFichajes fichaje : listaFichajes){
                 Row row = sheet.createRow(rowIdx++);
-                row.createCell(0).setCellValue(fichaje.getIdCiaUsuario());
+                row.createCell(0).setCellValue(fichaje.getIdCiaEmpleado());
                 row.createCell(1).setCellValue(fichaje.getAcTipoFichaje().getNombre());
                 row.createCell(2).setCellValue(formatter.format(fichaje.getHoraFichaje()));
                 row.createCell(3).setCellValue(fichaje.getAcTipoProcedencia().getNombre());

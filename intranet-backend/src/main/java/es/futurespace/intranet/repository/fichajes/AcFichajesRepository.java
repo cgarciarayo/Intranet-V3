@@ -22,26 +22,26 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
 
     /**
      * Query para obtener la lista de fichajes de un empleado según su procedencia en orden descendente para observar el ultimo fichaje del empleado
-     * @param idCiaUsuario el idCia del empleado
+     * @param idCiaEmpleado el idCia del empleado
      * @param idProcedencia el id de la oficina
      * @return Lista de tipo AccessFichaje que contiene los fichajes de un empleado
      */
-    @Query("SELECT at FROM AcFichajes  at WHERE at.idCiaUsuario= :idCiaUsuario AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje DESC")
-    List<AcFichajes> getUltimaConexion(@Param("idCiaUsuario") Integer idCiaUsuario, @Param("idProcedencia") Integer idProcedencia );
+    @Query("SELECT at FROM AcFichajes  at WHERE at.idCiaEmpleado= :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje DESC")
+    List<AcFichajes> getUltimaConexion(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia );
 
-    @Query("SELECT at FROM AcFichajes at WHERE at.idCiaUsuario= :idCiaUsuario AND at.acTipoProcedencia.idProcedencia = :idProcedencia AND at.acTipoFichaje.tipoFichaje= :tipoConexion ORDER BY at.idFichaje DESC")
-    List<AcFichajes> getHoraConexion(@Param("idCiaUsuario") Integer idCiaUsuario, @Param("idProcedencia") Integer idProcedencia, @Param("tipoConexion") Integer tipoConexion  );
+    @Query("SELECT at FROM AcFichajes at WHERE at.idCiaEmpleado= :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia = :idProcedencia AND at.acTipoFichaje.tipoFichaje= :tipoConexion ORDER BY at.idFichaje DESC")
+    List<AcFichajes> getHoraConexion(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("tipoConexion") Integer tipoConexion  );
 
-    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaUsuario = :idCiaUsuario AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
-    List<AcFichajes> getFichajesOnDate(@Param("idCiaUsuario") Integer idCiaUsuario, @Param("idProcedencia") Integer idProcedencia);
+    @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
+    List<AcFichajes> getFichajesOnDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
-    @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario ORDER BY ac.horaFichaje DESC")
-    List<AcFichajes> getFichajesByFechasAndIdCiaUsuario(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
+    @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado ORDER BY ac.horaFichaje DESC")
+    List<AcFichajes> getFichajesByFechasAndIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
-    @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaUsuario = :idCiaUsuario AND ac.acTipoProcedencia.idProcedencia BETWEEN 0 AND 2 ORDER BY ac.horaFichaje DESC")
-    List<AcFichajes> getFichajesByFechasAndIdCiaUsuarioOnlyOffice(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaUsuario") int idCiaUsuario);
+    @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado AND ac.acTipoProcedencia.idProcedencia BETWEEN 0 AND 2 ORDER BY ac.horaFichaje DESC")
+    List<AcFichajes> getFichajesByFechasAndIdCiaEmpleadoOnlyOffice(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
-    @Query("SELECT DISTINCT ac.idCiaUsuario FROM AcFichajes ac WHERE ac.horaFichaje >= :fecha")
+    @Query("SELECT DISTINCT ac.idCiaEmpleado FROM AcFichajes ac WHERE ac.horaFichaje >= :fecha")
     List<Integer> getDisctinctIdsEmpleadosCia(@Param("fecha") Date fecha);
 
 }

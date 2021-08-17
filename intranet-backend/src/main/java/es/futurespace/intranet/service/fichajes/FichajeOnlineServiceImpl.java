@@ -211,7 +211,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         validateParameters(fechaInicio, fechaFin, idList);
         for(Integer id : idList){
             log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
-            result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(fechaInicio, fechaFin, id));
+            result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id));
         }
         return result;
     }

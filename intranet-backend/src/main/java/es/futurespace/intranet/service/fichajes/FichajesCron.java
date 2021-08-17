@@ -186,7 +186,7 @@ public class FichajesCron {
                     }
                     fichaje.setAcTipoFichaje(new AcTipoFichaje(puerta));
                     fichaje.setHoraFichaje(ts);
-                    fichaje.setIdCiaUsuario(idEmpleado);
+                    fichaje.setIdCiaEmpleado(idEmpleado);
                     fichaje.setTarjeta(card);
                     listaTarjetas.add(fichaje);
                 }
@@ -254,7 +254,7 @@ public class FichajesCron {
 
             log.info("[{}] Recopilando fichajes del id {}", FichajesCron.class.getSimpleName(),
                     idCiaEmpleado);
-            List<AcFichajes> acFichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaUsuarioOnlyOffice(ayer,
+            List<AcFichajes> acFichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleadoOnlyOffice(ayer,
                     hoy, idCiaEmpleado);
             if (!acFichajesList.isEmpty()) {
                 int longitud = acFichajesList.size();
