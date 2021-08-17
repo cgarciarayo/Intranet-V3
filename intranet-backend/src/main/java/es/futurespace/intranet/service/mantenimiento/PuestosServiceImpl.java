@@ -31,6 +31,7 @@ public class PuestosServiceImpl implements PuestosService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final PuestosRepository puestosRepository;
+
     private final EmpleadosService empleadosService;
 
     @Autowired

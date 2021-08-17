@@ -4,6 +4,7 @@ import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -33,7 +34,7 @@ import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, PuestosOnStartupCache.class, AuthoritiesConstants.class})
+@PrepareForTest({ EmEmpleados.class, SecurityUtils.class, PuestosOnStartupCache.class, AuthoritiesConstants.class})
 public class PuestosServiceImplTest {
 
     private final static String DESCRIPTION = "descripcion";
@@ -50,6 +51,8 @@ public class PuestosServiceImplTest {
     @InjectMocks
     private PuestosServiceImpl puestosService;
 
+    private EmEmpleados empleadoTest;
+
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
@@ -57,6 +60,31 @@ public class PuestosServiceImplTest {
         ReflectionTestUtils.setField(puestosService,
                 "puestosRepository",
                 puestosRepository);
+        ReflectionTestUtils.setField(puestosService, "empleadosService", empleadosService);
+        initTestEmployee();
+    }
+
+    private void initTestEmployee(){
+        EmEmpleados empleadoManager = new EmEmpleados();
+        empleadoManager.setIdCiaEmpleado(9998);
+        empleadoManager.setNombre("Antonela");
+        empleadoManager.setPrimerApellido("Manivela");
+        empleadoManager.setSegundoApellido("Pomela");
+        empleadoManager.setEmail("notafakemail2@futrespace.test");
+
+        empleadoTest = new EmEmpleados();
+        empleadoTest.setIdCiaEmpleado(9999);
+        empleadoTest.setNombre("Pablo Emilio");
+        empleadoTest.setPrimerApellido("Escobar");
+        empleadoTest.setSegundoApellido("Gaviria");
+        empleadoTest.setEmail("notafakemail@futrespace.test");
+        empleadoTest.setIdOficina(1);
+        empleadoTest.setDiasVacacionesFuturo(22);
+        empleadoTest.setDiasVacacionesPresente(9);
+        empleadoTest.setDiasVacacionesPasado(3);
+        empleadoTest.setDiasVacacionesTotal(12);
+        empleadoTest.setVacacionesPasadoNoCaducan(false);
+        empleadoTest.setManager(empleadoManager);
     }
 
     //Create
@@ -79,6 +107,7 @@ public class PuestosServiceImplTest {
         }
 
         //Then
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
@@ -103,6 +132,7 @@ public class PuestosServiceImplTest {
         }
 
         //Then
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
@@ -148,6 +178,7 @@ public class PuestosServiceImplTest {
         }
 
         //Then
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
@@ -170,6 +201,7 @@ public class PuestosServiceImplTest {
         }
 
         //Then
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
@@ -215,6 +247,7 @@ public class PuestosServiceImplTest {
         }
 
         //Then
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
@@ -229,7 +262,7 @@ public class PuestosServiceImplTest {
 
         when(puestosOnStartupCache.getPuestosById(any())).thenReturn(puestos);
         when(PuestosOnStartupCache.getInstance()).thenReturn(puestosOnStartupCache);
-        when(empleadosService.getAllEmployees(true,"empleados")).thenReturn(listaE);
+        when(empleadosService.getAllEmployees(true, "empleados")).thenReturn(listaE);
 
         //When
         CtPuestos deletedPuesto = puestosService.bajaPuestos(puestos.getIdPuesto(), ID_USER);
@@ -238,5 +271,36 @@ public class PuestosServiceImplTest {
         Assert.assertEquals(deletedPuesto, puestos);
     }
 
+    @Test
+    public void givenExistingPositionAssignedToEmployeeWhenDeletePositionThenThrowException() throws Exception {
+        //Given
+        CtPuestos puesto = new CtPuestos();
+
+        puesto.setConRentabilidad(false);
+        puesto.setCosteHora(new BigDecimal(5));
+        puesto.setNombre("test");
+        puesto.setIdPuesto(ID);
+        empleadoTest.setIdPuesto(ID);
+        empleadoTest.setPuesto(puesto);
+        List<EmEmpleados> listaE = new ArrayList<>();
+        listaE.add(empleadoTest);
+
+        PuestosOnStartupCache puestosOnStartupCache = Mockito.mock(PuestosOnStartupCache.class);
+
+        when(puestosOnStartupCache.getPuestosById(any())).thenReturn(puesto);
+        when(PuestosOnStartupCache.getInstance()).thenReturn(puestosOnStartupCache);
+        when(empleadosService.getAllEmployees(true, "empleados")).thenReturn(listaE);
+        //When
+        Exception exception = null;
+        try{
+            CtPuestos deletedPuesto = puestosService.bajaPuestos(puesto.getIdPuesto(), ID_USER);
+        } catch (Exception e) {
+            exception = e;
+        }
+
+        //Then
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
 
 }
