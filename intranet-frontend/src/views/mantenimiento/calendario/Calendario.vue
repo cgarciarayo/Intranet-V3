@@ -78,9 +78,9 @@
                 <!-- Formulario horas de los tipos de jornada -->
                 <v-row>
                   <v-container fluid>
-                    <v-row>
-                      <v-col>
-                        <v-form ref="formWorkdayHours">
+                    <v-form ref="form">
+                      <v-row>
+                        <v-col>
                           <v-text-field
                               v-model.number="horasJornadaNormal"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -91,10 +91,8 @@
                               required
                               prepend-inner-icon="mdi-clock"
                           ></v-text-field>
-                        </v-form>
-                      </v-col>
-                      <v-col>
-                        <v-form ref="formWorkdayHours">
+                        </v-col>
+                        <v-col>
                           <v-text-field
                               v-model.number="horasJornadaIntensiva"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -105,10 +103,8 @@
                               required
                               prepend-inner-icon="mdi-clock"
                           ></v-text-field>
-                        </v-form>
-                      </v-col>
-                      <v-col>
-                        <v-form ref="formWorkdayHours">
+                        </v-col>
+                        <v-col>
                           <v-text-field
                               v-model.number="horasJornadaReducida"
                               :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxHoursWorkday]"
@@ -119,41 +115,41 @@
                               required
                               prepend-inner-icon="mdi-clock"
                           ></v-text-field>
-                        </v-form>
-                      </v-col>
-                      <v-col>
-                        <v-form ref="formVacationDays">
-                          <v-text-field
-                              v-model.number="datosVacaciones.diasVacaciones"
-                              :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
-                              type="number"
-                              :label="$t('lHolidayDays')"
-                              :placeholder="$t('lDays')"
-                              outlined
-                              required
-                              prepend-inner-icon="mdi-counter"
-                          ></v-text-field>
-                        </v-form>
-                      </v-col>
-                      <v-col>
-                        <v-btn
-                            class="ma-5"
-                            color="secondary"
-                            @click="cancelForm"
-                        >
-                          {{ $t('bCancel') }}
-                        </v-btn>
-                      </v-col>
-                      <v-col>
-                        <v-btn
-                            class="ma-5"
-                            color="primary"
-                            @click="saveForm"
-                        >
-                          {{ $t('bSave') }}
-                        </v-btn>
-                      </v-col>
-                    </v-row>
+                        </v-col>
+                        <v-col>
+                          <v-form ref="formVacationdays">
+                            <v-text-field
+                                v-model.number="datosVacaciones.diasVacaciones"
+                                :rules="[rules.validations.required, rules.validations.noNegativeValue, rules.maxFutureVacationDays]"
+                                type="number"
+                                :label="$t('lHolidayDays')"
+                                :placeholder="$t('lDays')"
+                                outlined
+                                required
+                                prepend-inner-icon="mdi-counter"
+                            ></v-text-field>
+                          </v-form>
+                        </v-col>
+                        <v-col>
+                          <v-btn
+                              class="ma-5"
+                              color="secondary"
+                              @click="cancelForm"
+                          >
+                            {{ $t('bCancel') }}
+                          </v-btn>
+                        </v-col>
+                        <v-col>
+                          <v-btn
+                              class="ma-5"
+                              color="primary"
+                              @click="saveForm"
+                          >
+                            {{ $t('bSave') }}
+                          </v-btn>
+                        </v-col>
+                      </v-row>
+                    </v-form>
                   </v-container>
                 </v-row>
                 <v-divider></v-divider>
@@ -204,10 +200,11 @@
                   <v-col cols="12">
                     <Calendar
                         :key="calendarKey"
-                        :data-source="selectedCalendarItemsList"
+                        :data-source="fetchedCalendarItemsList"
                         :language="$i18n.locale"
                         :min-date="new Date(new Date().getFullYear()-1,0,1)"
                         :max-date="new Date(new Date().getFullYear()+1,11,31)"
+                        :year="selectedYear"
                         :disabled-week-days="[0,6]"
                         :enable-range-selection="selectedTypeOfDay !== tiposDia.fechaCaducidad"
                         render-style="custom"
@@ -271,7 +268,7 @@ const JORNADA_REDUCIDA = "Jornada Reducida"
 const JORNADA_NORMAL = "Jornada Normal"
 const DIA_FUTURE = "Dia Future"
 const DIA_FESTIVO = "Dia Festivo"
-const FECHA_CADUCIDAD = "Caducidad"
+const FECHA_CADUCIDAD = "Fecha Caducidad"
 
 export default {
   components: {
@@ -349,126 +346,26 @@ export default {
 
   methods: {
     loadCalendar(office, year) {
-
       this.isCalendarLoaded = false
 
       this.fetchedCalendarItemsList = []
+      this.selectedCalendarItemsList = []
 
       this.fetchCalendar(office.id, year)
       this.fetchWorkdayHours(office.id, year)
       this.fetchVacationData(office.id, year)
-
     },
     fetchCalendar(idOffice, year) {
-      this.$refs.formSelection.reset()
-
       calendarioService.getCalendarByOfficeAndYear(idOffice, year)
           .then(response => {
-
-            //this.fetchedCalendarItemsList = this.fetchedCalendarItemsList.concat(response.data)
-
-
-
+            this.fetchedCalendarItemsList = response.data
             this.isCalendarLoaded = true
+            this.$refs.formSelection.reset()
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('e1610'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-
-      this.fetchedCalendarItemsList = [
-        {
-          idCalendario: 45,
-          fechaInicio: new Date("Mar 1, 2021"),
-          fechaFin: new Date("Mar 31, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: null,
-        },
-        {
-          idCalendario: 46,
-          fechaInicio: new Date("Apr 1, 2021"),
-          fechaFin: new Date("Apr 30, 2021"),
-          tipoJornada: this.tiposDia.jornadaReducida,
-          tipoDia: null,
-        },
-        {
-          idCalendario: 47,
-          fechaInicio: new Date("Mar 1, 2021"),
-          fechaFin: new Date("Mar 1, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: this.tiposDia.fechaCaducidad,
-        },
-        {
-          idCalendario: 49,
-          fechaInicio: new Date("Apr 16, 2021"),
-          fechaFin: new Date("Apr 16, 2021"),
-          tipoJornada: this.tiposDia.jornadaReducida,
-          tipoDia: this.tiposDia.fechaCaducidad,
-        },
-        {
-          idCalendario: 48,
-          fechaInicio: new Date("Feb 3, 2021"),
-          fechaFin: new Date("Feb 3, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: {
-            idTipoDia: 1,
-            nombre: DIA_FUTURE
-          },
-        },
-        {
-          idCalendario: 50,
-          fechaInicio: new Date("Jan 6, 2021"),
-          endDate: new Date("Jan 6, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: {
-            idTipoDia: 2,
-            nombre: DIA_FESTIVO
-          },
-        },
-        {
-          idCalendario: 48,
-          fechaInicio: new Date("Mar 3, 2021"),
-          fechaFin: new Date("Mar 3, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: {
-            idTipoDia: 1,
-            nombre: DIA_FUTURE
-          },
-        },
-        {
-          idCalendario: 50,
-          fechaInicio: new Date("Mar 1, 2021"),
-          fechaFin: new Date("Mar 1, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: {
-            idTipoDia: 2,
-            nombre: DIA_FESTIVO
-          },
-        },
-        {
-          idCalendario: 48,
-          fechaInicio: new Date("Apr 1, 2021"),
-          fechaFin: new Date("Apr 1, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: {
-            idTipoDia: 1,
-            nombre: DIA_FUTURE
-          },
-        },
-        {
-          idCalendario: 50,
-          fechaInicio: new Date("Apr 6, 2021"),
-          fechaFin: new Date("Apr 6, 2021"),
-          tipoJornada: this.tiposDia.jornadaIntensiva,
-          tipoDia: {
-            idTipoDia: 2,
-            nombre: DIA_FESTIVO
-          },
-        },
-      ]
-
-      this.calendarKey = idOffice
-
     },
     fetchWorkdayHours(idOffice, year) {
       calendarioService.getWorkdayHoursByIdOfficeAndYear(idOffice, year)
@@ -485,8 +382,7 @@ export default {
             this.horasJornadaIntensivaDefault = this.horasJornadaIntensiva
             this.horasJornadaNormalDefault = this.horasJornadaNormal
 
-            this.$refs.formWorkdayHours.resetValidation()
-
+            this.$refs.form.resetValidation()
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('e1610'),
@@ -494,15 +390,14 @@ export default {
           })
     },
     fetchVacationData(idOffice, year) {
-
       calendarioService.getVacationDataByIdOfficeAndYear(idOffice, year)
           .then((response) => {
 
-            this.datosVacaciones.diasVacaciones = response.data.numVacaciones
+            this.datosVacaciones.diasVacaciones = response.data.diasVacaciones
             this.datosVacaciones.fechaCaducidad = response.data.fechaCaducidad
 
             this.datosVacacionesDefault = Object.assign({}, this.datosVacaciones)
-            this.$refs.formVacationData.resetValidation()
+            this.$refs.formVacationdays.resetValidation()
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('e1610'),
@@ -543,27 +438,37 @@ export default {
         idCalendario: null,
         fechaInicio: event.startDate !== undefined? event.startDate : event.date,
         fechaFin: event.endDate !== undefined? event.endDate : event.date,
-        tipoJornada: Object.assign({}, this.selectedTypeOfDay),
-        tipoDia: Object.assign({}, this.selectedTypeOfDay),
-        oficina: Object.assign({}, this.selectedOffice),
+        tipoJornada: this.selectedTypeOfDay.idNombre === JORNADA_REDUCIDA
+                  || this.selectedTypeOfDay.idNombre === JORNADA_INTENSIVA ?
+            { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id, nombre: this.selectedTypeOfDay.idNombre } :
+            { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id },
+        tipoDia: this.selectedTypeOfDay.idNombre === DIA_FUTURE
+              || this.selectedTypeOfDay.idNombre === DIA_FESTIVO
+              || this.selectedTypeOfDay.idNombre === FECHA_CADUCIDAD?
+            { nombre: this.selectedTypeOfDay.idNombre } : null,
       }
 
+      // Solo se puede seleccionar un dia como fecha de caducidad
       if(this.selectedTypeOfDay === this.tiposDia.fechaCaducidad && this.selectedCalendarItemsList.length !== 0){
         gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('e1615'))
         return
       }
       this.selectedCalendarItemsList.push(selectedItem)
+      this.calendarKey = this.calendarKey + 1
+
     },
     cancelForm(){
       this.horasJornadaNormal = this.horasJornadaNormalDefault
       this.horasJornadaIntensiva = this.horasJornadaIntensivaDefault
       this.horasJornadaReducida = this.horasJornadaReducidaDefault
-      this.datosVacaciones = Object.assign({},this.datosVacacionesDefault)
+      this.datosVacaciones.diasVacaciones = this.datosVacacionesDefault.diasVacaciones
 
-      this.$refs.formWorkdayHours.resetValidation()
+      this.$refs.form.resetValidation()
+      this.$refs.formVacationDays.resetValidation()
     },
     saveForm(){
-      if(!this.$refs.formWorkdayHours.validate()) return
+
+      if(!this.$refs.form.validate() || !this.$refs.formVacationDays.validate()) return
 
       let tipoJornada ={
         idTipoJornada: null,
@@ -571,6 +476,11 @@ export default {
         horas: null,
         periodoAplicacion: this.selectedYear,
         idOficina: this.selectedOffice.id
+      }
+      let datosVacaciones = {
+        diasVacaciones: null,
+        fechaCaducidad: null,
+        periodoAplicacion: this.selectedYear
       }
       let tiposJornadaList = []
 
@@ -617,60 +527,40 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             this.cancelForm()
           })
+
+      calendarioService.updateVacationData(this.datosVacaciones)
+          .then((response) => {
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+
+            this.datosVacaciones.diasVacaciones = response.data.diasVacaciones
+            this.$refs.form.resetValidation();
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.cancelForm()
+          })
     },
     cancelCalendar(){
       this.selectedCalendarItemsList = []
-
+      this.calendarKey = this.selectedOffice.id
       this.$refs.formSelection.resetValidation()
     },
     saveCalendar(){
-      if(!this.$refs.formSelection.validate()) return
+      if(!this.$refs.formSelection.validate() || this.selectedCalendarItemsList.length === 0) return
 
-      if(this.selectedTypeOfDay === this.tiposDia.fechaCaducidad){
-        if(!this.$refs.formVacationData.validate()) return
+      calendarioService.updateCalendar(this.selectedCalendarItemsList)
+          .then(() => {
 
-        let datosVacaciones = {
-          numVacaciones: this.diasVacacionesFuturos,
-          fechaCaducidad: this.selectedCalendarItemsList[0].fechaInicio
-        }
-
-        calendarioService.updateVacationData(datosVacaciones)
-            .then((response) => {
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-
-              this.diasVacacionesFuturos = response.data.numVacaciones
-              this.diasVacacionesFuturosDefault = this.diasVacacionesFuturos
-              this.fetchedCalendarItemsList.push({
-                idCalendario: response.data.idVacacionesDatosGenerales,
-                fechaInicio: response.data.fechaCaducidad,
-                fechaFin: response.data.fechaCaducidad,
-                tipoDia: this.tiposDia.fechaCaducidad
-              })
-
-              this.$refs.formSelection.resetValidation();
-              this.$refs.formVacationData.resetValidation();
-            })
-            .catch((error) => {
-              gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-              this.cancelForm()
-            })
-      }
-
-      let modified = false
-
-      if(this.selectedCalendarItemsList.length !==0){
-        //calendarioService.saveCalendar()
-        modified = true
-      }
-      if(!modified){
-        gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'))
-      }
-      else{
-        gestionarAvisos('success', this.$t('tOkAlert'), "")
-      }
-
-      this.$refs.formSelection.resetValidation();
+            this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.$refs.formSelection.reset()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.cancelForm()
+          })
     },
     deleteCalendarDialog(){
       if(this.selectedCalendarItemsList.length === 0){
@@ -712,20 +602,19 @@ export default {
       return this.selectedCalendarItemsList.find(item => item.fechaInicio <= date && date <= item.fechaFin) !== undefined
     },
     customDayRenderer: function(element, date){
-      //let isDateInDataSource = this.fetchedCalendarItemsList.find(item=> item.fechaInicio <= date && item.fechaFin >=date)
+    //  let isDateInDataSource = this.fetchedCalendarItemsList.find(item => new Date(item.fechaInicio) <= date && new Date(item.fechaFin) <= date)
       let isDateWeekend = date.getDay() === 0 || date.getDay() === 6
-      let isExpirationDate = this.fetchedCalendarItemsList.find(item=> item.fechaInicio <= date && date <= item.fechaFin
-          && item.tipoDia && item.tipoDia.nombre === FECHA_CADUCIDAD)
-      let isHolyDay = this.fetchedCalendarItemsList.find(item=> item.fechaInicio <= date && date <= item.fechaFin
+      let isExpirationDate = new Date(this.datosVacaciones.fechaCaducidad) === date
+      let isHolyDay = this.fetchedCalendarItemsList.find(item => new Date(item.fechaInicio) <= date && date <= new Date(item.fechaFin)
           && item.tipoDia && item.tipoDia.nombre === DIA_FESTIVO)
-      let isFutureDay = this.fetchedCalendarItemsList.find(item=> item.fechaInicio <= date && date <= item.fechaFin
+      let isFutureDay = this.fetchedCalendarItemsList.find(item => new Date(item.fechaInicio) <= date && date <= new Date(item.fechaFin)
           && item.tipoDia && item.tipoDia.nombre === DIA_FUTURE)
-      let isIntensiveWorkday = this.fetchedCalendarItemsList.find(item=> item.fechaInicio <= date && date <= item.fechaFin
-          && item.tipoJornada.nombre === JORNADA_INTENSIVA)
-      let isReducedWorkday = this.fetchedCalendarItemsList.find(item=> item.fechaInicio <= date && date <= item.fechaFin
-          && item.tipoJornada.nombre === JORNADA_REDUCIDA)
+      let isIntensiveWorkday = this.fetchedCalendarItemsList.find(item => new Date(item.fechaInicio) <= date && date <= new Date(item.fechaFin)
+          && item.tipoDia === null && item.tipoJornada.nombre === JORNADA_INTENSIVA)
+      let isReducedWorkday = this.fetchedCalendarItemsList.find(item => new Date(item.fechaInicio) <= date && date <= new Date(item.fechaFin)
+          && item.tipoDia === null && item.tipoJornada.nombre === JORNADA_REDUCIDA)
 
-      //if(isDateInDataSource){
+    //  if(isDateInDataSource){
         if(isReducedWorkday){
           element.parentElement.style.backgroundColor = this.tiposDia.jornadaReducida.color
         }
@@ -741,7 +630,7 @@ export default {
         if(isExpirationDate && !this.isDateSelected(date)){
           element.parentElement.style.border = 'solid ' + this.tiposDia.fechaCaducidad.color
         }
-     // }
+    //  }
 
       if(this.isDateSelected(date)){
         element.parentElement.style.backgroundColor = '#9E9E9E'

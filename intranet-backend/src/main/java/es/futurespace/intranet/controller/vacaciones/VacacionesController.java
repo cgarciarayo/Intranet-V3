@@ -1,8 +1,8 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -28,6 +28,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -70,7 +71,7 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/calendario",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CalendarioDTO> getVacationCalendar(){
+    public ResponseEntity<List<CaCalendarios>> getVacationCalendar(){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
@@ -83,8 +84,7 @@ public class VacacionesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            //TODO vfernandez: corregir
-            CalendarioDTO result = new CalendarioDTO(); //calendarioService.getCalendario(userIdOffice, userLogin);
+            List<CaCalendarios> result = calendarioService.getCalendarByIdOfficeAndYear(userIdOffice, LocalDate.now().getYear());
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME))

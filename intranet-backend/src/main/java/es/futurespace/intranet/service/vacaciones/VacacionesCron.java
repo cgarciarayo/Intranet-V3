@@ -4,7 +4,8 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
-import es.futurespace.intranet.repository.vacaciones.CaCalendariosVacacionesRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
+import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -44,7 +45,7 @@ class VacacionesCron {
     private Environment env;
 
     @Autowired
-    private CaCalendariosVacacionesRepository vacacionesAdminRepository;
+    private CalendarioService calendarioService;
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
@@ -65,7 +66,7 @@ class VacacionesCron {
 
         try{
             LocalDate today = LocalDate.now();
-            LocalDate expirationDate = vacacionesAdminRepository.getActiveExpirationDate().toLocalDate();
+            LocalDate expirationDate = calendarioService.getActiveExpirationDate().toLocalDate();
 
             if(today.isEqual(expirationDate)){
                 log.info("[{}] Resetting vacation past days of all employees with expiration past vacation days", USER_LOGGED);
@@ -75,7 +76,6 @@ class VacacionesCron {
         catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
-            throw e;
         }
     }
 

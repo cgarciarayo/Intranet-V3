@@ -1,4 +1,4 @@
-package es.futurespace.intranet.entity.vacaciones;
+package es.futurespace.intranet.entity.mantenimiento.calendario;
 
 import javax.persistence.*;
 import java.sql.Date;
@@ -13,7 +13,7 @@ public class CaCalendariosVacaciones {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idCalendarioVacaciones;
 
-    @Column(name = "periodoAplicacion")
+    @Column(name = "periodoAplicacion", nullable = false)
     private Integer periodoAplicacion;
 
     @Column(name = "diasVacaciones")

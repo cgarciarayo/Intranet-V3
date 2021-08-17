@@ -1,8 +1,6 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.dto.mantenimiento.CalendarioDTO;
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -11,7 +9,6 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
@@ -108,11 +105,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     @Autowired
     private SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
-
-
-    // TODO v: Reviar para utilizar solo los servicios externos y no los repositorios
-    @Autowired
-    private CalendarioRepository calendarioRepository;
 
     @Inject
     PeticionesVacacionesExcelView peticionesVacacionesExcelView;
@@ -728,13 +720,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         Integer idOffice = employee.getIdOficina();
         boolean noCaducan = employee.isVacacionesPasadoNoCaducan();
 
-        // Parametros del calendario para comparar
-        //TODO vfernandez: corregir
-        CalendarioDTO calendario = new CalendarioDTO();//calendarioService.getCalendario(idOffice,userLoggedIn);
-        List<CaCalendarios> jornadasList = calendario.getListaJornadas();
-        List<CaCalendarios> diasEspecialesList = calendario.getListaDias();
-        java.sql.Date fechaCaducidad = calendarioService.getVacationDataByIdOfficeAndYear(idOffice, LocalDate.now().getYear()).getFechaCaducidad();
-
         /* Check null fields of the vacation request */
         if(idCiaEmpleado == null || fechaInicio == null || fechaFin == null){
 
@@ -758,6 +743,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
 
         /* Check if dates and days requested match */
+        Date fechaCaducidad = calendarioService.getVacationDataByIdOfficeAndYear(idOffice, LocalDate.now().getYear()).getFechaCaducidad();
         if(checkDaysDatesMatch(diasPasadoConsumidos,diasPresenteConsumidos,
                 fechaCaducidad, fechaInicio, fechaFin, noCaducan)){
             log.error("[{}] Consumed days and requested days do not match. Throwing {}",
@@ -773,7 +759,9 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
 
         /* Check if requested dates are valid dates (workday) */
-        if(checkWorkdayDates(jornadasList, diasEspecialesList, fechaInicio, fechaFin)){
+        int diasJornada = calendarioService.getWorkdaysBetweenDates(fechaInicio,fechaFin,idOffice).size();
+        int diasEntreInicioFin = (int) DAYS.between(fechaInicio.toLocalDate(), fechaFin.toLocalDate()) + 1;
+        if(diasEntreInicioFin != diasJornada){
             log.error("[{}] The days requested must be workdays only: startDate {}; endDate {}. Throwing {}",
                     userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NOT_A_WORKDAY);
@@ -884,50 +872,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                         (fechaFinSolicitud.getTime() >= solicitudVacacionesEmpleado.getFechaInicio().getTime());
             }
         }
-        return error;
-    }
-
-    /**
-     * Comprueba que los dias comprendidos entre fechaInicioSolicitud y fechaFinSolicitud son dias laborales aptos para
-     * pedir vacaciones en ellos
-     * @param jornadasList Lista de jornadas del calendario
-     * @param diasEspecialesList Lista de los dias especiales del calendario (festivos, future...)
-     * @param fechaInicioSolicitud Fecha inicio de los dias de vacaciones que se solicitan
-     * @param fechaFinSolicitud Fecha fin de los dias de vacaciones que se solicitan
-     * @return Devuelve TRUE si la validacion es correcta; FALSE en caso contrario
-     */
-    private boolean checkWorkdayDates(List<CaCalendarios> jornadasList, List<CaCalendarios> diasEspecialesList,
-                                      java.sql.Date fechaInicioSolicitud, java.sql.Date fechaFinSolicitud){
-        CaCalendarios jornada;
-        CaCalendarios diaEspecial;
-
-        boolean error;
-        boolean isInWorkday = false;
-        boolean isInSpecialDay = false;
-
-        for(int i=0; i<jornadasList.size() && !isInWorkday; i++){
-            jornada = jornadasList.get(i);
-
-            // Las fechas de la solicitud estan en una jornada
-            if(jornada.getFechaInicio().getTime() <= fechaInicioSolicitud.getTime() &&
-                    jornada.getFechaFin().getTime() >= fechaFinSolicitud.getTime()){
-
-                isInWorkday = true;
-
-                // No hay dias especiales entre las fechas de la solicitud
-                for(int j=0; j<diasEspecialesList.size() && !isInSpecialDay; j++){
-                    diaEspecial = diasEspecialesList.get(j);
-
-                    if(fechaInicioSolicitud.getTime() <= diaEspecial.getFechaInicio().getTime() &&
-                            fechaFinSolicitud.getTime() >= diaEspecial.getFechaFin().getTime()) {
-                        isInSpecialDay = true;
-                    }
-                }
-            }
-        }
-
-        error = !isInWorkday || isInSpecialDay;
-
         return error;
     }
 

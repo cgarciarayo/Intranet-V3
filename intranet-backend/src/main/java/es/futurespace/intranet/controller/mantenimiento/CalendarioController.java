@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
-import es.futurespace.intranet.entity.vacaciones.CaCalendariosVacaciones;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -31,8 +31,9 @@ import java.util.List;
 public class CalendarioController {
 
     private static final Logger log = LogManager.getLogger(CalendarioController.class);
-    private static final String ENTITY_NAME_CALENDAR = "CA_CALENDARIOS";
+    private static final String ENTITY_NAME_CALENDARIO = "CA_CALENDARIOS";
     private static final String ENTITY_NAME_TIPOS_JORNADAS = "CA_TIPOS_JORNADAS";
+    private static final String ENTITY_NAME_CALENDARIO_VACACIONES = "CA_CALENDARIOS_VACACIONES";
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String URI_BASE = "/api/calendario/";
     private final CalendarioService calendarioService;
@@ -67,7 +68,7 @@ public class CalendarioController {
             List<CaCalendarios> result = calendarioService.getCalendarByIdOfficeAndYear(idOficina, periodo);
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME_CALENDAR))
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_CALENDARIO))
                     .body(result);
         }
         catch (IntranetException e){
@@ -113,7 +114,7 @@ public class CalendarioController {
             List<CaTiposJornadas> result = calendarioService.getWorkdayTypesByIdOfficeAndYear(idOficina, periodoAplicacion);
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME_CALENDAR))
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_CALENDARIO))
                     .body(result);
         }
         catch (IntranetException e){
@@ -159,7 +160,7 @@ public class CalendarioController {
             CaCalendariosVacaciones result = calendarioService.getVacationDataByIdOfficeAndYear(idOficina, periodo);
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME_CALENDAR))
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_CALENDARIO))
                     .body(result);
         }
         catch (IntranetException e){
@@ -243,7 +244,7 @@ public class CalendarioController {
     @ResponseBody
     @PutMapping(value = "/calendario/datosVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CaCalendariosVacaciones> updateVacationData(@RequestBody CaCalendariosVacaciones datosVacacaiones){
+    public ResponseEntity<CaCalendariosVacaciones> updateVacationData(@RequestBody CaCalendariosVacaciones datosVacaciones){
         String userLogin = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus= HttpStatus.OK;
 
@@ -253,13 +254,104 @@ public class CalendarioController {
             /* Check current user */
             validateUserLogin(userLogin);
 
-            CaCalendariosVacaciones result = calendarioService.saveOrUpdateVacationData(datosVacacaiones);
+            CaCalendariosVacaciones result = calendarioService.saveOrUpdateVacationData(datosVacaciones);
 
-            return ResponseEntity.created(new URI(URI_BASE + result))
+            return ResponseEntity.created(new URI(URI_BASE + result.getIdCalendarioVacaciones()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME_TIPOS_JORNADAS,
-                            String.valueOf(result)))
+                            ENTITY_NAME_CALENDARIO_VACACIONES,
+                            String.valueOf(result.getIdCalendarioVacaciones())))
                     .body(result);
+        }
+        catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * PUT  /calendario
+     * Actualiza el calendario con los objetos calendarios de la lista
+     * @return
+     *  - ResponseEntity con status 201 (CREATED),
+     * 	- ResponseEntity con status 400 (BAD REQUEST) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (INTERNAL SEVER ERROR) si se produjo algún error
+     */
+    @ResponseBody
+    @PutMapping(value = "/calendario",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CaCalendarios> updateCalendar(@RequestBody List<CaCalendarios> calendariosList){
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try {
+            log.info("[{}] {} - Updating calendar days", userLogin, RequestMethod.PUT);
+
+            /* Check current user */
+            validateUserLogin(userLogin);
+
+            calendarioService.saveOrUpdateCalendar(calendariosList);
+
+            return ResponseEntity.created(new URI(URI_BASE))
+                    .headers(HeaderUtil.createEntityUpdateAlert(
+                            ENTITY_NAME_CALENDARIO, ""))
+                    .body(null);
+        }
+        catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * DELETE  /calendario
+     * Elimina los eventos del calendario contenidos en la lista
+     * @return
+     *  - ResponseEntity con status 200 (OK),
+     * 	- ResponseEntity con status 400 (BAD REQUEST) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (INTERNAL SEVER ERROR) si se produjo algún error
+     */
+    @ResponseBody
+    @DeleteMapping(value = "/calendario",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> deleteCalendar(@RequestBody List<CaCalendarios> calendariosList){
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try {
+            log.info("[{}] {} - Deleting calendar days", userLogin, RequestMethod.DELETE);
+
+            /* Check current user */
+            validateUserLogin(userLogin);
+
+            calendarioService.deleteCalendar(calendariosList);
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createEntityDeletionAlert(ENTITY_NAME_CALENDARIO))
+                    .body(null);
         }
         catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;

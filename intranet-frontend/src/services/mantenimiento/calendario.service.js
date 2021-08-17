@@ -6,6 +6,8 @@ export const calendarioService = {
     getVacationDataByIdOfficeAndYear,
     updateWorkdayTypesHours,
     updateVacationData,
+    updateCalendar,
+    deleteCalendar,
 }
 
 function getCalendarByOfficeAndYear (idOficina, periodo) {
@@ -61,6 +63,30 @@ function updateVacationData (datosVacaciones) {
         method: 'put',
         url: '/api/calendario/datosVacaciones',
         data: datosVacaciones,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function updateCalendar (calendarioList) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/calendario',
+        data: calendarioList,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function deleteCalendar (calendarioList) {
+    return AXIOS({
+        method: 'delete',
+        url: '/api/calendario',
+        data: calendarioList,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

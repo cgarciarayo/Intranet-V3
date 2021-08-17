@@ -27,7 +27,8 @@ public enum ErroresEnum {
     EMAIL_ALREADY_EXISTS("1008","email already exists"),
     INVALID_NAME("1009","invalid name"),
     NULL_ID("1010","Id is null"),
-
+    NULL_ENTITY("1011","Object entity is null"),
+    OUT_OF_DATE_OPERATION("1012","Unable to perform operation at current time"),
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
     INVALID_PROJECT_CODE("1100", "Código de proyecto no válido"),

@@ -3,12 +3,11 @@ package es.futurespace.intranet.cache.onstartup;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
-import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
-import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
-import es.futurespace.intranet.entity.vacaciones.CaCalendariosVacaciones;
+import es.futurespace.intranet.entity.mantenimiento.calendario.*;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.TipoDiaRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
-import es.futurespace.intranet.repository.vacaciones.CaCalendariosVacacionesRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -17,6 +16,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 public class CalendarioOnStartUpCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
@@ -27,13 +27,15 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
 
     private static final int ID_OFICINA_MADRID = 1;
     private static final int ID_OFICINA_CUENCA = 2;
+    private static final String NOMBRE_JORNADA_NORMAL = "Jornada Normal";
 
     //instancia única de la clase
     private static CalendarioOnStartUpCache instance = null;
 
     private final CalendarioRepository calendarioRepository = ApplicationContextHolder.getContext().getBean(CalendarioRepository.class);
     private final TiposJornadasRepository tiposJornadasRepository = ApplicationContextHolder.getContext().getBean(TiposJornadasRepository.class);
-    private final CaCalendariosVacacionesRepository vacacionesDatosGeneralesRepository = ApplicationContextHolder.getContext().getBean(CaCalendariosVacacionesRepository.class);
+    private final CalendarioVacacionesRepository vacacionesDatosGeneralesRepository = ApplicationContextHolder.getContext().getBean(CalendarioVacacionesRepository.class);
+    private final TipoDiaRepository tipoDiaRepository = ApplicationContextHolder.getContext().getBean(TipoDiaRepository.class);
 
     //estructuras donde se almacenarán los datos cacheados
     //NOTA: varía según los requisitos de cada caché
@@ -45,6 +47,8 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
     private HashMap<Integer, List<CaTiposJornadas>> tiposJornadaCuencaMap; //Tipos de jornada de Cuenca mapeado por años
 
     private HashMap<Integer, CaCalendariosVacaciones> calendarioVacacionesMap; //Fecha de caducidad y dias de vacaciones de Madrid mapeado por años
+
+    private List<CtTiposDia> tiposDiaList; // Lista con los tipos de dia del calendario
 
     //constructor oculto
     private CalendarioOnStartUpCache() {
@@ -75,7 +79,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         HashMap<Integer, List<CaCalendarios>> map = new HashMap<>();
         List<CaCalendarios> calendarioPeriodoList;
 
-        for(int year=2018; year< LocalDate.now().getYear(); year++){
+        for(int year=2018; year <= LocalDate.now().plusYears(1).getYear(); year++){
             calendarioPeriodoList = calendarioRepository.findByIdOfficeAndYear(idOficina, year);
             map.put(year, calendarioPeriodoList);
         }
@@ -119,6 +123,8 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
 
         HashMap<Integer, CaCalendariosVacaciones> datosVacacionesMapAux = getVacationCalendarMap();
 
+        List<CtTiposDia> tiposDiasListAux = tipoDiaRepository.findAll();
+
         synchronized (lock) {
             calendarioMadridMap = calendarioMadridMapAux;
             calendarioCuencaMap = calendarioCuencaMapAux;
@@ -127,6 +133,8 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
             tiposJornadaCuencaMap = tiposJornadaCuencaMapAux;
 
             calendarioVacacionesMap = datosVacacionesMapAux;
+
+            tiposDiaList = tiposDiasListAux;
         }
 
         long endTime = System.currentTimeMillis();
@@ -141,7 +149,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
      * @return List<CaCalendarios>
      */
     public List<CaCalendarios> findCalendarByOfficeAndYear(Integer idOficina, Integer year) {
-        List<CaCalendarios> resultList = new ArrayList<>();
+        List<CaCalendarios> resultList = null;
 
         if(idOficina != null && year != null) {
             switch (idOficina) {
@@ -155,11 +163,17 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
                     break;
             }
         }
-        return resultList;
+        return Optional.ofNullable(resultList).orElse(new ArrayList<>());
     }
 
+    /**
+     * Devuelve la lista de tipos de jornada correspondientes a la oficina y el año especificados
+     * @param idOficina identificador de la oficina
+     * @param year año del calendario
+     * @return List<CaTiposJornadas>
+     */
     public List<CaTiposJornadas> findWorkdayTypesByIdOfficeAndYear(Integer idOficina, Integer year) {
-        List<CaTiposJornadas> resultList = new ArrayList<>();
+        List<CaTiposJornadas> resultList = null;
 
         if(idOficina != null && year != null) {
             switch (idOficina) {
@@ -173,11 +187,82 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
                     break;
             }
         }
-        return resultList;
+        return Optional.ofNullable(resultList).orElse(new ArrayList<>());
     }
 
+    /**
+     * Devuelve el tipo de jornada correspondientes a la oficina, el año y el nombre especificado
+     * @param idOficina identificador de la oficina
+     * @param year año del calendario
+     * @param nombreJornada nombre del tipo de jornada
+     * @return CaTiposJornadas
+     */
+    public CaTiposJornadas findWorkdayType(Integer idOficina, Integer year, String nombreJornada) {
+        List<CaTiposJornadas> auxList = findWorkdayTypesByIdOfficeAndYear(idOficina, year);
+        CaTiposJornadas jornadaAux = null;
+        boolean find = false;
+        for(int i=0; i<auxList.size() && !find; i++){
+            jornadaAux = auxList.get(i);
+            if(jornadaAux.getNombre().equals(nombreJornada)){
+                find = true;
+            }
+        }
+        return find ? jornadaAux : null;
+    }
+
+    /**
+     * Devuelve el tipo de jornada correspondiente a la oficina y la fecha concreta
+     * @param idOficina identificador de la oficina
+     * @param date fecha concreta para buscar la jornada de ese dia
+     * @return CaTiposJornadas
+     */
+    public CaTiposJornadas findWorkdayType(Integer idOficina, java.sql.Date date) {
+        List<CaCalendarios> calendariosList = findCalendarByOfficeAndYear(idOficina, date.toLocalDate().getYear());
+
+        CaTiposJornadas jornadaAux = null;
+        CaCalendarios calendarioAux;
+        boolean find = false;
+        // Buscamos primero si esa fecha tiene alguna jornada especial
+        for(int i=0; i<calendariosList.size() && !find; i++){
+            calendarioAux = calendariosList.get(i);
+            if(calendarioAux.getFechaInicio().getTime() <= date.getTime()
+                    && calendarioAux.getFechaFin().getTime() >= date.getTime()){
+                find = true;
+                jornadaAux = calendarioAux.getTipoJornada();
+            }
+        }
+        // Si no hay jornada especial para esa fecha, entoces sera Jornada Normal
+        // Siempre que el registro de jornada normal para ese año este creado
+        if(!find || jornadaAux == null){
+            jornadaAux = findWorkdayType(idOficina, date.toLocalDate().getYear(), NOMBRE_JORNADA_NORMAL);
+        }
+        return find ? jornadaAux : null;
+    }
+
+    /**
+     * Devuelve los datos de vacaciones del calendario correspondientes al año especificado
+     * @param year Año del que se quiere consultar los datos de vacaciones del calendario
+     * @return CaCalendariosVacaciones
+     */
     public CaCalendariosVacaciones findVacationCalendarByYear(Integer year) {
         return year != null ? calendarioVacacionesMap.get(year) : null;
+    }
+
+    /**
+     * Devuelve el tipo de dia correspondiente con el nombre de entrada
+     * @param nombre nombre del tipo de dia a buscar
+     * @return CtTiposDia
+     */
+    public CtTiposDia findDayTypeByName(String nombre) {
+        CtTiposDia result = null;
+        if(nombre != null){
+            for(int i=0; i<tiposDiaList.size() && result == null; i++){
+                if(tiposDiaList.get(i).getNombre().equals(nombre)){
+                    result = tiposDiaList.get(i);
+                }
+            }
+        }
+        return result;
     }
 
     @Override

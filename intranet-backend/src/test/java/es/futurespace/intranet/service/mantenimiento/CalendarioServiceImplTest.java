@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
-import es.futurespace.intranet.repository.vacaciones.CaCalendariosVacacionesRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
@@ -22,6 +22,7 @@ import org.powermock.modules.junit4.PowerMockRunner;
 
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.time.LocalDate;
 
 import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
@@ -46,7 +47,7 @@ public class CalendarioServiceImplTest {
     private CalendarioRepository calendarioRepository;
 
     @Mock
-    private CaCalendariosVacacionesRepository emVacacionesAdminRepository;
+    private CalendarioVacacionesRepository emVacacionesAdminRepository;
 
     @InjectMocks
     private CalendarioServiceImpl calendarioService;
@@ -72,7 +73,7 @@ public class CalendarioServiceImplTest {
         //When
         Exception exception = null;
         try {
-            calendarioService.getCalendario(null, ID_CIA_USER);
+            calendarioService.getCalendarByIdOfficeAndYear(1, LocalDate.now().getYear());
         } catch (Exception e){
             exception = e;
         }
