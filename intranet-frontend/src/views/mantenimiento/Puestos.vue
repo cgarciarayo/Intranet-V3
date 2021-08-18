@@ -151,7 +151,6 @@
 
 <script>
 import { puestosService } from '@/services/mantenimiento/puestos.service'
-import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import validations from '@/mixins/validations'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
@@ -161,7 +160,7 @@ export default {
     return {
       filterActive: true,
       profitUpdate: false,
-      conRentabilidad: undefined,
+      conRentabilidad: false,
       elements: [],
       employees: [],
       dialogSave: false,
@@ -271,6 +270,7 @@ export default {
 
           this.sendPosition()
           this.close()
+          this.editedItem.conRentabilidad=false
         }
       }
 

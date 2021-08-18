@@ -44,7 +44,7 @@ const messages = {
     lCostEffectivenessInitial: 'Rentabilidad Inicial',
     lCostEffectivenessActual: 'Rentabilidad Actual-Final',
     lCountry:'País',
-    lCostpHour: 'Coste/Hora.',
+    lCostpHour: 'Coste/Hora',
     lCover: 'Portada',
     lCoverVideo: 'Vídeo de la Portada',
     lCreatedProject: 'Proyecto Creado',
