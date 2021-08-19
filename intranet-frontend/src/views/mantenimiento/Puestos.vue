@@ -236,6 +236,7 @@ export default {
       this.editedItem = Object.assign({}, this.defaultPosition)
       this.editedIndex = -1
       this.clearValidations()
+      this.editedItem.conRentabilidad=false
     },
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultPosition)
@@ -270,7 +271,7 @@ export default {
 
           this.sendPosition()
           this.close()
-          this.editedItem.conRentabilidad=false
+
         }
       }
 
