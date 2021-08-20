@@ -445,6 +445,7 @@
 
 <script>
 import validations from '@/mixins/validations'
+import {gestionTarjetasService} from "@/services/fichaje/gestionTarjetas.service";
 
 export default {
   name: "GestionTarjetas.vue",
@@ -458,7 +459,7 @@ export default {
         { text: this.$t('lProcedence'), value: 'idOficina', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lCardAccessControl'), value: 'tarjetaControl', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'right', sortable: false, filterable: false, width: '15%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'right', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
@@ -490,27 +491,9 @@ export default {
     }
   },
 
-  mounted(){
-    this.elements = [
-      {
-        idCiaEmpleado: 6000,
-        tarjeta: '0F0010409AC5',
-        tarjetaControl:'0F0010409AC5',
-        idOficina: 'Cuenca',
-        tipoTarjeta: 'Empleado',
-        nombre: 'Raúl Rubio',
 
-      },
-      {
-        idCiaEmpleado: 6002,
-        tarjeta: '0F0384409BV7',
-        tarjetaControl:'0F0384409BV7',
-        idOficina: 'Madrid',
-        tipoTarjeta: 'Empleado',
-        nombre: 'Alejandro Ortega',
-
-      }
-    ]
+  created(){
+    this.getCards();
   },
 
 
@@ -530,7 +513,10 @@ export default {
     },
 
     getCards(){
-
+      gestionTarjetasService.retrieveCards()
+          .then((response) => {
+            this.elements = response.data
+          })
     },
 
     newCard(){
