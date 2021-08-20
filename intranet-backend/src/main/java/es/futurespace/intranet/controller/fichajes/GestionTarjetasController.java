@@ -1,7 +1,7 @@
 package es.futurespace.intranet.controller.fichajes;
 
 
-import es.futurespace.intranet.service.fichajes.gestionTarjetasService;
+import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,15 +10,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 @Controller
 @RequestMapping("/api")
-public class gestionTarjetasController {
+public class GestionTarjetasController {
 
-    private static final Logger log = FsLogManager.getLogger(gestionTarjetasController.class);
-
-    @Autowired
-    private final gestionTarjetasService gestionTarjetasService;
+    private static final Logger log = FsLogManager.getLogger(GestionTarjetasController.class);
 
     @Autowired
-    public gestionTarjetasController(gestionTarjetasService gestionTarjetasService) {
+    private final GestionTarjetasService gestionTarjetasService;
+
+    @Autowired
+    public GestionTarjetasController(GestionTarjetasService gestionTarjetasService) {
         this.gestionTarjetasService = gestionTarjetasService;
     }
 
