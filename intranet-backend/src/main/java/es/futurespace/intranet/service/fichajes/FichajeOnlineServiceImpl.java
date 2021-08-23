@@ -59,26 +59,22 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @return el accessFichaje que se da de alta
      * @throws IntranetException cuando se intenta hacer un fichaje con el mismo estado que el del último registro
      */
-    public AcFichajes setNewFichajeOnline (EmEmpleados empleado, String connectionType) throws IntranetException{
+    public AcFichajes setNewFichajeOnline (EmEmpleados empleado, String connectionType) throws IntranetException {
         AcFichajes acFichajes = new AcFichajes();
 
         acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
         acFichajes.setTarjeta(empleado.getTarjeta());
         acFichajes.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
 
-        switch (connectionType){
-            case CONNECT_CHECK_OUT:
-                acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
-                break;
-            case DISCONNECT_CHECK_OUT:
-                acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
-                break;
-            case PAUSE_CHECK_OUT:
-                acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
-                break;
-            default:
-                log.error("Unrecognized check out type");
-                throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
+        if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes())) {
+            acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
+        } else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes())) {
+            acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
+        } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())) {
+            acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
+        }else {
+            log.error("Unrecognized check out type");
+            throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
         }
 
         java.util.Date date = new java.util.Date();
@@ -90,21 +86,21 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                     empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
             //Si el último fichaje también es de conexión, se considera que ha habido un error, no se pueden realizar
             //2 conexiones consecutivas
-            if(connectionType == CONNECT_CHECK_OUT &&
+            if(connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes()) &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje())
             {
                 log.error("[{}] Employee with idCia:{} is already connected",
                         empleado, empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
 
-            }else if (connectionType == DISCONNECT_CHECK_OUT &&
+            }else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes())  &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje())
             {
                 log.error("[{}] Employee with idCia:{} is already disconnected",
                         empleado, empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_DISCONNECTED_ERROR);
 
-            }else if (connectionType == PAUSE_CHECK_OUT &&
+            }else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())  &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje())
             {
                 log.error("[{}] Employee with idCia:{} is already paused",
