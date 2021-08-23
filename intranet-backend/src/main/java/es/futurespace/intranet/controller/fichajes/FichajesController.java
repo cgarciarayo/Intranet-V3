@@ -1,15 +1,11 @@
 package es.futurespace.intranet.controller.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
-import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
-import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
-import es.futurespace.intranet.service.fichajes.TipoFichajesEnum;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -33,124 +29,38 @@ public class FichajesController {
     private static final Logger log = FsLogManager.getLogger(FichajesController.class);
     private static final String RESPONSE = "[{}] Response";
 
+    private final FichajeOnlineService fichajeOnlineService;
+
     @Autowired
-    private FichajeOnlineService fichajeOnlineService;
-
-    /**
-     * GET  /fichajesOnline :Create new registro del tipo Fichaje Online, tipo Conexion
-     * @return ResponseEntity with status 200 (Created)or
-     *         ResponseEntity with status 500 (Internal Server Error)  if the acceso tarjetas couldn't be created
-     *
-     */
-
-    @GetMapping(value = "/fichajeOnline/fichajeConexion",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> nuevoRegistroConexion ()throws IntranetException{
-
-        log.info("[{}] - nuevoRegistroConexion", RequestMethod.GET);
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        try{
-
-            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            if(empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado()== null ){
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-
-            /**
-             * NOTA: RECORDAD LA TABLA AC_TIPO_PROCEDENCIA la relacion entre id y nombre es la siguiente:
-             * 0 : FICHAJE ONLINE
-             * 1 : MADRID
-             * 2 : CUENCA
-             */
-
-
-            AcFichajes acFichajesAux = new AcFichajes();
-
-            acFichajesAux.setIdCiaEmpleado(empleadoLogueado.getIdCiaEmpleado());
-            acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
-            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
-
-
-            fichajeOnlineService.createFichaje(acFichajesAux);
-            return  new ResponseEntity<>(HttpStatus.OK);
-        } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(RESPONSE, httpStatus);
-        }
+    public FichajesController (FichajeOnlineService fichajeOnlineService){
+        this.fichajeOnlineService = fichajeOnlineService;
     }
 
     /**
-     * GET  /fichajesOnline :Create new registro del tipo Fichaje Online, tipo Desconexion
-     * @return ResponseEntity with status 200 (Created)or
-     *         ResponseEntity with status 500 (Internal Server Error)  if the acceso tarjetas couldn't be created
+     * GET  /fichajesOnline/{tipoFichaje}  crea un nuevo registro del tipo Fichaje Online. El usuario que hace el fichaje
+     *  se obtiene con el SecurityUtils.getCurrentUserLogin() de Java, no hace falta obtener el usuario por parámetro.
      *
+     * @param tipoFichaje indica si el fichaje es de conexión, pausa o desconexión. En Constants.java estan definidos
+     *                    los 3 valores posibles (son strings): CONNECT_CHECK_OUT, PAUSE_CHECK_OUT y
+     *                    DISCONNECT_CHECK_OUT.
+     * @return ResponseEntity with status 200 (Created) si el proceso se completa correctamente,
+     *         ResponseEntity with status 400 (Bad Request) si hay un error en el ServiceImpl, como por ejemplo que se
+     *                                                      intente poner un usuario en estado conectado cuando ya lo está
+     *         ResponseEntity with status 500 (Internal Server Error)  si ocurre un error inesperado
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
 
-    @GetMapping(value = "/fichajeOnline/fichajeDesconexion",
+    @GetMapping(value = "/fichajeOnline/fichaje{tipoFichaje}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> nuevoRegistroDesconexion ()throws IntranetException{
+    public ResponseEntity<Integer> nuevoRegistroConexion (@PathVariable String tipoFichaje)throws IntranetException{
+        log.info("[{}] - nuevo {}", RequestMethod.GET,tipoFichaje);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] - nuevoRegistroDesconexion", RequestMethod.GET);
-
-        try{
-
-            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            if(empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado()== null ){
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-
-            /**
-             * NOTA: RECORDAD LA TABLA AC_TIPO_PROCEDENCIA la relacion entre id y nombre es la siguiente:
-             * 0 : FICHAJE ONLINE
-             * 1 : MADRID
-             * 2 : CUENCA
-             */
-
-
-            AcFichajes acFichajesAux = new AcFichajes();
-
-            acFichajesAux.setIdCiaEmpleado(empleadoLogueado.getIdCiaEmpleado());
-            acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
-            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
-
-
-            fichajeOnlineService.createFichaje(acFichajesAux);
-            return  new ResponseEntity<>(HttpStatus.OK);
-        } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(RESPONSE, httpStatus);
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-    }
-
-    /**
-     * GET  /fichajesOnline/fichajePausa :Create new registro del tipo Fichaje Online para el estado pausa
-     * @return ResponseEntity with status 200 (Created)or
-     *         ResponseEntity with status 500 (Internal Server Error)  if the acceso tarjetas couldn't be created
-     *
-     */
-
-    @GetMapping(value = "/fichajeOnline/fichajePausa",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> nuevoRegistroPausa ()throws IntranetException{
 
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] - nuevoRegistroPausa", RequestMethod.GET);
 
         try{
 
@@ -159,31 +69,7 @@ public class FichajesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            //Inicializamos la variable a cero ya que estamos en Fichaje Online
-
-            /**
-             * NOTA: RECORDAD LA TABLA AC_TIPO_PROCEDENCIA la relacion entre id y nombre es la siguiente:
-             * 0 : FICHAJE ONLINE
-             * 1 : MADRID
-             * 2 : CUENCA
-             */
-
-            /**
-             * NOTA: TIPO CONEXION
-             * 0 : Conexion
-             * 1 : Desconexion
-             * 2 : Pausa
-             */
-
-            AcFichajes acFichajesAux = new AcFichajes();
-
-            acFichajesAux.setIdCiaEmpleado(empleadoLogueado.getIdCiaEmpleado());
-            acFichajesAux.setTarjeta(empleadoLogueado.getTarjeta());
-            acFichajesAux.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
-            acFichajesAux.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
-
-
-            fichajeOnlineService.createFichaje(acFichajesAux);
+            fichajeOnlineService.setNewFichajeOnline(empleadoLogueado, tipoFichaje);
             return  new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;

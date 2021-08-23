@@ -21,13 +21,13 @@ import java.util.List;
 public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer> {
 
     /**
-     * Query para obtener la lista de fichajes de un empleado según su procedencia en orden descendente para observar el ultimo fichaje del empleado
+     * Query para obtener el último fichaje de una determinada procedencia
      * @param idCiaEmpleado el idCia del empleado
      * @param idProcedencia el id de la oficina
      * @return Lista de tipo AccessFichaje que contiene los fichajes de un empleado
      */
-    @Query("SELECT at FROM AcFichajes  at WHERE at.idCiaEmpleado= :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje DESC")
-    List<AcFichajes> getUltimaConexion(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia );
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = 6001 AND idProcedencia = 0 ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
+    AcFichajes getLastAcFichajesByidCiaEmpeladoAndidProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia );
 
     @Query("SELECT at FROM AcFichajes at WHERE at.idCiaEmpleado= :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia = :idProcedencia AND at.acTipoFichaje.tipoFichaje= :tipoConexion ORDER BY at.idFichaje DESC")
     List<AcFichajes> getHoraConexion(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("tipoConexion") Integer tipoConexion  );

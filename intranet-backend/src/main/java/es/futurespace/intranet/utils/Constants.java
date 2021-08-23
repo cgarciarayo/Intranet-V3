@@ -38,6 +38,11 @@ public final class Constants {
 
     public static final String SYSTEM_ACCOUNT = "system";
 
+    //Tipos de fichaje online
+    public static final String CONNECT_CHECK_OUT = "fichajeConexion";
+    public static final String PAUSE_CHECK_OUT = "fichajePausa";
+    public static final String DISCONNECT_CHECK_OUT = "fichajeDesconexion";
+
     private Constants() {
     }
 }

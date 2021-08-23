@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -12,7 +13,7 @@ import java.util.Map;
 
 public interface FichajeOnlineService {
 
-    AcFichajes createFichaje (AcFichajes acFichajes) throws Exception;
+    AcFichajes setNewFichajeOnline (EmEmpleados empleado, String connectionType) throws IntranetException;
 
     AcFichajes getLastConnexion (Integer id, Integer procedencia);
 

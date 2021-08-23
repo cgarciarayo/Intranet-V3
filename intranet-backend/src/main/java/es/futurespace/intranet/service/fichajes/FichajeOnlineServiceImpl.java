@@ -2,6 +2,9 @@ package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
+import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
+import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -19,6 +22,8 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 /**
  * Esta clase contiene los métodos para la gestión de las operaciones relacionadas con los fichajes
  * online. Implementa la interfaz FichajeOnlineService.
@@ -30,37 +35,95 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private static final Logger log = FsLogManager.getLogger(FichajeOnlineServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    @Autowired
-    private AcFichajesRepository acFichajesRepository;
+    private final AcFichajesRepository acFichajesRepository;
+
+    private final AcHorasTotalesRepository acHorasTotalesRepository;
+
+    private final ConsultaFichajesExcelView consultaFichajesExcelView;
 
     @Autowired
-    private AcHorasTotalesRepository acHorasTotalesRepository;
+    public FichajeOnlineServiceImpl (AcFichajesRepository acFichajesRepository,
+                                     AcHorasTotalesRepository acHorasTotalesRepository,
+                                     ConsultaFichajesExcelView consultaFichajesExcelView){
+        this.acFichajesRepository = acFichajesRepository;
+        this.acHorasTotalesRepository= acHorasTotalesRepository;
+        this.consultaFichajesExcelView = consultaFichajesExcelView;
+    }
 
-    @Autowired
-    private ConsultaFichajesExcelView consultaFichajesExcelView;
 
 
     /**
-     * Método para dar de alta un nuevo fichaje
+     * Método para dar de alta una fichaje de cualquiera de los 3 tipos (conexión, desconexión y pausa)
+     * @param empleado que está haciendo el fichaje
+     * @param connectionType tipo de fichaje
      * @return el accessFichaje que se da de alta
+     * @throws IntranetException cuando se intenta hacer un fichaje con el mismo estado que el del último registro
      */
+    public AcFichajes setNewFichajeOnline (EmEmpleados empleado, String connectionType) throws IntranetException{
+        AcFichajes acFichajes = new AcFichajes();
 
-    public AcFichajes createFichaje (AcFichajes acFichajes)throws IntranetException{
+        acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+        acFichajes.setTarjeta(empleado.getTarjeta());
+        acFichajes.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
+
+        switch (connectionType){
+            case CONNECT_CHECK_OUT:
+                acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
+                break;
+            case DISCONNECT_CHECK_OUT:
+                acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
+                break;
+            case PAUSE_CHECK_OUT:
+                acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
+                break;
+            default:
+                log.error("Unrecognized check out type");
+                throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
+        }
 
         java.util.Date date = new java.util.Date();
 
         acFichajes.setHoraFichaje(date);
 
         try{
-            acFichajesRepository.save(acFichajes);
+            AcFichajes lastAcFichaje = acFichajesRepository.getLastAcFichajesByidCiaEmpeladoAndidProcedencia(
+                    empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+            //Si el último fichaje también es de conexión, se considera que ha habido un error, no se pueden realizar
+            //2 conexiones consecutivas
+            if(connectionType == CONNECT_CHECK_OUT &&
+                    lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje())
+            {
+                log.error("[{}] Employee with idCia:{} is already connected",
+                        empleado, empleado.getIdCiaEmpleado());
+                throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
+
+            }else if (connectionType == DISCONNECT_CHECK_OUT &&
+                    lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje())
+            {
+                log.error("[{}] Employee with idCia:{} is already disconnected",
+                        empleado, empleado.getIdCiaEmpleado());
+                throw new IntranetException(ErroresEnum.ALREADY_DISCONNECTED_ERROR);
+
+            }else if (connectionType == PAUSE_CHECK_OUT &&
+                    lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje())
+            {
+                log.error("[{}] Employee with idCia:{} is already paused",
+                        empleado, empleado.getIdCiaEmpleado());
+                throw new IntranetException(ErroresEnum.ALREADY_PAUSED_ERROR);
+
+            } else{
+                acFichajesRepository.save(acFichajes);
+            }
         }catch (Exception e){
-            log.error("[{}] {}", e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}]", Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, empleado,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, empleado,Utilities.printStackTrace(e));
             throw e;
         }
 
         return acFichajes;
     }
+
+
 
     /**
      * Método para obtener la ultima conexion del empleado
@@ -72,19 +135,15 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getLastConnexion", userLoggedIn);
 
-        AcFichajes acFichajes = new AcFichajes();
         try{
-            List<AcFichajes> acFichajesList;
-            acFichajesList = acFichajesRepository.getUltimaConexion(id, idProcedencia);
-            if(!acFichajesList.isEmpty()){
-                acFichajes = acFichajesList.get(0);
-            }
+
+            return acFichajesRepository.getLastAcFichajesByidCiaEmpeladoAndidProcedencia(id, idProcedencia);
+
         }catch (Exception e){
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-        return acFichajes;
     }
 
     /**

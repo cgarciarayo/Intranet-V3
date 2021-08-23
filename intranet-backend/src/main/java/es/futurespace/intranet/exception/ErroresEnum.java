@@ -298,9 +298,11 @@ public enum ErroresEnum {
     REPEATED_EMPLOYEES_IDS("1811", "Repeated ids in the given list"),
     INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date"),
     INVALID_SERCH_PARAMETERS("1813", "Some of the search parameters are null"),
-    INIT_DATE_AFTER_FINAL("1814", "Intial date is after final date");
-
-
+    INIT_DATE_AFTER_FINAL("1814", "Intial date is after final date"),
+    ALREADY_CONNECTED_ERROR("1815","The user is trying to clock in to change his status to connected, but he is already connected"),
+    ALREADY_DISCONNECTED_ERROR("1816","The user is trying to clock in to change his status to disconnected, but he is already disconnected"),
+    ALREADY_PAUSED_ERROR("1817","The user is trying to clock in to change his status to paused, but he is already paused"),
+    CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type");
 
     private final String code;
     private final String value;
