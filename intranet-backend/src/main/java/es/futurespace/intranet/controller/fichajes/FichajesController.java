@@ -43,7 +43,7 @@ public class FichajesController {
      * @param tipoFichaje indica si el fichaje es de conexión, pausa o desconexión. En Constants.java estan definidos
      *                    los 3 valores posibles (son strings): CONNECT_CHECK_OUT, PAUSE_CHECK_OUT y
      *                    DISCONNECT_CHECK_OUT.
-     * @return ResponseEntity with status 200 (Created) si el proceso se completa correctamente,
+     * @return ResponseEntity with status 200 (Ok) si el proceso se completa correctamente,
      *         ResponseEntity with status 400 (Bad Request) si hay un error en el ServiceImpl, como por ejemplo que se
      *                                                      intente poner un usuario en estado conectado cuando ya lo está
      *         ResponseEntity with status 500 (Internal Server Error)  si ocurre un error inesperado
@@ -52,13 +52,14 @@ public class FichajesController {
 
     @GetMapping(value = "/fichajeOnline/fichaje{tipoFichaje}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> nuevoRegistroConexion (@PathVariable String tipoFichaje)throws IntranetException{
-        log.info("[{}] - nuevo {}", RequestMethod.GET,tipoFichaje);
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+    public ResponseEntity<AcFichajes> nuevoRegistroConexion (@PathVariable String tipoFichaje)throws IntranetException{
 
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
+
+        log.info("[{}] - new AcFichajes register of type: {}", userLoggedIn,tipoFichaje);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -69,8 +70,7 @@ public class FichajesController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            fichajeOnlineService.setNewFichajeOnline(empleadoLogueado, tipoFichaje);
-            return  new ResponseEntity<>(HttpStatus.OK);
+            return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(empleadoLogueado, tipoFichaje),httpStatus);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
@@ -85,36 +85,45 @@ public class FichajesController {
 
     /**
      * GET  /fichajesOnline/estadoConexion :Comprueba la conexion actual del empleado
-     * @return ResponseEntity with status 200 (Correcto)
+     * @return ResponseEntity with status 200 (OK)
      *         ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
      */
 
 
     @GetMapping(value = "/fichajesOnline/estadoConexion",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public ResponseEntity<Integer> estadoConexionOnline () {
+    public ResponseEntity<AcFichajes> estadoConexionOnline () throws IntranetException{
 
-        log.info("[{}] - Consulta estado conexion", RequestMethod.GET);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info("[{}] - query last check out", userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
 
         AcFichajes ultimoFichaje;
 
         int idProcedencia = 0;
-        int tipoConexion;
 
-        ultimoFichaje = fichajeOnlineService.getLastConnexion(SecurityUtils.getCurrentUserUidCia(), idProcedencia);
-
-        if(ultimoFichaje.getIdFichaje()== 0){
-            log.info("No existe fichaje anterior, primera conexion");
-            tipoConexion = 1;
-
-        }else{
-            tipoConexion = ultimoFichaje.getAcTipoFichaje().getTipoFichaje();
+        try {
+            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
+            if(empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado()== null ){
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            ultimoFichaje = fichajeOnlineService.getLastConnexion(empleadoLogueado, idProcedencia);
+            return new ResponseEntity<>(ultimoFichaje,httpStatus);
+        }catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(RESPONSE, httpStatus);
         }
-        log.info("Ultima conexion {}", tipoConexion);
-
-        return new ResponseEntity<>(tipoConexion,httpStatus);
 
     }
 

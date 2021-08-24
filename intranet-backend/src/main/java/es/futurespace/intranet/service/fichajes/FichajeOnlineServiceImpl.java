@@ -61,6 +61,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
     public AcFichajes setNewFichajeOnline (EmEmpleados empleado, String connectionType) throws IntranetException {
         AcFichajes acFichajes = new AcFichajes();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
         acFichajes.setTarjeta(empleado.getTarjeta());
@@ -90,21 +91,21 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje())
             {
                 log.error("[{}] Employee with idCia:{} is already connected",
-                        empleado, empleado.getIdCiaEmpleado());
+                        userLoggedIn , empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
 
             }else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes())  &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje())
             {
                 log.error("[{}] Employee with idCia:{} is already disconnected",
-                        empleado, empleado.getIdCiaEmpleado());
+                        userLoggedIn , empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_DISCONNECTED_ERROR);
 
             }else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())  &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje())
             {
                 log.error("[{}] Employee with idCia:{} is already paused",
-                        empleado, empleado.getIdCiaEmpleado());
+                        userLoggedIn , empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_PAUSED_ERROR);
 
             } else{
@@ -123,21 +124,29 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     /**
      * Método para obtener la ultima conexion del empleado
+     * @param empleado empleado del que se quieren obtener los datos
      * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
      */
 
-    public AcFichajes getLastConnexion(Integer id, Integer idProcedencia){
-
+    public AcFichajes getLastConnexion(EmEmpleados empleado, Integer idProcedencia){
+        AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getLastConnexion", userLoggedIn);
-
+        log.info("[{}] Getting last check out of employee with idCia: {}"
+                , userLoggedIn, empleado.getIdCiaEmpleado());
         try{
+            lastFichaje = acFichajesRepository.getLastAcFichajesByidCiaEmpeladoAndidProcedencia(empleado.getIdCiaEmpleado(),
+                    idProcedencia);
+            if (lastFichaje == null){
+                String user = empleado.getEmail();
+                user = user.substring(0,empleado.getEmail().indexOf('@'));
+                log.info("[{}] - No previous check out, first connection",user);
+            }
 
-            return acFichajesRepository.getLastAcFichajesByidCiaEmpeladoAndidProcedencia(id, idProcedencia);
+            return lastFichaje;
 
         }catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -163,8 +172,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 horaConexion = fichajesList.get(0).getHoraFichaje();
             }
         }catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return horaConexion;
@@ -191,8 +200,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 horaConexion = fichajesList.get(0).getHoraFichaje();
             }
         }catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return horaConexion;
@@ -241,8 +250,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 }
             }
         }catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return fichajesPausa;
