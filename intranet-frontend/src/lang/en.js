@@ -536,6 +536,10 @@ const messages = {
     e1812:'Intial date is after actual date',
     e1813:'Some of the search parameters are null',
     e1814:'Initial date is after the final date',
+    e1815:'It is not possible to change the status of the check out to connected because it is already connected',
+    e1816:'It is not possible to change the status of the check out to disconnected because it is already disconnected',
+    e1817:'It is not possible to change the status of the check out to paused because it is already paused',
+    e1818:'Unrecognized check out type',
 }
 
 export default messages

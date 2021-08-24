@@ -4,19 +4,15 @@ Modal para realizar el fichaje Online incluido en el Navbar mediante el icono de
 
 ## Basic use
 
-Cuando realizamos click en el icono con forma de reloj situado en el Navbar, salta un modal
-para realizar el fichaje. Si el usuario no está conectado, el reloj se mostrara en rojo y si 
-el usuario se ha conectado, cambiara a verde. 
-Según el estado de la conexion el modal se mostrará de una forma u otra. 
-Si el usuario está desconectado, nos aparecerá un botón para realizar la conexion, si por el
-contrario el usuario está conectado, se mostrara la hora de la última conexion, el tiempo
-transcurrido desde ahi hasta el momento actual y el botón de pausar o desconectar. Si pausamos
-nos aparecerá un nuevo modal, con la hora de la pausa y el tiempo transcurrido. 
-Además aparecerá el historial de pausa, de las pausas que ha generado el empleado en la jornada.
-
-Si volvemos a conectar aparecerá el modal de conectado y sino el de desconectado.
-
-El color del reloj en pausa, se mostrará en naranja.
+Cuando realizamos click en el icono con forma de reloj situado en el Dasboard, salta un modal
+para realizar el fichaje. Si el usuario no está conectado el reloj se mostrara en rojo, si 
+el usuario está conectado se muestra en verde y si se ha pausado la conexión se muestra en naranja. 
+Según el estado de la conexión el modal se mostrará de una forma u otra. 
+Si el usuario está desconectado, nos aparecerá un botón para realizar la conexión y otro para cancelar y no hacer nada.
+Si el usuario está conectado, se mostrara la hora de la última conexión, el tiempo transcurrido desde ahi hasta el 
+momento actual y los botones de pausar o desconectar. 
+Si está pausado aparecerá la hora de la pausa, el tiempo transcurrido, un botón para volver a conectar y aparecerá una 
+tabla con el de las pausas que ha generado el empleado en la jornada actual.
 
 
 ## Atributes
@@ -27,6 +23,13 @@ El color del reloj en pausa, se mostrará en naranja.
 | estadoFichaje | Elemento que determina el estado del fichaje tanto dialog como icono del navbar| boolean | true/false | false
 | horaFichaje | Elemento que muestra la hora de la ultima conexion del empleado | String | String | null
 | horaPausa |Elemento que muestra la hora de la ultima pausa del empleado | String | String | null
+| tiempoConexion | Variable que guarda el tiempo desde que se hizo la conexión hasta el momento actual | Date | Date | Fecha y hora actual
+| tiempoPausa | Variable que guarda el tiempo transcurrido desde que se hizo una pausa hasta el momento actual | Date | Date| Fecha y hora actual
+| intervalosPausa| Lista que almacena los intervalos de tiempo en los que se ha hecho una pausa en esta jornada | Array | Diccionario con una lista con las fechas de inicio y una lista con las fechas fin | []
+| intervalosPausaInicio| Lista que almacena las horas en las que se inicia una pausa| Array | Date | []
+| intervalosPausaFin | Lista que almacena las horas en las que se termina una pausa| Array | Date | []
+| listaVacia | Booleano para indicar a la tabla con el registro de pausas que se muestre o no. Se muestra solo cuando hay datos sobre los tiempos de pausa| Boolean | true/false | false
+| par | Como los datos de las pausas vienen de back con las horas de inicio y fin alternadas, se usa esta variable booleana como variable auxiliar para saber si la hora es de inicio o fin | Boolean| true/false | false,
 
 
 ## Methods
@@ -45,7 +48,9 @@ El color del reloj en pausa, se mostrará en naranja.
 | tiempoTranscurrido | Método que invoca al servicio para obtener el tiempo de conexion transcurrido | vacío
 | getTiemposPausa | Método que devuelve el historial de pausas del empleado en la jornada | vacio 
 | poolData | Método que genera la actualización de los tiempos transcurridos cada segundo | vacio
-
+| getEstadoFichaje | Método que obtiene el código del estado actual del fichaje | vacío
+| getHoraFichaje | Método pará obtener la hora de la última conexión realizada | vacío
+| getHoraPausa | Método pará obtener la hora de la última pausa realizada | vacío
 ## Computed
 | Computed Name | Description | Parameters |
 | ----------:| :------------| ---------:| 

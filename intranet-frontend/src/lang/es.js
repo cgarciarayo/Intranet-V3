@@ -559,6 +559,10 @@ const messages = {
     e1812:'Fecha inicial es posterior a la actual',
     e1813:'Alguno de los parámetros de búsqueda son nulos',
     e1814:'Fecha inicial es posterior a la final',
+    e1815:'No se puede cambiar el estado del fichaje a conectado porque ya está conectado',
+    e1816:'No se puede cambiar el estado del fichaje a desconectado porque ya está desconectado',
+    e1817:'No se puede cambiar el estado del fichaje a pausa porque ya está en pausa',
+    e1818:'Tipo de fichaje no reconocido',
 
 }
 
