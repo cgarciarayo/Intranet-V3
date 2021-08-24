@@ -225,8 +225,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         // Buscamos primero si esa fecha tiene alguna jornada especial
         for(int i=0; i<calendariosList.size() && !find; i++){
             calendarioAux = calendariosList.get(i);
-            if(calendarioAux.getFechaInicio().getTime() <= date.getTime()
-                    && calendarioAux.getFechaFin().getTime() >= date.getTime()){
+            if(calendarioAux.getFechaCalendario() == date){
                 find = true;
                 jornadaAux = calendarioAux.getTipoJornada();
             }
@@ -236,13 +235,13 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         if(!find || jornadaAux == null){
             jornadaAux = findWorkdayType(idOficina, date.toLocalDate().getYear(), NOMBRE_JORNADA_NORMAL);
         }
-        return find ? jornadaAux : null;
+        return jornadaAux;
     }
 
     /**
      * Devuelve los datos de vacaciones del calendario correspondientes al año especificado
      * @param year Año del que se quiere consultar los datos de vacaciones del calendario
-     * @return CaCalendariosVacaciones
+     * @return CaCalendariosVacaciones o null si no existe calendario vacaciones para ese año
      */
     public CaCalendariosVacaciones findVacationCalendarByYear(Integer year) {
         return year != null ? calendarioVacacionesMap.get(year) : null;

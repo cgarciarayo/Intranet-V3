@@ -15,11 +15,8 @@ public class CaCalendarios {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCalendario;
 
-    @Column(name = "fechaInicio", nullable = false)
-    private java.sql.Date fechaInicio;
-
-    @Column(name = "fechaFin", nullable = false)
-    private java.sql.Date fechaFin;
+    @Column(name = "fechaCalendario", nullable = false)
+    private java.sql.Date fechaCalendario;
 
     @Column(name = "idTipoJornada", nullable = false)
     private Integer idTipoJornada;
@@ -61,20 +58,12 @@ public class CaCalendarios {
         this.idCalendario = idCalendario;
     }
 
-    public Date getFechaInicio() {
-        return fechaInicio;
+    public Date getFechaCalendario() {
+        return fechaCalendario;
     }
 
-    public void setFechaInicio(Date fechaInicio) {
-        this.fechaInicio = fechaInicio;
-    }
-
-    public Date getFechaFin() {
-        return fechaFin;
-    }
-
-    public void setFechaFin(Date fechaFin) {
-        this.fechaFin = fechaFin;
+    public void setFechaCalendario(Date fechaCalendario) {
+        this.fechaCalendario = fechaCalendario;
     }
 
     public Integer getIdTipoJornada() {
@@ -138,20 +127,19 @@ public class CaCalendarios {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CaCalendarios that = (CaCalendarios) o;
-        return idCalendario.equals(that.idCalendario) && fechaInicio.equals(that.fechaInicio) && fechaFin.equals(that.fechaFin) && idTipoJornada.equals(that.idTipoJornada) && tipoJornada.equals(that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaBaja, that.fechaBaja) && Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
+        return idCalendario.equals(that.idCalendario) && fechaCalendario.equals(that.fechaCalendario) && idTipoJornada.equals(that.idTipoJornada) && tipoJornada.equals(that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaBaja, that.fechaBaja) && Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idCalendario, fechaInicio, fechaFin, idTipoJornada, tipoJornada, idTipoDia, tipoDia, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
+        return Objects.hash(idCalendario, fechaCalendario, idTipoJornada, tipoJornada, idTipoDia, tipoDia, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
     }
 
     @Override
     public String toString() {
         return "CaCalendarios{" +
                 "idCalendario=" + idCalendario +
-                ", fechaInicio=" + fechaInicio +
-                ", fechaFin=" + fechaFin +
+                ", fechaCalendario=" + fechaCalendario +
                 ", tipoJornada=" + tipoJornada +
                 ", tipoDia=" + tipoDia +
                 ", fechaAlta=" + fechaAlta +

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.dto.calendario.TiposJornadaDatosVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -249,7 +250,7 @@ public class CalendarioController {
         HttpStatus httpStatus= HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Updating vacation days and expiration date types hours", userLogin, RequestMethod.PUT);
+            log.info("[{}] {} - Updating vacation days and expiration date", userLogin, RequestMethod.PUT);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -260,6 +261,61 @@ public class CalendarioController {
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME_CALENDARIO_VACACIONES,
                             String.valueOf(result.getIdCalendarioVacaciones())))
+                    .body(result);
+        }
+        catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
+    @ResponseBody
+    @PutMapping(value = "/calendario/formulario",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<TiposJornadaDatosVacacionesDTO> updateWorkdayTypesAndVacationData(@RequestBody TiposJornadaDatosVacacionesDTO dto){
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try {
+            log.info("[{}] {} - Updating vacation days and workday hours", userLogin, RequestMethod.PUT);
+
+            /* Check current user */
+            validateUserLogin(userLogin);
+
+            TiposJornadaDatosVacacionesDTO result = new TiposJornadaDatosVacacionesDTO();
+            List<CaTiposJornadas> tiposJornadasList = dto.getTiposJornadasList();
+            CaCalendariosVacaciones datosVacaciones = dto.getDatosVacaciones();
+
+            /* Actualizamos los tipos de jornada */
+            List<CaTiposJornadas> tiposJornadasActualizadasList = new ArrayList<>();
+            for(CaTiposJornadas tipoJornada : tiposJornadasList){
+                tiposJornadasActualizadasList.add(calendarioService.saveOrUpdateWorkdayType(tipoJornada));
+            }
+
+            /* Actualizamos datos de vacaciones */
+            CaCalendariosVacaciones datosVacacionesActualizados = calendarioService.saveOrUpdateVacationData(datosVacaciones);
+
+            /* Generamos DTO de respuesta */
+            result.setDatosVacaciones(datosVacacionesActualizados);
+            result.setTiposJornadasList(tiposJornadasActualizadasList);
+
+            return ResponseEntity.created(new URI(URI_BASE + result.hashCode()))
+                    .headers(HeaderUtil.createEntityUpdateAlert(
+                            ENTITY_NAME_CALENDARIO_VACACIONES + '-' + ENTITY_NAME_TIPOS_JORNADAS,
+                            String.valueOf(result.hashCode())))
                     .body(result);
         }
         catch (IntranetException e){

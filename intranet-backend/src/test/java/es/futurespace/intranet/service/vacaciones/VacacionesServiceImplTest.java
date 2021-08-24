@@ -1,14 +1,10 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
-import es.futurespace.intranet.entity.mantenimiento.calendario.CtTiposDia;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -31,7 +27,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 
 import javax.mail.MessagingException;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 import java.sql.Date;
@@ -46,10 +41,6 @@ import static org.mockito.Mockito.when;
 @PrepareForTest({SecurityUtils.class, EmEmpleados.class, AuthoritiesConstants.class})
 public class VacacionesServiceImplTest {
 
-    @Mock
-    private ProyectoRepository proyectoRepository;
-
-    /////////////////////////////////////////////////
     @Mock
     Environment env;
     @Mock
@@ -91,7 +82,6 @@ public class VacacionesServiceImplTest {
     // en cualquier época
     private final Map<Integer,List<LocalDate>> semanasDiasMap = new HashMap<>();
 
-    private final List<CaCalendarios> calendario = new ArrayList<>();
     private final CaCalendariosVacaciones calendarioVacaciones = new CaCalendariosVacaciones();
     private EmEmpleados empleadoTest;
     @Before
@@ -153,16 +143,6 @@ public class VacacionesServiceImplTest {
     private void initTestCalendar(){
 
         LocalDate start = FECHA_INICIO_CALENDARIO;
-        CaTiposJornadas jornadaTest = new CaTiposJornadas();
-        jornadaTest.setNombre("JORNADA TEST");
-        jornadaTest.setIdOficina(1);
-        jornadaTest.setPeriodoAplicacion(LocalDate.now().getYear());
-        jornadaTest.setHoras(BigDecimal.valueOf(8));
-        jornadaTest.setIdTipoJornada(0);
-
-        CtTiposDia diaEspecialTest = new CtTiposDia();
-        diaEspecialTest.setNombre("DIA ESPECIAL TEST");
-        diaEspecialTest.setIdTipoDia(0);
 
         // Creamos matriz para el calendario de pruebas
         for(int i=0; i<SEMANAS_CALENDARIO; i++){
@@ -171,53 +151,6 @@ public class VacacionesServiceImplTest {
                     .collect(Collectors.toList()));
 
             start = start.plusWeeks(1);
-        }
-
-        // Creamos calendario de pruebas con las fechas contenidas en la matriz (jornadas)
-        for(int i = 0; i< semanasDiasMap.size(); i++){
-            CaCalendarios calendario = new CaCalendarios();
-            calendario.setFechaInicio(Date.valueOf(semanasDiasMap.get(i).get(0)));
-            calendario.setFechaFin(Date.valueOf(semanasDiasMap.get(i).get(6)));
-            calendario.setTipoJornada(jornadaTest);
-            this.calendario.add(calendario);
-        }
-
-        // Creamos dias especiales
-        for(int i=0; i<5;i++){
-            CaCalendarios calendario = new CaCalendarios();
-            switch (i){
-                case 0:
-                    calendario.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(2)));
-                    calendario.setFechaFin(calendario.getFechaInicio());
-                    calendario.setTipoJornada(jornadaTest);
-                    calendario.setTipoDia(diaEspecialTest);
-                    break;
-                case 1:
-                    calendario.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(3)));
-                    calendario.setFechaFin(calendario.getFechaInicio());
-                    calendario.setTipoJornada(jornadaTest);
-                    calendario.setTipoDia(diaEspecialTest);
-                    break;
-                case 2:
-                    calendario.setFechaInicio(Date.valueOf(semanasDiasMap.get(3).get(3)));
-                    calendario.setFechaFin(calendario.getFechaInicio());
-                    calendario.setTipoJornada(jornadaTest);
-                    calendario.setTipoDia(diaEspecialTest);
-                    break;
-                case 3:
-                    calendario.setFechaInicio(Date.valueOf(semanasDiasMap.get(3).get(4)));
-                    calendario.setFechaFin(calendario.getFechaInicio());
-                    calendario.setTipoJornada(jornadaTest);
-                    calendario.setTipoDia(diaEspecialTest);
-                    break;
-                case 4:
-                    calendario.setFechaInicio(Date.valueOf(semanasDiasMap.get(4).get(3)));
-                    calendario.setFechaFin(calendario.getFechaInicio());
-                    calendario.setTipoJornada(jornadaTest);
-                    calendario.setTipoDia(diaEspecialTest);
-                    break;
-            }
-            this.calendario.add(calendario);
         }
 
         calendarioVacaciones.setFechaCaducidad(Date.valueOf(semanasDiasMap.get(5).get(0)));
