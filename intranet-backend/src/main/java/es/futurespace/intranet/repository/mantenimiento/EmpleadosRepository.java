@@ -274,5 +274,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query(value = "SELECT e FROM EmEmpleados e WHERE e.tarjeta = :tarjeta AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >=current_date)")
   List<EmEmpleados> findEmpleadoByTarjeta(@Param("tarjeta") String tarjeta);
 
+  //Obtiene una lista de empleados activos con tarjeta de empleado en el momento de la consulta
+  @Query("SELECT e FROM EmEmpleados e WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE AND e.tarjeta IS NOT NULL)")
+  List<EmEmpleados> getAllActiveEmployeesWithCard();
 
 }
