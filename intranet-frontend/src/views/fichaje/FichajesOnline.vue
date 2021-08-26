@@ -137,7 +137,7 @@ export default {
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
             this.refresh()
-            gestionarAvisos('success', this.$t('lCheckOutCompleted'), this.$t('lCheckOutConnectOk'))
+            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'))
           })
             .catch((error) => {
               gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -148,7 +148,7 @@ export default {
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
             this.refresh()
-            gestionarAvisos('success', this.$t('lCheckOutCompleted'), this.$t('lCheckOutDisconnectOk'))
+            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInDisconnectOk'))
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -160,7 +160,7 @@ export default {
           .then(() => {
             this.refresh()
             this.getTiemposPausa()
-            gestionarAvisos('success', this.$t('lCheckOutCompleted'), this.$t('lCheckOutPauseOk'))
+            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInPauseOk'))
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),

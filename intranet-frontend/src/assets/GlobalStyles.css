@@ -7,9 +7,25 @@
     --text-button-cancel:#026fc1;
     --error-button-mouse-over:#f29ea5;
     --error-button-normal:#dc3545;
-
+    --success-button-mouse-over: #99ea9b;
+    --warning-button-mouse-over: #f8bc72;
 }
 
+/*@font-face {*/
+/*    font-family: Montserrat-Regular;*/
+/*    src: url("./fonts/Montserrat/Montserrat-Regular.ttf");*/
+/*    font-style: normal;*/
+/*}*/
+
+/*@font-face {*/
+/*    font-family: Montserrat-Medium;*/
+/*    src: url("./fonts/Montserrat/Montserrat-Medium.ttf");*/
+/*    font-style: normal;*/
+/*}*/
+
+/*.v-application{*/
+/*    !*font-family: Montserrat-Medium,sans-serif;*!*/
+/*}*/
 /*Style for normal button*/
 /*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
 /*The normal style is affected by default settings that have priority, among other things, here you can not select the
@@ -46,6 +62,24 @@ status*/
     background: var(--error-button-mouse-over) !important;
 }
 
+/*Style for success button*/
+.v-application .success{
+    color: var(--text-button-white) !important;
+}
+.v-application .success:hover{
+    color: var(--text-button-white) !important;
+    background: var(--success-button-mouse-over) !important;
+}
+
+/*Style for warning button*/
+.v-application .warning{
+    color: var(--text-button-white) !important;
+}
+.v-application .warning:hover{
+    color: var(--text-button-white) !important;
+    background: var(--warning-button-mouse-over) !important;
+}
+
 /*Styles for delete and leave confirmation messages*/
 #swal2-title {
     font-family: 'Roboto', sans-serif !important;
@@ -55,31 +89,36 @@ status*/
 
 #swal2-content{
     font-family: 'Roboto', sans-serif !important;
-    font-size: 14px !important;
+    font-size: 16px !important;
 }
 
+/*Style for confirm buttons in swals. This is the default style*/
 button.swal2-confirm{
     color: var(--text-button-white);
     background: var(--blue-primary);
+    font-size: 0.875rem !important;
 
 }
 button.swal2-confirm:hover{
     color: var(--text-button-white);
     background: var(--blue-mouse-over);
+    font-size: 0.875rem !important;
 }
 /*This is to prevent the button from highlighting if it is in the focus state.*/
 button.swal2-confirm:focus{
     box-shadow: none !important;
+    font-size: 0.875rem !important;
 }
-
+/*Style for cancel buttons in swals*/
 button.swal2-cancel:enabled{
     color: var(--text-button-cancel) !important;
     background-color: transparent !important;
     border-color: var(--blue-primary) !important;
     border-style: solid;
     border-width: 1px 1px 1px 1px;
-    width: 143px;
-    height: 43px;
+    width: 7.8rem;
+    height: 2.42rem;
+    font-size: 0.875rem !important;
 }
 
 button.swal2-cancel:hover{
@@ -88,27 +127,40 @@ button.swal2-cancel:hover{
     border-color: var(--blue-mouse-over) !important;
     border-style: solid;
     border-width: 1px 1px 1px 1px;
-    width: 143px;
-    height: 43px;
+    width: 7.8rem;
+    height: 2.42rem;
+    font-size: 0.875rem !important;
 }
 button.swal2-cancel:focus{
     box-shadow: none !important;
+    font-size: 0.875rem !important;
 }
 
-
+/*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
 .button-accept{
     color: var(--text-button-white) !important;
     background: var(--error-button-normal) !important;
-    width: 143px;
-    height: 43px;
+    font-size: 0.875rem !important;
+    width: 7.8rem;
+    height: 2.42rem;
 }
 .button-accept:hover{
     color: var(--text-button-white) !important;
     background: var(--error-button-mouse-over) !important;
-    width: 143px;
-    height: 43px;
+    font-size: 0.875rem !important;
+    width: 7.8rem;
+    height: 2.42rem;
 
 }
 .button-accept:focus{
     box-shadow: none !important;
+    font-size: 0.875rem !important;
+}
+
+/*Style for close button (blade) of FichajeOnline dialog*/
+.button-close-dialog{
+
+}
+.button-close-dialog:hover{
+    color: var(--blue-primary) !important;
 }

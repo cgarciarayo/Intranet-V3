@@ -52,7 +52,7 @@ public class FichajesController {
 
     @GetMapping(value = "/fichajeOnline/fichaje{tipoFichaje}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AcFichajes> nuevoRegistroConexion (@PathVariable String tipoFichaje)throws IntranetException{
+    public ResponseEntity<AcFichajes> newAcFichajesRegister (@PathVariable String tipoFichaje)throws IntranetException{
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
@@ -93,7 +93,7 @@ public class FichajesController {
 
     @GetMapping(value = "/fichajesOnline/estadoConexion",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AcFichajes> estadoConexionOnline () throws IntranetException{
+    public ResponseEntity<AcFichajes> checkConnectionState () throws IntranetException{
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -163,7 +163,7 @@ public class FichajesController {
     @GetMapping(value = "/fichajesOnline/ultimoFichajePorTipo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<AcFichajes> lastCheckOutByType (@RequestParam Integer connectionType) throws IntranetException{
+    public ResponseEntity<AcFichajes> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         if (userLoggedIn == null) {
