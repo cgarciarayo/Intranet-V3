@@ -303,7 +303,9 @@ public enum ErroresEnum {
     ALREADY_DISCONNECTED_ERROR("1816","The user is trying to clock in to change his status to disconnected, but he is already disconnected"),
     ALREADY_PAUSED_ERROR("1817","The user is trying to clock in to change his status to paused, but he is already paused"),
     CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type"),
-    NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters");
+    NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters"),
+    ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
+    USER_NOT_FOUND("1821", "User not found");
 
     private final String code;
     private final String value;

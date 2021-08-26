@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
+import com.sun.xml.bind.v2.TODO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
@@ -27,8 +28,8 @@ public class FichajesCron {
     private static final String INCONGRUENTE = "Incongruente";
     private static final String NO_VALIDO = "No Valido";
 
-    @Autowired
-    private GestionSinronizacionTarjetas gestionSincronizacionTarjetas;
+ /*   @Autowired
+    private GestionSinronizacionTarjetas gestionSincronizacionTarjetas;*/
 
     @Autowired
     private AcFichajesRepository acFichajesRepository;
@@ -113,9 +114,9 @@ public class FichajesCron {
         getDatosSincronizacionBatch(OrigenRaspBerry.OFICINA_MADRID);
     }
 
-
+    //TODO Revisar método sin refactorizar
     public void getDatosSincronizacionBatch(OrigenRaspBerry origenRaspBerry) {
-        /* CODIGO MAGICAMENTE ARREGLADO ASI QUE NO SE TOCA */
+        /* CODIGO MAGICAMENTE ARREGLADO ASI QUE NO SE TOCA *//*
         log.info("Comienza la migracion de fichajes diario de {}", origenRaspBerry.getNombre());
         List<Long> peticionesDiarias = new ArrayList<>();
         // Semanas para traerse del batch, actualmente se trae la totalidad del dato que se establece en el batch
@@ -208,7 +209,7 @@ public class FichajesCron {
 
 
         // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
-        log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");
+        log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");*/
     }
 
     //@Scheduled(cron = "${fichajeCalculoHorasTotal}")

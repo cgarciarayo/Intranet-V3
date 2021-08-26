@@ -1,50 +1,223 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
+import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
+import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.LogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
+import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import javax.crypto.Cipher;
+import javax.crypto.spec.SecretKeySpec;
+import java.math.BigInteger;
+import java.security.Key;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
 @Service
 public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     // Constantes de clase
-    private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
+    private static final Logger log = FsLogManager.getLogger(GestionTarjetasServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String CREATE = "create";
-    private static final String UPDATE = "update";
-    private static final String CONFIRM = "confirm";
+    private static final String ACCESS_CONTROL_MADRID_PROPERTIES = "AccessControll.madrid";
+    private static final String ACCESS_CONTROL_CUENCA_PROPERTIES = "AccessControll.cuenca";
+    private static final String KEY = "Bar12345Bar12345";
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
+    private final EmpleadosService empleadosService;
+
+    private final Environment env;
+    private final RestTemplate restTemplate;
 
     @Autowired
-    public GestionTarjetasServiceImpl (GestionTarjetasRepository gestionTarjetasRepository){
+    public GestionTarjetasServiceImpl(GestionTarjetasRepository gestionTarjetasRepository, EmpleadosService empleadosService, Environment env, RestTemplate restTemplate){
         this.gestionTarjetasRepository = gestionTarjetasRepository;
+        this.empleadosService = empleadosService;
+        this.env = env;
+        this.restTemplate = restTemplate;
+    }
+
+    //
+
+    /**
+     * Método que realiza las llamadas a las raspberrys para traerse los datos de las tarjetas de empleados externos
+     * @return devuelve la lista de tarjetas de todos los empleados
+     * @throws IntranetException excepción que salta si hay un fallo en la conexión con la raspberry
+     * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
+     */
+    public List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException {
+
+        String uri;
+        String params = "{ \"ts\" : "+2032655356L+" }";
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            String paramsMD5=getMd5(params);
+            String intracrypt = encryptSign(paramsMD5);
+            List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
+
+            uri =  env.getProperty(ACCESS_CONTROL_MADRID_PROPERTIES) + "/obtenerTarjetas";
+            ResponseEntity<String> tarjetasMadridResponse = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ "", HttpMethod.POST,new HttpEntity<>(params),String.class);
+            log.info("El codigo de estado de la comunicación con el control de acceso de Madrid ha sido el {}", tarjetasMadridResponse.getStatusCode().value());
+
+            uri =  env.getProperty(ACCESS_CONTROL_CUENCA_PROPERTIES) + "/obtenerTarjetas";
+            ResponseEntity<String> tarjetasCuencaResponse = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ "", HttpMethod.POST,new HttpEntity<>(params),String.class);
+            log.info("El codigo de estado de la comunicación con el control de acceso de Cuenca ha sido el {}", tarjetasCuencaResponse.getStatusCode().value());
+
+            if (tarjetasMadridResponse.getStatusCode().value()== 200 && tarjetasCuencaResponse.getStatusCode().value()== 200){
+                if (tarjetasMadridResponse.getBody()!=null) {
+                    listaTarjetas.addAll(parseJsonToAccessCard(tarjetasMadridResponse.getBody()));
+                }
+                if(tarjetasCuencaResponse.getBody()!=null) {
+                    listaTarjetas.addAll(parseJsonToAccessCard(tarjetasCuencaResponse.getBody()));
+                }
+            }
+            else {
+                log.error("[{}] Fallo de conexión con la Raspberry de control de acceso. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.ACCESS_CONTROL_CONNECTION_ERROR);
+            }
+            return listaTarjetas;
+
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
 
     }
 
-    public List<EmEmpleados> getEmployeeCards (){
+    /**
+     * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la
+     * petición a base de datos para traerse las tarjetas de empleados
+     * @param tarjetasJson datos de tarjetas en formato JSON
+     * @return devuelve la lista de tarjetas que le pasemos convertidas de JSON a objeto java
+     * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
+     * @throws IntranetException excepción que salta si no se encuentr un usuario
+     */
+    private List<TarjetasControlAccesoDTO> parseJsonToAccessCard(String tarjetasJson) throws ParseException, IntranetException {
 
-        List<EmEmpleados> tarjetasEmpleados;
+        List<TarjetasControlAccesoDTO> listaTarjetasControlAcceso = new ArrayList<>();
 
-        try{
-            // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
+        if (tarjetasJson != null) {
+            JSONParser jsonParser = new JSONParser();
+            JSONObject jsonObject = (JSONObject) jsonParser.parse(tarjetasJson);
+            JSONArray arrayTarjetasJson = (JSONArray) jsonObject.get("data");
 
-                tarjetasEmpleados = gestionTarjetasRepository.getAllActiveEmployeesWithCard();
+            int idUsuario;
+            String tarjeta;
 
-                // Obtiene los empleados activos con campos campados desde cualquier otra vista
+            TarjetasControlAccesoDTO tarjetasControlAcceso;
 
-        }catch (Exception e){
-            log.error("Error getting list of employees", e);
-            throw e;
+            EmEmpleados empleado;
+            AcUsuariosExternos usuarioExterno;
+
+            for (Object tarjetaObject : arrayTarjetasJson) {
+                idUsuario = Integer.parseInt(((JSONObject) tarjetaObject).get("id").toString());
+                tarjeta = (String) ((JSONObject) tarjetaObject).get("card");
+
+                empleado = empleadosService.findEmpleadoByIdCia(idUsuario);
+                usuarioExterno = gestionTarjetasRepository.findExternalUserById(idUsuario);
+
+                tarjetasControlAcceso = new TarjetasControlAccesoDTO();
+                if (empleado != null) {
+                    tarjetasControlAcceso.setProcedencia(empleado.getOficina().getNombre());
+                    tarjetasControlAcceso.setDescripcion(empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido());
+                    tarjetasControlAcceso.setTarjetaIntranet(empleado.getTarjeta());
+                    tarjetasControlAcceso.setTipoTarjeta("Empleado");
+                } else if (usuarioExterno != null) {
+                    tarjetasControlAcceso.setProcedencia(usuarioExterno.getProcedencia());
+                    tarjetasControlAcceso.setDescripcion(usuarioExterno.getDescripcion());
+                    tarjetasControlAcceso.setTarjetaIntranet(usuarioExterno.getTarjeta());
+                    tarjetasControlAcceso.setTipoTarjeta(usuarioExterno.getTipo());
+                } else {
+                    log.error("[{}] No se ha encontrado el usuario con id {}. Lanzando {}",
+                            SecurityUtils.getCurrentUserLogin(), idUsuario, IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.USER_NOT_FOUND);
+                }
+
+                tarjetasControlAcceso.setIdUsuario(idUsuario);
+                tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
+
+                listaTarjetasControlAcceso.add(tarjetasControlAcceso);
+            }
         }
-        return tarjetasEmpleados;
+        return listaTarjetasControlAcceso;
+    }
+
+
+    //Hacer cifrado MD5
+    private  String getMd5(String input) {
+        try {
+            // Static getInstance method is called with hashing MD5
+            MessageDigest md = MessageDigest.getInstance("MD5");
+
+            // digest() method is called to calculate message digest
+            //  of an input digest() return array of byte
+            byte[] messageDigest = md.digest(input.getBytes());
+
+            // Convert byte array into signum representation
+            BigInteger no = new BigInteger(1, messageDigest);
+
+            // Convert message digest into hex value
+            String hashtext = no.toString(16);
+            while (hashtext.length() < 32) {
+                hashtext = "0" + hashtext;
+            }
+            return hashtext;
+        }
+        catch(Exception e){
+            errorLog.error(Utilities.printStackTrace(e));
+            return null;
+        }
+    }
+
+
+    /**
+     * Método que realiza el cifrado de texto para la firma y establecer la comunicación
+     * @param text
+     * @return
+     */
+    private String encryptSign(String text) {
+        try {
+            // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
+            text += ":" + new Date().getTime();
+            //generamos el secrretKey a partir de la clave para poder trabajar con ella
+            Key aeskey = new SecretKeySpec(KEY.getBytes(), "AES");
+            //Se establece el algoritmo para el cifrado
+            Cipher cipher = Cipher.getInstance("AES");
+            //Se cifra el texto
+            cipher.init(Cipher.ENCRYPT_MODE, aeskey);
+            //obtiene el texto cifrado lo devuelve en byte
+            byte[] encrypted = cipher.doFinal(text.getBytes());
+            //devolvemos el byte realizando el encode a string para que se pueda tratar en el otro lado de la comunicación.
+            return Base64.encodeBase64String(encrypted);
+        } catch (Exception e) {
+            errorLog.error(Utilities.printStackTrace(e));
+            return null;
+        }
+
     }
 
 }

@@ -14,7 +14,7 @@ import java.util.List;
 public interface GestionTarjetasRepository  extends JpaRepository<AcUsuariosExternos, Integer> {
 
     @Query("SELECT t FROM AcUsuariosExternos t WHERE t.idUsuario = :id")
-     AcUsuariosExternos getTarjetasByIdUsuario(@Param("id") Integer id);
+     AcUsuariosExternos findExternalUserById(@Param("id") Integer id);
 
 
 }

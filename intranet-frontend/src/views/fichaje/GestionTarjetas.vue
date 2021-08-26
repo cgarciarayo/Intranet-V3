@@ -39,7 +39,6 @@
 
           <!-- Carga de dialog para alta de tarjeta-->
 
-
           <template v-slot:top>
             <v-dialog v-model="dialogAlta" persistent max-width="50%">
               <v-form ref="form">
@@ -419,7 +418,12 @@
             </v-dialog>
           </template>
 
-            <!-- Personalización de columna de acciones con los botones de edición y baja -->
+          <!-- template para mostrar empleado con formato [nombre] [primerApellido] [segundoApellido]-->
+          <template v-slot:[`item.nombreCompleto`]="{ item }">
+            {{ item.nombre }} {{ item.primerApellido }} {{ item.segundoApellido }}
+          </template>
+
+          <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -446,6 +450,7 @@
 <script>
 import validations from '@/mixins/validations'
 import {gestionTarjetasService} from "@/services/fichaje/gestionTarjetas.service";
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   name: "GestionTarjetas.vue",
@@ -456,10 +461,10 @@ export default {
       search: '',
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%' },
-        { text: this.$t('lProcedence'), value: 'idOficina', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lProcedence'), value: 'oficina.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lCardAccessControl'), value: 'tarjetaControl', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'right', sortable: false, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'nombreCompleto', align: 'right', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
@@ -516,6 +521,10 @@ export default {
       gestionTarjetasService.retrieveCards()
           .then((response) => {
             this.elements = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
