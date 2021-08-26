@@ -171,8 +171,9 @@ public enum ErroresEnum {
     INVALID_OFFICE("1610", "Invalid office"),
     INVALID_YEAR("1611", "Invalid Year"),
     INVALID_WORKDAY_TYPE("1612", "Invalid Workday Type"),
-    INVALID_EXPIRATION_DATE("1613", "Invalid expiration date"),
-    INVALID_VACATION_DAYS("1614", "Invalid vacation days"),
+    INVALID_DAY_TYPE("1613", "Invalid Day Type"),
+    INVALID_EXPIRATION_DATE("1614", "Invalid expiration date"),
+    INVALID_VACATION_DAYS("1615", "Invalid vacation days"),
 
     //Clientes (1620 - 1629)
     CLIENT_NOT_FOUND("1620", "Client not found"),

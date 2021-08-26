@@ -22,14 +22,6 @@ public interface TiposJornadasRepository extends JpaRepository<CaTiposJornadas, 
     List<CaTiposJornadas> findByIdOfficeAndYear(@Param("idOficina") Integer idOficina,
                                                 @Param("periodoAplicacion") Integer periodoAplicacion);
 
-    // Busca el tipo de jornada correspondientes a la oficina, el año y el nombre de entrada
-    @Query("SELECT ca FROM CaTiposJornadas ca " +
-            "WHERE ca.periodoAplicacion = :periodoAplicacion " +
-            "AND ca.idOficina = :idOficina " +
-            "AND ca.nombre LIKE :nombre")
-    CaTiposJornadas findWorkdayTypesByIdOfficeYearName(@Param("nombre") String nombre,
-                                                       @Param("idOficina") Integer idOficina,
-                                                       @Param("periodoAplicacion") Integer periodoAplicacion);
     // Actualiza las horas de un tipo de jornada determinado por su id
     @Modifying
     @Query("UPDATE CaTiposJornadas ca " +

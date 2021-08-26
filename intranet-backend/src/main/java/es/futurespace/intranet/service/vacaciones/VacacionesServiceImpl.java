@@ -387,6 +387,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             /* Enviar correo de RECORDATORIO*/
             if (tipoOperacion.equals(MAIL_OPTION_REMINDER)) {
 
+                // TODO vfernandez: corregir parametros de llamada
                 boolean urgente = 1 >= calendarioService.getWorkdaysBetweenDates(
                         new java.sql.Date(System.currentTimeMillis()),
                         solicitudVacaciones.getFechaInicio(),

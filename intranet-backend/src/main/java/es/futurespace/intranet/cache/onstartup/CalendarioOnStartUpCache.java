@@ -12,6 +12,7 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -146,7 +147,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
      * Devuelve la lista de objetos de calendario correspondientes a la oficina y el año especificados
      * @param idOficina identificador de la oficina
      * @param year año del calendario
-     * @return List<CaCalendarios>
+     * @return List<CaCalendarios> lista con los elementos de calendario
      */
     public List<CaCalendarios> findCalendarByOfficeAndYear(Integer idOficina, Integer year) {
         List<CaCalendarios> resultList = null;
@@ -170,7 +171,7 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
      * Devuelve la lista de tipos de jornada correspondientes a la oficina y el año especificados
      * @param idOficina identificador de la oficina
      * @param year año del calendario
-     * @return List<CaTiposJornadas>
+     * @return List<CaTiposJornadas> lista con los objetos de tipo jornada
      */
     public List<CaTiposJornadas> findWorkdayTypesByIdOfficeAndYear(Integer idOficina, Integer year) {
         List<CaTiposJornadas> resultList = null;
@@ -195,9 +196,9 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
      * @param idOficina identificador de la oficina
      * @param year año del calendario
      * @param nombreJornada nombre del tipo de jornada
-     * @return CaTiposJornadas
+     * @return CaTiposJornadas o null si no se encuentra
      */
-    public CaTiposJornadas findWorkdayType(Integer idOficina, Integer year, String nombreJornada) {
+    public CaTiposJornadas findWorkdayTypeByIdOfficeYearAndName(Integer idOficina, Integer year, String nombreJornada) {
         List<CaTiposJornadas> auxList = findWorkdayTypesByIdOfficeAndYear(idOficina, year);
         CaTiposJornadas jornadaAux = null;
         boolean find = false;
@@ -214,9 +215,9 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
      * Devuelve el tipo de jornada correspondiente a la oficina y la fecha concreta
      * @param idOficina identificador de la oficina
      * @param date fecha concreta para buscar la jornada de ese dia
-     * @return CaTiposJornadas
+     * @return CaTiposJornadas o null si no se encuentra
      */
-    public CaTiposJornadas findWorkdayType(Integer idOficina, java.sql.Date date) {
+    public CaTiposJornadas findWorkdayTypeOfDate(Integer idOficina, java.sql.Date date) {
         List<CaCalendarios> calendariosList = findCalendarByOfficeAndYear(idOficina, date.toLocalDate().getYear());
 
         CaTiposJornadas jornadaAux = null;
@@ -225,15 +226,15 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
         // Buscamos primero si esa fecha tiene alguna jornada especial
         for(int i=0; i<calendariosList.size() && !find; i++){
             calendarioAux = calendariosList.get(i);
-            if(calendarioAux.getFechaCalendario() == date){
+            if(calendarioAux.getFechaCalendario().toLocalDate().isEqual(date.toLocalDate())){
                 find = true;
                 jornadaAux = calendarioAux.getTipoJornada();
             }
         }
-        // Si no hay jornada especial para esa fecha, entoces sera Jornada Normal
+        // Si no hay jornada especial para esa fecha, entonces sera Jornada Normal
         // Siempre que el registro de jornada normal para ese año este creado
         if(!find || jornadaAux == null){
-            jornadaAux = findWorkdayType(idOficina, date.toLocalDate().getYear(), NOMBRE_JORNADA_NORMAL);
+            jornadaAux = findWorkdayTypeByIdOfficeYearAndName(idOficina, date.toLocalDate().getYear(), NOMBRE_JORNADA_NORMAL);
         }
         return jornadaAux;
     }
@@ -250,17 +251,35 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
     /**
      * Devuelve el tipo de dia correspondiente con el nombre de entrada
      * @param nombre nombre del tipo de dia a buscar
-     * @return CtTiposDia
+     * @return CtTiposDia o null si no existe el tipo dia con el nombre especificado
      */
     public CtTiposDia findDayTypeByName(String nombre) {
         CtTiposDia result = null;
         if(nombre != null){
-            for(int i=0; i<tiposDiaList.size() && result == null; i++){
+            for(int i=0; i<tiposDiaList.size() && result==null; i++){
                 if(tiposDiaList.get(i).getNombre().equals(nombre)){
                     result = tiposDiaList.get(i);
                 }
             }
         }
+        return result;
+    }
+
+    /**
+     * Devuelve el objeto de calendario correspondiente a la oficina y una fecha especifica
+     * @param idOficina identificador de la oficina
+     * @param fechaCalendario fecha concreta del calendario
+     * @return CaCalendarios o null si no se encuentra el objeto calendario
+     */
+    public CaCalendarios findCalendarByOfficeAndDate(Integer idOficina, Date fechaCalendario) {
+        List<CaCalendarios> calendariosList = findCalendarByOfficeAndYear(idOficina, fechaCalendario.toLocalDate().getYear());
+        CaCalendarios result = null;
+        for (int i=0; i<calendariosList.size() && result == null; i++) {
+            if(calendariosList.get(i).getFechaCalendario().toLocalDate().isEqual(fechaCalendario.toLocalDate())){
+                result = calendariosList.get(i);
+            }
+        }
+
         return result;
     }
 

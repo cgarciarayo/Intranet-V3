@@ -127,7 +127,7 @@ public class CaCalendarios {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CaCalendarios that = (CaCalendarios) o;
-        return idCalendario.equals(that.idCalendario) && fechaCalendario.equals(that.fechaCalendario) && idTipoJornada.equals(that.idTipoJornada) && tipoJornada.equals(that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaBaja, that.fechaBaja) && Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
+        return idCalendario.equals(that.idCalendario) && fechaCalendario.equals(that.fechaCalendario) && idTipoJornada.equals(that.idTipoJornada) && Objects.equals(tipoJornada, that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaBaja, that.fechaBaja) && Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
     }
 
     @Override
@@ -140,7 +140,9 @@ public class CaCalendarios {
         return "CaCalendarios{" +
                 "idCalendario=" + idCalendario +
                 ", fechaCalendario=" + fechaCalendario +
+                ", idTipoJornada=" + idTipoJornada +
                 ", tipoJornada=" + tipoJornada +
+                ", idTipoDia=" + idTipoDia +
                 ", tipoDia=" + tipoDia +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +

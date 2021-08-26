@@ -2,12 +2,14 @@ package es.futurespace.intranet.repository.mantenimiento.calendario;
 
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
 
+import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -19,4 +21,12 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
             "AND ca.tipoJornada.idOficina = :idOficina")
     List<CaCalendarios> findByIdOfficeAndYear(@Param("idOficina") Integer idOficina, @Param("periodo") Integer periodo);
 
+    @Modifying
+    @Query("UPDATE CaCalendarios ca " +
+            "SET ca.idTipoDia = :idTipoDia, ca.idTipoJornada = :idTipoJornada, ca.idCiaUsuarioModi = :idCiaUsuarioModi " +
+            "WHERE ca.fechaCalendario = :fechaCalendario")
+    void updateByDate(@Param("fechaCalendario") Date fechaCalendario,
+                               @Param("idTipoDia") Integer idTipoDia,
+                               @Param("idTipoJornada") Integer idTipoJornada,
+                               @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 }

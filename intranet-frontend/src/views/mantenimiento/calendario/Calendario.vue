@@ -200,6 +200,7 @@
                 <v-row>
                   <v-col cols="12">
                     <Calendar
+                        v-show="isCalendarLoaded"
                         :key="calendarKey"
                         :data-source="fetchedCalendarItemsList"
                         :language="$i18n.locale"
@@ -353,6 +354,7 @@ export default {
       this.fetchVacationData(office.id, year)
     },
     fetchCalendar(idOffice, year) {
+      this.isCalendarLoaded = false
       calendarioService.getCalendarByOfficeAndYear(idOffice, year)
           .then(response => {
             this.fetchedCalendarItemsList = response.data
@@ -433,10 +435,11 @@ export default {
     selectDays(event){
       if(!this.$refs.formDaySelector.validate()) return
 
+      let fechaPuntero = new Date(event.startDate !== undefined? event.startDate : event.date)
+      let fechaFin = new Date(event.endDate !== undefined? event.endDate : event.date)
       let selectedItem = {
         idCalendario: null,
-        fechaInicio: event.startDate !== undefined? event.startDate : event.date,
-        fechaFin: event.endDate !== undefined? event.endDate : event.date,
+        fechaCalendario: fechaPuntero,
         tipoJornada: this.selectedTypeOfDay.idNombre === JORNADA_REDUCIDA
                   || this.selectedTypeOfDay.idNombre === JORNADA_INTENSIVA ?
             { periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id, nombre: this.selectedTypeOfDay.idNombre } :
@@ -448,10 +451,23 @@ export default {
       }
 
       // Solo se puede seleccionar un dia como fecha de caducidad
-      if(this.selectedTypeOfDay === this.typesOfDay.fechaCaducidad && this.selectedCalendarItemsList.length !== 0){
+      if(this.selectedTypeOfDay === this.typesOfDay.fechaCaducidad){
         this.selectedCalendarItemsList = []
+        this.datosVacaciones.fechaCaducidad = event.date
       }
-      this.selectedCalendarItemsList.push(selectedItem)
+
+      while (fechaPuntero <= fechaFin){
+        // Solo guardamos fechas que no sean findes y que no esten ya seleccionadas
+        if (!(fechaPuntero.getDay() === 0 || fechaPuntero.getDay() === 6)
+          && !this.selectedCalendarItemsList.find(item =>
+                item.fechaCalendario.setHours(0) === fechaPuntero.setHours(0))){
+
+          selectedItem.fechaCalendario = new Date(fechaPuntero)
+          this.selectedCalendarItemsList.push(Object.assign({},selectedItem))
+        }
+        fechaPuntero.setDate(fechaPuntero.getDate()+1)
+      }
+
       this.calendarKey = this.calendarKey + 1
 
     },
@@ -465,13 +481,19 @@ export default {
       this.deleteCalendar(this.selectedCalendarItemsList)
     },
     validateSaveCalendar(){
-      if(!this.$refs.formDaySelector.validate() || !this.$refs.form.validate()
-          || this.selectedCalendarItemsList.length === 0) return
+      if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0) return
 
-      if(this.selectedTypeOfDay.idNombre === this.typesOfDay.fechaCaducidad.idNombre
-          && !this.$refs.formVacationsDays.validate()) return
+      if(this.selectedTypeOfDay.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
+        this.saveVacationData({
+          periodoAplicacion: this.selectedYear,
+          fechaCaducidad: this.datosVacaciones.fechaCaducidad,
+          diasVacaciones: this.datosVacaciones.diasVacaciones})
 
-      this.saveCalendar(this.selectedCalendarItemsList)
+        this.selectedCalendarItemsList = []
+      }
+      else{
+        this.saveCalendar(this.selectedCalendarItemsList)
+      }
     },
     validateSaveForm() {
       let tiposJornadasList = null
@@ -528,6 +550,7 @@ export default {
     },
     cancelCalendar(){
       this.selectedCalendarItemsList = []
+      this.datosVacaciones.fechaCaducidad = this.datosVacacionesDefault.fechaCaducidad
       this.calendarKey = this.selectedOffice.id
       this.$refs.formDaySelector.reset()
     },
@@ -586,9 +609,16 @@ export default {
     },
     saveCalendar(calendarItemsList){
       calendarioService.updateCalendar(calendarItemsList)
-          .then(() => {
-            this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+          .then((response) => {
+            response.data.forEach(updatedItem =>  {
+                let index = this.fetchedCalendarItemsList.indexOf(item =>
+                    new Date(item.fechaCalendario) === new Date(updatedItem.fechaCalendario))
+                this.fetchedCalendarItemsList.splice(index,1,updatedItem)
+            })
+            //this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.selectedCalendarItemsList = []
             this.$refs.formDaySelector.reset()
+            this.calendarKey = this.calendarKey + 1
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -607,9 +637,12 @@ export default {
           .then((result) => {
             if (result.isConfirmed) {
               calendarioService.deleteCalendar(calendarItemsList)
-                  .then(() => {
+                  .then((response) => {
                     this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-                    gestionarAvisos('ok', this.$t('tOkAlert'), "")
+                    this.selectedCalendarItemsList = []
+                    this.$refs.formDaySelector.reset()
+                    this.calendarKey = this.calendarKey + 1
+                    gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
                   })
                   .catch((error) => {
                     this.cancelCalendar()
@@ -630,32 +663,28 @@ export default {
     },
     customDayRenderer: function(element, date){
       let isDateWeekend = date.getDay() === 0 || date.getDay() === 6
-      let isExpirationDate = this.datosVacaciones.fechaCaducidad
-          && new Date(this.datosVacaciones.fechaCaducidad).getFullYear() === date.getFullYear()
-          && new Date(this.datosVacaciones.fechaCaducidad).getMonth() === date.getMonth()
-          && new Date(this.datosVacaciones.fechaCaducidad).getDate() === date.getDate()
+      let isExpirationDate = this.datosVacacionesDefault.fechaCaducidad
+          && new Date(this.datosVacacionesDefault.fechaCaducidad).getFullYear() === date.getFullYear()
+          && new Date(this.datosVacacionesDefault.fechaCaducidad).getMonth() === date.getMonth()
+          && new Date(this.datosVacacionesDefault.fechaCaducidad).getDate() === date.getDate()
+      let calendarItem = this.fetchedCalendarItemsList.find(item =>
+          new Date(item.fechaCalendario).setHours(0) === date.setHours(0))
 
-      for(let i=0, find=false; i<this.fetchedCalendarItemsList.length && !find && !isDateWeekend; i++){
-        let item = this.fetchedCalendarItemsList[i]
-
-        if(new Date(item.fechaInicio).setHours(0) <= date && new Date(item.fechaFin).setHours(0) >= date){
-          if(item.tipoDia !== null){
-            if(item.tipoDia.nombre === DIA_FUTURE){
-              element.parentElement.style.backgroundColor = this.typesOfDay.diaFuture.color
-            }
-            if(item.tipoDia.nombre === DIA_FESTIVO){
-              element.parentElement.style.backgroundColor = this.typesOfDay.diaFestivo.color
-            }
+      if(calendarItem !== undefined && !isDateWeekend) {
+        if (calendarItem.tipoDia !== null) {
+          if (calendarItem.tipoDia.nombre === DIA_FUTURE) {
+            element.parentElement.style.backgroundColor = this.typesOfDay.diaFuture.color
           }
-          else{
-            if(item.tipoJornada.nombre === JORNADA_REDUCIDA){
-              element.parentElement.style.backgroundColor = this.typesOfDay.jornadaReducida.color
-            }
-            if(item.tipoJornada.nombre === JORNADA_INTENSIVA){
-              element.parentElement.style.backgroundColor = this.typesOfDay.jornadaIntensiva.color
-            }
+          if (calendarItem.tipoDia.nombre === DIA_FESTIVO) {
+            element.parentElement.style.backgroundColor = this.typesOfDay.diaFestivo.color
           }
-          find = true
+        } else {
+          if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
+            element.parentElement.style.backgroundColor = this.typesOfDay.jornadaReducida.color
+          }
+          if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
+            element.parentElement.style.backgroundColor = this.typesOfDay.jornadaIntensiva.color
+          }
         }
       }
 
@@ -663,17 +692,16 @@ export default {
         element.parentElement.style.border = 'solid ' + this.typesOfDay.fechaCaducidad.color
       }
       if(this.selectedCalendarItemsList.find(item =>
-          item.fechaInicio <= date && date <= item.fechaFin) !== undefined){
+          item.fechaCalendario.setHours(0) === date.setHours(0)) !== undefined){
         element.parentElement.style.backgroundColor = '#9E9E9E'
         element.parentElement.className = 'day disabled'
       }
       if(isDateWeekend){
         element.parentElement.style.backgroundColor = '#e8f2f9'
       }
-      // TODO vfernandez: eliminar al finalizar pruebas
-      // if(date <= new Date()){
-      //   element.parentElement.className = 'day disabled'
-      // }
+      if(date <= new Date()){
+        element.parentElement.className = 'day disabled'
+      }
     }
   },
   computed: {
