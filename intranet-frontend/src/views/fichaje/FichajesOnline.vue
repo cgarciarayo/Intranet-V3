@@ -9,7 +9,17 @@
   <v-dialog v-model="dialogFichajeOnline" persistent max-width="700px" hide-overlay>
       <v-card>
         <v-card-title>
-            <h2> {{ $t('tTimeRegistration') }} </h2>
+          <h2> {{ $t('tTimeRegistration') }} </h2>
+          <v-spacer></v-spacer>
+          <v-btn
+              class="button-close-dialog"
+              icon
+              small
+              plain
+              @click="closeFichajeSelection"
+          >
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
         </v-card-title>
 
         <v-card-actions v-if = "estadoFichaje === 1"  >
@@ -53,7 +63,7 @@
 <script>
 
 import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
-import {gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -127,6 +137,7 @@ export default {
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
             this.refresh()
+            gestionarAvisos('success', this.$t('lCheckOutCompleted'), this.$t('lCheckOutConnectOk'))
           })
             .catch((error) => {
               gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -137,6 +148,7 @@ export default {
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
             this.refresh()
+            gestionarAvisos('success', this.$t('lCheckOutCompleted'), this.$t('lCheckOutDisconnectOk'))
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -148,6 +160,7 @@ export default {
           .then(() => {
             this.refresh()
             this.getTiemposPausa()
+            gestionarAvisos('success', this.$t('lCheckOutCompleted'), this.$t('lCheckOutPauseOk'))
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),

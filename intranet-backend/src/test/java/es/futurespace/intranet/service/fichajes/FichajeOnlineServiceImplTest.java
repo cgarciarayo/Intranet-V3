@@ -135,29 +135,6 @@ public class FichajeOnlineServiceImplTest {
     }
 
     @Test
-    public void givenEmployeeWithNoAcFichajesWhenGetLastConnectionThrowException(){
-        //Given
-        EmEmpleados empleado = new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
-
-
-        when(acFichajesRepository.getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(any(),any(),any())
-            ).thenReturn(null);
-
-        //When
-        Exception exception = null;
-        try{
-            fichajeOnlineService.getLastConnectionByType(empleado,0,
-                    TipoFichajesEnum.CONEXION.getIdTipoFichaje());
-        } catch (IntranetException e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
     public void givenNullSearchParameters(){
         Exception exception = null;
         Date fechaFinal = FECHA_AFTER_CURRENT;

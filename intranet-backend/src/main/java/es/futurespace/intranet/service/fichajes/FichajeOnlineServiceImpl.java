@@ -166,7 +166,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(
                     empleado.getIdCiaEmpleado(), idProcedencia, idCheckOutType);
             if (lastFichaje == null){
-                throw new IntranetException(ErroresEnum.NO_CHECK_OUT_REGISTER_FOUND);
+                String user = empleado.getEmail();
+                user = user.substring(0,empleado.getEmail().indexOf('@'));
+                log.info("[{}] - No previous online check out, first connection",user);
             }
             return lastFichaje;
         }catch (Exception e){

@@ -29,6 +29,10 @@ const messages = {
     lCard:'Tarjeta',
     lCardAccessControl: 'Tarjeta Control Acceso',
     lCardType: 'Tipo Tarjeta',
+    lCheckOutCompleted:'Fichaje completado',
+    lCheckOutConnectOk: 'El estado a cambiado a Conectado',
+    lCheckOutDisconnectOk: 'El estado a cambiado a Desconectado',
+    lCheckOutPauseOk: 'El estado a cambiado a Pausado',
     lCif:'CIF',
     lCity:'Ciudad',
     lClient:'Cliente',
@@ -563,6 +567,7 @@ const messages = {
     e1816:'No se puede cambiar el estado del fichaje a desconectado porque ya está desconectado',
     e1817:'No se puede cambiar el estado del fichaje a pausa porque ya está en pausa',
     e1818:'Tipo de fichaje no reconocido',
+    e1819:'No se han encontrado registros en la base de datos de fichajes para el usuario',
 
 }
 

@@ -540,6 +540,7 @@ const messages = {
     e1816:'It is not possible to change the status of the check out to disconnected because it is already disconnected',
     e1817:'It is not possible to change the status of the check out to paused because it is already paused',
     e1818:'Unrecognized check out type',
+    e1819:'No check out records have been found in the database for the user',
 }
 
 export default messages
