@@ -78,12 +78,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
         }
 
-        java.util.Date date = new java.util.Date();
-
-        acFichajes.setHoraFichaje(date);
-
         try{
-            AcFichajes lastAcFichaje = acFichajesRepository.getLastAcFichajesByidCiaEmpeladoAndidProcedencia(
+            AcFichajes lastAcFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
                     empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
             //Si el último fichaje también es de conexión, se considera que ha habido un error, no se pueden realizar
             //2 conexiones consecutivas
@@ -134,12 +130,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         log.info("[{}] Getting last check out of employee with idCia: {}"
                 , userLoggedIn, empleado.getIdCiaEmpleado());
         try{
-            lastFichaje = acFichajesRepository.getLastAcFichajesByidCiaEmpeladoAndidProcedencia(empleado.getIdCiaEmpleado(),
+            lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleado.getIdCiaEmpleado(),
                     idProcedencia);
             if (lastFichaje == null){
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
-                log.info("[{}] - No previous check out, first connection",user);
+                log.info("[{}] - No previous online check out, first connection",user);
             }
 
             return lastFichaje;
@@ -152,64 +148,47 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     /**
-     * Método para obtener la fecha de la conexion ultima
-     * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
+     * Método para obtener el último registro de fichajes en función del empleado, el idProcedencia y el tipo
+     * de fichaje
+     * @param empleado empleado sobre el que se quiere consultar los fichajes
+     * @param idProcedencia id del lugar en el que se ha hecho el fichaje
+     * @param idCheckOutType id del tipo de fichaje
+     * @return objeto AcFichajes del registro mas reciente que cumple los criterios de búsqueda
+     * @throws IntranetException cuando no se encuentran registros que cumplan los criterios
      */
-
-    public Date getTimeConnexion(Integer id){
-
+    public AcFichajes getLastConnectionByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType)
+        throws IntranetException{
+        AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getLastConnexion", userLoggedIn);
-
-        Date horaConexion = new Date();
-        List<AcFichajes> fichajesList;
-        int idProcedencia = 0;
-        int tipoConexion = 0;
-
+        log.info("[{}] Getting check out of employee with idCia: {}"
+                , userLoggedIn, empleado.getIdCiaEmpleado());
         try{
-            fichajesList = acFichajesRepository.getHoraConexion(id, idProcedencia, tipoConexion);
-            if(!fichajesList.isEmpty()) {
-                horaConexion = fichajesList.get(0).getHoraFichaje();
+            lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(
+                    empleado.getIdCiaEmpleado(), idProcedencia, idCheckOutType);
+            if (lastFichaje == null){
+                throw new IntranetException(ErroresEnum.NO_CHECK_OUT_REGISTER_FOUND);
             }
+            return lastFichaje;
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-        return horaConexion;
     }
 
     /**
-     * Método para obtener la fecha de la conexion ultima
-     * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
+     * Query para obtener la hora y fecha actual del servidor de la base de datos
+     * @return Date con la fecha y hora actual en la base de datos
      */
 
-    public Date getTimePause(Integer id){
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getTimePause", userLoggedIn);
-
-        Date horaConexion = new Date();
-        List<AcFichajes> fichajesList;
-        int idProcedencia = 0;
-        int tipoConexion = 2;
-
-        try{
-            fichajesList = acFichajesRepository.getHoraConexion(id, idProcedencia, tipoConexion);
-            if(!fichajesList.isEmpty()) {
-                horaConexion = fichajesList.get(0).getHoraFichaje();
-            }
-        }catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-        return horaConexion;
+    public Date getDatabaseCurrentTimestamp(){
+        return acFichajesRepository.getDatabaseCurrentTimestamp();
     }
 
     /**
-     * Método para obtener las pausas del empleado
-     * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
+     * Método para obtener registros con las pausas del empleado en el dia actual
+     * @param id idCia del empelado del que se van a consultar las pausas
+     * @return la lista con los accessFichaje de las pausas del dia actual
      */
 
     public List<Date> getTimesPause(Integer id){

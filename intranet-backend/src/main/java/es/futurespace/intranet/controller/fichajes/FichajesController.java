@@ -87,6 +87,7 @@ public class FichajesController {
      * GET  /fichajesOnline/estadoConexion :Comprueba la conexion actual del empleado
      * @return ResponseEntity with status 200 (OK)
      *         ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
 
 
@@ -127,47 +128,71 @@ public class FichajesController {
 
     }
 
-    /**
-     * GET  /fichajesOnline/horaPausa :Comprueba el tiempo de conexion del empleado
-     * @return ResponseEntity with status 200 (Correcto)
-     *         ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
-     */
-
-    @GetMapping(value = "/fichajesOnline/horaPausa",
+    @GetMapping(value = "/fichajesOnline/horaActualBBDD",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @ResponseBody
-    public ResponseEntity<Date> horaPausa () {
+    public ResponseEntity<Date> getDatabaseCurrentTimestamp () throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] - Consulta hora ultima conexion", RequestMethod.GET);
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info("[{}] - check database current timestamp", userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
-
-        Date registroHora;
-
-        registroHora = fichajeOnlineService.getTimePause(SecurityUtils.getCurrentUserUidCia());
-
-        return new ResponseEntity<>(registroHora,httpStatus);
+        try {
+            Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
+            return new ResponseEntity<>(currentTimestamp,httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(RESPONSE, httpStatus);
+        }
     }
 
     /**
-     * GET  /fichajesOnline/horaConexion :Obtiene la hora del fichaje de conexion
+     * GET  /fichajesOnline/ultimoFichajePorTipo : obtiene el último registro de fichaje del empleado de un determinado
+     * tipo
+     * @param connectionType id del tipo de fichaje
      * @return ResponseEntity with status 200 (Correcto)
+     *         ResponseEntity with status 400 (Bad Request) si no se encuentra ningún registro
      *         ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
 
-    @GetMapping(value = "/fichajesOnline/horaConexion",
+    @GetMapping(value = "/fichajesOnline/ultimoFichajePorTipo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<Date> horaConexion () {
+    public ResponseEntity<AcFichajes> lastCheckOutByType (@RequestParam Integer connectionType) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] - Consulta hora ultima conexion", RequestMethod.GET);
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info("[{}] - Check last pause", userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
 
-        Date registroHora;
+        AcFichajes lastFichaje;
 
-        registroHora = fichajeOnlineService.getTimeConnexion(SecurityUtils.getCurrentUserUidCia());
+        try {
+            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
+            if(empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado()== null ){
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            lastFichaje = fichajeOnlineService.getLastConnectionByType(empleadoLogueado, 0, connectionType);
 
-        return new ResponseEntity<>(registroHora,httpStatus);
-
+            return new ResponseEntity<>(lastFichaje, httpStatus);
+        }catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(RESPONSE, httpStatus);
+        }
     }
 
     /**

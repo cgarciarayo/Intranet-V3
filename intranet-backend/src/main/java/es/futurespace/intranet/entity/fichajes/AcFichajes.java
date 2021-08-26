@@ -40,8 +40,7 @@ public class AcFichajes {
             referencedColumnName = "idProcedencia")
     private AcTipoProcedencia acTipoProcedencia;
 
-    @Column(name = "horaFichaje", nullable = false)
-    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "horaFichaje")
     private Date horaFichaje;
 
 

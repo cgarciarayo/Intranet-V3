@@ -15,11 +15,11 @@ public interface FichajeOnlineService {
 
     AcFichajes setNewFichajeOnline (EmEmpleados empleado, String connectionType) throws IntranetException;
 
-    AcFichajes getLastConnexion (EmEmpleados empleado, Integer procedencia);
+    AcFichajes getLastConnexion (EmEmpleados empleado, Integer idProcedencia);
 
-    Date getTimeConnexion (Integer id);
+    AcFichajes getLastConnectionByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException;
 
-    Date getTimePause (Integer id);
+    Date getDatabaseCurrentTimestamp();
 
     List<Date> getTimesPause (Integer id);
 

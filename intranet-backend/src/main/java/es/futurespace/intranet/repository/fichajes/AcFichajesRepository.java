@@ -24,16 +24,36 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * Query para obtener el último fichaje de una determinada procedencia
      * @param idCiaEmpleado el idCia del empleado
      * @param idProcedencia el id de la oficina
-     * @return Lista de tipo AccessFichaje que contiene los fichajes de un empleado
+     * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = 6001 AND idProcedencia = 0 ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajes getLastAcFichajesByidCiaEmpeladoAndidProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia );
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
+    AcFichajes getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia );
 
-    @Query("SELECT at FROM AcFichajes at WHERE at.idCiaEmpleado= :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia = :idProcedencia AND at.acTipoFichaje.tipoFichaje= :tipoConexion ORDER BY at.idFichaje DESC")
-    List<AcFichajes> getHoraConexion(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("tipoConexion") Integer tipoConexion  );
+    /**
+     * Query para obtener el último fichaje de una determinada procedencia y tipo
+     * @param idCiaEmpleado el idCia del empleado
+     * @param idProcedencia el id de la oficina
+     * @param idTipoFichaje el id del tipo de fichaje
+     * @return el AccessFichaje que contiene el último fichaje del empleado
+     */
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
+    AcFichajes getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
 
+    /**
+     * Query para obtener los fichajes de un empleado y de un tipo de procedencia para el dia actual
+     * @param idCiaEmpleado el idCia del empleado
+     * @param idProcedencia el id de la oficina
+     * @return lista con los fichajes del dia actual
+     */
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
     List<AcFichajes> getFichajesOnDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
+
+    /**
+     * Query para obtener la hora y fecha actual del servidor de la base de datos
+     * @return Date con el timestamp actual
+     */
+    @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
+    Date getDatabaseCurrentTimestamp();
 
     @Query( "SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado ORDER BY ac.horaFichaje DESC")
     List<AcFichajes> getFichajesByFechasAndIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);

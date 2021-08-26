@@ -302,7 +302,8 @@ public enum ErroresEnum {
     ALREADY_CONNECTED_ERROR("1815","The user is trying to clock in to change his status to connected, but he is already connected"),
     ALREADY_DISCONNECTED_ERROR("1816","The user is trying to clock in to change his status to disconnected, but he is already disconnected"),
     ALREADY_PAUSED_ERROR("1817","The user is trying to clock in to change his status to paused, but he is already paused"),
-    CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type");
+    CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type"),
+    NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters");
 
     private final String code;
     private final String value;

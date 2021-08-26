@@ -53,7 +53,6 @@
 <script>
 
 import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
-import moment from "moment";
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
@@ -71,6 +70,7 @@ export default {
       intervalosPausa:[],
       intervalosPausaInicio: [],
       intervalosPausaFin:[],
+      currentDateTime: new Date(),
       listaVacia: false,
       par: false,
       headers: [
@@ -86,24 +86,38 @@ export default {
   methods: {
     pollData(){
       this.polling = setInterval(()=>{
+        if (this.dialogFichajeOnline===true){
         this.getFormatoAux()
         this.getFormatoAuxPausa()
+        this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
+        }
       },1000)
     },
     getFormato(){
-      return moment(this.horaFichaje).format('HH:mm:ss a')
+      return this.horaFichaje.toLocaleTimeString('es-ES')
     },
     getFormatoPausa(){
-      return moment(this.horaPausa).format('HH:mm:ss a')
+      return this.horaPausa.toLocaleTimeString("es-ES")
     },
     getFormatoAuxPausa(){{
-      let tiempoAux = moment(new Date ()).format('MM/DD/YYYY HH:mm:ss a')
-      this.tiempoPausa = moment.utc(moment(tiempoAux,'MM/DD/YYYY HH:mm:ss a').diff(moment(this.horaPausa,'MM/DD/YYYY HH:mm:ss a'))).format('HH:mm:ss ')
-
+      let tiempoAux = new Date()
+      let diffAux = this.currentDateTime - this.horaPausa
+      tiempoAux.setTime(0)
+      tiempoAux.setHours(0)
+      tiempoAux.setMinutes(0)
+      tiempoAux.setSeconds(0)
+      tiempoAux.setMilliseconds(diffAux)
+      this.tiempoPausa = tiempoAux.toLocaleTimeString("es-ES")
     }},
     getFormatoAux(){
-      let tiempoAux = moment(new Date ()).format('MM/DD/YYYY HH:mm:ss a')
-      this.tiempoConexion = moment.utc(moment(tiempoAux,'MM/DD/YYYY HH:mm:ss a').diff(moment(this.horaFichaje,'MM/DD/YYYY HH:mm:ss a'))).format('HH:mm:ss ')
+      let tiempoAux = new Date()
+      let diffAux = this.currentDateTime - this.horaFichaje
+      tiempoAux.setTime(0)
+      tiempoAux.setHours(0)
+      tiempoAux.setMinutes(0)
+      tiempoAux.setSeconds(0)
+      tiempoAux.setMilliseconds(diffAux)
+      this.tiempoConexion = tiempoAux.toLocaleTimeString("es-ES")
     },
     closeFichajeSelection () {
       this.refresh()
@@ -149,11 +163,12 @@ export default {
             this.intervalosPausaInicio= []
             this.intervalosPausaFin = []
             for(let data of response.data){
+              let date = new Date(data)
               if(!this.par){
-                this.intervalosPausaInicio.push(moment(data).format('HH:mm:ss a'))
+                this.intervalosPausaInicio.push(date.toLocaleTimeString("es-ES"))
                 this.par = true;
               }else{
-                this.intervalosPausaFin.push(moment(data).format('HH:mm:ss a'))
+                this.intervalosPausaFin.push(date.toLocaleTimeString("es-ES"))
                 this.par = false;
               }
             }
@@ -183,9 +198,9 @@ export default {
           })
     },
     getHoraFichaje(){
-      fichajesOnlineService.horaEmpleado()
+      fichajesOnlineService.lastConnection()
           .then((response) => {
-            this.horaFichaje = moment(String(response.data)).format('MM/DD/YYYY hh:mm:ss a')
+            this.horaFichaje = new Date(response.data.horaFichaje)
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -193,9 +208,19 @@ export default {
           })
     },
     getHoraPausa(){
-      fichajesOnlineService.horaPausa()
+      fichajesOnlineService.lastPausa()
           .then((response) => {
-            this.horaPausa = moment(String(response.data)).format('MM/DD/YYYY hh:mm:ss a')
+            this.horaPausa = new Date(response.data.horaFichaje)
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getDatabaseCurrentTimestamp(){
+      fichajesOnlineService.getDatabaseCurrentTimestamp()
+          .then((response) => {
+            this.currentDateTime = new Date(response.data)
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -207,9 +232,11 @@ export default {
       this.getEstadoFichaje()
       this.getHoraFichaje()
       this.getHoraPausa()
+      this.getDatabaseCurrentTimestamp()
     },
     toogleFichajeOnline () {
       this.dialogFichajeOnline = !this.dialogFichajeOnline;
+      this.getDatabaseCurrentTimestamp()
     },
   },
   mounted() {
@@ -218,6 +245,7 @@ export default {
     this.getEstadoFichaje()
     this.getHoraFichaje()
     this.getHoraPausa()
+    this.getDatabaseCurrentTimestamp()
   },
   beforeDestroy() {
     clearInterval(this.polling)
