@@ -95,6 +95,7 @@ const messages = {
     lFilterHour: 'Filter by Hour',
     lFilterOptions: 'Filter Options',
     lFilterRequest: 'Filter by init date, end date, description or state',
+    lFilterSigning: 'Filter by type, origin or id of the card',
     lFilerValores: 'Filter by Descripction o el Type',
     lFinalMonth: 'Final Month',
     lFooterOf: 'of',
