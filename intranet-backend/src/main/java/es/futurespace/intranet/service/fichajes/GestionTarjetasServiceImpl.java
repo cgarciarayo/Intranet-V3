@@ -196,8 +196,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     /**
      * Método que realiza el cifrado de texto para la firma y establecer la comunicación
-     * @param text
-     * @return
+     * @param text string a codificar
+     * @return devuelve el string que le hhemos pasado codificado
      */
     private String encryptSign(String text) {
         try {

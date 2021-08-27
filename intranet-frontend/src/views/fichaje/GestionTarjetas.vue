@@ -418,10 +418,7 @@
             </v-dialog>
           </template>
 
-          <!-- template para mostrar empleado con formato [nombre] [primerApellido] [segundoApellido]-->
-          <template v-slot:[`item.nombreCompleto`]="{ item }">
-            {{ item.nombre }} {{ item.primerApellido }} {{ item.segundoApellido }}
-          </template>
+
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
@@ -460,11 +457,11 @@ export default {
       elements: [],
       search: '',
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%' },
-        { text: this.$t('lProcedence'), value: 'oficina.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCardAccessControl'), value: 'tarjetaControl', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombreCompleto', align: 'right', sortable: false, filterable: true, width: '15%' },
+        { text: this.$t('lCode'), value: 'idUsuario', align: 'start', width: '10%' },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCardAccessControl'), value: 'tarjetaControlAcceso', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lIntranetCard'), value: 'tarjetaIntranet', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'descripcion', align: 'right', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],

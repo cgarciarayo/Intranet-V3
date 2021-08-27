@@ -33,6 +33,15 @@ public class GestionTarjetasController {
     }
 
 
+    /**
+     * GET  /gestionTarjetas/tarjetas: Devuelve la lista de tarjetas tanto de empleados internos como externos de
+     * la compañía.
+     * @return
+     * - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
+     *      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
+     *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
+     */
     @GetMapping(value = "/gestionTarjetas/tarjetas",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<TarjetasControlAccesoDTO>> getAccessControlCards() {
