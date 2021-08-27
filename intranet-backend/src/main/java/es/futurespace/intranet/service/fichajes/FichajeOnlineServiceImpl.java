@@ -20,6 +20,8 @@ import es.futurespace.intranet.utils.ValidationService;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -136,6 +138,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
+            }else {
+                ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(lastFichaje.getHoraFichaje().toInstant(), ZoneId.of("Europe/Madrid"));
+                lastFichaje.setHoraFichaje(Date.from(zonedDateTime.toInstant()));
             }
 
             return lastFichaje;
@@ -154,10 +159,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @param idProcedencia id del lugar en el que se ha hecho el fichaje
      * @param idCheckOutType id del tipo de fichaje
      * @return objeto AcFichajes del registro mas reciente que cumple los criterios de búsqueda
-     * @throws IntranetException cuando no se encuentran registros que cumplan los criterios
      */
-    public AcFichajes getLastConnectionByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType)
-        throws IntranetException{
+    public AcFichajes getLastConnectionByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] Getting check out of employee with idCia: {}"
@@ -169,6 +172,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
+            }else {
+                ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(lastFichaje.getHoraFichaje().toInstant(), ZoneId.of("Europe/Madrid"));
+                lastFichaje.setHoraFichaje(Date.from(zonedDateTime.toInstant()));
             }
             return lastFichaje;
         }catch (Exception e){
@@ -184,7 +190,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public Date getDatabaseCurrentTimestamp(){
-        return acFichajesRepository.getDatabaseCurrentTimestamp();
+        Date date = acFichajesRepository.getDatabaseCurrentTimestamp();
+        ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(date.toInstant(), ZoneId.of("Europe/Madrid"));
+        date = Date.from(zonedDateTime.toInstant());
+        return date;
     }
 
     /**
@@ -211,7 +220,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             fichajesList = acFichajesRepository.getFichajesOnDate(id, idProcedencia);
             if(!fichajesList.isEmpty()) {
                 for(AcFichajes fichajes: fichajesList ){
-
+                    ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(fichajes.getHoraFichaje().toInstant(), ZoneId.of("Europe/Madrid"));
+                    fichajes.setHoraFichaje(Date.from(zonedDateTime.toInstant()));
                     if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()
                             && !fichajeAnteriorPausa){
                         fichajePausa = fichajes;
