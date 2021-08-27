@@ -20,8 +20,6 @@ import es.futurespace.intranet.utils.ValidationService;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -138,9 +136,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
-            }else {
-                ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(lastFichaje.getHoraFichaje().toInstant(), ZoneId.of("Europe/Madrid"));
-                lastFichaje.setHoraFichaje(Date.from(zonedDateTime.toInstant()));
             }
 
             return lastFichaje;
@@ -158,9 +153,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @param empleado empleado sobre el que se quiere consultar los fichajes
      * @param idProcedencia id del lugar en el que se ha hecho el fichaje
      * @param idCheckOutType id del tipo de fichaje
-     * @return objeto AcFichajes del registro mas reciente que cumple los criterios de búsqueda
+     * @return String en formato YYYY-MM-DD hh:mm:ss con la fecha y hora del registro mas reciente que cumple los
+     *          criterios de búsqueda
      */
-    public AcFichajes getLastConnectionByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) {
+    public String getLastConnectionDateByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] Getting check out of employee with idCia: {}"
@@ -172,11 +168,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
-            }else {
-                ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(lastFichaje.getHoraFichaje().toInstant(), ZoneId.of("Europe/Madrid"));
-                lastFichaje.setHoraFichaje(Date.from(zonedDateTime.toInstant()));
             }
-            return lastFichaje;
+            return lastFichaje.getHoraFichaje().toString();
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -185,29 +178,28 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     /**
-     * Query para obtener la hora y fecha actual del servidor de la base de datos
-     * @return Date con la fecha y hora actual en la base de datos
+     * Consulta para obtener la hora y fecha actual del servidor de la base de datos como un String (al usar un string
+     * no se ve afectado por los datos de zonas horarias)
+     * @return String en formato YYYY-MM-DD hh:mm:ss
      */
 
-    public Date getDatabaseCurrentTimestamp(){
-        Date date = acFichajesRepository.getDatabaseCurrentTimestamp();
-        ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(date.toInstant(), ZoneId.of("Europe/Madrid"));
-        date = Date.from(zonedDateTime.toInstant());
-        return date;
+    public String getDatabaseCurrentTimestamp(){
+        return acFichajesRepository.getDatabaseCurrentTimestamp().toString();
     }
 
     /**
      * Método para obtener registros con las pausas del empleado en el dia actual
      * @param id idCia del empelado del que se van a consultar las pausas
-     * @return la lista con los accessFichaje de las pausas del dia actual
+     * @return la lista con las fechas como un String de las pausas y conexiones del dia actual en formato
+     *          YYYY-MM-DD hh:mm:ss
      */
 
-    public List<Date> getTimesPause(Integer id){
+    public List<String> getTimesPause(Integer id){
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getTimesPause", userLoggedIn);
 
-        List<Date> fichajesPausa = new ArrayList<>();
+        List<String> fichajesPausa = new ArrayList<>();
         List<AcFichajes>fichajesList;
 
         AcFichajes fichajePausa = new AcFichajes();
@@ -220,8 +212,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             fichajesList = acFichajesRepository.getFichajesOnDate(id, idProcedencia);
             if(!fichajesList.isEmpty()) {
                 for(AcFichajes fichajes: fichajesList ){
-                    ZonedDateTime zonedDateTime = ZonedDateTime.ofInstant(fichajes.getHoraFichaje().toInstant(), ZoneId.of("Europe/Madrid"));
-                    fichajes.setHoraFichaje(Date.from(zonedDateTime.toInstant()));
                     if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()
                             && !fichajeAnteriorPausa){
                         fichajePausa = fichajes;
@@ -229,8 +219,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                     }
                     if(fichajeAnteriorPausa){
                         if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
-                            fichajesPausa.add(fichajePausa.getHoraFichaje());
-                            fichajesPausa.add(fichajes.getHoraFichaje());
+                            fichajesPausa.add(fichajePausa.getHoraFichaje().toString());
+                            fichajesPausa.add(fichajes.getHoraFichaje().toString());
                             fichajeAnteriorPausa = false;
                         }
                         if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()){

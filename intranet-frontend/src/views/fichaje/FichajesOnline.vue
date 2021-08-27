@@ -104,9 +104,15 @@ export default {
       },1000)
     },
     getFormato(){
+      if(this.horaFichaje === null){
+        return null
+      }
       return this.horaFichaje.toLocaleTimeString('es-ES')
     },
     getFormatoPausa(){
+      if(this.horaPausa === null){
+        return null
+      }
       return this.horaPausa.toLocaleTimeString("es-ES")
     },
     getFormatoAuxPausa(){{
@@ -213,7 +219,7 @@ export default {
     getHoraFichaje(){
       fichajesOnlineService.lastConnection()
           .then((response) => {
-            this.horaFichaje = new Date(response.data.horaFichaje)
+            this.horaFichaje = new Date(response.data)
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -223,7 +229,7 @@ export default {
     getHoraPausa(){
       fichajesOnlineService.lastPausa()
           .then((response) => {
-            this.horaPausa = new Date(response.data.horaFichaje)
+            this.horaPausa = new Date(response.data)
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),

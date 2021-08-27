@@ -128,9 +128,15 @@ public class FichajesController {
 
     }
 
+    /**
+     * GET  /fichajesOnline/horaActualBBDD: obtiene el current_timestap de BBDD como un string
+     * @return ResponseEntity with status 200 (OK)
+     *         ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
+     */
     @GetMapping(value = "/fichajesOnline/horaActualBBDD",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Date> getDatabaseCurrentTimestamp () throws IntranetException{
+    public ResponseEntity<String> getDatabaseCurrentTimestamp () throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         if (userLoggedIn == null) {
@@ -140,7 +146,7 @@ public class FichajesController {
         log.info("[{}] - check database current timestamp", userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
+            String currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
             return new ResponseEntity<>(currentTimestamp,httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -151,8 +157,8 @@ public class FichajesController {
     }
 
     /**
-     * GET  /fichajesOnline/ultimoFichajePorTipo : obtiene el último registro de fichaje del empleado de un determinado
-     * tipo
+     * GET  /fichajesOnline/ultimoFichajePorTipo : obtiene la fecha y hora del último registro de fichaje del empleado
+     * de un determinado tipo
      * @param connectionType id del tipo de fichaje
      * @return ResponseEntity with status 200 (Correcto)
      *         ResponseEntity with status 400 (Bad Request) si no se encuentra ningún registro
@@ -163,7 +169,7 @@ public class FichajesController {
     @GetMapping(value = "/fichajesOnline/ultimoFichajePorTipo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<AcFichajes> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException{
+    public ResponseEntity<String> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         if (userLoggedIn == null) {
@@ -173,14 +179,14 @@ public class FichajesController {
         log.info("[{}] - Check last pause", userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
 
-        AcFichajes lastFichaje;
+        String lastFichaje;
 
         try {
             EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
             if(empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado()== null ){
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
-            lastFichaje = fichajeOnlineService.getLastConnectionByType(empleadoLogueado, 0, connectionType);
+            lastFichaje = fichajeOnlineService.getLastConnectionDateByType(empleadoLogueado, 0, connectionType);
 
             return new ResponseEntity<>(lastFichaje, httpStatus);
         }catch (IntranetException e) {
@@ -196,7 +202,7 @@ public class FichajesController {
     }
 
     /**
-     * GET  /fichajesOnline/tiemposPausa :Metodo que obtiene las pausas de la jornada
+     * GET  /fichajesOnline/tiemposPausa :Metodo que obtiene las horas de las pausas de la jornada como Strings
      * @return ResponseEntity with status 200 (Correcto)
      *         ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
      */
@@ -204,16 +210,40 @@ public class FichajesController {
     @GetMapping(value = "/fichajesOnline/tiemposPausa",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<List<Date>> tiemposPausa () {
+    public ResponseEntity<List<String>> tiemposPausa () throws IntranetException{
 
-        log.info("[{}] - Consulta los tiempos de pausa del empleado en la jornada", RequestMethod.GET);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info("[{}] - Check last pause", userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
 
-        List<Date> tiemposPausa;
+        log.info("[{}] - Consulta los tiempos de pausa del empleado en la jornada", RequestMethod.GET);
+
+        List<String> tiemposPausa;
 
         tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
 
-        return new ResponseEntity<>(tiemposPausa,httpStatus);
+        try {
+            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
+            if(empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado()== null ){
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            return new ResponseEntity<>(tiemposPausa,httpStatus);
+
+        }catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(RESPONSE, httpStatus);
+        }
 
     }
 
