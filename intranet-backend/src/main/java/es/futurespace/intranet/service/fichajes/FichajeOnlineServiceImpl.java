@@ -20,6 +20,8 @@ import es.futurespace.intranet.utils.ValidationService;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -273,6 +275,145 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
         return result;
     }
+
+    // TODO estos cambios aún están en desarrollo
+    //Cambios Luis
+    @Override
+    public void getHorasTotales(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
+        Map<Integer, List<AcFichajesHorasTotales>> result = new HashMap<>();
+        validateParameters(fechaInicio, fechaFin, idList);
+        log.info("EMPIEZO");
+        for(Integer idCia : idList){
+            //result.put(id, calculateTotalHours(fechaInicio, fechaFin, id));
+            calculateTotalHours(fechaInicio, fechaFin, idCia);
+        }
+        log.info("TERMINO");
+    }
+
+    private List<AcFichajesHorasTotales> calculateTotalHours(Date fechaInicio, Date fechaFin, Integer idCia){
+        List<AcFichajes> fichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCia);
+
+        Map <Long, Integer> fMiliTipo = new TreeMap<>();
+        for(AcFichajes fichaje : fichajesList){
+            fMiliTipo.put(fichaje.getHoraFichaje().getTime(), fichaje.getAcTipoFichaje().getTipoFichaje());
+        }
+        return iterateDays(fMiliTipo, idCia);
+    }
+
+    /**
+     * Método que recorre los días desde fechaInicio hasta fechaFin para encontrar las acciones de fichaje
+     * (Acciones de fichaje: CONEXION - 0, DESCONEXION - 1, PAUSA - 2)
+     */
+    private List<AcFichajesHorasTotales> iterateDays (Map <Long, Integer> map, Integer idCia){
+        //recorro el mapa viendo las keys (dias)
+        //entro a un dia y compruebo que:
+        //      - Primer registro == Conexión
+        //      - Si hay pausa --> no cuento tiempo
+        //      - Último registro == Desconexión
+        List<AcFichajesHorasTotales> result = new ArrayList<>();
+
+        SimpleDateFormat ldtFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+        boolean newDay = true;
+        LocalDateTime ldtStart = null;
+        Set<Long> keys = map.keySet();
+        int signState = 0; // -1 - Erroneo, 0 - Conectado, 1 - Desconectado, 2 - Pausa (sin usar)
+        long timeWorked = 0L;
+        long startWorkingDay = 0L;
+        long endWorkingDay;
+
+        // recorro cada registro, puede ser del mismo dia o de otro distinto
+        for (Long key : keys) {
+            // convierto el objeto key de tipo long (tiempo en milisegundos) en un objeto de tipo localdatetime
+            // formateando el formato de la fecha predefinida en Date
+            LocalDateTime ldt = LocalDateTime.parse(ldtFormat.format(new Date(key)));
+
+            if (ldtStart == null || (ldtStart.getDayOfYear() != ldt.getDayOfYear() || ldtStart.getYear() != ldt.getYear())) { // si no es el mismo dia --> nuevo dia
+                if(map.get(key) == 0) {
+                    startWorkingDay = key; //Inicio de jornada
+                    ldtStart = ldt;
+
+                    // Evaluar valores y si el fichaje es válido
+                    if(signState == 1) {
+                        result.add(new AcFichajesHorasTotales(0,new Date(key), idCia, (int) timeWorked, "valido"));
+                    }
+                    // si el estado del fichaje es conectado quiere decir que la jornada ha terminado sin desconexion -> No valido
+                    else if (signState == 0){
+                        result.add(new AcFichajesHorasTotales(0,new Date(key), idCia, 0, "no valido"));
+                    }
+                    // si el estado del fichaje es -1 quiere decir que el fichaje de esa jornada es incongruente
+                    else if (signState == -1){
+                        result.add(new AcFichajesHorasTotales(0,new Date(key), idCia, 0, "incongruente"));
+                    }
+                    timeWorked = 0;
+                    signState = 0;
+
+                }
+                else {
+                    signState = -1;
+                }
+            }
+            else {
+                // si es el mismo dia --> evaluar pausas, reconexiones y desconexiones
+                // compruebo si ha realizado una reconexión y establezco de nuevo el inicio de la jornada
+                if(map.get(key)==0 && signState!=-1){
+                    if(signState==0){
+                        signState = -1;
+                    }
+                    else {
+                        startWorkingDay = key;
+                        signState = 0;
+                    }
+                }
+                // compruebo si se ha realizado una desconexión o una pausa y calculo el tiempo de la jornada
+                else if((map.get(key)==1 || map.get(key)==2) && signState != -1){
+                    if(signState == 1){
+                        signState = -1;
+                    }
+                    else {
+                        endWorkingDay = key;
+                        timeWorked = timeWorked + (endWorkingDay - startWorkingDay);
+                        signState = 1;
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+/*
+        if(newDay){
+            if(map.get(key) == 0) {
+                startWorkingDay = key; //Inicio de jornada
+                newDay = false;
+                ldtStart = ldt;
+            }
+            else System.out.println("DEBUG: FICHAJE ERRONEO");
+        }
+        else {
+            // compruebo si se ha cambiado de dia
+            if (!ldtStart.equals(ldt)) { // si no es el mismo dia --> nuevo dia
+                newDay = true;
+            }
+            else{ // si es el mismo dia --> evaluar pausas, reconexiones y desconexiones
+                // compruebo si ha realizado una reconexión y establezco de nuevo el inicio de la jornada
+                if(map.get(key)==0){
+                    startWorkingDay = key;
+                }
+                // compruebo si se ha realizado una desconexión y calculo el tiempo de la jornada
+                else if(map.get(key)==1){
+                    endWorkingDay = key;
+                    timeWorked = calculateTimeDay(startWorkingDay, endWorkingDay, timeWorked);
+                }
+                // compruebo si se ha realizado una pausa y calculo el tiempo hasta la pausa
+                else if(map.get(key)==2){
+                    endWorkingDay = key;
+                    timeWorked = calculateTimeDay(startWorkingDay, endWorkingDay, timeWorked);
+                }
+
+            }
+        }
+*/
+    // Fin de cambios Luis
 
     //TODO: Crear un ExcelView
     @Override
