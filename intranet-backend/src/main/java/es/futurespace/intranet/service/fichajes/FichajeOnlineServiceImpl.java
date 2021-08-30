@@ -132,6 +132,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         try{
             lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleado.getIdCiaEmpleado(),
                     idProcedencia);
+            String aux = lastFichaje.getHoraFichaje().toString();
             if (lastFichaje == null){
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
@@ -184,6 +185,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public String getDatabaseCurrentTimestamp(){
+        Date date = acFichajesRepository.getDatabaseCurrentTimestamp();
         return acFichajesRepository.getDatabaseCurrentTimestamp().toString();
     }
 
