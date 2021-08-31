@@ -13,6 +13,9 @@ import java.util.List;
 @Transactional
 public interface GestionTarjetasRepository  extends JpaRepository<AcUsuariosExternos, Integer> {
 
+    //Obtiene una tarjtea de visita por su tarjeta
+    AcUsuariosExternos findByTarjetaLike(String tarjeta);
+
     @Query("SELECT t FROM AcUsuariosExternos t WHERE t.idUsuario = :id")
      AcUsuariosExternos findExternalUserById(@Param("id") Integer id);
 

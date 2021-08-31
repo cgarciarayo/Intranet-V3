@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.fichajes;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
+import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -13,9 +14,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 
 @RestController
@@ -23,7 +26,7 @@ import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
 public class GestionTarjetasController {
 
     private static final Logger log = FsLogManager.getLogger(GestionTarjetasController.class);
-
+    private static final String URI = "/api/gestionTarjetas/";
     private final GestionTarjetasService gestionTarjetasService;
 
 
@@ -68,6 +71,41 @@ public class GestionTarjetasController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    @PostMapping(value = "/tarjetas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcUsuariosExternos> createCard(@RequestBody AcUsuariosExternos acUsuariosExternos){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info(LOG_INFO+" create ExternalCard", userLogin, RequestMethod.POST);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            AcUsuariosExternos externalCard = gestionTarjetasService.createExternalCard(acUsuariosExternos);
+
+            return ResponseEntity.created(new URI(URI + externalCard.getIdUsuario()))
+                    .body(externalCard);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }

@@ -306,6 +306,7 @@ const messages = {
     tNewActivity: 'New Activity',
     tNewBankAccount: '',
     tNewCard: 'New Card',
+    tNewGestCard: 'Add New Guest Card',
     tNewClient: 'New Client',
     tNewCommitment: 'New Commitment',
     tNewContact: 'New Contact',
@@ -361,6 +362,7 @@ const messages = {
     // ====== BUTTONS ======
     bAccept: 'Accept',
     bAdd: 'Add',
+    bAddNewGestCard:'Add New Guest Card',
     bAddOffert:'Add Offerts',
     bAddOrder:'Add Order',
     bAddValidators:'Add Validators',

@@ -322,6 +322,7 @@ const messages = {
     tNewActivity: 'Alta Actividad',
     tNewBankAccount: 'Nueva Cuenta Bancaria',
     tNewCard: 'Nueva Tarjeta',
+    tNewGestCard: 'Añadir Nueva Tarjeta Invitado',
     tNewClient: 'Alta Cliente',
     tNewCommitment: 'Alta Compromiso',
     tNewContact: 'Alta Contacto',
@@ -379,6 +380,7 @@ const messages = {
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
     bAdd: 'Alta',
+    bAddNewGestCard:'Añadir Nueva Tarjeta Invitado',
     bAddOffert:'Añadir ofertas',
     bAddOrder:'Añadir pedido',
     bAddWorkTeam:'Añadir equipo de trabajo',

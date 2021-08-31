@@ -3,9 +3,8 @@ package es.futurespace.intranet.entity.fichajes;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import javax.validation.constraints.NotNull;
 import java.util.Date;
-
+import java.util.Objects;
 
 
 @Entity
@@ -13,8 +12,7 @@ import java.util.Date;
 public class AcUsuariosExternos {
 
     @Id
-    @Column(name = "idUsuario", nullable = false)
-    @Type(type = "integer")
+    @Column(name = "idUsuario")
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private int idUsuario;
 
@@ -22,7 +20,6 @@ public class AcUsuariosExternos {
     @Column(name = "descripcion", length = 50, nullable = false)
     private String descripcion;
 
-    @NotNull
     @Type(type = "string")
     @Column(name = "tarjeta", length = 45, nullable = false)
     private String tarjeta;
@@ -39,7 +36,6 @@ public class AcUsuariosExternos {
     @Column(name="fechaAlta")
     private Date fechaAlta;
 
-    @NotNull
     @Type(type="integer")
     @Column(name="idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
@@ -60,8 +56,6 @@ public class AcUsuariosExternos {
     @Column(name="idCiaUsuarioBaja", length = 11)
     private Integer idCiaUsuarioBaja;
 
-    public AcUsuariosExternos(){
-    }
 
     public int getIdUsuario() {
         return idUsuario;
@@ -149,5 +143,48 @@ public class AcUsuariosExternos {
 
     public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
         this.idCiaUsuarioBaja = idCiaUsuarioBaja;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        AcUsuariosExternos that = (AcUsuariosExternos) o;
+        return Objects.equals(idUsuario, that.idUsuario) &&
+                Objects.equals(descripcion, that.descripcion) &&
+                Objects.equals(tarjeta, that.tarjeta) &&
+                Objects.equals(tipo, that.tipo)&&
+                Objects.equals(procedencia, that.procedencia) &&
+                Objects.equals(fechaAlta, that.fechaAlta) &&
+                Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
+                Objects.equals(fechaModi, that.fechaModi) &&
+                Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
+                Objects.equals(fechaBaja, that.fechaBaja) &&
+                Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
+
+
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idUsuario, descripcion, tarjeta, tipo, procedencia,
+                fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
+    }
+
+    @Override
+    public String toString() {
+        return "AcUsuariosExternos{" +
+                "idUsuario=" + idUsuario +
+                ", descripcion='" + descripcion + '\'' +
+                ", tarjeta='" + tarjeta + '\'' +
+                ", tipo='" + tipo + '\'' +
+                ", procedencia='" + procedencia + '\'' +
+                ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+                ", fechaModi=" + fechaModi +
+                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
+                ", fechaBaja=" + fechaBaja +
+                ", idCiaUsuarioBaja=" + idCiaUsuarioBaja +
+                '}';
     }
 }

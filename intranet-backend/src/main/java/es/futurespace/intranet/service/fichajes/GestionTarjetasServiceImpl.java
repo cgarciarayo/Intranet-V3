@@ -220,4 +220,28 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     }
 
+
+
+    public AcUsuariosExternos createExternalCard (AcUsuariosExternos acUsuariosExternos) {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] createExternalCard", userLoggedIn);
+
+        try {
+            // Seteamos el usuario de alta y guardamos
+
+            acUsuariosExternos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            gestionTarjetasRepository.save(acUsuariosExternos);
+
+            return gestionTarjetasRepository.findByTarjetaLike(acUsuariosExternos.getTarjeta());
+
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+
+    }
+
 }

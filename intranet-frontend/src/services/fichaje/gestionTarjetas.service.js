@@ -1,5 +1,8 @@
 import { AXIOS } from '@/plugins/axios'
-export const gestionTarjetasService = {retrieveCards}
+export const gestionTarjetasService = {
+    retrieveCards,
+    createExternalCard
+}
 
 // executes the request to get all contacts
 function retrieveCards () {
@@ -12,15 +15,23 @@ function retrieveCards () {
         }
     })
 }
-
-function addCard(){
-
+function createExternalCard (externalCard) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/tarjetas',
+        data: JSON.stringify({
+            idUsuario: externalCard.idUsuario,
+            descripcion: externalCard.descripcion,
+            tarjeta: externalCard.tarjeta,
+            tipo: externalCard.tipo,
+            procedencia: externalCard.procedencia,
+            fechaAlta: externalCard.fechaAlta,
+            fechaBaja: externalCard.fechaBaja,
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
 
-function editCard(){
-
-}
-
-function deleteCard(){
-
-}
