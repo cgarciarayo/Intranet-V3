@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.sql.DataSource;
 import java.util.Properties;
-import java.util.TimeZone;
 
 @Profile({"pre","pro","dev"})
 @Configuration
@@ -40,7 +39,6 @@ public class DatabaseConfiguration {
         dataSourceIntranet.setUrl(env.getProperty("spring.datasource.url"));
         dataSourceIntranet.setUsername(env.getProperty("spring.datasource.username"));
         dataSourceIntranet.setPassword(env.getProperty("spring.datasource.password"));
-        TimeZone.setDefault(TimeZone.getTimeZone(env.getProperty("spring.server.timezone")));
         return dataSourceIntranet;
     }
 

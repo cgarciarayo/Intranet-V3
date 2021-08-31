@@ -142,7 +142,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
             }
-
+            log.debug("Fecha y hora ultima conexion: {}", lastFichaje.getHoraFichaje().toString());
             return lastFichaje;
 
         }catch (Exception e){
@@ -189,7 +189,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public Date getDatabaseCurrentTimestamp(){
-        return acFichajesRepository.getDatabaseCurrentTimestamp();
+        Date currentTime = acFichajesRepository.getDatabaseCurrentTimestamp();
+        Date currentServerTime = new Date();
+        log.debug("Fecha y hora actual base de datos: {}", currentTime);
+        log.debug("Zona horaria actual: {}",TimeZone.getDefault());
+        log.debug("Hora actual: {}", currentServerTime);
+        return currentTime;
     }
 
     /**
