@@ -77,12 +77,15 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
         }else {
             log.error("Unrecognized check out type");
-            throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
+            throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
         }
 
         try{
             AcFichajes lastAcFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
                     empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+            if (lastAcFichaje==null){
+                acFichajesRepository.save(acFichajes);
+            }
             //Si el último fichaje también es de conexión, se considera que ha habido un error, no se pueden realizar
             //2 conexiones consecutivas
             if(connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes()) &&
@@ -134,7 +137,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         try{
             lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleado.getIdCiaEmpleado(),
                     idProcedencia);
-            String aux = lastFichaje.getHoraFichaje().toString();
             if (lastFichaje == null){
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
@@ -159,7 +161,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @return String en formato YYYY-MM-DD hh:mm:ss con la fecha y hora del registro mas reciente que cumple los
      *          criterios de búsqueda
      */
-    public String getLastConnectionDateByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) {
+    public Date getLastConnectionDateByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] Getting check out of employee with idCia: {}"
@@ -172,7 +174,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
             }
-            return lastFichaje.getHoraFichaje().toString();
+            return lastFichaje.getHoraFichaje();
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -186,9 +188,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @return String en formato YYYY-MM-DD hh:mm:ss
      */
 
-    public String getDatabaseCurrentTimestamp(){
-        Date date = acFichajesRepository.getDatabaseCurrentTimestamp();
-        return acFichajesRepository.getDatabaseCurrentTimestamp().toString();
+    public Date getDatabaseCurrentTimestamp(){
+        return acFichajesRepository.getDatabaseCurrentTimestamp();
     }
 
     /**
@@ -198,12 +199,12 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      *          YYYY-MM-DD hh:mm:ss
      */
 
-    public List<String> getTimesPause(Integer id){
+    public List<Date> getTimesPause(Integer id){
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getTimesPause", userLoggedIn);
 
-        List<String> fichajesPausa = new ArrayList<>();
+        List<Date> fichajesPausa = new ArrayList<>();
         List<AcFichajes>fichajesList;
 
         AcFichajes fichajePausa = new AcFichajes();
@@ -223,8 +224,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                     }
                     if(fichajeAnteriorPausa){
                         if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
-                            fichajesPausa.add(fichajePausa.getHoraFichaje().toString());
-                            fichajesPausa.add(fichajes.getHoraFichaje().toString());
+                            fichajesPausa.add(fichajePausa.getHoraFichaje());
+                            fichajesPausa.add(fichajes.getHoraFichaje());
                             fichajeAnteriorPausa = false;
                         }
                         if(fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()){
