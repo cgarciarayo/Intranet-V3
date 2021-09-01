@@ -1,11 +1,12 @@
 import { AXIOS } from '@/plugins/axios'
 export const gestionTarjetasService = {
-    retrieveCards,
+    retrieveEmployeeCards,
+    retrieveExternalUserCards,
     createExternalCard
 }
 
 // executes the request to get all contacts
-function retrieveCards () {
+function retrieveEmployeeCards () {
     return AXIOS({
         method: 'get',
         url: '/api/gestionTarjetas/tarjetas',
@@ -15,6 +16,18 @@ function retrieveCards () {
         }
     })
 }
+
+function retrieveExternalUserCards () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/gestionTarjetas/usuariosExternos',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
 function createExternalCard (externalCard) {
     return AXIOS({
         method: 'post',

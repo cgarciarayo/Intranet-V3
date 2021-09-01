@@ -19,5 +19,9 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcUsuariosExte
     @Query("SELECT t FROM AcUsuariosExternos t WHERE t.idUsuario = :id")
      AcUsuariosExternos findExternalUserById(@Param("id") Integer id);
 
+    // Obtiene la lista de usuarios externos activos en el momento de la consulta
+    @Query("SELECT e FROM AcUsuariosExternos e WHERE e.fechaBaja IS NULL OR e.fechaBaja > CURRENT_DATE")
+    List<AcUsuariosExternos> getAllActiveExternalUsers();
+
 
 }

@@ -1,5 +1,4 @@
 package es.futurespace.intranet.controller.fichajes;
-import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -61,6 +60,31 @@ public class GestionTarjetasController {
         try{
             List<EmEmpleados> tarjetasEmpleados = gestionTarjetasService.getEmployeeCards();
             return new ResponseEntity<>(tarjetasEmpleados, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+    @GetMapping(value = "/gestionTarjetas/usuariosExternos", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<AcUsuariosExternos>> getAllExternalUsersCards () throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info(LOG_INFO + " get all external users cards. Active:{}, Origin View:{}",
+                userLoggedIn, RequestMethod.GET);
+
+        try{
+            List<AcUsuariosExternos> tarjetasUsuariosExternos = gestionTarjetasService.getExternalUsersCards();
+            return new ResponseEntity<>(tarjetasUsuariosExternos, httpStatus);
 
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

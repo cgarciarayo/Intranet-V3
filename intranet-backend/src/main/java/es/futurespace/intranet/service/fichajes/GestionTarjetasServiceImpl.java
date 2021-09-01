@@ -114,17 +114,34 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         List<EmEmpleados> tarjetasEmpleados;
 
         try{
-            // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
+            // Obtiene los empleados activos
 
             tarjetasEmpleados = empleadosRepository.getAllActiveEmployeesWithCard();
 
-            // Obtiene los empleados activos con campos campados desde cualquier otra vista
+
 
         }catch (Exception e){
             log.error("Error getting list of employees", e);
             throw e;
         }
         return tarjetasEmpleados;
+    }
+
+    public List<AcUsuariosExternos> getExternalUsersCards (){
+
+        List<AcUsuariosExternos> tarjetasUsuariosExternos;
+
+        try{
+            // Obtiene los usuarios externos activos
+
+            tarjetasUsuariosExternos = gestionTarjetasRepository.getAllActiveExternalUsers();
+
+
+        }catch (Exception e){
+            log.error("Error getting list of ecternal users", e);
+            throw e;
+        }
+        return tarjetasUsuariosExternos;
     }
     /**
      * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la

@@ -12,14 +12,13 @@
 
           <v-tabs-slider></v-tabs-slider>
           <v-tab
-
           >Empleados
-
           </v-tab>
+
           <v-tab
           >Usuarios Externos
-
           </v-tab>
+
           <v-col></v-col>
           <v-btn
               right
@@ -172,10 +171,10 @@
 
         <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
         <v-data-table
-            :headers="headers"
-            :items="elements"
+            :headers="headersEmployees"
+            :items="employeeCards"
             :search="search"
-            :loading="this.elements.length === 0"
+            :loading="this.employeeCards.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="id"
             :footer-props="footerProps"
@@ -478,10 +477,10 @@
 
             <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
             <v-data-table
-                :headers="headers"
-                :items="elements"
+                :headers="headersExternalUsers"
+                :items="externalUsersCards"
                 :search="search"
-                :loading="this.elements.length === 0"
+                :loading="this.externalUsersCards.length === 0"
                 :loading-text="$t('lLoading')"
                 sort-by="id"
                 :footer-props="footerProps"
@@ -525,19 +524,29 @@ export default {
 
   data(){
     return{
-      elements: [],
+      employeeCards: [],
+      externalUsersCards: [],
       disableTipoTarjeta:false,
       disableFechaAlta:false,
       disableFechaBaja:false,
       tab: null,
       search: '',
-      headers: [
+      headersEmployees: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%' },
         { text: this.$t('lProcedence'), value: 'oficina.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lCardAccessControl'), value: 'tarjetaControl', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lName'), value: 'nombreCompleto', align: 'right', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+      ],
+
+      headersExternalUsers: [
+        { text: this.$t('lCode'), value: 'idUsuario', align: 'start', width: '10%' },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lCardAccessControl'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lDescription'), value: 'descripcion', align: 'right', sortable: false, filterable: true, width: '15%' },
+        { text: this.$t('lCardType'), value: 'tipo', align: 'right', sortable: false, filterable: false, width: '15%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
 
@@ -578,14 +587,14 @@ export default {
   methods: {
 
     addItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
+      this.editedIndex = this.employeeCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogAlta = true
 
     },
 
     editItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
+      this.editedIndex = this.employeeCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogEdit = true
     },
@@ -596,9 +605,9 @@ export default {
     },
 
     getCards(){
-      gestionTarjetasService.retrieveCards()
+      gestionTarjetasService.retrieveEmployeeCards()
           .then((response) => {
-            this.elements = response.data
+            this.employeeCards = response.data
 
           })
           .catch((error) => {
@@ -606,6 +615,19 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+
+    getExternalUsersCards(){
+      gestionTarjetasService.retrieveExternalUserCards()
+          .then((response) => {
+            this.externalUsersCards = response.data
+
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
     saveExternalCards() {
 
         gestionTarjetasService.createExternalCard(this.editedItem)
@@ -687,6 +709,7 @@ export default {
 
   created(){
     this.getCards();
+    this.getExternalUsersCards();
   },
 }
 
