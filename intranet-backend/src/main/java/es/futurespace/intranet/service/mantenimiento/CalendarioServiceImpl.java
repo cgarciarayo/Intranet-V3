@@ -628,7 +628,7 @@ public class CalendarioServiceImpl implements CalendarioService{
         /* Comprobamos la fecha de caducidad */
         if(fechaCaducidadNew != null){
             if(LocalDate.now().isAfter(fechaCaducidadNew.toLocalDate())){
-                log.error("[{}] Cannot set expiration date to a past date. Expiration date: {}, Current Date {}. Throwing {}",
+                log.error("[{}] Cannot set expiration date to a past date. New expiration date: {}, Current Date {}. Throwing {}",
                         userLoggedIn, fechaCaducidadNew.toLocalDate(), LocalDate.now(),
                         IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.OUT_OF_DATE_OPERATION);
@@ -664,7 +664,7 @@ public class CalendarioServiceImpl implements CalendarioService{
         if(tipoJornada.getHoras() == null
                 || BigDecimal.ZERO.compareTo(tipoJornada.getHoras()) > 0
                 || new BigDecimal(24).compareTo(tipoJornada.getHoras()) < 0){
-            log.error("[{}] Workday hours must be between 0 and 24, current is {}. Throwing {}", userLoggedIn,
+            log.error("[{}] Workday hours must be between 0 and 24, given is {}. Throwing {}", userLoggedIn,
                     tipoJornada.getHoras(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
@@ -693,8 +693,9 @@ public class CalendarioServiceImpl implements CalendarioService{
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_YEAR);
         }
-        if (!(2018 <= year && year <= Year.MAX_VALUE)){
-            log.error("[{}] Invalid year {}. Throwing {}", userLoggedIn, year,
+        if (!(LocalDate.now().getYear() <= year && year <= Year.MAX_VALUE)){
+            log.error("[{}] Year parameter must be equal or after current year, given is {}. Throwing {}",
+                    userLoggedIn, year,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_YEAR);
         }
