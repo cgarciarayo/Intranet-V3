@@ -222,6 +222,7 @@ const messages = {
     lTeam: 'Equipo',
     lTemplatePlaceholder: 'Plantilla del Email...',
     lTimeBeforeCurrent: 'Tiempo seleccionado no puede ser antes que el actual',
+    lTimeStringFormat:'es-ES',
     lTotalTime: 'Tiempo total',
     lType:'Tipo',
     lTypeOfDay: 'Tipo de Día',

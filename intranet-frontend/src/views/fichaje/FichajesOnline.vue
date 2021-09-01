@@ -107,13 +107,13 @@ export default {
       if(this.horaFichaje === null){
         return null
       }
-      return this.horaFichaje.toLocaleTimeString('es-ES')
+      return this.horaFichaje.toLocaleTimeString(this.$t('lTimeStringFormat'))
     },
     getFormatoPausa(){
       if(this.horaPausa === null){
         return null
       }
-      return this.horaPausa.toLocaleTimeString("es-ES")
+      return this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
     },
     getFormatoAuxPausa(){{
       let tiempoAux = new Date()
@@ -123,7 +123,7 @@ export default {
       tiempoAux.setMinutes(0)
       tiempoAux.setSeconds(0)
       tiempoAux.setMilliseconds(diffAux)
-      this.tiempoPausa = tiempoAux.toLocaleTimeString("es-ES")
+      this.tiempoPausa = tiempoAux.toLocaleTimeString('es-ES')
     }},
     getFormatoAux(){
       let tiempoAux = new Date()
@@ -133,7 +133,7 @@ export default {
       tiempoAux.setMinutes(0)
       tiempoAux.setSeconds(0)
       tiempoAux.setMilliseconds(diffAux)
-      this.tiempoConexion = tiempoAux.toLocaleTimeString("es-ES")
+      this.tiempoConexion = tiempoAux.toLocaleTimeString('es-ES')
     },
     closeFichajeSelection () {
       this.refresh()
@@ -184,10 +184,10 @@ export default {
             for(let data of response.data){
               let date = new Date(data)
               if(!this.par){
-                this.intervalosPausaInicio.push(date.toLocaleTimeString("es-ES"))
+                this.intervalosPausaInicio.push(date.toLocaleTimeString(this.$t('lTimeStringFormat')))
                 this.par = true;
               }else{
-                this.intervalosPausaFin.push(date.toLocaleTimeString("es-ES"))
+                this.intervalosPausaFin.push(date.toLocaleTimeString(this.$t('lTimeStringFormat')))
                 this.par = false;
               }
             }
@@ -219,7 +219,11 @@ export default {
     getHoraFichaje(){
       fichajesOnlineService.lastConnection()
           .then((response) => {
-            this.horaFichaje = new Date(response.data)
+            if (response.data != null){
+              this.horaFichaje = new Date(response.data)
+            }else{
+              this.horaFichaje = null
+            }
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -229,7 +233,11 @@ export default {
     getHoraPausa(){
       fichajesOnlineService.lastPausa()
           .then((response) => {
-            this.horaPausa = new Date(response.data)
+            if (response.data != null){
+              this.horaPausa = new Date(response.data)
+            }else{
+              this.horaPausa = null
+            }
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),

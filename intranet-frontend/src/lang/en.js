@@ -210,6 +210,7 @@ const messages = {
     lTeam: 'Team',
     lTemplatePlaceholder: 'Template of Email...',
     lTimeBeforeCurrent: 'Selected time can\'t be before the current',
+    lTimeStringFormat:'en-EN',
     lTotalTime: 'Total time',
     lType: 'Type',
     lTypeOfDay: 'Type of Day',
