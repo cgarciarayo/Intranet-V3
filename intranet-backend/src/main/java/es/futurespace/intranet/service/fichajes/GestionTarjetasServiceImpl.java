@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -46,13 +47,14 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
     private final EmpleadosService empleadosService;
-
+    private final EmpleadosRepository empleadosRepository;
     private final Environment env;
     private final RestTemplate restTemplate;
 
     @Autowired
-    public GestionTarjetasServiceImpl(GestionTarjetasRepository gestionTarjetasRepository, EmpleadosService empleadosService, Environment env, RestTemplate restTemplate){
+    public GestionTarjetasServiceImpl(GestionTarjetasRepository gestionTarjetasRepository,EmpleadosRepository empleadosRepository, EmpleadosService empleadosService, Environment env, RestTemplate restTemplate){
         this.gestionTarjetasRepository = gestionTarjetasRepository;
+        this.empleadosRepository = empleadosRepository;
         this.empleadosService = empleadosService;
         this.env = env;
         this.restTemplate = restTemplate;
@@ -107,7 +109,23 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
     }
+    public List<EmEmpleados> getEmployeeCards (){
 
+        List<EmEmpleados> tarjetasEmpleados;
+
+        try{
+            // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
+
+            tarjetasEmpleados = empleadosRepository.getAllActiveEmployeesWithCard();
+
+            // Obtiene los empleados activos con campos campados desde cualquier otra vista
+
+        }catch (Exception e){
+            log.error("Error getting list of employees", e);
+            throw e;
+        }
+        return tarjetasEmpleados;
+    }
     /**
      * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la
      * petición a base de datos para traerse las tarjetas de empleados

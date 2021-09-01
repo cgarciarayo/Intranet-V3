@@ -13,6 +13,8 @@ import java.util.List;
 
 public interface GestionTarjetasService {
 
+    List<EmEmpleados> getEmployeeCards () throws IntranetException;
+
     AcUsuariosExternos createExternalCard(AcUsuariosExternos acUsuariosExternos) throws IntranetException;
     List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException, NoSuchAlgorithmException;
 }

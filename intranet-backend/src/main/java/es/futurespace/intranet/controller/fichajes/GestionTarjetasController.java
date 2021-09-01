@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.fichajes;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -45,34 +46,29 @@ public class GestionTarjetasController {
      *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
      *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
-    @GetMapping(value = "/gestionTarjetas/tarjetas",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<TarjetasControlAccesoDTO>> getAccessControlCards() {
+    @GetMapping(value = "/gestionTarjetas/tarjetas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getAllEmployeesCards () throws IntranetException {
 
-        HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info(LOG_INFO + " get all employee cards. Active:{}, Origin View:{}",
+                userLoggedIn, RequestMethod.GET);
 
         try{
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-            // Obtenemos la lista de tarjetas
-            List<TarjetasControlAccesoDTO> response = gestionTarjetasService.getAllAccessControlCards();
+            List<EmEmpleados> tarjetasEmpleados = gestionTarjetasService.getEmployeeCards();
+            return new ResponseEntity<>(tarjetasEmpleados, httpStatus);
 
-            return new ResponseEntity<>(response,HttpStatus.OK);
-
-        } catch (IntranetException e){
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(),
-                            e.getDefaultMessage())).body(null);
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally{
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
+
     }
 
     @PostMapping(value = "/tarjetas", produces = MediaType.APPLICATION_JSON_VALUE)
