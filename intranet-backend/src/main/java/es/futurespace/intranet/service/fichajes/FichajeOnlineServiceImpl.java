@@ -15,6 +15,7 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import es.futurespace.intranet.utils.ValidationService;
 import org.springframework.web.servlet.ModelAndView;
@@ -43,13 +44,17 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final ConsultaFichajesExcelView consultaFichajesExcelView;
 
+    private final Environment env;
+
     @Autowired
     public FichajeOnlineServiceImpl (AcFichajesRepository acFichajesRepository,
                                      AcHorasTotalesRepository acHorasTotalesRepository,
-                                     ConsultaFichajesExcelView consultaFichajesExcelView){
+                                     ConsultaFichajesExcelView consultaFichajesExcelView,
+                                     Environment env){
         this.acFichajesRepository = acFichajesRepository;
         this.acHorasTotalesRepository= acHorasTotalesRepository;
         this.consultaFichajesExcelView = consultaFichajesExcelView;
+        this.env = env;
     }
 
 
@@ -142,7 +147,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
             }
-            log.debug("Fecha y hora ultima conexion: {}", lastFichaje.getHoraFichaje().toString());
+            log.debug("Fecha y hora ultima conexion: {}", lastFichaje.getHoraFichaje());
             return lastFichaje;
 
         }catch (Exception e){
@@ -194,6 +199,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         log.debug("Fecha y hora actual base de datos: {}", currentTime);
         log.debug("Zona horaria actual: {}",TimeZone.getDefault());
         log.debug("Hora actual: {}", currentServerTime);
+        log.debug("URL BBDD: {}",env.getProperty("spring.datasource.url"));
         return currentTime;
     }
 
