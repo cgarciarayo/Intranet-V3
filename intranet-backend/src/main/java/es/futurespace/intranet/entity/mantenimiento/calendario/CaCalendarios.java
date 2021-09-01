@@ -44,12 +44,6 @@ public class CaCalendarios {
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "fechaBaja")
-    private java.util.Date fechaBaja;
-
-    @Column(name = "idCiaUsuarioBaja")
-    private Integer idCiaUsuarioBaja;
-
     public Integer getIdCalendario() {
         return idCalendario;
     }
@@ -114,25 +108,18 @@ public class CaCalendarios {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public Integer getIdCiaUsuarioBaja() {
-        return idCiaUsuarioBaja;
-    }
-
-    public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-    }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CaCalendarios that = (CaCalendarios) o;
-        return idCalendario.equals(that.idCalendario) && fechaCalendario.equals(that.fechaCalendario) && idTipoJornada.equals(that.idTipoJornada) && Objects.equals(tipoJornada, that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaBaja, that.fechaBaja) && Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
+        return idCalendario.equals(that.idCalendario) && fechaCalendario.equals(that.fechaCalendario) && idTipoJornada.equals(that.idTipoJornada) && Objects.equals(tipoJornada, that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idCalendario, fechaCalendario, idTipoJornada, tipoJornada, idTipoDia, tipoDia, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
+        return Objects.hash(idCalendario, fechaCalendario, idTipoJornada, tipoJornada, idTipoDia, tipoDia, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 
     @Override
@@ -148,8 +135,6 @@ public class CaCalendarios {
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaModi=" + fechaModi +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", fechaBaja=" + fechaBaja +
-                ", idCiaUsuarioBaja=" + idCiaUsuarioBaja +
                 '}';
     }
 }

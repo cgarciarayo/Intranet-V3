@@ -679,6 +679,13 @@ public class CalendarioServiceImpl implements CalendarioService{
         }
         validateIdOffice(tipoJornada.getIdOficina(), userLoggedIn);
         validateYear(tipoJornada.getPeriodoAplicacion(), userLoggedIn);
+
+        if (LocalDate.now().getYear() > tipoJornada.getPeriodoAplicacion()){
+            log.error("[{}] Year parameter must be equal or after current year, given is {}. Throwing {}",
+                    userLoggedIn, tipoJornada.getPeriodoAplicacion(),
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.INVALID_YEAR);
+        }
     }
 
     /**
@@ -693,8 +700,8 @@ public class CalendarioServiceImpl implements CalendarioService{
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_YEAR);
         }
-        if (!(LocalDate.now().getYear() <= year && year <= Year.MAX_VALUE)){
-            log.error("[{}] Year parameter must be equal or after current year, given is {}. Throwing {}",
+        if (!(2018 <= year && year <= Year.MAX_VALUE)){
+            log.error("[{}] Year parameter must be after 2018, given is {}. Throwing {}",
                     userLoggedIn, year,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_YEAR);
