@@ -213,7 +213,7 @@ status*/
 .swal-button-accept:enabled{
     color: var(--text-button-white) !important;
     background: var(--error-button-normal) !important;
-    font-size: var(--normal-font-size-button);
+    font-size: var(--normal-font-size-button) !important;
     min-width: 8.6rem;
     min-height: 2.45rem;
     font-family: Montserrat-Medium,sans-serif !important;
@@ -221,7 +221,7 @@ status*/
 .swal-button-accept:hover{
     color: var(--text-button-white) !important;
     background: var(--error-button-mouse-over) !important;
-    font-size: var(--normal-font-size-button);
+    font-size: var(--normal-font-size-button) !important;
     min-width: 8.6rem;
     min-height: 2.45rem;
     font-family: Montserrat-Medium,sans-serif !important;
