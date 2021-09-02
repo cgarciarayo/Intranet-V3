@@ -128,6 +128,7 @@
 <script>
 import { estadosOfertaService } from '@/services/mantenimiento/estadosOferta.service.js'
 import validations from '@/mixins/validations'
+import {mostrarSolicitudConfirmarOperacion, gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -183,20 +184,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -233,19 +222,19 @@ export default {
 
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     dischargeEstadoOferta () {
       estadosOfertaService.dischargeEstadoOferta(this.editedItem.idEstadoOferta)
           .then(() => {
             this.retrieveEstadosOferta()
-            this.showSuccessMessage(this.$t('lDeactivateAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     saveEstadoOferta () {
@@ -253,21 +242,21 @@ export default {
         estadosOfertaService.createEstadoOferta(this.editedItem)
             .then(() => {
               this.retrieveEstadosOferta()
-              this.showSuccessMessage(this.$t('lRegisterAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       } else {
         estadosOfertaService.updateEstadoOferta(this.editedItem)
             .then(() => {
               this.retrieveEstadosOferta()
-              this.showSuccessMessage(this.$t('lEditAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }
     },
@@ -279,20 +268,6 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {

@@ -474,11 +474,7 @@ export default {
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
-            this.$swal({
-              icon: 'success',
-              title: this.$t('tOkAlert'),
-              text: this.$t('lEditAlert')
-            })
+            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -491,18 +487,11 @@ export default {
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
-            this.$swal({
-              icon: 'success',
-              title: this.$t('tOkAlert'),
-              text: this.$t('lEditAlert')
-            })
+            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
           })
-          .catch(() => {
-            this.$swal({
-              icon: 'error',
-              title: this.$t('tErrorAlert'),
-              text: this.$t('lErrorAlert')
-            })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
   },

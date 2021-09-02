@@ -778,6 +778,7 @@ import 'quill/dist/quill.bubble.css'
 import { alarmaService } from '@/services/mantenimiento/alarma.service.js'
 import validations from '@/mixins/validations'
 import { quillEditor } from 'vue-quill-editor'
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 
 export default {
@@ -864,8 +865,8 @@ export default {
         { text: this.$t('lAlarmType'), value: 'tipoAlarma', sortable: false, width: '10%' },
         { text: this.$t('lPeriodicity'), value: 'periodicidad', width: '10%' },
         { text: this.$t('lNotificationType'), value: 'tipoNotificacion', width: '12%' },
-        { text: this.$t('lState'), value: 'estado', align: 'center', width: '10%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lState'), value: 'estado', align: 'center', width: '15%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       defaultAlarm: {
         idAlarma: -1,
@@ -945,20 +946,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -988,11 +977,11 @@ export default {
           .then((response) => {
             //console.log(response)
             this.getAlarms(this.filterActive)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
 
     },
@@ -1059,8 +1048,8 @@ export default {
             //console.log(this.elements)
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -1072,11 +1061,11 @@ export default {
           .then((response) => {
             //console.log(response)
             this.getAlarms(this.filterActive)
-            this.showSuccessMessage(this.$t('lDeactivateAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     /**
@@ -1089,22 +1078,22 @@ export default {
             .then((response) => {
               //console.log(response)
               this.getAlarms(this.filterActive)
-              this.showSuccessMessage(this.$t('lRegisterAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       } else {
         alarmaService.updateAlarma(this.editedAlarm)
             .then((response) => {
               //(response)
               this.getAlarms(this.filterActive)
-              this.showSuccessMessage(this.$t('lEditAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
             })
             .catch((error) => {
-             console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }
       this.close()
@@ -1144,27 +1133,6 @@ export default {
     toggleFilterCheckbox () {
       this.getAlarms(this.filterActive)
     },
-
-    /**
-     * Metodo que muestra una alerta de error
-     */
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    /**
-     * Metodo que muestra una alerta de exito
-     */
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {

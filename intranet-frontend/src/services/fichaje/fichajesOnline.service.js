@@ -14,7 +14,7 @@ export const fichajesOnlineService = {
 // executes the request to save signing
 function newFichajeConexion () {
     return AXIOS({
-        method: 'get',
+        method: 'put',
         url: '/api/fichajeOnline/fichajeConexion',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -26,7 +26,7 @@ function newFichajeConexion () {
 // executes the request to save signing
 function newFichajeDesconexion () {
     return AXIOS({
-        method: 'get',
+        method: 'put',
         url: '/api/fichajeOnline/fichajeDesconexion',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -38,7 +38,7 @@ function newFichajeDesconexion () {
 // executes the request to save signing
 function newFichajePausa () {
     return AXIOS({
-        method: 'get',
+        method: 'put',
         url: '/api/fichajeOnline/fichajePausa',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

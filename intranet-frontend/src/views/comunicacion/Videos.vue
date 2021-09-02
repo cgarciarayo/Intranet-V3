@@ -219,7 +219,7 @@ export default {
           this.getVideos()
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
         })
-        .catch(() => {
+        .catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
@@ -230,7 +230,7 @@ export default {
           this.getVideos()
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
         })
-        .catch(() => {
+        .catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
@@ -243,7 +243,7 @@ export default {
           this.getVideos()
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
         })
-        .catch(() => {
+        .catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })

@@ -37,7 +37,7 @@ public class FichajesController {
     }
 
     /**
-     * GET  /fichajesOnline/{tipoFichaje}  crea un nuevo registro del tipo Fichaje Online. El usuario que hace el fichaje
+     * PUT  /fichajesOnline/{tipoFichaje}  crea un nuevo registro del tipo Fichaje Online. El usuario que hace el fichaje
      *  se obtiene con el SecurityUtils.getCurrentUserLogin() de Java, no hace falta obtener el usuario por parámetro.
      *
      * @param tipoFichaje indica si el fichaje es de conexión, pausa o desconexión. En Constants.java estan definidos
@@ -50,7 +50,7 @@ public class FichajesController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
 
-    @GetMapping(value = "/fichajeOnline/fichaje{tipoFichaje}",
+    @PutMapping(value = "/fichajeOnline/fichaje{tipoFichaje}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> newAcFichajesRegister (@PathVariable String tipoFichaje)throws IntranetException{
 

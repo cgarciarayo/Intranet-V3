@@ -13,17 +13,14 @@
           @click="toHome()"
       >
       </v-img>
-      <v-spacer></v-spacer>
-      <Menu class="hidden-sm-and-down"></Menu>
-      <v-spacer></v-spacer>
+      <Menu class="hidden-sm-and-down menu-div"></Menu>
 
       <FichajesOnline></FichajesOnline>
 
-      <v-spacer></v-spacer>
+      <span class="text-username-main-page" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</span>
 
-      <h4 class="hidden-sm-and-down" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h4>
       <v-btn icon @click="logout()" style="color:white">
-        <v-icon>mdi-logout</v-icon>
+      <v-icon>mdi-logout</v-icon>
       </v-btn>
     </v-app-bar>
     <v-app-bar min-height="85px" class="pt-3" dark>

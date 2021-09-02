@@ -70,6 +70,19 @@ th{
     text-align: justify;
 }
 
+/*Style for tex of the username in dashboard*/
+.text-username-main-page{
+    margin-left: 5px;
+    margin-right: 5px;
+    /*max-width: 200px;*/
+    /*text-overflow: ellipsis;*/
+    /*overflow: hidden;*/
+    /*white-space: pre;*/
+}
+
+.menu-items{
+    padding: 0 8px !important;
+}
 
 /*Style for normal button*/
 /*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
@@ -151,13 +164,13 @@ status*/
 /*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
 .swal-button-ok:enabled{
     color: var(--text-button-white);
-    background: var(--blue-primary);
+    background: var(--blue-primary) !important;
     font-size: var(--normal-font-size-button) !important;
     font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-ok:hover{
     color: var(--text-button-white);
-    background: var(--blue-mouse-over);
+    background: var(--blue-mouse-over) !important;
     font-size: var(--normal-font-size-button) !important;
     font-family: Montserrat-Medium,sans-serif !important;
 
@@ -172,11 +185,11 @@ status*/
     color: var(--text-button-cancel) !important;
     background-color: transparent !important;
     border-color: var(--blue-primary) !important;
-    border-style: solid;
-    border-width: 1px 1px 1px 1px;
+    border-style: solid !important;
+    border-width: 1px 1px 1px 1px !important;
     min-width: 8.6rem;
     min-height: 2.45rem;
-    font-size: var(--normal-font-size-button);
+    font-size: var(--normal-font-size-button) !important;
     font-family: Montserrat-Medium,sans-serif !important;
 }
 
@@ -184,11 +197,11 @@ status*/
     color: var(--text-button-white) !important;
     background-color: var(--blue-mouse-over) !important;
     border-color: var(--blue-mouse-over) !important;
-    border-style: solid;
-    border-width: 1px 1px 1px 1px;
+    border-style: solid !important;
+    border-width: 1px 1px 1px 1px !important;
     min-width: 8.6rem;
     min-height: 2.45rem;
-    font-size: var(--normal-font-size-button);
+    font-size: var(--normal-font-size-button)!important;
     font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-cancel:focus{
