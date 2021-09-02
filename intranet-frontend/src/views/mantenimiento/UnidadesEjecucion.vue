@@ -3,7 +3,7 @@
     <div  class="titlefont mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
-    <div class="filtro ma-5" >
+    <div class="ma-5" >
       <v-card tile elevation="4">
         <v-card-title>
           <v-text-field
@@ -371,11 +371,6 @@ tbody tr:nth-of-type(odd) {
   font-size: 18px !important;
 }
 
-
-.filtro {
-  font-family:'Roboto' !important;
-  font-size: 15px !important;
-}
 
 :focus {
   outline: none;

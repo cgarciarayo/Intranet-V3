@@ -13,7 +13,7 @@
         <h3 class="pa-6">
           <a style="text-decoration-line: initial;"
              href="https://www.futurespace.es/blog-future-bites"
-             target="_blank"><span class="t2">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
+             target="_blank"><span class="t2 text-explora-mas">EXPLORA MÁS</span><v-icon>mdi-chevron-right</v-icon></a>
         </h3>
       </v-col>
     </v-row>
@@ -35,7 +35,7 @@
                 <div id="card-title" class="ml-3 mt-3">
                   <h3>{{ key.title }}</h3>
                 </div>
-                <v-card-text>
+                <v-card-text class="cards-text-main-page">
                   {{ key.desc.substring(0,200)+'...' }}
                 </v-card-text>
                 <v-divider class="mx-3"></v-divider>
@@ -90,15 +90,6 @@ a {
 }
 #card {
   border-radius:5px;
-}
-.t1 {
-  color: black;
-}
-.t2 {
-  color: #026fc1;
-}
-#explore span:hover{
-  color: #002844;
 }
 
 </style>

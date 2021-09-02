@@ -169,7 +169,6 @@
         <v-btn
             class="ml-2"
             hide-details
-            width="96px"
             color="primary"
             @click="searchEmployeesAssigned2Manager()"
 
@@ -180,7 +179,6 @@
             :loading="downloadLoading"
             append-icon="el-icon-document"
             hide-details
-            width="96px"
             style="margin-left: 15px"
             color="primary"
             @click="Export()"
@@ -231,7 +229,6 @@
                 <!--Button to open the employee assignment modal-->
                 <v-btn
                     :disabled="assignEmployeeButtonDisabled"
-                    width="96px"
                     color="primary"
                     style="margin-right: 8px"
                     @click="getEmployeesCanBeAssigned2Manager(idCiaSelectedManager)"

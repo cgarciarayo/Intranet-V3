@@ -46,6 +46,7 @@
                 :headers="headers"
                 :items="intervalosPausa"
                 :footer-props="footerProps"
+                :no-data-text="$t('tNoDataAvailable')"
             >
               <template v-slot:[`footer.page-text`]="props">
                 {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}

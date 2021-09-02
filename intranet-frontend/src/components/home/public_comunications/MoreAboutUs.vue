@@ -11,7 +11,7 @@
         <v-menu  id="menu" offset-y v-model="menuOpened">
           <template v-slot:activator="{ on, attrs }">
             <h3 class="pa-6">
-              <span class="t2"
+              <span class="t2 text-explora-mas"
                 v-bind="attrs"
                 v-on="on"
               >EXPLORA MÁS

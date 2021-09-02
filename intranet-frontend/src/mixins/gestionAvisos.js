@@ -5,8 +5,11 @@ export const gestionarAvisos = (icono,titulo,texto) => {
   Swal.fire({
     icon: icono,
     title: titulo,
-    text: texto
-  }) 
+    text: texto,
+    customClass: {
+      confirmButton: "swal-button-ok",
+    },
+  })
 };
 
 export const gestionarErrores = (error,icono,titulo,texto) => {
@@ -31,7 +34,10 @@ export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButt
     showCancelButton: true,
     cancelButtonText: cancelButtonText,
     confirmButtonText: confirmButtonText,
-    confirmButtonClass:"button-accept",
+    customClass: {
+      confirmButton: "swal-button-accept",
+      cancelButton: "swal-button-cancel",
+    },
     buttonsStyling: true,
     reverseButtons: true,
     focusCancel: false,

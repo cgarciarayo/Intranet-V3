@@ -9,23 +9,68 @@
     --error-button-normal:#dc3545;
     --success-button-mouse-over: #99ea9b;
     --warning-button-mouse-over: #f8bc72;
+
+    --normal-font-size-button:15px;
 }
 
-/*@font-face {*/
-/*    font-family: Montserrat-Regular;*/
-/*    src: url("./fonts/Montserrat/Montserrat-Regular.ttf");*/
-/*    font-style: normal;*/
-/*}*/
+/*Font Family configurations*/
+@font-face {
+    font-family: Montserrat-Medium;
+    src: url("./fonts/Montserrat/Montserrat-Medium.ttf");
+    font-style: normal;
+}
 
-/*@font-face {*/
-/*    font-family: Montserrat-Medium;*/
-/*    src: url("./fonts/Montserrat/Montserrat-Medium.ttf");*/
-/*    font-style: normal;*/
-/*}*/
+.v-application{
+    font-family: Montserrat-Medium,sans-serif;
+    font-size: 15px;
+}
 
-/*.v-application{*/
-/*    !*font-family: Montserrat-Medium,sans-serif;*!*/
-/*}*/
+/*Font size configurations*/
+h1{
+    font-size: 30px;
+}
+h2{
+    font-size: 1.5em !important;
+}
+h4{
+    font-weight: normal;
+}
+/*Data table rows text*/
+td{
+    font-size: 1em !important;
+}
+/*Data table rows text*/
+th{
+
+}
+.v-label{
+    font-size: 1em;
+}
+/*Styles for some main menu headings such as "Future Comunica"*/
+.t1{
+    color: black;
+    font-size: 30px;
+}
+.t2{
+    font-size: 30px;
+    color: #026fc1;
+}
+
+.text-explora-mas{
+    font-size: 20px !important;
+}
+
+/*Style for "Explora Mas" buttons*/
+#explore span:hover{
+    color: #002844;
+}
+/*Style for text of cards in main menu*/
+.cards-text-main-page{
+    font-size: 1em;
+    text-align: justify;
+}
+
+
 /*Style for normal button*/
 /*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
 /*The normal style is affected by default settings that have priority, among other things, here you can not select the
@@ -33,10 +78,12 @@ background color, if you need to make changes that have no effect here, it is be
 status*/
 .v-application .primary{
     color: var(--text-button-white) !important;
+    font-size: var(--normal-font-size-button);
 }
 .v-application .primary:hover{
     color: var(--text-button-white) !important;
     background: var(--blue-mouse-over) !important;
+    font-size: var(--normal-font-size-button);
 }
 
 /*Style for cancel button or anyone in transparent box*/
@@ -46,115 +93,129 @@ status*/
     border-color: var(--blue-primary) !important;
     border-style: solid !important;
     border-width: 1px 1px 1px 1px !important;
+    font-size: var(--normal-font-size-button);
 
 }
 .v-application .secondary:hover{
     color: var(--text-button-white) !important;
     background-color: var(--blue-mouse-over) !important;
+    font-size: var(--normal-font-size-button);
 }
 
 /*Style for delete button*/
 .v-application .error{
     color: var(--text-button-white) !important;
+    font-size: var(--normal-font-size-button);
 }
 .v-application .error:hover{
     color: var(--text-button-white) !important;
     background: var(--error-button-mouse-over) !important;
+    font-size: var(--normal-font-size-button);
 }
 
 /*Style for success button*/
 .v-application .success{
     color: var(--text-button-white) !important;
+    font-size: var(--normal-font-size-button);
 }
 .v-application .success:hover{
     color: var(--text-button-white) !important;
     background: var(--success-button-mouse-over) !important;
+    font-size: var(--normal-font-size-button);
 }
 
 /*Style for warning button*/
 .v-application .warning{
     color: var(--text-button-white) !important;
+    font-size: var(--normal-font-size-button);
 }
 .v-application .warning:hover{
     color: var(--text-button-white) !important;
     background: var(--warning-button-mouse-over) !important;
+    font-size: var(--normal-font-size-button);
 }
 
 /*Styles for delete and leave confirmation messages*/
 #swal2-title {
-    font-family: 'Roboto', sans-serif !important;
+    font-family: Montserrat-Medium,sans-serif !important;
     font-size: 24px !important;
     font-weight: 400;
 }
 
 #swal2-content{
-    font-family: 'Roboto', sans-serif !important;
-    font-size: 16px !important;
+    font-family: Montserrat-Medium,sans-serif !important;
+    font-size: 15px !important;
 }
 
 /*Style for confirm buttons in swals. This is the default style*/
-button.swal2-confirm{
+/*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
+.swal-button-ok:enabled{
     color: var(--text-button-white);
     background: var(--blue-primary);
-    font-size: 0.875rem !important;
-
+    font-size: var(--normal-font-size-button) !important;
+    font-family: Montserrat-Medium,sans-serif !important;
 }
-button.swal2-confirm:hover{
+.swal-button-ok:hover{
     color: var(--text-button-white);
     background: var(--blue-mouse-over);
-    font-size: 0.875rem !important;
+    font-size: var(--normal-font-size-button) !important;
+    font-family: Montserrat-Medium,sans-serif !important;
+
 }
 /*This is to prevent the button from highlighting if it is in the focus state.*/
-button.swal2-confirm:focus{
+.swal-button-ok:focus{
     box-shadow: none !important;
-    font-size: 0.875rem !important;
 }
+
 /*Style for cancel buttons in swals*/
-button.swal2-cancel:enabled{
+.swal-button-cancel:enabled{
     color: var(--text-button-cancel) !important;
     background-color: transparent !important;
     border-color: var(--blue-primary) !important;
     border-style: solid;
     border-width: 1px 1px 1px 1px;
-    width: 7.8rem;
-    height: 2.42rem;
-    font-size: 0.875rem !important;
+    min-width: 8.6rem;
+    min-height: 2.45rem;
+    font-size: var(--normal-font-size-button);
+    font-family: Montserrat-Medium,sans-serif !important;
 }
 
-button.swal2-cancel:hover{
+.swal-button-cancel:hover{
     color: var(--text-button-white) !important;
     background-color: var(--blue-mouse-over) !important;
     border-color: var(--blue-mouse-over) !important;
     border-style: solid;
     border-width: 1px 1px 1px 1px;
-    width: 7.8rem;
-    height: 2.42rem;
-    font-size: 0.875rem !important;
+    min-width: 8.6rem;
+    min-height: 2.45rem;
+    font-size: var(--normal-font-size-button);
+    font-family: Montserrat-Medium,sans-serif !important;
 }
-button.swal2-cancel:focus{
+.swal-button-cancel:focus{
     box-shadow: none !important;
-    font-size: 0.875rem !important;
+    font-size: var(--normal-font-size-button);
 }
 
 /*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
-.button-accept{
+.swal-button-accept:enabled{
     color: var(--text-button-white) !important;
     background: var(--error-button-normal) !important;
-    font-size: 0.875rem !important;
-    width: 7.8rem;
-    height: 2.42rem;
+    font-size: var(--normal-font-size-button);
+    min-width: 8.6rem;
+    min-height: 2.45rem;
+    font-family: Montserrat-Medium,sans-serif !important;
 }
-.button-accept:hover{
+.swal-button-accept:hover{
     color: var(--text-button-white) !important;
     background: var(--error-button-mouse-over) !important;
-    font-size: 0.875rem !important;
-    width: 7.8rem;
-    height: 2.42rem;
+    font-size: var(--normal-font-size-button);
+    min-width: 8.6rem;
+    min-height: 2.45rem;
+    font-family: Montserrat-Medium,sans-serif !important;
 
 }
-.button-accept:focus{
+.swal-button-accept:focus{
     box-shadow: none !important;
-    font-size: 0.875rem !important;
 }
 
 /*Style for close button (blade) of FichajeOnline dialog*/
