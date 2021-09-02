@@ -15,6 +15,8 @@
       </v-img>
       <Menu class="hidden-sm-and-down menu-div"></Menu>
 
+      <v-spacer></v-spacer>
+
       <FichajesOnline></FichajesOnline>
 
       <span class="text-username-main-page" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</span>
