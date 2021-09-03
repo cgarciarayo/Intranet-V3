@@ -92,7 +92,7 @@
                     :rules="[rules.val.required]"
                     readonly
                     append-icon="mdi-magnify"
-                    @click="dialogEmpleadoSelector = true"
+                    @click="openDialogEmpleados()"
                 >
                 </v-text-field>
                 <!-- Dialog de seleccion de empleado-->
@@ -178,6 +178,8 @@
                     {{ $t('lMedicalDischarge') }}
                     <span style="background-color:#FB0101;  padding-left:19px; margin-left:5px"></span>
                   </v-col>
+                </v-row>
+                <v-row>
                   <v-col  class="text-center pl-0 pr-0">
                     {{ $t('lCompensationDays') }}
                     <span style="background-color:#72E733; padding-left:19px; margin-left:5px"></span>
@@ -256,61 +258,47 @@
                 <v-card
                   elevation="0">
                   <v-card-title>{{$t('lTotalTime')}}</v-card-title>
-                  <v-card-text>{{parserToH(items.segundosTotales)}}</v-card-text>
-                </v-card>
-                <!-- data table con datos de cada empleado-->
-                <v-data-table
-                    :headers="headers"
-                    :items=items
-                    :loading="items.length === 0"
-                    :loading-text="$t('lLoading')"
-                    sort-by="fechaJornada"
-                    :footer-props="footerProps"
-                >
-<!--       Fecha anterior new Date(Date.parse(item.acFichajesHorasTotalesPK.fechaJornada)).toLocaleDateString()-->
-                  <template v-slot:[`item.fechaJornada`]="{item}">
-                    {{
-                      (new Date(Date.parse(item.fechaJornada)).getDay())
-                          .toLocaleString(
-                              undefined,
-                              {
-                                minimumIntegerDigits: 2,
-                                useGrouping:false
-                              }) + '/'
-                      + (new Date(Date.parse(item.fechaJornada)).getMonth() + 1)
-                          .toLocaleString(
-                              undefined,
-                              {
-                                minimumIntegerDigits: 2,
-                                useGrouping:false
-                              }) + '/'
-                      + new Date(Date.parse(item.fechaJornada)).getFullYear()
-                    }}
-                  </template>
-<!--                  Todo poner tooltip en cada item de estado explicando qué es-->
-                  <template v-slot:[`item.estado`]="{item}">
-<!--                    <v-tooltip top>-->
-<!--                      <template v-slot:activator="{ on, attrs }">-->
-<!--                        <v-chip class="ma-2"-->
-<!--                                v-bind="attrs"-->
-<!--                                v-on="on"-->
-<!--                        >-->
-<!--                          {{item.estadoVacaciones.estado}}-->
-<!--                        </v-chip>-->
-<!--                      </template>-->
-<!--                      <span>-->
-<!--                        {{item.estadoVacaciones.descripcion}}-->
-<!--                        <br>-->
-<!--                        {{item.listaPLFaltaValidar}}-->
-<!--                      </span>-->
-<!--                    </v-tooltip>-->
-                    {{item.estado}}
-                  </template>
-                  <template v-slot:[`item.segundosJornada`]="{item}">
-                    {{secondsToHms(item.segundosJornada)}}
-                  </template>
-                </v-data-table>
+                  <v-card-text>{{'En desarrollo'}}</v-card-text>
 
+                  <!-- data table con datos de cada empleado-->
+                  <v-data-table
+                      :headers="headers"
+                      :items=items
+                      :loading="items.length === 0"
+                      :loading-text="$t('lLoading')"
+                      sort-by="fechaJornada"
+                      :footer-props="footerProps"
+                  >
+  <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
+                    <template v-slot:[`item.fechaJornada`]="{item}">
+                      {{
+                        new Date(Date.parse(item.fechaJornada)).toLocaleDateString()
+                      }}
+                    </template>
+  <!--                  Todo poner tooltip en cada item de estado explicando qué es-->
+                    <template v-slot:[`item.estado`]="{item}">
+  <!--                    <v-tooltip top>-->
+  <!--                      <template v-slot:activator="{ on, attrs }">-->
+  <!--                        <v-chip class="ma-2"-->
+  <!--                                v-bind="attrs"-->
+  <!--                                v-on="on"-->
+  <!--                        >-->
+  <!--                          {{item.estadoVacaciones.estado}}-->
+  <!--                        </v-chip>-->
+  <!--                      </template>-->
+  <!--                      <span>-->
+  <!--                        {{item.estadoVacaciones.descripcion}}-->
+  <!--                        <br>-->
+  <!--                        {{item.listaPLFaltaValidar}}-->
+  <!--                      </span>-->
+  <!--                    </v-tooltip>-->
+                      {{item.estado}}
+                    </template>
+                    <template v-slot:[`item.tiempoTotal`]="{item}">
+                      {{secondsToHms(item.tiempoTotal)}}
+                    </template>
+                  </v-data-table>
+                </v-card>
                 </v-tab-item>
               </v-tabs-items>
             </v-card>
@@ -426,6 +414,12 @@ export default {
       this.dialogEmpleadoSelector = false
     },
 
+    openDialogEmpleados(){
+      this.dialogEmpleadoSelector = true
+      this.employeesSelectedSelector = false
+      this.empleadosFichajesMap = null
+    },
+
     /**
      * Mét0do que elimina un empleado de la lista de empleados seleccionados
      * @param empleado empleado que se va a eliminar
@@ -436,6 +430,7 @@ export default {
 
       if ( i !== -1 ) {
         this.selectedIds.splice( i, 1 );
+        this.searchHorasTotales();
       }
       if ( j !== -1 ) {
         this.selectedEmpleados.splice( j, 1 );
@@ -475,12 +470,17 @@ export default {
     secondsToHms(d) {
       d = Number(d);
       let h = Math.floor(d / 3600)
-      if(h<10)
-        h = "0" + h;
       let m = Math.floor(d % 3600 / 60)
-      if(m<10)
-        m = "0" + m;
-      return h + ':' + m + ' '  + this.$t('lHours')
+      if(h===0 && m === 0){
+        return '--'
+      } else {
+        if(h<10)
+          h = "0" + h;
+        if(m<10)
+          m = "0" + m;
+        return h + ':' + m
+      }
+
     },
 
     /**
