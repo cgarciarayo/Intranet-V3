@@ -30,7 +30,7 @@
                         <v-col cols="4">
 
                           <v-select
-                              v-model="editedItem.tipo"
+                              v-model="editedItem.tipoTarjeta"
                               :items="tipoTarjeta"
                               :item-text="item => item.nombre"
                               item-value="tipoTarjeta"
@@ -134,7 +134,7 @@
                       <v-col cols="4">
 
                         <v-select
-                            v-model="editedItem.tipo"
+                            v-model="editedItem.tipoTarjeta"
                             :items="tipoTarjeta"
                             :item-text="item => item.nombre"
                             item-value="tipoTarjeta"
@@ -512,10 +512,7 @@
                 </v-card>
               </v-form>
             </v-dialog>
-          <!-- template para mostrar empleado con formato [nombre] [primerApellido] [segundoApellido]-->
-          <template v-slot:[`item.nombreCompleto`]="{ item }">
-            {{ item.nombre }} {{ item.primerApellido }} {{ item.segundoApellido }}
-          </template>
+
 
 
 
@@ -570,10 +567,7 @@
                 sort-by="id"
                 :footer-props="footerProps"
             >
-              <!-- template para mostrar empleado con formato [nombre] [primerApellido] [segundoApellido]-->
-              <template v-slot:[`item.nombreCompleto`]="{ item }">
-                {{ item.nombre }} {{ item.primerApellido }} {{ item.segundoApellido }}
-              </template>
+
 
               <!-- Personalización de columna de acciones con los botones de edición y baja -->
               <template v-slot:[`item.actions`]="{ item }">
@@ -618,10 +612,10 @@ export default {
       search: '',
       headersEmployees: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%' },
-        { text: this.$t('lProcedence'), value: 'oficina.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lCardAccessControl'), value: 'tarjetaControl', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombreCompleto', align: 'right', sortable: false, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'descripcion', align: 'right', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
@@ -631,7 +625,7 @@ export default {
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lCardAccessControl'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lDescription'), value: 'descripcion', align: 'right', sortable: false, filterable: true, width: '15%' },
-        { text: this.$t('lCardType'), value: 'tipo', align: 'right', sortable: false, filterable: false, width: '15%' },
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
 
@@ -647,7 +641,7 @@ export default {
         idUsuario: -1,
         descripcion: '',
         tarjeta: '',
-        tipo: null,
+        tipoTarjeta: null,
         procedencia: null,
         fechaAlta: null,
         fechaBaja: null
@@ -657,7 +651,7 @@ export default {
         idUsuario: -1,
         descripcion: '',
         tarjeta: '',
-        tipo: null,
+        tipoTarjeta: null,
         procedencia: null,
         fechaAlta: null,
         fechaBaja: null
@@ -768,7 +762,7 @@ export default {
 
     valueCheckbox(){
       if(this.editedItem.idUsuario === true){
-        this.editedItem.tipo ='Temporal';
+        this.editedItem.tipoTarjeta ='Temporal';
         this.disableTipoTarjeta=true;
         this.editedItem.descripcion='Cesion Temporal';
         this.editedItem.fechaAlta= this.formatDate(new Date());
@@ -785,7 +779,7 @@ export default {
     },
 
     tipoTarjetaChange(){
-     if(this.editedItem.tipo === 'Permanente') {
+     if(this.editedItem.tipoTarjeta === 'Permanente') {
        this.disableFechaBaja = true
        this.editedItem.fechaBaja=null
      }

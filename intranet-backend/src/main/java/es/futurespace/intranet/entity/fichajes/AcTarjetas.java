@@ -18,12 +18,12 @@ public class AcTarjetas {
 
         @Column(name = "idCiaEmpleado")
         @GeneratedValue(strategy=GenerationType.IDENTITY)
-        private int idCiaEmpleado;
+        private Integer idCiaEmpleado;
 
 
         @Column(name = "idUsuario")
         @GeneratedValue(strategy=GenerationType.IDENTITY)
-        private int idUsuario;
+        private Integer idUsuario;
 
         @Type(type = "string")
         @Column(name = "tipoTarjeta", length = 50, nullable = false)
@@ -69,19 +69,19 @@ public class AcTarjetas {
                 this.tarjeta = tarjeta;
         }
 
-        public int getIdCiaEmpleado() {
+        public Integer getIdCiaEmpleado() {
                 return idCiaEmpleado;
         }
 
-        public void setIdCiaEmpleado(int idCiaEmpleado) {
+        public void setIdCiaEmpleado(Integer idCiaEmpleado) {
                 this.idCiaEmpleado = idCiaEmpleado;
         }
 
-        public int getIdUsuario() {
+        public Integer getIdUsuario() {
                 return idUsuario;
         }
 
-        public void setIdUsuario(int idUsuario) {
+        public void setIdUsuario(Integer idUsuario) {
                 this.idUsuario = idUsuario;
         }
 
