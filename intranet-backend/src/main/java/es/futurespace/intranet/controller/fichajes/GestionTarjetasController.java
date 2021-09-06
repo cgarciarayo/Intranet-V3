@@ -1,5 +1,7 @@
 package es.futurespace.intranet.controller.fichajes;
+import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -26,8 +28,8 @@ import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 public class GestionTarjetasController {
 
     private static final Logger log = FsLogManager.getLogger(GestionTarjetasController.class);
-    private static final String URI = "/api/gestionTarjetas/";
     private final GestionTarjetasService gestionTarjetasService;
+
 
 
     @Autowired
@@ -45,8 +47,8 @@ public class GestionTarjetasController {
      *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
      *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
-    @GetMapping(value = "/gestionTarjetas/tarjetas", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllEmployeesCards () throws IntranetException {
+    @GetMapping(value = "/gestionTarjetas/tarjetasEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<AcTarjetas>> getAllActiveEmployeeCards () throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -58,7 +60,7 @@ public class GestionTarjetasController {
                 userLoggedIn, RequestMethod.GET);
 
         try{
-            List<EmEmpleados> tarjetasEmpleados = gestionTarjetasService.getEmployeeCards();
+            List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
             return new ResponseEntity<>(tarjetasEmpleados, httpStatus);
 
         } catch (Exception e){
@@ -70,8 +72,8 @@ public class GestionTarjetasController {
 
     }
 
-    @GetMapping(value = "/gestionTarjetas/usuariosExternos", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<AcUsuariosExternos>> getAllExternalUsersCards () throws IntranetException {
+    @GetMapping(value = "/gestionTarjetas/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<AcTarjetas>> getAllActiveGestCards () throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -83,8 +85,8 @@ public class GestionTarjetasController {
                 userLoggedIn, RequestMethod.GET);
 
         try{
-            List<AcUsuariosExternos> tarjetasUsuariosExternos = gestionTarjetasService.getExternalUsersCards();
-            return new ResponseEntity<>(tarjetasUsuariosExternos, httpStatus);
+            List<AcTarjetas> acTarjetas = gestionTarjetasService.getAllActiveGestCards();
+            return new ResponseEntity<>(acTarjetas, httpStatus);
 
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -95,14 +97,14 @@ public class GestionTarjetasController {
 
     }
 
-    @PostMapping(value = "/tarjetas", produces = MediaType.APPLICATION_JSON_VALUE)
+   /* @PostMapping(value = "/tarjetas", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcUsuariosExternos> createCard(@RequestBody AcUsuariosExternos acUsuariosExternos){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
             log.info(LOG_INFO+" create ExternalCard", userLogin, RequestMethod.POST);
 
-            /* Check current user */
+            *//* Check current user *//*
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
@@ -129,4 +131,27 @@ public class GestionTarjetasController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+*/
+/*    @DeleteMapping(value = "/tarjetas/{idUsuario}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
+    public ResponseEntity<Void> deleteExternalCard(@PathVariable Integer idUsuario) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LOG_INFO+ "baja acUsuariosExternos id[{}]", userLoggedIn, RequestMethod.DELETE, idUsuario);
+        try {
+            AcUsuariosExternos result = gestionTarjetasService.deleteExternalCard(idUsuario, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("acUsuariosExternos", result.toString())).build();
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(),
+                            e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }*/
 }

@@ -1,15 +1,16 @@
 import { AXIOS } from '@/plugins/axios'
 export const gestionTarjetasService = {
     retrieveEmployeeCards,
-    retrieveExternalUserCards,
-    createExternalCard
+    retrieveGestCards,
+    createExternalCard,
+    deleteExternalCard
 }
 
 // executes the request to get all contacts
 function retrieveEmployeeCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/tarjetas',
+        url: '/api/gestionTarjetas/tarjetasEmpleados',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -17,10 +18,10 @@ function retrieveEmployeeCards () {
     })
 }
 
-function retrieveExternalUserCards () {
+function retrieveGestCards () {
     return AXIOS({
         method: 'get',
-        url: '/api/gestionTarjetas/usuariosExternos',
+        url: '/api/gestionTarjetas/tarjetasInvitados',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -43,6 +44,18 @@ function createExternalCard (externalCard) {
         }),
         headers: {
             'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to remove an external card
+function deleteExternalCard (idUsuario) {
+    return AXIOS({
+        method: 'delete',
+        url: '/api/tarjetas/' + idUsuario,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })

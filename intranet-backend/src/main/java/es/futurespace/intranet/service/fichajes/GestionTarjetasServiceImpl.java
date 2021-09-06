@@ -1,6 +1,8 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
+import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -31,6 +33,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
@@ -68,7 +71,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @throws IntranetException excepción que salta si hay un fallo en la conexión con la raspberry
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      */
-    public List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException {
+   /* public List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException {
 
         String uri;
         String params = "{ \"ts\" : "+2032655356L+" }";
@@ -108,41 +111,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw e;
         }
 
-    }
-    public List<EmEmpleados> getEmployeeCards (){
-
-        List<EmEmpleados> tarjetasEmpleados;
-
-        try{
-            // Obtiene los empleados activos
-
-            tarjetasEmpleados = empleadosRepository.getAllActiveEmployeesWithCard();
+    }*/
 
 
-
-        }catch (Exception e){
-            log.error("Error getting list of employees", e);
-            throw e;
-        }
-        return tarjetasEmpleados;
-    }
-
-    public List<AcUsuariosExternos> getExternalUsersCards (){
-
-        List<AcUsuariosExternos> tarjetasUsuariosExternos;
-
-        try{
-            // Obtiene los usuarios externos activos
-
-            tarjetasUsuariosExternos = gestionTarjetasRepository.getAllActiveExternalUsers();
-
-
-        }catch (Exception e){
-            log.error("Error getting list of ecternal users", e);
-            throw e;
-        }
-        return tarjetasUsuariosExternos;
-    }
     /**
      * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la
      * petición a base de datos para traerse las tarjetas de empleados
@@ -151,6 +122,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      * @throws IntranetException excepción que salta si no se encuentr un usuario
      */
+    /*
     private List<TarjetasControlAccesoDTO> parseJsonToAccessCard(String tarjetasJson) throws ParseException, IntranetException {
 
         List<TarjetasControlAccesoDTO> listaTarjetasControlAcceso = new ArrayList<>();
@@ -229,11 +201,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
 
-    /**
+    *//**
      * Método que realiza el cifrado de texto para la firma y establecer la comunicación
-     * @param text string a codificar
+     * @param
      * @return devuelve el string que le hhemos pasado codificado
-     */
+     *//*
     private String encryptSign(String text) {
         try {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
@@ -253,11 +225,42 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             return null;
         }
 
+    }*/
+
+    public List<AcTarjetas> getAllActiveEmployeeCards (){
+
+        List<AcTarjetas> tarjetasEmpleados;
+
+        try{
+            // Obtiene los empleados activos
+
+            tarjetasEmpleados = gestionTarjetasRepository.getAllActiveEmployeeCards();
+
+        }catch (Exception e){
+            log.error("Error getting list of employees", e);
+            throw e;
+        }
+        return tarjetasEmpleados;
+    }
+
+    public List<AcTarjetas> getAllActiveGestCards(){
+
+        List<AcTarjetas> tarjetasInvitados;
+
+        try{
+            // Obtiene los usuarios externos activos
+
+            tarjetasInvitados = gestionTarjetasRepository.getAllActiveGestCards();
+
+        }catch (Exception e){
+            log.error("Error getting list of ecternal users", e);
+            throw e;
+        }
+        return tarjetasInvitados;
     }
 
 
-
-    public AcUsuariosExternos createExternalCard (AcUsuariosExternos acUsuariosExternos) {
+/*    public AcUsuariosExternos createExternalCard (AcUsuariosExternos acUsuariosExternos) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createExternalCard", userLoggedIn);
@@ -276,7 +279,34 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw e;
         }
 
-
     }
+    @Override
+    public AcUsuariosExternos deleteExternalCard(Integer idUsuario, String userLoggedIn) throws Exception {
+
+        try {
+            AcUsuariosExternos acUsuariosExternos = gestionTarjetasRepository.findExternalUserById(idUsuario);
+            if (acUsuariosExternos == null) {
+                log.error("[{}] Intentando dar de baja un acUsuariosExternos con id[{}] no existente. Lanzando {}",
+                        userLoggedIn, idUsuario, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND);
+            }
+
+            log.debug("[{}] Dando de baja acUsuariosExternos con id[{}]", userLoggedIn, idUsuario);
+            acUsuariosExternos.setFechaBaja(new Date(System.currentTimeMillis()));
+            acUsuariosExternos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+            gestionTarjetasRepository.save(acUsuariosExternos);
+            //gestionTarjetasRepository.delete(acUsuariosExternos);
+            log.debug("[{}] acUsuariosExternos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
+                    userLoggedIn, idUsuario, acUsuariosExternos.getIdCiaUsuarioModi(), acUsuariosExternos.getFechaBaja());
+
+            return acUsuariosExternos;
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }*/
+
 
 }
