@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
-import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -21,10 +20,10 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
     AcTarjetas findGestCardById(@Param("id") Integer id);
 
     // Obtiene la lista de usuarios externos activos en el momento de la consulta
-    @Query("SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND (t.fechaBaja IS NULL OR t.fechaBaja > CURRENT_DATE)")
+    @Query("SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
     List<AcTarjetas> getAllActiveGestCards();
 
-    @Query("SELECT t FROM AcTarjetas t WHERE (t.idCiaEmpleado IS NOT NULL) AND (t.fechaBaja IS NULL OR t.fechaBaja > CURRENT_DATE)")
+    @Query("SELECT t FROM AcTarjetas t WHERE (t.idCiaEmpleado IS NOT NULL) AND (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
     List<AcTarjetas> getAllActiveEmployeeCards();
 
 

@@ -21,7 +21,7 @@
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span>
+                    <span class="headline ml-2 mt-2">{{ itemDialogTitleTarjetaInvitado }}</span>
                   </v-card-title>
                   <v-card-text>
                     <v-container>
@@ -83,11 +83,11 @@
 
                         <v-col cols="4" class="">
                           <v-text-field
-                              v-model="editedItem.fechaAlta"
+                              v-model="editedItem.fechaAltaTarjeta"
                               :rules="[rules.required]"
                               :label="$t('lEmployeeJoiningDate')"
                               type="date"
-                              :disabled="disableFechaAlta"
+                              :disabled="disablefechaAltaTarjeta"
                               :max="editedItem.fechaBajaCia"
                           >
                           </v-text-field>
@@ -95,10 +95,10 @@
 
                         <v-col cols="4" class="">
                           <v-text-field
-                              v-model="editedItem.fechaBaja"
+                              v-model="editedItem.fechaBajaTarjeta"
                               :label="$t('lEmployeeLeavingDate')"
                               type="date"
-                              :disabled="disableFechaBaja"
+                              :disabled="disablefechaBajaTarjeta"
                               :min="editedItem.fechaAltaCia"
                           >
                           </v-text-field>
@@ -118,14 +118,14 @@
               </v-form>
             </v-dialog>
 
-          <!-- Carga de dialog para alta de tarjeta temporal para empleados-->
+          <!-- Carga de dialog para editar  tarjeta invitado-->
 
 
-          <v-dialog v-model="dialogAltaTarjetaTemporal" persistent max-width="50%">
+          <v-dialog v-model="dialogEditTarjetaInvitado" persistent max-width="50%">
             <v-form ref="form">
               <v-card tile>
                 <v-card-title>
-                  <span class="headline ml-2 mt-2">{{ itemDialogTitleAltaTarjetaTemporal }}</span>
+                  <span class="headline ml-2 mt-2">{{ itemDialogTitleTarjetaInvitado }}</span>
                 </v-card-title>
                 <v-card-text>
                   <v-container>
@@ -147,6 +147,108 @@
 
                         ></v-select>
                       </v-col>
+                    </v-row>
+
+                    <v-row>
+                      <v-col cols="8">
+                        <v-text-field
+                            v-model="editedItem.descripcion"
+                            :rules="[rules.required,rules.notEmptyText]"
+                            :label="$t('lName')"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            append-icon="mdi-account-outline"
+                            :disabled="disableDescripcion"
+                        ></v-text-field>
+                      </v-col>
+
+                      <v-col cols="4" class="">
+                        <v-text-field
+                            v-model="editedItem.tarjeta"
+                            :label="$t('lCard')"
+                            :rules="[rules.required]"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            append-icon="mdi-smart-card-outline"
+                            :disabled="disableTarjeta"
+                        ></v-text-field>
+                      </v-col>
+
+                    </v-row>
+
+                    <v-row>
+                      <v-col cols="4">
+                        <v-select
+                            v-model="editedItem.procedencia"
+                            :items="offices"
+                            :item-text="item => item.nombre"
+                            item-value="idOficina"
+                            :label="$t('lOffice')"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            append-icon="mdi-office-building-marker-outline"
+                            :disabled="disableProcedencia"
+                        ></v-select>
+                      </v-col>
+
+                      <v-col cols="4" class="">
+                        <v-text-field
+                            v-model="editedItem.fechaAltaTarjeta"
+                            :rules="[rules.required]"
+                            :label="$t('lEmployeeJoiningDate')"
+                            type="date"
+                            :disabled="disablefechaAltaTarjeta"
+                            :max="editedItem.fechaBajaCia"
+                        >
+                        </v-text-field>
+                      </v-col>
+
+                      <v-col cols="4" class="">
+                        <v-text-field
+                            v-model="editedItem.fechaBajaTarjeta"
+                            :label="$t('lEmployeeLeavingDate')"
+                            type="date"
+                            :disabled="disablefechaBajaTarjeta"
+                            :min="editedItem.fechaAltaCia"
+                        >
+                        </v-text-field>
+                      </v-col>
+                    </v-row>
+
+                  </v-container>
+                </v-card-text>
+
+                <v-card-actions>
+                  <v-spacer></v-spacer>
+                  <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  <v-spacer></v-spacer>
+                </v-card-actions>
+              </v-card>
+            </v-form>
+          </v-dialog>
+          <!-- Carga de dialog para alta de tarjeta temporal para empleados-->
+
+
+          <v-dialog v-model="dialogAltaTarjetaTemporal" persistent max-width="50%">
+            <v-form ref="form">
+              <v-card tile>
+                <v-card-title>
+                  <span class="headline ml-2 mt-2">{{ itemDialogTitleTarjetaTemporal }}</span>
+                </v-card-title>
+                <v-card-text>
+                  <v-container>
+                    <v-row>
+                      <v-col cols="4">
+                        <v-text-field
+                            v-model="editedItem.idCiaEmpleado"
+                            :rules="[rules.required, rules.noNegativeValue]"
+                            :label="$t('lCode')"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            type="number"
+                            append-icon="mdi-numeric"
+
+                        ></v-text-field>
+                      </v-col>
+
+
                     </v-row>
 
                     <v-row>
@@ -187,11 +289,11 @@
 
                       <v-col cols="4" class="">
                         <v-text-field
-                            v-model="editedItem.fechaAlta"
+                            v-model="editedItem.fechaAltaTarjeta"
                             :rules="[rules.required]"
                             :label="$t('lEmployeeJoiningDate')"
                             type="date"
-                            :disabled="disableFechaAlta"
+                            :disabled="disablefechaAltaTarjeta"
                             :max="editedItem.fechaBajaCia"
                         >
                         </v-text-field>
@@ -199,10 +301,10 @@
 
                       <v-col cols="4" class="">
                         <v-text-field
-                            v-model="editedItem.fechaBaja"
+                            v-model="editedItem.fechaBajaTarjeta"
                             :label="$t('lEmployeeLeavingDate')"
                             type="date"
-                            :disabled="disableFechaBaja"
+                            :disabled="disablefechaBajaTarjeta"
                             :min="editedItem.fechaAltaCia"
                         >
                         </v-text-field>
@@ -215,7 +317,7 @@
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  <v-btn color="primary" @click="saveTemporaryEmployeeCards">{{ $t('bSave') }}</v-btn>
                   <v-spacer></v-spacer>
                 </v-card-actions>
               </v-card>
@@ -240,7 +342,7 @@
           <v-btn
               right
               color="primary"
-              @click="addItemTemporal()"
+              @click="addItemTarjetaTemporal()"
           >{{ $t('bAddTemporaryCard') }}
           </v-btn>
 
@@ -265,7 +367,7 @@
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span></v-card-title>
+                    <span class="headline ml-2 mt-2">{{ itemDialogTitleTarjetaTemporal }}</span></v-card-title>
                   <v-card-text>
                     <v-container>
                       <v-row>
@@ -551,7 +653,7 @@
               <v-btn
                   right
                   color="primary"
-                  @click="addItem()"
+                  @click="addItemTarjetaInvitado()"
               >{{ $t('bAddGuestCard') }}
               </v-btn>
 
@@ -559,18 +661,24 @@
 
             <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
             <v-data-table
-                :headers="headersExternalUsers"
-                :items="externalUsersCards"
+                :headers="headersGuestCards"
+                :items="GuestCards"
                 :search="search"
-                :loading="this.externalUsersCards.length === 0"
+                :loading="this.GuestCards.length === 0"
                 :loading-text="$t('lLoading')"
                 sort-by="id"
                 :footer-props="footerProps"
             >
 
 
-              <!-- Personalización de columna de acciones con los botones de edición y baja -->
+              <!-- Personalización de columna de acciones con los botones de edición y baja de tarjeta invitados-->
               <template v-slot:[`item.actions`]="{ item }">
+                <v-tooltip top>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItemTarjetaInvitado(item)">mdi-pencil</v-icon>
+                  </template>
+                  <span>{{ $t('ttEditGuestCard') }}</span>
+                </v-tooltip>
                 <v-tooltip top>
                   <template v-slot:activator="{ on, attrs }">
                     <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
@@ -604,10 +712,13 @@ export default {
   data(){
     return{
       employeeCards: [],
-      externalUsersCards: [],
+      GuestCards: [],
       disableTipoTarjeta:false,
-      disableFechaAlta:false,
-      disableFechaBaja:false,
+      disableTarjeta:false,
+      disableDescripcion:false,
+      disableProcedencia:false,
+      disablefechaAltaTarjeta:false,
+      disablefechaBajaTarjeta:false,
       tab: null,
       search: '',
       headersEmployees: [
@@ -620,7 +731,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
 
-      headersExternalUsers: [
+      headersGuestCards: [
         { text: this.$t('lCode'), value: 'idUsuario', align: 'start', width: '10%' },
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lCardAccessControl'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '20%' },
@@ -635,26 +746,28 @@ export default {
       },
       dialogAltaTarjetaInvitado: false,
       dialogAltaTarjetaTemporal: false,
-      dialogEdit: false,
+      dialogEditTarjetaInvitado: false,
       editedIndex: -1,
       editedItem: {
+        idCiaEmpleado:-1,
         idUsuario: -1,
         descripcion: '',
         tarjeta: '',
         tipoTarjeta: null,
         procedencia: null,
-        fechaAlta: null,
-        fechaBaja: null
+        fechaAltaTarjeta: null,
+        fechaBajaTarjeta: null
       },
 
       defaultCard: {
+        idCiaEmpleado:-1,
         idUsuario: -1,
         descripcion: '',
         tarjeta: '',
         tipoTarjeta: null,
         procedencia: null,
-        fechaAlta: null,
-        fechaBaja: null
+        fechaAltaTarjeta: null,
+        fechaBajaTarjeta: null
 
       },
       offices: ['Madrid', 'Cuenca'],
@@ -666,27 +779,37 @@ export default {
 
   methods: {
 
-    addItem (item) {
-      this.editedIndex = this.employeeCards.indexOf(item)
+    addItemTarjetaInvitado (item) {
+      this.editedIndex = this.GuestCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogAltaTarjetaInvitado = true
 
+
     },
-    addItemTemporal (item) {
+    addItemTarjetaTemporal (item) {
       this.editedIndex = this.employeeCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogAltaTarjetaTemporal = true
 
+
     },
 
-    editItem (item) {
-      this.editedIndex = this.employeeCards.indexOf(item)
+    editItemTarjetaInvitado  (item) {
+      this.editedIndex = this.GuestCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.dialogEdit = true
+      this.dialogEditTarjetaInvitado = true
+      this.disableTarjeta=true
+      this.disableDescripcion=true
+      this.disableProcedencia=true
+      this.disablefechaAltaTarjeta=true;
+      this.editedItem.fechaAltaTarjeta=this.formatDate(this.editedItem.fechaAltaTarjeta);
+      this.editedItem.fechaBajaTarjeta=this.formatDate(this.editedItem.fechaBajaTarjeta);
     },
     close() {
       this.dialogAltaTarjetaTemporal = false
+      this.dialogEditTarjetaInvitado = false
       this.dialogAltaTarjetaInvitado = false
+      this.disablefechaAltaTarjeta=false
       this.editedItem = Object.assign({}, this.defaultCard)
       this.editedIndex = -1
     },
@@ -710,7 +833,7 @@ export default {
     getGuestCards(){
       gestionTarjetasService.retrieveGestCards()
           .then((response) => {
-            this.externalUsersCards = response.data
+            this.GuestCards = response.data
 
           })
           .catch((error) => {
@@ -719,11 +842,11 @@ export default {
           })
     },
 
-    saveExternalCards() {
+    saveGuestCards() {
 
-        gestionTarjetasService.createExternalCard(this.editedItem)
+        gestionTarjetasService.createGuestCards(this.editedItem)
             .then(() => {
-              this.getExternalUsersCards()
+              this.getCards()
               gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
@@ -732,8 +855,21 @@ export default {
             })
 
     },
+    saveTemporaryEmployeeCards() {
+
+      gestionTarjetasService.createTemporaryEmployeeCards(this.editedItem)
+          .then(() => {
+            this.getGuestCards()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+
+    },
     deleteItem (item) {
-      this.editedIndex = this.externalUsersCards.indexOf(item)
+      this.editedIndex = this.GuestCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
           this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
@@ -745,13 +881,13 @@ export default {
       })
     },
     deleteItemConfirm () {
-      this.deleteExternalCard()
+      this.deleteGuestCards()
       this.closeDelete()
     },
-    deleteExternalCard(){
-      gestionTarjetasService.deleteExternalCard(this.editedItem.idUsuario)
+    deleteGuestCards(){
+      gestionTarjetasService.deleteGuestCards(this.editedItem.idUsuario)
           .then(() => {
-            this.getExternalUsersCards()
+            this.getGuestCards()
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -765,48 +901,60 @@ export default {
         this.editedItem.tipoTarjeta ='Temporal';
         this.disableTipoTarjeta=true;
         this.editedItem.descripcion='Cesion Temporal';
-        this.editedItem.fechaAlta= this.formatDate(new Date());
-        this.disableFechaAlta=true;
-        this.editedItem.fechaBaja=this.formatDate(new Date());
-        this.disableFechaBaja=true;
+        this.editedItem.fechaAltaTarjeta= this.formatDate(new Date());
+        this.disablefechaAltaTarjeta=true;
+        this.editedItem.fechaBajaTarjeta=this.formatDate(new Date());
+        this.disablefechaBajaTarjeta=true;
       }
       else{
         this.editedItem.descripcion='';
         this.disableTipoTarjeta=false;
-        this.disableFechaAlta=false;
-        this.disableFechaBaja=false;
+        this.disablefechaAltaTarjeta=false;
+        this.disablefechaBajaTarjeta=false;
       }
     },
 
     tipoTarjetaChange(){
      if(this.editedItem.tipoTarjeta === 'Permanente') {
-       this.disableFechaBaja = true
-       this.editedItem.fechaBaja=null
+       this.disablefechaBajaTarjeta = true
+       this.editedItem.fechaBajaTarjeta=null
      }
      else {
-       this.disableFechaBaja = false
+       this.disablefechaBajaTarjeta = false
      }
     },
 
     formatDate(date){
-         this.d = new Date(date);
-         this.month = '' + (this.d.getMonth() + 1);
-         this.day = '' + this.d.getDate();
-         this.year = this.d.getFullYear();
+      if(date != null) {
+        this.d = new Date(date);
+        this.month = '' + (this.d.getMonth() + 1);
+        this.day = '' + this.d.getDate();
+        this.year = this.d.getFullYear();
 
-      if (this.month.length < 2){
-        this.month = '0' + this.month;
+        if (this.month.length < 2) {
+          this.month = '0' + this.month;
+        }
+        if (this.day.length < 2) {
+          this.day = '0' + this.day;
+        }
+        return [this.year, this.month, this.day].join('-');
       }
-      if (this.day.length < 2){
-        this.day = '0' + this.day;
+      else{
+        return null;
       }
-      return [this.year, this.month, this.day].join('-');
     },
 
 
+
+
     saveItemConfirm(){
-        this.saveExternalCards()
+        this.saveGuestCards()
         this.close()
+
+    },
+    saveTemporaryEmployeeCardsConfirm(){
+      this.saveTemporaryEmployeeCards()
+      this.close()
 
     },
     validate() {
@@ -815,10 +963,10 @@ export default {
 
   },
   computed: {
-    itemDialogTitle() {
-      return this.editedIndex === -1 ? this.$t('tNewGestCard') :  this.$t('tEditEmployee')
+    itemDialogTitleTarjetaInvitado() {
+      return this.editedIndex === -1 ? this.$t('tNewGestCard') :  this.$t('ttEditGuestCard')
     },
-    itemDialogTitleAltaTarjetaTemporal(){
+    itemDialogTitleTarjetaTemporal(){
       return this.editedIndex === -1 ? this.$t('tNewTemporaryCard') :  this.$t('tEditEmployee')
     },
 

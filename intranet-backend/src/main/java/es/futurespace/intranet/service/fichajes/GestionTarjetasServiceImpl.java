@@ -229,12 +229,23 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     public List<AcTarjetas> getAllActiveEmployeeCards (){
 
-        List<AcTarjetas> tarjetasEmpleados;
+        List<AcTarjetas> tarjetasEmpleados ;
 
         try{
             // Obtiene los empleados activos
-
             tarjetasEmpleados = gestionTarjetasRepository.getAllActiveEmployeeCards();
+
+            int i;
+            for (i=0; i<tarjetasEmpleados.size(); i++){
+                if (tarjetasEmpleados.get(i).getTipoTarjeta().equals("1")){
+                    tarjetasEmpleados.get(i).setTipoTarjeta("Permanente");
+                }
+                else{
+                    tarjetasEmpleados.get(i).setTipoTarjeta("Temporal");
+                }
+            }
+
+
 
         }catch (Exception e){
             log.error("Error getting list of employees", e);
@@ -252,6 +263,17 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             tarjetasInvitados = gestionTarjetasRepository.getAllActiveGestCards();
 
+            int i;
+            for (i=0; i<tarjetasInvitados.size(); i++){
+                if (tarjetasInvitados.get(i).getTipoTarjeta().equals("1")){
+                    tarjetasInvitados.get(i).setTipoTarjeta("Permanente");
+                }
+                else{
+                    tarjetasInvitados.get(i).setTipoTarjeta("Temporal");
+                }
+
+            }
+
         }catch (Exception e){
             log.error("Error getting list of ecternal users", e);
             throw e;
@@ -260,18 +282,24 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
 
-/*    public AcUsuariosExternos createExternalCard (AcUsuariosExternos acUsuariosExternos) {
+    public AcTarjetas createGuestCard (AcTarjetas acTarjetas) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createExternalCard", userLoggedIn);
 
         try {
             // Seteamos el usuario de alta y guardamos
+            if(acTarjetas.getTipoTarjeta().equals("Temporal")){
+                acTarjetas.setTipoTarjeta("0");
+            }
+            else{
+                acTarjetas.setTipoTarjeta("1");
+            }
+            acTarjetas.setIdCiaEmpleado(null);
+            acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            gestionTarjetasRepository.save(acTarjetas);
 
-            acUsuariosExternos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            gestionTarjetasRepository.save(acUsuariosExternos);
-
-            return gestionTarjetasRepository.findByTarjetaLike(acUsuariosExternos.getTarjeta());
+            return gestionTarjetasRepository.findByTarjetaLike(acTarjetas.getTarjeta());
 
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -280,7 +308,29 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
     }
-    @Override
+    public AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] createTemporaryEmployeeCard", userLoggedIn);
+
+        try {
+
+            acTarjetas.setTipoTarjeta("0");
+            acTarjetas.setIdUsuario(null);
+            acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+            gestionTarjetasRepository.save(acTarjetas);
+
+            return gestionTarjetasRepository.findByTarjetaLike(acTarjetas.getTarjeta());
+
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+/*    @Override
     public AcUsuariosExternos deleteExternalCard(Integer idUsuario, String userLoggedIn) throws Exception {
 
         try {

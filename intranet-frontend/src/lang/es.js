@@ -375,10 +375,12 @@ const messages = {
     ttDeactivate: 'Dar de baja',
     ttDelete: 'Eliminar',
     ttEdit: 'Editar',
+    ttEditGuestCard:'Editar Tarjeta Invitado',
     ttEmailColumn : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
     ttExcelExport: 'Exportar a Excel',
     ttModify: 'Modificar',
     ttModifyEmployee: 'Modificar empleado',
+
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
     bAdd: 'Alta',

@@ -29,6 +29,7 @@ public class GestionTarjetasController {
 
     private static final Logger log = FsLogManager.getLogger(GestionTarjetasController.class);
     private final GestionTarjetasService gestionTarjetasService;
+    private static final String URI = "/api/tarjetas/";
 
 
 
@@ -97,22 +98,22 @@ public class GestionTarjetasController {
 
     }
 
-   /* @PostMapping(value = "/tarjetas", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AcUsuariosExternos> createCard(@RequestBody AcUsuariosExternos acUsuariosExternos){
+   @PostMapping(value = "/tarjetasTemporalesEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcTarjetas> createTemporaryEmployeeCard (@RequestBody AcTarjetas acTarjetas){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info(LOG_INFO+" create ExternalCard", userLogin, RequestMethod.POST);
+            log.info(LOG_INFO+" create TemporaryEmployeeCard ", userLogin, RequestMethod.POST);
 
-            *//* Check current user *//*
+            //* Check current user *//*
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            AcUsuariosExternos externalCard = gestionTarjetasService.createExternalCard(acUsuariosExternos);
+            AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
 
-            return ResponseEntity.created(new URI(URI + externalCard.getIdUsuario()))
-                    .body(externalCard);
+            return ResponseEntity.created(new URI(URI + temporaryEmployeeCard.getIdCiaEmpleado()))
+                    .body(temporaryEmployeeCard);
         }
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -131,7 +132,40 @@ public class GestionTarjetasController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
-*/
+    @PostMapping(value = "/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcTarjetas> createGuestCard(@RequestBody AcTarjetas acTarjetas){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info(LOG_INFO+" create GuestCard", userLogin, RequestMethod.POST);
+
+            //* Check current user *//*
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            AcTarjetas guestCard = gestionTarjetasService.createGuestCard(acTarjetas);
+
+            return ResponseEntity.created(new URI(URI + guestCard.getIdUsuario()))
+                    .body(guestCard);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
 /*    @DeleteMapping(value = "/tarjetas/{idUsuario}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")

@@ -11,6 +11,11 @@ import java.util.Objects;
 public class AcTarjetas {
 
         @Id
+        @Column(name = "idTarjeta")
+        @GeneratedValue(strategy=GenerationType.IDENTITY)
+        private Integer idTarjeta;
+
+
         @Type(type = "string")
         @Column(name = "tarjeta", length = 50, nullable = false)
         private String tarjeta;
@@ -36,6 +41,14 @@ public class AcTarjetas {
         @Type(type = "string")
         @Column(name = "procedencia", length = 15, nullable = false)
         private String procedencia;
+
+        @Temporal(TemporalType.TIMESTAMP)
+        @Column(name = "fechaAltaTarjeta")
+        private Date fechaAltaTarjeta;
+
+        @Temporal(TemporalType.TIMESTAMP)
+        @Column(name = "fechaBajaTarjeta")
+        private Date fechaBajaTarjeta;
 
         @Temporal(TemporalType.TIMESTAMP)
         @Column(name="fechaAlta")
@@ -96,6 +109,18 @@ public class AcTarjetas {
         public String getDescripcion() {
                 return descripcion;
         }
+
+        public Integer getIdTarjeta() { return idTarjeta; }
+
+        public void setIdTarjeta(Integer idTarjeta) { this.idTarjeta = idTarjeta; }
+
+        public Date getFechaAltaTarjeta() { return fechaAltaTarjeta; }
+
+        public void setFechaAltaTarjeta(Date fechaAltaTarjeta) { this.fechaAltaTarjeta = fechaAltaTarjeta; }
+
+        public Date getFechaBajaTarjeta() { return fechaBajaTarjeta; }
+
+        public void setFechaBajaTarjeta(Date fechaBajaTarjeta) { this.fechaBajaTarjeta = fechaBajaTarjeta; }
 
         public void setDescripcion(String descripcion) {
                 this.descripcion = descripcion;
@@ -162,12 +187,16 @@ public class AcTarjetas {
                 if (this == o) return true;
                 if (o == null || getClass() != o.getClass()) return false;
                 AcTarjetas that = (AcTarjetas) o;
-                return  Objects.equals(idCiaEmpleado, that.idCiaEmpleado )&&
+
+                return  Objects.equals(idTarjeta, that.idTarjeta )&&
+                        Objects.equals(idCiaEmpleado, that.idCiaEmpleado )&&
                         Objects.equals(idUsuario, that.idUsuario) &&
                         Objects.equals(tarjeta, that.tarjeta) &&
                         Objects.equals(tipoTarjeta, that.tipoTarjeta) &&
                         Objects.equals(descripcion, that.descripcion) &&
                         Objects.equals(procedencia, that.procedencia) &&
+                        Objects.equals(fechaAltaTarjeta, that.fechaAltaTarjeta) &&
+                        Objects.equals(fechaBajaTarjeta, that.fechaBajaTarjeta) &&
                         Objects.equals(fechaAlta, that.fechaAlta) &&
                         Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
                         Objects.equals(fechaModi, that.fechaModi) &&
@@ -178,19 +207,23 @@ public class AcTarjetas {
 
         @Override
         public int hashCode() {
-                return Objects.hash(tarjeta, idCiaEmpleado, idUsuario, tipoTarjeta, descripcion, procedencia,
-                        fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
+                return Objects.hash(idTarjeta,tarjeta, idCiaEmpleado, idUsuario, tipoTarjeta, descripcion, procedencia,
+                        fechaAltaTarjeta,fechaBajaTarjeta, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi,
+                        fechaBaja, idCiaUsuarioBaja);
         }
 
         @Override
         public String toString() {
                 return "AcTarjetas{" +
-                        "tarjeta='" + tarjeta + '\'' +
+                        " idTarjeta=" + idTarjeta +
+                        ", tarjeta='" + tarjeta + '\'' +
                         ", idCiaEmpleado=" + idCiaEmpleado +
                         ", idUsuario=" + idUsuario +
                         ", tipoTarjeta='" + tipoTarjeta + '\'' +
                         ", descripcion='" + descripcion + '\'' +
                         ", procedencia='" + procedencia + '\'' +
+                        ", fechaAltaTarjeta=" + fechaAltaTarjeta +
+                        ", fechaBajaTarjeta=" + fechaBajaTarjeta +
                         ", fechaAlta=" + fechaAlta +
                         ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                         ", fechaModi=" + fechaModi +

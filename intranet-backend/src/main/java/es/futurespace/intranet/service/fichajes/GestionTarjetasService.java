@@ -16,7 +16,8 @@ public interface GestionTarjetasService {
 
    // List<EmEmpleados> getEmployeeCards () throws IntranetException;
 
-    //AcUsuariosExternos createExternalCard(AcUsuariosExternos acUsuariosExternos) throws IntranetException;
+    AcTarjetas createGuestCard(AcTarjetas acTarjetas) throws IntranetException;
+    AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) throws IntranetException;
 
     List<AcTarjetas> getAllActiveGestCards () throws IntranetException;
 

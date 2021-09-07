@@ -2,8 +2,9 @@ import { AXIOS } from '@/plugins/axios'
 export const gestionTarjetasService = {
     retrieveEmployeeCards,
     retrieveGestCards,
-    createExternalCard,
-    deleteExternalCard
+    createGuestCards,
+    deleteGuestCards,
+    createTemporaryEmployeeCards
 }
 
 // executes the request to get all contacts
@@ -29,18 +30,39 @@ function retrieveGestCards () {
     })
 }
 
-function createExternalCard (externalCard) {
+function createGuestCards (guestCard) {
     return AXIOS({
         method: 'post',
-        url: '/api/tarjetas',
+        url: '/api/tarjetasInvitados',
         data: JSON.stringify({
-            idUsuario: externalCard.idUsuario,
-            descripcion: externalCard.descripcion,
-            tarjeta: externalCard.tarjeta,
-            tipo: externalCard.tipo,
-            procedencia: externalCard.procedencia,
-            fechaAlta: externalCard.fechaAlta,
-            fechaBaja: externalCard.fechaBaja,
+            idCiaEmpleado: guestCard.idCiaEmpleado,
+            idUsuario: guestCard.idUsuario,
+            descripcion: guestCard.descripcion,
+            tarjeta: guestCard.tarjeta,
+            tipoTarjeta: guestCard.tipoTarjeta,
+            procedencia: guestCard.procedencia,
+            fechaAltaTarjeta: guestCard.fechaAltaTarjeta,
+            fechaBajaTarjeta: guestCard.fechaBajaTarjeta,
+        }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function createTemporaryEmployeeCards (temporaryEmployeeCards) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/tarjetasTemporalesEmpleados',
+        data: JSON.stringify({
+            idCiaEmpleado: temporaryEmployeeCards.idCiaEmpleado,
+            idUsuario: temporaryEmployeeCards.idUsuario,
+            descripcion: temporaryEmployeeCards.descripcion,
+            tarjeta: temporaryEmployeeCards.tarjeta,
+            tipoTarjeta: temporaryEmployeeCards.tipoTarjeta,
+            procedencia: temporaryEmployeeCards.procedencia,
+            fechaAltaTarjeta: temporaryEmployeeCards.fechaAltaTarjeta,
+            fechaBajaTarjeta: temporaryEmployeeCards.fechaBajaTarjeta,
         }),
         headers: {
             'Content-Type': 'application/json',
@@ -50,7 +72,7 @@ function createExternalCard (externalCard) {
 }
 
 // executes the request to remove an external card
-function deleteExternalCard (idUsuario) {
+function deleteGuestCards (idUsuario) {
     return AXIOS({
         method: 'delete',
         url: '/api/tarjetas/' + idUsuario,
