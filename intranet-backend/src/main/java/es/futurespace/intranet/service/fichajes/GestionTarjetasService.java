@@ -8,6 +8,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.json.simple.parser.ParseException;
+import org.springframework.http.ResponseEntity;
 
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
@@ -24,4 +25,11 @@ public interface GestionTarjetasService {
     List<AcTarjetas> getAllActiveEmployeeCards () throws IntranetException;
 
     //AcUsuariosExternos deleteExternalCard(Integer idUsuario, String userLoggedIn) throws Exception;
+    List<AcUsuariosExternos> getExternalUsersCards ();
+
+    ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia);
+
+    ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia);
+
+    ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia);
 }

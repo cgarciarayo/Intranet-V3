@@ -63,7 +63,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         this.restTemplate = restTemplate;
     }
 
-    //
 
     /**
      * Método que realiza las llamadas a las raspberrys para traerse los datos de las tarjetas de empleados externos
@@ -71,7 +70,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @throws IntranetException excepción que salta si hay un fallo en la conexión con la raspberry
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      */
-   /* public List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException {
+    public List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException {
 
         String uri;
         String params = "{ \"ts\" : "+2032655356L+" }";
@@ -111,8 +110,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw e;
         }
 
-    }*/
-
+    }
 
     /**
      * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la
@@ -122,7 +120,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      * @throws IntranetException excepción que salta si no se encuentr un usuario
      */
-    /*
+
     private List<TarjetasControlAccesoDTO> parseJsonToAccessCard(String tarjetasJson) throws ParseException, IntranetException {
 
         List<TarjetasControlAccesoDTO> listaTarjetasControlAcceso = new ArrayList<>();
@@ -201,11 +199,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
 
-    *//**
+    /**
      * Método que realiza el cifrado de texto para la firma y establecer la comunicación
      * @param
      * @return devuelve el string que le hhemos pasado codificado
-     *//*
+     */
     private String encryptSign(String text) {
         try {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
@@ -225,7 +223,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             return null;
         }
 
-    }*/
+    }
 
     public List<AcTarjetas> getAllActiveEmployeeCards (){
 
@@ -252,6 +250,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw e;
         }
         return tarjetasEmpleados;
+    }
+
+    @Override
+    public List<AcUsuariosExternos> getExternalUsersCards() {
+        return null;
     }
 
     public List<AcTarjetas> getAllActiveGestCards(){
@@ -357,6 +360,117 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw e;
         }
     }*/
+
+    /**
+     * Método que añade una tarjeta de un usuario de la base de datos de la raspberry indicada en la procedencia.
+     * @param idEmpleado id del empleado que tiene asignada la tarjeta
+     * @param numTarjeta código de la tarjeta
+     * @param procedencia raspberry de la cual se quiere borrar la tarjeta
+     * @return respuesta con solo el HttpStatus
+     */
+    public ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia){
+        log.info("Request to remove card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
+                numTarjeta);
+        String uri;
+        String params = "{ \"idEmpleado\" : "+ "\"" + idEmpleado + "\"" +" , \"numTarjeta\" : "+  "\"" + numTarjeta + "\"" +" }";
+        String paramsMD5=getMd5(params);
+
+        try{
+            uri =  env.getProperty("AccessControll."+ procedencia.toLowerCase())  + "/vincularTarjeta";
+            String intracrypt = encryptSign(paramsMD5);
+            ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
+                    new HttpEntity<>(params),String.class);
+            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
+            if(response.getStatusCode().value()==200){
+                log.info("Card registered successfully");
+                return new ResponseEntity<>(HttpStatus.OK);
+            }else{
+                log.info("The server could not register the user's card, status code: {}",
+                        response.getStatusCode().value());
+            }
+        }catch (Exception e){
+            log.info("Failure to connect to the server to register the card");
+            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+        }
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * Método que modifica el código de la tarjeta de un usuario de la base de datos de la raspberry indicada en la
+     * procedencia
+     * @param idEmpleado id del empleado que tiene asignada la tarjeta
+     * @param numTarjeta código de la tarjeta
+     * @param procedencia raspberry de la cual se quiere borrar la tarjeta
+     * @return respuesta con solo el HttpStatus
+     */
+    public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia){
+        log.info("Request to modify card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
+                numTarjeta);
+        String uri;
+        String params = "{ \"idEmpleado\" : "+ "\"" + idEmpleado + "\"" +" , \"numTarjeta\" : "+
+                "\"" + numTarjeta + "\"" +" }";
+        String paramsMD5=getMd5(params);
+
+        try{
+            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/modificarTarjeta";
+            String intracrypt = encryptSign(paramsMD5);
+            ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
+                    new HttpEntity<>(params),String.class);
+            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
+            if(response.getStatusCode().value()==200){
+                log.info("Card modified successfully");
+                return new ResponseEntity<>(HttpStatus.OK);
+            }else{
+                log.info("The server could not delete the user's card, status code : {}",
+                        response.getStatusCode().value());
+            }
+        }catch (Exception e){
+            log.info("Failure to connect to the server to modify the card");
+            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+        }
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
+
+    /**
+     * Método que elimina la tarjeta de un usuario de la base de datos de la raspberry indicada en la procedencia
+     * @param idEmpleado id del empleado que tiene asignada la tarjeta
+     * @param numTarjeta código de la tarjeta
+     * @param procedencia raspberry de la cual se quiere borrar la tarjeta
+     * @return respuesta con solo el HttpStatus
+     */
+    public ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia){
+        log.info("Request to remove card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
+                numTarjeta);
+        String uri;
+        String params = "{ \"idEmpleado\" : "+ "\"" + idEmpleado + "\"" +" , \"numTarjeta\" : "+
+                "\"" + numTarjeta + "\"" +" }";
+
+        String paramsMD5=getMd5(params);
+
+        try{
+            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/eliminarTarjetas";
+            String intracrypt = encryptSign(paramsMD5);
+            ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt + "&h="+ "",
+                    HttpMethod.POST,new HttpEntity<>(params),String.class);
+            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
+            if(response.getStatusCode().value()==200){
+                log.info("Card removed successfully");
+                return new ResponseEntity<>(HttpStatus.OK);
+            }else{
+                log.info("The server could not delete the user's card, status code : {}",
+                        response.getStatusCode().value());
+            }
+        }catch (Exception e){
+            log.info("Failure to connect to the server to delete the card");
+            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+        }
+
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+
+    }
 
 
 }
