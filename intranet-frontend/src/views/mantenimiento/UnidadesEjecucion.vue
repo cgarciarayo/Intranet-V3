@@ -23,10 +23,10 @@
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-          <v-btn class="white--text"
+          <v-btn
             right
             hide-details
-            color="#026fc1"
+            color="primary"
             @click="addItem()"
           >{{ $t('bAdd') }}
           </v-btn>

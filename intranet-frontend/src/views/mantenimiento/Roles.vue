@@ -195,6 +195,7 @@
 
 <script>
 import { rolesService } from '@/services/mantenimiento/roles.service'
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -229,9 +230,9 @@ export default {
       },
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '35%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '40%' },
         { text: this.$t('lRoles'), value: 'roles', align: 'start', sortable: false, filterable: false, width: '35%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
       assignHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
@@ -264,10 +265,12 @@ export default {
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
           .then(() => {
             this.getRoles()
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
-          .catch(() => {
-            this.showErrorMessage()
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
         
         this.dialogAssignRoles = false
@@ -300,20 +303,22 @@ export default {
 
               rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
                 .then(() => {
-                  this.showSuccessMessage(this.$t('lEditAlert'))
+                  gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
                   this.getRoles()
                 })
-                .catch(() => {
-                  this.showErrorMessage()
+                .catch((error) => {
+                  gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
                   this.getRoles()
                 })
 
             })
-            .catch(() => {
-              this.showErrorMessage()
+            .catch((error) => {
+              gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }else{
-        this.showInfoMessage(this.$t('lNoChangesAlert'))
+        gestionarAvisos('info', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'))
       }
       this.dialogEditRoles = false
 
@@ -324,8 +329,9 @@ export default {
         .then((response) => {
           this.elements = this.transformData(response.data)
         })
-        .catch(() => {
-          this.showErrorMessage()
+        .catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     returnEmpleadosForSelected(){
@@ -334,8 +340,9 @@ export default {
           .then((response) => {
           this.assignElements = this.transformData(response.data)
         })
-        .catch(() => {
-          this.showErrorMessage()
+        .catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         }) 
     },
     getAuthorities(roles){
@@ -368,27 +375,6 @@ export default {
       }
       return 0;
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    },
-    showInfoMessage (message) {
-      this.$swal({
-        icon: 'info',
-        title: this.$t('tInfoAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     pageTitle () {

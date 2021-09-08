@@ -279,7 +279,7 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click=" editedAlarm.plantilla = plantillaPeriodic; editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="primary" @click=" editedAlarm.plantilla = plantillaPeriodic; editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -370,7 +370,7 @@
                         >
                           {{ $t('bCancel') }}
                         </v-btn>
-                        <v-btn color="#026fc1" @click="editedAlarm.plantilla = plantillaEvent; editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                        <v-btn color="primary" @click="editedAlarm.plantilla = plantillaEvent; editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
                       </v-card-actions>
                     </v-card>
                   </v-form>
@@ -464,7 +464,7 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click="editedAlarm.plantilla = plantillaEventEdit; editItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="primary" @click="editedAlarm.plantilla = plantillaEventEdit; editItemConfirm();">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -682,7 +682,7 @@
                       dirtyTextField = false"
                     >
                       {{ $t('bCancel') }}</v-btn>
-                    <v-btn color="#026fc1" class="white--text" @click="
+                    <v-btn color="primary" class="white--text" @click="
                     editedAlarm.plantilla = plantillaPeriodicEdit
                     editItemConfirm()">{{ $t('bSave') }}</v-btn>
                   </v-card-actions>
