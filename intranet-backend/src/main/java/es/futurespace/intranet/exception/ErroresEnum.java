@@ -306,7 +306,10 @@ public enum ErroresEnum {
     CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type"),
     NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters"),
     ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
-    USER_NOT_FOUND("1821", "User not found");
+    USER_NOT_FOUND("1821", "User not found"),
+
+    //Modulo tarjetas (1900-1930)
+    EXTERNAL_USER_CARD_NOT_FOUND("1900","External user card not found");
 
     private final String code;
     private final String value;
