@@ -7,7 +7,7 @@ import java.util.Date;
 import java.util.Objects;
 
 /**
- * Entidad de la tabla AC_MANTENIMIENTO_FICHAJES con sus campos correspondientes fechaJornada y descripción
+ * Entidad de la tabla AC_MANTENIMIENTO_FICHAJES con sus campos correspondientes fechaRegistro y descripción
  * Contiene los registros de volcado de fichajes o de cálculo de horas totales
  */
 
@@ -20,8 +20,8 @@ public class AcMantenimientoFichajes {
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     private Integer idMantenimientoFichajes;
 
-    @Column(name = "fechaJornada", nullable = false)
-    private Date fechaJornada;
+    @Column(name = "fechaRegistro", nullable = false)
+    private Date fechaRegistro;
 
     @Column(name = "descripción", nullable = false)
     private String descripción;
@@ -29,9 +29,9 @@ public class AcMantenimientoFichajes {
     public AcMantenimientoFichajes() {
     }
 
-    public AcMantenimientoFichajes(Integer idMantenimientoFichajes, Date fechaJornada, String descripción) {
+    public AcMantenimientoFichajes(Integer idMantenimientoFichajes, Date fechaRegistro, String descripción) {
         this.idMantenimientoFichajes = idMantenimientoFichajes;
-        this.fechaJornada = fechaJornada;
+        this.fechaRegistro = fechaRegistro;
         this.descripción = descripción;
     }
 
@@ -39,9 +39,9 @@ public class AcMantenimientoFichajes {
 
     public void setIdMantenimientoFichajes(Integer idMantenimientoFichajes) { this.idMantenimientoFichajes = idMantenimientoFichajes; }
 
-    public Date getFechaJornada() { return fechaJornada; }
+    public Date getFechaRegistro() { return fechaRegistro; }
 
-    public void setFechaJornada(Date fechaJornada) { this.fechaJornada = fechaJornada; }
+    public void setFechaRegistro(Date fechaRegistro) { this.fechaRegistro = fechaRegistro; }
 
     public String getDescripción() { return descripción; }
 
@@ -52,17 +52,17 @@ public class AcMantenimientoFichajes {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         AcMantenimientoFichajes that = (AcMantenimientoFichajes) o;
-        return Objects.equals(idMantenimientoFichajes, that.idMantenimientoFichajes) && Objects.equals(fechaJornada, that.fechaJornada) && Objects.equals(descripción, that.descripción);
+        return Objects.equals(idMantenimientoFichajes, that.idMantenimientoFichajes) && Objects.equals(fechaRegistro, that.fechaRegistro) && Objects.equals(descripción, that.descripción);
     }
 
     @Override
-    public int hashCode() { return Objects.hash(idMantenimientoFichajes, fechaJornada, descripción); }
+    public int hashCode() { return Objects.hash(idMantenimientoFichajes, fechaRegistro, descripción); }
 
     @Override
     public String toString() {
         return "AcMantenimientoFichajes{" +
                 "idMantenimientoFichajes=" + idMantenimientoFichajes +
-                ", fechaJornada=" + fechaJornada +
+                ", fechaRegistro=" + fechaRegistro +
                 ", descripción='" + descripción + '\'' +
                 '}';
     }
