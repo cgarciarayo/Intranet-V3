@@ -1,10 +1,8 @@
 package es.futurespace.intranet.service.fichajes;
 
-import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
-import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
@@ -15,10 +13,7 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
@@ -30,10 +25,9 @@ import javax.crypto.spec.SecretKeySpec;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+
 
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
@@ -64,12 +58,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
 
-    /**
+    /*
      * Método que realiza las llamadas a las raspberrys para traerse los datos de las tarjetas de empleados externos
      * @return devuelve la lista de tarjetas de todos los empleados
      * @throws IntranetException excepción que salta si hay un fallo en la conexión con la raspberry
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      */
+    /*
     public List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException {
 
         String uri;
@@ -110,9 +105,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw e;
         }
 
-    }
+    }*/
 
-    /**
+    /*
      * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la
      * petición a base de datos para traerse las tarjetas de empleados
      * @param tarjetasJson datos de tarjetas en formato JSON
@@ -120,7 +115,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      * @throws IntranetException excepción que salta si no se encuentr un usuario
      */
-
+/*
     private List<TarjetasControlAccesoDTO> parseJsonToAccessCard(String tarjetasJson) throws ParseException, IntranetException {
 
         List<TarjetasControlAccesoDTO> listaTarjetasControlAcceso = new ArrayList<>();
@@ -169,7 +164,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
         }
         return listaTarjetasControlAcceso;
-    }
+    }*/
 
 
     //Hacer cifrado MD5
@@ -362,6 +357,39 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }*/
 
     /**
+     * Método para eliminar las tarjetas de un usuario externo a partir de su código de usuario
+     * @param idUsuario del usuario externo del que se quiere eliminar la tarjeta
+     * @param userLoggedInIdCia código del empleado que está realizando la operación
+     * @throws IntranetException cuando no se encuentra el idUsuario en la tabla de AC_TARJETAS
+     */
+
+    public void deleteCardForExternalUser(Integer idUsuario, Integer userLoggedInIdCia) throws IntranetException {
+        try{
+            AcTarjetas tarjeta = gestionTarjetasRepository.findByIdUsuario(idUsuario);
+            if (tarjeta == null){
+                throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_NOT_FOUND);
+            }
+            log.info("Deleting external user card with user code: {}",idUsuario);
+            tarjeta.setIdCiaUsuarioBaja(userLoggedInIdCia);
+            gestionTarjetasRepository.delete(tarjeta);
+
+        }catch (Exception e){
+            log.info("Error deleting external user card");
+            log.error(LOG_ERROR_RESPONSE, idUsuario ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, idUsuario,Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para obtener las tarjetas temporales que han caducado
+     * @return lista con las tarjetas temporales cuya fechaBajaTarjeta es inferior a CURRENT_TIMESTAMP
+     */
+    public List<AcTarjetas> findAllExpiredCardsForCurrentTimestamp(){
+        return gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp();
+    }
+
+    /**
      * Método que añade una tarjeta de un usuario de la base de datos de la raspberry indicada en la procedencia.
      * @param idEmpleado id del empleado que tiene asignada la tarjeta
      * @param numTarjeta código de la tarjeta
@@ -392,6 +420,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info("Failure to connect to the server to register the card");
             log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+            throw e;
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
@@ -429,6 +458,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info("Failure to connect to the server to modify the card");
             log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+            throw e;
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
@@ -466,6 +496,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info("Failure to connect to the server to delete the card");
             log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+            throw e;
         }
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);

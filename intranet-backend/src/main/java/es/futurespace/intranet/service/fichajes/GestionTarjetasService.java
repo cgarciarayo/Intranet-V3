@@ -27,9 +27,13 @@ public interface GestionTarjetasService {
     //AcUsuariosExternos deleteExternalCard(Integer idUsuario, String userLoggedIn) throws Exception;
     List<AcUsuariosExternos> getExternalUsersCards ();
 
+    void deleteCardForExternalUser(Integer idUsuario, Integer userLoggedInIdCia) throws IntranetException;
+
     ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia);
 
     ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia);
 
     ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia);
+
+    List<AcTarjetas> findAllExpiredCardsForCurrentTimestamp();
 }
