@@ -11,10 +11,7 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.*;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -30,11 +27,9 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.*;
 
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.when;
 
@@ -49,13 +44,32 @@ public class CalendarioServiceImplTest {
     private static final String NOMBRE_DIA_FUTURE ="Dia Future";
     private static final String NOMBRE_DIA_FESTIVO ="Dia Festivo";
 
+    private static final Integer ID_JORNADA_NORMAL = 1;
+    private static final Integer ID_JORNADA_INTENSIVA = 2;
+    private static final Integer ID_JORNADA_REDUCIDA = 3;
+    private static final Integer ID_DIA_FUTURE = 1;
+    private static final Integer ID_DIA_FESTIVO = 2;
+
     private static final Integer ID_OFICINA_MADRID = 1;
     private static final Integer ID_OFICINA_CUENCA = 2;
 
+    private static final Integer IDCIA_USUARIO_TEST = 0;
+
     // Mapa de calendario de pruebas, su generación se describe mas adelante
+    // Simula un calendario guardado en BD
     // Key = numero de semana;
     // Value = lista de objetos CaCalendarios correspondientes a los dias guardados de esa semana
     private static Map<Integer,List<CaCalendarios>> calendarioTestMap;
+    // Mapa de fechas correspondiente al mapa de calendario guardado en BD, facilita la generacion de test
+    // Key = numero de semana;
+    // Value = Mapa con key -> dia semana y value -> fecha
+    private static Map<Integer,Map<DayOfWeek,Date>> datesMap;
+
+    private static CtTiposDia tipoDiaFutureTest;
+    private static CtTiposDia tipoDiaFestivoTest;
+    private static CaTiposJornadas tipoJornadaNormalTest;
+    private static CaTiposJornadas tipoJornadaIntensivaTest;
+    private static CaTiposJornadas tipoJornadaReducidaTest;
 
     @Mock
     private CalendarioRepository calendarioRepository;
@@ -84,16 +98,47 @@ public class CalendarioServiceImplTest {
         ReflectionTestUtils.setField(calendarioService, "tiposJornadasRepository", tiposJornadasRepository);
         ReflectionTestUtils.setField(calendarioService, "calendarioVacacionesRepository", calendarioVacacionesRepository);
 
-        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(0);
+        when(SecurityUtils.getCurrentUserUidCia()).thenReturn(IDCIA_USUARIO_TEST);
         when(SecurityUtils.getCurrentUserLogin()).thenReturn(this.getClass().getSimpleName());
         when(CalendarioOnStartUpCache.getInstance()).thenReturn(calendarioCache);
+
+        initClass();
     }
 
-    @BeforeClass
     public static void initClass(){
         calendarioTestMap = new TreeMap<>();
+        datesMap = new HashMap<>();
 
-        generateTestCalendar();
+        tipoDiaFutureTest = new CtTiposDia();
+        tipoDiaFutureTest.setNombre(NOMBRE_DIA_FUTURE);
+        tipoDiaFutureTest.setIdTipoDia(ID_DIA_FUTURE);
+
+        tipoDiaFestivoTest = new CtTiposDia();
+        tipoDiaFestivoTest.setNombre(NOMBRE_DIA_FESTIVO);
+        tipoDiaFestivoTest.setIdTipoDia(ID_DIA_FESTIVO);
+
+        tipoJornadaNormalTest = new CaTiposJornadas();
+        tipoJornadaNormalTest.setIdTipoJornada(ID_JORNADA_NORMAL);
+        tipoJornadaNormalTest.setNombre(NOMBRE_JORNADA_NORMAL);
+        tipoJornadaNormalTest.setIdOficina(ID_OFICINA_MADRID);
+        tipoJornadaNormalTest.setHoras(BigDecimal.valueOf(8));
+        tipoJornadaNormalTest.setPeriodoAplicacion(LocalDate.now().getYear()+1);
+
+        tipoJornadaIntensivaTest = new CaTiposJornadas();
+        tipoJornadaIntensivaTest.setIdTipoJornada(ID_JORNADA_INTENSIVA);
+        tipoJornadaIntensivaTest.setNombre(NOMBRE_JORNADA_INTENSIVA);
+        tipoJornadaIntensivaTest.setIdOficina(ID_OFICINA_MADRID);
+        tipoJornadaIntensivaTest.setHoras(BigDecimal.valueOf(7.5));
+        tipoJornadaIntensivaTest.setPeriodoAplicacion(LocalDate.now().getYear()+1);
+
+        tipoJornadaReducidaTest = new CaTiposJornadas();
+        tipoJornadaReducidaTest.setIdTipoJornada(ID_JORNADA_REDUCIDA);
+        tipoJornadaReducidaTest.setNombre(NOMBRE_JORNADA_REDUCIDA);
+        tipoJornadaReducidaTest.setIdOficina(ID_OFICINA_MADRID);
+        tipoJornadaReducidaTest.setHoras(BigDecimal.valueOf(5));
+        tipoJornadaReducidaTest.setPeriodoAplicacion(LocalDate.now().getYear()+1);
+
+        generateMaps();
     }
 
     /** MAPA FINAL DEL CALENDARIO DE PRUEBAS
@@ -116,43 +161,14 @@ public class CalendarioServiceImplTest {
      *
      * NOTA: como la S1 es la semana de inicio del mes de pruebas, NO estará completa y no se debera usar para las pruebas
      */
-    private static void generateTestCalendar(){
-
-        CtTiposDia tipoDiaFuture = new CtTiposDia();
-        tipoDiaFuture.setNombre(NOMBRE_DIA_FUTURE);
-        tipoDiaFuture.setIdTipoDia(1);
-
-        CtTiposDia tipoDiaFestivo = new CtTiposDia();
-        tipoDiaFestivo.setNombre(NOMBRE_DIA_FESTIVO);
-        tipoDiaFestivo.setIdTipoDia(2);
-
-        CaTiposJornadas tipoJornadaNormal = new CaTiposJornadas();
-        tipoJornadaNormal.setIdTipoJornada(1);
-        tipoJornadaNormal.setNombre(NOMBRE_JORNADA_NORMAL);
-        tipoJornadaNormal.setIdOficina(ID_OFICINA_MADRID);
-        tipoJornadaNormal.setHoras(BigDecimal.valueOf(8));
-        tipoJornadaNormal.setPeriodoAplicacion(LocalDate.now().getYear()+1);
-
-        CaTiposJornadas tipoJornadaIntensiva = new CaTiposJornadas();
-        tipoJornadaIntensiva.setIdTipoJornada(2);
-        tipoJornadaIntensiva.setNombre(NOMBRE_JORNADA_INTENSIVA);
-        tipoJornadaIntensiva.setIdOficina(ID_OFICINA_MADRID);
-        tipoJornadaIntensiva.setHoras(BigDecimal.valueOf(7.5));
-        tipoJornadaIntensiva.setPeriodoAplicacion(LocalDate.now().getYear()+1);
-
-        CaTiposJornadas tipoJornadaReducida = new CaTiposJornadas();
-        tipoJornadaReducida.setIdTipoJornada(3);
-        tipoJornadaReducida.setNombre(NOMBRE_JORNADA_REDUCIDA);
-        tipoJornadaReducida.setIdOficina(ID_OFICINA_MADRID);
-        tipoJornadaReducida.setHoras(BigDecimal.valueOf(5));
-        tipoJornadaReducida.setPeriodoAplicacion(LocalDate.now().getYear()+1);
-
+    private static void generateMaps(){
         LocalDate inicioMesSiguiente = LocalDate.now().withDayOfMonth(1).plusMonths(1);
         LocalDate fechaPuntero = LocalDate.from(inicioMesSiguiente);
         DayOfWeek diaSemana;
         int semana = 1;
         CaCalendarios calendario;
         List<CaCalendarios> calendarioList = new ArrayList<>();
+        Map<DayOfWeek, Date> semanaMap = new HashMap<>();
 
         while(semana <= 5){
             diaSemana = fechaPuntero.getDayOfWeek();
@@ -164,28 +180,28 @@ public class CalendarioServiceImplTest {
                         if(DayOfWeek.TUESDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaNormal.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaNormal);
-                            calendario.setIdTipoDia(tipoDiaFuture.getIdTipoDia());
-                            calendario.setTipoDia(tipoDiaFuture);
+                            calendario.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaNormalTest);
+                            calendario.setIdTipoDia(tipoDiaFutureTest.getIdTipoDia());
+                            calendario.setTipoDia(tipoDiaFutureTest);
 
                             calendarioList.add(calendario);
                         }
                         else if(DayOfWeek.WEDNESDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaNormal.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaNormal);
-                            calendario.setIdTipoDia(tipoDiaFestivo.getIdTipoDia());
-                            calendario.setTipoDia(tipoDiaFestivo);
+                            calendario.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaNormalTest);
+                            calendario.setIdTipoDia(tipoDiaFestivoTest.getIdTipoDia());
+                            calendario.setTipoDia(tipoDiaFestivoTest);
 
                             calendarioList.add(calendario);
                         }
                         else if(DayOfWeek.FRIDAY.equals(diaSemana) || DayOfWeek.THURSDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaIntensiva.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaIntensiva);
+                            calendario.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaIntensivaTest);
                             calendarioList.add(calendario);
                         }
                         break;
@@ -193,28 +209,28 @@ public class CalendarioServiceImplTest {
                         if(DayOfWeek.TUESDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaReducida.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaReducida);
-                            calendario.setIdTipoDia(tipoDiaFestivo.getIdTipoDia());
-                            calendario.setTipoDia(tipoDiaFestivo);
+                            calendario.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaReducidaTest);
+                            calendario.setIdTipoDia(tipoDiaFestivoTest.getIdTipoDia());
+                            calendario.setTipoDia(tipoDiaFestivoTest);
 
                             calendarioList.add(calendario);
                         }
                         else if(DayOfWeek.WEDNESDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaReducida.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaReducida);
-                            calendario.setIdTipoDia(tipoDiaFuture.getIdTipoDia());
-                            calendario.setTipoDia(tipoDiaFuture);
+                            calendario.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaReducidaTest);
+                            calendario.setIdTipoDia(tipoDiaFutureTest.getIdTipoDia());
+                            calendario.setTipoDia(tipoDiaFutureTest);
 
                             calendarioList.add(calendario);
                         }
                         else{
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaReducida.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaReducida);
+                            calendario.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaReducidaTest);
 
                             calendarioList.add(calendario);
                         }
@@ -223,18 +239,18 @@ public class CalendarioServiceImplTest {
                         if(DayOfWeek.THURSDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaIntensiva.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaIntensiva);
-                            calendario.setIdTipoDia(tipoDiaFestivo.getIdTipoDia());
-                            calendario.setTipoDia(tipoDiaFestivo);
+                            calendario.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaIntensivaTest);
+                            calendario.setIdTipoDia(tipoDiaFestivoTest.getIdTipoDia());
+                            calendario.setTipoDia(tipoDiaFestivoTest);
 
                             calendarioList.add(calendario);
                         }
                         else if(DayOfWeek.FRIDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaIntensiva.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaIntensiva);
+                            calendario.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaIntensivaTest);
 
                             calendarioList.add(calendario);
                         }
@@ -243,18 +259,18 @@ public class CalendarioServiceImplTest {
                         if(DayOfWeek.THURSDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaIntensiva.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaIntensiva);
-                            calendario.setIdTipoDia(tipoDiaFuture.getIdTipoDia());
-                            calendario.setTipoDia(tipoDiaFuture);
+                            calendario.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaIntensivaTest);
+                            calendario.setIdTipoDia(tipoDiaFutureTest.getIdTipoDia());
+                            calendario.setTipoDia(tipoDiaFutureTest);
 
                             calendarioList.add(calendario);
                         }
                         else if(DayOfWeek.FRIDAY.equals(diaSemana)){
                             calendario = new CaCalendarios();
                             calendario.setFechaCalendario(Date.valueOf(fechaPuntero));
-                            calendario.setIdTipoJornada(tipoJornadaIntensiva.getIdTipoJornada());
-                            calendario.setTipoJornada(tipoJornadaIntensiva);
+                            calendario.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+                            calendario.setTipoJornada(tipoJornadaIntensivaTest);
 
                             calendarioList.add(calendario);
                         }
@@ -264,8 +280,12 @@ public class CalendarioServiceImplTest {
                 }
             }
 
+            semanaMap.put(diaSemana,Date.valueOf(fechaPuntero));
+
             if(DayOfWeek.SUNDAY.equals(diaSemana)){
                 calendarioTestMap.put(semana, calendarioList);
+                datesMap.put(semana,semanaMap);
+                semanaMap = new HashMap<>();
                 calendarioList = new ArrayList<>();
                 semana++;
             }
@@ -275,6 +295,82 @@ public class CalendarioServiceImplTest {
     }
 
     /*+++++++++++++++++++++++++++++++++++++++++++++ TIPOS JORNADA ++++++++++++++++++++++++++++++++++++++++++++++++++++*/
+    @Test
+    public void givenValidOfficeAndYearWhenGettingWorkdayTypesThenOk() {
+        //Given
+        List<CaTiposJornadas> tiposJornadasList = new ArrayList<>();
+        tiposJornadasList.add(tipoJornadaNormalTest);
+        tiposJornadasList.add(tipoJornadaIntensivaTest);
+        tiposJornadasList.add(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findWorkdayTypesByIdOfficeAndYear(any(),any())).thenReturn(tiposJornadasList);
+
+        //When
+        Exception exception = null;
+        List<CaTiposJornadas> result = null;
+        try {
+            result = calendarioService.getWorkdayTypesByIdOfficeAndYear(ID_OFICINA_MADRID, LocalDate.now().getYear()+1);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertEquals(tiposJornadasList, result);
+    }
+
+    @Test
+    public void givenInvalidOfficeWhenGettingWorkdayTypesThenThrowException() {
+        //Given
+        List<CaTiposJornadas> tiposJornadasList = new ArrayList<>();
+        tiposJornadasList.add(tipoJornadaNormalTest);
+        tiposJornadasList.add(tipoJornadaIntensivaTest);
+        tiposJornadasList.add(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findWorkdayTypesByIdOfficeAndYear(any(),any())).thenReturn(tiposJornadasList);
+
+        //When
+        Exception exception = null;
+        try {
+            calendarioService.getWorkdayTypesByIdOfficeAndYear(999, LocalDate.now().getYear()+1);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenInvalidYearWhenGettingWorkdayTypesThenThrowException() {
+        //Given
+        List<CaTiposJornadas> tiposJornadasList = new ArrayList<>();
+        tiposJornadasList.add(tipoJornadaNormalTest);
+        tiposJornadasList.add(tipoJornadaIntensivaTest);
+        tiposJornadasList.add(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findWorkdayTypesByIdOfficeAndYear(any(),any())).thenReturn(tiposJornadasList);
+
+        //When
+        Exception exception = null;
+        try {
+            calendarioService.getWorkdayTypesByIdOfficeAndYear(ID_OFICINA_MADRID, 2000);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
     @Test
     public void givenValidWorkdayTypesWhenSaveThenOk() {
         //Given
@@ -716,6 +812,36 @@ public class CalendarioServiceImplTest {
 
     /*+++++++++++++++++++++++++++++++++++++++++++++ DATOS VACACIONES ++++++++++++++++++++++++++++++++++++++++++++++++++*/
     @Test
+    public void givenValidOfficeAndYearWhenGettingVacationDataThenOk() {
+        //Given
+        CaCalendariosVacaciones datosVacaciones = new CaCalendariosVacaciones();
+        LocalDate date = LocalDate.of(LocalDate.now().getYear()+1,
+                LocalDate.now().getMonth(), LocalDate.now().getDayOfMonth());
+
+        datosVacaciones.setDiasVacaciones(22);
+        datosVacaciones.setPeriodoAplicacion(date.getYear());
+        datosVacaciones.setFechaCaducidad(Date.valueOf(date));
+
+        when(calendarioCache.findVacationCalendarByYear(any())).thenReturn(datosVacaciones);
+
+        //When
+        Exception exception = null;
+        CaCalendariosVacaciones result = null;
+        try {
+            result = calendarioService.getVacationDataByIdOfficeAndYear(ID_OFICINA_MADRID,LocalDate.now().getYear());
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertEquals(datosVacaciones, result);
+    }
+
+
+    @Test
     public void givenValidVacationDataWhenSaveVacationDataThenOk() {
         //Given
         CaCalendariosVacaciones datosVacaciones = new CaCalendariosVacaciones();
@@ -994,7 +1120,32 @@ public class CalendarioServiceImplTest {
     }
 
     /*+++++++++++++++++++++++++++++++++++++++++++++ EVENTOS DE CALENDARIO *****+++++++++++++++++++++++++++++++++++++++*/
+    @Test
+    public void givenValidOfficeAndYearWhenGettingCalendarThenOk() {
+        //Given
+        List<CaCalendarios> calendariosList = new ArrayList<>();
+        for(List<CaCalendarios> list : calendarioTestMap.values()){
+            calendariosList.addAll(list);
+        }
 
+        when(calendarioCache.findCalendarByOfficeAndYear(any(),any())).thenReturn(calendariosList);
+
+        //When
+        Exception exception = null;
+        List<CaCalendarios> result = new ArrayList<>();
+        try {
+            result = calendarioService.getCalendarByIdOfficeAndYear(ID_OFICINA_MADRID, LocalDate.now().getYear());
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(calendariosList,result);
+        }
+    }
     /**
      *      L       M       X       J       V       S       D
      * S1   []      []      []      []      []
@@ -1003,16 +1154,105 @@ public class CalendarioServiceImplTest {
      * S4   [x]     [x]     [x]      IE      I
      * S5   []      [x]     [x]      IU      I
      *
-     * x = dias a guardar
+     * x = eventos de calendario a guardar
      */
     @Test
     public void givenValidCalendarsWhenSaveThenOk() {
         //Given
         List<CaCalendarios> calendarioList = new ArrayList<>();
-        CaCalendarios calendarioAux = new CaCalendarios();
 
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(4).get(DayOfWeek.MONDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaIntensivaTest);
+        calendarioAuxA.setTipoDia(tipoDiaFutureTest);
 
+        CaCalendarios calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(4).get(DayOfWeek.TUESDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxB.setTipoDia(tipoDiaFestivoTest);
 
+        CaCalendarios calendarioAuxC = new CaCalendarios();
+        calendarioAuxC.setFechaCalendario(datesMap.get(4).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxC.setTipoJornada(tipoJornadaIntensivaTest);
+
+        CaCalendarios calendarioAuxD = new CaCalendarios();
+        calendarioAuxD.setFechaCalendario(datesMap.get(5).get(DayOfWeek.MONDAY));
+        calendarioAuxD.setTipoJornada(tipoJornadaIntensivaTest);
+
+        CaCalendarios calendarioAuxE = new CaCalendarios();
+        calendarioAuxE.setFechaCalendario(datesMap.get(5).get(DayOfWeek.TUESDAY));
+        calendarioAuxE.setTipoJornada(tipoJornadaReducidaTest);
+
+        CaCalendarios calendarioAuxF = new CaCalendarios();
+        calendarioAuxF.setFechaCalendario(datesMap.get(5).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxF.setTipoJornada(tipoJornadaReducidaTest);
+
+        calendarioList.add(calendarioAuxA);
+        calendarioList.add(calendarioAuxB);
+        calendarioList.add(calendarioAuxC);
+        calendarioList.add(calendarioAuxD);
+        calendarioList.add(calendarioAuxE);
+        calendarioList.add(calendarioAuxF);
+
+        /* Generacion de lista con resultado esperado de la operacion */
+        List<CaCalendarios> calendarioExpectedList = new ArrayList<>();
+        calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(4).get(DayOfWeek.MONDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+        calendarioAuxA.setTipoDia(tipoDiaFutureTest);
+        calendarioAuxA.setIdTipoDia(tipoDiaFutureTest.getIdTipoDia());
+        calendarioAuxA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+
+        calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(4).get(DayOfWeek.TUESDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxB.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+        calendarioAuxB.setTipoDia(tipoDiaFestivoTest);
+        calendarioAuxB.setIdTipoDia(tipoDiaFestivoTest.getIdTipoDia());
+        calendarioAuxB.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+
+        calendarioAuxC = new CaCalendarios();
+        calendarioAuxC.setFechaCalendario(datesMap.get(4).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxC.setTipoJornada(tipoJornadaIntensivaTest);
+        calendarioAuxC.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+        calendarioAuxC.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+
+        calendarioAuxD = new CaCalendarios();
+        calendarioAuxD.setFechaCalendario(datesMap.get(5).get(DayOfWeek.MONDAY));
+        calendarioAuxD.setTipoJornada(tipoJornadaIntensivaTest);
+        calendarioAuxD.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+        calendarioAuxD.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+
+        calendarioAuxE = new CaCalendarios();
+        calendarioAuxE.setFechaCalendario(datesMap.get(5).get(DayOfWeek.TUESDAY));
+        calendarioAuxE.setTipoJornada(tipoJornadaReducidaTest);
+        calendarioAuxE.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+        calendarioAuxE.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+
+        calendarioAuxF = new CaCalendarios();
+        calendarioAuxF.setFechaCalendario(datesMap.get(5).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxF.setTipoJornada(tipoJornadaReducidaTest);
+        calendarioAuxF.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+        calendarioAuxF.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+
+        calendarioExpectedList.add(calendarioAuxA);
+        calendarioExpectedList.add(calendarioAuxB);
+        calendarioExpectedList.add(calendarioAuxC);
+        calendarioExpectedList.add(calendarioAuxD);
+        calendarioExpectedList.add(calendarioAuxE);
+        calendarioExpectedList.add(calendarioAuxF);
+
+        /* Redireciones de flujo */
+        when(calendarioCache.findCalendarByOfficeAndDate(any(),any())).thenReturn(null);
+        when(calendarioCache.findWorkdayTypeOfDate(any(),any())).thenReturn(tipoJornadaNormalTest);
+
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_NORMAL))).thenReturn(tipoJornadaNormalTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_INTENSIVA))).thenReturn(tipoJornadaIntensivaTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_REDUCIDA))).thenReturn(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
 
         //When
         Exception exception = null;
@@ -1028,11 +1268,656 @@ public class CalendarioServiceImplTest {
 
         //Then
         Assert.assertNull(exception);
-        Assert.assertEquals(calendarioList, result);
+        Assert.assertEquals(calendarioExpectedList, result);
+    }
+
+    /**
+     *      L       M       X       J       V       S       D
+     * S1   []      []      []      []      []
+     * S2   []      [U]     [E]     xI       I
+     * S3   R       RE      RU      xR       R
+     * S4   []      []      []      IE      I
+     * S5   []      []      []      IU      I
+     *
+     * x = eventos de calendairo a guardar
+     */
+    @Test
+    public void givenValidCalendarWhenUpdateWorkdayTypeWithoutSpecialDayThenOk() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        List<CaCalendarios> calendarioResultList = new ArrayList<>();
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.THURSDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaReducidaTest);
+
+        CaCalendarios calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(3).get(DayOfWeek.THURSDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaIntensivaTest);
+
+        calendarioAuxList.add(calendarioAuxA);
+        calendarioAuxList.add(calendarioAuxB);
+
+        when(calendarioCache.findCalendarByOfficeAndDate(any(),any()))
+                .thenReturn(calendarioTestMap.get(2).get(2))
+                .thenReturn(calendarioTestMap.get(3).get(3));
+        when(calendarioCache.findWorkdayTypeOfDate(any(),any()))
+                .thenReturn(tipoJornadaReducidaTest)
+                .thenReturn(tipoJornadaIntensivaTest);
+
+        /* Generacion de lista con resultado esperado */
+        calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.THURSDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaReducidaTest);
+        calendarioAuxA.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+        calendarioAuxA.setIdCiaUsuarioModi(IDCIA_USUARIO_TEST);
+
+        calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(3).get(DayOfWeek.THURSDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaIntensivaTest);
+        calendarioAuxB.setIdTipoJornada(tipoJornadaIntensivaTest.getIdTipoJornada());
+        calendarioAuxB.setIdCiaUsuarioModi(IDCIA_USUARIO_TEST);
+
+        calendarioResultList.add(calendarioAuxA);
+        calendarioResultList.add(calendarioAuxB);
+
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_NORMAL))).thenReturn(tipoJornadaNormalTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_INTENSIVA))).thenReturn(tipoJornadaIntensivaTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_REDUCIDA))).thenReturn(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
+
+        //When
+        Exception exception = null;
+        List<CaCalendarios> result = null;
+
+        try {
+            result = calendarioService.saveOrUpdateCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(calendarioResultList, result);
+        }
+    }
+
+    /**
+     *      L       M       X       J       V       S       D
+     * S1   []      []      []      []      []
+     * S2   []      [U]     [E]     I       I
+     * S3   R       RE      xRU      R       R
+     * S4   []      []      []      xIE      I
+     * S5   []      []      []      IU      I
+     *
+     * x = eventos de calendario a guardar
+     */
+    @Test
+    public void givenValidCalendarWhenUpdateWorkdayTypeWithSpecialDayThenOk() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        List<CaCalendarios> calendarioResultList = new ArrayList<>();
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+
+        CaCalendarios calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(4).get(DayOfWeek.THURSDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+
+        calendarioAuxList.add(calendarioAuxA);
+        calendarioAuxList.add(calendarioAuxB);
+
+        /* Generacion de lista con resultado esperado */
+        calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+        calendarioAuxA.setTipoDia(tipoDiaFutureTest);
+        calendarioAuxA.setIdTipoDia(tipoDiaFutureTest.getIdTipoDia());
+        calendarioAuxA.setIdCiaUsuarioModi(IDCIA_USUARIO_TEST);
+
+        calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(4).get(DayOfWeek.THURSDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxB.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+        calendarioAuxB.setTipoDia(tipoDiaFestivoTest);
+        calendarioAuxB.setIdTipoDia(tipoDiaFestivoTest.getIdTipoDia());
+        calendarioAuxB.setIdCiaUsuarioModi(IDCIA_USUARIO_TEST);
+
+        calendarioResultList.add(calendarioAuxA);
+        calendarioResultList.add(calendarioAuxB);
+
+        when(calendarioCache.findCalendarByOfficeAndDate(any(),any()))
+                .thenReturn(calendarioTestMap.get(3).get(2))
+                .thenReturn(calendarioTestMap.get(4).get(0));
+
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_NORMAL))).thenReturn(tipoJornadaNormalTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_INTENSIVA))).thenReturn(tipoJornadaIntensivaTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_REDUCIDA))).thenReturn(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
+
+        //When
+        Exception exception = null;
+        List<CaCalendarios> result = null;
+
+        try {
+            result = calendarioService.saveOrUpdateCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(calendarioResultList, result);
+        }
+    }
+
+    /**
+     *      L       M       X       J       V       S       D
+     * S1   []      []      []      []      []
+     * S2   []      [U]     [xE]     I       I
+     * S3   R       RE      RxU      R       R
+     * S4   []      []      []      IE      I
+     * S5   []      []      []      IU      I
+     *
+     * x = eventos de calendario a guardar
+     */
+    @Test
+    public void givenValidCalendarWhenUpdateSpecialDayThenOk() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        List<CaCalendarios> calendarioResultList = new ArrayList<>();
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setTipoDia(tipoDiaFutureTest);
+
+        CaCalendarios calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxB.setTipoDia(tipoDiaFestivoTest);
+
+        calendarioAuxList.add(calendarioAuxA);
+        calendarioAuxList.add(calendarioAuxB);
+
+        /* Generacion de lista con resultado esperado */
+        calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+        calendarioAuxA.setTipoDia(tipoDiaFutureTest);
+        calendarioAuxA.setIdTipoDia(tipoDiaFutureTest.getIdTipoDia());
+        calendarioAuxA.setIdCiaUsuarioModi(IDCIA_USUARIO_TEST);
+
+        calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaReducidaTest);
+        calendarioAuxB.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+        calendarioAuxB.setTipoDia(tipoDiaFestivoTest);
+        calendarioAuxB.setIdTipoDia(tipoDiaFestivoTest.getIdTipoDia());
+        calendarioAuxB.setIdCiaUsuarioModi(IDCIA_USUARIO_TEST);
+
+        calendarioResultList.add(calendarioAuxA);
+        calendarioResultList.add(calendarioAuxB);
+
+        when(calendarioCache.findCalendarByOfficeAndDate(any(),any()))
+                .thenReturn(calendarioTestMap.get(2).get(1))
+                .thenReturn(calendarioTestMap.get(3).get(2));
+
+        when(calendarioCache.findWorkdayTypeOfDate(any(), eq(datesMap.get(2).get(DayOfWeek.WEDNESDAY))))
+                .thenReturn(tipoJornadaNormalTest);
+        when(calendarioCache.findWorkdayTypeOfDate(any(), eq(datesMap.get(3).get(DayOfWeek.WEDNESDAY))))
+                .thenReturn(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_NORMAL))).thenReturn(tipoJornadaNormalTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_INTENSIVA))).thenReturn(tipoJornadaIntensivaTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_REDUCIDA))).thenReturn(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
+
+        //When
+        Exception exception = null;
+        List<CaCalendarios> result = null;
+
+        try {
+            result = calendarioService.saveOrUpdateCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(calendarioResultList, result);
+        }
+    }
+
+    @Test
+    public void givenInvalidWorkdayNameWhenUpdateCalendarThenThrowException() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        CaTiposJornadas tipoJornadaAux = new CaTiposJornadas();
+        tipoJornadaAux.setHoras(BigDecimal.TEN);
+        tipoJornadaAux.setIdOficina(ID_OFICINA_MADRID);
+        tipoJornadaAux.setNombre("JORNADA INVALIDA");
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaAux);
+
+        calendarioAuxList.add(calendarioAuxA);
+
+        //When
+        Exception exception = null;
+
+        try {
+            calendarioService.saveOrUpdateCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNotNull(exception);
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+    }
+    @Test
+    public void givenInvalidWorkdayOfficeWhenUpdateCalendarThenThrowException() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        CaTiposJornadas tipoJornadaAux = new CaTiposJornadas();
+        tipoJornadaAux.setHoras(BigDecimal.TEN);
+        tipoJornadaAux.setNombre(NOMBRE_JORNADA_NORMAL);
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaAux);
+
+        calendarioAuxList.add(calendarioAuxA);
+
+        //When
+        Exception exception = null;
+
+        try {
+            calendarioService.saveOrUpdateCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNotNull(exception);
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+    }
+
+    @Test
+    public void givenInvalidSpecialDayWhenUpdateCalendarThenThrowException() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        CtTiposDia tipoDiaAux = new CtTiposDia();
+        tipoDiaAux.setNombre("DIA INVALIDO");
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setTipoDia(tipoDiaAux);
+
+        calendarioAuxList.add(calendarioAuxA);
+
+        //When
+        Exception exception = null;
+
+        try {
+            calendarioService.saveOrUpdateCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNotNull(exception);
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+    }
+
+    /**
+     *      L       M       X       J       V       S       D
+     * S1   []      []      []      []      []
+     * S2   []      [U]     [xE]     I       I
+     * S3   R       RE      RxU      R       R
+     * S4   []      []      []      IE      I
+     * S5   []      []      []      IU      I
+     *
+     * x = eventos de calendario a borrar
+     */
+    @Test
+    public void givenValidCalendarsWhenDeleteSpecialDaysThenOk() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        List<CaCalendarios> calendarioResultList = new ArrayList<>();
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setTipoDia(tipoDiaFutureTest);
+
+        CaCalendarios calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxB.setTipoDia(tipoDiaFestivoTest);
+
+        calendarioAuxList.add(calendarioAuxA);
+        calendarioAuxList.add(calendarioAuxB);
+
+        /* Generacion de lista con resultado esperado */
+        calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(2).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+
+        calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaReducidaTest);
+        calendarioAuxB.setIdTipoJornada(tipoJornadaReducidaTest.getIdTipoJornada());
+
+        calendarioResultList.add(calendarioAuxA);
+        calendarioResultList.add(calendarioAuxB);
+
+        when(calendarioCache.findCalendarByOfficeAndDate(any(),any()))
+                .thenReturn(calendarioTestMap.get(2).get(1))
+                .thenReturn(calendarioTestMap.get(3).get(2));
+
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_NORMAL))).thenReturn(tipoJornadaNormalTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_INTENSIVA))).thenReturn(tipoJornadaIntensivaTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_REDUCIDA))).thenReturn(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
+
+        //When
+        Exception exception = null;
+        List<CaCalendarios> result = null;
+
+        try {
+            result = calendarioService.deleteCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(calendarioResultList, result);
+        }
+    }
+
+    /**
+     *      L       M       X       J       V       S       D
+     * S1   []      []      []      []      []
+     * S2   []      [U]     [E]     I       I
+     * S3   R       RE      xRU      R       R
+     * S4   []      []      []      xIE      I
+     * S5   []      []      []      IU      I
+     *
+     * x = eventos de calendario a borrar
+     */
+    @Test
+    public void givenValidCalendarsWhenDeleteSpecialWorkdaysThenOk() {
+        //Given
+        List<CaCalendarios> calendarioAuxList = new ArrayList<>();
+        List<CaCalendarios> calendarioResultList = new ArrayList<>();
+
+        CaCalendarios calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+
+        CaCalendarios calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(4).get(DayOfWeek.THURSDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+
+        calendarioAuxList.add(calendarioAuxA);
+        calendarioAuxList.add(calendarioAuxB);
+
+        /* Generacion de lista con resultado esperado */
+        calendarioAuxA = new CaCalendarios();
+        calendarioAuxA.setFechaCalendario(datesMap.get(3).get(DayOfWeek.WEDNESDAY));
+        calendarioAuxA.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxA.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+        calendarioAuxA.setTipoDia(tipoDiaFutureTest);
+        calendarioAuxA.setIdTipoDia(tipoDiaFutureTest.getIdTipoDia());
+
+        calendarioAuxB = new CaCalendarios();
+        calendarioAuxB.setFechaCalendario(datesMap.get(4).get(DayOfWeek.THURSDAY));
+        calendarioAuxB.setTipoJornada(tipoJornadaNormalTest);
+        calendarioAuxB.setIdTipoJornada(tipoJornadaNormalTest.getIdTipoJornada());
+        calendarioAuxB.setTipoDia(tipoDiaFestivoTest);
+        calendarioAuxB.setIdTipoDia(tipoDiaFestivoTest.getIdTipoDia());
+
+        calendarioResultList.add(calendarioAuxA);
+        calendarioResultList.add(calendarioAuxB);
+
+        when(calendarioCache.findCalendarByOfficeAndDate(any(),any()))
+                .thenReturn(calendarioTestMap.get(3).get(2))
+                .thenReturn(calendarioTestMap.get(4).get(0));
+
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_NORMAL))).thenReturn(tipoJornadaNormalTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_INTENSIVA))).thenReturn(tipoJornadaIntensivaTest);
+        when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),eq(NOMBRE_JORNADA_REDUCIDA))).thenReturn(tipoJornadaReducidaTest);
+
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
+        when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
+
+        //When
+        Exception exception = null;
+        List<CaCalendarios> result = null;
+
+        try {
+            result = calendarioService.deleteCalendar(calendarioAuxList);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(calendarioResultList, result);
+        }
     }
 
     /*+++++++++++++++++++++++++++++++++++++++++++++ METODOS AUXILIARES +++++++++++++++++++++++++++++++++++++++++++++++*/
 
+    @Test
+    public void givenExistingVacationCalendarWhenGettingActiveExpirationDateThenOK() {
+        //Given
+        CaCalendariosVacaciones datosVacaciones = new CaCalendariosVacaciones();
+        datosVacaciones.setDiasVacaciones(22);
+        datosVacaciones.setPeriodoAplicacion(LocalDate.now().getYear());
+        datosVacaciones.setFechaCaducidad(Date.valueOf(LocalDate.now()));
+
+        when(calendarioCache.findVacationCalendarByYear(any())).thenReturn(datosVacaciones);
+        //When
+        Exception exception = null;
+        Date result = null;
+        try {
+            result = calendarioService.getActiveExpirationDate();
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(datosVacaciones.getFechaCaducidad(), result);
+        }
+    }
+
+    @Test
+    public void givenNonExistingVacationCalendarWhenGettingActiveExpirationDateThenOK() {
+        //Given
+
+        //When
+        Exception exception = null;
+        Date result = null;
+        try {
+            result = calendarioService.getActiveExpirationDate();
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertNull(result);
+        }
+    }
+
+    /**
+     *      L       M       X       J       V       S       D
+     * S1   []      []      []      []      []
+     * S2   [->]    [U]     [E]     I       I
+     * S3   R       RE      RU      R       R
+     * S4   []      []      []      IE      I
+     * S5   []      []      [<-]      IU      I
+     *
+     * -> = fecha Inicio
+     * <- = fechaFin
+     */
+    @Test
+    public void givenValidDatesWhenGettingWorkdaysBetweenThemThenOk() {
+        //Given
+        Date fechaInicio = datesMap.get(2).get(DayOfWeek.MONDAY);
+        Date fechaFin = datesMap.get(5).get(DayOfWeek.WEDNESDAY);
+
+        List<CaCalendarios> calendariosList = new ArrayList<>();
+        for(List<CaCalendarios> list : calendarioTestMap.values()){
+            calendariosList.addAll(list);
+        }
+
+        when(calendarioCache.findCalendarByOfficeAndYear(any(),any())).thenReturn(calendariosList);
+
+        //When
+        Exception exception = null;
+        List<Date> result = new ArrayList<>();
+        try {
+            result = calendarioService.getWorkdaysBetweenDates(fechaInicio,fechaFin,ID_OFICINA_MADRID);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(13,result.size());
+        }
+    }
+
+    @Test
+    public void givenInvalidDatesWhenGettingWorkdaysBetweenThemThenThrowException() {
+        //Given
+        Date fechaInicio = datesMap.get(2).get(DayOfWeek.MONDAY);
+        Date fechaFin = datesMap.get(5).get(DayOfWeek.WEDNESDAY);
+
+        //When
+        Exception exception = null;
+        try {
+            calendarioService.getWorkdaysBetweenDates(fechaFin,fechaInicio,ID_OFICINA_MADRID);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNotNull(exception);
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+    }
+
+    /**
+     *      L       M       X       J       V       S       D
+     * S1   []      []      []      []      []
+     * S2   [->]    [U]     [E]     I       I
+     * S3   R       RE      RU      R       R
+     * S4   []      []      []      IE      I
+     * S5   []      []      [<-]      IU      I
+     *
+     * -> = fecha Inicio
+     * <- = fechaFin
+     */
+    @Test
+    public void givenValidDatesWhenGettingFutureDaysBetweenThemThenOk() {
+        //Given
+        Date fechaInicio = datesMap.get(2).get(DayOfWeek.MONDAY);
+        Date fechaFin = datesMap.get(5).get(DayOfWeek.WEDNESDAY);
+
+        List<CaCalendarios> calendariosList = new ArrayList<>();
+        for(List<CaCalendarios> list : calendarioTestMap.values()){
+            calendariosList.addAll(list);
+        }
+
+        when(calendarioCache.findCalendarByOfficeAndYear(any(),any())).thenReturn(calendariosList);
+
+        //When
+        Exception exception = null;
+        List<Date> result = new ArrayList<>();
+        try {
+            result = calendarioService.getFutureDaysBetweenDates(fechaInicio,fechaFin,ID_OFICINA_MADRID);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNull(exception);
+            Assert.assertEquals(2,result.size());
+        }
+    }
+
+    @Test
+    public void givenInvalidDatesWhenGettingFutureDaysBetweenThemThenThrowException() {
+        //Given
+        Date fechaInicio = datesMap.get(2).get(DayOfWeek.MONDAY);
+        Date fechaFin = datesMap.get(5).get(DayOfWeek.WEDNESDAY);
+
+        //When
+        Exception exception = null;
+        try {
+            calendarioService.getFutureDaysBetweenDates(fechaFin,fechaInicio,ID_OFICINA_MADRID);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        finally {
+            //Then
+            Assert.assertNotNull(exception);
+            Assert.assertEquals(IntranetException.class, exception.getClass());
+        }
+    }
 }
 
 

@@ -213,6 +213,8 @@ public class CalendarioOnStartUpCache implements ObserverInterface {
 
     /**
      * Devuelve el tipo de jornada correspondiente a la oficina y la fecha concreta
+     * En caso de que no exista jornada especial para esa fecha, se devolverá la jornada normal de ese año
+     * pero si todavia no se ha generado un registro de jornada normal para ese año entonces devuelve null
      * @param idOficina identificador de la oficina
      * @param date fecha concreta para buscar la jornada de ese dia
      * @return CaTiposJornadas o null si no se encuentra

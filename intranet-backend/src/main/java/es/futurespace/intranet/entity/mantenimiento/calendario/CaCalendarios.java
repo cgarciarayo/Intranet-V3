@@ -108,13 +108,12 @@ public class CaCalendarios {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CaCalendarios that = (CaCalendarios) o;
-        return idCalendario.equals(that.idCalendario) && fechaCalendario.equals(that.fechaCalendario) && idTipoJornada.equals(that.idTipoJornada) && Objects.equals(tipoJornada, that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && idCiaUsuarioAlta.equals(that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+        return Objects.equals(idCalendario, that.idCalendario) && Objects.equals(fechaCalendario, that.fechaCalendario) && Objects.equals(idTipoJornada, that.idTipoJornada) && Objects.equals(tipoJornada, that.tipoJornada) && Objects.equals(idTipoDia, that.idTipoDia) && Objects.equals(tipoDia, that.tipoDia) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override

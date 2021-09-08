@@ -271,6 +271,12 @@ public class CalendarioServiceImpl implements CalendarioService{
 
     /**
      * Guarda o actualiza los dias de calendario con los eventos contenidos en la lista calendariosList
+     * Por cada elemenot de la lista List<CaCalendarios> se pueden realizar 4 operaciones:
+     *  - Si se va a guardar/actualizar tipoDia: el tipo jornada correspondiente sera el que exista en BD,
+     *      el que venga en el objeto nuevo se ignora
+     *  - Si se va a guardar/actualizar tipo jornada: se mantendrá el tipo de dia almacenado en BD correspondiente
+     *      a esa fecha de calendario
+     *
      * @param calendariosList lista con los nuevos eventos a guardar/actualizar
      * @throws IntranetException si falla la validación
      * @return List<CaCalendarios> lista con los objetos de calendario guardados
@@ -281,6 +287,7 @@ public class CalendarioServiceImpl implements CalendarioService{
 
         try {
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+            CaCalendarios calendarioOld;
             CaCalendarios calendarioAux;
             CaTiposJornadas tipoJornadaAux;
             CtTiposDia tipoDiaAux;
@@ -294,50 +301,49 @@ public class CalendarioServiceImpl implements CalendarioService{
                 validateCalendarItem(calendarioItem, userLoggedIn);
 
                 // Inicializamos objetos auxilires
-                calendarioAux = calendarioCache.findCalendarByOfficeAndDate(
+                calendarioOld = calendarioCache.findCalendarByOfficeAndDate(
                         calendarioItem.getTipoJornada().getIdOficina(),
                         calendarioItem.getFechaCalendario());
 
+                calendarioAux = new CaCalendarios();
+
+                // Establecemos los parametros del objeto de calendario que se va a guardar / actualizar
                 if(calendarioItem.getTipoDia() != null) { // Se esta guardando un dia especial
                     tipoDiaAux = calendarioCache.findDayTypeByName(calendarioItem.getTipoDia().getNombre());
                     tipoJornadaAux = calendarioCache.findWorkdayTypeOfDate(
                             calendarioItem.getTipoJornada().getIdOficina(),
                             calendarioItem.getFechaCalendario());
+
+                    calendarioAux.setTipoJornada(tipoJornadaAux);
+                    calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
+                    calendarioAux.setTipoDia(tipoDiaAux);
+                    calendarioAux.setIdTipoDia(tipoDiaAux.getIdTipoDia());
                 }
-                else{                                       // Se esta guardando jornada especial
-                    tipoDiaAux = calendarioAux.getTipoDia();
+                else{                                       // Se esta guardando jornada
                     tipoJornadaAux = calendarioCache.findWorkdayTypeByIdOfficeYearAndName(
                             calendarioItem.getTipoJornada().getIdOficina(),
                             calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                             calendarioItem.getTipoJornada().getNombre());
+                    tipoDiaAux = calendarioOld != null ? calendarioOld.getTipoDia() : null;
+
+                    calendarioAux.setTipoJornada(tipoJornadaAux);
+                    calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
+                    calendarioAux.setTipoDia(tipoDiaAux);
+                    calendarioAux.setIdTipoDia(tipoDiaAux != null ? tipoDiaAux.getIdTipoDia() : null);
                 }
+                calendarioAux.setFechaCalendario(calendarioItem.getFechaCalendario());
 
                 // Guardamos el objeto de calendario si NO existe en BD
-                if(calendarioAux == null){
-
-                    calendarioAux = new CaCalendarios();
-                    calendarioAux.setFechaCalendario(calendarioItem.getFechaCalendario());
-                    calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
-                    calendarioAux.setTipoJornada(tipoJornadaAux);
-                    calendarioAux.setIdTipoDia(tipoDiaAux != null ? tipoDiaAux.getIdTipoDia(): null);
-                    calendarioAux.setTipoDia(tipoDiaAux);
+                if(calendarioOld == null){
                     calendarioAux.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
                     log.info("[{}] Saving calendar: {}", userLoggedIn, calendarioAux);
-
                     calendarioRepository.saveAndFlush(calendarioAux);
 
                 }
                 // Actualizamos el objeto de calendario si existe en BD
                 else{
-                    log.info("[{}] Updating calendar. Old:{}, New:{}", userLoggedIn, calendarioAux, calendarioItem);
-
-                    calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
-                    calendarioAux.setTipoJornada(tipoJornadaAux);
-                    calendarioAux.setIdTipoDia(tipoDiaAux != null ? tipoDiaAux.getIdTipoDia(): null);
-                    calendarioAux.setTipoDia(tipoDiaAux);
                     calendarioAux.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
+                    log.info("[{}] Updating calendar. Old:{}, New:{}", userLoggedIn, calendarioAux, calendarioItem);
                     calendarioRepository.updateByDate(calendarioAux.getFechaCalendario(),
                             calendarioAux.getIdTipoDia(),
                             calendarioAux.getIdTipoJornada(),
@@ -372,23 +378,23 @@ public class CalendarioServiceImpl implements CalendarioService{
         try {
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             List<CaCalendarios> resultList = new ArrayList<>();
-            CaCalendarios calendarioAux;
+            CaCalendarios calendarioOld;
             CaTiposJornadas tipoJornadaAux;
 
             for (CaCalendarios calendarioItem : calendariosList){
                 validateCalendarItem(calendarioItem, userLoggedIn);
 
-                calendarioAux = calendarioCache.findCalendarByOfficeAndDate(
+                calendarioOld = calendarioCache.findCalendarByOfficeAndDate(
                         calendarioItem.getTipoJornada().getIdOficina(),
                         calendarioItem.getFechaCalendario());
 
                 // Solo se borran eventos de objetos calendario que esten guardados
-                if(calendarioAux != null){
+                if(calendarioOld != null){
                     log.info("[{}] Deleting calendar event: {}", userLoggedIn, calendarioItem);
 
                     if(calendarioItem.getTipoDia() != null) {   // Se esta borrando un dia especial
-                        calendarioAux.setIdTipoDia(null);
-                        calendarioAux.setTipoDia(null);
+                        calendarioOld.setIdTipoDia(null);
+                        calendarioOld.setTipoDia(null);
                     }
                     else{                                       // Se esta borrando jornada especial
                         tipoJornadaAux = calendarioCache.findWorkdayTypeByIdOfficeYearAndName(
@@ -396,16 +402,16 @@ public class CalendarioServiceImpl implements CalendarioService{
                                 calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                                 NOMBRE_JORNADA_NORMAL);
 
-                        calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
-                        calendarioAux.setTipoJornada(tipoJornadaAux);
+                        calendarioOld.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
+                        calendarioOld.setTipoJornada(tipoJornadaAux);
                     }
 
-                    calendarioRepository.updateByDate(calendarioAux.getFechaCalendario(),
-                            calendarioAux.getIdTipoDia(),
-                            calendarioAux.getIdTipoJornada(),
+                    calendarioRepository.updateByDate(calendarioOld.getFechaCalendario(),
+                            calendarioOld.getIdTipoDia(),
+                            calendarioOld.getIdTipoJornada(),
                             userUidCia);
 
-                    resultList.add(calendarioAux);
+                    resultList.add(calendarioOld);
                 }
             }
             calendarioCache.reconfigure();
@@ -450,25 +456,24 @@ public class CalendarioServiceImpl implements CalendarioService{
             List<CaCalendarios> calendarioList = calendarioCache.findCalendarByOfficeAndYear(idOficina, fechaInicio.toLocalDate().getYear()) ;
 
             LocalDate fechaPuntero = fechaInicio.toLocalDate();
-            boolean isWorkday = true;
             boolean isWeekend;
             boolean isSpecialDay;
             LocalDate fechaCalendario;
 
-            while (fechaPuntero.isBefore(fechaFin.toLocalDate()) || fechaPuntero.isEqual(fechaFin.toLocalDate())){
+            while (!fechaPuntero.isAfter(fechaFin.toLocalDate())){
+                isSpecialDay = false;
 
-                for(int i=0; i<calendarioList.size() && isWorkday; i++){
+                for(int i=0; i<calendarioList.size() && !isSpecialDay; i++){
                     fechaCalendario = calendarioList.get(i).getFechaCalendario().toLocalDate();
-
-                    isWeekend = fechaPuntero.getDayOfWeek().getValue() == 6
-                            || fechaPuntero.getDayOfWeek().getValue() == 7;
 
                     isSpecialDay = fechaPuntero.isEqual(fechaCalendario)
                             && calendarioList.get(i).getIdTipoDia() != null;
-
-                    isWorkday = !isWeekend && !isSpecialDay;
                 }
-                if(isWorkday){
+
+                isWeekend = fechaPuntero.getDayOfWeek().getValue() == 6
+                        || fechaPuntero.getDayOfWeek().getValue() == 7;
+
+                if(!isWeekend && !isSpecialDay){
                     resultDays.add(java.sql.Date.valueOf(fechaPuntero));
                 }
 
@@ -500,24 +505,25 @@ public class CalendarioServiceImpl implements CalendarioService{
 
         try{
             log.info("[{}] Getting Future days of the office with id {} between {} and {}",
-                    userLoggedIn, idOficina, fechaInicio, fechaFin);
+                    userLoggedIn, idOficina, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
             validateIdOffice(idOficina, userLoggedIn);
+            validateDates(fechaInicio,fechaFin,userLoggedIn);
 
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             List<CaCalendarios> calendarioList = calendarioCache.findCalendarByOfficeAndYear(idOficina, fechaInicio.toLocalDate().getYear()) ;
 
             LocalDate fechaPuntero = fechaInicio.toLocalDate();
-            boolean isFutureDay = false;
+            boolean isFutureDay;
             LocalDate fechaCalendario;
 
             while (fechaPuntero.isBefore(fechaFin.toLocalDate()) || fechaPuntero.isEqual(fechaFin.toLocalDate())){
+                isFutureDay = false;
 
                 for(int i=0; i<calendarioList.size() && !isFutureDay; i++){
                     fechaCalendario = calendarioList.get(i).getFechaCalendario().toLocalDate();
 
                     isFutureDay = fechaPuntero.isEqual(fechaCalendario)
                             && ID_DIA_FUTURE.equals(calendarioList.get(i).getIdTipoDia());
-
                 }
                 if(isFutureDay){
                     resultDays.add(java.sql.Date.valueOf(fechaPuntero));
@@ -526,6 +532,7 @@ public class CalendarioServiceImpl implements CalendarioService{
                 fechaPuntero = fechaPuntero.plusDays(1);
             }
 
+            log.info("[{}] Obtained {} Future days between {} and {}", userLoggedIn, resultDays.size(), fechaInicio.toLocalDate(), fechaFin.toLocalDate());
             return resultDays;
         }
         catch (Exception e){
@@ -539,9 +546,9 @@ public class CalendarioServiceImpl implements CalendarioService{
 
     /**
      * Comprueba los campos de un objeto CaCalendarios. El objeto es valido si:
-     * Si no tiene tipo de dia:
+     * Si NO tiene tipo de dia:
      *  - El tipo de jornada debe estar guardado en BD
-     * Si tiene tiepo de dia:
+     * Si tiene tipo de dia:
      *  - El tipo de dia debe estar guardado en BD
      *
      * @param calendarioItem objeto CaCalendario a validar
@@ -553,7 +560,7 @@ public class CalendarioServiceImpl implements CalendarioService{
 
         // Comprobamos los campos no nulos
         if (calendarioItem == null || calendarioItem.getTipoJornada() == null
-                || calendarioItem.getFechaCalendario() == null){
+                || calendarioItem.getTipoJornada().getIdOficina() == null || calendarioItem.getFechaCalendario() == null){
             log.error("[{}] Calendar item is null or has non nullable params null. Throwing {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NULL_ENTITY);
