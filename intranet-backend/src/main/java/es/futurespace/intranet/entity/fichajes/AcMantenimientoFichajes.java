@@ -3,7 +3,7 @@ package es.futurespace.intranet.entity.fichajes;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.util.Date;
+import java.sql.Date;
 import java.util.Objects;
 
 /**

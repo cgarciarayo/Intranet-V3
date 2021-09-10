@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.fichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -26,5 +27,9 @@ public interface AcMantenimientoFichajesRepository extends JpaRepository<AcMante
      */
     @Query(value = "SELECT * FROM AC_MANTENIMIENTO_FICHAJES WHERE descripcion = :descripcion ORDER BY fechaJornada DESC LIMIT 1", nativeQuery = true)
     AcMantenimientoFichajes getLastAcMantenimientoFichajesByDescripcion(@Param("descripcion") String descripcion );
+
+    @Modifying
+    @Query(value = "UPDATE AcMantenimientoFichajes ac SET ac.fechaRegistro = :fechaRegistro WHERE ac.idMantenimientoFichajes = :idMantenimientoFichajes")
+    void update(@Param ("fechaRegistro") java.sql.Date fechaRegistro, @Param ("idMantenimientoFichajes") Integer idMantenimientoFichajes);
 
 }
