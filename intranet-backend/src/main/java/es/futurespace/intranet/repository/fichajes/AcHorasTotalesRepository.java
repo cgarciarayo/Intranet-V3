@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotalesPK;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
