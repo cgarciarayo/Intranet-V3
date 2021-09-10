@@ -4,17 +4,24 @@ import com.sun.xml.bind.v2.TODO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
+import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.tomcat.jni.Local;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
 
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 
@@ -35,10 +42,21 @@ public class FichajesCron {
     private AcFichajesRepository acFichajesRepository;
 
     @Autowired
+    private AcMantenimientoFichajesRepository acMantenimientoFichajesRepository;
+
+    @Autowired
     private AcHorasTotalesRepository acHorasTotalesRepository;
 
     @Autowired
     private EmpleadosService empleadosService;
+
+    private final static Integer ESTADO_CONECTADO = 0;
+    private final static Integer ESTADO_DESCONECTADO = 1;
+    private final static Integer ESTADO_PAUSA = 2;
+    private final static Integer ESTADO_ERROR = -1;
+
+    private final static Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
+    private final static Integer MANTENIMIENTO_FICHAJES_VOLCADO_FICHAJES = 1;
 
     private enum TipoConexionEnum {
         FICHAJE_ONLINE(0),
@@ -210,6 +228,83 @@ public class FichajesCron {
 
         // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
         log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");*/
+    }
+
+    @Scheduled(cron = "${fichajeCalculoHorasTotal}")
+    private void newfichajesCalculoHorasTotal(){
+        log.info("[{}]Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
+
+        // Establezco la fecha de ejecución del CRON y la convierto a Date
+        LocalDate ldtHoy = LocalDate.now();
+        
+        // Obtengo la fecha del último registro de cálculo de horas
+        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.getOne(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+        java.sql.Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
+
+        // Convierto a LocalDateTime la fecha del último registro para poder incrementar en días su valor
+        LocalDate ldFechaPuntero = dateUltimoRegistro.toLocalDate().plusDays(1);
+
+        while(ldFechaPuntero.isBefore(ldtHoy)){
+
+            // Paso las fechas del último registro y del día siguiente
+            List<Integer> listaIdsCia = acFichajesRepository.getDisctinctIdsEmpleadosCia(java.sql.Date.valueOf(ldFechaPuntero));
+            saveEmpleadosXDia(ldFechaPuntero, listaIdsCia);
+
+            // Incremento el día del último registro y del día posterior al último registro
+            ldFechaPuntero = ldFechaPuntero.plusDays(1);
+        }
+        acMantenimientoFichajesRepository.update(java.sql.Date.valueOf(ldFechaPuntero.minusDays(1)), MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+    }
+
+    /**
+     * Métod0 que guarda para cada empleado de la listaIdsCia el cálculo de horas totales correspondiente a la
+     * fechaPuntero
+     * @param fechaPuntero Fecha de fichajes
+     * @param listaIdsCia lista de empleados que ficharon el dia fechaPuntero
+     */
+    private void saveEmpleadosXDia(LocalDate fechaPuntero, List<Integer> listaIdsCia){
+        for(Integer idCiaEmpleado : listaIdsCia){
+            List<AcFichajes> listaFichajes = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleadoOnlyOffice(
+                    java.sql.Date.valueOf(fechaPuntero.plusDays(1)), java.sql.Date.valueOf(fechaPuntero), idCiaEmpleado);
+
+            AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
+            horasTotales.setFechaJornada(java.sql.Date.valueOf(fechaPuntero));
+            horasTotales.setIdCiaEmpleado(idCiaEmpleado);
+            horasTotales.setTiempoTotal(calculoTiempoTrabajado(listaFichajes));
+            acHorasTotalesRepository.saveAndFlush(horasTotales);
+        }
+    }
+
+    /**
+     * Métod0 que realiza el cálculo de horas trabajadas a partir de una lista con los fichajes realizados por un
+     * empleado en un día
+     * @param listaFichajesEmpleado lista de objetos tipo AcFichajes con los fichajes realizados por un empleado en un día
+     * @return nùmero de horas totales trabajadas
+     */
+    private Integer calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado){
+        Integer estadoFichaje = ESTADO_DESCONECTADO;
+        long inicioJornada = 0;
+        long tiempoTrabajado = 0;
+
+        for(AcFichajes fichaje : listaFichajesEmpleado){
+
+            // TODO: Luis - Pendiente de definir
+            if (!estadoFichaje.equals(ESTADO_ERROR)) {
+                if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(estadoFichaje)){
+                    estadoFichaje = ESTADO_ERROR;
+                } else {
+                    if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)){
+                        inicioJornada = fichaje.getHoraFichaje().getTime();
+                        estadoFichaje = ESTADO_CONECTADO;
+                    } else {
+                        tiempoTrabajado += (fichaje.getHoraFichaje().getTime() - inicioJornada);
+                        estadoFichaje = ESTADO_DESCONECTADO;
+                    }
+                }
+            } else tiempoTrabajado = 0;
+        }
+
+        return (int) tiempoTrabajado/1000;
     }
 
     //@Scheduled(cron = "${fichajeCalculoHorasTotal}")
@@ -431,7 +526,9 @@ public class FichajesCron {
                     horasEnSegundos = 0;
                     log.info("[{}] Horas totales {} del dia {} guardadas", FichajesCron.class.getSimpleName(), horasTotales.getTiempoTotal(),
                             ayer);
-                } else {
+                }
+                // en el caso de que el ultimo registro no sea desconexion:
+                else {
                     estado = NO_VALIDO;
                     AcFichajesHorasTotales horaTotalAux =
                             new AcFichajesHorasTotales();
