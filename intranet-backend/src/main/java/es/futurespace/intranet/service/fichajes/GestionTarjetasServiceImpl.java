@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.fichajes;
 
 
+import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
@@ -11,10 +13,16 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -25,6 +33,8 @@ import javax.crypto.spec.SecretKeySpec;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -47,83 +57,94 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private final EmpleadosRepository empleadosRepository;
     private final Environment env;
     private final RestTemplate restTemplate;
+    private final MailSender mailSender;
 
     @Autowired
-    public GestionTarjetasServiceImpl(GestionTarjetasRepository gestionTarjetasRepository,EmpleadosRepository empleadosRepository, EmpleadosService empleadosService, Environment env, RestTemplate restTemplate){
+    public GestionTarjetasServiceImpl(GestionTarjetasRepository gestionTarjetasRepository,
+                                      EmpleadosRepository empleadosRepository, EmpleadosService empleadosService,
+                                      Environment env, RestTemplate restTemplate,
+                                      @Qualifier("smtpMailSender") MailSender mailSender){
         this.gestionTarjetasRepository = gestionTarjetasRepository;
         this.empleadosRepository = empleadosRepository;
         this.empleadosService = empleadosService;
         this.env = env;
         this.restTemplate = restTemplate;
+        this.mailSender = mailSender;
     }
 
 
-    /*
+    /**
      * Método que realiza las llamadas a las raspberrys para traerse los datos de las tarjetas de empleados externos
+     * @param procedencia raspberry de la cual se quiere ver sus tarjetas
+     * @param userLogged string con el nombre del usuario que realiza la operación
      * @return devuelve la lista de tarjetas de todos los empleados
      * @throws IntranetException excepción que salta si hay un fallo en la conexión con la raspberry
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
      */
-    /*
-    public List<TarjetasControlAccesoDTO> getAllAccessControlCards() throws IntranetException, ParseException {
+
+    public List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia, String userLogged)
+            throws IntranetException,
+            ParseException {
 
         String uri;
         String params = "{ \"ts\" : "+2032655356L+" }";
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try{
             String paramsMD5=getMd5(params);
             String intracrypt = encryptSign(paramsMD5);
             List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
-            uri =  env.getProperty(ACCESS_CONTROL_MADRID_PROPERTIES) + "/obtenerTarjetas";
-            ResponseEntity<String> tarjetasMadridResponse = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ "", HttpMethod.POST,new HttpEntity<>(params),String.class);
-            log.info("El codigo de estado de la comunicación con el control de acceso de Madrid ha sido el {}", tarjetasMadridResponse.getStatusCode().value());
+            uri =  env.getProperty("AccessControll."+ procedencia) + "/obtenerTarjetas";
+            ResponseEntity<String> tarjetasResponse = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ "",
+                    HttpMethod.POST,new HttpEntity<>(params),String.class);
+            log.info("The status code of the communication with the access control in {} was {}", procedencia,
+                    tarjetasResponse.getStatusCode().value());
 
-            uri =  env.getProperty(ACCESS_CONTROL_CUENCA_PROPERTIES) + "/obtenerTarjetas";
-            ResponseEntity<String> tarjetasCuencaResponse = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ "", HttpMethod.POST,new HttpEntity<>(params),String.class);
-            log.info("El codigo de estado de la comunicación con el control de acceso de Cuenca ha sido el {}", tarjetasCuencaResponse.getStatusCode().value());
-
-            if (tarjetasMadridResponse.getStatusCode().value()== 200 && tarjetasCuencaResponse.getStatusCode().value()== 200){
-                if (tarjetasMadridResponse.getBody()!=null) {
-                    listaTarjetas.addAll(parseJsonToAccessCard(tarjetasMadridResponse.getBody()));
-                }
-                if(tarjetasCuencaResponse.getBody()!=null) {
-                    listaTarjetas.addAll(parseJsonToAccessCard(tarjetasCuencaResponse.getBody()));
+            if (tarjetasResponse.getStatusCode().value()== 200){
+                if (tarjetasResponse.getBody()!=null) {
+                    listaTarjetas.addAll(parseJsonToAccessCard(tarjetasResponse.getBody()));
                 }
             }
             else {
-                log.error("[{}] Fallo de conexión con la Raspberry de control de acceso. Lanzando {}",
-                        SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+                log.error("[{}] Failed connection to Raspberry access control from {}. Error {}",
+                        SecurityUtils.getCurrentUserLogin(),procedencia, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ACCESS_CONTROL_CONNECTION_ERROR);
             }
             return listaTarjetas;
 
         }catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
 
-    }*/
+    }
 
-    /*
+    /**
      * Método que transforma los datos de las tarjetas de empleados externos en formato JSON a objetos y realiza la
      * petición a base de datos para traerse las tarjetas de empleados
      * @param tarjetasJson datos de tarjetas en formato JSON
      * @return devuelve la lista de tarjetas que le pasemos convertidas de JSON a objeto java
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
-     * @throws IntranetException excepción que salta si no se encuentr un usuario
+     * @throws IntranetException excepción que salta si no se encuentra un usuario
      */
-/*
-    private List<TarjetasControlAccesoDTO> parseJsonToAccessCard(String tarjetasJson) throws ParseException, IntranetException {
+
+    private List<TarjetasControlAccesoDTO> parseJsonToAccessCard(String tarjetasJson) throws ParseException {
 
         List<TarjetasControlAccesoDTO> listaTarjetasControlAcceso = new ArrayList<>();
 
         if (tarjetasJson != null) {
             JSONParser jsonParser = new JSONParser();
-            JSONObject jsonObject = (JSONObject) jsonParser.parse(tarjetasJson);
-            JSONArray arrayTarjetasJson = (JSONArray) jsonObject.get("data");
+            JSONObject jsonObject;
+            JSONArray arrayTarjetasJson;
+            try{
+                jsonObject = (JSONObject) jsonParser.parse(tarjetasJson);
+                arrayTarjetasJson = (JSONArray) jsonObject.get("data");
+            }catch (ParseException e){
+                log.error("Error when parsing JSON to AcessCard");
+                throw e;
+            }
+
 
             int idUsuario;
             String tarjeta;
@@ -131,40 +152,53 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             TarjetasControlAccesoDTO tarjetasControlAcceso;
 
             EmEmpleados empleado;
-            AcUsuariosExternos usuarioExterno;
+            AcTarjetas tarjetaExternalUser;
+            AcTarjetas tarjetaEmployee;
 
             for (Object tarjetaObject : arrayTarjetasJson) {
                 idUsuario = Integer.parseInt(((JSONObject) tarjetaObject).get("id").toString());
                 tarjeta = (String) ((JSONObject) tarjetaObject).get("card");
 
                 empleado = empleadosService.findEmpleadoByIdCia(idUsuario);
-                usuarioExterno = gestionTarjetasRepository.findExternalUserById(idUsuario);
+                tarjetaExternalUser = gestionTarjetasRepository.findGestCardById(idUsuario);
+                tarjetaEmployee = gestionTarjetasRepository.findEmployeeCardByIdCia(idUsuario);
 
                 tarjetasControlAcceso = new TarjetasControlAccesoDTO();
-                if (empleado != null) {
-                    tarjetasControlAcceso.setProcedencia(empleado.getOficina().getNombre());
-                    tarjetasControlAcceso.setDescripcion(empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido());
-                    tarjetasControlAcceso.setTarjetaIntranet(empleado.getTarjeta());
-                    tarjetasControlAcceso.setTipoTarjeta("Empleado");
-                } else if (usuarioExterno != null) {
-                    tarjetasControlAcceso.setProcedencia(usuarioExterno.getProcedencia());
-                    tarjetasControlAcceso.setDescripcion(usuarioExterno.getDescripcion());
-                    tarjetasControlAcceso.setTarjetaIntranet(usuarioExterno.getTarjeta());
-                    tarjetasControlAcceso.setTipoTarjeta(usuarioExterno.getTipo());
-                } else {
-                    log.error("[{}] No se ha encontrado el usuario con id {}. Lanzando {}",
-                            SecurityUtils.getCurrentUserLogin(), idUsuario, IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.USER_NOT_FOUND);
+                if (tarjetaExternalUser != null){
+                    tarjetasControlAcceso.setProcedencia(tarjetaExternalUser.getProcedencia());
+                    tarjetasControlAcceso.setDescripcion(tarjetaExternalUser.getDescripcion());
+                    tarjetasControlAcceso.setTarjetaIntranet(tarjetaExternalUser.getTarjeta());
+                    tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
+                    tarjetasControlAcceso.setTipoTarjeta(tarjetaExternalUser.getTipoTarjeta());
+                    tarjetasControlAcceso.setIdUsuario(idUsuario);
+                    tarjetasControlAcceso.setEsEmpleado(false);
+                    tarjetasControlAcceso.setEsValida(true);
+                }else if (tarjetaEmployee!=null){
+                    tarjetasControlAcceso.setProcedencia(tarjetaEmployee.getProcedencia());
+                    tarjetasControlAcceso.setDescripcion(empleado.getNombre() + " " + empleado.getPrimerApellido() +
+                            " " + empleado.getSegundoApellido() + " " +tarjetaEmployee.getDescripcion());
+                    tarjetasControlAcceso.setTarjetaIntranet(tarjetaEmployee.getTarjeta());
+                    tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
+                    tarjetasControlAcceso.setTipoTarjeta(tarjetaEmployee.getTipoTarjeta());
+                    tarjetasControlAcceso.setIdUsuario(idUsuario);
+                    tarjetasControlAcceso.setEsEmpleado(true);
+                    tarjetasControlAcceso.setEsValida(true);
+                }else{
+                    log.error("Card {} for user with code {} not found", tarjeta,idUsuario);
+                    tarjetasControlAcceso.setProcedencia(null);
+                    tarjetasControlAcceso.setDescripcion(null);
+                    tarjetasControlAcceso.setTarjetaIntranet(null);
+                    tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
+                    tarjetasControlAcceso.setTipoTarjeta(null);
+                    tarjetasControlAcceso.setIdUsuario(idUsuario);
+                    tarjetasControlAcceso.setEsEmpleado(false);
+                    tarjetasControlAcceso.setEsValida(false);
                 }
-
-                tarjetasControlAcceso.setIdUsuario(idUsuario);
-                tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
-
                 listaTarjetasControlAcceso.add(tarjetasControlAcceso);
             }
         }
         return listaTarjetasControlAcceso;
-    }*/
+    }
 
 
     //Hacer cifrado MD5
@@ -359,34 +393,22 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     /**
      * Método para eliminar las tarjetas de un usuario externo a partir de su código de usuario
      * @param idUsuario del usuario externo del que se quiere eliminar la tarjeta
-     * @param userLoggedInIdCia código del empleado que está realizando la operación
      * @throws IntranetException cuando no se encuentra el idUsuario en la tabla de AC_TARJETAS
      */
 
-    public void deleteCardForExternalUser(Integer idUsuario, Integer userLoggedInIdCia) throws IntranetException {
+    public void deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException {
         try{
             AcTarjetas tarjeta = gestionTarjetasRepository.findByIdUsuario(idUsuario);
             if (tarjeta == null){
                 throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_NOT_FOUND);
             }
-            log.info("Deleting external user card with user code: {}",idUsuario);
-            tarjeta.setIdCiaUsuarioBaja(userLoggedInIdCia);
+            log.info("[{}] Deleting external user card with user code: {}",userLoggedIn, idUsuario);
             gestionTarjetasRepository.delete(tarjeta);
 
         }catch (Exception e){
             log.info("Error deleting external user card");
-            log.error(LOG_ERROR_RESPONSE, idUsuario ,e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, idUsuario,Utilities.printStackTrace(e));
             throw e;
         }
-    }
-
-    /**
-     * Método para obtener las tarjetas temporales que han caducado
-     * @return lista con las tarjetas temporales cuya fechaBajaTarjeta es inferior a CURRENT_TIMESTAMP
-     */
-    public List<AcTarjetas> findAllExpiredCardsForCurrentTimestamp(){
-        return gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp();
     }
 
     /**
@@ -404,7 +426,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri =  env.getProperty("AccessControll."+ procedencia.toLowerCase())  + "/vincularTarjeta";
+            uri =  env.getProperty("AccessControll."+ procedencia)  + "/vincularTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
                     new HttpEntity<>(params),String.class);
@@ -418,8 +440,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
         }catch (Exception e){
             log.info("Failure to connect to the server to register the card");
-            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
             throw e;
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -442,7 +462,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/modificarTarjeta";
+            uri = env.getProperty("AccessControll."+ procedencia) + "/modificarTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
                     new HttpEntity<>(params),String.class);
@@ -456,8 +476,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
         }catch (Exception e){
             log.info("Failure to connect to the server to modify the card");
-            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
             throw e;
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -480,7 +498,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/eliminarTarjetas";
+            uri = env.getProperty("AccessControll."+ procedencia) + "/eliminarTarjetas";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt + "&h="+ "",
                     HttpMethod.POST,new HttpEntity<>(params),String.class);
@@ -494,12 +512,161 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
         }catch (Exception e){
             log.info("Failure to connect to the server to delete the card");
-            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
             throw e;
         }
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+
+    }
+
+    /**
+     * Método para buscar y eliminar las tarjetas temporales que hayan caducado, tomando como referencia la fecha actual
+     * Este método está pensado para ser utilizado desde un cron.
+     * @param userLogged string con el nombre del usuario que realiza la operación
+     */
+
+    public void deleteExpiredTemporalCards(String userLogged){
+
+        List<AcTarjetas> expiredCards = gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp();
+        ResponseEntity<String> response;
+        EmEmpleados empleado;
+
+        if (expiredCards.isEmpty()){
+            log.info("There is not expired card to delete");
+            return;
+        }
+
+        for (AcTarjetas expiredCard: expiredCards) {
+            try {
+                boolean shouldBeModified = false;
+                if (expiredCard.getIdCiaEmpleado() !=null){
+                    empleado= empleadosService.findEmpleadoByIdCia(expiredCard.getIdCiaEmpleado());
+                    if (empleado!=null) {
+                        if (empleado.getFechaBajaCia() !=null) {
+                            LocalDate fechaBajaCia = empleado.getFechaBajaCia().toLocalDate();
+                            LocalDate currentDate = LocalDate.now();
+
+                            if ((fechaBajaCia.compareTo(currentDate) > 0)
+                                    && empleado.getTarjeta() != null) {
+                                shouldBeModified = true;
+                            }
+                        }else {
+                            shouldBeModified = true;
+                        }
+                    }
+                }
+
+                if (shouldBeModified){
+                    //Si es un empleado y tiene tarjeta permanente, lo que se hace es sustituir la tarjeta en lugar
+                    //de eliminarla
+                    response = this.modifyCardFromRaspBerry(
+                            Integer.toString(expiredCard.getIdCiaEmpleado()),
+                            expiredCard.getTarjeta(), expiredCard.getProcedencia());
+                    //TODO hay que añadir el método para eliminar la tarjeta temporal del empleado y volver a habilitar su tarjeta permanente
+
+                    if((response.getStatusCode().value()==400)){
+                        log.info("ERROR when deleting the temporal card of the user with id: {}",
+                                expiredCard.getIdUsuario());
+                        sendRRHHEmailErrorDeleteCard(expiredCard.getIdCiaEmpleado());
+                    }
+                }else {
+                    response = this.deleteCardFromRaspBerry(
+                            Integer.toString(expiredCard.getIdUsuario()),
+                            expiredCard.getTarjeta(), expiredCard.getProcedencia());
+                    if (response.getStatusCode()==HttpStatus.OK){
+                        this.deleteCardForExternalUser(expiredCard.getIdUsuario(),userLogged);
+                    }
+                    if((response.getStatusCode().value()==400)){
+                        log.info("ERROR when deleting the temporal card of the user with id: {}",
+                                expiredCard.getIdUsuario());
+                        sendRRHHEmailErrorDeleteCard(expiredCard.getIdUsuario());
+                    }
+                }
+
+
+            }catch (Exception e){
+                log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
+                        e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE,userLogged, Utilities.printStackTrace(e));
+            }
+        }
+    }
+
+    /**
+     * Método para enviar un correo a RRHH cuando ha habido un error al eliminar una tarjeta
+     * @param idCiaUsuario id cia del usuario al que pertenece la tarjeta en cuestión
+     */
+    private void sendRRHHEmailErrorDeleteCard(int idCiaUsuario){
+        try {
+            mailSender.send(env.getProperty("mail.rrhh"), "",
+                    "Tarjetas de Visita: ERROR al Borrar",
+                    "No se ha podido borrar la Tarjeta de Visita Temporal del usuario con código: "+ idCiaUsuario);
+            log.info("Enviando el email a rrhh sobre las tarjetas de visita temporales que no se han podido borrar");
+        } catch (Exception e) {
+            log.info("Error al enviar el email a rrhh en GestionTarjetasResource.java: {}", e.getMessage());
+        }
+    }
+
+    public void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia){
+        List<TarjetasControlAccesoDTO> tarjetasRasp;
+        AcTarjetas tarjetaEmpleado;
+        EmEmpleados empleado;
+        LocalDate currentDate = LocalDate.now();
+        List<String> procedencias = new ArrayList<>();
+        procedencias.add("madrid");
+        procedencias.add("cuenca");
+        procedencias.add("CPD");
+        procedencias.add("Almacen");
+        try {
+            for (String procedencia : procedencias){
+                tarjetasRasp = this.getAccessControlCardsBySite(procedencia,userLogged);
+                for (TarjetasControlAccesoDTO tarjetaRasp : tarjetasRasp){
+
+                    //Si la tarjeta no es valida se elimina de la rasp
+                    if (!tarjetaRasp.getEsValida()){
+                        deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
+                                "Madrid");
+                    }
+                    //Si se supone que es un empleado se realizan las operaciones
+                    else if (tarjetaRasp.getEsEmpleado()){
+                        empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaRasp.getIdUsuario());
+                        //Si no se encuentra al empleado se borra la tarjeta
+                        if (empleado == null){
+                            log.info("[{}] The card {} is assigned to an unknown employee with code {}. "+
+                                            "The following are eliminated",userLogged,
+                                    tarjetaRasp.getTarjetaControlAcceso(), tarjetaRasp.getIdUsuario());
+                            deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
+                                    tarjetaRasp.getProcedencia());
+                        }else{
+                            //Si se encuentra al empleado se comprueba la fechaBajaCia y si esta dado de baja se elimina su
+                            //tarjeta
+                            if (empleado.getFechaBajaCia()!=null){
+                                if(currentDate.compareTo(empleado.getFechaBajaCia().toLocalDate())<0){
+                                    log.info("[{}] The employee with code {} has a is discharged and has an active card."+
+                                                    "Card with code {} will be disabled",userLogged, empleado.getIdCiaEmpleado(),
+                                            tarjetaRasp.getTarjetaControlAcceso());
+                                    deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
+                                            tarjetaRasp.getProcedencia());
+                                    empleado.setTarjeta(null);
+
+                                    empleadosService.updateEmployee(empleado,userLoggedIdCia,userLogged);
+                                    tarjetaEmpleado = gestionTarjetasRepository.findEmployeeCardByIdCia(
+                                            empleado.getIdCiaEmpleado());
+                                    if (tarjetaEmpleado!=null){
+                                        gestionTarjetasRepository.delete(tarjetaEmpleado);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
+                    e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE,userLogged, Utilities.printStackTrace(e));
+        }
 
     }
 
