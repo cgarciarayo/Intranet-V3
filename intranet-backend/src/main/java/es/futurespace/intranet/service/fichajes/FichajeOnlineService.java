@@ -32,7 +32,4 @@ public interface FichajeOnlineService {
     Map<Integer, List<AcFichajesHorasTotales>> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
 
     ModelAndView getHorasTotalesExcel(Map<Integer, List<AcFichajesHorasTotales>> fichajesPorEmpleado, HttpServletResponse response);
-
-    //TODO método aún en desarrollo
-    Map<Integer, List<AcFichajesHorasTotales>> getHorasTotales(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
 }

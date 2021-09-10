@@ -269,8 +269,6 @@ public class FichajesController {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             log.info("[{}] {} Consulta de los fichajes de empleado {}", userLogged, RequestMethod.GET, listaIds);
-            // TODO la siguiente línea pertenece a un desarrollo que no ha terminado aún
-            fichajeOnlineService.getHorasTotales(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin());
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);
@@ -310,9 +308,8 @@ public class FichajesController {
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
-            log.info("[{}] {} Consulta de los fichajes de empleado {}", userLogged, RequestMethod.GET);
-            return new ResponseEntity(fichajeOnlineService.getHorasTotales(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
-            //return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
+            log.info("[{}] {} Consulta de los fichajes de empleado", userLogged, RequestMethod.GET);
+            return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);
         }
