@@ -750,61 +750,7 @@ export default {
     }
   },
 
-  deleteExternalUserCardItem (item) {
-    this.editedIndex = this.GuestCards.indexOf(item)
-    this.editedItem = Object.assign({}, item)
-    mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-        this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
-      if (result.isConfirmed) {
-        this.deleteExternalUserCardConfirm()
-      } else if (result.isDismissed) {
-        this.closeDelete()
-      }
-    })
-  },
-  deleteExternalUserCardConfirm () {
-    this.deleteExternalUserCard()
-    this.closeDelete()
-  },
-  deleteExternalUserCard(){
-    gestionTarjetasService.deleteExternalUserCards(this.editedItem.idUsuario)
-        .then(() => {
-          this.getGuestCards()
-          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-        })
-        .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-  },
-
-  deleteEmployeeCardItem (item) {
-    this.editedIndex = this.employeeCards.indexOf(item)
-    this.editedItem = Object.assign({}, item)
-    mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-        this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
-      if (result.isConfirmed) {
-        this.deleteEmployeeCardConfirm()
-      } else if (result.isDismissed) {
-        this.closeDelete()
-      }
-    })
-  },
-  deleteEmployeeCardConfirm () {
-    this.deleteEmployeeCards()
-    this.closeDelete()
-  },
-  deleteEmployeeCards(){
-    gestionTarjetasService.deleteEmployeeCards(this.editedItem.idCiaEmpleado)
-        .then(() => {
-          this.getCards()
-          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-        })
-        .catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-  },methods: {
+ methods: {
 
     addItemTarjetaInvitado (item) {
       this.editedIndex = this.GuestCards.indexOf(item)
