@@ -17,12 +17,11 @@ public interface GestionTarjetasService {
 
    // List<EmEmpleados> getEmployeeCards () throws IntranetException;
 
-    List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia,String userLogged) throws IntranetException, ParseException;
-
-    AcTarjetas createGuestCard(AcTarjetas acTarjetas) throws IntranetException;
+    AcTarjetas createExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
     AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) throws IntranetException;
+    AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
 
-    List<AcTarjetas> getAllActiveGestCards () throws IntranetException;
+    List<AcTarjetas> getAllActiveExternalUserCards () throws IntranetException;
 
     List<AcTarjetas> getAllActiveEmployeeCards () throws IntranetException;
 

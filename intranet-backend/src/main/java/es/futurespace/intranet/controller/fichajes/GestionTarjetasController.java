@@ -74,7 +74,7 @@ public class GestionTarjetasController {
     }
 
     @GetMapping(value = "/gestionTarjetas/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<AcTarjetas>> getAllActiveGestCards () throws IntranetException {
+    public ResponseEntity<List<AcTarjetas>> getAllActiveExternalUserCards () throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -86,7 +86,7 @@ public class GestionTarjetasController {
                 userLoggedIn, RequestMethod.GET);
 
         try{
-            List<AcTarjetas> acTarjetas = gestionTarjetasService.getAllActiveGestCards();
+            List<AcTarjetas> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
             return new ResponseEntity<>(acTarjetas, httpStatus);
 
         } catch (Exception e){
@@ -133,21 +133,58 @@ public class GestionTarjetasController {
         }
     }
     @PostMapping(value = "/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AcTarjetas> createGuestCard(@RequestBody AcTarjetas acTarjetas){
+    public ResponseEntity<AcTarjetas> createExternalUserCard(@RequestBody AcTarjetas acTarjetas){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info(LOG_INFO+" create GuestCard", userLogin, RequestMethod.POST);
+            log.info(LOG_INFO+" create ExternalUserCard", userLogin, RequestMethod.POST);
 
             //* Check current user *//*
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            AcTarjetas guestCard = gestionTarjetasService.createGuestCard(acTarjetas);
+            AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
 
-            return ResponseEntity.created(new URI(URI + guestCard.getIdUsuario()))
-                    .body(guestCard);
+            return ResponseEntity.created(new URI(URI + externalUserCard.getIdUsuario()))
+                    .body(externalUserCard);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    @PutMapping(value = "/tarjetasInvitados",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcTarjetas> updateExternalUserCard(@RequestBody AcTarjetas acTarjetas) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info(LOG_INFO+" update ExternalUserCard", userLogin, RequestMethod.PUT);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            AcTarjetas updateExternalUserCard = gestionTarjetasService.updateExternalUserCard(acTarjetas);
+
+            return ResponseEntity.created(new URI(URI + updateExternalUserCard.getIdUsuario()))
+                    .body(updateExternalUserCard);
         }
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;

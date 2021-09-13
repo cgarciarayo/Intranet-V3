@@ -42,11 +42,11 @@ public class AcTarjetas {
         @Column(name = "procedencia", length = 15, nullable = false)
         private String procedencia;
 
-        @Temporal(TemporalType.TIMESTAMP)
+
         @Column(name = "fechaAltaTarjeta")
         private Date fechaAltaTarjeta;
 
-        @Temporal(TemporalType.TIMESTAMP)
+
         @Column(name = "fechaBajaTarjeta")
         private Date fechaBajaTarjeta;
 
@@ -73,6 +73,8 @@ public class AcTarjetas {
         @Type(type="integer")
         @Column(name="idCiaUsuarioBaja", length = 11)
         private Integer idCiaUsuarioBaja;
+
+        public AcTarjetas(){}
 
         public String getTarjeta() {
                 return tarjeta;

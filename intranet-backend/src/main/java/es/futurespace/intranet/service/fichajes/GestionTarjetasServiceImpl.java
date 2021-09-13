@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.client.RestTemplate;
 
 import javax.crypto.Cipher;
@@ -38,7 +39,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-
+import static es.futurespace.intranet.utils.Constants.*;
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
@@ -160,7 +161,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 tarjeta = (String) ((JSONObject) tarjetaObject).get("card");
 
                 empleado = empleadosService.findEmpleadoByIdCia(idUsuario);
-                tarjetaExternalUser = gestionTarjetasRepository.findGestCardById(idUsuario);
+                tarjetaExternalUser = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
                 tarjetaEmployee = gestionTarjetasRepository.findEmployeeCardByIdCia(idUsuario);
 
                 tarjetasControlAcceso = new TarjetasControlAccesoDTO();
@@ -286,14 +287,16 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         return null;
     }
 
-    public List<AcTarjetas> getAllActiveGestCards(){
+
+
+    public List<AcTarjetas> getAllActiveExternalUserCards(){
 
         List<AcTarjetas> tarjetasInvitados;
 
         try{
             // Obtiene los usuarios externos activos
 
-            tarjetasInvitados = gestionTarjetasRepository.getAllActiveGestCards();
+            tarjetasInvitados = gestionTarjetasRepository.getAllActiveExternalUserCards();
 
             int i;
             for (i=0; i<tarjetasInvitados.size(); i++){
@@ -307,14 +310,14 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
 
         }catch (Exception e){
-            log.error("Error getting list of ecternal users", e);
+            log.error("Error getting list of external users", e);
             throw e;
         }
         return tarjetasInvitados;
     }
 
 
-    public AcTarjetas createGuestCard (AcTarjetas acTarjetas) {
+    public AcTarjetas createExternalUserCard (AcTarjetas acTarjetas) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createExternalCard", userLoggedIn);
@@ -346,7 +349,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         log.info("[{}] createTemporaryEmployeeCard", userLoggedIn);
 
         try {
-
+            acTarjetas.setFechaAltaTarjeta(new Date());
             acTarjetas.setTipoTarjeta("0");
             acTarjetas.setIdUsuario(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -362,33 +365,37 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     }
 
-/*    @Override
-    public AcUsuariosExternos deleteExternalCard(Integer idUsuario, String userLoggedIn) throws Exception {
-
+    @Override
+    public AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            AcUsuariosExternos acUsuariosExternos = gestionTarjetasRepository.findExternalUserById(idUsuario);
-            if (acUsuariosExternos == null) {
-                log.error("[{}] Intentando dar de baja un acUsuariosExternos con id[{}] no existente. Lanzando {}",
-                        userLoggedIn, idUsuario, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND);
+            if(acTarjetas.getTipoTarjeta().equals("Temporal")){
+                acTarjetas.setTipoTarjeta("0");
+            }
+            else{
+                acTarjetas.setTipoTarjeta("1");
             }
 
-            log.debug("[{}] Dando de baja acUsuariosExternos con id[{}]", userLoggedIn, idUsuario);
-            acUsuariosExternos.setFechaBaja(new Date(System.currentTimeMillis()));
-            acUsuariosExternos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            gestionTarjetasRepository.save(acUsuariosExternos);
-            //gestionTarjetasRepository.delete(acUsuariosExternos);
-            log.debug("[{}] acUsuariosExternos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
-                    userLoggedIn, idUsuario, acUsuariosExternos.getIdCiaUsuarioModi(), acUsuariosExternos.getFechaBaja());
+            gestionTarjetasRepository.updateExternalUserCard(
+                    acTarjetas.getIdUsuario(),
+                    acTarjetas.getTipoTarjeta(),
+                    acTarjetas.getFechaBajaTarjeta(),
+                    acTarjetas.getIdCiaUsuarioModi()
+            );
+            log.info(LOG_INFO + " - updated acTarjetas ",
+                    userLoggedIn,
+                    RequestMethod.POST);
 
-            return acUsuariosExternos;
 
-        } catch (Exception e) {
+           return gestionTarjetasRepository.findExternalUserCardById(acTarjetas.getIdUsuario());
+
+
+        } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-    }*/
+    }
 
     /**
      * Método para eliminar las tarjetas de un usuario externo a partir de su código de usuario
