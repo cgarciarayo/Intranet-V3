@@ -307,9 +307,11 @@ public enum ErroresEnum {
     NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters"),
     ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
     USER_NOT_FOUND("1821", "User not found"),
+    ACCESS_CONTROL_FAILED_REQUEST("1822","The access control module {} has not completed the operation correctly"),
 
     //Modulo tarjetas (1900-1930)
     EXTERNAL_USER_CARD_NOT_FOUND("1900","External user card not found");
+
 
     private final String code;
     private final String value;

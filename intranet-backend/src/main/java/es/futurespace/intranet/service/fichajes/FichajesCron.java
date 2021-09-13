@@ -1,30 +1,29 @@
 package es.futurespace.intranet.service.fichajes;
 
-import com.sun.xml.bind.v2.TODO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
+import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
-import org.apache.tomcat.jni.Local;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
+//TODO sustituir etiqueta Controller por Service cuando se termine la clase
 @Controller
 public class FichajesCron {
 
@@ -34,21 +33,39 @@ public class FichajesCron {
     private static final String CORRECTO = "Correcto";
     private static final String INCONGRUENTE = "Incongruente";
     private static final String NO_VALIDO = "No Valido";
+    private static final String USER_LOGGED = "FUTURE SPACE";
+    private static final Integer USER_UIDCIA = 0;
 
  /*   @Autowired
     private GestionSinronizacionTarjetas gestionSincronizacionTarjetas;*/
 
-    @Autowired
-    private AcFichajesRepository acFichajesRepository;
+    private final AcFichajesRepository acFichajesRepository;
+
+    private final AcHorasTotalesRepository acHorasTotalesRepository;
 
     @Autowired
     private AcMantenimientoFichajesRepository acMantenimientoFichajesRepository;
 
-    @Autowired
-    private AcHorasTotalesRepository acHorasTotalesRepository;
+    private final EmpleadosService empleadosService;
+
+    private final GestionTarjetasRepository gestionTarjetasRepository;
+
+    private final GestionTarjetasService gestionTarjetasService;
+
+    private final Environment env;
+
 
     @Autowired
-    private EmpleadosService empleadosService;
+    public FichajesCron(EmpleadosService empleadosService, AcHorasTotalesRepository acHorasTotalesRepository,
+                        AcFichajesRepository acFichajesRepository, GestionTarjetasRepository gestionTarjetasRepository,
+                        GestionTarjetasService gestionTarjetasService, Environment env){
+        this.acFichajesRepository = acFichajesRepository;
+        this.acHorasTotalesRepository = acHorasTotalesRepository;
+        this.empleadosService = empleadosService;
+        this.gestionTarjetasRepository = gestionTarjetasRepository;
+        this.gestionTarjetasService = gestionTarjetasService;
+        this.env = env;
+    }
 
     private final static Integer ESTADO_CONECTADO = 0;
     private final static Integer ESTADO_DESCONECTADO = 1;
@@ -236,7 +253,7 @@ public class FichajesCron {
 
         // Establezco la fecha de ejecución del CRON y la convierto a Date
         LocalDate ldtHoy = LocalDate.now();
-        
+
         // Obtengo la fecha del último registro de cálculo de horas
         AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.getOne(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
         java.sql.Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
@@ -542,4 +559,44 @@ public class FichajesCron {
         }
         log.info("[{}] Calculo de las horas totales finalizado", FichajesCron.class.getSimpleName());
     }
+
+    /**
+     * Cron para eliminar las tarjetas temporales que han caducado (Tomando como referencia el CURRENT_TIMESTAMP).
+     * Si la tarjeta temporal es de un empleado que sigue dado de alta y tiene una tarjeta permanente asignada, se
+     * sustituye la tarjeta temporal por su tarjeta permanente
+     */
+    //TODO IMPORTANTE: esté metodo esta actualmente con un get mapping para poder hacer debug, una vez terminado se debe quitar y configurar el cron
+    @GetMapping(value = "/deleteTemporalCards")
+    public ResponseEntity<String> deleteExpiredTemporalCards(){
+        String FINALLY_RESPONSE = "[{}] Response {}";
+        log.info("Started cron for delete expired temporal cards");
+        HttpStatus httpStatus = HttpStatus.OK;
+        try{
+            gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED);
+            return new ResponseEntity<>(httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, 0, httpStatus);
+        }
+
+    }
+
+    /**
+     * Cron para eliminar de las rasp las tarjetas de los empleados que han sido dados de baja
+     */
+    @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasEmpleadosBaja}")
+    public void deleteDischargedEmployeeCards(){
+        log.info("Started cron for delete discharged employees cards");
+        try{
+            gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED,USER_UIDCIA);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+        }
+
+    }
+
 }

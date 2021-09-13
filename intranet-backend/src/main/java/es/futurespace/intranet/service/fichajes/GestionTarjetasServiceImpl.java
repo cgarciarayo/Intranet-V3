@@ -26,6 +26,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.client.RestTemplate;
 
@@ -42,6 +43,7 @@ import java.util.List;
 import static es.futurespace.intranet.utils.Constants.*;
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.exception.ErroresEnum.*;
 
 @Service
 public class GestionTarjetasServiceImpl implements GestionTarjetasService {
@@ -51,7 +53,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String ACCESS_CONTROL_MADRID_PROPERTIES = "AccessControll.madrid";
     private static final String ACCESS_CONTROL_CUENCA_PROPERTIES = "AccessControll.cuenca";
+    private static final String MADRID = "madrid";
+    private static final String CUENCA = "cuenca";
+    private static final String CPD = "CPD";
+    private static final String ALMACEN = "Almacen";
     private static final String KEY = "Bar12345Bar12345";
+    private static final String PROPERTIES_PREFIX = "AccessControll.";
+    private static final String LOG_ERROR_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
     private final EmpleadosService empleadosService;
@@ -84,8 +92,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
 
     public List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia, String userLogged)
-            throws IntranetException,
-            ParseException {
+            throws IntranetException, ParseException {
 
         String uri;
         String params = "{ \"ts\" : "+2032655356L+" }";
@@ -95,7 +102,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String intracrypt = encryptSign(paramsMD5);
             List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
-            uri =  env.getProperty("AccessControll."+ procedencia) + "/obtenerTarjetas";
+            uri =  env.getProperty(PROPERTIES_PREFIX + procedencia) + "/obtenerTarjetas";
             ResponseEntity<String> tarjetasResponse = restTemplate.exchange(uri+"?s="+ intracrypt +"&h="+ "",
                     HttpMethod.POST,new HttpEntity<>(params),String.class);
             log.info("The status code of the communication with the access control in {} was {}", procedencia,
@@ -107,13 +114,17 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 }
             }
             else {
-                log.error("[{}] Failed connection to Raspberry access control from {}. Error {}",
+                log.error("[{}] The access control module {} has not completed the operation correctly. Error {}",
                         SecurityUtils.getCurrentUserLogin(),procedencia, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.ACCESS_CONTROL_CONNECTION_ERROR);
+                throw new IntranetException(ACCESS_CONTROL_FAILED_REQUEST);
             }
             return listaTarjetas;
 
-        }catch (Exception e){
+        }catch (ResourceAccessException e){
+            log.error(LOG_ERROR_CONNECTION,
+                    SecurityUtils.getCurrentUserLogin(),procedencia, IntranetException.class.getSimpleName());
+            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
+        } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
             throw e;
@@ -127,7 +138,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param tarjetasJson datos de tarjetas en formato JSON
      * @return devuelve la lista de tarjetas que le pasemos convertidas de JSON a objeto java
      * @throws ParseException excepción que salta si hay un fallo al parsear los datos en JSON a objetos
-     * @throws IntranetException excepción que salta si no se encuentra un usuario
      */
 
     private List<TarjetasControlAccesoDTO> parseJsonToAccessCard(String tarjetasJson) throws ParseException {
@@ -429,7 +439,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         try{
             AcTarjetas tarjeta = gestionTarjetasRepository.findByIdUsuario(idUsuario);
             if (tarjeta == null){
-                throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_NOT_FOUND);
+                throw new IntranetException(EXTERNAL_USER_CARD_NOT_FOUND);
             }
             log.info("Deleting external user card with user code: {}",idUsuario);
             tarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
@@ -458,7 +468,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
      * @return respuesta con solo el HttpStatus
      */
-    public ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia){
+    public ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia) throws
+            IntranetException{
         log.info("Request to remove card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
                 numTarjeta);
         String uri;
@@ -466,7 +477,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri =  env.getProperty("AccessControll."+ procedencia.toLowerCase())  + "/vincularTarjeta";
+            uri =  env.getProperty(PROPERTIES_PREFIX + procedencia)  + "/vincularTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
                     new HttpEntity<>(params),String.class);
@@ -478,6 +489,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 log.info("The server could not register the user's card, status code: {}",
                         response.getStatusCode().value());
             }
+        }catch (ResourceAccessException e) {
+            log.error(LOG_ERROR_CONNECTION,
+                    SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
+            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         }catch (Exception e){
             log.info("Failure to connect to the server to register the card");
             log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
@@ -494,7 +509,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
      * @return respuesta con solo el HttpStatus
      */
-    public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia){
+    public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia)
+            throws IntranetException{
         log.info("Request to modify card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
                 numTarjeta);
         String uri;
@@ -503,7 +519,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/modificarTarjeta";
+            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/modificarTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
                     new HttpEntity<>(params),String.class);
@@ -515,11 +531,14 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 log.info("The server could not delete the user's card, status code : {}",
                         response.getStatusCode().value());
             }
+        }catch (ResourceAccessException e) {
+            log.error(LOG_ERROR_CONNECTION,
+                    SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
+            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         }catch (Exception e){
             log.info("Failure to connect to the server to modify the card");
             log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
-            throw e;
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
@@ -531,7 +550,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
      * @return respuesta con solo el HttpStatus
      */
-    public ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia){
+    public ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia)
+            throws IntranetException{
         log.info("Request to remove card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
                 numTarjeta);
         String uri;
@@ -541,7 +561,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/eliminarTarjetas";
+            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/eliminarTarjetas";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt + "&h="+ "",
                     HttpMethod.POST,new HttpEntity<>(params),String.class);
@@ -553,6 +573,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 log.info("The server could not delete the user's card, status code : {}",
                         response.getStatusCode().value());
             }
+        }catch (ResourceAccessException e) {
+            log.error(LOG_ERROR_CONNECTION,
+                    SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
+            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         }catch (Exception e){
             log.info("Failure to connect to the server to delete the card");
             log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
@@ -657,10 +681,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         EmEmpleados empleado;
         LocalDate currentDate = LocalDate.now();
         List<String> procedencias = new ArrayList<>();
-        procedencias.add("madrid");
-        procedencias.add("cuenca");
-        procedencias.add("CPD");
-        procedencias.add("Almacen");
+        procedencias.add(MADRID);
+        procedencias.add(CUENCA);
+        procedencias.add(CPD);
+        procedencias.add(ALMACEN);
         try {
             for (String procedencia : procedencias){
                 tarjetasRasp = this.getAccessControlCardsBySite(procedencia,userLogged);
@@ -669,7 +693,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     //Si la tarjeta no es valida se elimina de la rasp
                     if (!tarjetaRasp.getEsValida()){
                         deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                "Madrid");
+                                procedencia);
                     }
                     //Si se supone que es un empleado se realizan las operaciones
                     else if (tarjetaRasp.getEsEmpleado()){
