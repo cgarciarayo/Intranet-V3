@@ -25,6 +25,9 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
     @Query("SELECT t FROM AcTarjetas t WHERE t.idCiaEmpleado = :id")
     AcTarjetas findEmployeeCardByIdCia(@Param("id") Integer idCia);
 
+    @Query("SELECT t FROM AcTarjetas t WHERE t.idCiaEmpleado = :id")
+    AcTarjetas getEmployeeCardById(@Param("id") Integer id);
+
     // Obtiene la lista de usuarios externos activos en el momento de la consulta
     @Query("SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
     List<AcTarjetas> getAllActiveExternalUserCards();

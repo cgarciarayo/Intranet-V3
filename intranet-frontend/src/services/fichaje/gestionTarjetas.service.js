@@ -3,7 +3,8 @@ export const gestionTarjetasService = {
     retrieveEmployeeCards,
     retrieveGestCards,
     createGuestCards,
-    deleteGuestCards,
+    deleteExternalUserCards,
+    deleteEmployeeCards,
     createTemporaryEmployeeCards,
     updateGuestCard
 }
@@ -83,12 +84,24 @@ function updateGuestCard (guestCard) {
         }
     })
 }
-
 // executes the request to remove an external card
-function deleteGuestCards (idUsuario) {
+function deleteExternalUserCards (idUsuario) {
     return AXIOS({
         method: 'delete',
-        url: '/api/tarjetas/' + idUsuario,
+        url: '/api/tarjetas/usuarioExterno/' + idUsuario,
+
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to remove an employee card
+function deleteEmployeeCards (idCiaEmpleado) {
+    return AXIOS({
+        method: 'delete',
+        url: '/api/tarjetas/empleado/' + idCiaEmpleado,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

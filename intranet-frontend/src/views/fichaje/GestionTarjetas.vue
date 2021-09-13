@@ -601,7 +601,7 @@
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
+                <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteEmployeeCardItem(item)">mdi-delete</v-icon>
               </template>
               <span>{{ $t('ttDelete') }}</span>
             </v-tooltip>
@@ -654,7 +654,7 @@
                 </v-tooltip>
                 <v-tooltip top>
                   <template v-slot:activator="{ on, attrs }">
-                    <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
+                    <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteExternalUserCardItem(item)">mdi-delete</v-icon>
                   </template>
                   <span>{{ $t('ttDelete') }}</span>
                 </v-tooltip>
@@ -750,7 +750,61 @@ export default {
     }
   },
 
-  methods: {
+  deleteExternalUserCardItem (item) {
+    this.editedIndex = this.GuestCards.indexOf(item)
+    this.editedItem = Object.assign({}, item)
+    mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+        this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+      if (result.isConfirmed) {
+        this.deleteExternalUserCardConfirm()
+      } else if (result.isDismissed) {
+        this.closeDelete()
+      }
+    })
+  },
+  deleteExternalUserCardConfirm () {
+    this.deleteExternalUserCard()
+    this.closeDelete()
+  },
+  deleteExternalUserCard(){
+    gestionTarjetasService.deleteExternalUserCards(this.editedItem.idUsuario)
+        .then(() => {
+          this.getGuestCards()
+          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+  },
+
+  deleteEmployeeCardItem (item) {
+    this.editedIndex = this.employeeCards.indexOf(item)
+    this.editedItem = Object.assign({}, item)
+    mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+        this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+      if (result.isConfirmed) {
+        this.deleteEmployeeCardConfirm()
+      } else if (result.isDismissed) {
+        this.closeDelete()
+      }
+    })
+  },
+  deleteEmployeeCardConfirm () {
+    this.deleteEmployeeCards()
+    this.closeDelete()
+  },
+  deleteEmployeeCards(){
+    gestionTarjetasService.deleteEmployeeCards(this.editedItem.idCiaEmpleado)
+        .then(() => {
+          this.getCards()
+          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+  },methods: {
 
     addItemTarjetaInvitado (item) {
       this.editedIndex = this.GuestCards.indexOf(item)
@@ -856,24 +910,25 @@ export default {
           })
 
     },
-    deleteItem (item) {
+
+    deleteExternalUserCardItem (item) {
       this.editedIndex = this.GuestCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
           this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
-          this.deleteItemConfirm()
+          this.deleteExternalUserCardConfirm()
         } else if (result.isDismissed) {
           this.closeDelete()
         }
       })
     },
-    deleteItemConfirm () {
-      this.deleteGuestCards()
+    deleteExternalUserCardConfirm () {
+      this.deleteExternalUserCard()
       this.closeDelete()
     },
-    deleteGuestCards(){
-      gestionTarjetasService.deleteGuestCards(this.editedItem.idUsuario)
+    deleteExternalUserCard(){
+      gestionTarjetasService.deleteExternalUserCards(this.editedItem.idUsuario)
           .then(() => {
             this.getGuestCards()
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
@@ -884,15 +939,49 @@ export default {
           })
     },
 
+    deleteEmployeeCardItem (item) {
+      this.editedIndex = this.employeeCards.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+        if (result.isConfirmed) {
+          this.deleteEmployeeCardConfirm()
+        } else if (result.isDismissed) {
+          this.closeDelete()
+        }
+      })
+    },
+    deleteEmployeeCardConfirm () {
+      this.deleteEmployeeCards()
+      this.closeDelete()
+    },
+    deleteEmployeeCards(){
+      gestionTarjetasService.deleteEmployeeCards(this.editedItem.idCiaEmpleado)
+          .then(() => {
+            this.getCards()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+
+
     tipoTarjetaChangeAdd(){
      if(this.editedItem.tipoTarjeta === 'Permanente') {
        this.disablefechaAltaTarjeta = false
        this.disablefechaBajaTarjeta = true
+       this.disableTarjeta= false
+       this.disableDescripcion =false
        this.editedItem.fechaBajaTarjeta=null
      }
      else {
        this.disablefechaBajaTarjeta = false
        this.disablefechaAltaTarjeta = false
+       this.disableTarjeta= false
+       this.disableDescripcion =false
      }
     },
     tipoTarjetaChangeEdit(){

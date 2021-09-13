@@ -16,6 +16,7 @@ import java.util.List;
 public interface GestionTarjetasService {
 
    // List<EmEmpleados> getEmployeeCards () throws IntranetException;
+    List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia,String userLogged) throws IntranetException, ParseException;
 
     AcTarjetas createExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
     AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) throws IntranetException;
@@ -25,10 +26,11 @@ public interface GestionTarjetasService {
 
     List<AcTarjetas> getAllActiveEmployeeCards () throws IntranetException;
 
-    //AcUsuariosExternos deleteExternalCard(Integer idUsuario, String userLoggedIn) throws Exception;
+    AcTarjetas deleteTarjeta (Integer idTarjeta, String userLoggedIn) throws IntranetException;
+
     List<AcUsuariosExternos> getExternalUsersCards ();
 
-    void deleteCardForExternalUser(Integer idUsuario, String userLogged) throws IntranetException;
+    AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException;
 
     ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia);
 

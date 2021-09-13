@@ -42,11 +42,11 @@ public class AcTarjetas {
         @Column(name = "procedencia", length = 15, nullable = false)
         private String procedencia;
 
-
+        @Temporal(TemporalType.TIMESTAMP)
         @Column(name = "fechaAltaTarjeta")
         private Date fechaAltaTarjeta;
 
-
+        @Temporal(TemporalType.TIMESTAMP)
         @Column(name = "fechaBajaTarjeta")
         private Date fechaBajaTarjeta;
 
@@ -65,16 +65,6 @@ public class AcTarjetas {
         @Type(type="integer")
         @Column(name="idCiaUsuarioModi", length = 11)
         private Integer idCiaUsuarioModi;
-
-        @Temporal(TemporalType.TIMESTAMP)
-        @Column(name="fechaBaja")
-        private Date fechaBaja;
-
-        @Type(type="integer")
-        @Column(name="idCiaUsuarioBaja", length = 11)
-        private Integer idCiaUsuarioBaja;
-
-        public AcTarjetas(){}
 
         public String getTarjeta() {
                 return tarjeta;
@@ -168,21 +158,6 @@ public class AcTarjetas {
                 this.idCiaUsuarioModi = idCiaUsuarioModi;
         }
 
-        public Date getFechaBaja() {
-                return fechaBaja;
-        }
-
-        public void setFechaBaja(Date fechaBaja) {
-                this.fechaBaja = fechaBaja;
-        }
-
-        public Integer getIdCiaUsuarioBaja() {
-                return idCiaUsuarioBaja;
-        }
-
-        public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-                this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-        }
 
         @Override
         public boolean equals(Object o) {
@@ -202,16 +177,13 @@ public class AcTarjetas {
                         Objects.equals(fechaAlta, that.fechaAlta) &&
                         Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
                         Objects.equals(fechaModi, that.fechaModi) &&
-                        Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
-                        Objects.equals(fechaBaja, that.fechaBaja) &&
-                        Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
+                        Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
         }
 
         @Override
         public int hashCode() {
                 return Objects.hash(idTarjeta,tarjeta, idCiaEmpleado, idUsuario, tipoTarjeta, descripcion, procedencia,
-                        fechaAltaTarjeta,fechaBajaTarjeta, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi,
-                        fechaBaja, idCiaUsuarioBaja);
+                        fechaAltaTarjeta,fechaBajaTarjeta, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
         }
 
         @Override
@@ -230,8 +202,6 @@ public class AcTarjetas {
                         ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                         ", fechaModi=" + fechaModi +
                         ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                        ", fechaBaja=" + fechaBaja +
-                        ", idCiaUsuarioBaja=" + idCiaUsuarioBaja +
                         '}';
         }
 }

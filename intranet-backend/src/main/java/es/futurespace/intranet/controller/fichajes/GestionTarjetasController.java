@@ -203,26 +203,49 @@ public class GestionTarjetasController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
-/*    @DeleteMapping(value = "/tarjetas/{idUsuario}",
+
+    @DeleteMapping(value = "/tarjetas/usuarioExterno/{idUsuario}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<Void> deleteExternalCard(@PathVariable Integer idUsuario) {
+    public ResponseEntity<Void> deleteTarjetasUsuarioExterno(@PathVariable Integer idUsuario){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO+ "baja acUsuariosExternos id[{}]", userLoggedIn, RequestMethod.DELETE, idUsuario);
-        try {
-            AcUsuariosExternos result = gestionTarjetasService.deleteExternalCard(idUsuario, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("acUsuariosExternos", result.toString())).build();
-        } catch (IntranetException e) {
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        log.info(LOG_INFO + " baja tarjeta id[{}]", userLoggedIn, RequestMethod.DELETE, idUsuario);
+        try{
+            AcTarjetas tarjeta = gestionTarjetasService.deleteCardForExternalUser(idUsuario, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
+        } catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(),
-                            e.getDefaultMessage())).body(null);
-        } catch (Exception e) {
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+        } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
-    }*/
+    }
+
+    @DeleteMapping(value = "/tarjetas/empleado/{idCiaEmpleado}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        log.info(LOG_INFO + " baja tarjeta id[{}]", userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
+        try{
+            AcTarjetas tarjeta = gestionTarjetasService.deleteTarjeta(idCiaEmpleado, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
+        } catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 }

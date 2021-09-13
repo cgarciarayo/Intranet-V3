@@ -397,25 +397,58 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
     }
 
+    public AcTarjetas deleteTarjeta (Integer idTarjeta, String userLoggedIn) throws IntranetException {
+        try{
+            //validación
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.getEmployeeCardById(idTarjeta);
+            if (deleteTarjeta == null) {
+                throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
+            }
+            log.info("Deleting external user card with id: {}",idTarjeta);
+
+            deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            gestionTarjetasRepository.delete(deleteTarjeta);
+            log.debug("[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]", userLoggedIn,
+                    idTarjeta,deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
+            return deleteTarjeta;
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
     /**
      * Método para eliminar las tarjetas de un usuario externo a partir de su código de usuario
      * @param idUsuario del usuario externo del que se quiere eliminar la tarjeta
+     * @param userLoggedIn código del empleado que está realizando la operación
      * @throws IntranetException cuando no se encuentra el idUsuario en la tabla de AC_TARJETAS
      */
 
-    public void deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException {
+    public AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException {
         try{
             AcTarjetas tarjeta = gestionTarjetasRepository.findByIdUsuario(idUsuario);
             if (tarjeta == null){
                 throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_NOT_FOUND);
             }
-            log.info("[{}] Deleting external user card with user code: {}",userLoggedIn, idUsuario);
+            log.info("Deleting external user card with user code: {}",idUsuario);
+            tarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             gestionTarjetasRepository.delete(tarjeta);
-
+            return tarjeta;
         }catch (Exception e){
             log.info("Error deleting external user card");
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn,Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    /**
+     * Método para obtener las tarjetas temporales que han caducado
+     * @return lista con las tarjetas temporales cuya fechaBajaTarjeta es inferior a CURRENT_TIMESTAMP
+     */
+    public List<AcTarjetas> findAllExpiredCardsForCurrentTimestamp(){
+        return gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp();
     }
 
     /**
@@ -433,7 +466,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri =  env.getProperty("AccessControll."+ procedencia)  + "/vincularTarjeta";
+            uri =  env.getProperty("AccessControll."+ procedencia.toLowerCase())  + "/vincularTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
                     new HttpEntity<>(params),String.class);
@@ -447,7 +480,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
         }catch (Exception e){
             log.info("Failure to connect to the server to register the card");
-            throw e;
+            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
@@ -469,7 +503,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri = env.getProperty("AccessControll."+ procedencia) + "/modificarTarjeta";
+            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/modificarTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt,HttpMethod.POST,
                     new HttpEntity<>(params),String.class);
@@ -483,6 +517,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
         }catch (Exception e){
             log.info("Failure to connect to the server to modify the card");
+            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
             throw e;
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
@@ -505,7 +541,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5=getMd5(params);
 
         try{
-            uri = env.getProperty("AccessControll."+ procedencia) + "/eliminarTarjetas";
+            uri = env.getProperty("AccessControll."+ procedencia.toLowerCase()) + "/eliminarTarjetas";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt + "&h="+ "",
                     HttpMethod.POST,new HttpEntity<>(params),String.class);
@@ -519,7 +555,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
         }catch (Exception e){
             log.info("Failure to connect to the server to delete the card");
-            throw e;
+            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
         }
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
