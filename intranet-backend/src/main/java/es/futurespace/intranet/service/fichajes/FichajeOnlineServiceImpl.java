@@ -11,9 +11,11 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.hibernate.boot.model.source.spi.EmbeddableMapping;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import es.futurespace.intranet.utils.ValidationService;
@@ -23,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.Constants.*;
 
@@ -43,13 +46,16 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final ConsultaFichajesExcelView consultaFichajesExcelView;
 
+    private final EmpleadosService empleadosService;
+
     @Autowired
-    public FichajeOnlineServiceImpl (AcFichajesRepository acFichajesRepository,
-                                     AcHorasTotalesRepository acHorasTotalesRepository,
-                                     ConsultaFichajesExcelView consultaFichajesExcelView){
+    public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
+                                    AcHorasTotalesRepository acHorasTotalesRepository,
+                                    ConsultaFichajesExcelView consultaFichajesExcelView, EmpleadosService empleadosService){
         this.acFichajesRepository = acFichajesRepository;
         this.acHorasTotalesRepository= acHorasTotalesRepository;
         this.consultaFichajesExcelView = consultaFichajesExcelView;
+        this.empleadosService = empleadosService;
     }
 
 
@@ -260,10 +266,21 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
         Map<Integer, List<AcFichajes>> result = new HashMap<>();
         validateParameters(fechaInicio, fechaFin, idList);
-        for(Integer id : idList){
-            log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
-            result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id));
+        if(!idList.isEmpty()){
+            for(Integer id : idList){
+                log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
+                result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id));
+            }
+        }else{
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
+
+            for(EmEmpleados e : empleadosList){
+                log.info("[{}] Poniendo fichajes de id {}", userLogin, e.getIdCiaEmpleado());
+                result.put(e.getIdCiaEmpleado(), acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado()));
+            }
+
         }
+
         return result;
     }
 
@@ -296,6 +313,15 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
     @Override
     public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
+       // Map<Integer, List<AcFichajes>> result = new HashMap<>();
+//        if(fichajesPorEmpleado.isEmpty()){
+//            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
+//            for(EmEmpleados e : empleadosList){
+//                result.put(e.getIdCiaEmpleado(), acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fichajesPorEmpleado.get("horaFichaje"), fechaFin, e.getIdCiaEmpleado()));
+//            }
+//        }
+
+
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put("contenido", fichajesPorEmpleado);
         response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xls\"");
@@ -303,13 +329,27 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     private void validateParameters(Date fechaInicio, Date fechaFin, List<Integer> idList) throws IntranetException{
-        if(fechaFin == null || fechaInicio == null || idList == null)
+
+        if(fechaFin == null || fechaInicio == null){
+            //log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}",
+              //      userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
-        if(ValidationService.isDateAfterOrEqualToday(fechaInicio))
+        }
+        if(ValidationService.isDateAfterOrEqualToday(fechaInicio)){
+//            log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}",
+//                    userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
-        if(ValidationService.isDate1AfterDate2(fechaInicio, fechaFin))
+        }
+        if(ValidationService.isDate1AfterDate2(fechaInicio, fechaFin)){
+//            log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}",
+//                    userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
-        if(ValidationService.hasRepeatedElements(idList))
+        }
+        if(idList!=null && ValidationService.hasRepeatedElements(idList)){
+//            log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}",
+//                    userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
+        }
+
     }
 }

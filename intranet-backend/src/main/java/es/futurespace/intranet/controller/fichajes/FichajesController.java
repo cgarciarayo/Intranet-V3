@@ -6,6 +6,8 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +34,11 @@ public class FichajesController {
 
     private final FichajeOnlineService fichajeOnlineService;
 
+
     @Autowired
     public FichajesController (FichajeOnlineService fichajeOnlineService){
         this.fichajeOnlineService = fichajeOnlineService;
+
     }
 
     /**
@@ -249,27 +254,27 @@ public class FichajesController {
     /***** FUNCIONES CONSULTA DE FICHAJES *****/
 
     /**
-     * GET (POST para que funcione) /fichajes
-     * PARAMS: Fechas de inicio y fin de los fichajes
-     * DATA: Lista de idCiaEmpleado de los empleados de los que coger fichajes
-     * RETURNS: Metodo que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
-     * @param listaIds Lista de los ids de empleados de los que queremos saber el fichaje
+     * GET /fichajes/ids/
+     * PARAMS: Lista con los idCiaEmpleado de los empleados de los que coger fichajes, la cual se pasa por la url, fechas de inicio y fin de los fichajes
+     * RETURNS: Método que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
+     * @param listaIds String con los ids de empleados de los que queremos saber el fichaje, separados por comas.
      * @param fechaInicio Fecha de inicio en formato de numero de milisegundos
      * @param fechaFin Fecha de fin en formato de milisegundos
      * @return Response con un error o con el mapa de los fichajes por empleado
      */
-    @PostMapping(value = "/fichajes",
+    @GetMapping(value = "/fichajes/ids/",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllFichajesByIdCia(@RequestBody List<Integer> listaIds,
-                                                                                @RequestParam Long fechaInicio, @RequestParam Long fechaFin){
+    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
+                                                                                @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin){
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
             String userLogged = SecurityUtils.getCurrentUserLogin();
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
+
             log.info("[{}] {} Consulta de los fichajes de empleado {}", userLogged, RequestMethod.GET, listaIds);
-            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
+            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio,fechaFin, listaIds, userLogged), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);
         }

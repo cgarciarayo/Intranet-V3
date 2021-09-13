@@ -93,8 +93,9 @@
               <v-text-field
                   :value="selectedIds.join(', ')"
                   :label="$t('tSelectEmployee')"
+                  :rules="rules.maxlength10Inclusive"
                   type="text"
-                  :rules="[rules.val.required]"
+
                   readonly
                   append-icon="mdi-magnify"
                   @click="dialogEmpleadoSelector = true"
@@ -116,7 +117,7 @@
               right
               @click="searchFichajes"
               color="primary"
-              :disabled="selectedIds.length === 0 || !validFechas"
+              :disabled="!selectedEmpleados || selectedEmpleados.length>10 || !fechaFin || !fechaInicio"
           >{{$t('bSearch')}}</v-btn>
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
@@ -128,7 +129,7 @@
                   v-bind="attrs"
                   v-on="on"
                   color="primary"
-                  :disabled="selectedIds.length === 0 || !validFechas"
+                  :disabled="!fechaFin || !fechaInicio"
               >{{$t('bExport')}}</v-btn>
             </template>
             <span>{{$t('ttExcelExport')}}</span>
@@ -140,7 +141,7 @@
     </div>
 
     <v-card v-model="employeesSelected" style="margin: 20px;">
-      <!-- V-Tabs para mostrar las horas -->
+
       <v-tabs v-if="employeesSelected" v-model="tab">
         <v-tab
           v-for="emp in selectedEmpleadosTab"
@@ -183,38 +184,10 @@
           :footer-props="footerProps">
 
             <!-- Template of the date-->
-            <template v-slot:[`item.horaFichaje`]="{ item }">
-              <v-container>
-                {{ (new Date(Date.parse(item.horaFichaje)).getDay())
-                  .toLocaleString(
-              undefined,
-                      {
-                        minimumIntegerDigits: 2,
-                        useGrouping:false
-                      }) + '/'
-              + (new Date(Date.parse(item.horaFichaje)).getMonth() + 1)
-                  .toLocaleString(
-                  undefined,
-                  {
-                    minimumIntegerDigits: 2,
-                    useGrouping:false
-                  }) + '/'
-              + new Date(Date.parse(item.horaFichaje)).getFullYear() + ' - '
-              + new Date(Date.parse(item.horaFichaje)).getHours()
-                  .toLocaleString(
-                      undefined,
-                      {
-                        minimumIntegerDigits: 2,
-                        useGrouping:false
-                      })+ ':'
-              + new Date(Date.parse(item.horaFichaje)).getMinutes()
-                  .toLocaleString(
-                      undefined,
-                      {
-                        minimumIntegerDigits: 2,
-                        useGrouping:false
-                      }) }}
-              </v-container>
+            <template v-slot:[`item.horaFichaje`]="{item}">
+              {{
+                new Date(Date.parse(item.horaFichaje)).toLocaleDateString()
+              }}
             </template>
             <!-- Template of the footer-->
             <template v-slot:[`footer.page-text`]="props">
@@ -233,6 +206,7 @@ import validations from '@/mixins/validations'
 import empleadoSelector from "@/components/EmpleadoSelector";
 import {consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
+import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 export default {
   name: "ConsultasFichajes",
   components: {
@@ -240,6 +214,20 @@ export default {
   },
   data(){
     return {
+
+      // Pagination
+      pageOptions: {
+        page:1,
+        itemsPerPage:10,
+        totalItems:0,
+        sortBy:['idCliente'],
+        sortDesc:[false],
+        sorting: 'idCliente' + ',' + 'asc'
+
+      },
+      empleados : [],
+
+      list: [],
       // Validation variable
       validFechas: false,
 
@@ -266,7 +254,8 @@ export default {
 
       // Rules of validation
       rules:{
-        val: validations
+        val: validations,
+        maxlength10Inclusive: [val => (val.length <= 59) || 'Máximo 10 empleados',]
       },
 
       //Map of the relations between the clocks of an employee and its id
@@ -275,7 +264,7 @@ export default {
       // Boolean to model the v-card
       employeesSelected: false,
 
-      // Objeto que modela las tabulaciones
+      // Object to model tabs
       tab: null,
 
       //Headers of the data table
@@ -302,12 +291,25 @@ export default {
   methods: {
     searchFichajes(){
       this.empleadosFichajesMap = []
+
+      if(this.selectedIds.length===0){
+        empleadosService.getAllEmployees(true, 'empleadoSelector')
+            .then((response) => {
+              for (let emp of response.data){
+                this.empleados.push(emp)
+              }
+            })
+            .catch((error) => {
+              console.log(error)
+            })
+        this.saveEmpleadoSelector(this.empleados)
+      }
+
       if(this.$refs.form.validate()) {
-        consultasFichajes.getAllFichajesByIdList(this.selectedIds, Date.parse(this.fechaInicio + '-01'), Date.parse(this.fechaFin + '-01'))
+        consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-01')
             .then((response) => {
               this.empleadosFichajesMap = response.data
-              console.log(this.empleadosFichajesMap)
-              this.selectedEmpleadosTab = this.selectedEmpleados
+              this.selectedEmpleadosTab=this.selectedEmpleados
               this.employeesSelected = true
             })
             .catch((error) => {
@@ -316,6 +318,7 @@ export default {
             })
       }
     },
+
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
       this.selectedEmpleadosTab = null
@@ -325,15 +328,25 @@ export default {
         this.selectedIds.push(emp.idCiaEmpleado)
         console.log(this.selectedIds)
       }
-      //console.log(this.selectedEmpleados)
       this.dialogEmpleadoSelector = false
-      //debugger
-
     },
 
     exportFichajes(){
+      this.empleadosFichajesMap = []
+      debugger
       if(this.$refs.form.validate()) {
+        consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-01')
+            .then((response) => {
+              this.empleadosFichajesMap = response.data
+              this.employeesSelected = true
+            })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+
         this.loadingExcel = true
+
         consultasFichajes.exportFichajesEmpleados(this.empleadosFichajesMap)
             .then((response) => {
               this.loadingExcel = false
@@ -356,11 +369,12 @@ export default {
 
       if ( i !== -1 ) {
         this.selectedIds.splice( i, 1 );
+        this.searchFichajes();
       }
       if ( j !== -1 ) {
         this.selectedEmpleados.splice( j, 1 );
       }
-      this.searchFichajes()
+
     },
 
   },

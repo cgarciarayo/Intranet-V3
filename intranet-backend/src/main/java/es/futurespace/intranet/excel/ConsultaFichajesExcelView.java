@@ -17,7 +17,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
-        String[] columns={"Codigo Empleado", "Tipo", "Fecha de Fichaje", "Oficina", "Tarjeta"};
+        String[] columns={"Codigo Empleado", "Tipo", "Fecha de Fichaje", "Procedencia", "Tarjeta"};
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy - hh:mm");
         Sheet sheet = workbook.createSheet("Fichajes de Empleado");
@@ -47,6 +47,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsView {
                 row.createCell(1).setCellValue(fichaje.getAcTipoFichaje().getNombre());
                 row.createCell(2).setCellValue(formatter.format(fichaje.getHoraFichaje()));
                 row.createCell(3).setCellValue(fichaje.getAcTipoProcedencia().getNombre());
+                row.createCell(4).setCellValue(fichaje.getTarjeta());
             }
         }
 

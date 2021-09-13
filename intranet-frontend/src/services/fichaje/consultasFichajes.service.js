@@ -7,15 +7,17 @@ export const consultasFichajes = {
 
 function getAllFichajesByIdList (listaIds, fechaInicio, fechaFin) {
     return AXIOS({
-        method: 'post',
-        url: '/api/fichajes',
+        method: 'get',
+        url: '/api/fichajes/ids/',
         params: {
+
+            listaIds: listaIds,
             fechaInicio: fechaInicio,
-            fechaFin: fechaFin
+            fechaFin: fechaFin,
         },
-        data: JSON.stringify(listaIds),
+        //data: JSON.stringify(listaIds),
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })
