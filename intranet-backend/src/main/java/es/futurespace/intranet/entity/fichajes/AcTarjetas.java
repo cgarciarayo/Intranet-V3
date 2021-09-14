@@ -35,7 +35,7 @@ public class AcTarjetas {
         private String tipoTarjeta;
 
         @Type(type = "string")
-        @Column(name = "descripcion", length = 50, nullable = false)
+        @Column(name = "descripcion", length = 100, nullable = false)
         private String descripcion;
 
         @Type(type = "string")

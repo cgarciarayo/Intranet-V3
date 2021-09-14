@@ -5,7 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
@@ -19,19 +18,23 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
     //Obtiene una tarjtea de visita por su tarjeta
     AcTarjetas findByTarjetaLike(String tarjeta);
 
-    @Query("SELECT t FROM AcTarjetas t WHERE t.idUsuario = :id")
-    AcTarjetas findExternalUserCardById(@Param("id") Integer id);
+    //Obtiene una tarjeta según el id del usuario externo
+    @Query("SELECT t FROM AcTarjetas t WHERE t.idUsuario = :idUsuario")
+    AcTarjetas findExternalUserCardById(@Param("idUsuario") Integer idUsuario);
 
-    @Query("SELECT t FROM AcTarjetas t WHERE t.idCiaEmpleado = :id")
-    AcTarjetas findEmployeeCardByIdCia(@Param("id") Integer idCia);
+    //Obtiene una tajeta según el idCia del empleado
+    @Query("SELECT t FROM AcTarjetas t WHERE t.idCiaEmpleado = :idCiaEmpleado")
+    AcTarjetas findEmployeeCardByIdCia(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+    //Obtiene una tajeta según el id de la tarjeta en la tabla AC_TARJETA
     @Query("SELECT t FROM AcTarjetas t WHERE t.idCiaEmpleado = :id")
     AcTarjetas getEmployeeCardById(@Param("id") Integer id);
 
-    // Obtiene la lista de usuarios externos activos en el momento de la consulta
+    // Obtiene la lista de tarjetas de usuarios externos activos en el momento de la consulta
     @Query("SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
     List<AcTarjetas> getAllActiveExternalUserCards();
 
+    // Obtiene la lista de tarjetas de empleados activos en el momento de la consulta
     @Query("SELECT t FROM AcTarjetas t WHERE (t.idCiaEmpleado IS NOT NULL) AND (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
     List<AcTarjetas> getAllActiveEmployeeCards();
 

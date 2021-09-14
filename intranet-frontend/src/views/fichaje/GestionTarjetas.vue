@@ -225,9 +225,8 @@
               </v-card>
             </v-form>
           </v-dialog>
+
           <!-- Carga de dialog para alta de tarjeta temporal para empleados-->
-
-
           <v-dialog v-model="dialogAltaTarjetaTemporal" persistent max-width="50%">
             <v-form ref="form">
               <v-card tile>
@@ -237,27 +236,30 @@
                 <v-card-text>
                   <v-container>
                     <v-row>
-                      <v-col cols="6">
+                      <v-col
+                          cols="12"
+                          md="12">
                         <v-text-field
-                            v-model="editedItem.idCiaEmpleado"
-                            :rules="[rules.required, rules.noNegativeValue]"
-                            :label="$t('lCode')"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            type="number"
-                            append-icon="mdi-numeric"
-
-                        ></v-text-field>
+                            :value="selectedId"
+                            :label="$t('tSelectEmployee')"
+                            type="text"
+                            :rules="[rules.val.required]"
+                            readonly
+                            append-icon="mdi-magnify"
+                            @click="openDialogEmpleados()"
+                        >
+                        </v-text-field>
+                        <!-- Dialog de seleccion de empleado-->
+                        <empleado-selector
+                            :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                            :empleadoSelected.sync="selectedEmpleados"
+                            :singleSelection="true"
+                            @cancel="dialogEmpleadoSelector = false;"
+                            @save="saveEmpleadoSelector"
+                            class="elevation-2"
+                        />
                       </v-col>
 
-                      <v-col cols="6">
-                        <v-text-field
-                            v-model="editedItem.descripcion"
-                            :rules="[rules.required,rules.notEmptyText]"
-                            :label="$t('lName')"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            append-icon="mdi-account-outline"
-                        ></v-text-field>
-                      </v-col>
                     </v-row>
                     <v-row>
 
@@ -674,6 +676,7 @@
 </template>
 
 <script>
+import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from '@/mixins/validations'
 import {gestionTarjetasService} from "@/services/fichaje/gestionTarjetas.service";
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
@@ -682,10 +685,16 @@ import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} f
 export default {
   name: "GestionTarjetas.vue",
 
+  components: {
+    empleadoSelector
+  },
+
   data(){
     return{
       employeeCards: [],
       GuestCards: [],
+      // Ids of selected employees
+      selectedId: [],
       disableTipoTarjeta:false,
       disableTarjeta:false,
       disableDescripcion:false,
@@ -694,6 +703,9 @@ export default {
       disablefechaBajaTarjeta:true,
       tab: null,
       search: '',
+      // Rules of validation
+      // Dialog of empleadoSelector
+      dialogEmpleadoSelector: false,
       headersEmployees: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%' },
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
@@ -745,12 +757,31 @@ export default {
       },
       offices: ['Madrid', 'Cuenca'],
       tipoTarjeta: ['Temporal', 'Permanente'],
-      rules: validations,
+      // Rules of validation
+      rules: {
+        val: validations
+      },
 
     }
   },
 
  methods: {
+
+   saveEmpleadoSelector(empleados){
+     this.selectedId = []
+     this.selectedId.push(empleados.idCiaEmpleado +' - '+  empleados.nombre +' '+ empleados.primerApellido +' '+ empleados.segundoApellido)
+     this.editedItem.idCiaEmpleado = empleados.idCiaEmpleado
+     this.editedItem.descripcion = "Cesion Temporal. La tiene el empleado: "+empleados.nombre +' '+ empleados.primerApellido +' '
+         + empleados.segundoApellido+" ("+empleados.tarjeta+")"
+     this.dialogEmpleadoSelector = false
+   },
+
+
+   openDialogEmpleados(){
+     this.selectedId = []
+     this.dialogEmpleadoSelector = true
+     this.empleadosFichajesMap = null
+   },
 
     addItemTarjetaInvitado (item) {
       this.editedIndex = this.GuestCards.indexOf(item)
@@ -760,6 +791,7 @@ export default {
 
     },
     addItemTarjetaTemporal (item) {
+      this.selectedId = []
       this.editedIndex = this.employeeCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogAltaTarjetaTemporal = true

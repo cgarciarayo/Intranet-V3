@@ -1,8 +1,5 @@
 package es.futurespace.intranet.controller.fichajes;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
-import es.futurespace.intranet.entity.fichajes.AcUsuariosExternos;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -31,22 +28,18 @@ public class GestionTarjetasController {
     private final GestionTarjetasService gestionTarjetasService;
     private static final String URI = "/api/tarjetas/";
 
-
-
     @Autowired
     public GestionTarjetasController(GestionTarjetasService gestionTarjetasService) {
         this.gestionTarjetasService = gestionTarjetasService;
     }
 
-
     /**
-     * GET  /gestionTarjetas/tarjetas: Devuelve la lista de tarjetas tanto de empleados internos como externos de
-     * la compañía.
+     * GET  /gestionTarjetas/tarjetas: Devuelve la lista de tarjetas de empleados internos activos
      * @return
      * - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
      *      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
-     *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
+     *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
     @GetMapping(value = "/gestionTarjetas/tarjetasEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcTarjetas>> getAllActiveEmployeeCards () throws IntranetException {
@@ -57,8 +50,7 @@ public class GestionTarjetasController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " get all employee cards. Active:{}, Origin View:{}",
-                userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " get all active employee cards", userLoggedIn, RequestMethod.GET);
 
         try{
             List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
@@ -73,6 +65,14 @@ public class GestionTarjetasController {
 
     }
 
+    /**
+     * GET  /gestionTarjetas/tarjetasInvitados: Devuelve la lista de tarjetas de usuarios externos de la compañía.
+     * @return
+     * - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
+     *      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
+     *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
+     */
     @GetMapping(value = "/gestionTarjetas/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcTarjetas>> getAllActiveExternalUserCards () throws IntranetException {
 
@@ -82,8 +82,7 @@ public class GestionTarjetasController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " get all external users cards. Active:{}, Origin View:{}",
-                userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " get all active external users cards.", userLoggedIn, RequestMethod.GET);
 
         try{
             List<AcTarjetas> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
@@ -204,6 +203,15 @@ public class GestionTarjetasController {
         }
     }
 
+    /**
+     * DELETE  /tarjetas/usuarioExterno/{idUsuario}: borra de la tabla de base de datos la tarjeta
+     * de usuario externo con el idUsuario que le pasemos
+     * @return
+     * - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
+     *      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
+     *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo borrar la lista tarjeta
+     */
     @DeleteMapping(value = "/tarjetas/usuarioExterno/{idUsuario}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasUsuarioExterno(@PathVariable Integer idUsuario){
@@ -226,6 +234,15 @@ public class GestionTarjetasController {
         }
     }
 
+    /**
+     * DELETE  /tarjetas/empleado/{idCiaEmpleado}: borra de la tabla de base de datos la tarjeta
+     * de empleado interno con el idCiaEmpleado que le pasemos
+     * @return
+     * - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
+     *      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
+     *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo borrar la tarjeta
+     */
     @DeleteMapping(value = "/tarjetas/empleado/{idCiaEmpleado}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado){
@@ -233,7 +250,7 @@ public class GestionTarjetasController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LOG_INFO + " baja tarjeta id[{}]", userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
         try{
-            AcTarjetas tarjeta = gestionTarjetasService.deleteTarjeta(idCiaEmpleado, userLoggedIn);
+            AcTarjetas tarjeta = gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
         } catch (IntranetException e){
