@@ -27,8 +27,7 @@ public enum ErroresEnum {
     EMAIL_ALREADY_EXISTS("1008","email already exists"),
     INVALID_NAME("1009","invalid name"),
     NULL_ID("1010","Id is null"),
-    NULL_ENTITY("1011","Object entity is null"),
-    OUT_OF_DATE_OPERATION("1012","Unable to perform operation at current time"),
+
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
     INVALID_PROJECT_CODE("1100", "Código de proyecto no válido"),
@@ -171,9 +170,13 @@ public enum ErroresEnum {
     INVALID_OFFICE("1610", "Invalid office"),
     INVALID_YEAR("1611", "Invalid Year"),
     INVALID_WORKDAY_TYPE("1612", "Invalid Workday Type"),
-    INVALID_DAY_TYPE("1613", "Invalid Day Type"),
+    INVALID_CALENDAR_ITEM("1613", "Invalid Calendar Item"),
     INVALID_EXPIRATION_DATE("1614", "Invalid expiration date"),
     INVALID_VACATION_DAYS("1615", "Invalid vacation days"),
+    INVALID_VACATION_DATA("1616", "Invalid vacation data"),
+    UPDATING_VACATION_DAYS_OUT_OF_PERIOD("1617", "Period for updating vacation days has past"),
+    UPDATING_EXPIRATION_DATE_OUT_OF_PERIOD("1618", "Period for updating expiration date has past"),
+    UPDATING_WORKDAY_HOURS_OUT_OF_PERIOD("1619", "Period for updating workday hours has past"),
 
     //Clientes (1620 - 1629)
     CLIENT_NOT_FOUND("1620", "Client not found"),

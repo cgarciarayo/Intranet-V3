@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.utils.HeaderUtil;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -290,7 +291,6 @@ public class CalendarioController {
             /* Check current user */
             validateUserLogin(userLogin);
 
-            TiposJornadaDatosVacacionesDTO result = new TiposJornadaDatosVacacionesDTO();
             List<CaTiposJornadas> tiposJornadasList = dto.getTiposJornadasList();
             CaCalendariosVacaciones datosVacaciones = dto.getDatosVacaciones();
 
@@ -301,10 +301,11 @@ public class CalendarioController {
             CaCalendariosVacaciones datosVacacionesActualizados = calendarioService.saveOrUpdateVacationData(datosVacaciones);
 
             /* Generamos DTO de respuesta */
-            result.setDatosVacaciones(datosVacacionesActualizados);
+            TiposJornadaDatosVacacionesDTO result = new TiposJornadaDatosVacacionesDTO();
             result.setTiposJornadasList(tiposJornadasActualizadasList);
+            result.setDatosVacaciones(datosVacacionesActualizados);
 
-            return ResponseEntity.created(new URI(URI_BASE + result.hashCode()))
+            return ResponseEntity.created(new URI(URI_BASE))
                     .headers(HeaderUtil.createEntityUpdateAlert(
                             ENTITY_NAME_CALENDARIO_VACACIONES + '-' + ENTITY_NAME_TIPOS_JORNADAS,
                             String.valueOf(result.hashCode())))

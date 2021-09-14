@@ -33,7 +33,7 @@ public class TiposJornadaDatosVacacionesDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         TiposJornadaDatosVacacionesDTO that = (TiposJornadaDatosVacacionesDTO) o;
-        return datosVacaciones.equals(that.datosVacaciones) && tiposJornadasList.equals(that.tiposJornadasList);
+        return Objects.equals(datosVacaciones, that.datosVacaciones) && Objects.equals(tiposJornadasList, that.tiposJornadasList);
     }
 
     @Override

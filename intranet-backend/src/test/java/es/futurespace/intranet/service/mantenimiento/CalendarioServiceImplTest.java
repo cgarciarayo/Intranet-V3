@@ -793,7 +793,7 @@ public class CalendarioServiceImplTest {
         tiposJornadasList.add(tipoJornadaNew);
 
         when(calendarioCache.findWorkdayTypeByIdOfficeYearAndName(any(),any(),any()))
-                .thenReturn(null);
+                .thenReturn(tipoJornadaNormalTest);
 
         //When
         Exception exception = null;

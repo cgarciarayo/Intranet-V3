@@ -59,7 +59,7 @@ public class CaCalendariosVacaciones {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CaCalendariosVacaciones that = (CaCalendariosVacaciones) o;
-        return idCalendarioVacaciones.equals(that.idCalendarioVacaciones) && periodoAplicacion.equals(that.periodoAplicacion) && Objects.equals(diasVacaciones, that.diasVacaciones) && Objects.equals(fechaCaducidad, that.fechaCaducidad);
+        return Objects.equals(idCalendarioVacaciones, that.idCalendarioVacaciones) && Objects.equals(periodoAplicacion, that.periodoAplicacion) && Objects.equals(diasVacaciones, that.diasVacaciones) && Objects.equals(fechaCaducidad, that.fechaCaducidad);
     }
 
     @Override

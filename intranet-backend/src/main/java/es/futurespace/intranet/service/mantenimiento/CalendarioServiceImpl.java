@@ -183,9 +183,9 @@ public class CalendarioServiceImpl implements CalendarioService{
                             tipoJornadaAux.getHoras(),
                             tipoJornadaAux.getIdCiaUsuarioModi());
 
-                    resultList.add(tiposJornadasRepository.getOne(tipoJornadaAux.getIdTipoJornada()));
+                    resultList.add(tipoJornadaAux);
 
-                    log.info("[{}] Workday type updated successfully. Returning {}", userLoggedIn, resultList.get(resultList.size()-1));
+                    log.info("[{}] Workday type updated successfully. Returning {}", userLoggedIn, tipoJornadaAux);
                 }
             }
 
@@ -216,7 +216,7 @@ public class CalendarioServiceImpl implements CalendarioService{
             if (datosVacaciones == null || datosVacaciones.getPeriodoAplicacion() == null){
                 log.error("[{}] Vacation data is null or has non nullable params null. Throwing {}", userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.NULL_ENTITY);
+                throw new IntranetException(ErroresEnum.INVALID_VACATION_DATA);
             }
 
             CaCalendariosVacaciones datosVacacionesAux = calendarioCache.findVacationCalendarByYear(
@@ -241,11 +241,13 @@ public class CalendarioServiceImpl implements CalendarioService{
                             userLoggedIn, datosVacacionesAux, datosVacaciones);
 
                     if (datosVacaciones.getDiasVacaciones() != null) {
+                        datosVacacionesAux.setDiasVacaciones(datosVacaciones.getDiasVacaciones());
                         calendarioVacacionesRepository.updateVacationDaysByYear(
                                 datosVacaciones.getPeriodoAplicacion(),
                                 datosVacaciones.getDiasVacaciones());
                     }
-                    if (datosVacaciones.getDiasVacaciones() != null) {
+                    if (datosVacaciones.getFechaCaducidad() != null) {
+                        datosVacacionesAux.setFechaCaducidad(datosVacaciones.getFechaCaducidad());
                         calendarioVacacionesRepository.updateExpirationDateByYear(
                                 datosVacaciones.getPeriodoAplicacion(),
                                 datosVacaciones.getFechaCaducidad());
@@ -260,7 +262,7 @@ public class CalendarioServiceImpl implements CalendarioService{
                 log.info("[{}] No vacation data to update from {}", userLoggedIn, datosVacaciones);
             }
 
-            return calendarioCache.findVacationCalendarByYear(datosVacaciones.getPeriodoAplicacion());
+            return datosVacacionesAux;
         }
         catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -563,7 +565,7 @@ public class CalendarioServiceImpl implements CalendarioService{
                 || calendarioItem.getTipoJornada().getIdOficina() == null || calendarioItem.getFechaCalendario() == null){
             log.error("[{}] Calendar item is null or has non nullable params null. Throwing {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.NULL_ENTITY);
+            throw new IntranetException(ErroresEnum.INVALID_CALENDAR_ITEM);
         }
 
         // Comprobamos que la jornada asociada al objeto calendario existe
@@ -576,7 +578,7 @@ public class CalendarioServiceImpl implements CalendarioService{
             log.error("[{}] Workday type of the calendar item do not exist. workday type: {}. Throwing {}", userLoggedIn,
                     calendarioItem.getTipoJornada(),
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
+            throw new IntranetException(ErroresEnum.INVALID_CALENDAR_ITEM);
         }
 
         // Si el objeto tiene un tipo de dia asociado, comprobamos que este exista
@@ -586,7 +588,7 @@ public class CalendarioServiceImpl implements CalendarioService{
                 log.error("[{}] Day type of the calendar item do not exist. day type: {}. Throwing {}", userLoggedIn,
                         calendarioItem.getTipoDia(),
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_DAY_TYPE);
+                throw new IntranetException(ErroresEnum.INVALID_CALENDAR_ITEM);
             }
         }
     }
@@ -623,12 +625,13 @@ public class CalendarioServiceImpl implements CalendarioService{
                         IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_VACATION_DAYS);
             }
-            if(!diasVacacionesNew.equals(diasVacacionesOld) && periodoAplicacion <= LocalDate.now().getYear()){
+            if(diasVacacionesOld != null && !diasVacacionesNew.equals(diasVacacionesOld)
+                    && periodoAplicacion <= LocalDate.now().getYear()){
                 log.error("[{}] Cannot update vacation days for the year {} once the date {} has past. Throwing {}",
                         userLoggedIn, periodoAplicacion,
                         LocalDate.of(periodoAplicacion,1,1),
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.OUT_OF_DATE_OPERATION);
+                throw new IntranetException(ErroresEnum.UPDATING_VACATION_DAYS_OUT_OF_PERIOD);
             }
         }
 
@@ -638,14 +641,14 @@ public class CalendarioServiceImpl implements CalendarioService{
                 log.error("[{}] Cannot set expiration date to a past date. New expiration date: {}, Current Date {}. Throwing {}",
                         userLoggedIn, fechaCaducidadNew.toLocalDate(), LocalDate.now(),
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.OUT_OF_DATE_OPERATION);
+                throw new IntranetException(ErroresEnum.UPDATING_EXPIRATION_DATE_OUT_OF_PERIOD);
             }
             if(fechaCaducidadOld != null && LocalDate.now().isAfter(fechaCaducidadOld.toLocalDate())){
-                log.error("[{}] Cannot update expiration date when current expiration date has past.  " +
+                log.error("[{}] Cannot update expiration date when current expiration date has past. " +
                                 "Current expiration date: {}, Current Date {}. Throwing {}",
                         userLoggedIn, fechaCaducidadOld.toLocalDate(), LocalDate.now(),
                         IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.OUT_OF_DATE_OPERATION);
+                throw new IntranetException(ErroresEnum.UPDATING_EXPIRATION_DATE_OUT_OF_PERIOD);
             }
 
         }
@@ -668,6 +671,11 @@ public class CalendarioServiceImpl implements CalendarioService{
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
         }
+        CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+
+        CaTiposJornadas tiposJornadaOld = calendarioCache.findWorkdayTypeByIdOfficeYearAndName(
+                tipoJornada.getIdOficina(), tipoJornada.getPeriodoAplicacion(),tipoJornada.getNombre());
+
         if(tipoJornada.getHoras() == null
                 || BigDecimal.ZERO.compareTo(tipoJornada.getHoras()) > 0
                 || new BigDecimal(24).compareTo(tipoJornada.getHoras()) < 0){
@@ -687,11 +695,11 @@ public class CalendarioServiceImpl implements CalendarioService{
         validateIdOffice(tipoJornada.getIdOficina(), userLoggedIn);
         validateYear(tipoJornada.getPeriodoAplicacion(), userLoggedIn);
 
-        if (LocalDate.now().getYear() > tipoJornada.getPeriodoAplicacion()){
+        if (tiposJornadaOld != null && LocalDate.now().getYear() > tipoJornada.getPeriodoAplicacion()){
             log.error("[{}] Year parameter must be equal or after current year, given is {}. Throwing {}",
                     userLoggedIn, tipoJornada.getPeriodoAplicacion(),
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_YEAR);
+            throw new IntranetException(ErroresEnum.UPDATING_WORKDAY_HOURS_OUT_OF_PERIOD);
         }
     }
 
