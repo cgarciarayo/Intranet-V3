@@ -1,9 +1,11 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.json.simple.parser.ParseException;
 import org.junit.Assert;
@@ -31,12 +33,16 @@ import static org.mockito.Mockito.when;
 public class GestionTarjetasServiceImplTest {
 
     private static final String USER_LOGGED = "TEST_USER";
+    private static final int USER_LOGGED_ID_CIA = -2;
     private static final String PROCEDENCIA = "ninguna";
     private static final String NUM_TARJETA = "000000000000";
-    private static final String ID_EMPLEADO = "-1";
+    private static final int ID_EMPLEADO = -1;
 
     @InjectMocks
     private GestionTarjetasServiceImpl gestionTarjetasService;
+
+    @Mock
+    private EmpleadosService empleadosService;
 
     @Mock
     private GestionTarjetasRepository gestionTarjetasRepository;
@@ -53,6 +59,9 @@ public class GestionTarjetasServiceImplTest {
         ReflectionTestUtils.setField(gestionTarjetasService,
                 "gestionTarjetasRepository",
                 gestionTarjetasRepository);
+        ReflectionTestUtils.setField(gestionTarjetasService,
+                "empleadosService",
+                empleadosService);
         ReflectionTestUtils.setField(gestionTarjetasService,
                 "env",
                 env);
@@ -103,7 +112,7 @@ public class GestionTarjetasServiceImplTest {
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.addCard2RaspBerry(ID_EMPLEADO, NUM_TARJETA, PROCEDENCIA) ;
+            gestionTarjetasService.addCard2RaspBerry("-1", NUM_TARJETA, PROCEDENCIA) ;
         } catch (IntranetException e){
             exception = e;
         }
@@ -120,7 +129,7 @@ public class GestionTarjetasServiceImplTest {
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.modifyCardFromRaspBerry(ID_EMPLEADO, NUM_TARJETA, PROCEDENCIA) ;
+            gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA) ;
         } catch (IntranetException e){
             exception = e;
         }
@@ -137,7 +146,57 @@ public class GestionTarjetasServiceImplTest {
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.deleteCardFromRaspBerry(ID_EMPLEADO, NUM_TARJETA, PROCEDENCIA) ;
+            gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA) ;
+        } catch (IntranetException e){
+            exception = e;
+        }
+        //Then
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void employeeNullWhenRegisterPermanentCardForEmployee(){
+        when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(null);
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.registerPermanentCardForEmployee(ID_EMPLEADO, USER_LOGGED, USER_LOGGED_ID_CIA);
+        } catch (IntranetException e){
+            exception = e;
+        }
+        //Then
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void employeeCardNullWhenRegisterPermanentCardForEmployee(){
+        EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(-1);
+        empleado.setTarjeta(null);
+        when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleado);
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.registerPermanentCardForEmployee(ID_EMPLEADO, USER_LOGGED, USER_LOGGED_ID_CIA);
+        } catch (IntranetException e){
+            exception = e;
+        }
+        //Then
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void employeeCardRegisterWhenRegisterPermanentCardForEmployee(){
+        AcTarjetas tarjeta = new AcTarjetas();
+        tarjeta.setTarjeta("000000000000");
+        when(gestionTarjetasRepository.getEmployeeCardById(any())).thenReturn(tarjeta);
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.registerPermanentCardForEmployee(ID_EMPLEADO, USER_LOGGED, USER_LOGGED_ID_CIA);
         } catch (IntranetException e){
             exception = e;
         }

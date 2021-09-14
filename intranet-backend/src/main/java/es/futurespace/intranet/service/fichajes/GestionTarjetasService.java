@@ -31,6 +31,7 @@ public interface GestionTarjetasService {
     List<AcUsuariosExternos> getExternalUsersCards ();
 
     AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException;
+    AcTarjetas registerPermanentCardForEmployee(Integer idCiaEmpleado, String userLoggedIn, int userLoggedIdCia) throws IntranetException;
 
     ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia) throws IntranetException;
 
@@ -38,7 +39,7 @@ public interface GestionTarjetasService {
 
     ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia) throws IntranetException;
 
-    void deleteExpiredTemporalCards(String userLogged);
+    void deleteExpiredTemporalCards(String userLogged, int userLoggedIdCia);
 
     void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia);
 

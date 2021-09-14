@@ -308,9 +308,8 @@ public enum ErroresEnum {
     ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
     USER_NOT_FOUND("1821", "User not found"),
     ACCESS_CONTROL_FAILED_REQUEST("1822","The access control module {} has not completed the operation correctly"),
-
-    //Modulo tarjetas (1900-1930)
-    EXTERNAL_USER_CARD_NOT_FOUND("1900","External user card not found");
+    CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823","This employee has a card assigned, delete its before give him another one"),
+    EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found");
 
 
     private final String code;

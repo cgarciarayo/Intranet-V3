@@ -572,7 +572,7 @@ public class FichajesCron {
         log.info("Started cron for delete expired temporal cards");
         HttpStatus httpStatus = HttpStatus.OK;
         try{
-            gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED);
+            gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
             return new ResponseEntity<>(httpStatus);
         }catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

@@ -39,6 +39,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import static es.futurespace.intranet.utils.Constants.*;
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
@@ -429,6 +430,51 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
     /**
+     * Método que registra en la tabla AC_TARJETAS la tarjeta permanente que un empleado tiene asignada en la tabla
+     * EM_EMPLEADOS. Para que funcione el empleado no tiene que tener previamente ninguna tarjeta registrada
+     * @param idCiaEmpleado el idCia del empleado al que se le quiere activar la tarjeta
+     * @param userLoggedIn nombre del usuario que realiza la operación
+     * @param userLoggedIdCia idCia del usuario que realiza la operación
+     * @return objeto AcTarjetas de la nueva tarjeta creada
+     * @throws IntranetException cuando el empleado no se ha encontrado, cuando el empleado no tiene tarjeta permanente
+     *         registrada en la tabla EM_EMPLEADOS o cuando ya tiene una tarjeta registrada en AC_TARJETAS
+     */
+    public AcTarjetas registerPermanentCardForEmployee(Integer idCiaEmpleado, String userLoggedIn, int userLoggedIdCia)
+            throws IntranetException{
+        try{
+            //validación
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            if (empleado == null) {
+                throw new IntranetException(EMPLOYEE_NOT_FOUND);
+            }
+            if (empleado.getTarjeta() == null) {
+                throw new IntranetException(CARD_NULL);
+            }
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.getEmployeeCardById(idCiaEmpleado);
+            if (deleteTarjeta != null) {
+                throw new IntranetException(CARD_ALREADY_REGISTER_FOR_EMPLOYEE);
+            }
+            log.info("Registering permanent user card with id: {} for employee with code: {}",
+                    empleado.getTarjeta(), empleado.getIdCiaEmpleado());
+
+            AcTarjetas newTarjeta = new AcTarjetas();
+            newTarjeta.setTarjeta(empleado.getTarjeta());
+            newTarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            newTarjeta.setProcedencia(empleado.getOficina().getNombre());
+            newTarjeta.setTipoTarjeta("1");
+            newTarjeta.setIdCiaUsuarioAlta(userLoggedIdCia);
+
+            gestionTarjetasRepository.save(newTarjeta);
+            log.debug("[{}] Tarjeta permanente con id[{}] para el usuario con código [{}] se ha registrado", userLoggedIn,
+                    empleado.getTarjeta(), empleado.getIdCiaEmpleado());
+            return newTarjeta;
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+    /**
      * Método para eliminar las tarjetas de un usuario externo a partir de su código de usuario
      * @param idUsuario del usuario externo del que se quiere eliminar la tarjeta
      * @param userLoggedIn código del empleado que está realizando la operación
@@ -591,9 +637,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * Método para buscar y eliminar las tarjetas temporales que hayan caducado, tomando como referencia la fecha actual
      * Este método está pensado para ser utilizado desde un cron.
      * @param userLogged string con el nombre del usuario que realiza la operación
+     * @param userLoggedIdCia idCia del usuario que realiza la operación
      */
 
-    public void deleteExpiredTemporalCards(String userLogged){
+    public void deleteExpiredTemporalCards(String userLogged, int userLoggedIdCia){
 
         List<AcTarjetas> expiredCards = gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp();
         ResponseEntity<String> response;
@@ -614,7 +661,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             LocalDate fechaBajaCia = empleado.getFechaBajaCia().toLocalDate();
                             LocalDate currentDate = LocalDate.now();
 
-                            if ((fechaBajaCia.compareTo(currentDate) > 0)
+                            if ((fechaBajaCia.compareTo(currentDate) >= 0)
                                     && empleado.getTarjeta() != null) {
                                 shouldBeModified = true;
                             }
@@ -629,18 +676,19 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     //de eliminarla
                     response = this.modifyCardFromRaspBerry(
                             Integer.toString(expiredCard.getIdCiaEmpleado()),
-                            expiredCard.getTarjeta(), expiredCard.getProcedencia());
-                    //TODO hay que añadir el método para eliminar la tarjeta temporal del empleado y volver a habilitar su tarjeta permanente
-
+                            expiredCard.getTarjeta(), expiredCard.getProcedencia().toLowerCase());
                     if((response.getStatusCode().value()==400)){
                         log.info("ERROR when deleting the temporal card of the user with id: {}",
                                 expiredCard.getIdUsuario());
                         sendRRHHEmailErrorDeleteCard(expiredCard.getIdCiaEmpleado());
                     }
+                    deleteTarjeta(expiredCard.getIdCiaEmpleado(),userLogged);
+                    registerPermanentCardForEmployee(expiredCard.getIdCiaEmpleado(),userLogged,userLoggedIdCia);
+
                 }else {
                     response = this.deleteCardFromRaspBerry(
                             Integer.toString(expiredCard.getIdUsuario()),
-                            expiredCard.getTarjeta(), expiredCard.getProcedencia());
+                            expiredCard.getTarjeta(), expiredCard.getProcedencia().toLowerCase());
                     if (response.getStatusCode()==HttpStatus.OK){
                         this.deleteCardForExternalUser(expiredCard.getIdUsuario(),userLogged);
                     }
@@ -650,8 +698,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         sendRRHHEmailErrorDeleteCard(expiredCard.getIdUsuario());
                     }
                 }
-
-
             }catch (Exception e){
                 log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
                         e.getMessage());
