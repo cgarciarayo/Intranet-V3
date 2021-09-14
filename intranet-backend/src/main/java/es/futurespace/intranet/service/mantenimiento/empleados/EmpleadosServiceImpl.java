@@ -1,10 +1,12 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
+import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
+import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
@@ -43,12 +45,15 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     private  final EmpleadosPorManagerExcelView empleadosDeManagerExcelView;
 
+    private final GestionTarjetasRepository gestionTarjetasRepository;
+
     @Autowired
-    public EmpleadosServiceImpl (EmpleadosRepository empleadosRepository, RolesService rolesService,
-                                 EmpleadosPorManagerExcelView empleadosDeManagerExcelView){
+    public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService,
+                                EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasRepository gestionTarjetasRepository){
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
+        this.gestionTarjetasRepository = gestionTarjetasRepository;
     }
 
     /**
@@ -165,6 +170,26 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     empleado.setDiasVacacionesTotal(0);
                 }
                 empleadosRepository.save(empleado);
+
+                //Inserto un registro en la tabla de AC_TARJETAS
+                AcTarjetas tarjeta = new AcTarjetas();
+                if (empleado.getTarjeta() != null){
+                    tarjeta.setTarjeta(empleado.getTarjeta());
+                    if(empleado.getIdOficina()==1){
+                        tarjeta.setProcedencia("Madrid");
+                    }
+                    else {
+                        tarjeta.setProcedencia("Cuenca");
+                    }
+
+                    tarjeta.setIdCiaUsuarioAlta(userUidCia);
+                    tarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                    tarjeta.setTipoTarjeta("1");
+                    tarjeta.setFechaAltaTarjeta(empleado.getFechaAltaCia());
+                    tarjeta.setDescripcion(empleado.getNombre() +' '+ empleado.getPrimerApellido() +' '
+                            + empleado.getSegundoApellido());
+                    gestionTarjetasRepository.save(tarjeta);
+                }
 
                 log.info("Employee created");
             }
