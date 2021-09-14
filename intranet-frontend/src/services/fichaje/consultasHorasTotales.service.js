@@ -7,15 +7,16 @@ export const consultasHorasTotales = {
 
 function getAllHorasTotalesByIdList (listaIds, fechaInicio, fechaFin) {
     return AXIOS({
-        method: 'post',
-        url: '/api/fichajes/horasTotales',
+        method: 'get',
+        url: '/api/fichajes/horasTotales/',
         params: {
+            listaIds: listaIds,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin
         },
-        data: JSON.stringify(listaIds),
+        //data: JSON.stringify(listaIds),
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })

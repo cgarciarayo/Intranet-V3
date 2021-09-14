@@ -295,18 +295,18 @@ public class FichajesController {
 
     /********************FUNCIONES CONSULTAS DE HORAS TOTALES********************************/
     /**
-     * GET (POST para que funcione) /fichajes
-     * PARAMS: Fechas de inicio y fin del intervalo
-     * DATA: Lista de idCiaEmpleado de los empleados de los que coger horas totales
-     * RETURNS: Metodo que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
+     * GET /fichajes/ids
+     * PARAMS: Lista con los idCiaEmpleado de los empleados que va a cosultar las horas totales,fecha de inicio y fecha de fin del intervalo
+     * RETURNS: Método que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de horas totales
      * @param listaIds Lista de los ids de empleados de los que queremos saber sus horas totales
      * @param fechaInicio Fecha de inicio en formato de numero de milisegundos
      * @param fechaFin Fecha de fin en formato de milisegundos
      * @return Response con un error o con el mapa de los fichajes por empleado
      */
-    @PostMapping(value = "/fichajes/horasTotales",
+    @GetMapping(value = "/fichajes/horasTotales",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllHorasTotalesByIdCia(@RequestBody List<Integer> listaIds, @RequestParam Long fechaInicio, @RequestParam Long fechaFin){
+    public ResponseEntity<Map<Integer, List<AcFichajes>>> getAllHorasTotalesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
+                                                                                    @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin){
         String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -314,7 +314,7 @@ public class FichajesController {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             log.info("[{}] {} Consulta de los fichajes de empleado", userLogged, RequestMethod.GET);
-            return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(new Date(fechaInicio), new Date(fechaFin), listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
+            return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);
         }

@@ -387,7 +387,7 @@ export default {
      */
     searchHorasTotales(){
       if(this.$refs.form.validate()) {
-        consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds, Date.parse(this.fechaInicio + '-01'), Date.parse(this.fechaFin + '-01'))
+        consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-01')
             .then((response) => {
               this.empleadosFichajesMap = response.data
               this.employeesSelected = true
