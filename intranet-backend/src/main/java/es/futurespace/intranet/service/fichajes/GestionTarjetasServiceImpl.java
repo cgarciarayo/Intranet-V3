@@ -349,7 +349,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             Calendar calendarAlta = Calendar.getInstance();
             calendarAlta.set(auxFechaAlta.get(Calendar.YEAR), auxFechaAlta.get(Calendar.MONTH),
-                             auxFechaAlta.get(Calendar.DATE), calendarAlta.get(Calendar.HOUR),
+                             auxFechaAlta.get(Calendar.DATE), calendarAlta.get(Calendar.HOUR_OF_DAY),
                              calendarAlta.get(Calendar.MINUTE), calendarAlta.get(Calendar.SECOND));
 
             Date fechaAlta= calendarAlta.getTime();
@@ -361,7 +361,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 auxFechaBaja.setTime(acTarjetas.getFechaBajaTarjeta());
                 Calendar calendarBaja = Calendar.getInstance();
                 calendarBaja.set(auxFechaBaja.get(Calendar.YEAR), auxFechaBaja.get(Calendar.MONTH),
-                        auxFechaBaja.get(Calendar.DATE), calendarBaja.get(Calendar.HOUR),
+                        auxFechaBaja.get(Calendar.DATE), calendarBaja.get(Calendar.HOUR_OF_DAY),
                         calendarBaja.get(Calendar.MINUTE), calendarBaja.get(Calendar.SECOND));
 
                 Date fechaBaja = calendarBaja.getTime();
@@ -437,7 +437,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 auxFechaBaja.setTime(acTarjetas.getFechaBajaTarjeta());
                 Calendar calendarBaja = Calendar.getInstance();
                 calendarBaja.set(auxFechaBaja.get(Calendar.YEAR), auxFechaBaja.get(Calendar.MONTH),
-                                 auxFechaBaja.get(Calendar.DATE), calendarBaja.get(Calendar.HOUR),
+                                 auxFechaBaja.get(Calendar.DATE), calendarBaja.get(Calendar.HOUR_OF_DAY),
                                  calendarBaja.get(Calendar.MINUTE), calendarBaja.get(Calendar.SECOND));
 
                 Date fechaBaja = calendarBaja.getTime();

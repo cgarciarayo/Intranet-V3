@@ -312,7 +312,9 @@ public enum ErroresEnum {
     USER_NOT_FOUND("1821", "User not found"),
     ACCESS_CONTROL_FAILED_REQUEST("1822","The access control module {} has not completed the operation correctly"),
     CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823","This employee has a card assigned, delete its before give him another one"),
-    EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found");
+    EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found"),
+    INVALID_ID_EXTERNAL_USER_CARD("1825", "Invalid external user card id"),
+    EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists");
 
 
     private final String code;
