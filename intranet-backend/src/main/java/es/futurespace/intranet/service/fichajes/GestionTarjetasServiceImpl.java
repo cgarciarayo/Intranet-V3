@@ -551,6 +551,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             newTarjeta.setProcedencia(empleado.getOficina().getNombre());
             newTarjeta.setTipoTarjeta("1");
             newTarjeta.setIdCiaUsuarioAlta(userLoggedIdCia);
+            newTarjeta.setDescripcion(empleado.getNombre() + " " + empleado.getPrimerApellido() + " " +
+                    empleado.getSegundoApellido());
 
             gestionTarjetasRepository.save(newTarjeta);
             log.debug("[{}] Tarjeta permanente con id[{}] para el usuario con código [{}] se ha registrado", userLoggedIn,
@@ -701,7 +703,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         List<AcTarjetas> expiredCards = gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp();
         ResponseEntity<String> response;
-        EmEmpleados empleado;
+        EmEmpleados empleado = null;
+        AcTarjetas tarjetaRegistered;
+        String modulosErrorDelete = "";
 
         if (expiredCards.isEmpty()){
             log.info("There is not expired card to delete");
@@ -731,30 +735,79 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 if (shouldBeModified){
                     //Si es un empleado y tiene tarjeta permanente, lo que se hace es sustituir la tarjeta en lugar
                     //de eliminarla
-                    response = this.modifyCardFromRaspBerry(
-                            Integer.toString(expiredCard.getIdCiaEmpleado()),
-                            expiredCard.getTarjeta(), expiredCard.getProcedencia().toLowerCase());
-                    if((response.getStatusCode().value()==400)){
-                        log.info("ERROR when deleting the temporal card of the user with id: {}",
-                                expiredCard.getIdUsuario());
-                        sendRRHHEmailErrorDeleteCard(expiredCard.getIdCiaEmpleado());
-                    }
                     deleteCardForEmployee(expiredCard.getIdCiaEmpleado(),userLogged);
-                    registerPermanentCardForEmployee(expiredCard.getIdCiaEmpleado(),userLogged,userLoggedIdCia);
+                    //Se vuelve a activar la tarjeta permanente
+                    tarjetaRegistered = registerPermanentCardForEmployee(expiredCard.getIdCiaEmpleado(),userLogged,
+                            userLoggedIdCia);
+                    response = this.modifyCardFromRaspBerry(
+                            tarjetaRegistered.getIdCiaEmpleado().toString(),
+                            tarjetaRegistered.getTarjeta(), tarjetaRegistered.getProcedencia().toLowerCase());
+                    if((response.getStatusCode().value()==400)){
+                        log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
+                                expiredCard.getIdUsuario(), expiredCard.getProcedencia());
+                        modulosErrorDelete = modulosErrorDelete.concat(expiredCard.getProcedencia() + ",");
+
+                    }
+                    //Si tiene acceso al CPD o al almacén se eliminan de alli
+                    if (empleado.isAccesoAlmacen()){
+                        response = this.modifyCardFromRaspBerry(
+                                tarjetaRegistered.getIdCiaEmpleado().toString(),
+                                tarjetaRegistered.getTarjeta(), ALMACEN);
+                        if((response.getStatusCode().value()==400)){
+                            log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
+                                    expiredCard.getIdUsuario(), ALMACEN);
+                            modulosErrorDelete = modulosErrorDelete.concat(ALMACEN + ",");
+                        }
+                    }
+                    if (empleado.isAccesoCPD()){
+                        response = this.modifyCardFromRaspBerry(
+                                tarjetaRegistered.getIdCiaEmpleado().toString(),
+                                tarjetaRegistered.getTarjeta(), CPD);
+                        if((response.getStatusCode().value()==400)){
+                            log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
+                                    expiredCard.getIdUsuario(), CPD);
+                            modulosErrorDelete = modulosErrorDelete.concat(CPD + ",");
+                        }
+                    }
 
                 }else {
                     response = this.deleteCardFromRaspBerry(
                             Integer.toString(expiredCard.getIdUsuario()),
                             expiredCard.getTarjeta(), expiredCard.getProcedencia().toLowerCase());
-                    if (response.getStatusCode()==HttpStatus.OK){
-                        this.deleteCardForExternalUser(expiredCard.getIdUsuario(),userLogged);
-                    }
                     if((response.getStatusCode().value()==400)){
-                        log.info("ERROR when deleting the temporal card of the user with id: {}",
-                                expiredCard.getIdUsuario());
-                        sendRRHHEmailErrorDeleteCard(expiredCard.getIdUsuario());
+                        log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
+                        expiredCard.getIdUsuario(), expiredCard.getProcedencia());
+                        modulosErrorDelete = modulosErrorDelete.concat(expiredCard.getProcedencia() + ",");
                     }
+                    //Si tiene acceso al CPD o al almacén se eliminan de alli
+                    if(empleado!=null){
+                        if (empleado.isAccesoAlmacen()){
+                            response = this.deleteCardFromRaspBerry(
+                                    Integer.toString(expiredCard.getIdCiaEmpleado()),
+                                    expiredCard.getTarjeta(), ALMACEN);
+                            if((response.getStatusCode().value()==400)){
+                                log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
+                                        expiredCard.getIdUsuario(), ALMACEN);
+                                modulosErrorDelete = modulosErrorDelete.concat(ALMACEN + ",");
+                            }
+                        }
+                        if (empleado.isAccesoCPD()){
+                            response = this.deleteCardFromRaspBerry(
+                                    Integer.toString(expiredCard.getIdCiaEmpleado()),
+                                    expiredCard.getTarjeta(), CPD);
+                            if((response.getStatusCode().value()==400)){
+                                log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
+                                        expiredCard.getIdUsuario(), CPD);
+                                modulosErrorDelete = modulosErrorDelete.concat(CPD + ",");
+                            }
+                        }
+                    }
+                    this.deleteCardForExternalUser(expiredCard.getIdUsuario(),userLogged);
                 }
+                if(modulosErrorDelete.length()>0){
+                    sendRRHHEmailErrorDeleteCard(expiredCard.getIdCiaEmpleado(),modulosErrorDelete);
+                }
+                modulosErrorDelete="";
             }catch (Exception e){
                 log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
                         e.getMessage());
@@ -767,11 +820,12 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * Método para enviar un correo a RRHH cuando ha habido un error al eliminar una tarjeta
      * @param idCiaUsuario id cia del usuario al que pertenece la tarjeta en cuestión
      */
-    private void sendRRHHEmailErrorDeleteCard(int idCiaUsuario){
+    private void sendRRHHEmailErrorDeleteCard(int idCiaUsuario, String moduloAcceso){
         try {
             mailSender.send(env.getProperty("mail.rrhh"), "",
                     "Tarjetas de Visita: ERROR al Borrar",
-                    "No se ha podido borrar la Tarjeta de Visita Temporal del usuario con código: "+ idCiaUsuario);
+                    "No se ha podido borrar la Tarjeta de Visita Temporal del usuario con código: ["+ idCiaUsuario+
+                    "] en el modulo de control de acceso de [" + moduloAcceso + "].");
             log.info("Enviando el email a rrhh sobre las tarjetas de visita temporales que no se han podido borrar");
         } catch (Exception e) {
             log.info("Error al enviar el email a rrhh en GestionTarjetasResource.java: {}", e.getMessage());

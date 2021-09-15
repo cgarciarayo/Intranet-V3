@@ -565,23 +565,15 @@ public class FichajesCron {
      * Si la tarjeta temporal es de un empleado que sigue dado de alta y tiene una tarjeta permanente asignada, se
      * sustituye la tarjeta temporal por su tarjeta permanente
      */
-    //TODO IMPORTANTE: esté metodo esta actualmente con un get mapping para poder hacer debug, una vez terminado se debe quitar y configurar el cron
-    @GetMapping(value = "/deleteTemporalCards")
-    public ResponseEntity<String> deleteExpiredTemporalCards(){
-        String FINALLY_RESPONSE = "[{}] Response {}";
+    @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasTemporales}")
+    public void deleteExpiredTemporalCards(){
         log.info("Started cron for delete expired temporal cards");
-        HttpStatus httpStatus = HttpStatus.OK;
         try{
             gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
-            return new ResponseEntity<>(httpStatus);
         }catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
         }
-        finally {
-            log.info(FINALLY_RESPONSE, 0, httpStatus);
-        }
-
     }
 
     /**
@@ -596,7 +588,5 @@ public class FichajesCron {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
         }
-
     }
-
 }
