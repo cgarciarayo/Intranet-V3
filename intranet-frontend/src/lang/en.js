@@ -3,6 +3,8 @@ const messages = {
     // ====== LABELS ======
     lAbbreviature: 'Abbreviature',
     lAddress:'Address',
+    lAccessCPD:'Access to CPD',
+    lAccessAlmacen:'Access to warehouse',
     lActions: 'Actions',
     lActivity: 'Activity',
     lAlarmType: 'Alarm Type',
@@ -230,6 +232,8 @@ const messages = {
     lWorkingScheduleIntensive: 'Intensive Working Schedule',
     lWorkingScheduleReduced: 'Reduced Working Schedule',
     // ====== TITLES ======
+    tAccessCPDOnlyMadrid:'Access to the DPC is only available for the Madrid office',
+    tAccessAlmacenOnlyMadrid:'Access to the warehouse is only available for the Madrid office',
     tActualBankAccount: '',
     tAssignEU: 'Assign Execution Units',
     tAssignEmployees: 'Assign Employees',

@@ -250,8 +250,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
                 Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
                 Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
+                boolean accesoCPD = empleado.isAccesoCPD();
+                boolean accesoAlmacen = empleado.isAccesoAlmacen();
 
-                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, horasSemanales, fechaAltaCia,
+                empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen,
+                        horasSemanales, fechaAltaCia,
                         fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina,
                         excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan,
                         diasVacacionesPresente, diasVacacionesFuturo, userUidCia);

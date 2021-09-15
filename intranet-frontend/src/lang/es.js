@@ -12,6 +12,8 @@ const messages = {
     // ====== LABELS ======
     lAbbreviature: 'Abreviatura',
     lAddress:'Dirección',
+    lAccessCPD:'Acceso al CPD',
+    lAccessAlmacen:'Acceso al almacén',
     lActions: 'Acciones',
     lActivity: 'Actividad',
     lAlarmType: 'Tipo de Alarma',
@@ -244,6 +246,8 @@ const messages = {
     lWorkingScheduleIntensive: 'Jornada Intensiva',
     lWorkingScheduleReduced: 'Jornada Reducida',
     // ====== TITLES ======
+    tAccessCPDOnlyMadrid:'El acceso al CPD solo está disponible para la oficina de Madrid',
+    tAccessAlmacenOnlyMadrid:'El acceso al almacen solo está disponible para la oficina de Madrid',
     tActualBankAccount: 'Cuenta Bancaria Actual',
     tAssignEmployees: 'Asignar Empleados',
     tAssignEU: 'Asignar Unidades de Ejecución',

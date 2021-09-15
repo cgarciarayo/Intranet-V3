@@ -116,6 +116,8 @@ function newEmployee (empleado) {
     data: JSON.stringify({
       idCiaEmpleado: empleado.idCiaEmpleado,
       tarjeta: empleado.tarjeta,
+      accesoCPD: empleado.accesoCPD,
+      accesoAlmacen: empleado.accesoAlmacen,
       horasSemanales: empleado.horasSemanales,
       fechaAltaCia: empleado.fechaAltaCia,
       fechaBajaCia: empleado.fechaBajaCia,
@@ -146,6 +148,8 @@ function updateEmployee (empleado) {
     data: JSON.stringify({
       idCiaEmpleado: empleado.idCiaEmpleado,
       tarjeta: empleado.tarjeta,
+      accesoCPD: empleado.accesoCPD,
+      accesoAlmacen: empleado.accesoAlmacen,
       horasSemanales: empleado.horasSemanales,
       fechaAltaCia: empleado.fechaAltaCia,
       fechaBajaCia: empleado.fechaBajaCia,

@@ -67,7 +67,7 @@
                     <v-container class="mx-3">
 
                       <v-row>
-                      <v-col cols="auto">
+                      <v-col>
                         <v-text-field
                             v-model="editedItem.idCiaEmpleado"
                             :rules="[rules.required, rules.noNegativeValue]"
@@ -79,15 +79,7 @@
                         ></v-text-field>
                       </v-col>
 
-                      <v-col cols="auto" class="">
-                        <v-text-field
-                            v-model="editedItem.tarjeta"
-                            :label="$t('lCard')"
-                            append-icon="mdi-smart-card-outline"
-                        ></v-text-field>
-                      </v-col>
-
-                      <v-col cols="auto" class="">
+                      <v-col class="">
                         <v-text-field
                             v-model="editedItem.horasSemanales"
                             :rules="[rules.required, rules.noNegativeValue]"
@@ -98,7 +90,7 @@
                         ></v-text-field>
                       </v-col>
 
-                      <v-col cols="auto" class="">
+                      <v-col class="">
                         <v-text-field
                             v-model="editedItem.fechaAltaCia"
                             :rules="[rules.required]"
@@ -109,7 +101,7 @@
                         </v-text-field>
                       </v-col>
 
-                      <v-col cols="auto" class="">
+                      <v-col class="">
                         <v-text-field
                             v-model="editedItem.fechaBajaCia"
                             :label="$t('lEmployeeLeavingDate')"
@@ -118,7 +110,9 @@
                         >
                         </v-text-field>
                       </v-col>
+
                     </v-row>
+
                     <v-row>
                       <v-col>
                         <v-text-field
@@ -183,9 +177,57 @@
                             :placeholder="$t('lRequiredPlaceholder')"
                             :rules="[rules.required]"
                             append-icon="mdi-office-building-marker-outline"
+                            @change="onChangeOffice()"
                         ></v-select>
                       </v-col>
                     </v-row>
+
+                    <v-row>
+                      <v-col cols="4" >
+                        <v-text-field
+                            v-model="editedItem.tarjeta"
+                            :label="$t('lCard')"
+                            append-icon="mdi-smart-card-outline"
+                        ></v-text-field>
+                      </v-col>
+                      <v-col>
+                        <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                          <template v-slot:activator="{ on }">
+                            <div v-on="on"
+                                 align="center">
+                              <v-checkbox
+                                  v-model="editedItem.accesoCPD"
+                                  :label="$t('lAccessCPD')"
+                                  append-icon="mdi-server-security"
+                                  :disabled="checksCPDAlmacenDisabled"
+                                  style="width: fit-content"
+                              >
+                              </v-checkbox>
+                            </div>
+                          </template>
+                          <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
+                        </v-tooltip>
+                      </v-col>
+                      <v-col>
+                        <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                          <template v-slot:activator="{ on }">
+                            <div v-on="on"
+                                 align="center">
+                              <v-checkbox
+                                  v-model="editedItem.accesoAlmacen"
+                                  :label="$t('lAccessAlmacen')"
+                                  append-icon="mdi-warehouse"
+                                  :disabled="checksCPDAlmacenDisabled"
+                                  style="width: fit-content"
+                              >
+                              </v-checkbox>
+                            </div>
+                          </template>
+                          <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
+                        </v-tooltip>
+                      </v-col>
+                    </v-row>
+
                     <v-row>
                       <v-col cols="4">
                         <v-text-field
@@ -196,30 +238,34 @@
                         ></v-text-field>
                       </v-col>
 
-                        <v-tooltip top>
-                          <template v-slot:activator="{ on, attrs }">
-                            <v-icon
-                                v-bind="attrs"
-                                v-on="on"
-                                type="button"
-                                v-clipboard:copy="decryptedActualBankAccountSliced"
-                                v-clipboard:success="onCopy"
-                                v-clipboard:error="onError"
-                                :disabled="bankAccountNumberIsEmpty"
-                            >mdi-content-copy</v-icon>
-                          </template>
-                          <span>{{ $t('ttCopyBankAccountNumber') }}</span>
-                        </v-tooltip>
+                      <v-tooltip top>
+                        <template v-slot:activator="{ on, attrs }">
+                          <v-icon
+                              v-bind="attrs"
+                              v-on="on"
+                              type="button"
+                              v-clipboard:copy="decryptedActualBankAccountSliced"
+                              v-clipboard:success="onCopy"
+                              v-clipboard:error="onError"
+                              :disabled="bankAccountNumberIsEmpty"
+                          >mdi-content-copy</v-icon>
+                        </template>
+                        <span>{{ $t('ttCopyBankAccountNumber') }}</span>
+                      </v-tooltip>
 
-                      <v-col cols="auto" class="ml-5">
-                        <v-checkbox
-                            v-model="editedItem.excluidoNotificaciones"
-                            :label="$t('lExcludeNotifications')"
-                            append-icon="mdi-bell-remove-outline"
-                        >
-                        </v-checkbox>
-                      </v-col>
                       <v-spacer></v-spacer>
+                      <v-col cols="4">
+                        <div align="center">
+                          <v-checkbox
+                              v-model="editedItem.excluidoNotificaciones"
+                              :label="$t('lExcludeNotifications')"
+                              append-icon="mdi-bell-remove-outline"
+                              style="width: fit-content"
+                              align="center"
+                          >
+                          </v-checkbox>
+                        </div>
+                      </v-col>
                     </v-row>
                     <v-divider class="my-3"></v-divider>
                     <v-row>
@@ -373,6 +419,7 @@ export default {
       positions: [],
       rules: validations,
       search: '',
+      checksCPDAlmacenDisabled: true,
     }
   },
   computed: {
@@ -430,9 +477,9 @@ export default {
       let year = date.getFullYear()
       let pastYear = year-1
       let nextYear = year+1
-      this.holidaysDaysTitle = this.$t('lPendingDays')+year
-      this.pastHolidaysDaysTitle = this.$t('lPendingDays')+pastYear
-      this.futureHolidaysDaysTitle = this.$t('lPendingDays')+nextYear
+      this.holidaysDaysTitle = this.$t('lPendingDays')+' '+year
+      this.pastHolidaysDaysTitle = this.$t('lPendingDays')+ ' ' +pastYear
+      this.futureHolidaysDaysTitle = this.$t('lPendingDays')+ ' '+ nextYear
     },
     onCopy: function (e) {
       alert('Número de cuenta copiado: ' + e.text)
@@ -467,6 +514,7 @@ export default {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialog = true
+      this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
     },
     newEmployee (editedItem) {
       empleadosService.newEmployee(editedItem)
@@ -494,6 +542,9 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    onChangeOffice(){
+      this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
+    }
   },
   mounted () {
     this.getEmployees(this.filterActive)

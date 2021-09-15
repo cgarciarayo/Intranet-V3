@@ -71,6 +71,12 @@ public class EmEmpleados implements Serializable {
 	@Column(name = "tarjeta")
 	private String tarjeta;
 
+	@Column(name = "accesoCPD")
+	private boolean accesoCPD;
+
+	@Column(name = "accesoAlmacen")
+	private boolean accesoAlmacen;
+
 	@Column(name = "excluidoNotificaciones")
 	private boolean excluidoNotificaciones;
 
@@ -278,6 +284,22 @@ public class EmEmpleados implements Serializable {
 
 	public void setTarjeta(String tarjeta) {
 		this.tarjeta = tarjeta;
+	}
+
+	public boolean isAccesoCPD() {
+		return accesoCPD;
+	}
+
+	public void setAccesoCPD(boolean accesoCPD) {
+		this.accesoCPD = accesoCPD;
+	}
+
+	public boolean isAccesoAlmacen() {
+		return accesoAlmacen;
+	}
+
+	public void setAccesoAlmacen(boolean accesoAlmacen) {
+		this.accesoAlmacen = accesoAlmacen;
 	}
 
 	public boolean isExcluidoNotificaciones() {

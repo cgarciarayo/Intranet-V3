@@ -29,8 +29,7 @@
               <v-btn
                   right
                   hide-details
-                  color="#026fc1"
-                  class="white--text"
+                  color="primary"
                   v-bind="attrs"
                   @click="editedIndex = -1;plantillaEvent = ''; plantillaPeriodic = ''; clearValidations(); dialogAdd = true; "
               >{{ $t('bAdd') }}
@@ -74,7 +73,8 @@
                   <v-card-title>
                     <span class="headline">{{ $t('tNewPeriodicAlarm') }}</span></v-card-title>
                   <v-card-text>
-                    <v-container>
+                    <v-layout style="height: 60vh" class="mx-3"> <!--vh is equivalent to %-->
+                      <v-container class="mx-3">
                       <v-row justify="space-between">
                         <!-- Cuadro de texto de nombre-->
                         <!-- En caso de que sea periodica-->
@@ -269,6 +269,7 @@
                         </v-col>
                       </v-row>
                     </v-container>
+                    </v-layout>
                   </v-card-text>
                   <v-card-actions
                       style="padding-bottom: 25px; padding-right: 28px;">
@@ -280,6 +281,7 @@
                       {{ $t('bCancel') }}
                     </v-btn>
                     <v-btn color="primary" @click=" editedAlarm.plantilla = plantillaPeriodic; editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -371,6 +373,7 @@
                           {{ $t('bCancel') }}
                         </v-btn>
                         <v-btn color="primary" @click="editedAlarm.plantilla = plantillaEvent; editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                        <v-spacer></v-spacer>
                       </v-card-actions>
                     </v-card>
                   </v-form>
@@ -385,7 +388,8 @@
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
                   <v-card-text>
-                    <v-container>
+                    <v-layout style="height: 70vh" class="mx-3"> <!--vh is equivalent to %-->
+                      <v-container class="mx-3">
                       <v-row justify="space-between">
                         <!-- Cuadro de texto de nombre -->
                         <v-col
@@ -453,6 +457,7 @@
                         </v-col>
                       </v-row>
                     </v-container>
+                    </v-layout>
                   </v-card-text>
                   <v-card-actions
                       style="padding-bottom: 25px; padding-right: 28px;">
@@ -465,6 +470,7 @@
                       {{ $t('bCancel') }}
                     </v-btn>
                     <v-btn color="primary" @click="editedAlarm.plantilla = plantillaEventEdit; editItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -476,7 +482,8 @@
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
                   <v-card-text>
-                    <v-container>
+                    <v-layout style="height: 70vh" class="mx-3"> <!--vh is equivalent to %-->
+                      <v-container class="mx-3">
                       <v-row justify="space-between">
                         <!-- Cuadro de texto de nombre-->
                         <!-- En caso de que sea periodica-->
@@ -671,6 +678,7 @@
                         </v-col>
                       </v-row>
                     </v-container>
+                    </v-layout>
                   </v-card-text>
                   <v-card-actions
                       style="padding-bottom: 25px; padding-right: 28px;">
@@ -685,6 +693,7 @@
                     <v-btn color="primary" class="white--text" @click="
                     editedAlarm.plantilla = plantillaPeriodicEdit
                     editItemConfirm()">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -1158,9 +1167,14 @@ export default {
   padding-top: 12px;
 }
 
+.mx-3{
+  overflow-x: hidden;
+}
+
 @media  only screen and (min-width: 580px) and (max-width: 1527px) {
   .switch-estado{
     display: none;
   }
 }
 </style>
+
