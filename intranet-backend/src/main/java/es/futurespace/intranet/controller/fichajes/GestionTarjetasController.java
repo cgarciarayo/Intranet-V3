@@ -97,6 +97,14 @@ public class GestionTarjetasController {
 
     }
 
+    /**
+     * POST  /tarjetasTemporalesEmpleados: Crea una nueva tarjeta temporal para empleados
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con tarjeta temporal para empleado creada,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la tarjeta temporal para empleado
+     */
    @PostMapping(value = "/tarjetasTemporalesEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createTemporaryEmployeeCard (@RequestBody AcTarjetas acTarjetas){
         HttpStatus httpStatus= HttpStatus.OK;
@@ -131,6 +139,15 @@ public class GestionTarjetasController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
+    /**
+     * POST  /tarjetasInvitados: Crea una nueva tarjeta para usuarios externos
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con tarjeta invitado para usuarios externos creada,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la tarjeta para usuarios externos
+     */
     @PostMapping(value = "/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createExternalUserCard(@RequestBody AcTarjetas acTarjetas){
         HttpStatus httpStatus= HttpStatus.OK;
@@ -166,6 +183,14 @@ public class GestionTarjetasController {
         }
     }
 
+    /**
+     * PUT  /tarjetasInvitados: Modifica una tarjeta para usuarios externos
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con tarjeta invitado para usuarios externos modificada,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
+     */
     @PutMapping(value = "/tarjetasInvitados",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> updateExternalUserCard(@RequestBody AcTarjetas acTarjetas) {

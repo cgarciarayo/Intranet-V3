@@ -862,8 +862,7 @@ export default {
           })
     },
 
-    updateGuestCards()
-      {
+    updateGuestCards(){
         gestionTarjetasService.updateGuestCard(this.editedItem)
             .then(() => {
               this.getGuestCards()

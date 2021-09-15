@@ -36,6 +36,7 @@ import java.security.Key;
 import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -323,19 +324,48 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         return tarjetasInvitados;
     }
 
-
+    /**
+     * Método para dar de alta tarjetas de usuarios externos
+     * @param acTarjetas Objeto tarjeta que va a ser almacenado
+     * @return AcTarjetas Objeto tarjeta que se ha dado de alta
+     */
     public AcTarjetas createExternalUserCard (AcTarjetas acTarjetas) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createExternalCard", userLoggedIn);
 
         try {
-            // Seteamos el usuario de alta y guardamos
+
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
                 acTarjetas.setTipoTarjeta("0");
             }
             else{
                 acTarjetas.setTipoTarjeta("1");
+            }
+
+            //Añade la hora, los minutos y los segundo a la fecha de alta
+            Calendar auxFechaAlta = Calendar.getInstance();
+            auxFechaAlta.setTime( acTarjetas.getFechaAltaTarjeta());
+
+            Calendar calendarAlta = Calendar.getInstance();
+            calendarAlta.set(auxFechaAlta.get(Calendar.YEAR), auxFechaAlta.get(Calendar.MONTH),
+                             auxFechaAlta.get(Calendar.DATE), calendarAlta.get(Calendar.HOUR),
+                             calendarAlta.get(Calendar.MINUTE), calendarAlta.get(Calendar.SECOND));
+
+            Date fechaAlta= calendarAlta.getTime();
+            acTarjetas.setFechaAltaTarjeta(fechaAlta);
+
+            //Añade la hora, los minutos y los segundo a la fecha de baja
+            if(acTarjetas.getFechaBajaTarjeta() != null) {
+                Calendar auxFechaBaja = Calendar.getInstance();
+                auxFechaBaja.setTime(acTarjetas.getFechaBajaTarjeta());
+                Calendar calendarBaja = Calendar.getInstance();
+                calendarBaja.set(auxFechaBaja.get(Calendar.YEAR), auxFechaBaja.get(Calendar.MONTH),
+                        auxFechaBaja.get(Calendar.DATE), calendarBaja.get(Calendar.HOUR),
+                        calendarBaja.get(Calendar.MINUTE), calendarBaja.get(Calendar.SECOND));
+
+                Date fechaBaja = calendarBaja.getTime();
+                acTarjetas.setFechaBajaTarjeta(fechaBaja);
             }
             acTarjetas.setIdCiaEmpleado(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -350,13 +380,26 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
     }
+
+    /**
+     * Método para dar de alta tarjetas temporales a empleados
+     * @param acTarjetas Objeto tarjeta que va a ser almacenado
+     * @return AcTarjetas Objeto tarjeta que se ha dado de alta
+     */
     public AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createTemporaryEmployeeCard", userLoggedIn);
 
         try {
+
+            //Setea la fecha de baja al dia siguiente a las 6:00 AM
+            Calendar f =Calendar.getInstance();
+            f.set(f.get(Calendar.YEAR), f.get(Calendar.MONTH), f.get(Calendar.DAY_OF_MONTH) + 1,6,0, 0);
+            Date date = f.getTime();
+
             acTarjetas.setFechaAltaTarjeta(new Date());
+            acTarjetas.setFechaBajaTarjeta(date);
             acTarjetas.setTipoTarjeta("0");
             acTarjetas.setIdUsuario(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -372,6 +415,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     }
 
+    /**
+     * Método para modificar las tarjetas de usuarios externos
+     * @param acTarjetas Objeto tarjeta que va a ser modificado
+     * @return AcTarjetas Objeto tarjeta que se ha modificado
+     */
     @Override
     public AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -383,6 +431,18 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 acTarjetas.setTipoTarjeta("1");
             }
 
+            //Añade la hora, los minutos y los segundo a la fecha de baja
+            if(acTarjetas.getFechaBajaTarjeta() != null) {
+                Calendar auxFechaBaja = Calendar.getInstance();
+                auxFechaBaja.setTime(acTarjetas.getFechaBajaTarjeta());
+                Calendar calendarBaja = Calendar.getInstance();
+                calendarBaja.set(auxFechaBaja.get(Calendar.YEAR), auxFechaBaja.get(Calendar.MONTH),
+                                 auxFechaBaja.get(Calendar.DATE), calendarBaja.get(Calendar.HOUR),
+                                 calendarBaja.get(Calendar.MINUTE), calendarBaja.get(Calendar.SECOND));
+
+                Date fechaBaja = calendarBaja.getTime();
+                acTarjetas.setFechaBajaTarjeta(fechaBaja);
+            }
             gestionTarjetasRepository.updateExternalUserCard(
                     acTarjetas.getIdUsuario(),
                     acTarjetas.getTipoTarjeta(),
@@ -405,7 +465,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
     /**
-     * étodo que eliminaa la tarjeta de un empleado a partir de su idCia
+     * Método que eliminaa la tarjeta de un empleado a partir de su idCia
      * @param idCiaEmpleado idCia del empleado al que pertenece la tarjeta que se va a dar de baja
      * @param userLoggedIn string con el nombre del usuario que realiza la operación
      * @return devuelve el objeto con la tarjeta que se va a eliminar
