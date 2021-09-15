@@ -726,6 +726,7 @@ export default {
       if(date <= new Date()){
         element.parentElement.className = 'day disabled'
         element.parentElement.style.backgroundColor = 'inherit'
+        element.parentElement.color = 'inherit'
       }
     }
   },
