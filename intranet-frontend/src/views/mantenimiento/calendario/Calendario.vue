@@ -170,7 +170,7 @@
                           return-object
                           required
                           prepend-icon="mdi-calendar"
-                          @change.capture="changeTypeOfDay"
+                          @change="changeTypeOfDay"
                       >
                       </v-select>
                     </v-form>
@@ -233,7 +233,7 @@
                       {{ $t('bCancel') }}
                     </v-btn>
                     <v-btn
-                        v-show="selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad"
+                        v-show="selectedTypeOfDay.currentValue && selectedTypeOfDay.currentValue.idNombre !== typesOfDay.fechaCaducidad.idNombre"
                         class="ma-5"
                         color="error"
                         @click="validateDeleteCalendar"
@@ -480,9 +480,19 @@ export default {
 
     },
     validateDeleteCalendar(){
-      if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0) return
-
-      this.deleteCalendar(this.selectedCalendarItemsList)
+      if(this.selectedCalendarItemsList.length !== 0){
+        mostrarSolicitudConfirmarOperacion(
+            'question',
+            this.$t('tDeleteItem'),
+            this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
+            this.$t('bCancel').toUpperCase(),
+            this.$t('bAccept').toUpperCase())
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.deleteCalendar(this.selectedCalendarItemsList)
+              }
+            })
+      }
     },
     validateSaveCalendar(){
       if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
@@ -652,26 +662,16 @@ export default {
 
     },
     deleteCalendar(calendarItemsList){
-      mostrarSolicitudConfirmarOperacion(
-          'question',
-          this.$t('tDeleteItem'),
-          this.$t('lDeleteCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
-          this.$t('bCancel').toUpperCase(),
-          this.$t('bAccept').toUpperCase())
-          .then((result) => {
-            if (result.isConfirmed) {
-              calendarioService.deleteCalendar(calendarItemsList)
-                  .then(() => {
-                    gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-                    this.cancelCalendar()
-                    this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-                  })
-                  .catch((error) => {
-                    gestionarErrores(error,'error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-                    this.cancelCalendar()
-                    this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
-                  })
-            }
+      calendarioService.deleteCalendar(calendarItemsList)
+          .then(() => {
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.cancelCalendar()
+            this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.cancelCalendar()
+            this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           })
     },
     isWorkdayHoursModified(){

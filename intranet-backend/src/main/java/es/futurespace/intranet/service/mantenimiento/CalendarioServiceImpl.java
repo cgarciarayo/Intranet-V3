@@ -555,7 +555,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      *
      * @param calendarioItem objeto CaCalendario a validar
      * @param userLoggedIn usuario que llama al método
-     * @throws IntranetException NULL_ENTITY, INVALID_WORKDAY_TYPE, INVALID_DAY_TYPE
+     * @throws IntranetException INVALID_CALENDAR_ITEM
      */
     private void validateCalendarItem(CaCalendarios calendarioItem, String userLoggedIn) throws IntranetException {
         CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
@@ -602,8 +602,8 @@ public class CalendarioServiceImpl implements CalendarioService{
      *  - En caso de diferir con los diasVacaciones ya guardados, el periodoAplicacion debe ser mayor que el año actual
      * fechaCaducidad:
      *  - Debe ser posterior a la fecha actual
-     *  - En caso de existir fechaCaducidad ya guardada para el periodoAplicacion. La fecha actual debe ser anterior a
-     *      la fechaCadudicad ya guardada
+     *  - En caso de existir fechaCaducidad ya guardada para el periodoAplicacion. Esta no debe ser anterior a la fecha
+     *      actual
      * @param datosVacacionesNew Objeto con datos de vacaciones nuevos o actualizados
      * @param userLoggedIn Usuario que invoca el método
      * @throws IntranetException NULL_ENTITY, INVALID_EXPIRATION_DATE, INVALID_VACATION_DAYS, OUT_OF_DATE_OPERATION
@@ -655,7 +655,7 @@ public class CalendarioServiceImpl implements CalendarioService{
     }
 
     /**
-     * Comprueba que tipoJornada sea valido:
+     * Comprueba que tipoJornada sea valido para su guardado/actualización:
      *  - No debe ser nulo
      *  - Debe tener un nombre valido
      *  - Debe tener un numero de horas valido (0-24)
@@ -735,8 +735,7 @@ public class CalendarioServiceImpl implements CalendarioService{
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);
         }
-        if (!ID_OFICINA_MADRID.equals(idOficina)
-                && !ID_OFICINA_CUENCA.equals(idOficina)){
+        if (!ID_OFICINA_MADRID.equals(idOficina) && !ID_OFICINA_CUENCA.equals(idOficina)){
             log.error("[{}] Office id not found. Throwing {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);
