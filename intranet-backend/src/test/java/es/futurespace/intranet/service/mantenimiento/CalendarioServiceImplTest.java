@@ -1834,28 +1834,6 @@ public class CalendarioServiceImplTest {
         }
     }
 
-    @Test
-    public void givenInvalidDatesWhenGettingWorkdaysBetweenThemThenThrowException() {
-        //Given
-        Date fechaInicio = datesMap.get(2).get(DayOfWeek.MONDAY);
-        Date fechaFin = datesMap.get(5).get(DayOfWeek.WEDNESDAY);
-
-        //When
-        Exception exception = null;
-        try {
-            calendarioService.getWorkdaysBetweenDates(fechaFin,fechaInicio,ID_OFICINA_MADRID);
-        }
-        catch (Exception e){
-            exception = e;
-            e.printStackTrace();
-        }
-        finally {
-            //Then
-            Assert.assertNotNull(exception);
-            Assert.assertEquals(IntranetException.class, exception.getClass());
-        }
-    }
-
     /**
      *      L       M       X       J       V       S       D
      * S1   []      []      []      []      []

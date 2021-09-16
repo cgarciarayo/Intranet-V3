@@ -443,7 +443,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @param fechaFin fecha donde termina de contar los dias (puede ser o no ser jornada)
      * @param idOficina id de la oficia en la que buscar las jornadas
      * @return List<LocalDate> lista de fechas que son jornada y están entre fechaInicio y fechaFin
-     * @throws IntranetException INVALID_DATES, INVALID_ID_OFFICE
+     * @throws IntranetException INVALID_ID_OFFICE
      */
     @Override
     public List<java.sql.Date> getWorkdaysBetweenDates(Date fechaInicio, Date fechaFin, Integer idOficina) throws IntranetException {
@@ -454,7 +454,6 @@ public class CalendarioServiceImpl implements CalendarioService{
             log.info("[{}] Getting workdays between {} and {}", userLoggedIn, fechaInicio, fechaFin);
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             validateIdOffice(idOficina, userLoggedIn);
-            validateDates(fechaInicio, fechaFin, userLoggedIn);
             List<CaCalendarios> calendarioList = calendarioCache.findCalendarByOfficeAndYear(idOficina, fechaInicio.toLocalDate().getYear()) ;
 
             LocalDate fechaPuntero = fechaInicio.toLocalDate();

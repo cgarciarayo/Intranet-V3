@@ -4,7 +4,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
-import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
@@ -13,7 +12,6 @@ import es.futurespace.intranet.utils.logging.Utilities;
 
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -37,24 +35,23 @@ class VacacionesCron {
     private static final String USER_LOGGED = "FUTURE SPACE";
     private static final Integer USER_UIDCIA = 0;
 
-    @Qualifier("smtpMailSender")
-    @Autowired
-    private MailSender mailSender;
+    private final MailSender mailSender;
+    private final Environment env;
+    private final CalendarioService calendarioService;
+    private final EmpleadosRepository empleadosRepository;
+    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
+    private final VacacionesService vacacionesService;
 
-    @Autowired
-    private Environment env;
-
-    @Autowired
-    private CalendarioService calendarioService;
-
-    @Autowired
-    private EmpleadosRepository empleadosRepository;
-
-    @Autowired
-    private SolicitudesVacacionesRepository solicitudesVacacionesRepository;
-
-    @Autowired
-    private VacacionesService vacacionesService;
+    public VacacionesCron(@Qualifier("smtpMailSender") MailSender mailSender, Environment env,
+                          CalendarioService calendarioService, EmpleadosRepository empleadosRepository,
+                          SolicitudesVacacionesRepository solicitudesVacacionesRepository, VacacionesService vacacionesService){
+        this.mailSender = mailSender;
+        this.env = env;
+        this.calendarioService = calendarioService;
+        this.empleadosRepository = empleadosRepository;
+        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
+        this.vacacionesService = vacacionesService;
+    }
 
     /**
      * Establece el contador de diasVacacionesPasado = 0 a todos aquellos empleados cuyos dias de vacaciones a pasado
@@ -80,9 +77,9 @@ class VacacionesCron {
     }
 
     /**
-     * Envia correo de recordatorio de validacion de vacaciones a los validadores que esten pendiente de validar la solicitud
-     * Las solicitudes que se recuerdan para validar son aquellas cuyos dias de vacaciones comienzan 10 dias despues
-     * de la fehca actual. En caso de que a la solicitud solo le quede 1 dia LABORAL para comenzar, el corre enviado
+     * Envia correo de recordatorio de validación de vacaciones a los validadores que esten pendiente de validar la solicitud
+     * Las solicitudes que se recuerdan para validar son aquellas cuyos dias de vacaciones comienzan 10 dias después
+     * de la fecha actual. En caso de que a la solicitud solo le quede 1 dia LABORAL para comenzar, el corre enviado
      * se marcara con el formato de "urgente"
      */
     @Scheduled(cron = "${vacaciones.recordatorio.validacion}")
