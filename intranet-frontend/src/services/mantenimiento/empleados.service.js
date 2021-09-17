@@ -11,6 +11,7 @@ export const empleadosService = {
   newEmployee,
   updateEmployee,
   exportEmpleadosManager,
+  getEmployeesByIdCia,
   getAllEmpleadosManagerById,
   getAllEmpleadosByManager,
   getCountEmpleadoAssigned2Manager,
@@ -79,6 +80,18 @@ function getEmployeesByIdPuesto (idPuesto) {
     method: 'get',
     url: '/api/empleados/puesto',
     params: {idPuesto: idPuesto},
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get employee with indicated idCia
+function getEmployeesByIdCia (idCia) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/idCia',
+    params: {idCia: idCia},
     headers: {
       Authorization: sessionStorage.getItem('token')
     }

@@ -52,7 +52,7 @@
               isEditEmployee = true"
               >mdi-pencil</v-icon>
             </template>
-            <span>{{ $t('ttEdit') }}</span>
+            <span>{{ $t('ttModifyEmployee') }}</span>
           </v-tooltip>
         </template>
 
@@ -530,6 +530,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then(() => {

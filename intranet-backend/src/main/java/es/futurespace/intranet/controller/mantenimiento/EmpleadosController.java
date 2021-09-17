@@ -101,6 +101,39 @@ public class EmpleadosController {
 
     }
 
+    /**
+     * Método para obtener el empleado con un idCia determinado
+     * @param idCia id del empleado por el que se ha filtrado
+     * @return objeto del empleado que tiene ese idCia y el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @GetMapping(value = "/empleados/idCia",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getEmpleadosByIdCia(@RequestParam Integer idCia)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        log.info(LOG_INFO + " get employee with position idCia:{}", userLoggedIn, RequestMethod.GET, idCia);
+
+        try{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
+            return new ResponseEntity<>(empleado, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 
     @GetMapping(value = "/empleados/activos/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAllActivesEmployeesOnDateRange (@RequestParam Date fechaInicio,
