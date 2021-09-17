@@ -101,11 +101,13 @@ public class GestionTarjetasServiceImplTest {
     @Test
     public void givenValidUserDeleteCardForExternalUserThenOk(){
         AcTarjetas tarjeta = new AcTarjetas();
-        tarjeta.setIdCiaEmpleado(20000);
+        tarjeta.setIdUsuario(20000);
         tarjeta.setTarjeta("ABCD0123EFGH");
 
         when(gestionTarjetasRepository.findByIdUsuario(any())).thenReturn(tarjeta);
         doNothing().when(gestionTarjetasRepository).delete(any());
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
 
         //When
         Exception exception = null;

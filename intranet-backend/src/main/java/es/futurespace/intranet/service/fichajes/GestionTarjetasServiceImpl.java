@@ -797,7 +797,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     //Se vuelve a activar la tarjeta permanente
                     tarjetaRegistered = registerPermanentCardForEmployee(expiredCard.getIdCiaEmpleado(),userLogged,
                             userLoggedIdCia);
-                    response = this.modifyCardFromRaspBerry(
+                    response = this.addCard2RaspBerry(
                             tarjetaRegistered.getIdCiaEmpleado().toString(),
                             tarjetaRegistered.getTarjeta(), tarjetaRegistered.getProcedencia().toLowerCase());
                     if((response.getStatusCode().value()==400)){
@@ -808,7 +808,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     }
                     //Si tiene acceso al CPD o al almacén se eliminan de alli
                     if (empleado.isAccesoAlmacen()){
-                        response = this.modifyCardFromRaspBerry(
+                        this.deleteCardFromRaspBerry(
+                                tarjetaRegistered.getIdCiaEmpleado().toString(),
+                                tarjetaRegistered.getTarjeta(), ALMACEN);
+                        response = this.addCard2RaspBerry(
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
                                 tarjetaRegistered.getTarjeta(), ALMACEN);
                         if((response.getStatusCode().value()==400)){
@@ -818,7 +821,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         }
                     }
                     if (empleado.isAccesoCPD()){
-                        response = this.modifyCardFromRaspBerry(
+                        this.deleteCardFromRaspBerry(
+                                tarjetaRegistered.getIdCiaEmpleado().toString(),
+                                tarjetaRegistered.getTarjeta(), CPD);
+                        response = this.addCard2RaspBerry(
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
                                 tarjetaRegistered.getTarjeta(), CPD);
                         if((response.getStatusCode().value()==400)){
@@ -829,13 +835,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     }
 
                 }else {
-                    response = this.deleteCardFromRaspBerry(
-                            Integer.toString(expiredCard.getIdUsuario()),
-                            expiredCard.getTarjeta(), expiredCard.getProcedencia().toLowerCase());
-                    if((response.getStatusCode().value()==400)){
-                        log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
-                        expiredCard.getIdUsuario(), expiredCard.getProcedencia());
-                        modulosErrorDelete = modulosErrorDelete.concat(expiredCard.getProcedencia() + ",");
+                    if (expiredCard.getIdCiaEmpleado()!=null){
+                        this.deleteCardForEmployee(expiredCard.getIdCiaEmpleado(), userLogged);
+                    }else{
+                        this.deleteCardForExternalUser(expiredCard.getIdUsuario(),userLogged);
                     }
                     //Si tiene acceso al CPD o al almacén se eliminan de alli
                     if(empleado!=null){
@@ -860,7 +863,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             }
                         }
                     }
-                    this.deleteCardForExternalUser(expiredCard.getIdUsuario(),userLogged);
                 }
                 if(modulosErrorDelete.length()>0){
                     sendRRHHEmailErrorDeleteCard(expiredCard.getIdCiaEmpleado(),modulosErrorDelete);
