@@ -154,7 +154,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 throw e;
             }
 
-
             int idUsuario;
             String tarjeta;
 
@@ -382,7 +381,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param acTarjetas Objeto tarjeta que va a ser almacenado
      * @return AcTarjetas Objeto tarjeta que se ha dado de alta
      */
-    public AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) {
+    public AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createTemporaryEmployeeCard", userLoggedIn);
@@ -399,6 +398,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             acTarjetas.setTipoTarjeta("0");
             acTarjetas.setIdUsuario(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+            this.deleteCardForEmployee(acTarjetas.getIdCiaEmpleado(), SecurityUtils.getCurrentUserLogin());
+
             gestionTarjetasRepository.save(acTarjetas);
 
             return gestionTarjetasRepository.findByTarjetaLike(acTarjetas.getTarjeta());
@@ -463,7 +465,59 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
     /**
-     * Método que eliminaa la tarjeta de un empleado a partir de su idCia
+     * Método para modificar las tarjetas de empleados
+     * @param acTarjetas Objeto tarjeta que va a ser modificado
+     * @return AcTarjetas Objeto tarjeta que se ha modificado
+     */
+    @Override
+    public AcTarjetas updateEmployeeCard(AcTarjetas acTarjetas) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+            if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
+                acTarjetas.setTipoTarjeta("0");
+            }
+            else{
+                acTarjetas.setTipoTarjeta("1");
+            }
+
+            //Añade la hora, los minutos y los segundo a la fecha de alta
+
+            Calendar auxFechaAlta = Calendar.getInstance();
+            auxFechaAlta.setTime(acTarjetas.getFechaAltaTarjeta());
+            Calendar calendarAlta = Calendar.getInstance();
+            calendarAlta.set(auxFechaAlta.get(Calendar.YEAR), auxFechaAlta.get(Calendar.MONTH),
+                    auxFechaAlta.get(Calendar.DATE), calendarAlta.get(Calendar.HOUR_OF_DAY),
+                    calendarAlta.get(Calendar.MINUTE), calendarAlta.get(Calendar.SECOND));
+
+            Date fechaAlta = calendarAlta.getTime();
+            acTarjetas.setFechaAltaTarjeta(fechaAlta);
+
+            gestionTarjetasRepository.updateEmployeeCard(
+                    acTarjetas.getIdCiaEmpleado(),
+                    acTarjetas.getTarjeta(),
+                    acTarjetas.getDescripcion(),
+                    acTarjetas.getFechaAltaTarjeta(),
+                    acTarjetas.getIdCiaUsuarioModi(),
+                    acTarjetas.getProcedencia()
+
+            );
+            log.info(LOG_INFO + " - updated acTarjetas ",
+                    userLoggedIn,
+                    RequestMethod.POST);
+
+
+            return gestionTarjetasRepository.findEmployeeCardByIdCia(acTarjetas.getIdCiaEmpleado());
+
+
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que elimina la tarjeta de un empleado a partir de su idCia
      * @param idCiaEmpleado idCia del empleado al que pertenece la tarjeta que se va a dar de baja
      * @param userLoggedIn string con el nombre del usuario que realiza la operación
      * @return devuelve el objeto con la tarjeta que se va a eliminar
@@ -479,6 +533,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info("Deleting external user card for employee with id: {}",idCiaEmpleado);
 
             deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            //Borra la tarjeta de la raspberry
+            this.deleteCardFromRaspBerry(Integer.toString(deleteTarjeta.getIdCiaEmpleado()), deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia());
+
             gestionTarjetasRepository.delete(deleteTarjeta);
             log.debug("[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]", userLoggedIn,
                     idCiaEmpleado,deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
@@ -491,7 +548,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
     /**
-     * Método que eliminaa la tarjeta de un usuario externo a partir de su código de usuario
+     * Método que elimina la tarjeta de un usuario externo a partir de su código de usuario
      * @param idUsuario del usuario externo del que se quiere eliminar la tarjeta
      * @param userLoggedIn código del empleado que está realizando la operación
      * @throws IntranetException cuando no se encuentra el idUsuario en la tabla de AC_TARJETAS
@@ -505,6 +562,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
             log.info("Deleting external user card with user code: {}",idUsuario);
             tarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            //Borra la tarjeta de la raspberry
+            this.deleteCardFromRaspBerry(Integer.toString(tarjeta.getIdUsuario()), tarjeta.getTarjeta(), tarjeta.getProcedencia());
+
             gestionTarjetasRepository.delete(tarjeta);
             return tarjeta;
         }catch (Exception e){

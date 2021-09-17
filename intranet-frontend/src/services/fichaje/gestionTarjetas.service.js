@@ -6,7 +6,8 @@ export const gestionTarjetasService = {
     deleteExternalUserCards,
     deleteEmployeeCards,
     createTemporaryEmployeeCards,
-    updateGuestCard
+    updateGuestCard,
+    updateEmployeeCard
 }
 
 // executes the request to get all contacts
@@ -78,6 +79,18 @@ function updateGuestCard (guestCard) {
         method: 'put',
         url: '/api/tarjetasInvitados',
         data: JSON.stringify(guestCard),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function updateEmployeeCard (employeeCard) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/tarjetasEmpleados',
+        data: JSON.stringify(employeeCard),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

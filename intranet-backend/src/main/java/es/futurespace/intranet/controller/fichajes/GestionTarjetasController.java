@@ -229,6 +229,51 @@ public class GestionTarjetasController {
     }
 
     /**
+     * PUT  /tarjetasEmpleados: Modifica una tarjeta de empelado
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body con la tarjeta de empleado,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
+     */
+    @PutMapping(value = "/tarjetasEmpleados",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<AcTarjetas> updateEmployeeCard (@RequestBody AcTarjetas acTarjetas) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try{
+            log.info(LOG_INFO+" update ExternalUserCard", userLogin, RequestMethod.PUT);
+
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
+
+            return ResponseEntity.created(new URI(URI + updateEmployeeCard.getIdUsuario()))
+                    .body(updateEmployeeCard);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
      * DELETE  /tarjetas/usuarioExterno/{idUsuario}: borra de la tabla de base de datos la tarjeta
      * de usuario externo con el idUsuario que le pasemos
      * @return
