@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -47,13 +48,18 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
 
+    private final GestionTarjetasService gestionTarjetasService;
+
     @Autowired
     public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService,
-                                EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasRepository gestionTarjetasRepository){
+                                EmpleadosPorManagerExcelView empleadosDeManagerExcelView,
+                                GestionTarjetasRepository gestionTarjetasRepository,
+                                GestionTarjetasService gestionTarjetasService){
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
         this.gestionTarjetasRepository = gestionTarjetasRepository;
+        this.gestionTarjetasService = gestionTarjetasService;
     }
 
     /**
@@ -189,6 +195,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     tarjeta.setDescripcion(empleado.getNombre() +' '+ empleado.getPrimerApellido() +' '
                             + empleado.getSegundoApellido());
                     gestionTarjetasRepository.save(tarjeta);
+
+                    gestionTarjetasService.registerPermanentCardForEmployee(empleado.getIdCiaEmpleado(), userLoggedIn,
+                            userUidCia);
                 }
 
                 log.info("Employee created");
@@ -258,6 +267,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                         fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina,
                         excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan,
                         diasVacacionesPresente, diasVacacionesFuturo, userUidCia);
+
 
                 log.info("Employee updated");
             }

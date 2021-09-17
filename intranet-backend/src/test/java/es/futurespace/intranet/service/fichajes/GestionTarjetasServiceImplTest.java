@@ -1,11 +1,12 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.json.simple.parser.ParseException;
 import org.junit.Assert;
@@ -19,13 +20,20 @@ import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static es.futurespace.intranet.utils.Constants.CONNECT_CHECK_OUT;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.powermock.api.mockito.PowerMockito.doReturn;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
@@ -37,12 +45,16 @@ public class GestionTarjetasServiceImplTest {
     private static final String PROCEDENCIA = "ninguna";
     private static final String NUM_TARJETA = "000000000000";
     private static final int ID_EMPLEADO = -1;
+    private static final String MADRID = "madrid";
+    private static final String CUENCA = "cuenca";
+    private static final String CPD = "CPD";
+    private static final String ALMACEN = "Almacen";
 
     @InjectMocks
     private GestionTarjetasServiceImpl gestionTarjetasService;
 
     @Mock
-    private EmpleadosService empleadosService;
+    private EmpleadosRepository empleadosRepository;
 
     @Mock
     private GestionTarjetasRepository gestionTarjetasRepository;
@@ -60,8 +72,8 @@ public class GestionTarjetasServiceImplTest {
                 "gestionTarjetasRepository",
                 gestionTarjetasRepository);
         ReflectionTestUtils.setField(gestionTarjetasService,
-                "empleadosService",
-                empleadosService);
+                "empleadosRepository",
+                empleadosRepository);
         ReflectionTestUtils.setField(gestionTarjetasService,
                 "env",
                 env);
@@ -71,9 +83,9 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void givenInvalidUserDeleteCardForExternalUser(){
+    public void givenInvalidUserDeleteCardForExternalUserThenThrowException(){
         when(gestionTarjetasRepository.findByIdUsuario(any())).thenReturn(null);
-
+        doNothing().when(gestionTarjetasRepository).delete(any());
         //When
         Exception exception = null;
         try{
@@ -87,11 +99,38 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void throwResourceAccessExceptionGetAccessControlCardsBySite(){
+    public void givenValidUserDeleteCardForExternalUserThenOk(){
+        AcTarjetas tarjeta = new AcTarjetas();
+        tarjeta.setIdCiaEmpleado(20000);
+        tarjeta.setTarjeta("ABCD0123EFGH");
+
+        when(gestionTarjetasRepository.findByIdUsuario(any())).thenReturn(tarjeta);
+        doNothing().when(gestionTarjetasRepository).delete(any());
+
+        //When
+        Exception exception = null;
+        AcTarjetas result = null;
+        try {
+            result = gestionTarjetasService.deleteCardForExternalUser(20000,USER_LOGGED);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertEquals(tarjeta, result);
+    }
+
+
+    @Test
+    public void canNotConnectWhenGetAccessControlCardsBySiteThenThrowException(){
 
         //Se lanza una excepción de que no puede conectarse a la rasp. Da un poco igual desde que linea se lance mientras
         //esté dentro del try
-        when(env.getProperty(any())).thenThrow(ResourceAccessException.class);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenThrow(
+                ResourceAccessException.class);
         //When
         Exception exception = null;
         try{
@@ -105,10 +144,70 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void throwResourceAccessExceptionAddCard2RaspBerry(){
-        //Se lanza una excepción de que no puede conectarse a la rasp. Da un poco igual desde que linea se lance mientras
-        //esté dentro del try
-        when(env.getProperty(any())).thenThrow(ResourceAccessException.class);
+    public void responseOkAndBodyNullWhenGetAccessControlCardsBySiteThenOk(){
+
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+        //When
+        Exception exception = null;
+        List<TarjetasControlAccesoDTO> result = null;
+        try{
+            result = gestionTarjetasService.getAccessControlCardsBySite(MADRID,USER_LOGGED);
+        } catch (IntranetException | ParseException e){
+            exception = e;
+        }
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+
+    }
+
+    @Test
+    public void responseNotOkWhenGetAccessControlCardsBySiteThenThrowIntranetException(){
+
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.getAccessControlCardsBySite(MADRID,USER_LOGGED);
+        } catch (IntranetException | ParseException e){
+            exception = e;
+        }
+        //Then
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+
+    }
+
+    @Test
+    public void responseOkAndBodyNotNullWhenGetAccessControlCardsBySiteThenThrowIntranetException(){
+
+
+        String body= "{\"data\": [{\"id\": 1413, \"card\": \"0F00992401B3\"}, {\"id\": 1201, \"card\": \"0F0098CD2E74\"}, {\"id\": 1365, \"card\": \"0F0098CD2D77\"}, {\"id\": 1426, \"card\": \"0F0098CD2B71\"}, {\"id\": 1582, \"card\": \"0F0098CD257F\"}, {\"id\": 1096, \"card\": \"0F0096D681CE\"}, {\"id\": 1044, \"card\": \"0F0096D45B16\"}, {\"id\": 1586, \"card\": \"0F0096C68CD3\"}, {\"id\": 1241, \"card\": \"0F00104E1746\"}, {\"id\": 1633, \"card\": \"0F0010C1CC12\"}, {\"id\": 1570, \"card\": \"0F0016BEF651\"}, {\"id\": 1043, \"card\": \"0F000E7998E0\"}, {\"id\": 1634, \"card\": \"0F000D1B445D\"}, {\"id\": 1637, \"card\": \"0F000C9BF860\"}, {\"id\": 1357, \"card\": \"0F0001FC08FA\"}, {\"id\": 1592, \"card\": \"0F00107AD8BD\"}, {\"id\": 1521, \"card\": \"0F0098D0E3A4\"}, {\"id\": 1444, \"card\": \"0F0099243381\"}, {\"id\": 1579, \"card\": \"0F000FED04E9\"}, {\"id\": 1589, \"card\": \"0F00009654CD\"}, {\"id\": 1398, \"card\": \"0F00992403B1\"}, {\"id\": 1472, \"card\": \"0F0096C5B4E8\"}, {\"id\": 1320, \"card\": \"0F00992402B0\"}, {\"id\": 1648, \"card\": \"0F0010ACC271\"}, {\"id\": 1670, \"card\": \"0F0010989413\"}, {\"id\": 1674, \"card\": \"0F0011AC3F8D\"}, {\"id\": 1539, \"card\": \"0F0098D0E5A2\"}, {\"id\": 1700, \"card\": \"0F001172E589\"}, {\"id\": 1703, \"card\": \"0F0011A12699\"}, {\"id\": 1713, \"card\": \"0F001179D5B2\"}, {\"id\": 1717, \"card\": \"0F00115EF9B9\"}, {\"id\": 3002, \"card\": \"4400515FACE6\"}, {\"id\": 3003, \"card\": \"4400516D4139\"}, {\"id\": 3004, \"card\": \"4400518346D0\"}, {\"id\": 3008, \"card\": \"4400518425B4\"}, {\"id\": 1626, \"card\": \"0F0009A79B3A\"}, {\"id\": 1727, \"card\": \"0F000CAC8827\"}, {\"id\": 1124, \"card\": \"0F000E57A5F3\"}, {\"id\": 1614, \"card\": \"0F0096DB6A28\"}, {\"id\": 1694, \"card\": \"0F0096CAB1E2\"}, {\"id\": 1682, \"card\": \"0F0011EA9C68\"}, {\"id\": 1693, \"card\": \"0F001047CE96\"}, {\"id\": 1580, \"card\": \"0F001043623E\"}, {\"id\": 1696, \"card\": \"0F001040ADF2\"}, {\"id\": 1557, \"card\": \"0F000FF78D7A\"}, {\"id\": 1668, \"card\": \"0F000E576D3B\"}, {\"id\": 1680, \"card\": \"0F000D622040\"}, {\"id\": 1081, \"card\": \"0F000CAC67C8\"}, {\"id\": 1660, \"card\": \"0F0009A862CC\"}, {\"id\": 1599, \"card\": \"0F00021F3A28\"}, {\"id\": 1646, \"card\": \"0F000FEEA34D\"}, {\"id\": 1665, \"card\": \"0F000C4AB3FA\"}, {\"id\": 1661, \"card\": \"0F0011AC61D3\"}, {\"id\": 1691, \"card\": \"0F0010620\\u00ae67B\"}, {\"id\": 1733, \"card\": \"0F001098D354\"}, {\"id\": 1732, \"card\": \"0F0010C1E53B\"}, {\"id\": 1728, \"card\": \"0F0011818E11\"}, {\"id\": 1740, \"card\": \"0F00115E93D3\"}, {\"id\": 1438, \"card\": \"0F00992400B2\"}, {\"id\": 1663, \"card\": \"0F0010C231EC\"}, {\"id\": 1690, \"card\": \"0F0010C212CF\"}, {\"id\": 1712, \"card\": \"0F001098D85F\"}, {\"id\": 3007, \"card\": \"4400516C9FE6\"}, {\"id\": 1606, \"card\": \"0F00020A8A8D\"}, {\"id\": 9165, \"card\": \"0F000FBF50EF\"}, {\"id\": 1041, \"card\": \"0F001074DAB1\"}, {\"id\": 1666, \"card\": \"0F000C43B8F8\"}, {\"id\": 1676, \"card\": \"0F000D258AAD\"}, {\"id\": 1566, \"card\": \"0F0096DA4506\"}, {\"id\": 9155, \"card\": \"0F000D5E7925\"}, {\"id\": 1002, \"card\": \"0F000CB241F0\"}, {\"id\": 5001, \"card\": \"86\"}, {\"id\": 1524, \"card\": \"0F00992405B7\"}, {\"id\": 3001, \"card\": \"44005151387C\"}, {\"id\": 1642, \"card\": \"0F00107ACFAA\"}, {\"id\": 1970, \"card\": \"111111A\"}], \"error\": false}";
+
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(ResponseEntity.ok().body(body));
+        when(gestionTarjetasRepository.findExternalUserCardById(anyInt())).thenReturn(null);
+        when(gestionTarjetasRepository.findEmployeeCardByIdCia(anyInt())).thenReturn(null);
+        //When
+        Exception exception = null;
+        List<TarjetasControlAccesoDTO> result = null;
+        try{
+            result = gestionTarjetasService.getAccessControlCardsBySite(MADRID,USER_LOGGED);
+        } catch (IntranetException | ParseException e){
+            exception = e;
+        }
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+
+    }
+
+
+    @Test
+    public void canNotConnectWhenAddCard2RaspBerryThenThrowException(){
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenThrow(
+                ResourceAccessException.class);
         //When
         Exception exception = null;
         try{
@@ -122,14 +221,34 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void throwResourceAccessExceptionModifyCardFromRaspBerry(){
-        //Se lanza una excepción de que no puede conectarse a la rasp. Da un poco igual desde que linea se lance mientras
-        //esté dentro del try
-        when(env.getProperty(any())).thenThrow(ResourceAccessException.class);
+    public void givenValidUserWhenAddCard2RaspBerryThenOk(){
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+
+        //When
+        Exception exception = null;
+        ResponseEntity<String> result = null;
+        try {
+            result = gestionTarjetasService.addCard2RaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+    }
+
+    @Test
+    public void canNotConnectWhenModifyCardFromRaspBerryThenThrowException(){
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenThrow(
+                ResourceAccessException.class);
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA) ;
+            gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
         } catch (IntranetException e){
             exception = e;
         }
@@ -139,14 +258,34 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void throwResourceAccessExceptionDeleteCardFromRaspBerry(){
-        //Se lanza una excepción de que no puede conectarse a la rasp. Da un poco igual desde que linea se lance mientras
-        //esté dentro del try
-        when(env.getProperty(any())).thenThrow(ResourceAccessException.class);
+    public void givenValidUserWhenModifyCardFromRaspBerryThenOk(){
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+
+        //When
+        Exception exception = null;
+        ResponseEntity<String> result = null;
+        try {
+            result = gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+    }
+
+    @Test
+    public void canNotConnectDeleteCardFromRaspBerryThenThrowException(){
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenThrow(
+                ResourceAccessException.class);
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA) ;
+            gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
         } catch (IntranetException e){
             exception = e;
         }
@@ -156,8 +295,29 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void employeeNullWhenRegisterPermanentCardForEmployee(){
-        when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(null);
+    public void givenValidUserWhenDeleteCardFromRaspBerryThenOk(){
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+
+        //When
+        Exception exception = null;
+        ResponseEntity<String> result = null;
+        try {
+            result = gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+    }
+
+    @Test
+    public void employeeNullWhenRegisterPermanentCardForEmployeeThenThrowException(){
+        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(null);
         //When
         Exception exception = null;
         try{
@@ -171,11 +331,11 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void employeeCardNullWhenRegisterPermanentCardForEmployee(){
+    public void employeeCardNullWhenRegisterPermanentCardForEmployeeThenThrowException(){
         EmEmpleados empleado = new EmEmpleados();
         empleado.setIdCiaEmpleado(-1);
         empleado.setTarjeta(null);
-        when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleado);
+        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
         //When
         Exception exception = null;
         try{
@@ -189,7 +349,7 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void employeeCardRegisterWhenRegisterPermanentCardForEmployee(){
+    public void employeeCardRegisterWhenRegisterPermanentCardForEmployeeThenThrowException(){
         AcTarjetas tarjeta = new AcTarjetas();
         tarjeta.setTarjeta("000000000000");
         when(gestionTarjetasRepository.getEmployeeCardById(any())).thenReturn(tarjeta);
@@ -204,4 +364,5 @@ public class GestionTarjetasServiceImplTest {
         assert exception != null;
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
+
 }

@@ -12,6 +12,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
@@ -584,6 +585,21 @@ public class FichajesCron {
         log.info("Started cron for delete discharged employees cards");
         try{
             gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED,USER_UIDCIA);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+        }
+    }
+
+    /**
+     * Cron para comprobar que las tarjetas registradas en la tabla AC_TARJETAS tienen el mismo código que las tarjetas
+     * almacenadas en las raspberrys
+     */
+    @Scheduled(cron = "${fichajes.gestionTarjetas.comprobacionTarjetasCoincidenV3yRasp}")
+    public void checkRegisteredCards(){
+        log.info("Started cron for check that the cards are correctly registered in the rapsberrys");
+        try{
+            gestionTarjetasService.checkRegisteredCards(USER_LOGGED,USER_UIDCIA);
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));

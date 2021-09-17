@@ -37,4 +37,6 @@ public interface GestionTarjetasService {
 
     void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia);
 
+    void checkRegisteredCards(String userLogged, Integer userLoggedIdCia);
+
 }
