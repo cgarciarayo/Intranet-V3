@@ -323,7 +323,7 @@ public class FichajesCron {
 
         return (int) tiempoTrabajado/1000;
     }
-
+/*
     //@Scheduled(cron = "${fichajeCalculoHorasTotal}")
     //@Scheduled(cron = "0 25 9 * * *")
     public void fichajesCalculoHorasTotal() {
@@ -559,7 +559,7 @@ public class FichajesCron {
         }
         log.info("[{}] Calculo de las horas totales finalizado", FichajesCron.class.getSimpleName());
     }
-
+*/
     /**
      * Cron para eliminar las tarjetas temporales que han caducado (Tomando como referencia el CURRENT_TIMESTAMP).
      * Si la tarjeta temporal es de un empleado que sigue dado de alta y tiene una tarjeta permanente asignada, se
