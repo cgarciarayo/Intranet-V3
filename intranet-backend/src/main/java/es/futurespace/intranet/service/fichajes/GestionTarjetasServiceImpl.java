@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -329,13 +330,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param acTarjetas Objeto tarjeta que va a ser almacenado
      * @return AcTarjetas Objeto tarjeta que se ha dado de alta
      */
-    public AcTarjetas createExternalUserCard (AcTarjetas acTarjetas) {
+    public AcTarjetas createExternalUserCard (AcTarjetas acTarjetas) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createExternalCard", userLoggedIn);
 
         try {
-
+            validateExternalUserCard(acTarjetas);
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
                 acTarjetas.setTipoTarjeta("0");
             }
@@ -421,9 +422,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @return AcTarjetas Objeto tarjeta que se ha modificado
      */
     @Override
-    public AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) {
+    public AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            validateExternalUserCard(acTarjetas);
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
                 acTarjetas.setTipoTarjeta("0");
             }
@@ -894,6 +896,88 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
     }
+    /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
+    /**
+     * Comprueba que los campos de la tarjeta de usuarios externos son válidos
+     * @param acTarjetas Objeto tarjeta a validar
+     * @throws IntranetException  NAME_NULL, EXTERNAL_USER_CARD_ALREADY_EXISTS, EXTERNAL_USER_CARD_NOT_FOUND, INVALID_DATES
+     */
+    private void validateExternalUserCard (AcTarjetas acTarjetas) throws IntranetException{
 
+        Integer idUsuario = acTarjetas.getIdUsuario();
+        String tarjeta = acTarjetas.getTarjeta();
+        Date fechaBaja = acTarjetas.getFechaBajaTarjeta();
+        Date fechaAlta = acTarjetas.getFechaAltaTarjeta();
+        Date date = new Date();
+        AcTarjetas tarjetaAux;
+
+      //* Create validations *//
+      if(idUsuario == null) {
+          // Validación tarjeta
+          if (tarjeta == null) {
+              log.error("[{}] El campo tarjeta  no puede ser null. Lanzando {}",
+                      SecurityUtils.getCurrentUserLogin(),
+                      IntranetException.class.getSimpleName());
+              throw new IntranetException(ErroresEnum.NAME_NULL);
+          } else {   // Check tarjeta not exist already
+              tarjetaAux = gestionTarjetasRepository.findByTarjetaLike(tarjeta);
+              if (tarjetaAux != null) {
+                  log.error("[{}] Usuario Externo con tarjeta {} ya existe. Lanzando {}",
+                          SecurityUtils.getCurrentUserLogin(), tarjetaAux.getTarjeta(),
+                          IntranetException.class.getSimpleName());
+                  throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_ALREADY_EXISTS);
+              }
+          }
+      }
+      //* Update validations *//
+      else{
+          tarjetaAux = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
+          if(tarjetaAux == null){
+              log.error("[{}] Usuario externo con tarjeta {} no existe. Id [{}] no encontrado. Lanzando {}",
+                      SecurityUtils.getCurrentUserLogin(), tarjeta, idUsuario, IntranetException.class.getSimpleName());
+              throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_NOT_FOUND);
+          }
+      }
+        //Validación fechas
+        if(fechaBaja != null) {
+            if (fechaBaja.getTime() < date.getTime()) {
+                log.error("[{}] La fecha de baja no puede ser anterior a la fecha actual. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_DATES);
+            }
+            if (fechaBaja.getTime() < fechaAlta.getTime()) {
+                log.error("[{}] La fecha de baja no puede ser anterior a la fecha de alta. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_DATES);
+            }
+        }
+
+        validateParamsLength(acTarjetas);
+
+    }
+
+    /**
+     * Comprueba que la longitud de los parametos de la tarjeta de usuarios externos son validos
+     * @param acTarjetas Objeto tarjeta a validar
+     * @throws IntranetException MAX_LENGTH_FIELD_EXCEEDED
+     */
+    private void validateParamsLength(AcTarjetas acTarjetas) throws IntranetException {
+        if (acTarjetas.getTarjeta() != null && acTarjetas.getTarjeta().length() > 50) {
+            log.error("[{}] El campo tarjeta de la tajeta invitado no puede exceder 50 caracteres. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
+        }
+        if (acTarjetas.getDescripcion() != null && acTarjetas.getDescripcion().length() > 100) {
+            log.error("[{}] El campo descripción de la tajeta invitado no puede exceder 50 caracteres. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+
+        }
+    }
 
 }

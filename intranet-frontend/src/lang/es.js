@@ -411,6 +411,11 @@ const messages = {
     bDisconnect: 'Desconexión',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
+    //Errores generales (1000 - 1099)
+    e1000: 'Fechas incorrectas',
+    e1004: 'Nombre nulo',
+    e1006: 'Longitud máxima superada',
+
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
     e1201: 'El numero de dias solicitados excede el numero de dias de vacaciones disponibles',
@@ -585,6 +590,9 @@ const messages = {
     e1817:'No se puede cambiar el estado del fichaje a pausa porque ya está en pausa',
     e1818:'Tipo de fichaje no reconocido',
     e1819:'No se han encontrado registros en la base de datos de fichajes para el usuario',
+    e1824:'Tarjeta de usuario externo no encontrada',
+    e1826:'Tarjeta de usuario externo ya existe',
+
 
 }
 

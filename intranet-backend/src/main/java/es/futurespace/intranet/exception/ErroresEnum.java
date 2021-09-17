@@ -21,12 +21,12 @@ public enum ErroresEnum {
     UNAUTHORIZED_ROL("1003", "Unauthorized rol"),
     NAME_NULL("1004", "null name"),
     SURNAME_NULL("1005", "null surname"),
-    MAX_LENGTH_FIELD_EXCEEDED("1005", "Maximum length exceeded"),
-    INVALID_EMPLOYEE_CODE("1006", "Employee code not valid"),
-    EMAIL_NULL("1007","null email"),
-    EMAIL_ALREADY_EXISTS("1008","email already exists"),
-    INVALID_NAME("1009","invalid name"),
-    NULL_ID("1010","Id is null"),
+    MAX_LENGTH_FIELD_EXCEEDED("1006", "Maximum length exceeded"),
+    INVALID_EMPLOYEE_CODE("1007", "Employee code not valid"),
+    EMAIL_NULL("1008","null email"),
+    EMAIL_ALREADY_EXISTS("1009","email already exists"),
+    INVALID_NAME("1010","invalid name"),
+    NULL_ID("1011","Id is null"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)

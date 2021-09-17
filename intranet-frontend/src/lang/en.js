@@ -393,6 +393,11 @@ const messages = {
     bDisconnect: 'Disconnect',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
+    //Errores generales (1000 - 1099)
+    e1000: 'Incorrect dates',
+    e1004: 'Null name',
+    e1006: 'Maximum length exceeded',
+
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
     e1201: 'The number of vacation days requested exceed the available vacation days',
@@ -561,6 +566,8 @@ const messages = {
     e1817:'It is not possible to change the status of the check out to paused because it is already paused',
     e1818:'Unrecognized check out type',
     e1819:'No check out records have been found in the database for the user',
+    e1824:'External user card not found',
+    e1826:'External user card already exists',
 }
 
 export default messages
