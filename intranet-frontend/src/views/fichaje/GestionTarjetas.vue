@@ -92,7 +92,7 @@
                               :label="$t('lEmployeeJoiningDate')"
                               type="date"
                               :disabled="disablefechaAltaTarjeta"
-                              :max="editedItem.fechaBajaCia"
+                              :max="editedItem.fechaBajaTarjeta"
                           >
                           </v-text-field>
                         </v-col>
@@ -104,7 +104,7 @@
                               type="date"
                               :rules="!disablefechaBajaTarjeta ? [rules.val.required]:[]"
                               :disabled="disablefechaBajaTarjeta"
-                              :min="editedItem.fechaAltaCia"
+                              :min="editedItem.fechaAltaTarjeta"
                           >
                           </v-text-field>
                         </v-col>
@@ -158,6 +158,7 @@
                             :label="$t('lName')"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :disabled="disableDescripcion"
+                            :rules="[rules.val.required,rules.notEmptyText,rules.maxLength100]"
                             append-icon="mdi-account-outline"
                         ></v-text-field>
                       </v-col>
@@ -193,7 +194,7 @@
                             :label="$t('lEmployeeJoiningDate')"
                             type="date"
                             :disabled="disablefechaAltaTarjeta"
-                            :max="editedItem.fechaBajaCia"
+                            :max="editedItem.fechaBajaTarjeta"
                         >
                         </v-text-field>
                       </v-col>
@@ -205,7 +206,7 @@
                             type="date"
                             :rules="!disablefechaBajaTarjeta ? [rules.val.required]:[]"
                             :disabled="disablefechaBajaTarjeta"
-                            :min="editedItem.fechaAltaCia"
+                            :min="editedItem.fechaAltaTarjeta"
                         >
                         </v-text-field>
                       </v-col>
@@ -809,13 +810,13 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogEditTarjetaInvitado = true
       this.disableTarjeta=true
-      this.disableDescripcion=true
       this.disableProcedencia=true
       this.disablefechaBajaTarjeta = this.editedItem.fechaBajaTarjeta == null;
       this.disablefechaAltaTarjeta=true;
       this.editedItem.fechaAltaTarjeta=this.formatDate(this.editedItem.fechaAltaTarjeta);
       this.editedItem.fechaBajaTarjeta=this.formatDate(this.editedItem.fechaBajaTarjeta);
     },
+
     close() {
       this.dialogAltaTarjetaTemporal = false
       this.dialogEditTarjetaInvitado = false
@@ -973,10 +974,11 @@ export default {
       if(this.editedItem.tipoTarjeta === 'Permanente') {
         this.disablefechaAltaTarjeta = true
         this.disablefechaBajaTarjeta = true
+        this.disableDescripcion = false
         this.editedItem.fechaBajaTarjeta=null
       }
       else {
-
+        this.disableDescripcion = false
         this.disablefechaBajaTarjeta = false
         this.disablefechaAltaTarjeta = true
       }

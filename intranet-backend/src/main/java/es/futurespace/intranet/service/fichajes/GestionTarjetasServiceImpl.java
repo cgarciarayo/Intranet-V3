@@ -448,6 +448,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             gestionTarjetasRepository.updateExternalUserCard(
                     acTarjetas.getIdUsuario(),
                     acTarjetas.getTipoTarjeta(),
+                    acTarjetas.getDescripcion(),
                     acTarjetas.getFechaBajaTarjeta(),
                     acTarjetas.getIdCiaUsuarioModi()
             );

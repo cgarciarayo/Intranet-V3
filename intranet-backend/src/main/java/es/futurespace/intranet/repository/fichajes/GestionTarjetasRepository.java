@@ -31,21 +31,22 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
     AcTarjetas getEmployeeCardById(@Param("id") Integer id);
 
     // Obtiene la lista de tarjetas de usuarios externos activos en el momento de la consulta
-    @Query("SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
+    @Query("SELECT t FROM AcTarjetas t WHERE (t.idUsuario IS NOT NULL) AND " +
+            "(t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
     List<AcTarjetas> getAllActiveExternalUserCards();
 
     // Obtiene la lista de tarjetas de empleados activos en el momento de la consulta
-    @Query("SELECT t FROM AcTarjetas t WHERE (t.idCiaEmpleado IS NOT NULL) AND (t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
+    @Query("SELECT t FROM AcTarjetas t WHERE (t.idCiaEmpleado IS NOT NULL) AND " +
+            "(t.fechaBajaTarjeta IS NULL OR t.fechaBajaTarjeta > CURRENT_DATE)")
     List<AcTarjetas> getAllActiveEmployeeCards();
 
     @Modifying
-    @Query(value = "UPDATE AcTarjetas t SET t.tipoTarjeta = :tipoTarjeta, " +
-            "t.idCiaUsuarioModi=:idCiaUsuarioModi, "+ "t.fechaBajaTarjeta=:fechaBajaTarjeta"+
+    @Query(value = "UPDATE AcTarjetas t SET t.tipoTarjeta = :tipoTarjeta, t.descripcion = :descripcion, " +
+            "t.idCiaUsuarioModi=:idCiaUsuarioModi,"+ "t.fechaBajaTarjeta=:fechaBajaTarjeta"+
             " WHERE t.idUsuario = :idUsuario")
-    void updateExternalUserCard(@Param("idUsuario") Integer idUsuario,
-                             @Param("tipoTarjeta") String tipoTarjeta,
-                         @Param("fechaBajaTarjeta") Date fechaBajaTarjeta,
-                             @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+    void updateExternalUserCard(@Param("idUsuario") Integer idUsuario, @Param("tipoTarjeta") String tipoTarjeta,
+                                @Param("descripcion") String descipcion, @Param("fechaBajaTarjeta") Date fechaBajaTarjeta,
+                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     //Obtiene una lista con los registros de usuarios externos cuya fecha de baja sea inferior a la fecha actual
     //esto se interpreta como que han caducado las tarjetas temporales
