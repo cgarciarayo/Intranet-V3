@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
+import javax.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -259,8 +261,8 @@ public class FichajesController {
      * PARAMS: Lista con los idCiaEmpleado de los empleados de los que coger fichajes, la cual se pasa por la url, fechas de inicio y fin de los fichajes
      * RETURNS: Método que devuelve un mapa cuya clave es el id del empleado, y cuyo valor es la lista de fichajes
      * @param listaIds String con los ids de empleados de los que queremos saber el fichaje, separados por comas.
-     * @param fechaInicio Fecha de inicio en formato de numero de milisegundos
-     * @param fechaFin Fecha de fin en formato de milisegundos
+     * @param fechaInicio Fecha de inicio para la busqueda
+     * @param fechaFin Fecha de fin para la busqueda
      * @return Response con un error o con el mapa de los fichajes por empleado
      */
     @GetMapping(value = "/fichajes/ids/",
@@ -273,7 +275,6 @@ public class FichajesController {
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
-
             log.info("[{}] {} Consulta de los fichajes de empleado {}", userLogged, RequestMethod.GET, listaIds);
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio,fechaFin, listaIds, userLogged), HttpStatus.OK);
         }catch(IntranetException ie){
@@ -282,16 +283,54 @@ public class FichajesController {
     }
 
     /**
+     * GET /fichajesErroneos/
+     * PARAMS:fechas de inicio y fin de los fichajes
+     * RETURNS: Método que devuelve una lista cuyo valor es la lista de fichajes
+     * @param fechaInicio Fecha de inicio para la busqueda
+     * @param fechaFin Fecha de fin para la busqueda
+     * @return Response con un error o con la lista de los fichajes por usuario
+     */
+    @GetMapping(value = "/fichajesErroneos/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<AcFichajesErroneos>> getAllFichajesErroneos(@RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin){
+        try {
+            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
+            String userLogged = SecurityUtils.getCurrentUserLogin();
+            if (idCiaUserLogged == null) {
+                throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            }
+            log.info("[{}] {} Consulta de los fichajes erroneos", userLogged, RequestMethod.GET);
+            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesErroneosByFechas(fechaInicio,fechaFin, userLogged), HttpStatus.OK);
+        }catch(IntranetException ie){
+            return handleException(ie);
+        }
+    }
+
+    /**
+     * POST /fichajes/exportarInforme/
      * Metodo que devuelve el ModelAndView del Excel de los fichajes por empleados
-     * @param fichajesPorEmpleado el mapa que exportar a excel
+     * @param listaIds lista con los ids de los empleados que se desean exportar, estará vacía si se desean exportar todos los empleados
+     * @param fechaInicio Fecha de inicio para la busqueda
+     * @param fechaFin Fecha de fin para la busqueda
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
-    @PostMapping(value = "/fichajes/exportarInforme",
+    @PostMapping(value = "/fichajes/exportarInforme/",
     produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaExcel(@RequestBody Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
-        log.info("[{}] Creando Excelcon los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(), fichajesPorEmpleado.keySet());
-        return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, response);
+    public ModelAndView getConsultaExcel(@RequestBody(required = false) List<Integer> listaIds,
+                                         @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
+                                         HttpServletResponse response){
+        try {
+            String userLogged = SecurityUtils.getCurrentUserLogin();
+            Map<Integer, List<AcFichajes>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
+            log.info("[{}] Excel con los fichajes de los empleados {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    fichajesPorEmpleado.keySet());
+            return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
+        }catch(IntranetException ie){
+            handleException(ie);
+            return null;
+        }
     }
 
     /********************FUNCIONES CONSULTAS DE HORAS TOTALES********************************/
@@ -334,7 +373,8 @@ public class FichajesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaHorasTotalesExcel(@RequestBody Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
         log.info("[{}] Creando Excelcon los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(), fichajesPorEmpleado.keySet());
-        return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, response);
+        return null;
+        //return fichajeOnlineService.getHorasTotalesExcel(fichajesPorEmpleado, response);
     }
 
 
