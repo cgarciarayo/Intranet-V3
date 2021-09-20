@@ -94,7 +94,6 @@
                     class="elevation-2"
                 />
               </v-col>
-              <!-- Implementar botón de check para ver desglose por días -->
               <v-col>
                 <template>
                   <v-container
@@ -143,6 +142,7 @@
               <v-tab
                   v-for="emp in selectedEmpleados"
                   :key="emp.idCiaEmpleado"
+                  @click="selEmpleado(emp)"
               >
                 {{emp.idCiaEmpleado}} - {{emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido}}
                 <v-divider></v-divider>
@@ -161,7 +161,7 @@
               <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
               <v-tab-item
                   v-for="items in empleadosFichajesMap"
-                  :key="items.tab"
+                  :key="items.idCiaEmpleado"
               >
                 <!-- Leyendas de días del calendario-->
                 <v-row>
@@ -268,27 +268,23 @@
                     elevation="0">
                     <v-card-title>{{'Horas trabajadas por mes'}}</v-card-title>
                     <v-data-table
-                        :headers='titulos'
-                        :items=items.tiempoMes
+                        :headers=headersFinal
+                        :items=listaFinal
                         :loading="items.length === 0"
                         :loading-text="$t('lLoading')"
                         sort-by=key
+                        :hide-default-footer="true"
                     >
-                      <template>
-                        {{items.mes}}
-                      </template>
-                      <template v-slot:[`item.horas`]="{item}">
-                        {{secondsToHms(item.horas)}}
-                      </template>
+
                     </v-data-table>
                   </v-card>
 
                   <!-- data table con dias de cada empleado-->
                   <v-card
-                      elevation="0">
+                      elevation="0"
+                      v-if = showDes>
                     <v-card-title>{{'Horas trabajadas por día'}}</v-card-title>
                     <v-data-table
-                        v-if = desglose
                         :headers="headers"
                         :items=items.tiempoDia
                         :loading="items.length === 0"
@@ -354,13 +350,20 @@ export default {
       // Checkbox desglose
       desglose: false,
 
+      // Boolean representar desglose
+      showDes: false,
+
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
 
       // Dialogo de ayuda con estados
       dialogState: false,
+
       //Employees selected
-      selectedEmpleados: null,
+      selectedEmpleados: [],
+
+      // Empleado seleccionado
+      empleadoSeleccionado: null,
 
       // Ids of selected employees
       selectedIds: [],
@@ -379,19 +382,12 @@ export default {
       // Objeto que modela las tabulaciones
       tab: null,
 
-      //Títulos de la tabla por meses
-      titulos: [
-        {text: 'Mes - Año', value: 'mes', sortable: true, width: 3, align: 'center'},
-        {text: this.$t('lConnectionTime'), value: 'horas', width: 3, align: 'center'},
-      ],
-
       //Headers of the data table
       headers: [
         {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 3, align: 'center'},
         {text: this.$t('lState'), value: 'estado', width: 6, align: 'center'},
         {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 1, align: 'center'},
       ],
-
 
       // Properties for the footer of the data table
       footerProps: {
@@ -409,15 +405,15 @@ export default {
      */
     searchHorasTotales(){
       if(this.$refs.form.validate()) {
-        // pintar loading
-
-        consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin)
+        consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = response.data
-              //this.listaDias = response.data.tiempoDia
-              console.log(response.data)
+              if (this.empleadoSeleccionado === null){
+                this.empleadoSeleccionado = this.selectedEmpleados[0]
+              }
+              if(this.desglose) this.showDes = true
+              else this.showDes = false
               this.employeesSelected = true
-// quitar loading
             })
       }
     },
@@ -437,8 +433,11 @@ export default {
 
     openDialogEmpleados(){
       this.dialogEmpleadoSelector = true
-      this.employeesSelectedSelector = false
       this.empleadosFichajesMap = null
+    },
+
+    selEmpleado(emp){
+      this.empleadoSeleccionado = emp
     },
 
     /**
@@ -520,10 +519,12 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-/*
+
     headersFinal() {
       let header = []
-      this.empleadosFichajesMap.tiempoMes.forEach(function (x) {
+      let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
+
+      this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let o = {
           text: x.mes,
           value: x.mes
@@ -533,7 +534,30 @@ export default {
 
       return header;
     },
-    */
+    listaFinal() {
+      let ob = {};
+      let lista = []
+      let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
+
+      this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
+        let t;
+        let h = Math.floor(x.horas / 3600)
+        let m = Math.floor(x.horas % 3600 / 60)
+        if(h===0 && m === 0){
+          t = '--'
+        } else {
+          if(h<10)
+            h = "0" + h;
+          if(m<10)
+            m = "0" + m;
+          t = h + ':' + m
+        }
+        ob[x.mes] = t;
+      })
+      lista.push(ob);
+      return lista;
+    },
+
   }
 }
 </script>
