@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesMesesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;

@@ -274,7 +274,7 @@
 import validations from '@/mixins/validations'
 import empleadoSelector from "@/components/EmpleadoSelector";
 import {consultasFichajes} from '@/services/fichaje/consultasFichajes.service'
-import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 export default {
   name: "ConsultasFichajes",
   components: {

@@ -18,7 +18,6 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.commons.math3.linear.Array2DRowRealMatrix;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -27,10 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -274,7 +271,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     @Override
     public Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException{
         Map<Integer, List<AcFichajes>> result = new HashMap<>();
-        validateParameters(fechaInicio, fechaFin, idList);
+        validateList (idList);
+        validateDatesParameters(fechaInicio, fechaFin);
         if(!idList.isEmpty()){
             for(Integer id : idList){
                 log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
@@ -305,9 +303,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     @Transactional
     public List<AcFichajesErroneos> getAllFichajesErroneosByFechas(Date fechaInicio, Date fechaFin, String userLogin) throws IntranetException{
         List<AcFichajesErroneos> list = new ArrayList<>();
-        if(!fechaInicio.equals(null) && !fechaFin.equals(null)){
-            list = acFichajesErroneosRepository.getFichajesErroneosByFechas(fechaInicio, fechaFin);
-        }
+        validateDatesParameters(fechaInicio, fechaFin);
+        list = acFichajesErroneosRepository.getFichajesErroneosByFechas(fechaInicio, fechaFin);
+
         return list;
     }
 
@@ -316,7 +314,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                                                                                      List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException {
         List <AcFichajesHorasTotalesDTO> result = new ArrayList<>();
 
-        validateParameters(fechaInicio, fechaFin, idList);
+        validateList (idList);
+        validateDatesParameters(fechaInicio, fechaFin);
 
         if(desglose){
             for(Integer idCiaEmpleado : idList){
@@ -393,12 +392,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     @Override
     public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response){
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        Map<Integer, List<AcFichajes>> result = new HashMap<>();
         if(fichajesPorEmpleado.isEmpty()){
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
-            for(EmEmpleados e : empleadosList){
-                result.put(e.getIdCiaEmpleado(), acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado()));
-            }
+
             mapaAuxiliar.put("contenido", empleadosList);
         }else{
             mapaAuxiliar.put("contenido", fichajesPorEmpleado);
@@ -407,26 +403,29 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
     }
 
-    private void validateParameters(Date fechaInicio, Date fechaFin, List<Integer> idList) throws IntranetException{
+    private void validateList(List<Integer> idList) throws IntranetException{
+
+        if(idList!=null && ValidationService.hasRepeatedElements(idList)){
+            log.error("The list has repeated items. Throwing {}", IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
+        }
+
+    }
+
+    private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException{
 
         if(fechaFin == null || fechaInicio == null){
-            log.error("[{}] Date can't be null: startDate {}; endDate {}. Throwing {}",
-                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error("Date can't be null: startDate {}; endDate {}. Throwing {}",
+                    fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
         if(ValidationService.isDateAfterOrEqualToday(fechaInicio)){
-            log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}", fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error("Start date cannot be after or equal end date: startDate {}; endDate {}. Throwing {}", fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
         if(ValidationService.isDate1AfterDate2(fechaInicio, fechaFin)){
-            log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}",
-                    fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error("Start date cannot be after end date: startDate {}; endDate {}. Throwing {}", fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
-        }
-        if(idList!=null && ValidationService.hasRepeatedElements(idList)){
-//            log.error("[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}",
-//                    userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         }
 
     }
