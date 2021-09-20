@@ -354,10 +354,7 @@ public class FichajesController {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             log.info("[{}] {} Consulta de los fichajes de empleado", userLogged, RequestMethod.GET);
-            return new ResponseEntity(fichajeOnlineService.getTodasHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
-
-            //return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, SecurityUtils.getCurrentUserLogin(), desglose), HttpStatus.OK);
-
+            return new ResponseEntity(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         }catch(IntranetException ie){
             return handleException(ie);
         }

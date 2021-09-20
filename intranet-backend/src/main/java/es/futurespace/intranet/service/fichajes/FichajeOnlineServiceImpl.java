@@ -312,21 +312,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     @Override
-    public Map<Integer, List<AcFichajesHorasTotales>> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin,
-                                                                                      List<Integer> idList, String userLogin) throws IntranetException{
-        Map<Integer, List<AcFichajesHorasTotales>> result = new HashMap<>();
-        validateParameters(fechaInicio, fechaFin, idList);
-        for(Integer id : idList){
-            log.info("[{}] Poniendo Horas Totales de id {}", userLogin, id);
-            result.put(id, acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id));
-        }
-        return result;
-    }
-
-    //CAMBIOS LUIS
-
-    @Override
-    public List <AcFichajesHorasTotalesDTO> getTodasHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin,
+    public List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin,
                                                                                      List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException {
         List <AcFichajesHorasTotalesDTO> result = new ArrayList<>();
 
@@ -386,10 +372,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }
         return result;
     }
-
-
-    // FIN CAMBIOS LUIS
-
 
     //TODO: Crear un ExcelView
     @Override
