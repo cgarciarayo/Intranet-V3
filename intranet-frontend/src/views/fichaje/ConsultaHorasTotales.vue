@@ -12,7 +12,6 @@
               <v-col
                   cols="6"
                   md="2">
-
                 <v-menu
                     v-model="modalInit"
                     :close-on-content-click="false"
@@ -47,6 +46,7 @@
                     v-model="modalFin"
                     :close-on-content-click="false"
                     :nudge-right="40"
+                    :disabled="!fechaInicio"
                     transition="scale-transition"
                     offset-y
                     min-width="auto"
@@ -54,8 +54,9 @@
                   <template v-slot:activator="{ on, attrs }">
                     <v-text-field
                         v-model="fechaFin"
-                        :label="$t('lEndDate')"
                         :rules="[rules.val.required]"
+                        :label="$t('lEndDate')"
+                        :disabled="!fechaInicio"
                         append-icon="mdi-calendar"
                         readonly
                         v-bind="attrs"
@@ -78,7 +79,7 @@
                     :value="selectedIds.join(', ')"
                     :label="$t('tSelectEmployee')"
                     type="text"
-                    :rules="[rules.val.required]"
+
                     readonly
                     append-icon="mdi-magnify"
                     @click="openDialogEmpleados()"
@@ -123,7 +124,7 @@
                     class="px-3 ma-3"
                     right
                     :loading="loadingExcel"
-                    @click="exportHorasTotales"
+                    @click="confirmExport"
                     v-bind="attrs"
                     v-on="on"
                     color="primary"
@@ -326,7 +327,7 @@
 import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
-import {gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   name: "ConsultaHorasTotales",
@@ -452,6 +453,20 @@ export default {
       if ( j !== -1 ) {
         this.selectedEmpleados.splice( j, 1 );
       }
+    },
+
+    confirmExport(){
+      if(this.selectedIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportHorasTotales()
+          }
+        })
+      }else{
+        this.exportHorasTotales()
+      }
+
     },
 
     /**
