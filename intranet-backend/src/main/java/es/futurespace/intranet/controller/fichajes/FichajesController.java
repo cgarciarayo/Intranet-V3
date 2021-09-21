@@ -12,6 +12,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -358,16 +361,24 @@ public class FichajesController {
 
     /**
      * Metodo que devuelve el ModelAndView del Excel de los fichajes por empleados
-     * @param fichajesPorEmpleado el mapa que exportar a excel
+     * @param listaIds listado de ids Empleado de los que se quiere hacer la consulta
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
      * @param response El response entity
      * @return The modelAndView of the Excel
      */
     @PostMapping(value = "/fichajes/horasTotales/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaHorasTotalesExcel(@RequestBody Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response){
-        log.info("[{}] Creando Excelcon los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(), fichajesPorEmpleado.keySet());
-        return null;
-        //return fichajeOnlineService.getHorasTotalesExcel(fichajesPorEmpleado, response);
+    public ModelAndView getConsultaHorasTotalesExcel(@RequestParam(required = false) List<Integer> listaIds,
+                                                     @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
+                                                     HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        // Controlar que sea un usuario identificado el que realiza esta consulta
+        // Crear un log.info con la información correspondiente
+
+        //return null;
+        return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, response, userLogged);
     }
 
 

@@ -1,6 +1,9 @@
 package es.futurespace.intranet.excel;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
+import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesMesesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
@@ -17,43 +20,85 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
         // Cabeceras
-        String[] cTotal={"Codigo Empleado", "Fecha de inicio", "Fecha de fin", "Horas totales"};
-        String [] cMes = {"", "Mes", "Horas"};
-        String [] cDia = {"", "Día", "Horas"};
+        String[] cTotal={"Codigo Empleado", "Horas totales"};
+        String [] cMes = {"Mes", "Horas"};
+        String [] cDia = {"Día", "Horas"};
 
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-        Sheet sheet = workbook.createSheet("Horas totales de empleado");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
-        // Row for Header
-        Row headerRow = sheet.createRow(0);
+        List<AcFichajesHorasTotalesDTO> listaHorasTotales = (List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
 
-        // Cabecera horas totales
-        for (int col = 0; col < cTotal.length; col++) {
-            Cell cellT = headerRow.createCell(col);
-            cellT.setCellValue(col);
-            cellT.setCellStyle(headerCellStyle);
-        }
-        // Contenido horas totales
+        for(AcFichajesHorasTotalesDTO a : listaHorasTotales){
+            Sheet sheet = workbook.createSheet("Empleado - " + a.getIdCiaEmpleado());
+            int iRow = 0;
+            // Fila para cabecera
+            Row headerRow = sheet.createRow(iRow);
+            iRow++;
+            // Cabecera horas totales
+            for (int col = 0; col < cTotal.length; col++) {
+                Cell cellT = headerRow.createCell(col);
+                cellT.setCellValue(cTotal[col]);
+                cellT.setCellStyle(headerCellStyle);
+            }
+            // Contenido horas totales
+            Row row = sheet.createRow(iRow);
+            iRow++;
+            row.createCell(0).setCellValue(a.getIdCiaEmpleado());
+            row.createCell(1).setCellValue(calculateHyM(a.getTiempoTotal()));
 
-        int rowIdx = 1;
-        for(Integer idCiaEmpleado : map.keySet()){
-            List<AcFichajes> listaFichajes = map.get(idCiaEmpleado);
-            for(AcFichajes fichaje : listaFichajes){
-                Row row = sheet.createRow(rowIdx++);
-                row.createCell(0).setCellValue(fichaje.getIdCiaEmpleado());
-                row.createCell(1).setCellValue(fichaje.getAcTipoFichaje().getNombre());
-                row.createCell(2).setCellValue(formatter.format(fichaje.getHoraFichaje()));
-                row.createCell(3).setCellValue(fichaje.getAcTipoProcedencia().getNombre());
-                row.createCell(4).setCellValue(fichaje.getTarjeta());
+            iRow++;
+            row = sheet.createRow(iRow);
+            iRow++;
+            // Cabecera horas mes
+            for (int col = 0; col < cMes.length; col++) {
+                Cell cellM = row.createCell(col);
+                cellM.setCellValue(cMes[col]);
+                cellM.setCellStyle(headerCellStyle);
+            }
+            // Contenido horas mes
+            for(AcFichajesHorasTotalesMesesDTO am : a.getTiempoMes()){
+                row = sheet.createRow(iRow);
+                iRow++;
+                row.createCell(0).setCellValue(am.getMes());
+                row.createCell(1).setCellValue(calculateHyM(am.getHoras()));
+            }
+
+            iRow++;
+            row = sheet.createRow(iRow);
+            iRow++;
+            // Cabecera horas dia
+            for (int col = 0; col < cMes.length; col++) {
+                Cell cellD = row.createCell(col);
+                cellD.setCellValue(cDia[col]);
+                cellD.setCellStyle(headerCellStyle);
+            }
+            // Contenido horas dia
+            for(AcFichajesHorasTotales ad : a.getTiempoDia()){
+                row = sheet.createRow(iRow);
+                iRow++;
+                row.createCell(0).setCellValue(formatter.format(ad.getFechaJornada()));
+                row.createCell(1).setCellValue(calculateHyM(ad.getTiempoTotal()));
             }
         }
+    }
 
+    private String calculateHyM(Integer tiempo){
+        int h, m;
+        String horas, minutos;
+        h = tiempo/3600;
+        m = (tiempo%3600)/60;
+        if(h < 10) horas = "0" + h;
+        else horas = Integer.toString(h);
+        if(m < 10) minutos = "0" + m;
+        else minutos = Integer.toString(m);
+
+        return horas + ":" + minutos;
     }
 }
 

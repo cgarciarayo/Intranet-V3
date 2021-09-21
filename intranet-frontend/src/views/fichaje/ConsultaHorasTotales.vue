@@ -4,7 +4,7 @@
       <div class="mt-5 pl-5" v-if=this.pageTitle>
         <h1>{{this.pageTitle}}</h1>
       </div>
-      <v-form ref="form" lazy-validation v-model="validFechas">
+      <v-form ref="form" lazy-validation>
         <v-card class="ma-5 card-consultas" tile elevation="4">
           <v-card-title>
             <v-row>
@@ -114,7 +114,7 @@
                 right
                 @click="searchHorasTotales"
                 color="primary"
-                :disabled="selectedIds.length === 0 || !validFechas"
+                :disabled="selectedIds.length === 0 || selectedIds.length > 10 || !fechaFin || !fechaInicio"
             >{{$t('bSearch')}}</v-btn>
 
             <v-tooltip top>
@@ -127,7 +127,7 @@
                     v-bind="attrs"
                     v-on="on"
                     color="primary"
-                    :disabled="selectedIds.length === 0 || !validFechas"
+                    :disabled="selectedIds.length >= 250 || !fechaFin || !fechaInicio"
                 >{{$t('bExport')}}</v-btn>
               </template>
               <span>{{$t('ttExcelExport')}}</span>
@@ -336,9 +336,6 @@ export default {
   },
   data() {
     return {
-      // Validation variable
-      validFechas: false,
-
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
@@ -464,13 +461,13 @@ export default {
     exportHorasTotales(){
       if(this.$refs.form.validate()) {
         this.loadingExcel = true
-        consultasHorasTotales.exportHorasTotalesEmpleados(this.empleadosFichajesMap)
+        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin)
             .then((response) => {
               this.loadingExcel = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'FichajesPorEmpleado.xls');
+              link.setAttribute('download', 'consultaHorasTotales.xlsx');
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {

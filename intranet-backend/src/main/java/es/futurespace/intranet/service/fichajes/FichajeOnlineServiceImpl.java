@@ -9,6 +9,7 @@ import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
+import es.futurespace.intranet.excel.ConsultaHorasTotalesExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesErroneosRepository;
@@ -51,16 +52,19 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final ConsultaFichajesExcelView consultaFichajesExcelView;
 
+    private final ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView;
+
     private final EmpleadosService empleadosService;
 
     @Autowired
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
-                                    ConsultaFichajesExcelView consultaFichajesExcelView, EmpleadosService empleadosService){
+                                    ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView, EmpleadosService empleadosService){
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository= acHorasTotalesRepository;
         this.consultaFichajesExcelView = consultaFichajesExcelView;
+        this.consultaHorasTotalesExcelView = consultaHorasTotalesExcelView;
         this.empleadosService = empleadosService;
     }
 
@@ -372,13 +376,29 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return result;
     }
 
-    //TODO: Crear un ExcelView
     @Override
-    public ModelAndView getHorasTotalesExcel(Map<Integer, List<AcFichajesHorasTotales>> fichajesPorEmpleado, HttpServletResponse response){
+    public ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, HttpServletResponse response, String userLogged){
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        mapaAuxiliar.put("contenido", fichajesPorEmpleado);
-        response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xls\"");
-        return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
+
+        List<Integer> auxIdList = new ArrayList<>();
+        if(idList.isEmpty()){
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
+            for(EmEmpleados e : empleadosList){
+                auxIdList.add(e.getIdCiaEmpleado());
+            }
+            idList = auxIdList;
+        }
+
+        try {
+            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, idList, true, userLogged);
+            mapaAuxiliar.put("contenido", listaHorasTotales);
+
+        } catch (IntranetException e) {
+            e.printStackTrace();
+        }
+
+        response.setHeader("Content-Disposition", "attachment; filename=\"consultaHorasTotales.xlsx\"");
+        return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
     }
 
     /**
