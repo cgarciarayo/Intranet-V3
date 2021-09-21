@@ -148,7 +148,7 @@
           Fichajes Correctos
         </v-tab>
         <v-tab @click="typeChangeWrongSignings()">
-          Fichajes Erroneos
+          Fichajes Erróneos
         </v-tab>
 
       </v-tabs>
@@ -219,7 +219,7 @@
             </v-card>
           </v-tab-item>
         </v-tabs-items>
-        <v-card v-if="!isRight" tile elevation="4">
+        <v-card v-if="!isRight && wrongSignings.length!==0" tile elevation="4">
           <v-card-title>
             <v-text-field
                 v-model="search"
@@ -322,7 +322,8 @@ export default {
       // Rules of validation
       rules:{
         val: validations,
-        maxlength10Inclusive: [val => (val.length <= 59) || 'Máximo 10 empleados',]
+        maxlength10Inclusive: [val =>
+            (val.split(",").length)<=10 || 'Máximo 10 empleados',]
       },
 
       //Map of the relations between the clocks of an employee and its id
@@ -362,7 +363,6 @@ export default {
   },
   methods: {
     searchFichajes(){
-      this.empleadosFichajesMap = []
       if(this.$refs.form.validate()) {
         consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-01')
             .then((response) => {
