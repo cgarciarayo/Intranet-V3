@@ -706,7 +706,6 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogEditTarjetaInvitado = true
       this.disableTarjeta=true
-      this.disableDescripcion=true
       this.disableProcedencia=true
       this.disablefechaBajaTarjeta = this.editedItem.fechaBajaTarjeta == null;
       this.disablefechaAltaTarjeta=true;

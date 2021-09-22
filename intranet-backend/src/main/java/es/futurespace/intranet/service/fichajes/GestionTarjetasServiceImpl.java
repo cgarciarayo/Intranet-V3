@@ -1141,8 +1141,15 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
           }
       }
       //* Update validations *//
-      else{
+      if(idUsuario != null){
+          if (tarjeta == null) {
+              log.error("[{}] El campo tarjeta  no puede ser null. Lanzando {}",
+                      SecurityUtils.getCurrentUserLogin(),
+                      IntranetException.class.getSimpleName());
+              throw new IntranetException(ErroresEnum.NAME_NULL);
+          }
           tarjetaAux = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
+
           if(tarjetaAux == null){
               log.error("[{}] Usuario externo con tarjeta {} no existe. Id [{}] no encontrado. Lanzando {}",
                       SecurityUtils.getCurrentUserLogin(), tarjeta, idUsuario, IntranetException.class.getSimpleName());
