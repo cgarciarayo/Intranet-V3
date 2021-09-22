@@ -54,8 +54,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String TEMPORAL = "Temporal";
     private static final String PERMANENT = "Permanente";
-    private static final String MADRID = "madrid";
-    private static final String CUENCA = "cuenca";
+    private static final String MADRID = "Madrid";
+    private static final String CUENCA = "Cuenca";
     private static final String CPD = "CPD";
     private static final String ALMACEN = "Almacen";
     private static final String KEY = "Bar12345Bar12345";
@@ -799,7 +799,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             userLoggedIdCia);
                     response = this.addCard2RaspBerry(
                             tarjetaRegistered.getIdCiaEmpleado().toString(),
-                            tarjetaRegistered.getTarjeta(), tarjetaRegistered.getProcedencia().toLowerCase());
+                            tarjetaRegistered.getTarjeta(), tarjetaRegistered.getProcedencia());
                     if((response.getStatusCode().value()==400)){
                         log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
                                 expiredCard.getIdUsuario(), expiredCard.getProcedencia());
