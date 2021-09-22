@@ -253,7 +253,7 @@ public class FichajesCron {
      * mismo métod0
      */
     @Scheduled(cron = "${fichajeCalculoHorasTotal}")
-    private void fichajesCalculoHorasTotal(){
+    public void fichajesCalculoHorasTotal(){
         log.info("[{}]Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
 
         // Establezco la fecha de ejecución del CRON y la convierto a Date
