@@ -347,8 +347,10 @@ export default {
      */
     searchHorasTotales(){
       if(this.$refs.form.validate()) {
+
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
+              this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
               if (this.empleadoSeleccionado === null){
                 this.empleadoSeleccionado = this.selectedEmpleados[0]
@@ -481,7 +483,9 @@ export default {
     headersFinal() {
       let header = []
       let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
-
+      if(this.empleadosFichajesMap[pos] === null || pos === -1) {
+        pos = 0
+      }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let o = {
           text: x.mes,
@@ -497,6 +501,9 @@ export default {
       let lista = []
       let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
 
+      if(this.empleadosFichajesMap[pos] === null || pos === -1) {
+        pos = 0
+      }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let t;
         let h = Math.floor(x.horas / 3600)
@@ -513,6 +520,7 @@ export default {
         ob[x.mes] = t;
       })
       lista.push(ob);
+
       return lista;
     },
 
