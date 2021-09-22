@@ -166,98 +166,42 @@
               >
                 <!-- Leyendas de días del calendario-->
                 <v-row>
-                  <v-col class="text-center pa-3" >
-                    {{ $t('lDayFestive')+'/'+$t('lDayFuture') }}
+                  <v-col class="text-left pr-0" >
                     <span style="background-color:#F8FB01; padding-left:19px; margin-left:5px"></span>
+                    {{ $t('lDayFestive')+'/'+$t('lDayFuture') }}
                   </v-col>
-                  <v-col class="text-center pa-3">
-                    {{  $t('lMarriage') }}
+                  <v-col class="text-left pr-0">
                     <span style="background-color:#FBA001; padding-left:19px; margin-left:5px"></span>
+                    {{  $t('lMarriage') }}
                   </v-col>
-                  <v-col class="text-center pa-3">
-                    {{  $t('lPaternityMaternity') }}
+                  <v-col class="text-left pr-0">
                     <span style="background-color:#ED01FB; padding-left:19px; margin-left:5px"></span>
+                    {{  $t('lPaternityMaternity') }}
                   </v-col>
-                  <v-col class="text-center pr-0">
-                    {{ $t('lMedicalDischarge') }}
+                  <v-col class="text-left pr-0">
                     <span style="background-color:#FB0101;  padding-left:19px; margin-left:5px"></span>
+                    {{ $t('lMedicalDischarge') }}
                   </v-col>
                 </v-row>
                 <v-row>
-                  <v-col  class="text-center pl-0 pr-0">
-                    {{ $t('lCompensationDays') }}
+                  <v-col  class="text-left pr-0">
                     <span style="background-color:#72E733; padding-left:19px; margin-left:5px"></span>
+                    {{ $t('lCompensationDays') }}
                   </v-col>
-                  <v-col class="text-center pl-0 pr-0">
-                    {{ $t('lRegulatoryPermits') }}
+                  <v-col class="text-left pr-0">
                     <span style="background-color:#4AFEF7; padding-left:19px; margin-left:5px" ></span>
+                    {{ $t('lRegulatoryPermits') }}
                   </v-col>
-                  <v-col class="text-center pl-0 pr-0">
-                    {{ $t('lDisease') }}
+                  <v-col class="text-left pr-0">
                     <span style="background-color:#FF96E2; padding-left:19px; margin-left:5px" ></span>
+                    {{ $t('lDisease') }}
                   </v-col>
-                  <v-col class="text-center pl-0 pr-0">
-                    {{ $t('tHolidays') }}
+                  <v-col class="text-left pr-0">
                     <span style="background-color:#0064CB; padding-left:19px; margin-left:5px" ></span>
+                    {{  $t('tHolidays') }}
                   </v-col>
                 </v-row>
-<!--                Diálogo de ayuda con estados-->
-                <v-card
-                    elevation="0"
-                    align="right">
-                  <template>
-                    <div class="text-right">
-                      <v-dialog
-                          v-model="dialogState"
-                          width="500"
-                      >
-                        <template v-slot:activator="{ on, attrs }">
-                          <v-btn
-                              color="primary"
-                              v-bind="attrs"
-                              v-on="on"
-                              class="px-3 ma-3"
-                              right
-                          >
-                            Ayuda estados
-                          </v-btn>
-                        </template>
 
-                        <v-card>
-                          <v-card-title class="text-h6 white">
-                            Descripción del estado
-                          </v-card-title>
-                          <v-card-text>
-                            <v-spacer></v-spacer>
-                            Estado CORRECTO:      El fichaje ha sido correcto.
-                            El cálculo de horas se ha realizado correctamente.
-                            <v-spacer></v-spacer>
-                            Estado INCONGRUENTE:  El fichaje no es correcto, existen dos entradas seguidas sin una desconexión por parte del usuario en medio.
-                            El cálculo de horas se realiza a partir de la segunda entrada sucesiva sin desconexión por parte del usuario.
-                            <v-spacer></v-spacer>
-                            Estado NO VÁLIDO:     El fichaje no es correcto, el empleado no tiene un último registro de desconexión.
-                            El cálculo de horas no se realiza, el resultado es un registro nulo para esa jornada.
-
-                          </v-card-text>
-
-                          <v-divider></v-divider>
-
-                          <v-card-actions>
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                color="primary"
-                                text
-                                @click="dialogState = false"
-                            >
-                              Aceptar
-                            </v-btn>
-                          </v-card-actions>
-                        </v-card>
-                      </v-dialog>
-                    </div>
-                  </template>
-
-                </v-card>
                 <!-- Horas totales -->
                 <v-card
                   elevation="0">
@@ -409,8 +353,7 @@ export default {
               if (this.empleadoSeleccionado === null){
                 this.empleadoSeleccionado = this.selectedEmpleados[0]
               }
-              if(this.desglose) this.showDes = true
-              else this.showDes = false
+              this.showDes = this.desglose;
               this.employeesSelected = true
             })
       }
@@ -451,6 +394,9 @@ export default {
         this.searchHorasTotales();
       }
       if ( j !== -1 ) {
+        if ( j === 0) {
+          this.empleadoSeleccionado = this.selectedEmpleados[1]
+        }
         this.selectedEmpleados.splice( j, 1 );
       }
     },
