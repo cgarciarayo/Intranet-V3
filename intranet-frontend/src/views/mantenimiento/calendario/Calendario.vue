@@ -214,7 +214,6 @@
                         :enable-range-selection="selectedTypeOfDay.currentValue !== typesOfDay.fechaCaducidad"
                         render-style="custom"
                         :custom-day-renderer="customDayRenderer"
-                        :enable-context-menu="true"
                         :allow-overlap="false"
                         @select-range="selectDays"
                         @click-day="selectDays"
@@ -737,4 +736,8 @@ export default {
   }
 }
 </script>
-
+<style>
+.calendar table.month td.disabled, .calendar table.month td.disabled:hover {
+  color: inherit;
+}
+</style>
