@@ -395,7 +395,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             acTarjetas.setIdUsuario(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            this.deleteCardForEmployee(acTarjetas.getIdCiaEmpleado(), SecurityUtils.getCurrentUserLogin());
+            if (gestionTarjetasRepository.findEmployeeCardByIdCia(acTarjetas.getIdCiaEmpleado()) != null){
+                this.deleteCardForEmployee(acTarjetas.getIdCiaEmpleado(), SecurityUtils.getCurrentUserLogin());
+            }
 
             gestionTarjetasRepository.save(acTarjetas);
 

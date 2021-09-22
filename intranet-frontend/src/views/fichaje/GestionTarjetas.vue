@@ -254,7 +254,8 @@
                             @cancel="dialogEmpleadoSelector = false;"
                             @save="saveEmpleadoSelector"
                             class="elevation-2"
-                        />
+                        >
+                          </empleado-selector>
                       </v-col>
 
                     </v-row>
@@ -267,6 +268,7 @@
                             :item-text="item => item.nombre"
                             item-value="idOficina"
                             :label="$t('lOffice')"
+                            :rules="[rules.val.required]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             append-icon="mdi-office-building-marker-outline"
                         ></v-select>
@@ -275,7 +277,7 @@
                         <v-text-field
                             v-model="editedItem.tarjeta"
                             :label="$t('lCard')"
-                            :rules="[rules.required]"
+                            :rules="[rules.val.required]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             append-icon="mdi-smart-card-outline"
                         ></v-text-field>
@@ -653,14 +655,25 @@ export default {
 
    saveEmpleadoSelector(empleados){
      this.selectedId = []
-     empleadosService.getEmployeesByIdCia(empleados.idCiaEmpleado)
-         .then((response) => {
-           this.employee = response.data
-           this.editedItem.descripcion = "Cesion Temporal. La tiene el empleado: "+this.employee.nombre +' '+ this.employee.primerApellido +' '
-               + this.employee.segundoApellido+" ("+this.employee.tarjeta+")"
-         })
-     this.selectedId.push(empleados.idCiaEmpleado +' - '+  empleados.nombre +' '+ empleados.primerApellido +' '+ empleados.segundoApellido)
-     this.editedItem.idCiaEmpleado = empleados.idCiaEmpleado
+
+     if (typeof empleados.idCiaEmpleado !== "undefined") {
+
+       empleadosService.getEmployeesByIdCia(empleados.idCiaEmpleado)
+           .then((response) => {
+             this.employee = response.data
+             if (this.employee.tarjeta != null) {
+               this.editedItem.descripcion = "Cesion Temporal. La tiene el empleado: " + this.employee.nombre + ' ' + this.employee.primerApellido + ' '
+                   + this.employee.segundoApellido + " (" + this.employee.tarjeta + ")"
+             } else {
+               this.editedItem.descripcion = "Cesion Temporal. La tiene el empleado: " + this.employee.nombre + ' ' + this.employee.primerApellido + ' '
+                   + this.employee.segundoApellido
+             }
+
+           })
+       this.selectedId.push(empleados.idCiaEmpleado + ' - ' + empleados.nombre + ' ' + empleados.primerApellido + ' ' + empleados.segundoApellido)
+       this.editedItem.idCiaEmpleado = empleados.idCiaEmpleado
+
+     }
 
      this.dialogEmpleadoSelector = false
    },
@@ -929,8 +942,10 @@ export default {
       }
     },
     saveTemporaryEmployeeCardsConfirm(){
-      this.saveTemporaryEmployeeCards()
-      this.close()
+      if (this.validate()) {
+        this.saveTemporaryEmployeeCards()
+        this.close()
+      }
     },
 
    validate() {
