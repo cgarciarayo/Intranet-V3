@@ -54,10 +54,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String TEMPORAL = "Temporal";
     private static final String PERMANENT = "Permanente";
-    private static final String MADRID = "Madrid";
-    private static final String CUENCA = "Cuenca";
-    private static final String CPD = "CPD";
-    private static final String ALMACEN = "Almacen";
     private static final String KEY = "Bar12345Bar12345";
     private static final String PROPERTIES_PREFIX = "AccessControll.";
     private static final String LOG_ERROR_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
@@ -534,7 +530,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             //Borra la tarjeta de la raspberry
-            this.deleteCardFromRaspBerry(Integer.toString(deleteTarjeta.getIdCiaEmpleado()), deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia());
+            this.deleteCardFromRaspBerry(Integer.toString(deleteTarjeta.getIdCiaEmpleado()), deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
 
             gestionTarjetasRepository.delete(deleteTarjeta);
             log.debug("[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]", userLoggedIn,
@@ -563,7 +559,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info("Deleting external user card with user code: {}",idUsuario);
             tarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             //Borra la tarjeta de la raspberry
-            this.deleteCardFromRaspBerry(Integer.toString(tarjeta.getIdUsuario()), tarjeta.getTarjeta(), tarjeta.getProcedencia());
+            this.deleteCardFromRaspBerry(Integer.toString(tarjeta.getIdUsuario()), tarjeta.getTarjeta(), tarjeta.getProcedencia(), userLoggedIn);
 
             gestionTarjetasRepository.delete(tarjeta);
             return tarjeta;
@@ -624,6 +620,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
 
+    /////////////////////////////////////Servicios para comunicarse con las Raspberries//////////////////////////////////
     /**
      * Método que añade una tarjeta de un usuario de la base de datos de la raspberry indicada en la procedencia.
      * @param idEmpleado id del empleado que tiene asignada la tarjeta
@@ -631,8 +628,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
      * @return respuesta con solo el HttpStatus
      */
-    public ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia) throws
-            IntranetException{
+    public ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia,
+                                                    String usserLogged) throws IntranetException{
         log.info("Request to remove card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
                 numTarjeta);
         String uri;
@@ -658,8 +655,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         }catch (Exception e){
             log.info("Failure to connect to the server to register the card");
-            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, usserLogged ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, usserLogged,Utilities.printStackTrace(e));
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
@@ -672,8 +669,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
      * @return respuesta con solo el HttpStatus
      */
-    public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia)
-            throws IntranetException{
+    public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia,
+                                                          String usserLogged) throws IntranetException{
         log.info("Request to modify card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
                 numTarjeta);
         String uri;
@@ -700,8 +697,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         }catch (Exception e){
             log.info("Failure to connect to the server to modify the card");
-            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, usserLogged ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, usserLogged,Utilities.printStackTrace(e));
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
@@ -713,8 +710,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
      * @return respuesta con solo el HttpStatus
      */
-    public ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia)
-            throws IntranetException{
+    public ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia,
+                                                          String usserLogged) throws IntranetException{
         log.info("Request to remove card from Raspberry: {} with user: {} and card: {}",procedencia, idEmpleado,
                 numTarjeta);
         String uri;
@@ -742,14 +739,51 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         }catch (Exception e){
             log.info("Failure to connect to the server to delete the card");
-            log.error(LOG_ERROR_RESPONSE, idEmpleado ,e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, idEmpleado,Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, usserLogged ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, usserLogged,Utilities.printStackTrace(e));
         }
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
 
     }
 
+//    public ResponseEntity<String> getLogAccessFromRapsBerry(Date dateTimeInicio,String procedencia, String usserLogged)
+//            throws
+//            IntranetException{
+//        log.info("Request to get access log from: {}",procedencia);
+//        String uri;
+//        String params = "{ \"ts\" : "+dateTimeInicio.getTime()+" }";
+//
+//        String paramsMD5=getMd5(params);
+//
+//        try{
+//            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/logAccesoNoDelete";
+//            String intracrypt = encryptSign(paramsMD5);
+//            ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt + "&h="+ "",
+//                    HttpMethod.POST,new HttpEntity<>(params),String.class);
+//            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
+//            if(response.getStatusCode().value()==200){
+//                log.info("Logs successfully obtained");
+//                return new ResponseEntity<>(HttpStatus.OK);
+//            }else{
+//                log.info("The server could not get log data, status code : {}",
+//                        response.getStatusCode().value());
+//            }
+//        }catch (ResourceAccessException e) {
+//            log.error(LOG_ERROR_CONNECTION,
+//                    SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
+//            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
+//        }catch (Exception e){
+//            log.info("Failure to connect to the server to delete the card");
+//            log.error(LOG_ERROR_RESPONSE, usserLogged ,e.getClass().getSimpleName(), e.getMessage());
+//            errorLog.error(ERROR_LOG_RESPONSE, usserLogged,Utilities.printStackTrace(e));
+//        }
+//
+//        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+//
+//    }
+
+    ////////////////////////////////////////////////Servicios para los crons/////////////////////////////////////////////
     /**
      * Método para buscar y eliminar las tarjetas temporales que hayan caducado, tomando como referencia la fecha actual
      * Este método está pensado para ser utilizado desde un cron.
@@ -799,7 +833,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             userLoggedIdCia);
                     response = this.addCard2RaspBerry(
                             tarjetaRegistered.getIdCiaEmpleado().toString(),
-                            tarjetaRegistered.getTarjeta(), tarjetaRegistered.getProcedencia());
+                            tarjetaRegistered.getTarjeta(), tarjetaRegistered.getProcedencia(), userLogged);
                     if((response.getStatusCode().value()==400)){
                         log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
                                 expiredCard.getIdUsuario(), expiredCard.getProcedencia());
@@ -810,27 +844,27 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     if (empleado.isAccesoAlmacen()){
                         this.deleteCardFromRaspBerry(
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
-                                tarjetaRegistered.getTarjeta(), ALMACEN);
+                                tarjetaRegistered.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged);
                         response = this.addCard2RaspBerry(
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
-                                tarjetaRegistered.getTarjeta(), ALMACEN);
+                                tarjetaRegistered.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged);
                         if((response.getStatusCode().value()==400)){
                             log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
-                                    expiredCard.getIdUsuario(), ALMACEN);
-                            modulosErrorDelete = modulosErrorDelete.concat(ALMACEN + ",");
+                                    expiredCard.getIdUsuario(), ProcedenciaEnum.ALMACEN.getNombreOficina());
+                            modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.ALMACEN.getNombreOficina() + ",");
                         }
                     }
                     if (empleado.isAccesoCPD()){
                         this.deleteCardFromRaspBerry(
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
-                                tarjetaRegistered.getTarjeta(), CPD);
+                                tarjetaRegistered.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLogged);
                         response = this.addCard2RaspBerry(
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
-                                tarjetaRegistered.getTarjeta(), CPD);
+                                tarjetaRegistered.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLogged);
                         if((response.getStatusCode().value()==400)){
                             log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
-                                    expiredCard.getIdUsuario(), CPD);
-                            modulosErrorDelete = modulosErrorDelete.concat(CPD + ",");
+                                    expiredCard.getIdUsuario(), ProcedenciaEnum.CPD.getNombreOficina());
+                            modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.CPD.getNombreOficina() + ",");
                         }
                     }
 
@@ -845,21 +879,21 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         if (empleado.isAccesoAlmacen()){
                             response = this.deleteCardFromRaspBerry(
                                     Integer.toString(expiredCard.getIdCiaEmpleado()),
-                                    expiredCard.getTarjeta(), ALMACEN);
+                                    expiredCard.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged);
                             if((response.getStatusCode().value()==400)){
                                 log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
-                                        expiredCard.getIdUsuario(), ALMACEN);
-                                modulosErrorDelete = modulosErrorDelete.concat(ALMACEN + ",");
+                                        expiredCard.getIdUsuario(), ProcedenciaEnum.ALMACEN.getNombreOficina());
+                                modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.ALMACEN.getNombreOficina() + ",");
                             }
                         }
                         if (empleado.isAccesoCPD()){
                             response = this.deleteCardFromRaspBerry(
                                     Integer.toString(expiredCard.getIdCiaEmpleado()),
-                                    expiredCard.getTarjeta(), CPD);
+                                    expiredCard.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLogged);
                             if((response.getStatusCode().value()==400)){
                                 log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
-                                        expiredCard.getIdUsuario(), CPD);
-                                modulosErrorDelete = modulosErrorDelete.concat(CPD + ",");
+                                        expiredCard.getIdUsuario(), ProcedenciaEnum.CPD.getNombreOficina());
+                                modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.CPD.getNombreOficina() + ",");
                             }
                         }
                     }
@@ -898,10 +932,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         EmEmpleados empleado;
         LocalDate currentDate = LocalDate.now();
         List<String> procedencias = new ArrayList<>();
-        procedencias.add(MADRID);
-        procedencias.add(CUENCA);
-        procedencias.add(CPD);
-        procedencias.add(ALMACEN);
+        procedencias.add(ProcedenciaEnum.MADRID.getNombreOficina());
+        procedencias.add(ProcedenciaEnum.CUENCA.getNombreOficina());
+        procedencias.add(ProcedenciaEnum.CPD.getNombreOficina());
+        procedencias.add(ProcedenciaEnum.ALMACEN.getNombreOficina());
         try {
             for (String procedencia : procedencias){
                 tarjetasRasp = this.getAccessControlCardsBySite(procedencia,userLogged);
@@ -910,7 +944,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     //Si la tarjeta no es valida se elimina de la rasp
                     if (!tarjetaRasp.getEsValida()){
                         deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                procedencia);
+                                procedencia, userLogged);
                     }
                     //Si se supone que es un empleado se realizan las operaciones
                     else if (tarjetaRasp.getEsEmpleado()){
@@ -921,7 +955,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                             "The following are eliminated",userLogged,
                                     tarjetaRasp.getTarjetaControlAcceso(), tarjetaRasp.getIdUsuario());
                             deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                    tarjetaRasp.getProcedencia());
+                                    tarjetaRasp.getProcedencia(), userLogged);
                         }else{
                             //Si se encuentra al empleado se comprueba la fechaBajaCia y si esta dado de baja se elimina su
                             //tarjeta
@@ -931,7 +965,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                                     "Card with code {} will be disabled",userLogged, empleado.getIdCiaEmpleado(),
                                             tarjetaRasp.getTarjetaControlAcceso());
                                     deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                            tarjetaRasp.getProcedencia());
+                                            tarjetaRasp.getProcedencia(), userLogged);
                                     empleado.setTarjeta(null);
 
                                     empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(),
@@ -979,10 +1013,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String errorMessageAux = "";
 
         try{
-            tarjetasMadrid = this.getAccessControlCardsBySite(MADRID,userLogged);
-            tarjetasCuenca = this.getAccessControlCardsBySite(CUENCA,userLogged);
-            tarjetasCPD= this.getAccessControlCardsBySite(CPD,userLogged);
-            tarjetasAlmacen = this.getAccessControlCardsBySite(ALMACEN,userLogged);
+            tarjetasMadrid = this.getAccessControlCardsBySite(ProcedenciaEnum.MADRID.getNombreOficina(),userLogged);
+            tarjetasCuenca = this.getAccessControlCardsBySite(ProcedenciaEnum.CUENCA.getNombreOficina(),userLogged);
+            tarjetasCPD= this.getAccessControlCardsBySite(ProcedenciaEnum.CPD.getNombreOficina(),userLogged);
+            tarjetasAlmacen = this.getAccessControlCardsBySite(ProcedenciaEnum.ALMACEN.getNombreOficina(),userLogged);
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
                     e.getMessage());
@@ -996,10 +1030,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         listasTarjetasProcedencia.add(tarjetasAlmacen);
 
         List<String> procedencias = new ArrayList<>();
-        procedencias.add(MADRID);
-        procedencias.add(CUENCA);
-        procedencias.add(CPD);
-        procedencias.add(ALMACEN);
+        procedencias.add(ProcedenciaEnum.MADRID.getNombreOficina());
+        procedencias.add(ProcedenciaEnum.CUENCA.getNombreOficina());
+        procedencias.add(ProcedenciaEnum.CPD.getNombreOficina());
+        procedencias.add(ProcedenciaEnum.ALMACEN.getNombreOficina());
 
         //Esta variable sirve para saber en que iteración del bucle principal esta la aplicación, es importante saber de
         //que raspberry son las tarjetas ya que para el CPD y Almacén el DTO puede ser el mismo y no se podría diferenciar
@@ -1020,7 +1054,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                                 "control that is not active, it will be deleted.",userLogged,
                                         tarjetaDTO.getIdUsuario(), procedencias.get(iteracion) );
                                 this.deleteCardFromRaspBerry(tarjetaDTO.getIdUsuario().toString(),
-                                        tarjetaDTO.getTarjetaControlAcceso(),procedencias.get(iteracion));
+                                        tarjetaDTO.getTarjetaControlAcceso(),procedencias.get(iteracion), userLogged);
                             }
 
                         }else {
@@ -1036,7 +1070,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                         "control that is not active, it will be deleted.",userLogged,
                                         tarjetaDTO.getIdUsuario(), procedencias.get(iteracion) );
                                 this.deleteCardFromRaspBerry(tarjetaDTO.getIdUsuario().toString(),
-                                        tarjetaDTO.getTarjetaControlAcceso(),procedencias.get(iteracion));
+                                        tarjetaDTO.getTarjetaControlAcceso(),procedencias.get(iteracion), userLogged);
                             }
 
                         }

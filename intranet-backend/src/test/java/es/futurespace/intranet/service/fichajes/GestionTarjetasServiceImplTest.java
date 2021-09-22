@@ -213,7 +213,7 @@ public class GestionTarjetasServiceImplTest {
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.addCard2RaspBerry("-1", NUM_TARJETA, PROCEDENCIA) ;
+            gestionTarjetasService.addCard2RaspBerry("-1", NUM_TARJETA, PROCEDENCIA, USER_LOGGED) ;
         } catch (IntranetException e){
             exception = e;
         }
@@ -231,7 +231,7 @@ public class GestionTarjetasServiceImplTest {
         Exception exception = null;
         ResponseEntity<String> result = null;
         try {
-            result = gestionTarjetasService.addCard2RaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+            result = gestionTarjetasService.addCard2RaspBerry("-1", NUM_TARJETA, PROCEDENCIA, USER_LOGGED);
         }
         catch (Exception e){
             exception = e;
@@ -250,7 +250,7 @@ public class GestionTarjetasServiceImplTest {
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+            gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA, USER_LOGGED);
         } catch (IntranetException e){
             exception = e;
         }
@@ -268,7 +268,7 @@ public class GestionTarjetasServiceImplTest {
         Exception exception = null;
         ResponseEntity<String> result = null;
         try {
-            result = gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+            result = gestionTarjetasService.modifyCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA, USER_LOGGED);
         }
         catch (Exception e){
             exception = e;
@@ -287,7 +287,7 @@ public class GestionTarjetasServiceImplTest {
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+            gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA, USER_LOGGED);
         } catch (IntranetException e){
             exception = e;
         }
@@ -305,7 +305,7 @@ public class GestionTarjetasServiceImplTest {
         Exception exception = null;
         ResponseEntity<String> result = null;
         try {
-            result = gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA);
+            result = gestionTarjetasService.deleteCardFromRaspBerry("-1", NUM_TARJETA, PROCEDENCIA, USER_LOGGED);
         }
         catch (Exception e){
             exception = e;

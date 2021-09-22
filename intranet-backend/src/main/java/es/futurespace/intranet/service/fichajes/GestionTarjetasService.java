@@ -28,11 +28,11 @@ public interface GestionTarjetasService {
 
     AcTarjetas registerPermanentCardForEmployee(Integer idCiaEmpleado, String userLoggedIn, int userLoggedIdCia) throws IntranetException;
 
-    ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia) throws IntranetException;
+    ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
 
-    ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia) throws IntranetException;
+    ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
 
-    ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia) throws IntranetException;
+    ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
 
     void deleteExpiredTemporalCards(String userLogged, int userLoggedIdCia);
 
