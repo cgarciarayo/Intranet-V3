@@ -567,7 +567,12 @@ const messages = {
     e1817:'It is not possible to change the status of the check out to paused because it is already paused',
     e1818:'Unrecognized check out type',
     e1819:'No check out records have been found in the database for the user',
+    e1820:'Connection failure with Access Control',
+    e1821:'User not found',
+    e1822:'The access control module can not complete the operation correctly',
+    e1823:'This employee has a card assigned, delete its before give him another one',
     e1824:'External user card not found',
+    e1825:'Invalid external user card id',
     e1826:'External user card already exists',
 }
 

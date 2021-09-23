@@ -593,8 +593,13 @@ const messages = {
     e1817:'No se puede cambiar el estado del fichaje a pausa porque ya está en pausa',
     e1818:'Tipo de fichaje no reconocido',
     e1819:'No se han encontrado registros en la base de datos de fichajes para el usuario',
+    e1820:'La conexión con el modulo de control de acceso ha fallado',
+    e1821:'Usuario no encontrado',
+    e1822:'El módulo de control de acceso no ha podido completar la operación correctamente',
+    e1823:'Este empleado ya tiene una tarjeta asignada, borrela antes de asignar una nueva',
     e1824:'Tarjeta de usuario externo no encontrada',
-    e1826:'Tarjeta de usuario externo ya existe',
+    e1825:'Numero de tarjeta para usuario externo no valido',
+    e1826:'La tarjeta de usuario externo ya existe',
 
 
 }

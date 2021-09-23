@@ -280,6 +280,7 @@
                           v-model="editedItem.diasVacacionesPasado"
                           :label="pastHolidaysDaysTitle"
                           type="number"
+                          disabled="true"
                           min="0"
                         >
                         </v-text-field>
@@ -302,6 +303,7 @@
                             type="number"
                             min="0"
                             item-value="diasVacacionesPresente"
+                            disabled="true"
                         >
                         </v-text-field>
                       </v-col>
@@ -312,6 +314,7 @@
                             :label="futureHolidaysDaysTitle"
                             type="number"
                             min="0"
+                            disabled="true"
                         >
                         </v-text-field>
                       </v-col>
