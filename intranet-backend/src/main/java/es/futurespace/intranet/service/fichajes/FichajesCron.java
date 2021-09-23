@@ -19,6 +19,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
@@ -257,25 +259,28 @@ public class FichajesCron {
         log.info("[{}]Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
 
         // Establezco la fecha de ejecución del CRON y la convierto a Date
-        LocalDate ldtHoy = LocalDate.now();
+        LocalDateTime ldtHoy = LocalDateTime.now();
 
         // Obtengo la fecha del último registro de cálculo de horas
         AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.getOne(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
-        java.sql.Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
+        Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
 
         // Convierto a LocalDateTime la fecha del último registro para poder incrementar en días su valor
-        LocalDate ldFechaPuntero = dateUltimoRegistro.toLocalDate().plusDays(1);
+        LocalDateTime ldFechaPuntero = dateUltimoRegistro.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().plusDays(1);
 
         while(ldFechaPuntero.isBefore(ldtHoy)){
 
             // Paso las fechas del último registro y del día siguiente
-            List<Integer> listaIdsCia = acFichajesRepository.getDisctinctIdsEmpleadosCia(java.sql.Date.valueOf(ldFechaPuntero));
+            List<Integer> listaIdsCia = acFichajesRepository.getDisctinctIdsEmpleadosCia(java.util.Date.from(ldFechaPuntero
+                                                                                    .atZone(ZoneId.systemDefault()).toInstant()));
             saveEmpleadosXDia(ldFechaPuntero, listaIdsCia);
 
             // Incremento el día del último registro y del día posterior al último registro
             ldFechaPuntero = ldFechaPuntero.plusDays(1);
         }
-        acMantenimientoFichajesRepository.update(java.sql.Date.valueOf(ldFechaPuntero.minusDays(1)), MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+        // actualizar la fecha al dia anterior a la fecha de ldPuntero
+        acMantenimientoFichajesRepository.update(java.util.Date.from(ldFechaPuntero.minusDays(1).atZone(ZoneId.systemDefault())
+                                                                                    .toInstant()), MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
     }
 
     /**
@@ -284,13 +289,15 @@ public class FichajesCron {
      * @param fechaPuntero Fecha de fichajes
      * @param listaIdsCia lista de empleados que ficharon el dia fechaPuntero
      */
-    private void saveEmpleadosXDia(LocalDate fechaPuntero, List<Integer> listaIdsCia){
+    private void saveEmpleadosXDia(LocalDateTime fechaPuntero, List<Integer> listaIdsCia){
         for(Integer idCiaEmpleado : listaIdsCia){
             List<AcFichajes> listaFichajes = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleadoOnlyOffice(
-                    java.sql.Date.valueOf(fechaPuntero.plusDays(1)), java.sql.Date.valueOf(fechaPuntero), idCiaEmpleado);
+                                                    java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
+                                                    , java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
+                                                    , idCiaEmpleado);
 
             AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
-            horasTotales.setFechaJornada(java.sql.Date.valueOf(fechaPuntero));
+            horasTotales.setFechaJornada(java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant()));
             horasTotales.setIdCiaEmpleado(idCiaEmpleado);
             horasTotales.setTiempoTotal(calculoTiempoTrabajado(listaFichajes));
             acHorasTotalesRepository.saveAndFlush(horasTotales);

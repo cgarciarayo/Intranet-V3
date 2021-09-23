@@ -2,9 +2,7 @@ package es.futurespace.intranet.dto.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 
-import java.sql.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 public class AcFichajesHorasTotalesDTO {

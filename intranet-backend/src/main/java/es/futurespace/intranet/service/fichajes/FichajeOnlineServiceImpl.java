@@ -29,6 +29,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
@@ -353,20 +354,20 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             Integer tiempoMes = 0;
 
             for(AcFichajesHorasTotales dia : tiemposDia){
-                java.sql.Date dateActual = dia.getFechaJornada();
-                LocalDate diaActual = dateActual.toLocalDate();
+                Date dateActual = dia.getFechaJornada();
+                LocalDate diaActual = dateActual.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
                 if((diaActual.getMonthValue() == diaInicio.getMonthValue()) && (diaActual.getYear()==diaInicio.getYear())){
                     tiempoMes += dia.getTiempoTotal();
                 }
                 else {
                     if(diaInicio.equals(LocalDate.MIN)){
-                        diaInicio = dateActual.toLocalDate();
+                        diaInicio = dateActual.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
                         tiempoMes += dia.getTiempoTotal();
                     }
                     else{
                         result.add(new AcFichajesHorasTotalesMesesDTO(diaInicio.format(DateTimeFormatter.ofPattern("LLL - yyyy")).toUpperCase(), tiempoMes));
                         tiempoMes = dia.getTiempoTotal();
-                        diaInicio = dateActual.toLocalDate();
+                        diaInicio = dateActual.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
                     }
                 }
             }

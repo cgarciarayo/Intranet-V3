@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.Date;
 
 @Repository
 @Transactional
@@ -20,16 +21,8 @@ import javax.transaction.Transactional;
 
 public interface AcMantenimientoFichajesRepository extends JpaRepository<AcMantenimientoFichajes, Integer> {
 
-    /**
-     * Query para obtener el último mantenimento de un determinado tipo
-     * @param descripcion del mantenimiento
-     * @return el AcMantenimientoFichaje correspondiente
-     */
-    @Query(value = "SELECT * FROM AC_MANTENIMIENTO_FICHAJES WHERE descripcion = :descripcion ORDER BY fechaJornada DESC LIMIT 1", nativeQuery = true)
-    AcMantenimientoFichajes getLastAcMantenimientoFichajesByDescripcion(@Param("descripcion") String descripcion );
-
     @Modifying
     @Query(value = "UPDATE AcMantenimientoFichajes ac SET ac.fechaRegistro = :fechaRegistro WHERE ac.idMantenimientoFichajes = :idMantenimientoFichajes")
-    void update(@Param ("fechaRegistro") java.sql.Date fechaRegistro, @Param ("idMantenimientoFichajes") Integer idMantenimientoFichajes);
+    void update(@Param ("fechaRegistro") Date fechaRegistro, @Param ("idMantenimientoFichajes") Integer idMantenimientoFichajes);
 
 }
