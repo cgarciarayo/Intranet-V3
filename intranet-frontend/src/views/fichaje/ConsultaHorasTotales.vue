@@ -298,9 +298,6 @@ export default {
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
 
-      // Dialogo de ayuda con estados
-      dialogState: false,
-
       //Employees selected
       selectedEmpleados: [],
 
