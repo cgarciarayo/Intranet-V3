@@ -311,10 +311,10 @@ export default {
       dialogEmpleadoSelector: false,
 
       //Employees to be shown in the tabs
-      selectedEmpleadosTab: null,
+      selectedEmpleadosTab: [],
 
       //Employees selected in the component of selecting employees
-      selectedEmpleados: null,
+      selectedEmpleados: [],
 
       // Ids of selected employees
       selectedIds: [],
@@ -367,7 +367,7 @@ export default {
         consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-01')
             .then((response) => {
               this.empleadosFichajesMap = response.data
-              this.selectedEmpleadosTab=this.selectedEmpleados
+              this.selectedEmpleadosTab=[].concat(this.selectedEmpleados)
               this.employeesSelected = true
             })
             .catch((error) => {
@@ -424,7 +424,7 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'FichajesPorEmpleado.xls');
+              link.setAttribute('download', 'FichajesPorEmpleado.xlsx');
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {
@@ -435,22 +435,15 @@ export default {
       }
     },
     removeEmpleado(empleado){
-      let i = this.selectedIds.indexOf( empleado.idCiaEmpleado )
-      let j = this.selectedEmpleados.indexOf( empleado );
-
-      if ( i !== -1 ) {
-        this.selectedIds.splice( i, 1 );
-        this.searchFichajes();
-      }
-      if ( j !== -1 ) {
-        this.selectedEmpleados.splice( j, 1 );
-      }
-
+      this.selectedEmpleadosTab.splice( this.selectedEmpleadosTab.indexOf( empleado ), 1 )
+      delete this.empleadosFichajesMap[empleado.idCiaEmpleado]
     },
+
     typeChangeRightSignings(){
       this.dataToShow=this.empleadosFichajesMap;
       this.isRight=true;
     },
+
     typeChangeWrongSignings(){
       this.dataToShow=this.wrongSignings;
       this.isRight=false;

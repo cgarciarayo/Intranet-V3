@@ -1,6 +1,6 @@
 #Consulta de Fichacjes
 
-Pantalla para consultar los fichajes de empleados entre un intervalo de meses
+Pantalla para consultar los fichajes de empleados o los fichajes erróneos entre un intervalo de meses
 
 ##Basic use
 La pantalla en un principio consta de dos selectores de fecha y un selector de empleados.
@@ -9,10 +9,13 @@ en el que se buscarán  los fichajes, y el selector de empleados nos permitirá 
 buscaremos los fichajes.
 
 La fecha inicial tendrá que ser anterior a la fecha actual, y la fecha final no podrá ser anterior a la 
-inicial. De no cumplirse alguno de estos requisitos la pantalla no te dejará buscar empleados.
+inicial. De no cumplirse alguno de estos requisitos la pantalla no te dejará buscar empleados pero si exportar, 
+en tal caso exportará todos los fichajes de los empleados actualmente activos.
 
 Tras darle al botón de buscar se nos abrirá por debajo un v-dialog con tantas tabulaciones como empleados
-seleccionados. Cada tabulación corresponderá a los fichajes de dicho empleado entre las fechas provistas.
+seleccionados dentro de la pestaña de fichajes correctos. Cada tabulación corresponderá a los fichajes de dicho empleado entre las fechas provistas.
+
+La pestaña de fichajes erróneos aparecerá con la tabla de los fichajes erróneos tras haber seleccionado fecha fin.
 
 Por último, al lado del botón de buscar se dispone de un botón de exportar a Excel los fichajes de 
 los empleados seleccionados, que nos descargará un Excel con la información vista en las tabulaciones.
@@ -40,8 +43,13 @@ los empleados seleccionados, que nos descargará un Excel con la información vi
 | Method Name | Description | Parameters |
 | ----------:| :------------| ---------:|
 | searchFichajes | Si las validaciones de inputs son correctas, llama al servicio de consulta de fichajes con el intervalo de fechas y la lista de ids, una vez recibida respuesta copia la dirección de memoria de la información recibida a la variable empleadoFichajesMap | |
-| saveEmpleados | Metodo que se ejecuta cuando el componente empleadosSelector lanza el evento de gaurdar, guarda los empleados y sus ids en las listas selectedEmpleados y selectedIds | empleados | 
-| exportFichajes | Método que envía al back el mapa de los empleados con sus fichajes para exportarlos a un fichero excel ||
+| saveEmpleadoSelector | Metodo que se ejecuta cuando el componente empleadosSelector lanza el evento de gaurdar, guarda los empleados y sus ids en las listas selectedEmpleados y selectedIds | empleados | 
+| exportFichajes | Método que envía al back el mapa de los empleados con sus fichajes para exportarlos a un fichero excel | empleados: lista con los empleados |
+| searchWrongs | Método que envía al back una petición para que le devuelva todos los fichajes erróneos en las fechas que le pasa por parámetro ||
+| confirmExport | Método que se llama cuando se va a solicitar exportar todos los fichajes de todos los empleados activos y necesita la verificación en un modal de aviso ||
+| removeEmpleado | Método que se llamará para eliminar del tab y de la lista de selección al empleado el cual se le haya pulsado el boton de cerrar | empleado: idCiaEmpleado del empleado a quitar del tab|
+| typeChangeRightSignings | Método para activar el boolean que indica que tabla se debe mostrar, en este caso los fichajes correctos ||
+| typeChangeWrongSignings | Método para activar el boolean que indica que tabla se debe mostrar, en este caso los fichajes erróneos ||
 
 ## Computed
 | Computed Name | Description | Parameters |
