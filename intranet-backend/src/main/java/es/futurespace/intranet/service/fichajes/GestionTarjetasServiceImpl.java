@@ -54,6 +54,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String TEMPORAL = "Temporal";
     private static final String PERMANENT = "Permanente";
+    private static final String TEMPORAL_NUMBER = "0";
+    private static final String PERMANENT_NUMBER = "1";
     private static final String KEY = "Bar12345Bar12345";
     private static final String PROPERTIES_PREFIX = "AccessControll.";
     private static final String LOG_ERROR_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
@@ -269,7 +271,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             int i;
             for (i=0; i<tarjetasEmpleados.size(); i++){
-                if (tarjetasEmpleados.get(i).getTipoTarjeta().equals("1")){
+                if (tarjetasEmpleados.get(i).getTipoTarjeta().equals(PERMANENT_NUMBER)){
                     tarjetasEmpleados.get(i).setTipoTarjeta(PERMANENT);
                 }
                 else{
@@ -299,7 +301,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             int i;
             for (i=0; i<tarjetasInvitados.size(); i++){
-                if (tarjetasInvitados.get(i).getTipoTarjeta().equals("1")){
+                if (tarjetasInvitados.get(i).getTipoTarjeta().equals(PERMANENT_NUMBER)){
                     tarjetasInvitados.get(i).setTipoTarjeta(PERMANENT);
                 }
                 else{
@@ -328,10 +330,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         try {
             validateExternalUserCard(acTarjetas);
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
-                acTarjetas.setTipoTarjeta("0");
+                acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
             }
             else{
-                acTarjetas.setTipoTarjeta("1");
+                acTarjetas.setTipoTarjeta(PERMANENT_NUMBER);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de alta
@@ -386,7 +388,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             //Setea la fecha de baja al dia siguiente a las 6:00 AM
             Calendar f =Calendar.getInstance();
-            f.set(f.get(Calendar.YEAR), f.get(Calendar.MONTH), f.get(Calendar.DAY_OF_MONTH) + 1,6,0, 0);
+            f.set(f.get(Calendar.YEAR), f.get(Calendar.MONTH), f.get(Calendar.DAY_OF_MONTH) + 1,5,59, 58);
             Date date = f.getTime();
 
             acTarjetas.setFechaAltaTarjeta(new Date());
@@ -422,10 +424,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         try {
             validateExternalUserCard(acTarjetas);
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
-                acTarjetas.setTipoTarjeta("0");
+                acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
             }
             else{
-                acTarjetas.setTipoTarjeta("1");
+                acTarjetas.setTipoTarjeta(PERMANENT_NUMBER);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de baja
@@ -472,10 +474,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
-                acTarjetas.setTipoTarjeta("0");
+                acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
             }
             else{
-                acTarjetas.setTipoTarjeta("1");
+                acTarjetas.setTipoTarjeta(PERMANENT_NUMBER);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de alta
@@ -1141,7 +1143,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
           }
       }
       //* Update validations *//
-      if(idUsuario != null){
+      else{
           if (tarjeta == null) {
               log.error("[{}] El campo tarjeta  no puede ser null. Lanzando {}",
                       SecurityUtils.getCurrentUserLogin(),

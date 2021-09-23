@@ -28,9 +28,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.CONNECT_CHECK_OUT;
 import static org.mockito.ArgumentMatchers.*;
@@ -86,7 +84,6 @@ public class GestionTarjetasServiceImplTest {
     public void givenNullNameWhenCreateExternalUserCardThenThrowException() throws Exception {
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
-        acTarjetas.setIdUsuario(ID_USUARIO);
 
         when(gestionTarjetasRepository.save(any())).thenReturn(null);
         when(gestionTarjetasRepository.getOne(any())).thenReturn(null);
@@ -108,11 +105,9 @@ public class GestionTarjetasServiceImplTest {
     public void givenExistingNameWhenCreateExternalUserCardThenTrowException() throws Exception {
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
-        acTarjetas.setIdUsuario(ID_USUARIO);
         acTarjetas.setTarjeta(NUM_TARJETA);
 
         AcTarjetas acTarjetasAux = new AcTarjetas();
-        acTarjetasAux.setIdUsuario(ID_USUARIO+1);
         acTarjetasAux.setTarjeta(NUM_TARJETA);
 
         when(gestionTarjetasRepository.save(any())).thenReturn(acTarjetas);
@@ -131,6 +126,24 @@ public class GestionTarjetasServiceImplTest {
         Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
+
+
+    @Test
+    public void givenVoidWhenGetAllActiveExternalUserCardsThenOk() throws Exception{
+
+        //When
+        Exception exception = null;
+        List<AcTarjetas> result = null;
+        try{
+            result = gestionTarjetasService.getAllActiveExternalUserCards();
+        } catch (Exception e){
+            exception = e;
+        }
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+
+    }
     @Test
     public void givenValidCardWhenCreateExternalUserCardThenOk() throws Exception {
 
@@ -146,7 +159,7 @@ public class GestionTarjetasServiceImplTest {
         Exception exception = null;
 
         try{
-             gestionTarjetasService.createExternalUserCard(acTarjetas);
+            gestionTarjetasService.createExternalUserCard(acTarjetas);
 
         } catch (Exception e){
             exception = e;
@@ -155,21 +168,26 @@ public class GestionTarjetasServiceImplTest {
         Assert.assertNull(exception);
         Assert.assertNotNull(acTarjetas);
     }
-
-
-    //UpdateExternalUserCards
-
     @Test
-    public void givenNullIdWhenUpdateExternalUserCardThrowException(){
+    public void givenInvalidDatesWhenCreateExternalUserCardThrowException(){
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
+        acTarjetas.setTarjeta(NUM_TARJETA);
+        acTarjetas.setProcedencia(CUENCA);
+        acTarjetas.setDescripcion("PruebaTest");
+        acTarjetas.setTipoTarjeta("Permanente");
 
-        when(gestionTarjetasRepository.getOne(any())).thenReturn(null);
+        Calendar fechaBajaaux = new GregorianCalendar(2020, 2,11);
+        Date fechaBaja = fechaBajaaux.getTime();
+        acTarjetas.setFechaBajaTarjeta(fechaBaja);
+        acTarjetas.setFechaAltaTarjeta(new Date());
+
 
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.updateExternalUserCard(acTarjetas);
+            gestionTarjetasService.createExternalUserCard(acTarjetas);
+
         } catch (IntranetException e){
             exception = e;
         }
@@ -178,8 +196,11 @@ public class GestionTarjetasServiceImplTest {
         Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
+
+    //UpdateExternalUserCards
+
     @Test
-    public void givenNullCardWhenUpdateExternalUserCardThrowException(){
+    public void givenNullCardWhenUpdateExternalUserCardThenThrowException(){
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
         acTarjetas.setIdUsuario(ID_USUARIO);
@@ -201,12 +222,19 @@ public class GestionTarjetasServiceImplTest {
     }
 
     @Test
-    public void givenNotExistingIdWhenUpdateExternalUserCardThrowException(){
+    public void givenNotExistingCardWhenUpdateExternalUserCardThenThrowException(){
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
+        acTarjetas.setIdUsuario(ID_USUARIO);
+        acTarjetas.setTarjeta(NUM_TARJETA);
 
-        when(gestionTarjetasRepository.getOne(any())).thenReturn(null);
-        when(gestionTarjetasRepository.findExternalUserCardById(any())).thenReturn(null);
+        AcTarjetas acTarjetasAux = new AcTarjetas();
+        acTarjetasAux.setIdUsuario(ID_USUARIO+1);
+        acTarjetasAux.setTarjeta(NUM_TARJETA);
+
+        when(gestionTarjetasRepository.save(any())).thenReturn(acTarjetas);
+        when(gestionTarjetasRepository.findByTarjetaLike(any())).thenReturn(acTarjetasAux);
+        when(gestionTarjetasRepository.getOne(any())).thenReturn(acTarjetas);
 
         //When
         Exception exception = null;
