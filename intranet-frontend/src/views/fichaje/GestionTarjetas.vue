@@ -123,7 +123,6 @@
             </v-dialog>
 
           <!-- Carga de dialog para editar  tarjeta invitado-->
-
           <v-dialog v-model="dialogEditTarjetaInvitado" persistent max-width="40%">
             <v-form ref="form">
               <v-card tile>
@@ -234,13 +233,13 @@
                   <v-container>
                     <v-row>
                       <v-col
-                          cols="12"
-                          md="12">
+                          cols="6"
+                          md="6">
                         <v-text-field
                             :value="selectedId"
                             :label="$t('tSelectEmployee')"
                             type="text"
-                            :rules="[rules.val.required]"
+                            :rules="[rules.val.minLength1]"
                             readonly
                             append-icon="mdi-magnify"
                             @click="openDialogEmpleados()"
@@ -258,9 +257,6 @@
                           </empleado-selector>
                       </v-col>
 
-                    </v-row>
-                    <v-row>
-
                       <v-col cols="6">
                         <v-select
                             v-model="editedItem.procedencia"
@@ -273,6 +269,11 @@
                             append-icon="mdi-office-building-marker-outline"
                         ></v-select>
                       </v-col>
+
+                    </v-row>
+                    <v-row>
+
+
                       <v-col cols="6" class="">
                         <v-text-field
                             v-model="editedItem.tarjeta"
@@ -281,6 +282,41 @@
                             :placeholder="$t('lRequiredPlaceholder')"
                             append-icon="mdi-smart-card-outline"
                         ></v-text-field>
+                      </v-col>
+
+                      <v-col>
+                        <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                          <template v-slot:activator="{ on }">
+                            <div v-on="on"
+                                 align="center">
+                              <v-checkbox
+                                  v-model="editedItem.accesoCPD"
+                                  :label="$t('lAccessCPD')"
+                                  append-icon="mdi-server-security"
+                                  style="width: fit-content"
+                              >
+                              </v-checkbox>
+                            </div>
+                          </template>
+                          <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
+                        </v-tooltip>
+                      </v-col>
+                      <v-col>
+                        <v-tooltip top :disabled="!checksCPDAlmacenDisabled">
+                          <template v-slot:activator="{ on }">
+                            <div v-on="on"
+                                 align="center">
+                              <v-checkbox
+                                  v-model="editedItem.accesoAlmacen"
+                                  :label="$t('lAccessAlmacen')"
+                                  append-icon="mdi-warehouse"
+                                  style="width: fit-content"
+                              >
+                              </v-checkbox>
+                            </div>
+                          </template>
+                          <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
+                        </v-tooltip>
                       </v-col>
                     </v-row>
 
@@ -296,7 +332,7 @@
                 <v-card-actions>
                   <v-spacer></v-spacer>
                   <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="saveTemporaryEmployeeCardsConfirm">{{ $t('bSave') }}</v-btn>
+                  <v-btn color="primary" @click="saveTemporaryEmployeeCardsConfirm(editedItem)">{{ $t('bSave') }}</v-btn>
                   <v-spacer></v-spacer>
                 </v-card-actions>
               </v-card>
@@ -341,7 +377,7 @@
         >
 
 
-            <!-- Carga de dialog para edición de empleado -->
+            <!-- Carga de dialog para edición de tarjeta de empleado -->
           <template v-slot:top>
             <v-dialog v-model="dialogEdit" persistent max-width="50%">
               <v-form ref="form">
@@ -411,7 +447,6 @@
                                       v-model="editedItem.accesoCPD"
                                       :label="$t('lAccessCPD')"
                                       append-icon="mdi-server-security"
-                                      :disabled="checksCPDAlmacenDisabled"
                                       style="width: fit-content"
                                   >
                                   </v-checkbox>
@@ -429,7 +464,6 @@
                                       v-model="editedItem.accesoAlmacen"
                                       :label="$t('lAccessAlmacen')"
                                       append-icon="mdi-warehouse"
-                                      :disabled="checksCPDAlmacenDisabled"
                                       style="width: fit-content"
                                   >
                                   </v-checkbox>
@@ -729,6 +763,7 @@ export default {
    },
 
    updateCard (editedItem) {
+
      gestionTarjetasService.updateEmployeeCard(editedItem)
          .then(() => {
            this.getCards()
@@ -806,9 +841,15 @@ export default {
             })
 
     },
-    saveTemporaryEmployeeCards() {
+    saveTemporaryEmployeeCards(editedItem) {
 
-      gestionTarjetasService.createTemporaryEmployeeCards(this.editedItem)
+      if (editedItem.accesoCPD == null){
+        editedItem.accesoCPD = false
+      }
+      if (editedItem.accesoAlmacen == null){
+        editedItem.accesoAlmacen = false
+      }
+      gestionTarjetasService.createTemporaryEmployeeCards(editedItem)
           .then(() => {
             this.getCards()
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
@@ -940,9 +981,9 @@ export default {
         this.close()
       }
     },
-    saveTemporaryEmployeeCardsConfirm(){
+    saveTemporaryEmployeeCardsConfirm(editedItem){
       if (this.validate()) {
-        this.saveTemporaryEmployeeCards()
+        this.saveTemporaryEmployeeCards(editedItem)
         this.close()
       }
     },

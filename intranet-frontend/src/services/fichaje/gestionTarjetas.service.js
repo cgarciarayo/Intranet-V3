@@ -64,6 +64,8 @@ function createTemporaryEmployeeCards (temporaryEmployeeCards) {
             tarjeta: temporaryEmployeeCards.tarjeta,
             tipoTarjeta: temporaryEmployeeCards.tipoTarjeta,
             procedencia: temporaryEmployeeCards.procedencia,
+            accesoCPD: temporaryEmployeeCards.accesoCPD,
+            accesoAlmacen: temporaryEmployeeCards.accesoAlmacen,
             fechaAltaTarjeta: temporaryEmployeeCards.fechaAltaTarjeta,
             fechaBajaTarjeta: temporaryEmployeeCards.fechaBajaTarjeta,
         }),

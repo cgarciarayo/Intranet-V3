@@ -20,11 +20,9 @@ public class AcTarjetas {
         @Column(name = "tarjeta", length = 50, nullable = false)
         private String tarjeta;
 
-
         @Column(name = "idCiaEmpleado")
         @GeneratedValue(strategy=GenerationType.IDENTITY)
         private Integer idCiaEmpleado;
-
 
         @Column(name = "idUsuario")
         @GeneratedValue(strategy=GenerationType.IDENTITY)
@@ -37,6 +35,12 @@ public class AcTarjetas {
         @Type(type = "string")
         @Column(name = "descripcion", length = 100, nullable = false)
         private String descripcion;
+
+        @Column(name = "accesoCPD")
+        private boolean accesoCPD;
+
+        @Column(name = "accesoAlmacen")
+        private boolean accesoAlmacen;
 
         @Type(type = "string")
         @Column(name = "procedencia", length = 15, nullable = false)
@@ -159,42 +163,47 @@ public class AcTarjetas {
         }
 
 
+        public boolean getAccesoCPD() {
+                return accesoCPD;
+        }
+
+        public void setAccesoCPD(boolean accesoCPD) {
+                this.accesoCPD = accesoCPD;
+        }
+
+        public boolean getAccesoAlmacen() {
+                return accesoAlmacen;
+        }
+
+        public void setAccesoAlmacen(boolean accesoAlmacen) {
+                this.accesoAlmacen = accesoAlmacen;
+        }
+
+
         @Override
         public boolean equals(Object o) {
                 if (this == o) return true;
                 if (o == null || getClass() != o.getClass()) return false;
                 AcTarjetas that = (AcTarjetas) o;
-
-                return  Objects.equals(idTarjeta, that.idTarjeta )&&
-                        Objects.equals(idCiaEmpleado, that.idCiaEmpleado )&&
-                        Objects.equals(idUsuario, that.idUsuario) &&
-                        Objects.equals(tarjeta, that.tarjeta) &&
-                        Objects.equals(tipoTarjeta, that.tipoTarjeta) &&
-                        Objects.equals(descripcion, that.descripcion) &&
-                        Objects.equals(procedencia, that.procedencia) &&
-                        Objects.equals(fechaAltaTarjeta, that.fechaAltaTarjeta) &&
-                        Objects.equals(fechaBajaTarjeta, that.fechaBajaTarjeta) &&
-                        Objects.equals(fechaAlta, that.fechaAlta) &&
-                        Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
-                        Objects.equals(fechaModi, that.fechaModi) &&
-                        Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+                return Objects.equals(idTarjeta, that.idTarjeta) && Objects.equals(tarjeta, that.tarjeta) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(idUsuario, that.idUsuario) && Objects.equals(tipoTarjeta, that.tipoTarjeta) && Objects.equals(descripcion, that.descripcion) && Objects.equals(accesoCPD, that.accesoCPD) && Objects.equals(accesoAlmacen, that.accesoAlmacen) && Objects.equals(procedencia, that.procedencia) && Objects.equals(fechaAltaTarjeta, that.fechaAltaTarjeta) && Objects.equals(fechaBajaTarjeta, that.fechaBajaTarjeta) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
         }
 
         @Override
         public int hashCode() {
-                return Objects.hash(idTarjeta,tarjeta, idCiaEmpleado, idUsuario, tipoTarjeta, descripcion, procedencia,
-                        fechaAltaTarjeta,fechaBajaTarjeta, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+                return Objects.hash(idTarjeta, tarjeta, idCiaEmpleado, idUsuario, tipoTarjeta, descripcion, accesoCPD, accesoAlmacen, procedencia, fechaAltaTarjeta, fechaBajaTarjeta, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
         }
 
         @Override
         public String toString() {
                 return "AcTarjetas{" +
-                        " idTarjeta=" + idTarjeta +
+                        "idTarjeta=" + idTarjeta +
                         ", tarjeta='" + tarjeta + '\'' +
                         ", idCiaEmpleado=" + idCiaEmpleado +
                         ", idUsuario=" + idUsuario +
                         ", tipoTarjeta='" + tipoTarjeta + '\'' +
                         ", descripcion='" + descripcion + '\'' +
+                        ", accesoCPD=" + accesoCPD +
+                        ", accesoAlmacen=" + accesoAlmacen +
                         ", procedencia='" + procedencia + '\'' +
                         ", fechaAltaTarjeta=" + fechaAltaTarjeta +
                         ", fechaBajaTarjeta=" + fechaBajaTarjeta +

@@ -51,10 +51,12 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
     @Modifying
     @Query(value = "UPDATE AcTarjetas t SET t.tarjeta = :tarjeta, t.descripcion = :descripcion, " +
             "t.fechaAltaTarjeta=:fechaAltaTarjeta," + "t.idCiaUsuarioModi=:idCiaUsuarioModi,"+
-            "t.procedencia=:procedencia" + " WHERE t.idCiaEmpleado = :idCiaEmpleado")
+            "t.procedencia=:procedencia," + "t.accesoCPD=:accesoCPD," + "t.accesoAlmacen=:accesoAlmacen" +
+            " WHERE t.idCiaEmpleado = :idCiaEmpleado")
     void updateEmployeeCard(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tarjeta") String tarjeta,
                                 @Param("descripcion") String descipcion, @Param("fechaAltaTarjeta") Date fechaAltaTarjeta,
-                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("procedencia") String procedencia);
+                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("procedencia") String procedencia,
+                                @Param("accesoCPD") boolean accesoCPD, @Param("accesoAlmacen") boolean accesoAlmacen);
 
     //Obtiene una lista con los registros de usuarios externos cuya fecha de baja sea inferior a la fecha actual
     //esto se interpreta como que han caducado las tarjetas temporales

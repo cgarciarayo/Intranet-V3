@@ -3,14 +3,12 @@ package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -498,9 +496,21 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     acTarjetas.getDescripcion(),
                     acTarjetas.getFechaAltaTarjeta(),
                     acTarjetas.getIdCiaUsuarioModi(),
-                    acTarjetas.getProcedencia()
-
+                    acTarjetas.getProcedencia(),
+                    acTarjetas.getAccesoCPD(),
+                    acTarjetas.getAccesoAlmacen()
             );
+
+            //Inserto un registro en la tabla de EM_EMPLEADOS
+            EmEmpleados empleado;
+            empleado = empleadosRepository.findByIdCiaEmpleado(acTarjetas.getIdCiaEmpleado());
+
+            empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), acTarjetas.getTarjeta(), acTarjetas.getAccesoCPD(),
+                    acTarjetas.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
+                    empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
+                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.getManager().isExcluidoNotificaciones(),
+                    empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.getManager().isVacacionesPasadoNoCaducan(),
+                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), acTarjetas.getIdCiaUsuarioModi());
             log.info(LOG_INFO + " - updated acTarjetas ",
                     userLoggedIn,
                     RequestMethod.POST);

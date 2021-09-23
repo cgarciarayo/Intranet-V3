@@ -191,6 +191,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     tarjeta.setIdCiaUsuarioAlta(userUidCia);
                     tarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
                     tarjeta.setTipoTarjeta("1");
+                    tarjeta.setAccesoAlmacen(false);
+                    tarjeta.setAccesoCPD(false);
                     tarjeta.setFechaAltaTarjeta(empleado.getFechaAltaCia());
                     tarjeta.setDescripcion(empleado.getNombre() +' '+ empleado.getPrimerApellido() +' '
                             + empleado.getSegundoApellido());
