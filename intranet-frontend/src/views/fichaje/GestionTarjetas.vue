@@ -46,7 +46,7 @@
                           <v-text-field
                               v-model="editedItem.descripcion"
                               :rules="[rules.val.required,rules.notEmptyText,rules.maxLength100]"
-                              :label="$t('lName')"
+                              :label="$t('lDescription')"
                               :placeholder="$t('lRequiredPlaceholder')"
                               :disabled="disableDescripcion"
                               append-icon="mdi-account-outline"
@@ -123,6 +123,7 @@
             </v-dialog>
 
           <!-- Carga de dialog para editar  tarjeta invitado-->
+
           <v-dialog v-model="dialogEditTarjetaInvitado" persistent max-width="40%">
             <v-form ref="form">
               <v-card tile>
@@ -152,7 +153,7 @@
                       <v-col cols="6">
                         <v-text-field
                             v-model="editedItem.descripcion"
-                            :label="$t('lName')"
+                            :label="$t('lDescription')"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :disabled="disableDescripcion"
                             :rules="[rules.val.required,rules.notEmptyText,rules.maxLength100]"
