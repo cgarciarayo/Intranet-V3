@@ -724,8 +724,6 @@ export default {
       }
       if(date <= new Date()){
         element.parentElement.className = 'day disabled'
-        element.parentElement.style.backgroundColor = 'inherit'
-        element.parentElement.color = 'inherit'
       }
     }
   },
@@ -738,6 +736,6 @@ export default {
 </script>
 <style>
 .calendar table.month td.disabled, .calendar table.month td.disabled:hover {
-  color: inherit;
+  color: inherit !important;
 }
 </style>
