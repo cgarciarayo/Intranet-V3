@@ -263,6 +263,7 @@
                             v-model="editedItem.procedencia"
                             :items="offices"
                             :item-text="item => item.nombre"
+                            @change='changeOffice'
                             item-value="idOficina"
                             :label="$t('lOffice')"
                             :rules="[rules.val.required]"
@@ -293,6 +294,7 @@
                               <v-checkbox
                                   v-model="editedItem.accesoCPD"
                                   :label="$t('lAccessCPD')"
+                                  :disabled="editedItem.procedencia === 'Cuenca'"
                                   append-icon="mdi-server-security"
                                   style="width: fit-content"
                               >
@@ -310,6 +312,7 @@
                               <v-checkbox
                                   v-model="editedItem.accesoAlmacen"
                                   :label="$t('lAccessAlmacen')"
+                                  :disabled="editedItem.procedencia === 'Cuenca'"
                                   append-icon="mdi-warehouse"
                                   style="width: fit-content"
                               >
@@ -384,7 +387,7 @@
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
-                    <span class="headline ml-2 mt-2">{{ itemDialogTitle }}</span></v-card-title>
+                    <span class="headline ml-2 mt-2">{{ itemDialogTitleTarjetaTemporal }}</span></v-card-title>
                   <v-card-text>
                       <v-container class="mx-3">
 
@@ -423,13 +426,13 @@
                                 v-model="editedItem.procedencia"
                                 :items="offices"
                                 :item-text="item => item.nombre"
+                                @change='changeOffice'
                                 item-value="idOficina"
                                 :label="$t('lOffice')"
                                 append-icon="mdi-office-building-marker-outline"
                             ></v-select>
                           </v-col>
                         </v-row>
-
 
                         <v-row>
                           <v-col cols="4" >
@@ -448,6 +451,7 @@
                                       v-model="editedItem.accesoCPD"
                                       :label="$t('lAccessCPD')"
                                       append-icon="mdi-server-security"
+                                      :disabled="editedItem.procedencia === 'Cuenca'"
                                       style="width: fit-content"
                                   >
                                   </v-checkbox>
@@ -464,6 +468,7 @@
                                   <v-checkbox
                                       v-model="editedItem.accesoAlmacen"
                                       :label="$t('lAccessAlmacen')"
+                                      :disabled="editedItem.procedencia === 'Cuenca'"
                                       append-icon="mdi-warehouse"
                                       style="width: fit-content"
                                   >
@@ -601,12 +606,14 @@ export default {
       filterActive: true,
       employees: [],
       employee: [],
+      disable:true,
       disableTipoTarjeta:false,
       disableTarjeta:false,
       disableDescripcion:false,
       disableProcedencia:false,
       disablefechaAltaTarjeta:true,
       disablefechaBajaTarjeta:true,
+      disableCheckbox:false,
       tab: null,
       search: '',
 
@@ -713,6 +720,12 @@ export default {
      this.dialogEmpleadoSelector = false
    },
 
+   changeOffice(){
+     if (this.editedItem.procedencia === 'Cuenca'){
+       this.editedItem.accesoAlmacen = false
+       this.editedItem.accesoCPD = false
+     }
+   },
 
    openDialogEmpleados(){
      this.selectedId = []
@@ -732,8 +745,6 @@ export default {
       this.editedIndex = this.employeeCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogAltaTarjetaTemporal = true
-
-
     },
 
     editItemTarjetaInvitado (item) {
