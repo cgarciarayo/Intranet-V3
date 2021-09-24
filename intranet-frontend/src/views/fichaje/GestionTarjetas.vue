@@ -122,7 +122,7 @@
               </v-form>
             </v-dialog>
 
-          <!-- Carga de dialog para editar  tarjeta invitado-->
+          <!-- Carga de dialog para editar tarjeta invitado-->
 
           <v-dialog v-model="dialogEditTarjetaInvitado" persistent max-width="40%">
             <v-form ref="form">
@@ -745,6 +745,7 @@ export default {
       this.editedIndex = this.employeeCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogAltaTarjetaTemporal = true
+      this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
     },
 
     editItemTarjetaInvitado (item) {

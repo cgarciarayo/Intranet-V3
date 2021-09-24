@@ -543,10 +543,24 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info("Deleting external user card for employee with id: {}",idCiaEmpleado);
 
             deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
             //Borra la tarjeta de la raspberry
             this.deleteCardFromRaspBerry(Integer.toString(deleteTarjeta.getIdCiaEmpleado()), deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
 
+            //Borra la tarjeta de la tabla AC_TARJETAS
             gestionTarjetasRepository.delete(deleteTarjeta);
+
+            //Pone a null el campo tarjeta de la tabla empleados
+            EmEmpleados empleado;
+            empleado = empleadosRepository.findByIdCiaEmpleado(deleteTarjeta.getIdCiaEmpleado());
+
+            empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), null, deleteTarjeta.getAccesoCPD(),
+                    deleteTarjeta.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
+                    empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
+                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.getManager().isExcluidoNotificaciones(),
+                    empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.getManager().isVacacionesPasadoNoCaducan(),
+                    empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getIdCiaUsuarioModi());
+
             log.debug("[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]", userLoggedIn,
                     idCiaEmpleado,deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
             return deleteTarjeta;
@@ -563,7 +577,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param userLoggedIn código del empleado que está realizando la operación
      * @throws IntranetException cuando no se encuentra el idUsuario en la tabla de AC_TARJETAS
      */
-
     public AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException {
         try{
             AcTarjetas tarjeta = gestionTarjetasRepository.findByIdUsuario(idUsuario);
