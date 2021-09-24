@@ -10,6 +10,7 @@ import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
+import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -177,29 +178,31 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 }
                 empleadosRepository.save(empleado);
 
-                //Inserto un registro en la tabla de AC_TARJETAS
-                AcTarjetas tarjeta = new AcTarjetas();
-                if (empleado.getTarjeta() != null){
-                    tarjeta.setTarjeta(empleado.getTarjeta());
-                    if(empleado.getIdOficina()==1){
-                        tarjeta.setProcedencia("Madrid");
-                    }
-                    else {
-                        tarjeta.setProcedencia("Cuenca");
-                    }
+                empleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-                    tarjeta.setIdCiaUsuarioAlta(userUidCia);
-                    tarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-                    tarjeta.setTipoTarjeta("1");
-                    tarjeta.setAccesoAlmacen(false);
-                    tarjeta.setAccesoCPD(false);
-                    tarjeta.setFechaAltaTarjeta(empleado.getFechaAltaCia());
-                    tarjeta.setDescripcion(empleado.getNombre() +' '+ empleado.getPrimerApellido() +' '
-                            + empleado.getSegundoApellido());
-                    gestionTarjetasRepository.save(tarjeta);
+                if (empleado.getTarjeta() != null){
+                    try {
+                        gestionTarjetasService.deleteCardForEmployee(empleado.getIdCiaEmpleado(),userLoggedIn);
+                    }catch (Exception e){
+                        log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                        errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    }
 
                     gestionTarjetasService.registerPermanentCardForEmployee(empleado.getIdCiaEmpleado(), userLoggedIn,
                             userUidCia);
+
+                    gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
+                            empleado.getTarjeta(),empleado.getOficina().getNombre(),userLoggedIn);
+                    gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                            empleado.getTarjeta(), empleado.getOficina().getNombre(),userLoggedIn);
+                    if (empleado.isAccesoCPD()){
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(),userLoggedIn);
+                    }
+                    if (empleado.isAccesoAlmacen()){
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(),userLoggedIn);
+                    }
                 }
 
                 log.info("Employee created");
@@ -270,6 +273,32 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                         excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan,
                         diasVacacionesPresente, diasVacacionesFuturo, userUidCia);
 
+                empleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+
+                if (empleado.getTarjeta() != null){
+                    try {
+                        gestionTarjetasService.deleteCardForEmployee(empleado.getIdCiaEmpleado(),userLoggedIn);
+                    }catch (Exception e){
+                        log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                        errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    }
+
+                    gestionTarjetasService.registerPermanentCardForEmployee(empleado.getIdCiaEmpleado(), userLoggedIn,
+                            userUidCia);
+
+                    gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
+                            empleado.getTarjeta(),empleado.getOficina().getNombre(),userLoggedIn);
+                    gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                            empleado.getTarjeta(), empleado.getOficina().getNombre(),userLoggedIn);
+                    if (empleado.isAccesoCPD()){
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(),userLoggedIn);
+                    }
+                    if (empleado.isAccesoAlmacen()){
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(),userLoggedIn);
+                    }
+                }
 
                 log.info("Employee updated");
             }
