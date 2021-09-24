@@ -865,8 +865,8 @@ export default {
     deleteExternalUserCardItem (item) {
       this.editedIndex = this.GuestCards.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteExternalUserCardConfirm()
         } else if (result.isDismissed) {
