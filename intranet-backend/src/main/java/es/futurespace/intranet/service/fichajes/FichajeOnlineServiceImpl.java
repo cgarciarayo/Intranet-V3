@@ -420,7 +420,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }else{
             mapaAuxiliar.put("contenido", fichajesPorEmpleado);
         }
-        response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xls\"");
+        response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xlsx\"");
         return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
     }
 
