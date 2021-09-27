@@ -223,7 +223,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param userUidCia idCia del usuario que cancela las vacaciones
      * @return VcSolicitudesVacaciones objeto solicitud de vacaciones borrado
      * @throws IntranetException: Fallo de las validaciones
-     * @throws MessagingException: Error al enviar correos
+     * @throws MessagingException: Error al enviar correos NULL_ID
      */
     @Override
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
