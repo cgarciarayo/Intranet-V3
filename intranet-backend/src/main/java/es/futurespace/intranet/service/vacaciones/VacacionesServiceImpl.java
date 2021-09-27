@@ -233,6 +233,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 empleadosService.findEmpleadoByIdCia(0).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
+
         log.info("[{}] Canceling vacation request with id: {}",
                 userLoggedIn, idSolicitudVacaciones);
 
