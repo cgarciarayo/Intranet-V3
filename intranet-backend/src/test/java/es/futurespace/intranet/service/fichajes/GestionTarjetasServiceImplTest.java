@@ -1,13 +1,17 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
+import es.futurespace.intranet.entity.fichajes.AcFichajesExternos;
+import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
+import es.futurespace.intranet.repository.fichajes.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.mail.MailSender;
 import org.json.simple.parser.ParseException;
 import org.junit.Assert;
 import org.junit.Before;
@@ -28,6 +32,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.CONNECT_CHECK_OUT;
@@ -66,6 +73,21 @@ public class GestionTarjetasServiceImplTest {
     @Mock
     private Environment env;
 
+    @Mock
+    private MailSender mailSender;
+
+    @Mock
+    private AcMantenimientoFichajesRepository mantenimientoFichajesRepository;
+
+    @Mock
+    private AcFichajesRepository fichajesRepository;
+
+    @Mock
+    private AcFichajesErroneosRepository fichajesErroneosRepository;
+
+    @Mock
+    private AcFichajesExternosRepository fichajesExternosRepository;
+
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
@@ -75,6 +97,11 @@ public class GestionTarjetasServiceImplTest {
         ReflectionTestUtils.setField(gestionTarjetasService, "empleadosRepository", empleadosRepository);
         ReflectionTestUtils.setField(gestionTarjetasService, "env", env);
         ReflectionTestUtils.setField(gestionTarjetasService, "restTemplate", restTemplate);
+        ReflectionTestUtils.setField(gestionTarjetasService, "mailSender", mailSender);
+        ReflectionTestUtils.setField(gestionTarjetasService, "mantenimientoFichajesRepository", mantenimientoFichajesRepository);
+        ReflectionTestUtils.setField(gestionTarjetasService, "fichajesRepository", fichajesRepository);
+        ReflectionTestUtils.setField(gestionTarjetasService, "fichajesExternosRepository", fichajesExternosRepository);
+        ReflectionTestUtils.setField(gestionTarjetasService, "fichajesErroneosRepository", fichajesErroneosRepository);
 
         when(SecurityUtils.getCurrentUserLogin()).thenReturn(this.getClass().getSimpleName());
     }
@@ -535,4 +562,163 @@ public class GestionTarjetasServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
+    @Test
+    public void canNotConnectWhenGetSignsFromRapsBerryThenThrowException(){
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenThrow(
+                ResourceAccessException.class);
+
+        Date date = new Date();
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.getSignsFromRapsBerry(date, PROCEDENCIA, USER_LOGGED);
+        } catch (IntranetException | ParseException e){
+            exception = e;
+        }
+        //Then
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenValidDateWhenGetSignsFromRapsBerryThenOk(){
+        ResponseEntity<String> response = new ResponseEntity<>("{\"data\": [{\"card\": \"4400518425B4\", \"idEmpleado\": 3008, \"id\": 352561, \"ts\": 1632386701, \"puerta\": 1}, {\"card\": \"\\u0002FD7E5EF0614C\\u0003\", \"idEmpleado\": -1, \"id\": 352562, \"ts\": 1632386934, \"puerta\": 1}], \"error\": false}",HttpStatus.OK);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+
+        Date date = new Date();
+        //When
+        Exception exception = null;
+        List<FichajesControlAccesoDTO> result = null;
+        try {
+            result = gestionTarjetasService.getSignsFromRapsBerry(date, PROCEDENCIA, USER_LOGGED);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+    }
+
+    @Test
+    public void empleadoWithTemporalCardAndFechaBajaGreaterThenCurrentDateWhenDeleteExpiredTemporalCardsThenOk(){
+        String body= "{\"data\": [{\"id\": 1413, \"card\": \"0F00992401B3\"}, {\"id\": 1201, \"card\": \"0F0098CD2E74\"}, {\"id\": 1365, \"card\": \"0F0098CD2D77\"}, {\"id\": 1426, \"card\": \"0F0098CD2B71\"}, {\"id\": 1582, \"card\": \"0F0098CD257F\"}, {\"id\": 1096, \"card\": \"0F0096D681CE\"}, {\"id\": 1044, \"card\": \"0F0096D45B16\"}, {\"id\": 1586, \"card\": \"0F0096C68CD3\"}, {\"id\": 1241, \"card\": \"0F00104E1746\"}, {\"id\": 1633, \"card\": \"0F0010C1CC12\"}, {\"id\": 1570, \"card\": \"0F0016BEF651\"}, {\"id\": 1043, \"card\": \"0F000E7998E0\"}, {\"id\": 1634, \"card\": \"0F000D1B445D\"}, {\"id\": 1637, \"card\": \"0F000C9BF860\"}, {\"id\": 1357, \"card\": \"0F0001FC08FA\"}, {\"id\": 1592, \"card\": \"0F00107AD8BD\"}, {\"id\": 1521, \"card\": \"0F0098D0E3A4\"}, {\"id\": 1444, \"card\": \"0F0099243381\"}, {\"id\": 1579, \"card\": \"0F000FED04E9\"}, {\"id\": 1589, \"card\": \"0F00009654CD\"}, {\"id\": 1398, \"card\": \"0F00992403B1\"}, {\"id\": 1472, \"card\": \"0F0096C5B4E8\"}, {\"id\": 1320, \"card\": \"0F00992402B0\"}, {\"id\": 1648, \"card\": \"0F0010ACC271\"}, {\"id\": 1670, \"card\": \"0F0010989413\"}, {\"id\": 1674, \"card\": \"0F0011AC3F8D\"}, {\"id\": 1539, \"card\": \"0F0098D0E5A2\"}, {\"id\": 1700, \"card\": \"0F001172E589\"}, {\"id\": 1703, \"card\": \"0F0011A12699\"}, {\"id\": 1713, \"card\": \"0F001179D5B2\"}, {\"id\": 1717, \"card\": \"0F00115EF9B9\"}, {\"id\": 3002, \"card\": \"4400515FACE6\"}, {\"id\": 3003, \"card\": \"4400516D4139\"}, {\"id\": 3004, \"card\": \"4400518346D0\"}, {\"id\": 3008, \"card\": \"4400518425B4\"}, {\"id\": 1626, \"card\": \"0F0009A79B3A\"}, {\"id\": 1727, \"card\": \"0F000CAC8827\"}, {\"id\": 1124, \"card\": \"0F000E57A5F3\"}, {\"id\": 1614, \"card\": \"0F0096DB6A28\"}, {\"id\": 1694, \"card\": \"0F0096CAB1E2\"}, {\"id\": 1682, \"card\": \"0F0011EA9C68\"}, {\"id\": 1693, \"card\": \"0F001047CE96\"}, {\"id\": 1580, \"card\": \"0F001043623E\"}, {\"id\": 1696, \"card\": \"0F001040ADF2\"}, {\"id\": 1557, \"card\": \"0F000FF78D7A\"}, {\"id\": 1668, \"card\": \"0F000E576D3B\"}, {\"id\": 1680, \"card\": \"0F000D622040\"}, {\"id\": 1081, \"card\": \"0F000CAC67C8\"}, {\"id\": 1660, \"card\": \"0F0009A862CC\"}, {\"id\": 1599, \"card\": \"0F00021F3A28\"}, {\"id\": 1646, \"card\": \"0F000FEEA34D\"}, {\"id\": 1665, \"card\": \"0F000C4AB3FA\"}, {\"id\": 1661, \"card\": \"0F0011AC61D3\"}, {\"id\": 1691, \"card\": \"0F0010620\\u00ae67B\"}, {\"id\": 1733, \"card\": \"0F001098D354\"}, {\"id\": 1732, \"card\": \"0F0010C1E53B\"}, {\"id\": 1728, \"card\": \"0F0011818E11\"}, {\"id\": 1740, \"card\": \"0F00115E93D3\"}, {\"id\": 1438, \"card\": \"0F00992400B2\"}, {\"id\": 1663, \"card\": \"0F0010C231EC\"}, {\"id\": 1690, \"card\": \"0F0010C212CF\"}, {\"id\": 1712, \"card\": \"0F001098D85F\"}, {\"id\": 3007, \"card\": \"4400516C9FE6\"}, {\"id\": 1606, \"card\": \"0F00020A8A8D\"}, {\"id\": 9165, \"card\": \"0F000FBF50EF\"}, {\"id\": 1041, \"card\": \"0F001074DAB1\"}, {\"id\": 1666, \"card\": \"0F000C43B8F8\"}, {\"id\": 1676, \"card\": \"0F000D258AAD\"}, {\"id\": 1566, \"card\": \"0F0096DA4506\"}, {\"id\": 9155, \"card\": \"0F000D5E7925\"}, {\"id\": 1002, \"card\": \"0F000CB241F0\"}, {\"id\": 5001, \"card\": \"86\"}, {\"id\": 1524, \"card\": \"0F00992405B7\"}, {\"id\": 3001, \"card\": \"44005151387C\"}, {\"id\": 1642, \"card\": \"0F00107ACFAA\"}, {\"id\": 1970, \"card\": \"111111A\"}], \"error\": false}";
+
+        java.sql.Date fechaBaja = java.sql.Date.valueOf(LocalDate.of(2021,1,1).plusDays(5));
+
+        List<AcTarjetas> listaTarjetasCaducadas = new ArrayList<>();
+        AcTarjetas tarjeta = new AcTarjetas();
+        tarjeta.setTipoTarjeta("0");
+        tarjeta.setIdUsuario(4001);
+        tarjeta.setIdCiaEmpleado(4001);
+
+        listaTarjetasCaducadas.add(tarjeta);
+
+        EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(4001);
+        empleado.setFechaBajaCia(fechaBaja);
+        empleado.setTarjeta("000011112222");
+        empleado.setAccesoAlmacen(true);
+        empleado.setAccesoCPD(true);
+
+
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(ResponseEntity.ok().body(body));
+        when(gestionTarjetasRepository.findExternalUserCardById(anyInt())).thenReturn(null);
+        when(gestionTarjetasRepository.findEmployeeCardByIdCia(anyInt())).thenReturn(tarjeta);
+        when(gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp()).thenReturn(listaTarjetasCaducadas);
+        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
+        doNothing().when(gestionTarjetasRepository).delete(any());
+        doNothing().when(empleadosRepository).updateEmployee(any(),anyString(),anyBoolean(),anyBoolean(),any(),any(),
+                any(),anyString(),anyString(),anyString(),anyString(),anyInt(),anyInt(),anyBoolean(),anyInt(),anyInt(),
+                anyBoolean(),anyInt(),anyInt(),anyInt());
+
+        Exception exception = null;
+        try {
+            gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_LOGGED_ID_CIA);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void allOkWhenGetSignsFromRaspberriesAndSaveInDataBaseThenOk(){
+        AcMantenimientoFichajes mantenimientoFichajes = new AcMantenimientoFichajes();
+        mantenimientoFichajes.setIdMantenimientoFichajes(1);
+        mantenimientoFichajes.setDescripción("");
+        mantenimientoFichajes.setFechaRegistro(java.util.Date.from(ZonedDateTime.of(2021,8,1,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant()));
+
+        Date currentTimestamp = Date.from(ZonedDateTime.of(2021,8,5,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant());
+
+        ResponseEntity<String> response = new ResponseEntity<>("{\"data\": [{\"card\": \"4400518425B4\", \"idEmpleado\": 3008, \"id\": 352561, \"ts\": 1632386701, \"puerta\": 1}, {\"card\": \"\\u0002FD7E5EF0614C\\u0003\", \"idEmpleado\": -1, \"id\": 352562, \"ts\": 1632386934, \"puerta\": 1}], \"error\": false}",HttpStatus.OK);
+
+        when(mantenimientoFichajesRepository.findMantenimientoById(anyInt())).thenReturn(mantenimientoFichajes);
+        when(mantenimientoFichajesRepository.getCurrentTimestamp()).thenReturn(currentTimestamp);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+        when(fichajesRepository.getLastFichajeNotOnline()).thenReturn(null);
+        when(fichajesErroneosRepository.getLastFichaje()).thenReturn(null);
+        when(fichajesExternosRepository.getLastFichaje()).thenReturn(null);
+
+        when(fichajesRepository.save(any())).thenReturn(null);
+        when(fichajesExternosRepository.save(any())).thenReturn(null);
+        when(fichajesErroneosRepository.save(any())).thenReturn(null);
+        doNothing().when(mantenimientoFichajesRepository).update(any(),anyInt());
+
+        //When
+        Exception exception = null;
+        try {
+            gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_LOGGED_ID_CIA,USER_LOGGED);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        //Then
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void allRaspberriesFailedWhenGetSignsFromRaspberriesAndSaveInDataBaseThenOk(){
+        AcMantenimientoFichajes mantenimientoFichajes = new AcMantenimientoFichajes();
+        mantenimientoFichajes.setIdMantenimientoFichajes(1);
+        mantenimientoFichajes.setDescripción("");
+        mantenimientoFichajes.setFechaRegistro(java.util.Date.from(ZonedDateTime.of(2021,8,1,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant()));
+
+        Date currentTimestamp = Date.from(ZonedDateTime.of(2021,8,5,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant());
+
+        when(mantenimientoFichajesRepository.findMantenimientoById(anyInt())).thenReturn(mantenimientoFichajes);
+        when(mantenimientoFichajesRepository.getCurrentTimestamp()).thenReturn(currentTimestamp);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenThrow(
+                ResourceAccessException.class);
+        when(fichajesRepository.getLastFichajeNotOnline()).thenReturn(null);
+        when(fichajesErroneosRepository.getLastFichaje()).thenReturn(null);
+        when(fichajesExternosRepository.getLastFichaje()).thenReturn(null);
+
+        when(fichajesRepository.save(any())).thenReturn(null);
+        when(fichajesExternosRepository.save(any())).thenReturn(null);
+        when(fichajesErroneosRepository.save(any())).thenReturn(null);
+        when(env.getProperty(anyString())).thenReturn(null);
+
+        try {
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+
+        //When
+        Exception exception = null;
+        try {
+            gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_LOGGED_ID_CIA,USER_LOGGED);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        //Then
+        Assert.assertNull(exception);
+    }
 }

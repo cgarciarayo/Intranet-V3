@@ -572,8 +572,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), null, deleteTarjeta.getAccesoCPD(),
                     deleteTarjeta.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
-                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.getManager().isExcluidoNotificaciones(),
-                    empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.getManager().isVacacionesPasadoNoCaducan(),
+                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
+                    empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
                     empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getIdCiaUsuarioModi());
 
             log.debug("[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]", userLoggedIn,
@@ -851,7 +851,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private List<FichajesControlAccesoDTO> parseJsonToAccessSigns(String logJson) throws ParseException {
 
         List<FichajesControlAccesoDTO> listaFichajesControlAcceso = new ArrayList<>();
-        Date dateAux = null;
+        Date dateAux;
 
         if (logJson != null) {
             JSONParser jsonParser = new JSONParser();
@@ -1251,7 +1251,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         boolean cpdFailed = false;
         boolean almacenFailed = false;
 
-        AcMantenimientoFichajes ultimoVolcado = mantenimientoFichajesRepository.findById(1).orElse(null);
+        AcMantenimientoFichajes ultimoVolcado = mantenimientoFichajesRepository.findMantenimientoById(1);
         fechaHoraActual = mantenimientoFichajesRepository.getCurrentTimestamp();
         if (ultimoVolcado != null){
             ultimaFechaFichajesCorrectos = ultimoVolcado.getFechaRegistro();
