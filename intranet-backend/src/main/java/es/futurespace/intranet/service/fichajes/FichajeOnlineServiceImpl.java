@@ -380,8 +380,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     @Override
     public ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, HttpServletResponse response, String userLogged){
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-
         List<Integer> auxIdList = new ArrayList<>();
+
         if(idList.isEmpty()){
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
             for(EmEmpleados e : empleadosList){
@@ -389,15 +389,19 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
             idList = auxIdList;
         }
-
         try {
             List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, idList, true, userLogged);
-            mapaAuxiliar.put("contenido", listaHorasTotales);
 
+            for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales){
+                acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
+                acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
+                EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+            }
+            mapaAuxiliar.put("contenido", listaHorasTotales);
         } catch (IntranetException e) {
             e.printStackTrace();
         }
-
         response.setHeader("Content-Disposition", "attachment; filename=\"consultaHorasTotales.xlsx\"");
         return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
     }
