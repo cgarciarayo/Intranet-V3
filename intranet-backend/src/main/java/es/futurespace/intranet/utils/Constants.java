@@ -17,6 +17,8 @@ public final class Constants {
     public static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     // Formato error.log para los error logs
     public static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    // Formato error.log para los errores de conexión con la raspberry
+    public static final String LOG_ERROR_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
 
     // Formato log.debug para los log debug
     public static final String LOG_DEBUG_IN = "[{}] {}";

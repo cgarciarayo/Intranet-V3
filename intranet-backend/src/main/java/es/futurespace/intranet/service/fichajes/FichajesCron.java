@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
@@ -375,6 +377,17 @@ public class FichajesCron {
         log.info("Started cron for check that the cards are correctly registered in the rapsberrys");
         try{
             gestionTarjetasService.checkRegisteredCards(USER_LOGGED,USER_UIDCIA);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+        }
+    }
+
+    @Scheduled(cron = "${fichajes.volcadoDeFichajes}")
+    public void getAccessLogsFromRaspberries(){
+        log.info("Started cron for get access logs registered in the raspberries");
+        try{
+            gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_UIDCIA,USER_LOGGED);
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));

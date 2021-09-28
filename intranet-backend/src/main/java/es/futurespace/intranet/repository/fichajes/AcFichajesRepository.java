@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -64,4 +65,10 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query("SELECT DISTINCT ac.idCiaEmpleado FROM AcFichajes ac WHERE ac.horaFichaje >= :fecha")
     List<Integer> getDisctinctIdsEmpleadosCia(@Param("fecha") Date fecha);
 
+    /**
+     * Query para obtener el registro del ultimo fichaje
+     * @return el objeto AcFichajes del ultimo registro
+     */
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    AcFichajes getLastFichajeNotOnline();
 }
