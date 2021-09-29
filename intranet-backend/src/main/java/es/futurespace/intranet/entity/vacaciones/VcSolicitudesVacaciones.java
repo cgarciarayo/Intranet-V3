@@ -180,11 +180,31 @@ public class VcSolicitudesVacaciones implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacaciones that = (VcSolicitudesVacaciones) o;
-        return idSolicitudVacaciones.equals(that.idSolicitudVacaciones) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(descripcion, that.descripcion) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(empleado, that.empleado) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(diasPasadoConsumidos, that.diasPasadoConsumidos) && Objects.equals(diasPresenteConsumidos, that.diasPresenteConsumidos) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+        return Objects.equals(idSolicitudVacaciones, that.idSolicitudVacaciones) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(descripcion, that.descripcion) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(empleado, that.empleado) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(diasPasadoConsumidos, that.diasPasadoConsumidos) && Objects.equals(diasPresenteConsumidos, that.diasPresenteConsumidos) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(idSolicitudVacaciones, idEstadoVacaciones, estadoVacaciones, descripcion, idCiaEmpleado, empleado, fechaInicio, fechaFin, diasPasadoConsumidos, diasPresenteConsumidos, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+    }
+
+    @Override
+    public String toString() {
+        return "VcSolicitudesVacaciones{" +
+                "idSolicitudVacaciones=" + idSolicitudVacaciones +
+                ", idEstadoVacaciones=" + idEstadoVacaciones +
+                ", estadoVacaciones=" + estadoVacaciones +
+                ", descripcion='" + descripcion + '\'' +
+                ", idCiaEmpleado=" + idCiaEmpleado +
+                ", empleado=" + empleado +
+                ", fechaInicio=" + fechaInicio +
+                ", fechaFin=" + fechaFin +
+                ", diasPasadoConsumidos=" + diasPasadoConsumidos +
+                ", diasPresenteConsumidos=" + diasPresenteConsumidos +
+                ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+                ", fechaModi=" + fechaModi +
+                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
+                '}';
     }
 }

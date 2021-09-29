@@ -10,7 +10,7 @@ public class SolicitudesVacacionesDTO {
 
     private VcSolicitudesVacaciones solicitudVacaciones;
 
-    private List<EmEmpleados> listaPLFaltaValidar;
+    private List<EmEmpleados> validadoresRestantes;
 
     public VcSolicitudesVacaciones getSolicitudVacaciones() {
         return solicitudVacaciones;
@@ -20,12 +20,12 @@ public class SolicitudesVacacionesDTO {
         this.solicitudVacaciones = solicitudesVacaciones;
     }
 
-    public List<EmEmpleados> getListaPLFaltaValidar() {
-        return listaPLFaltaValidar;
+    public List<EmEmpleados> getValidadoresRestantes() {
+        return validadoresRestantes;
     }
 
-    public void setListaPLFaltaValidar(List<EmEmpleados> listaPLFaltaValidar) {
-        this.listaPLFaltaValidar = listaPLFaltaValidar;
+    public void setValidadoresRestantes(List<EmEmpleados> validadoresRestantes) {
+        this.validadoresRestantes = validadoresRestantes;
     }
 
     @Override
@@ -33,19 +33,19 @@ public class SolicitudesVacacionesDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         SolicitudesVacacionesDTO that = (SolicitudesVacacionesDTO) o;
-        return Objects.equals(solicitudVacaciones, that.solicitudVacaciones) && Objects.equals(listaPLFaltaValidar, that.listaPLFaltaValidar);
+        return Objects.equals(solicitudVacaciones, that.solicitudVacaciones) && Objects.equals(validadoresRestantes, that.validadoresRestantes);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(solicitudVacaciones, listaPLFaltaValidar);
+        return Objects.hash(solicitudVacaciones, validadoresRestantes);
     }
 
     @Override
     public String toString() {
         return "SolicitudesVacacionesDTO{" +
                 "solicitudesVacaciones=" + solicitudVacaciones +
-                ", listaPLFaltaValidar=" + listaPLFaltaValidar +
+                ", validadoresRestantes=" + validadoresRestantes +
                 '}';
     }
 }
