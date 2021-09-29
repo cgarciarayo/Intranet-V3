@@ -367,8 +367,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 auxFechaBaja.setTime(acTarjetas.getFechaBajaTarjeta());
                 Calendar calendarBaja = Calendar.getInstance();
                 calendarBaja.set(auxFechaBaja.get(Calendar.YEAR), auxFechaBaja.get(Calendar.MONTH),
-                        auxFechaBaja.get(Calendar.DATE), calendarBaja.get(Calendar.HOUR_OF_DAY),
-                        calendarBaja.get(Calendar.MINUTE), calendarBaja.get(Calendar.SECOND));
+                        auxFechaBaja.get(Calendar.DATE), 18, 0, 0);
 
                 Date fechaBaja = calendarBaja.getTime();
                 acTarjetas.setFechaBajaTarjeta(fechaBaja);

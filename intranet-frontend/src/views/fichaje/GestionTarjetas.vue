@@ -656,7 +656,6 @@ export default {
       dialogEditTarjetaInvitado: false,
       editedIndex: -1,
       editedItem: {},
-
       defaultCard: {
         idCiaEmpleado:-1,
         idUsuario: -1,
