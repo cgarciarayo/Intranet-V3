@@ -658,7 +658,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
            mapa.put("manager",idMan);
            mapa.put("empleados", listaEmpleados);
 
-           response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xls\"");
+           response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xlsx\"");
            return new ModelAndView(empleadosDeManagerExcelView, mapa);
 
         }catch (Exception e) {

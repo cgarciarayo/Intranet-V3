@@ -5,7 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.view.document.AbstractXlsView;
+import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-public class ConsultaFichajesExcelView extends AbstractXlsView {
+public class ConsultaFichajesExcelView extends AbstractXlsxView {
 
     private final EmpleadosService empleadosService;
 
