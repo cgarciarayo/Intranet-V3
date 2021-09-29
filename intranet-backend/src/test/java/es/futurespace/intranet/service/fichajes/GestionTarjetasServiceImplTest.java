@@ -176,12 +176,14 @@ public class GestionTarjetasServiceImplTest {
 
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
-
         acTarjetas.setTarjeta(NUM_TARJETA);
         acTarjetas.setProcedencia(CUENCA);
         acTarjetas.setDescripcion("PruebaTest");
         acTarjetas.setTipoTarjeta("Permanente");
         acTarjetas.setFechaAltaTarjeta(new Date());
+
+        //When
+        when(gestionTarjetasRepository.save(any())).thenReturn(acTarjetas);
 
         Exception exception = null;
 
@@ -192,6 +194,8 @@ public class GestionTarjetasServiceImplTest {
             exception = e;
             e.printStackTrace();
         }
+
+        //Then
         Assert.assertNull(exception);
         Assert.assertNotNull(acTarjetas);
     }
@@ -211,6 +215,7 @@ public class GestionTarjetasServiceImplTest {
 
 
         //When
+        when(gestionTarjetasRepository.save(any())).thenReturn(acTarjetas);
         Exception exception = null;
         try{
             gestionTarjetasService.createExternalUserCard(acTarjetas);
