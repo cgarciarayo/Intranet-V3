@@ -417,6 +417,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     @Override
     public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response){
         Map<String, Object> mapaAuxiliar = new HashMap<>();
+        List<Date> listaFechas = new ArrayList<>();
+        listaFechas.add(fechaInicio);
+        listaFechas.add(fechaFin);
         if(fichajesPorEmpleado.isEmpty()){
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
 
@@ -424,6 +427,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         }else{
             mapaAuxiliar.put("contenido", fichajesPorEmpleado);
         }
+        mapaAuxiliar.put("fechas", listaFechas);
         response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xlsx\"");
         return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
     }
