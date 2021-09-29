@@ -279,7 +279,7 @@ public class GestionTarjetasServiceImplTest {
 
     @Test
     public void givenInvalidUserDeleteCardForExternalUserThenThrowException(){
-        when(gestionTarjetasRepository.findByIdUsuario(any())).thenReturn(null);
+        when(gestionTarjetasRepository.findExternalUserCardById(any())).thenReturn(null);
         doNothing().when(gestionTarjetasRepository).delete(any());
         //When
         Exception exception = null;
@@ -299,7 +299,7 @@ public class GestionTarjetasServiceImplTest {
         tarjeta.setIdUsuario(20000);
         tarjeta.setTarjeta("ABCD0123EFGH");
 
-        when(gestionTarjetasRepository.findByIdUsuario(any())).thenReturn(tarjeta);
+        when(gestionTarjetasRepository.findExternalUserCardById(any())).thenReturn(tarjeta);
         doNothing().when(gestionTarjetasRepository).delete(any());
         ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
         when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);

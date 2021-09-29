@@ -65,6 +65,4 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
             nativeQuery = true)
     List<AcTarjetas> findAllExpiredCardsForCurrentTimestamp();
 
-    @Query("SELECT t FROM AcTarjetas t WHERE t.idUsuario = :idUsuario")
-    AcTarjetas findByIdUsuario(@Param("idUsuario") Integer idUsuario);
 }

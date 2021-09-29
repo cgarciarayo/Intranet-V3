@@ -593,7 +593,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException {
         try{
-            AcTarjetas tarjeta = gestionTarjetasRepository.findByIdUsuario(idUsuario);
+            AcTarjetas tarjeta = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
             if (tarjeta == null){
                 throw new IntranetException(EXTERNAL_USER_CARD_NOT_FOUND);
             }
