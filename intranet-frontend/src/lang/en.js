@@ -49,6 +49,7 @@ const messages = {
     lDayValidateEnjoy: 'Validate/Enjoyed Day',
     lDateAfterCurrent: 'Selected date can\'t be after the current',
     lDateBeforeCurrent: 'Selected date can\'t be before the current',
+    lDateStringFormat:'es-ES',
     lDedicationPercentage: 'Dedication Percentage',
     lDeleteAlert: 'Successful deletion operation',
     lDeleteCalendarItem: 'Do you want to delete type of day "%1" of the selected dates?',

@@ -21,10 +21,12 @@ tabla con el de las pausas que ha generado el empleado en la jornada actual.
 | ---------:| :-----------| ----:| ---------------:| -------:| 
 | dialogFichajeOnline | Elemento que determina la visibilidad de la ventana dialog para realizar el fichaje | boolean | true/false | false
 | estadoFichaje | Elemento que determina el estado del fichaje tanto dialog como icono del navbar| boolean | true/false | false
-| horaFichaje | Elemento que muestra la hora de la ultima conexion del empleado | String | String | null
-| horaPausa |Elemento que muestra la hora de la ultima pausa del empleado | String | String | null
-| tiempoConexion | Variable que guarda el tiempo desde que se hizo la conexión hasta el momento actual | Date | Date | Fecha y hora actual
-| tiempoPausa | Variable que guarda el tiempo transcurrido desde que se hizo una pausa hasta el momento actual | Date | Date| Fecha y hora actual
+| horaConexion | Elemento que almacena la fecha de la ultima conexión | Date | Date | null
+| horaPausa |Elemento que almacena la fecha de la ultima pausa | Date | Date | null
+| horaConexionString | Elemento que guarda la hora de la ultima conexión como un string para mostrarlo por pantalla | String | String | " "
+| horaPausaString | Elemento que guarda la hora de la ultima pausa como un string para mostrarlo por pantalla | String | String | " "
+| tiempoConexionString | Variable que guarda el tiempo desde que se hizo la conexión hasta el momento actual | Date | Date | Fecha y hora actual
+| tiempoPausaString | Variable que guarda el tiempo transcurrido desde que se hizo una pausa hasta el momento actual | Date | Date| Fecha y hora actual
 | intervalosPausa| Lista que almacena los intervalos de tiempo en los que se ha hecho una pausa en esta jornada | Array | Diccionario con una lista con las fechas de inicio y una lista con las fechas fin | []
 | intervalosPausaInicio| Lista que almacena las horas en las que se inicia una pausa| Array | Date | []
 | intervalosPausaFin | Lista que almacena las horas en las que se termina una pausa| Array | Date | []
@@ -36,10 +38,8 @@ tabla con el de las pausas que ha generado el empleado en la jornada actual.
 
 | Method Name | Description | Parameters |
 | ----------:| :------------| ---------:| 
-| getFormato | Método para dar formato a la hora de la conexion del fichaje  | Date hora
-| getFormatoAux | Método para dar formato al tiempo transcurrido desde la conexión | Date tiempoConexion
 | closeFichajeSelection | Método que cierra el dialog | vacío
-| getFormatoPausa | Método para dar formato a la hora de conexion | String tiempoAux
+| getFormatoHoraPausa | Método para dar formato a la hora de conexion | String tiempoAux
 | closePausa | Método para cerrar el dialog | vacío
 | saveFichajeDesconexión | Método que llama al método que invoca al servicio para dar de alta un fichaje de desconexión y al de cerrar la ventana de dialog de fichaje | vacío
 | saveFichajePause | Método que llama al método que invoca al servicio para dar de alta un fichaje de pausa y al de cerrar la ventana de dialog de fichaje | vacío
@@ -51,6 +51,8 @@ tabla con el de las pausas que ha generado el empleado en la jornada actual.
 | getEstadoFichaje | Método que obtiene el código del estado actual del fichaje | vacío
 | getHoraFichaje | Método pará obtener la hora de la última conexión realizada | vacío
 | getHoraPausa | Método pará obtener la hora de la última pausa realizada | vacío
+| getFormatTimeElapsedPause | Método para calcular y cargar en tiempoPausaString y horaPausaString los datos a mostrar por pantalla | vacío
+| getFormatTimeElapsedConnection | Método para calcular y cargar en tiempoConexionString y horaConexionString los datos a mostrar por pantalla | vacío
 ## Computed
 | Computed Name | Description | Parameters |
 | ----------:| :------------| ---------:| 
