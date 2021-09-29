@@ -170,47 +170,16 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             TarjetasControlAccesoDTO tarjetasControlAcceso;
 
-            EmEmpleados empleado;
-            AcTarjetas tarjetaExternalUser;
-            AcTarjetas tarjetaEmployee;
-
             for (Object tarjetaObject : arrayTarjetasJson) {
                 idUsuario = Integer.parseInt(((JSONObject) tarjetaObject).get("id").toString());
                 tarjeta = (String) ((JSONObject) tarjetaObject).get("card");
 
-                tarjetaExternalUser = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
-                tarjetaEmployee = gestionTarjetasRepository.findEmployeeCardByIdCia(idUsuario);
-
                 tarjetasControlAcceso = new TarjetasControlAccesoDTO();
-                if (tarjetaExternalUser != null){
-                    tarjetasControlAcceso.setProcedencia(tarjetaExternalUser.getProcedencia());
-                    tarjetasControlAcceso.setDescripcion(tarjetaExternalUser.getDescripcion());
-                    tarjetasControlAcceso.setTarjetaIntranet(tarjetaExternalUser.getTarjeta());
-                    tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
-                    tarjetasControlAcceso.setTipoTarjeta(tarjetaExternalUser.getTipoTarjeta());
-                    tarjetasControlAcceso.setIdUsuario(idUsuario);
-                    tarjetasControlAcceso.setEsEmpleado(false);
-                    tarjetasControlAcceso.setEsValida(true);
-                }else if (tarjetaEmployee!=null){
-                    tarjetasControlAcceso.setProcedencia(tarjetaEmployee.getProcedencia());
-                    tarjetasControlAcceso.setDescripcion(tarjetaEmployee.getDescripcion());
-                    tarjetasControlAcceso.setTarjetaIntranet(tarjetaEmployee.getTarjeta());
-                    tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
-                    tarjetasControlAcceso.setTipoTarjeta(tarjetaEmployee.getTipoTarjeta());
-                    tarjetasControlAcceso.setIdUsuario(idUsuario);
-                    tarjetasControlAcceso.setEsEmpleado(true);
-                    tarjetasControlAcceso.setEsValida(true);
-                }else{
-                    log.error("Card {} for user with code {} not found", tarjeta,idUsuario);
-                    tarjetasControlAcceso.setProcedencia(null);
-                    tarjetasControlAcceso.setDescripcion(null);
-                    tarjetasControlAcceso.setTarjetaIntranet(null);
-                    tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
-                    tarjetasControlAcceso.setTipoTarjeta(null);
-                    tarjetasControlAcceso.setIdUsuario(idUsuario);
-                    tarjetasControlAcceso.setEsEmpleado(false);
-                    tarjetasControlAcceso.setEsValida(false);
-                }
+
+                tarjetasControlAcceso.setTarjetaControlAcceso(tarjeta);
+
+                tarjetasControlAcceso.setIdUsuario(idUsuario);
+
                 listaTarjetasControlAcceso.add(tarjetasControlAcceso);
             }
         }
@@ -1046,6 +1015,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     public void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia){
         List<TarjetasControlAccesoDTO> tarjetasRasp;
         AcTarjetas tarjetaEmpleado;
+        AcTarjetas tarjetaUsuarioExterno;
         EmEmpleados empleado;
         LocalDate currentDate = LocalDate.now();
         List<String> procedencias = new ArrayList<>();
@@ -1057,14 +1027,16 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             for (String procedencia : procedencias){
                 tarjetasRasp = this.getAccessControlCardsBySite(procedencia,userLogged);
                 for (TarjetasControlAccesoDTO tarjetaRasp : tarjetasRasp){
+                    tarjetaEmpleado = gestionTarjetasRepository.findEmployeeCardByIdCia(tarjetaRasp.getIdUsuario());
+                    tarjetaUsuarioExterno = gestionTarjetasRepository.findExternalUserCardById(tarjetaRasp.getIdUsuario());
 
-                    //Si la tarjeta no es valida se elimina de la rasp
-                    if (!tarjetaRasp.getEsValida()){
+                    //Si la tarjeta no existe en la base de datos de v3 se elimina de la rasp
+                    if ((tarjetaEmpleado==null)&&(tarjetaUsuarioExterno==null)){
                         deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
                                 procedencia, userLogged);
                     }
                     //Si se supone que es un empleado se realizan las operaciones
-                    else if (tarjetaRasp.getEsEmpleado()){
+                    else if (tarjetaEmpleado!=null){
                         empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaRasp.getIdUsuario());
                         //Si no se encuentra al empleado se borra la tarjeta
                         if (empleado == null){
@@ -1072,7 +1044,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                             "The following are eliminated",userLogged,
                                     tarjetaRasp.getTarjetaControlAcceso(), tarjetaRasp.getIdUsuario());
                             deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                    tarjetaRasp.getProcedencia(), userLogged);
+                                    tarjetaEmpleado.getProcedencia(), userLogged);
                         }else{
                             //Si se encuentra al empleado se comprueba la fechaBajaCia y si esta dado de baja se elimina su
                             //tarjeta
@@ -1082,7 +1054,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                                     "Card with code {} will be disabled",userLogged, empleado.getIdCiaEmpleado(),
                                             tarjetaRasp.getTarjetaControlAcceso());
                                     deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                            tarjetaRasp.getProcedencia(), userLogged);
+                                            tarjetaUsuarioExterno.getProcedencia(), userLogged);
                                     empleado.setTarjeta(null);
 
                                     empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(),
@@ -1126,6 +1098,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         List<TarjetasControlAccesoDTO> tarjetasCuenca = new ArrayList<>();
         List<TarjetasControlAccesoDTO> tarjetasCPD = new ArrayList<>();
         List<TarjetasControlAccesoDTO> tarjetasAlmacen = new ArrayList<>();
+        AcTarjetas tarjetaEmpleado;
+        AcTarjetas tarjetaUsuarioExterno;
         StringBuilder listaErroresDetectados = new StringBuilder(1);
         String errorMessageAux = "";
 
@@ -1157,43 +1131,38 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         int iteracion = 0;
         for (List<TarjetasControlAccesoDTO> tarjetasProcedencia : listasTarjetasProcedencia){
             for (TarjetasControlAccesoDTO tarjetaDTO : tarjetasProcedencia){
+                tarjetaEmpleado = gestionTarjetasRepository.findEmployeeCardByIdCia(tarjetaDTO.getIdUsuario());
+                tarjetaUsuarioExterno = gestionTarjetasRepository.findExternalUserCardById(tarjetaDTO.getIdUsuario());
                 try{
-
-                    if (tarjetaDTO.getTarjetaIntranet()!=null && !tarjetaDTO.getTarjetaIntranet().equals(tarjetaDTO.getTarjetaControlAcceso())){
-                        if (tarjetaDTO.getEsEmpleado()){
-                            if (tarjetaDTO.getTarjetaIntranet() != null){
-                                errorMessageAux = "<br/>-Código empleado: " + tarjetaDTO.getIdUsuario() + ", nombre: "+
-                                        tarjetaDTO.getDescripcion() + ", discordancia en el módulo de: " +
-                                        procedencias.get(iteracion) + ". Tarjeta registrada: " +
-                                    tarjetaDTO.getTarjetaIntranet() + ", tarjeta almacenada en el módulo: " + tarjetaDTO.getTarjetaControlAcceso() + ".";
-                            }else{
-                                log.info("[{}] A card for user with code {} has been detected in the {} access "+
-                                                "control that is not active, it will be deleted.",userLogged,
-                                        tarjetaDTO.getIdUsuario(), procedencias.get(iteracion) );
-                                this.deleteCardFromRaspBerry(tarjetaDTO.getIdUsuario().toString(),
-                                        tarjetaDTO.getTarjetaControlAcceso(),procedencias.get(iteracion), userLogged);
-                            }
-
-                        }else {
-                            if (tarjetaDTO.getTarjetaIntranet() != null){
-                                errorMessageAux = "<br/>-Código usuario: " + tarjetaDTO.getIdUsuario() +
-                                        ", descripción de la "+ "tarjeta: "+ tarjetaDTO.getDescripcion() +
-                                        ", discordancia en el módulo de: " + procedencias.get(iteracion) +
-                                        ". Tarjeta registrada: " + tarjetaDTO.getTarjetaIntranet() +
-                                        ", tarjeta almacenada en el módulo: " + tarjetaDTO.getTarjetaControlAcceso()
-                                        + ".";
-                            }else{
-                                log.info("[{}] A card for user with code {} has been detected in the {} access "+
-                                        "control that is not active, it will be deleted.",userLogged,
-                                        tarjetaDTO.getIdUsuario(), procedencias.get(iteracion) );
-                                this.deleteCardFromRaspBerry(tarjetaDTO.getIdUsuario().toString(),
-                                        tarjetaDTO.getTarjetaControlAcceso(),procedencias.get(iteracion), userLogged);
-                            }
-
+                    if (tarjetaEmpleado!=null){
+                        if (!tarjetaEmpleado.getTarjeta().equals(tarjetaDTO.getTarjetaControlAcceso())){
+                            errorMessageAux = "<br/>-Código empleado: " + tarjetaDTO.getIdUsuario() + ", nombre: "+
+                                    tarjetaEmpleado.getDescripcion() + ", discordancia en el módulo de: " +
+                                    procedencias.get(iteracion) + ". Tarjeta registrada: " +
+                                    tarjetaEmpleado.getTarjeta()+ ", tarjeta almacenada en el módulo: " +
+                                    tarjetaDTO.getTarjetaControlAcceso() + ".";
+                            //Si las tarjetas son diferentes en la BBDD de la intranet y en la de la raspberry se envía el correo
+                            listaErroresDetectados.setLength(listaErroresDetectados.length()+errorMessageAux.length());
+                            listaErroresDetectados.append(errorMessageAux);
                         }
-                        //Si las tarjetas son diferentes en la BBDD de la intranet y en la de la raspberry se envía el correo
-                        listaErroresDetectados.setLength(listaErroresDetectados.length()+errorMessageAux.length());
-                        listaErroresDetectados.append(errorMessageAux);
+                    }else if (tarjetaUsuarioExterno!=null){
+                        if (!tarjetaUsuarioExterno.getTarjeta().equals(tarjetaDTO.getTarjetaControlAcceso())){
+                            errorMessageAux = "<br/>-Código usuario: " + tarjetaDTO.getIdUsuario() +
+                                    ", descripción de la "+ "tarjeta: "+ tarjetaUsuarioExterno.getDescripcion() +
+                                    ", discordancia en el módulo de: " + procedencias.get(iteracion) +
+                                    ". Tarjeta registrada: " + tarjetaUsuarioExterno.getTarjeta() +
+                                    ", tarjeta almacenada en el módulo: " + tarjetaDTO.getTarjetaControlAcceso()
+                                    + ".";
+                            //Si las tarjetas son diferentes en la BBDD de la intranet y en la de la raspberry se envía el correo
+                            listaErroresDetectados.setLength(listaErroresDetectados.length()+errorMessageAux.length());
+                            listaErroresDetectados.append(errorMessageAux);
+                        }
+                    }else {
+                        log.info("[{}] A card for user with code {} has been detected in the {} access "+
+                                        "control that is not active, it will be deleted.",userLogged,
+                                tarjetaDTO.getIdUsuario(), procedencias.get(iteracion) );
+                        this.deleteCardFromRaspBerry(tarjetaDTO.getIdUsuario().toString(),
+                                tarjetaDTO.getTarjetaControlAcceso(),procedencias.get(iteracion), userLogged);
                     }
 
                 }catch (Exception e){
