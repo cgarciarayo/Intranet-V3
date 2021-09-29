@@ -123,7 +123,6 @@
             </v-dialog>
 
           <!-- Carga de dialog para editar tarjeta invitado-->
-
           <v-dialog v-model="dialogEditTarjetaInvitado" persistent max-width="40%">
             <v-form ref="form">
               <v-card tile>
@@ -280,7 +279,7 @@
                         <v-text-field
                             v-model="editedItem.tarjeta"
                             :label="$t('lCard')"
-                            :rules="[rules.val.required]"
+                            :rules="[rules.val.required,rules.maxLength50]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             append-icon="mdi-smart-card-outline"
                         ></v-text-field>
@@ -439,6 +438,7 @@
                             <v-text-field
                                 v-model="editedItem.tarjeta"
                                 :label="$t('lCard')"
+                                :rules="[rules.val.required,rules.maxLength50]"
                                 append-icon="mdi-smart-card-outline"
                             ></v-text-field>
                           </v-col>
@@ -503,7 +503,9 @@
           <template v-slot:[`item.actions`]="{ item }">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItemEmpleado(item)"
+                <v-icon color="primary" v-bind="attrs"
+                        v-on="on" @click="editItemEmpleado(item)"
+                        :disabled="item.tipoTarjeta == 'Temporal'"
                   >mdi-pencil</v-icon>
               </template>
               <span>{{ $t('ttEditEmployeeCard') }}</span>
@@ -603,9 +605,9 @@ export default {
       GuestCards: [],
       // Ids of selected employees
       selectedId: [],
-      filterActive: true,
       employees: [],
       employee: [],
+      selectedEmpleados: [],
       disable:true,
       disableTipoTarjeta:false,
       disableTarjeta:false,
@@ -681,6 +683,7 @@ export default {
           return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         },
       },
+      checksCPDAlmacenDisabled: true,
     }
   },
 
@@ -1003,6 +1006,7 @@ export default {
    validate() {
      return this.$refs.form.validate()
    },
+
    clearValidations() {
      if (this.$refs.form) {
        return this.$refs.form.reset()
@@ -1024,9 +1028,9 @@ export default {
   },
 
   created(){
-    this.getCards();
-    this.getGuestCards();
-    this.getEmployees(this.filterActive)
+    this.getCards()
+    this.getGuestCards()
+    this.getEmployees()
   },
 }
 

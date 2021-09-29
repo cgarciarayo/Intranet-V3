@@ -22,7 +22,9 @@ public interface GestionTarjetasService {
 
     List<AcTarjetas> getAllActiveExternalUserCards () throws IntranetException;
 
-    List<AcTarjetas> getAllActiveEmployeeCards () throws IntranetException;
+    List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys () throws IntranetException, ParseException;
+
+    List<AcTarjetas> getAllActiveEmployeeCards () throws IntranetException, ParseException;
 
     AcTarjetas deleteCardForEmployee(Integer idCiaEmpleado, String userLoggedIn) throws IntranetException;
 

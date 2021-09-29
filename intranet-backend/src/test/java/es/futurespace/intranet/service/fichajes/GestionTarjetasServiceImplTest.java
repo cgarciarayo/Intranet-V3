@@ -15,15 +15,15 @@ import es.futurespace.intranet.utils.mail.MailSender;
 import org.json.simple.parser.ParseException;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.*;
 import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -44,13 +44,15 @@ import static org.powermock.api.mockito.PowerMockito.doReturn;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, AcTarjetas.class, AuthoritiesConstants.class})
+@PrepareForTest({SecurityUtils.class, AcTarjetas.class, AuthoritiesConstants.class, GestionTarjetasServiceImpl.class})
 public class GestionTarjetasServiceImplTest {
 
     private static final String USER_LOGGED = "TEST_USER";
     private static final int USER_LOGGED_ID_CIA = -2;
     private static final String PROCEDENCIA = "ninguna";
     private static final String NUM_TARJETA = "000000000000";
+    private static final String DESCRIPCION = "PruebaTest";
+    private static final String TIPO_TARJETA = "Permanente";
     private static final int ID_EMPLEADO = -1;
     private static final int ID_USUARIO = 0;
     private static final String MADRID = "madrid";
@@ -74,6 +76,7 @@ public class GestionTarjetasServiceImplTest {
     private Environment env;
 
     @Mock
+    @Qualifier("smtpMailSender")
     private MailSender mailSender;
 
     @Mock
@@ -176,6 +179,7 @@ public class GestionTarjetasServiceImplTest {
 
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
+
         acTarjetas.setTarjeta(NUM_TARJETA);
         acTarjetas.setProcedencia(CUENCA);
         acTarjetas.setDescripcion("PruebaTest");
@@ -215,7 +219,6 @@ public class GestionTarjetasServiceImplTest {
 
 
         //When
-        when(gestionTarjetasRepository.save(any())).thenReturn(acTarjetas);
         Exception exception = null;
         try{
             gestionTarjetasService.createExternalUserCard(acTarjetas);
@@ -272,6 +275,166 @@ public class GestionTarjetasServiceImplTest {
         Exception exception = null;
         try{
             gestionTarjetasService.updateExternalUserCard(acTarjetas);
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    //CreateTemporaryEmployeeCards
+    @Test
+    public void givenNullNameWhenCreateTemporaryEmployeeCardThenThrowException() throws Exception {
+        //Given
+        AcTarjetas acTarjetas = new AcTarjetas();
+
+        when(gestionTarjetasRepository.save(any())).thenReturn(null);
+        when(gestionTarjetasRepository.getOne(any())).thenReturn(null);
+
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    @Ignore
+    public void givenVoidWhenGetAllActiveEmployeeCardsThenOk() throws Exception{
+
+        //When
+        Exception exception = null;
+        List<AcTarjetas> result = null;
+        try{
+            result = gestionTarjetasService.getAllActiveEmployeeCards();
+        } catch (Exception e){
+            exception = e;
+        }
+        //Then
+        Assert.assertNull(exception);
+        Assert.assertNotNull(result);
+
+    }
+
+    @Test
+    @Ignore
+    public void givenValidCardWhenCreateTemporaryEmployeeCardThenOk() throws Exception {
+
+        //Given
+        AcTarjetas acTarjetas = new AcTarjetas();
+
+        //GestionTarjetasServiceImpl gestionTarjetasService = new GestionTarjetasServiceImpl(gestionTarjetasRepository, empleadosRepository, env, restTemplate, mailSender);
+        GestionTarjetasServiceImpl gestionTarjetasServiceSpy = Mockito.spy(gestionTarjetasService);
+
+        //gestionTarjetasServiceSpy = new GestionTarjetasServiceImpl(gestionTarjetasRepository, empleadosRepository, env, restTemplate, mailSender);
+
+        acTarjetas.setTarjeta(NUM_TARJETA);
+        acTarjetas.setProcedencia(CUENCA);
+        acTarjetas.setDescripcion(DESCRIPCION);
+        acTarjetas.setTipoTarjeta(TIPO_TARJETA);
+        acTarjetas.setIdCiaEmpleado(ID_EMPLEADO);
+        acTarjetas.setFechaAltaTarjeta(new Date());
+
+
+        when(gestionTarjetasRepository.findEmployeeCardByIdCia(any())).thenReturn(acTarjetas);
+        when(gestionTarjetasServiceSpy.deleteCardFromRaspBerry(anyString(), anyString(), anyString(), anyString())).thenReturn(null);
+        doNothing().when(gestionTarjetasRepository).delete(any());
+        doNothing().when(gestionTarjetasRepository.save(any()));
+
+        when(gestionTarjetasRepository.findByTarjetaLike(any())).thenReturn(acTarjetas);
+        Exception exception = null;
+
+        try{
+            gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
+
+        } catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        Assert.assertNull(exception);
+        Assert.assertNotNull(acTarjetas);
+    }
+
+    @Test
+    public void givenInvalidDatesWhenCreateTemporaryEmployeeCardThrowException(){
+        //Given
+        AcTarjetas acTarjetas = new AcTarjetas();
+        acTarjetas.setTarjeta(NUM_TARJETA);
+        acTarjetas.setProcedencia(CUENCA);
+        acTarjetas.setDescripcion(DESCRIPCION);
+        acTarjetas.setTipoTarjeta(TIPO_TARJETA);
+
+        Calendar fechaBajaaux = new GregorianCalendar(2020, 2,11);
+        Date fechaBaja = fechaBajaaux.getTime();
+        acTarjetas.setFechaBajaTarjeta(fechaBaja);
+        acTarjetas.setFechaAltaTarjeta(new Date());
+
+
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
+
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    //UpdateTemporaryEmployeeCards
+
+    @Test
+    public void givenNullCardWhenUpdateEmployeeCardThenThrowException(){
+        //Given
+        AcTarjetas acTarjetas = new AcTarjetas();
+        acTarjetas.setIdCiaEmpleado(ID_EMPLEADO);
+
+        when(gestionTarjetasRepository.getOne(any())).thenReturn(null);
+        when(gestionTarjetasRepository.findEmployeeCardByIdCia(any())).thenReturn(acTarjetas);
+
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.updateEmployeeCard(acTarjetas);
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenNotExistingCardWhenUpdateEmployeeCardThenThrowException(){
+        //Given
+        AcTarjetas acTarjetas = new AcTarjetas();
+        acTarjetas.setIdCiaEmpleado(ID_EMPLEADO);
+        acTarjetas.setTarjeta(NUM_TARJETA);
+
+        AcTarjetas acTarjetasAux = new AcTarjetas();
+        acTarjetasAux.setIdCiaEmpleado(ID_EMPLEADO+1);
+        acTarjetasAux.setTarjeta(NUM_TARJETA);
+
+        when(gestionTarjetasRepository.save(any())).thenReturn(acTarjetas);
+        when(gestionTarjetasRepository.findByTarjetaLike(any())).thenReturn(acTarjetasAux);
+        when(gestionTarjetasRepository.getOne(any())).thenReturn(acTarjetas);
+
+        //When
+        Exception exception = null;
+        try{
+            gestionTarjetasService.updateEmployeeCard(acTarjetas);
         } catch (IntranetException e){
             exception = e;
         }

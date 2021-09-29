@@ -315,7 +315,9 @@ public enum ErroresEnum {
     EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found"),
     INVALID_ID_EXTERNAL_USER_CARD("1825", "Invalid external user card id"),
     EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists"),
-    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES");
+    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
+    CARD_NOT_FOUND("1828", "Employee card not found"),
+    TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "Temporary employee card already exists");
 
 
     private final String code;

@@ -243,7 +243,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     /**Método que realiza la petición para traerse todas las tarjetas de empleados activos de la tabla AC_TARJETAS
      * @return devuelve la lista de tarjetas de empleados
      */
-    public List<AcTarjetas> getAllActiveEmployeeCards (){
+    public List<AcTarjetas> getAllActiveEmployeeCards () throws IntranetException, ParseException {
 
         List<AcTarjetas> tarjetasEmpleados ;
 
@@ -261,11 +261,36 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 }
             }
 
+
         }catch (Exception e){
             log.error("Error getting list of cards", e);
             throw e;
         }
         return tarjetasEmpleados;
+    }
+
+    public List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys () throws IntranetException, ParseException {
+
+        List<TarjetasControlAccesoDTO> listaTarjetasCuenca = new ArrayList<>();
+        List<TarjetasControlAccesoDTO> listaTarjetasMadrid = new ArrayList<>();
+        List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
+
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            // Obtiene las tarjetas de las Raspberrys
+            listaTarjetasCuenca = getAccessControlCardsBySite("Cuenca", userLoggedIn);
+            listaTarjetasMadrid = getAccessControlCardsBySite("Madrid", userLoggedIn);
+
+            listaTarjetas.addAll(listaTarjetasCuenca);
+            listaTarjetas.addAll(listaTarjetasMadrid);
+
+        }catch (Exception e){
+            log.error("Error getting list of cards from Raspberry", e);
+            throw e;
+        }
+        return listaTarjetas;
     }
 
 
@@ -310,7 +335,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         log.info("[{}] createExternalCard", userLoggedIn);
 
         try {
+            //Validaciones
             validateExternalUserCard(acTarjetas);
+
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
                 acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
             }
@@ -366,6 +393,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         log.info("[{}] createTemporaryEmployeeCard", userLoggedIn);
 
         try {
+            //Validaciones
+            validateTemporaryEmployeeCard(acTarjetas);
 
             //Setea la fecha de baja al dia siguiente a las 6:00 AM
             Calendar f =Calendar.getInstance();
@@ -378,9 +407,22 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             acTarjetas.setIdUsuario(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            if (gestionTarjetasRepository.findEmployeeCardByIdCia(acTarjetas.getIdCiaEmpleado()) != null){
-                this.deleteCardForEmployee(acTarjetas.getIdCiaEmpleado(), SecurityUtils.getCurrentUserLogin());
+
+            //validación
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.findEmployeeCardByIdCia(acTarjetas.getIdCiaEmpleado());
+            if (deleteTarjeta == null) {
+                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
+            log.info("Deleting external user card for employee with id: {}",acTarjetas.getIdCiaEmpleado());
+
+            deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+            //Borra la tarjeta de la raspberry
+            String IdCiaEmpleadoRaspberry = Integer.toString(deleteTarjeta.getIdCiaEmpleado());
+            deleteCardFromRaspBerry(IdCiaEmpleadoRaspberry, deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
+
+            //Borra la tarjeta de la tabla AC_TARJETAS
+            gestionTarjetasRepository.delete(deleteTarjeta);
 
             gestionTarjetasRepository.save(acTarjetas);
 
@@ -454,6 +496,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     public AcTarjetas updateEmployeeCard(AcTarjetas acTarjetas) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
+            //Validaciones
+            validateTemporaryEmployeeCard(acTarjetas);
             if(acTarjetas.getTipoTarjeta().equals(TEMPORAL)){
                 acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
             }
@@ -491,8 +535,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), acTarjetas.getTarjeta(), acTarjetas.getAccesoCPD(),
                     acTarjetas.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
                     empleado.getFechaBajaCia(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(),
-                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.getManager().isExcluidoNotificaciones(),
-                    empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.getManager().isVacacionesPasadoNoCaducan(),
+                    empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
+                    empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
                     empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), acTarjetas.getIdCiaUsuarioModi());
             log.info(LOG_INFO + " - updated acTarjetas ",
                     userLoggedIn,
@@ -1510,6 +1554,38 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     }
 
     /**
+     * Comprueba que los campos de la tarjeta de empleados son válidos
+     * @param acTarjetas Objeto tarjeta a validar
+     * @throws IntranetException  NAME_NULL, TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS, INVALID_DATES
+     */
+    private void validateTemporaryEmployeeCard (AcTarjetas acTarjetas) throws IntranetException{
+
+        Integer idCiaEmpleado = acTarjetas.getIdCiaEmpleado();
+        String tarjeta = acTarjetas.getTarjeta();
+        AcTarjetas tarjetaAux;
+
+        //* Create validations *//
+            // Validación tarjeta
+            if (tarjeta == null) {
+                log.error("[{}] El campo tarjeta no puede ser null. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.NAME_NULL);
+            }  else {   // Check tarjeta not exists already
+                tarjetaAux = gestionTarjetasRepository.findByTarjetaLike(tarjeta);
+                if (tarjetaAux != null) {
+                    log.error("[{}] La tarjeta temporal {} ya existe. Lanzando {}",
+                            SecurityUtils.getCurrentUserLogin(), tarjetaAux.getTarjeta(),
+                            IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS);
+                }
+            }
+
+        validateParamsLength(acTarjetas);
+
+    }
+
+    /**
      * Comprueba que la longitud de los parametos de la tarjeta de usuarios externos son validos
      * @param acTarjetas Objeto tarjeta a validar
      * @throws IntranetException MAX_LENGTH_FIELD_EXCEEDED
@@ -1523,7 +1599,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         }
         if (acTarjetas.getDescripcion() != null && acTarjetas.getDescripcion().length() > 100) {
-            log.error("[{}] El campo descripción de la tajeta invitado no puede exceder 50 caracteres. Lanzando {}",
+            log.error("[{}] El campo descripción de la tajeta invitado no puede exceder 100 caracteres. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
