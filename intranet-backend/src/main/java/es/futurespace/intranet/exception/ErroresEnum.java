@@ -48,6 +48,8 @@ public enum ErroresEnum {
     NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
     INVALID_VACATION_STATE("1205","The vacation state is invalid or do not exist"),
     NOT_A_WORKDAY("1206", "All the vacation days requested must be workdays"),
+    ALREADY_REQUESTED_DATE("1206", "TODO"),
+    VACATION_CALENDAR_NOT_FOUND("1206", "TODO"),
 
     //Modulo Proyectos (1300 - 1399)
     INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
