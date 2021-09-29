@@ -25,8 +25,8 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
-        String[] columns={"Codigo Empleado", "Nombre y apellido", "Tipo", "Fecha de Fichaje",
-                "Procedencia", "Tarjeta", "Rango de fechas de búsqueda"};
+        String[] columns={"Codigo Empleado", "Nombre y apellido", "Rango de fechas de búsqueda"};
+        String[] fichajesCabecera = {"Tipo", "Fecha de Fichaje", "Procedencia", "Tarjeta"};
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy - hh:mm");
         Font headerFont = workbook.createFont();
@@ -40,31 +40,61 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
         List<Date> listaFechas = (List<java.util.Date>) mapAuxiliar.get("fechas");
 
         for(Integer idCiaEmpleado : map.keySet()){
-            int rowIdx = 1;
             List<AcFichajes> listaFichajes = map.get(idCiaEmpleado);
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
 
             Sheet sheet = workbook.createSheet("Empleado - " + empleado.getIdCiaEmpleado());
 
-            // Row for Header
-            Row headerRow = sheet.createRow(0);
+            int iRow = 0;
 
+            // Fila para cabecera
+            Row headerRow = sheet.createRow(iRow);
+            iRow++;
+
+            // Código empleado
+            Cell cellId = headerRow.createCell(0);
+            cellId.setCellValue(columns[0]);
+            cellId.setCellStyle(headerCellStyle);
+            headerRow.createCell(1).setCellValue(idCiaEmpleado);
+
+            // Rango de fechas
+            iRow++;
+            headerRow = sheet.createRow(iRow);
+
+            Cell cellFi = headerRow.createCell(0);
+            cellFi.setCellValue(columns[2]);
+            cellFi.setCellStyle(headerCellStyle);
+            headerRow.createCell(1).setCellValue(listaFechas.get(0).toString() + " -> " + listaFechas.get(1).toString());
+
+            // Nombre y apellidos
+            iRow++;
+            headerRow = sheet.createRow(iRow);
+
+            Cell cellN = headerRow.createCell(0);
+            cellN.setCellValue(columns[1]);
+            cellN.setCellStyle(headerCellStyle);
+            headerRow.createCell(1).setCellValue(empleado.getNombre() + " " + empleado.getPrimerApellido());
+
+            iRow++;
+            iRow++;
+
+            headerRow = sheet.createRow(iRow);
             // Header
-            for (int col = 0; col < columns.length; col++) {
+            for (int col = 0; col < fichajesCabecera.length; col++) {
                 Cell cell = headerRow.createCell(col);
-                cell.setCellValue(columns[col]);
+                cell.setCellValue(fichajesCabecera[col]);
                 cell.setCellStyle(headerCellStyle);
             }
 
+            iRow++;
+
             for(AcFichajes fichaje : listaFichajes){
-                Row row = sheet.createRow(rowIdx++);
-                row.createCell(0).setCellValue(fichaje.getIdCiaEmpleado());
-                row.createCell(1).setCellValue(empleado.getNombre() +" "+ empleado.getPrimerApellido());
-                row.createCell(2).setCellValue(fichaje.getAcTipoFichaje().getNombre());
-                row.createCell(3).setCellValue(formatter.format(fichaje.getHoraFichaje()));
-                row.createCell(4).setCellValue(fichaje.getAcTipoProcedencia().getNombre());
-                row.createCell(5).setCellValue(fichaje.getTarjeta());
-                row.createCell(6).setCellValue(listaFechas.get(0).toString() + " -> " + listaFechas.get(1).toString());
+                Row  row = sheet.createRow(iRow);
+                iRow++;
+                row.createCell(0).setCellValue(fichaje.getAcTipoFichaje().getNombre());
+                row.createCell(1).setCellValue(formatter.format(fichaje.getHoraFichaje()));
+                row.createCell(2).setCellValue(fichaje.getAcTipoProcedencia().getNombre());
+                row.createCell(3).setCellValue(fichaje.getTarjeta());
             }
         }
 
