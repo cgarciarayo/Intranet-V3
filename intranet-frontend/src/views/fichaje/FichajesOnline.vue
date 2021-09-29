@@ -31,7 +31,7 @@
 
         <v-card-actions v-if = "estadoFichaje === 0">
           <v-flex text-center>
-            <h2> {{ $t('lConnectionTime') }}: {{getFormato()}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{this.tiempoConexion}}</h2>
+            <h2> {{ $t('lConnectionTime') }}: {{this.horaConexionString}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{ this.tiempoConexionString }}</h2>
             <v-btn style="margin: 10px" color="warning" @click="saveFichajePause">{{ $t('bPause') }}</v-btn>
             <v-btn style="margin: 10px" color="error" @click="saveFichajeDesconexion">{{ $t('bDisconnect') }}</v-btn>
           </v-flex>
@@ -39,7 +39,7 @@
 
         <v-card-actions v-if = "estadoFichaje === 2">
           <v-flex text-center>
-            <h2> {{ $t('lPauseTime') }}: {{getFormatoPausa()}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{this.tiempoPausa}}</h2>
+            <h2> {{ $t('lPauseTime') }}: {{this.horaPausaString}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{ this.tiempoPausaString }}</h2>
             <v-btn style="margin: 10px" color="success" @click="saveFichajeConexion">{{ $t('bConnect') }}</v-btn>
 
             <v-data-table v-if = !listaVacia
@@ -73,11 +73,13 @@ export default {
       estadoFichaje: 1,
       hora: new Date(),
       horaAux: new Date(),
-      horaFichaje:null,
+      horaConexion:null,
       horaPausa:null,
-      tiempoConexion: new Date(),
+      tiempoConexionString: " ",
+      horaConexionString: " ",
       polling: null,
-      tiempoPausa: new Date(),
+      tiempoPausaString: " ",
+      horaPausaString: " ",
       intervalosPausa:[],
       intervalosPausaInicio: [],
       intervalosPausaFin:[],
@@ -98,43 +100,57 @@ export default {
     pollData(){
       this.polling = setInterval(()=>{
         if (this.dialogFichajeOnline===true){
-        this.getFormatoAux()
-        this.getFormatoAuxPausa()
+        this.getFormatTimeElapsedConnection()
+        this.getFormatTimeElapsedPause()
         this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
         }
       },1000)
     },
-    getFormato(){
-      if(this.horaFichaje === null){
-        return null
-      }
-      return this.horaFichaje.toLocaleTimeString(this.$t('lTimeStringFormat'))
-    },
-    getFormatoPausa(){
-      if(this.horaPausa === null){
-        return null
-      }
-      return this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
-    },
-    getFormatoAuxPausa(){{
+    getFormatTimeElapsedPause(){
       let tiempoAux = new Date()
-      let diffAux = this.currentDateTime - this.horaPausa
+      let diffDateTime = this.currentDateTime - this.horaPausa
       tiempoAux.setTime(0)
       tiempoAux.setHours(0)
       tiempoAux.setMinutes(0)
       tiempoAux.setSeconds(0)
-      tiempoAux.setMilliseconds(diffAux)
-      this.tiempoPausa = tiempoAux.toLocaleTimeString('es-ES')
-    }},
-    getFormatoAux(){
+      tiempoAux.setMilliseconds(diffDateTime)
+
+      let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24))
+      daysElapsed = parseInt(daysElapsed)
+
+      if (daysElapsed >= 1){
+        this.tiempoPausaString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaPausaString = this.horaPausa.toLocaleDateString(this.$t('lDateStringFormat')) + " " +
+            this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else {
+        this.tiempoPausaString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }
+    },
+    getFormatTimeElapsedConnection(){
       let tiempoAux = new Date()
-      let diffAux = this.currentDateTime - this.horaFichaje
+      let diffDateTime = this.currentDateTime - this.horaConexion
       tiempoAux.setTime(0)
       tiempoAux.setHours(0)
       tiempoAux.setMinutes(0)
       tiempoAux.setSeconds(0)
-      tiempoAux.setMilliseconds(diffAux)
-      this.tiempoConexion = tiempoAux.toLocaleTimeString('es-ES')
+      tiempoAux.setMilliseconds(diffDateTime)
+
+      let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24))
+      daysElapsed = parseInt(daysElapsed)
+
+      if (daysElapsed >= 1){
+        this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaConexionString = this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat')) + " " +
+            this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else {
+        this.tiempoConexionString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }
     },
     closeFichajeSelection () {
       this.refresh()
@@ -221,9 +237,9 @@ export default {
       fichajesOnlineService.lastConnection()
           .then((response) => {
             if (response.data != null){
-              this.horaFichaje = new Date(response.data)
+              this.horaConexion = new Date(response.data)
             }else{
-              this.horaFichaje = null
+              this.horaConexion = null
             }
           })
           .catch((error) => {

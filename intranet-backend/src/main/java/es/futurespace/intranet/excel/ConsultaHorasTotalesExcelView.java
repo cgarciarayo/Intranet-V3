@@ -21,7 +21,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
         // Cabeceras
-        String[] cTotal={"Codigo Empleado", "Nombre y apellidos", "Fecha inicio", "Fecha fin", "Horas totales"};
+        String [] cTotal = {"Codigo Empleado", "Nombre y apellidos", "Fecha inicio", "Fecha fin", "Horas totales"};
         String [] cMes = {"Mes", "Horas"};
         String [] cDia = {"Día", "Horas"};
 

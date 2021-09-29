@@ -58,6 +58,7 @@ const messages = {
     lDayValidateEnjoy: 'Dia Validado/Disfrutado',
     lDateAfterCurrent: 'Fecha seleccionada no puede ser después que la actual',
     lDateBeforeCurrent: 'Fecha seleccionada no puede ser antes que la actual',
+    lDateStringFormat:'es-ES',
     lDedicationPercentage: '% Dedicación',
     lDeleteAlert: 'Operación de borrado realizada correctamente',
     lDeleteCalendarItem: '¿Desea eliminar el tipo de dia "%1" de las fechas seleccionadas?',
