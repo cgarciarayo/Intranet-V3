@@ -65,4 +65,9 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
             nativeQuery = true)
     List<AcTarjetas> findAllExpiredCardsForCurrentTimestamp();
 
+    //Obtiene las tarjetas de los empleados cuya fechaBajaCia sea inferior a la fecha actual
+    @Query(value = "SELECT act.* FROM AC_TARJETAS as act INNER JOIN EM_EMPLEADOS as em " +
+            "on act.idCiaEmpleado=em.idCiaEmpleado WHERE fechaBajaCia < CURRENT_DATE", nativeQuery = true)
+    List<AcTarjetas> findCardsOfDischargedEmployees();
+
 }

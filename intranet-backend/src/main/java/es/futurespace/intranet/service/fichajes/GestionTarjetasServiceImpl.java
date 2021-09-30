@@ -1057,72 +1057,41 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
 
     public void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia){
-        List<TarjetasControlAccesoDTO> tarjetasRasp;
-        AcTarjetas tarjetaEmpleado;
-        AcTarjetas tarjetaUsuarioExterno;
         EmEmpleados empleado;
-        LocalDate currentDate = LocalDate.now();
-        List<String> procedencias = new ArrayList<>();
-        procedencias.add(ProcedenciaEnum.MADRID.getNombreOficina());
-        procedencias.add(ProcedenciaEnum.CUENCA.getNombreOficina());
-        procedencias.add(ProcedenciaEnum.CPD.getNombreOficina());
-        procedencias.add(ProcedenciaEnum.ALMACEN.getNombreOficina());
+        List<AcTarjetas> tarjetasDDBB= gestionTarjetasRepository.findCardsOfDischargedEmployees();
+
+        //Primero se revisan las tarjetas que hay en la raspberry
         try {
-            for (String procedencia : procedencias){
-                tarjetasRasp = this.getAccessControlCardsBySite(procedencia,userLogged);
-                for (TarjetasControlAccesoDTO tarjetaRasp : tarjetasRasp){
-                    tarjetaEmpleado = gestionTarjetasRepository.findEmployeeCardByIdCia(tarjetaRasp.getIdUsuario());
-                    tarjetaUsuarioExterno = gestionTarjetasRepository.findExternalUserCardById(tarjetaRasp.getIdUsuario());
+            for (AcTarjetas tarjetaDDBB : tarjetasDDBB){
+                empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaDDBB.getIdCiaEmpleado());
 
-                    //Si la tarjeta no existe en la base de datos de v3 se elimina de la rasp
-                    if ((tarjetaEmpleado==null)&&(tarjetaUsuarioExterno==null)){
-                        deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                procedencia, userLogged);
-                    }
-                    //Si se supone que es un empleado se realizan las operaciones
-                    else if (tarjetaEmpleado!=null){
-                        empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaRasp.getIdUsuario());
-                        //Si no se encuentra al empleado se borra la tarjeta
-                        if (empleado == null){
-                            log.info("[{}] The card {} is assigned to an unknown employee with code {}. "+
-                                            "The following are eliminated",userLogged,
-                                    tarjetaRasp.getTarjetaControlAcceso(), tarjetaRasp.getIdUsuario());
-                            deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                    tarjetaEmpleado.getProcedencia(), userLogged);
-                        }else{
-                            //Si se encuentra al empleado se comprueba la fechaBajaCia y si esta dado de baja se elimina su
-                            //tarjeta
-                            if (empleado.getFechaBajaCia()!=null){
-                                if(currentDate.compareTo(empleado.getFechaBajaCia().toLocalDate())<0){
-                                    log.info("[{}] The employee with code {} has a is discharged and has an active card."+
-                                                    "Card with code {} will be disabled",userLogged, empleado.getIdCiaEmpleado(),
-                                            tarjetaRasp.getTarjetaControlAcceso());
-                                    deleteCardFromRaspBerry(tarjetaRasp.getIdUsuario().toString(), tarjetaRasp.getTarjetaControlAcceso(),
-                                            tarjetaUsuarioExterno.getProcedencia(), userLogged);
-                                    empleado.setTarjeta(null);
+                log.info("[{}] The employee with code {} has been discharged and has an active card."+
+                                "Card with code {} will be disabled",userLogged, empleado.getIdCiaEmpleado(),
+                        tarjetaDDBB.getTarjeta());
+                this.deleteCardForEmployee(tarjetaDDBB.getIdCiaEmpleado(),userLogged);
 
-                                    empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(),
-                                            empleado.getTarjeta(), empleado.isAccesoCPD(), empleado.isAccesoAlmacen(),
-                                            empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
-                                            empleado.getFechaBajaCia(), empleado.getNombre(),
-                                            empleado.getPrimerApellido(), empleado.getSegundoApellido(),
-                                            empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(),
-                                            empleado.isExcluidoNotificaciones(), empleado.getIdCiaManager(),
-                                            empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
-                                            empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(),
-                                            empleado.getIdCiaUsuarioModi());
-                                    tarjetaEmpleado = gestionTarjetasRepository.findEmployeeCardByIdCia(
-                                            empleado.getIdCiaEmpleado());
-                                    if (tarjetaEmpleado!=null){
-                                        gestionTarjetasRepository.delete(tarjetaEmpleado);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                if (empleado.isAccesoCPD()){
+                    this.deleteCardFromRaspBerry(tarjetaDDBB.getIdCiaEmpleado().toString(),tarjetaDDBB.getTarjeta(),
+                            ProcedenciaEnum.CPD.getNombreOficina(),userLogged);
                 }
-            }
+                if (empleado.isAccesoAlmacen()){
+                    this.deleteCardFromRaspBerry(tarjetaDDBB.getIdCiaEmpleado().toString(),tarjetaDDBB.getTarjeta(),
+                            ProcedenciaEnum.ALMACEN.getNombreOficina(),userLogged);
+                }
 
+                empleado.setTarjeta(null);
+
+                empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(),
+                        empleado.getTarjeta(), empleado.isAccesoCPD(), empleado.isAccesoAlmacen(),
+                        empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
+                        empleado.getFechaBajaCia(), empleado.getNombre(),
+                        empleado.getPrimerApellido(), empleado.getSegundoApellido(),
+                        empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(),
+                        empleado.isExcluidoNotificaciones(), empleado.getIdCiaManager(),
+                        empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
+                        empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(),
+                        empleado.getIdCiaUsuarioModi());
+            }
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
                     e.getMessage());

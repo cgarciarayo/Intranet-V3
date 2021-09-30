@@ -889,4 +889,50 @@ public class GestionTarjetasServiceImplTest {
         //Then
         Assert.assertNull(exception);
     }
+
+    @Test
+    public void employeesDischargedWhenDeleteDischargedEmployeeCardsThenOk(){
+
+        java.sql.Date fechaBaja = java.sql.Date.valueOf(LocalDate.of(2021,1,1).plusDays(5));
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+
+        EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(4001);
+        empleado.setFechaBajaCia(fechaBaja);
+        empleado.setTarjeta("000011112222");
+        empleado.setAccesoAlmacen(true);
+        empleado.setAccesoCPD(true);
+        empleado.setIdOficina(1);
+
+        List<AcTarjetas> listaTarjetas = new ArrayList<>();
+        AcTarjetas tarjeta = new AcTarjetas();
+        tarjeta.setTarjeta(empleado.getTarjeta());
+        tarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+        tarjeta.setProcedencia(ProcedenciaEnum.MADRID.getNombreOficina());
+        tarjeta.setAccesoAlmacen(true);
+        tarjeta.setAccesoCPD(true);
+
+        listaTarjetas.add(tarjeta);
+
+        doNothing().when(empleadosRepository).updateEmployee(anyInt(),anyString(),anyBoolean(),anyBoolean(),any(),
+                any(),any(),anyString(),anyString(),anyString(),anyString(),anyInt(),anyInt(),anyBoolean(),anyInt(),
+                anyInt(),anyBoolean(),anyInt(),anyInt(),anyInt());
+        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
+        when(gestionTarjetasRepository.findCardsOfDischargedEmployees()).thenReturn(listaTarjetas);
+        when(gestionTarjetasRepository.findEmployeeCardByIdCia(any())).thenReturn(tarjeta);
+        when(restTemplate.exchange(anyString(),eq(HttpMethod.POST),any(),eq(String.class))).thenReturn(response);
+        doNothing().when(gestionTarjetasRepository).delete(any());
+
+        //When
+        Exception exception = null;
+        try {
+            gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED,USER_LOGGED_ID_CIA);
+        }
+        catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        //Then
+        Assert.assertNull(exception);
+    }
 }
