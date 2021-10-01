@@ -7,22 +7,34 @@ import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import es.futurespace.intranet.utils.mail.MailSender;
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 
+import javax.mail.MessagingException;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.definitions.MailConstants.*;
 
 //TODO sustituir etiqueta Controller por Service cuando se termine la clase
 @Controller
@@ -36,6 +48,7 @@ public class FichajesCron {
     private static final String NO_VALIDO = "No Valido";
     private static final String USER_LOGGED = "FUTURE SPACE";
     private static final Integer USER_UIDCIA = 0;
+    private static final String ENV_MAIL_RRHH = "mail.rrhh";
 
  /*   @Autowired
     private GestionSinronizacionTarjetas gestionSincronizacionTarjetas;*/
@@ -44,8 +57,7 @@ public class FichajesCron {
 
     private final AcHorasTotalesRepository acHorasTotalesRepository;
 
-    @Autowired
-    private AcMantenimientoFichajesRepository acMantenimientoFichajesRepository;
+    private final AcMantenimientoFichajesRepository acMantenimientoFichajesRepository;
 
     private final EmpleadosService empleadosService;
 
@@ -57,11 +69,18 @@ public class FichajesCron {
 
     private final Environment env;
 
+    private final ValoresRepository valoresRepository;
+
+    private final MailSender mailSender;
+
 
     @Autowired
     public FichajesCron(EmpleadosService empleadosService, AcHorasTotalesRepository acHorasTotalesRepository,
                         AcFichajesRepository acFichajesRepository, EmpleadosRepository empleadosRepository, GestionTarjetasRepository gestionTarjetasRepository,
-                        GestionTarjetasService gestionTarjetasService, Environment env){
+                        GestionTarjetasService gestionTarjetasService, Environment env,
+                        ValoresRepository valoresRepository,
+                        AcMantenimientoFichajesRepository acMantenimientoFichajesRepository,
+                        @Qualifier("smtpMailSender") MailSender mailSender){
         this.acFichajesRepository = acFichajesRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
         this.empleadosService = empleadosService;
@@ -69,18 +88,15 @@ public class FichajesCron {
         this.gestionTarjetasRepository = gestionTarjetasRepository;
         this.gestionTarjetasService = gestionTarjetasService;
         this.env = env;
+        this.valoresRepository = valoresRepository;
+        this.acMantenimientoFichajesRepository = acMantenimientoFichajesRepository;
+        this.mailSender = mailSender;
     }
 
     private final static Integer ESTADO_CONECTADO = 0;
     private final static Integer ESTADO_DESCONECTADO = 1;
     private final static Integer ESTADO_PAUSA = 2;
     private final static Integer ESTADO_PRIMERO = -1;
-
-    private final static Integer FICHAJE_ONLINE     = 0;
-    private final static Integer FICHAJE_MADRID     = 1;
-    private final static Integer FICHAJE_CUENCA     = 2;
-    private final static Integer FICHAJE_ALMACEN    = 3;
-    private final static Integer FICHAJE_CPD        = 4;
 
     private final static Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
     private final static Integer MANTENIMIENTO_FICHAJES_VOLCADO_FICHAJES = 1;
@@ -408,6 +424,7 @@ public class FichajesCron {
         return result;
     }
 
+    //////////////////////////////////////Crons gestion de tarjetas////////////////////////////////////////////////////
     /**
      * Cron para eliminar las tarjetas temporales que han caducado (Tomando como referencia el CURRENT_TIMESTAMP).
      * Si la tarjeta temporal es de un empleado que sigue dado de alta y tiene una tarjeta permanente asignada, se
@@ -453,6 +470,7 @@ public class FichajesCron {
         }
     }
 
+    ////////////////////////////////////////Crons gestion de fichajes///////////////////////////////////////////////////
     @Scheduled(cron = "${fichajes.volcadoDeFichajes}")
     public void getAccessLogsFromRaspberries(){
         log.info("Started cron for get access logs registered in the raspberries");
@@ -463,4 +481,173 @@ public class FichajesCron {
             errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
+
+    @GetMapping(value = "/fichajes/horas",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> checkConnectionTimeOfEmployees(){
+        log.info("Started cron to check employee login time");
+
+        List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
+        AcFichajes lastFichajeOficina;
+        AcFichajes lastFichajeOnline;
+        Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
+
+        for (EmEmpleados empleado : listEmpleadosActivos){
+            lastFichajeOficina = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                    empleado.getIdCiaEmpleado(),empleado.getIdOficina());
+            lastFichajeOnline = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                    empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+
+            //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
+            if (lastFichajeOficina != null){
+                if (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
+                        TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                    this.checkConnectionTime(lastFichajeOficina,empleado);
+                }
+            }
+
+            //Si existe un fichaje online se envía a la función que comprueba el fichaje
+            if (lastFichajeOnline != null){
+                if (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() ==
+                        TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                    this.checkConnectionTime(lastFichajeOnline,empleado);
+                }
+            }
+        }
+        acMantenimientoFichajesRepository.update(currentTimestamp,2);
+
+        return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    public void checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
+        ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
+
+        Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
+        Date lastCheckTimestamp = acMantenimientoFichajesRepository.getOne(2).getFechaRegistro();
+        ZonedDateTime currentDateTime = ZonedDateTime.ofInstant(currentTimestamp.toInstant(), currentZoneId);
+        ZonedDateTime lastCheckDateTime = ZonedDateTime.ofInstant(lastCheckTimestamp.toInstant(), currentZoneId);
+        ZonedDateTime lastFichajeDateTime;
+        AcFichajes cutOfSign;
+        AcTipoFichaje tipoFichajeForcedDisconnect = new AcTipoFichaje();
+        tipoFichajeForcedDisconnect.setTipoFichaje(3);
+
+        String mailBody;
+        String emailManager = "";
+
+        int n;
+
+        int differenceOfChecksInSeconds = (int) ((currentTimestamp.getTime() - lastCheckTimestamp.getTime()) /1000 );
+
+        int notificationThreshold = valoresRepository.getOne(
+                ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId()).getValor();
+        int notificationPeriod = valoresRepository.getOne(
+                ValoresEnum.PERIODO_NOTIFICACION_CONEXION_PROLONGADA.getId()).getValor();
+        int cutOfConnectionThreshold = valoresRepository.getOne(
+                ValoresEnum.UMBRAL_CORTE_CONEXION.getId()).getValor();
+
+        lastFichajeDateTime = ZonedDateTime.ofInstant(fichaje.getHoraFichaje().toInstant(),
+                currentZoneId);
+        if (empleado.getManager()!=null){
+            emailManager = empleado.getManager().getEmail();
+        }
+
+        //A la hora actual se le resta el valor del umbral de corte de conexión y si ese valor es mayor
+        //que la fecha de fichaje entonces hay que cortar conexión (cuidado con como funciona el compareTo
+        // da un -1 si lastFichajeDateTime es menor que no que hay en el argumento)
+        if (lastFichajeDateTime.compareTo(currentDateTime.minusHours(cutOfConnectionThreshold)) < 0) {
+            //No se indica la tarjeta por que es un fichaje que registra la maquina de forma forzosa
+            cutOfSign = new AcFichajes();
+            cutOfSign.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            cutOfSign.setHoraFichaje(currentTimestamp);
+            cutOfSign.setAcTipoProcedencia(fichaje.getAcTipoProcedencia());
+            cutOfSign.setAcTipoFichaje(tipoFichajeForcedDisconnect);
+
+            if (fichaje.getAcTipoProcedencia().getIdOficina()==0){
+                log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                mailBody = String.format(CUT_OF_ONLINE_NOTIFICATION_BODY,
+                        cutOfConnectionThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold)
+                                .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+                this.sendSignNotificationEmail(empleado.getEmail(),emailManager,
+                        CUT_OF_ONLINE_NOTIFICATION_SUBJECT,mailBody);
+
+            }else{
+                log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+            }
+            acFichajesRepository.save(cutOfSign);
+        }
+        //Si no es momento todavía de cortar la conexión se comprueba si hay que enviar la notificación
+        //Si en la ultima comprobación aun no se cumplía la condición entonces esta es la primera
+        // notificación
+        else if ((lastFichajeDateTime.compareTo(currentDateTime.minusHours(notificationThreshold)) < 0)&&
+                (lastFichajeDateTime.plusHours(notificationThreshold).plusSeconds(differenceOfChecksInSeconds).
+                        compareTo(currentDateTime) > 0)) {
+
+            if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
+                log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_BODY,
+                        notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold)
+                                .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+                this.sendSignNotificationEmail(empleado.getEmail(), "",
+                        OVERTIME_ONLINE_NOTIFICATION_SUBJECT, mailBody);
+
+            } else {
+                log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+            }
+        }
+        else if (lastFichajeDateTime.plusHours((long)notificationThreshold+notificationPeriod)
+                .compareTo(currentDateTime) >= 0) {
+            //Si no es la primera notificación se comprueba si toca enviarla
+            //Para decidir si toca enviar o no notificación se comprueba que se cumpla la siguiente
+            //condición:
+            // lastCheckDateTime.plusHours(notificationThreshold+(n*notificationPeriod))<= currentDateTime < lastCheckDateTime.plusHours(notificationThreshold+(n*notificationPeriod)).plusSeconds(differenceOfChecksInSeconds)
+            //siendo n=1,2,3,... hasta que se supere el limite de corte de fichaje.
+            //Esta condición solo funciona bien si notificationPeriod >= differenceOfChecksInHours,
+            //siendo differenceOfChecksInHours el periodo de ejecución del cron que actualmente es de 1h
+            n = 1;
+            while (true) {
+                if ((lastCheckDateTime.plusHours(notificationThreshold + ((long) n * notificationPeriod))
+                        .compareTo(currentDateTime) >= 0) && (lastCheckDateTime.plusHours(
+                        notificationThreshold + ((long) n * notificationPeriod))
+                        .plusSeconds(differenceOfChecksInSeconds).compareTo(currentDateTime) < 0)) {
+                    if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
+                        log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND,
+                                USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                        mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_RESEND_BODY,
+                                notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold)
+                                        .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+                        this.sendSignNotificationEmail(empleado.getEmail(), "",
+                                OVERTIME_ONLINE_NOTIFICATION_RESEND_SUBJECT, mailBody);
+                    } else {
+                        log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN_RESEND,
+                                USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                    }
+                }
+                if ((notificationThreshold + (n * notificationPeriod)) > cutOfConnectionThreshold) {
+                    break;
+                } else {
+                    n++;
+                }
+            }
+        }
+
+    }
+
+    private void sendSignNotificationEmail(String emailEmpleado, String emailManager, String subject, String body){
+        try {
+            mailSender.send(emailEmpleado, emailManager,
+                    subject, body);
+
+        } catch (MessagingException messagingException) {
+            log.error(ERROR_SENDING_EMAIL, USER_LOGGED, emailEmpleado);
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED,messagingException.getClass().getSimpleName(),
+                    messagingException.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED,Utilities.printStackTrace(messagingException));
+        }
+    }
 }
+
+

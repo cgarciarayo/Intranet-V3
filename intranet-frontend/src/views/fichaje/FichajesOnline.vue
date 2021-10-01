@@ -226,6 +226,9 @@ export default {
               this.estadoFichaje = 1
             }else{
               this.estadoFichaje = response.data.acTipoFichaje.tipoFichaje
+              if (this.estadoFichaje>2){
+                this.estadoFichaje = 1
+              }
             }
           })
           .catch((error) => {

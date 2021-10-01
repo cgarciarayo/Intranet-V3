@@ -71,4 +71,11 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes getLastFichajeNotOnline();
+
+    /**
+     * Método para obtener la fecha y hora actual de la base de datos
+     * @return devuelve el current timestamp en un objeto Date
+     */
+    @Query(value = "SELECT CURRENT_TIMESTAMP",nativeQuery = true)
+    Date getCurrentTimestamp();
 }
