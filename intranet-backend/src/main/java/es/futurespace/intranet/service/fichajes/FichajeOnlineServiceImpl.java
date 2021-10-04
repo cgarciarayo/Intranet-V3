@@ -83,7 +83,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-        acFichajes.setTarjeta(empleado.getTarjeta());
         acFichajes.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
 
         if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes())) {
