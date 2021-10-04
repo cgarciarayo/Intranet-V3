@@ -387,7 +387,7 @@ const messages = {
     ttEditGuestCard:'Editar tarjeta de invitado',
     ttEditEmployeeCard: 'Editar tarjeta de empleado',
     ttEmailColumn : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
-    ttExcelExport: 'Exportar a Excel',
+    ttExcelExport: 'Exporar a Excel',
     ttModify: 'Modificar',
     ttModifyEmployee: 'Modificar empleado',
 
@@ -601,6 +601,7 @@ const messages = {
     e1824:'Tarjeta de usuario externo no encontrada',
     e1825:'Numero de tarjeta para usuario externo no valido',
     e1826:'La tarjeta de usuario externo ya existe',
+    e1829:'La tarjeta introducida pertenece a otro empleado'
 
 
 }

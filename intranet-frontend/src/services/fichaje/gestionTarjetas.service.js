@@ -7,14 +7,27 @@ export const gestionTarjetasService = {
     deleteEmployeeCards,
     createTemporaryEmployeeCards,
     updateGuestCard,
-    updateEmployeeCard
+    updateEmployeeCard,
+    retrieveRaspberryCards
 }
 
-// executes the request to get all contacts
+// executes the request to get all employee cards
 function retrieveEmployeeCards () {
     return AXIOS({
         method: 'get',
         url: '/api/gestionTarjetas/tarjetasEmpleados',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+// executes the request to get all raspberry cards
+function retrieveRaspberryCards () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/gestionTarjetas/tarjetasRaspberrys',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

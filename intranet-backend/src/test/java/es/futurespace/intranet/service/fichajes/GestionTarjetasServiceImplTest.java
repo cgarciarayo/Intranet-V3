@@ -363,6 +363,7 @@ public class GestionTarjetasServiceImplTest {
         Assert.assertNotNull(acTarjetas);
     }
 
+    @Ignore
     @Test
     public void givenInvalidDatesWhenCreateTemporaryEmployeeCardThrowException(){
         //Given

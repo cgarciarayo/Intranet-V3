@@ -245,16 +245,7 @@
                             @click="openDialogEmpleados()"
                         >
                         </v-text-field>
-                        <!-- Dialog de seleccion de empleado-->
-                        <empleado-selector
-                            :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                            :empleadoSelected.sync="selectedEmpleados"
-                            :singleSelection="true"
-                            @cancel="dialogEmpleadoSelector = false;"
-                            @save="saveEmpleadoSelector"
-                            class="elevation-2"
-                        >
-                          </empleado-selector>
+
                       </v-col>
 
                       <v-col cols="6">
@@ -340,8 +331,18 @@
                 </v-card-actions>
               </v-card>
             </v-form>
-          </v-dialog>
 
+            <!-- Dialog de seleccion de empleado-->
+            <empleado-selector
+                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+                :singleSelection="true"
+                @cancel="dialogEmpleadoSelector = false"
+                @save="saveEmpleadoSelector"
+                class="elevation-2"
+            >
+            </empleado-selector>
+
+          </v-dialog>
         </v-tabs>
         <v-tabs-items v-model="tab">
           <v-tab-item>
@@ -371,9 +372,10 @@
         <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
         <v-data-table
             :headers="headersEmployees"
-            :items="employeeCards"
+            :items="Cards"
+            :item-class="itemTextColor"
             :search="search"
-            :loading="this.employeeCards.length === 0"
+            :loading="this.Cards.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="id"
             :footer-props="footerProps"
@@ -505,7 +507,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-icon color="primary" v-bind="attrs"
                         v-on="on" @click="editItemEmpleado(item)"
-                        :disabled="item.tipoTarjeta == 'Temporal'"
+                        :disabled="item.tipoTarjeta === 'Temporal'"
                   >mdi-pencil</v-icon>
               </template>
               <span>{{ $t('ttEditEmployeeCard') }}</span>
@@ -586,10 +588,11 @@
 
 <script>
 import empleadoSelector from "@/components/EmpleadoSelector";
-import validations from '@/mixins/validations'
+import validations from '@/mixins/validations';
 import {gestionTarjetasService} from "@/services/fichaje/gestionTarjetas.service";
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
+const originView = 'empleados';
 
 
 export default {
@@ -601,8 +604,28 @@ export default {
 
   data(){
     return{
-      employeeCards: [],
+      employeeCards: {
+        accesoAlmacen: false,
+        accesoCPD: false,
+        descripcion: null,
+        fechaAlta: null,
+        fechaAltaTarjeta: null,
+        fechaBajaTarjeta: null,
+        fechaModi: null,
+        idCiaEmpleado: -1,
+        idCiaUsuarioAlta: -1,
+        idCiaUsuarioModi: -1,
+        idTarjeta: -1,
+        idUsuario: -1,
+        procedencia: null,
+        tarjeta: null,
+        tarjetaControlAcceso: null,
+        tipoTarjeta: null,
+      },
+      raspberryCards: [],
+      filterActive: true,
       GuestCards: [],
+      Cards: [],
       // Ids of selected employees
       selectedId: [],
       employees: [],
@@ -633,7 +656,7 @@ export default {
       headersEmployees: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', width: '10%' },
         { text: this.$t('lProcedence'), value: 'procedencia', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lCardAccessControl'), value: 'tarjetaControl', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCardAccessControl'), value: 'tarjetaControlAcceso', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lIntranetCard'), value: 'tarjeta', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lName'), value: 'descripcion', align: 'right', sortable: false, filterable: true, width: '15%' },
         { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'right', sortable: false, filterable: false, width: '15%' },
@@ -697,6 +720,35 @@ export default {
 
    },
 
+   getAllEmployeeCards () {
+     gestionTarjetasService.retrieveEmployeeCards()
+         .then((response) => {
+           this.employeeCards = response.data
+
+         })
+         .catch((error) => {
+           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+         });
+
+     gestionTarjetasService.retrieveRaspberryCards()
+         .then((response) => {
+           this.raspberryCards = response.data
+
+           for(let row of this.employeeCards) {
+             this.Cards.push({
+               ...row,
+               ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))}
+             );
+           }
+         })
+         .catch((error) => {
+           gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+         });
+
+   },
+
    saveEmpleadoSelector(empleados){
      this.selectedId = []
 
@@ -729,7 +781,7 @@ export default {
      }
    },
 
-   openDialogEmpleados(){
+   openDialogEmpleados(employees){
      this.selectedId = []
      this.dialogEmpleadoSelector = true
      this.empleadosFichajesMap = null
@@ -744,7 +796,7 @@ export default {
     },
     addItemTarjetaTemporal (item) {
       this.selectedId = []
-      this.editedIndex = this.employeeCards.indexOf(item)
+      this.editedIndex = this.Cards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogAltaTarjetaTemporal = true
       this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
@@ -763,7 +815,7 @@ export default {
     },
 
    editItemEmpleado (item) {
-     this.editedIndex = this.employeeCards.indexOf(item)
+     this.editedIndex = this.Cards.indexOf(item)
      this.editedItem = Object.assign({}, item)
      this.dialogEdit = true
      this.editedItem.fechaAltaTarjeta = this.formatDate(this.editedItem.fechaAltaTarjeta);
@@ -771,25 +823,32 @@ export default {
 
    },
 
-   actionSelection (editedItem) {
-     if (this.$refs.form.validate()) {
-       this.updateCard(editedItem)
+   actionSelection () {
+     if (this.validate()) {
+       this.updateCard()
+       this.close()
      }
    },
 
-   updateCard (editedItem) {
 
-     gestionTarjetasService.updateEmployeeCard(editedItem)
+   updateCard () {
+
+     gestionTarjetasService.updateEmployeeCard(this.editedItem)
          .then(() => {
-           this.getCards()
            this.$refs.form.reset()
            this.dialogEdit = false
            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+           this.updateView()
          })
          .catch((error) => {
            gestionarErrores(error,'error',this.$t('tErrorAlert'),
                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
          })
+   },
+
+   updateView(){
+     this.Cards = []
+     this.getAllEmployeeCards()
    },
 
     close() {
@@ -801,23 +860,20 @@ export default {
       this.editedItem = Object.assign({}, this.defaultCard)
       this.editedIndex = -1
       this.clearValidations()
+
     },
+
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultCard)
       this.editedIndex = -1
     },
 
-    getCards(){
-      gestionTarjetasService.retrieveEmployeeCards()
-          .then((response) => {
-            this.employeeCards = response.data
+    itemTextColor: function (item) {
 
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
+     if (item.tarjetaControlAcceso !== item.tarjeta) {
+       return "textColor";
+     }
+   },
 
     getGuestCards(){
       gestionTarjetasService.retrieveGestCards()
@@ -856,6 +912,7 @@ export default {
             })
 
     },
+
     saveTemporaryEmployeeCards(editedItem) {
 
       if (editedItem.accesoCPD == null){
@@ -866,7 +923,7 @@ export default {
       }
       gestionTarjetasService.createTemporaryEmployeeCards(editedItem)
           .then(() => {
-            this.getCards()
+            this.updateView()
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -888,10 +945,12 @@ export default {
         }
       })
     },
+
     deleteExternalUserCardConfirm () {
       this.deleteExternalUserCard()
       this.closeDelete()
     },
+
     deleteExternalUserCard(){
       gestionTarjetasService.deleteExternalUserCards(this.editedItem.idUsuario)
           .then(() => {
@@ -905,7 +964,7 @@ export default {
     },
 
     deleteEmployeeCardItem (item) {
-      this.editedIndex = this.employeeCards.indexOf(item)
+      this.editedIndex = this.Cards.indexOf(item)
       this.editedItem = Object.assign({}, item)
       mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
           this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
@@ -916,14 +975,16 @@ export default {
         }
       })
     },
+
     deleteEmployeeCardConfirm () {
       this.deleteEmployeeCards()
       this.closeDelete()
     },
+
     deleteEmployeeCards(){
       gestionTarjetasService.deleteEmployeeCards(this.editedItem.idCiaEmpleado)
           .then(() => {
-            this.getCards()
+            this.updateView()
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -931,8 +992,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-
-
 
     tipoTarjetaChangeAdd(){
      if(this.editedItem.tipoTarjeta === 'Permanente') {
@@ -949,6 +1008,7 @@ export default {
        this.disableDescripcion =false
      }
     },
+
     tipoTarjetaChangeEdit(){
       if(this.editedItem.tipoTarjeta === 'Permanente') {
         this.disablefechaAltaTarjeta = true
@@ -962,7 +1022,6 @@ export default {
         this.disablefechaAltaTarjeta = true
       }
     },
-
 
     formatDate(date){
       if(date != null) {
@@ -990,12 +1049,14 @@ export default {
         this.close()
       }
     },
+
     updateItemConfirm(){
       if (this.validate()) {
         this.updateGuestCards()
         this.close()
       }
     },
+
     saveTemporaryEmployeeCardsConfirm(editedItem){
       if (this.validate()) {
         this.saveTemporaryEmployeeCards(editedItem)
@@ -1014,10 +1075,13 @@ export default {
    },
 
   },
+
+
   computed: {
     itemDialogTitleTarjetaInvitado() {
       return this.editedIndex === -1 ? this.$t('tNewGestCard') :  this.$t('ttEditGuestCard')
     },
+
     itemDialogTitleTarjetaTemporal(){
       return this.editedIndex === -1 ? this.$t('tNewTemporaryCard') :  this.$t('tEditEmployee')
     },
@@ -1028,14 +1092,21 @@ export default {
   },
 
   created(){
-    this.getCards()
+    this.getAllEmployeeCards()
     this.getGuestCards()
-    this.getEmployees()
-  },
+    this.getEmployees(this.filterActive)
+
+  }
+
+
 }
 
 </script>
 
-<style scoped>
 
+<style>
+
+.textColor {
+  color: red;
+}
 </style>

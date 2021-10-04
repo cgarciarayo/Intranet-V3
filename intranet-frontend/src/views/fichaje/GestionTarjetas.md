@@ -14,7 +14,7 @@ El botón de alta nos permitirá añadir una nueva Tarjeta Temporal para emplead
 
 Esta validación comprobará que se han rellenado todos los campos que están marcados como requeridos, no permitiendo guardar el empleado si esto no se cumple.
 
-Las Tarjeta temporales de empleado se compone de los siguientes campos:
+Las Tarjetas temporales de empleados se componen de los siguientes campos:
 - **Selector de empleados**: Lista de todos los empleados de la empresa. (requerido)
 - **Oficina**: lugar de procedencia de la tarjeta (Madrid o Cuenca). (requerido)
 - **Tarjeta**: Código de la tarjeta. (requerido)
@@ -73,11 +73,12 @@ Con el resultado de cada acción (alta, modificación o eliminación), se mostra
 | addItemTarjetaTemporal | Método que abre el modal de dar de alta la tarjeta temporal de empleado ||
 | editItemTarjetaInvitado | Método que abre el modal de editar la tarjeta invitado||
 | editItemEmpleado | Método que abre el modal de editar la tarjeta empleado||
-| actionSelection | Método que llama al método de editar un tarjeta de empleado ||
+| actionSelection | Método que valida los campos del formulario y llama al método de editar un tarjeta de empleado ||
 | updateCard | Método que manda la información recogida en el formulario al editar una tarjeta de empleado | Objeto con los datos dela tarjeta |
-| close | Método que cierra los modales||
+| updateView| Método que vacía la lista de tarjetas y la vuelva a llenar para actualizar la vista cuando se modifica o elimina una tarjeta de empleado||
 | closeDelete | Método que cierra el modal de eliminar ||
-| getCards | Método que obtiene la lista de las tarjetas empleados | |
+| itemTextColor | Método que cambia el color del texto de las filas en las que no coincidan las tarjetas de intranet y control de acceso ||
+| getAllEmployeeCards | Método que obtiene la lista de las tarjetas empleados y de las raspberrys y las une por el id del empleado | |
 | getGuestCards |Método que obtiene la lista de las tarjetas invitados | |
 | saveGuestCards | Método que manda la información de la tarjeta invitado a dar de alta | Objeto con los datos dela tarjeta |
 | updateGuestCards | Método que manda la información recogida en el formulario al editar una tarjeta de invitado | Objeto con los datos dela tarjeta |

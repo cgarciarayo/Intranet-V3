@@ -575,6 +575,7 @@ const messages = {
     e1824:'External user card not found',
     e1825:'Invalid external user card id',
     e1826:'External user card already exists',
+    e1829:'This card is assigned to another employee'
 }
 
 export default messages

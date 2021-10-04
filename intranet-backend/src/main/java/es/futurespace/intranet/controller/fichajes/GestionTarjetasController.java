@@ -1,4 +1,5 @@
 package es.futurespace.intranet.controller.fichajes;
+import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -34,11 +35,11 @@ public class GestionTarjetasController {
     }
 
     /**
-     * GET  /gestionTarjetas/tarjetas: Devuelve la lista de tarjetas de empleados internos activos
+     * GET  /gestionTarjetas/tarjetasEmpleados: Devuelve la lista de tarjetas de empleados internos activos
      * @return
-     * - ResponseEntity con status 201 (Created) y body con la lista de tarejetas
+     * - ResponseEntity con status 201 (Created) y body con la lista de tarjetas
      *      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
+     *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no está logeado,
      *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
     @GetMapping(value = "/gestionTarjetas/tarjetasEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -55,6 +56,38 @@ public class GestionTarjetasController {
         try{
             List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
             return new ResponseEntity<>(tarjetasEmpleados, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+    /**
+     * GET  /gestionTarjetas/tarjetasRaspberrys: Devuelve la lista de tarjetas de las raspberrys
+     * @return
+     * - ResponseEntity con status 201 (Created) y body con la lista de tarjetas
+     *      *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *      *  - ResponseEntity con status 401 (Forbidden) si el usuario no está logeado,
+     *      *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
+     */
+    @GetMapping(value = "/gestionTarjetas/tarjetasRaspberrys", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<TarjetasControlAccesoDTO>> getAllCardsFromRaspberrys () throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info(LOG_INFO + " get all cards from raspberrys", userLoggedIn, RequestMethod.GET);
+
+        try{
+            List<TarjetasControlAccesoDTO> tarjetasRaspberrys = gestionTarjetasService.getAllCardsFromRaspberrys();
+            return new ResponseEntity<>(tarjetasRaspberrys, httpStatus);
 
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

@@ -269,12 +269,14 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         return tarjetasEmpleados;
     }
 
+    /**Método que realiza la petición para traerse todas las tarjetas de las bases de datos de las raspberrys de Cuenca y Madrid
+     * @return devuelve la lista de tarjetas de las raspberrys de Cuenca y Madrid
+     */
     public List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys () throws IntranetException, ParseException {
 
-        List<TarjetasControlAccesoDTO> listaTarjetasCuenca = new ArrayList<>();
-        List<TarjetasControlAccesoDTO> listaTarjetasMadrid = new ArrayList<>();
+        List<TarjetasControlAccesoDTO> listaTarjetasCuenca;
+        List<TarjetasControlAccesoDTO> listaTarjetasMadrid;
         List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
-
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -410,20 +412,24 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             //validación
             AcTarjetas deleteTarjeta = gestionTarjetasRepository.findEmployeeCardByIdCia(acTarjetas.getIdCiaEmpleado());
-            if (deleteTarjeta == null) {
-                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+
+
+            //Borra la tarjeta permanente de la tabla AC_TARJETAS y de la raspberry en caso de que existiera
+            if (deleteTarjeta != null) {
+
+                deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+                //Borra la tarjeta de la raspberry
+                String IdCiaEmpleadoRaspberry = Integer.toString(deleteTarjeta.getIdCiaEmpleado());
+                deleteCardFromRaspBerry(IdCiaEmpleadoRaspberry, deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
+
+                gestionTarjetasRepository.delete(deleteTarjeta);
+                log.info("Deleting permanent employee card while the temporary card is active for employee with id: {}",acTarjetas.getIdCiaEmpleado());
+
             }
-            log.info("Deleting external user card for employee with id: {}",acTarjetas.getIdCiaEmpleado());
-
-            deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
-            //Borra la tarjeta de la raspberry
-            String IdCiaEmpleadoRaspberry = Integer.toString(deleteTarjeta.getIdCiaEmpleado());
-            deleteCardFromRaspBerry(IdCiaEmpleadoRaspberry, deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
-
-            //Borra la tarjeta de la tabla AC_TARJETAS
-            gestionTarjetasRepository.delete(deleteTarjeta);
-
+            //Añade la tarjeta temporal a la raspberry indicada
+            addCard2RaspBerry(Integer.toString(acTarjetas.getIdCiaEmpleado()), acTarjetas.getTarjeta(), acTarjetas.getProcedencia(), userLoggedIn);
+            //Guarda la tarjeta en base de datos
             gestionTarjetasRepository.save(acTarjetas);
 
             return gestionTarjetasRepository.findByTarjetaLike(acTarjetas.getTarjeta());
@@ -1540,9 +1546,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NAME_NULL);
+
             }  else {   // Check tarjeta not exists already
                 tarjetaAux = gestionTarjetasRepository.findByTarjetaLike(tarjeta);
-                if (tarjetaAux != null) {
+                if ((tarjetaAux != null) && (!acTarjetas.getIdCiaEmpleado().equals(tarjetaAux.getIdCiaEmpleado()))) {
                     log.error("[{}] La tarjeta temporal {} ya existe. Lanzando {}",
                             SecurityUtils.getCurrentUserLogin(), tarjetaAux.getTarjeta(),
                             IntranetException.class.getSimpleName());
