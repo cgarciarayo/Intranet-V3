@@ -966,8 +966,8 @@ export default {
     deleteEmployeeCardItem (item) {
       this.editedIndex = this.Cards.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDelete').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteEmployeeCardConfirm()
         } else if (result.isDismissed) {
