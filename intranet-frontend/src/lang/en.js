@@ -310,6 +310,7 @@ const messages = {
     tMantenimientoTipoProyecto: 'Project Type Management',
     tMantenimientoUnidadesEjecucion: 'Execution Units Management',
     tMantenimientoValores: 'Values Management',
+    tMonthlyBreakdown: 'Monthly breakdown',
     tMonthlyIncomeDistribution: 'Monthly Income Distribution',
     tNewActivity: 'New Activity',
     tNewBankAccount: '',
