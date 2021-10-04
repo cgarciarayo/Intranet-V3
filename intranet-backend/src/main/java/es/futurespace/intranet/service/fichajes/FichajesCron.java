@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -482,9 +483,8 @@ public class FichajesCron {
         }
     }
 
-    @GetMapping(value = "/fichajes/horas",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> checkConnectionTimeOfEmployees(){
+    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
+    public void checkConnectionTimeOfEmployees(){
         log.info("Started cron to check employee login time");
 
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
@@ -516,10 +516,10 @@ public class FichajesCron {
         }
         acMantenimientoFichajesRepository.update(currentTimestamp,2);
 
-        return new ResponseEntity<>(HttpStatus.OK);
+        log.info("Finished cron to check employee login time");
     }
 
-    public void checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
+    public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
         ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
 
         Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
@@ -565,8 +565,11 @@ public class FichajesCron {
             if (fichaje.getAcTipoProcedencia().getIdOficina()==0){
                 log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN,
                         USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+
                 mailBody = String.format(CUT_OF_ONLINE_NOTIFICATION_BODY,
-                        cutOfConnectionThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold)
+                        cutOfConnectionThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold).plusSeconds(
+                                ChronoUnit.SECONDS.between(currentDateTime,
+                                        lastFichajeDateTime.plusHours(cutOfConnectionThreshold)))
                                 .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                 this.sendSignNotificationEmail(empleado.getEmail(),emailManager,
                         CUT_OF_ONLINE_NOTIFICATION_SUBJECT,mailBody);
@@ -588,7 +591,9 @@ public class FichajesCron {
                 log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN,
                         USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                 mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_BODY,
-                        notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold)
+                        notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold).plusSeconds(
+                                ChronoUnit.SECONDS.between(currentDateTime,
+                                        lastFichajeDateTime.plusHours(cutOfConnectionThreshold)))
                                 .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                 this.sendSignNotificationEmail(empleado.getEmail(), "",
                         OVERTIME_ONLINE_NOTIFICATION_SUBJECT, mailBody);
@@ -617,7 +622,9 @@ public class FichajesCron {
                         log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND,
                                 USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                         mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_RESEND_BODY,
-                                notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold)
+                                notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold).plusSeconds(
+                                        ChronoUnit.SECONDS.between(currentDateTime,
+                                                lastFichajeDateTime.plusHours(cutOfConnectionThreshold)))
                                         .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                         this.sendSignNotificationEmail(empleado.getEmail(), "",
                                 OVERTIME_ONLINE_NOTIFICATION_RESEND_SUBJECT, mailBody);
@@ -633,19 +640,21 @@ public class FichajesCron {
                 }
             }
         }
-
+        return 0;
     }
 
-    private void sendSignNotificationEmail(String emailEmpleado, String emailManager, String subject, String body){
+    private int sendSignNotificationEmail(String emailEmpleado, String emailManager, String subject, String body){
         try {
             mailSender.send(emailEmpleado, emailManager,
                     subject, body);
+            return 0;
 
         } catch (MessagingException messagingException) {
             log.error(ERROR_SENDING_EMAIL, USER_LOGGED, emailEmpleado);
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED,messagingException.getClass().getSimpleName(),
                     messagingException.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED,Utilities.printStackTrace(messagingException));
+            return -1;
         }
     }
 }
