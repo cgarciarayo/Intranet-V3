@@ -21,11 +21,9 @@ public class AcTarjetas {
         private String tarjeta;
 
         @Column(name = "idCiaEmpleado")
-        @GeneratedValue(strategy=GenerationType.IDENTITY)
         private Integer idCiaEmpleado;
 
         @Column(name = "idUsuario")
-        @GeneratedValue(strategy=GenerationType.IDENTITY)
         private Integer idUsuario;
 
         @Type(type = "string")

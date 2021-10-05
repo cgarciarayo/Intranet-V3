@@ -372,7 +372,12 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
             acTarjetas.setIdCiaEmpleado(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            gestionTarjetasRepository.save(acTarjetas);
+
+            acTarjetas.setIdUsuario(gestionTarjetasRepository.getLastGenerateUserId()+1);
+            gestionTarjetasRepository.saveAndFlush(acTarjetas);
+
+            //Añade la tarjeta  a la raspberry indicada
+            addCard2RaspBerry(Integer.toString(acTarjetas.getIdUsuario()), acTarjetas.getTarjeta(), acTarjetas.getProcedencia(), userLoggedIn);
 
             return gestionTarjetasRepository.findByTarjetaLike(acTarjetas.getTarjeta());
 
@@ -383,6 +388,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
     }
+
 
     /**
      * Método para dar de alta tarjetas temporales a empleados

@@ -70,4 +70,6 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
             "on act.idCiaEmpleado=em.idCiaEmpleado WHERE fechaBajaCia < CURRENT_DATE", nativeQuery = true)
     List<AcTarjetas> findCardsOfDischargedEmployees();
 
+    @Query( "SELECT MAX(ac.idUsuario) FROM AcTarjetas ac ")
+    Integer getLastGenerateUserId();
 }

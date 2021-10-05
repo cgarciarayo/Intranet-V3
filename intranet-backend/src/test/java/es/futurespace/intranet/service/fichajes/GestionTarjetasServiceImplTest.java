@@ -223,7 +223,7 @@ public class GestionTarjetasServiceImplTest {
         try{
             gestionTarjetasService.createExternalUserCard(acTarjetas);
 
-        } catch (IntranetException e){
+        } catch (IntranetException  e){
             exception = e;
         }
 
