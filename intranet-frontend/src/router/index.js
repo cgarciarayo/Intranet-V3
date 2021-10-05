@@ -411,7 +411,7 @@ const routes = [
         path: '/intranet/fichaje/desgloseMensual',
         name: 'desgloseMensual',
         component: DesgloseMensual,
-        meta: { requiresAuth: true , title: i18n.t('tDesgloseMensual')}
+        meta: { requiresAuth: true , title: i18n.t('tMonthlyBreakdown')}
       }
     ]
   }

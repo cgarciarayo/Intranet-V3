@@ -420,9 +420,9 @@ public class FichajesCron {
                     , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
                     , idCiaEmpleado);
             contadorDias++;
-        } while (fichajesList.isEmpty() && contadorDias < 15);
+        } while (fichajesList.isEmpty() && contadorDias < 3);
 
-        if(contadorDias >= 15){
+        if(contadorDias >= 3){
             result = new AcFichajes(-1, idCiaEmpleado, null, null, null, new AcTipoFichaje(ESTADO_DESCONECTADO, null));
         } else {
             result = fichajesList.get(fichajesList.size() - 1);

@@ -124,55 +124,30 @@
           </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
 
-          <v-card v-model="employeesSelected" style="margin: 20px;">
-                <!-- Leyendas de días del calendario-->
-            <v-row>
-              <v-col class="text-left pr-0" >
-                <span style="background-color:#F8FB01; padding-left:19px; margin-left:5px"></span>
-                {{ $t('lDayFestive')+'/'+$t('lDayFuture') }}
-              </v-col>
-              <v-col class="text-left pr-0">
-                <span style="background-color:#FBA001; padding-left:19px; margin-left:5px"></span>
-                {{  $t('lMarriage') }}
-              </v-col>
-              <v-col class="text-left pr-0">
-                <span style="background-color:#ED01FB; padding-left:19px; margin-left:5px"></span>
-                {{  $t('lPaternityMaternity') }}
-              </v-col>
-              <v-col class="text-left pr-0">
-                <span style="background-color:#FB0101;  padding-left:19px; margin-left:5px"></span>
-                {{ $t('lMedicalDischarge') }}
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col  class="text-left pr-0">
-                <span style="background-color:#72E733; padding-left:19px; margin-left:5px"></span>
-                {{ $t('lCompensationDays') }}
-              </v-col>
-              <v-col class="text-left pr-0">
-                <span style="background-color:#4AFEF7; padding-left:19px; margin-left:5px" ></span>
-                {{ $t('lRegulatoryPermits') }}
-              </v-col>
-              <v-col class="text-left pr-0">
-                <span style="background-color:#FF96E2; padding-left:19px; margin-left:5px" ></span>
-                {{ $t('lDisease') }}
-              </v-col>
-              <v-col class="text-left pr-0">
-                <span style="background-color:#0064CB; padding-left:19px; margin-left:5px" ></span>
-                {{  $t('tHolidays') }}
-              </v-col>
-            </v-row>
+          <v-card
+              v-model="employeesSelected"
+              style="margin: 20px;"
+              v-if="employeesSelected">
             <!-- data table con meses de cada empleado-->
+            <v-card-title>
+              <v-text-field
+                  v-model="search"
+                  class="mr-6"
+                  append-icon="mdi-magnify"
+                  :label="$t('lFilterCiaCode')"
+                  single-line
+                  hide-details
+              ></v-text-field>
+            </v-card-title>
             <v-card
                 elevation="0">
-              <v-card-title>{{'Horas trabajadas por mes'}}</v-card-title>
               <v-data-table
                   :headers=headersFinal
                   :items=listaFinal
-                  :loading="items.length === 0"
+                  :search="search"
+                  :loading="listaFinal.length === 0"
                   :loading-text="$t('lLoading')"
                   sort-by=key
-                  :hide-default-footer="true"
               >
               </v-data-table>
             </v-card>
@@ -223,11 +198,14 @@ export default {
         val: validations
       },
 
-      //Mapa que relaciona empleados on fichajes
+      // Map for signing of employees
       empleadosFichajesMap: [],
 
       // Boolean to model the v-card
       employeesSelected: false,
+
+      // String for search
+      search: '',
 
       // Properties for the footer of the data table
       footerProps: {
@@ -250,6 +228,7 @@ export default {
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
+              console.log('empleadosFichajesMap1: ' + this.empleadosFichajesMap)
               this.employeesSelected = true
             })
       }
@@ -270,7 +249,6 @@ export default {
 
     openDialogEmpleados(){
       this.dialogEmpleadoSelector = true
-      this.empleadosFichajesMap = null
     },
 
     confirmExport(){
@@ -340,12 +318,17 @@ export default {
     // cambiar para que se visualicen todos los meses de la consulta
     headersFinal() {
       let header = []
-
-      let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
-      if(this.empleadosFichajesMap[pos] === null || pos === -1) {
-        pos = 0
+      let p = {
+        text: 'Código',
+        value: 'idCiaEmpleado'
       }
-      this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
+      header.push(p)
+      let n = {
+        text: 'Nombre completo',
+        value: 'nombreCompleto'
+      }
+      header.push(n)
+      this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
         let o = {
           text: x.mes,
           value: x.mes
@@ -356,29 +339,35 @@ export default {
       return header;
     },
     listaFinal() {
-      let ob = {};
       let lista = []
-      let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
+      let i = 0;
+      console.log('empleadosFichajesMap: ' + this.empleadosFichajesMap)
 
-      if(this.empleadosFichajesMap[pos] === null || pos === -1) {
-        pos = 0
-      }
-      this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
-        let t;
-        let h = Math.floor(x.horas / 3600)
-        let m = Math.floor(x.horas % 3600 / 60)
-        if(h===0 && m === 0){
-          t = '--'
-        } else {
-          if(h<10)
-            h = "0" + h;
-          if(m<10)
-            m = "0" + m;
-          t = h + ':' + m
-        }
-        ob[x.mes] = t;
+      this.empleadosFichajesMap.forEach(function (emp){
+        console.log('emp: ' + emp.nombreCompleto)
+        let ob = {
+          idCiaEmpleado: emp.idCiaEmpleado,
+          nombreCompleto: emp.nombreCompleto
+        };
+
+        emp.tiempoMes.forEach(function (x){
+          let t;
+          let h = Math.floor(x.horas / 3600)
+          let m = Math.floor(x.horas % 3600 / 60)
+          if(h===0 && m === 0){
+            t = '--'
+          } else {
+            if(h<10)
+              h = "0" + h;
+            if(m<10)
+              m = "0" + m;
+            t = h + ':' + m
+          }
+          ob[x.mes] = t;
+        })
+        lista.push(ob);
+        i++;
       })
-      lista.push(ob);
 
       return lista;
     },
