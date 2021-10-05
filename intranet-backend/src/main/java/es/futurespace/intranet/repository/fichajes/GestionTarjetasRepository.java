@@ -60,8 +60,7 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
 
     //Obtiene una lista con los registros de usuarios externos cuya fecha de baja sea inferior a la fecha actual
     //esto se interpreta como que han caducado las tarjetas temporales
-    @Query(value = "SELECT * FROM AC_TARJETAS WHERE CAST(fechaBajaTarjeta AS DATE)"+
-            " < CAST(CURRENT_TIMESTAMP AS DATE) AND tipoTarjeta = 0",
+    @Query(value = "SELECT * FROM AC_TARJETAS WHERE fechaBajaTarjeta < CURRENT_TIMESTAMP AND tipoTarjeta = 0",
             nativeQuery = true)
     List<AcTarjetas> findAllExpiredCardsForCurrentTimestamp();
 
