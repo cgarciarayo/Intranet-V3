@@ -320,18 +320,24 @@ export default {
       let header = []
       let p = {
         text: 'Código',
-        value: 'idCiaEmpleado'
+        value: 'idCiaEmpleado',
+        width: '150',
+        align: 'left',
       }
       header.push(p)
       let n = {
         text: 'Nombre completo',
-        value: 'nombreCompleto'
+        value: 'nombreCompleto',
+        width: '220',
+        align: 'left',
       }
       header.push(n)
       this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
         let o = {
           text: x.mes,
-          value: x.mes
+          value: x.mes,
+          width: '145',
+          align: 'center',
         }
         header.push(o)
       })
