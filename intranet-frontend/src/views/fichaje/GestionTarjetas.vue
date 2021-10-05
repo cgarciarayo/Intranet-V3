@@ -674,7 +674,7 @@ export default {
 
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       dialogAltaTarjetaInvitado: false,
       dialogAltaTarjetaTemporal: false,
