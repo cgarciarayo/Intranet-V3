@@ -137,8 +137,17 @@ public class VacacionesController {
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
+            List<SolicitudesVacacionesDTO> result = new ArrayList<>();
+            SolicitudesVacacionesDTO dto;
 
-            List<SolicitudesVacacionesDTO> result = vacacionesService.getUserVacationRequests(userUidCia);
+            List<VcSolicitudesVacaciones> vacationRequestList = vacacionesService.getUserVacationRequests(userUidCia);
+            for(VcSolicitudesVacaciones vacationRequest : vacationRequestList){
+                dto = new SolicitudesVacacionesDTO();
+                dto.setSolicitudVacaciones(vacationRequest);
+                dto.setValidadoresRestantes(vacacionesService.getPendingValidatorsOfVacationRequest(vacationRequest.getIdSolicitudVacaciones()));
+
+                result.add(dto);
+            }
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME))
