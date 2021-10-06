@@ -32,6 +32,7 @@ import java.util.Date;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
@@ -118,7 +119,7 @@ public class FichajesCronTest {
         when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(any(),any())).thenReturn(fichaje);
         when(acFichajesRepository.getCurrentTimestamp()).thenReturn(new Date());
         when(env.getProperty(any())).thenReturn("Europe/Madrid");
-        when(acMantenimientoFichajesRepository.getOne(any())).thenReturn(mantenimientoFichaje);
+        when(acMantenimientoFichajesRepository.findMantenimientoById(anyInt())).thenReturn(mantenimientoFichaje);
         when(valoresRepository.getOne(ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId()))
                 .thenReturn(valorUmbral1);
         when(valoresRepository.getOne(ValoresEnum.UMBRAL_CORTE_CONEXION.getId()))

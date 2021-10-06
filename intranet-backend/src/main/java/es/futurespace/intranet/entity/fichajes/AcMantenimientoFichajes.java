@@ -1,7 +1,5 @@
 package es.futurespace.intranet.entity.fichajes;
 
-import org.hibernate.annotations.Type;
-
 import javax.persistence.*;
 import java.util.Date;
 import java.util.Objects;
@@ -23,16 +21,16 @@ public class AcMantenimientoFichajes {
     @Column(name = "fechaRegistro", nullable = false)
     private Date fechaRegistro;
 
-    @Column(name = "descripción", nullable = false)
-    private String descripción;
+    @Column(name = "descripcion", nullable = false)
+    private String descripcion;
 
     public AcMantenimientoFichajes() {
     }
 
-    public AcMantenimientoFichajes(Integer idMantenimientoFichajes, Date fechaRegistro, String descripción) {
+    public AcMantenimientoFichajes(Integer idMantenimientoFichajes, Date fechaRegistro, String descripcion) {
         this.idMantenimientoFichajes = idMantenimientoFichajes;
         this.fechaRegistro = fechaRegistro;
-        this.descripción = descripción;
+        this.descripcion = descripcion;
     }
 
     public Integer getIdMantenimientoFichajes() { return idMantenimientoFichajes; }
@@ -43,27 +41,27 @@ public class AcMantenimientoFichajes {
 
     public void setFechaRegistro(Date fechaRegistro) { this.fechaRegistro = fechaRegistro; }
 
-    public String getDescripción() { return descripción; }
+    public String getDescripcion() { return descripcion; }
 
-    public void setDescripción(String descripción) { this.descripción = descripción; }
+    public void setDescripcion(String descripción) { this.descripcion = descripción; }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         AcMantenimientoFichajes that = (AcMantenimientoFichajes) o;
-        return Objects.equals(idMantenimientoFichajes, that.idMantenimientoFichajes) && Objects.equals(fechaRegistro, that.fechaRegistro) && Objects.equals(descripción, that.descripción);
+        return Objects.equals(idMantenimientoFichajes, that.idMantenimientoFichajes) && Objects.equals(fechaRegistro, that.fechaRegistro) && Objects.equals(descripcion, that.descripcion);
     }
 
     @Override
-    public int hashCode() { return Objects.hash(idMantenimientoFichajes, fechaRegistro, descripción); }
+    public int hashCode() { return Objects.hash(idMantenimientoFichajes, fechaRegistro, descripcion); }
 
     @Override
     public String toString() {
         return "AcMantenimientoFichajes{" +
                 "idMantenimientoFichajes=" + idMantenimientoFichajes +
                 ", fechaRegistro=" + fechaRegistro +
-                ", descripción='" + descripción + '\'' +
+                ", descripción='" + descripcion + '\'' +
                 '}';
     }
 }
