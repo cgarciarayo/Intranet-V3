@@ -89,32 +89,34 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return List<VcSolicitudesVacaciones> lista con las solicitudes de vacaciones del empleado
      */
     @Override
-    public List<SolicitudesVacacionesDTO> getUserVacationRequests(Integer idCiaEmpleado) {
+    public List<EmEmpleados> getPendingValidatorsOfVacationRequest(Integer idSolicitud) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] Getting pending validators of vacation request with id: {}"
+                , userLoggedIn, idSolicitud);
+
+        try {
+            return solicitudesVacacionesProyectoRepository.getPLsByVacationId(idSolicitud);
+        }
+        catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Devuelve todas las solicitudes de vacaciones del empleado dado por su idCiaEmpleado
+     * @param idCiaEmpleado idCia del empleado a obener sus solicitudes de vacaciones
+     * @return List<VcSolicitudesVacaciones> lista con las solicitudes de vacaciones del empleado
+     */
+    @Override
+    public List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] Getting vacation request of employee with idCia: {}"
                 , userLoggedIn, idCiaEmpleado);
 
         try {
-            List<SolicitudesVacacionesDTO> result = new ArrayList<>();
-            List<VcSolicitudesVacaciones> listaSolicitudes = solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
-            Integer idSolicitud;
-            Integer idEstadoVacaciones;
-
-            for(VcSolicitudesVacaciones solicitudVacaciones: listaSolicitudes){
-                idSolicitud = solicitudVacaciones.getIdSolicitudVacaciones();
-                idEstadoVacaciones = solicitudVacaciones.getIdEstadoVacaciones();
-                SolicitudesVacacionesDTO solicitudDTO = new SolicitudesVacacionesDTO();
-
-                solicitudDTO.setSolicitudVacaciones(solicitudVacaciones);
-                solicitudDTO.setValidadoresRestantes(
-                        idEstadoVacaciones.equals(ID_PENDIENTE_PL)?
-                                solicitudesVacacionesProyectoRepository.getPLsByVacationId(idSolicitud):
-                                new ArrayList<>());
-
-                result.add(solicitudDTO);
-            }
-
-            return result;
+            return solicitudesVacacionesRepository.findByIdCiaEmpleado(idCiaEmpleado);
         }
         catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
