@@ -489,8 +489,9 @@ public class FichajesCron {
         }
     }
 
-    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
-    public void checkConnectionTimeOfEmployees(){
+//    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
+@GetMapping(value = "/fichajes/horas", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> checkConnectionTimeOfEmployees(){
         log.info("Started cron to check employee login time");
 
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
@@ -523,21 +524,23 @@ public class FichajesCron {
         acMantenimientoFichajesRepository.update(currentTimestamp,2);
 
         log.info("Finished cron to check employee login time");
+        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
         ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
 
         Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
-        Date lastCheckTimestamp = acMantenimientoFichajesRepository.getOne(2).getFechaRegistro();
+        Date lastCheckTimestamp = acMantenimientoFichajesRepository.findMantenimientoById(2).getFechaRegistro();
         ZonedDateTime currentDateTime = ZonedDateTime.ofInstant(currentTimestamp.toInstant(), currentZoneId);
         ZonedDateTime lastCheckDateTime = ZonedDateTime.ofInstant(lastCheckTimestamp.toInstant(), currentZoneId);
         ZonedDateTime lastFichajeDateTime;
         AcFichajes cutOfSign;
         AcTipoFichaje tipoFichajeForcedDisconnect = new AcTipoFichaje();
         tipoFichajeForcedDisconnect.setTipoFichaje(3);
+        ZonedDateTime calculoAproximadoHoraCorteFichaje;
 
-        String mailBody;
+        String mailBody, mailSubject;
         String emailManager = "";
 
         int n;
@@ -557,6 +560,11 @@ public class FichajesCron {
             emailManager = empleado.getManager().getEmail();
         }
 
+        calculoAproximadoHoraCorteFichaje = lastFichajeDateTime.plusHours(cutOfConnectionThreshold+1);
+        calculoAproximadoHoraCorteFichaje =  calculoAproximadoHoraCorteFichaje.minusMinutes(
+                calculoAproximadoHoraCorteFichaje.getMinute());
+        calculoAproximadoHoraCorteFichaje = calculoAproximadoHoraCorteFichaje.minusSeconds(
+                calculoAproximadoHoraCorteFichaje.getSecond());
         //A la hora actual se le resta el valor del umbral de corte de conexión y si ese valor es mayor
         //que la fecha de fichaje entonces hay que cortar conexión (cuidado con como funciona el compareTo
         // da un -1 si lastFichajeDateTime es menor que no que hay en el argumento)
@@ -573,12 +581,22 @@ public class FichajesCron {
                         USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
 
                 mailBody = String.format(CUT_OF_ONLINE_NOTIFICATION_BODY,
-                        cutOfConnectionThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold).plusSeconds(
-                                ChronoUnit.SECONDS.between(currentDateTime,
-                                        lastFichajeDateTime.plusHours(cutOfConnectionThreshold)))
-                                .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
-                this.sendSignNotificationEmail(empleado.getEmail(),emailManager,
+                        cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(
+                                DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+
+                this.sendSignNotificationEmail(empleado.getEmail(),"",
                         CUT_OF_ONLINE_NOTIFICATION_SUBJECT,mailBody);
+
+                //Al manager se le envía un correo distinto
+                mailSubject = String.format(CUT_OF_ONLINE_NOTIFICATION_TO_MANAGER_SUBJECT, empleado.getNombre() + " "
+                        +empleado.getPrimerApellido() + " " +empleado.getSegundoApellido());
+                mailBody = String.format(CUT_OF_ONLINE_NOTIFICATION_TO_MANAGER_BODY,
+                        empleado.getNombre() + " " +empleado.getPrimerApellido() + " " +empleado.getSegundoApellido(),
+                        empleado.getIdCiaEmpleado(), cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(
+                                DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+
+                this.sendSignNotificationEmail(emailManager,"",
+                        mailSubject,mailBody);
 
             }else{
                 log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN,
@@ -596,10 +614,9 @@ public class FichajesCron {
             if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
                 log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN,
                         USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+
                 mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_BODY,
-                        notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold).plusSeconds(
-                                ChronoUnit.SECONDS.between(currentDateTime,
-                                        lastFichajeDateTime.plusHours(cutOfConnectionThreshold)))
+                        notificationThreshold, calculoAproximadoHoraCorteFichaje
                                 .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                 this.sendSignNotificationEmail(empleado.getEmail(), "",
                         OVERTIME_ONLINE_NOTIFICATION_SUBJECT, mailBody);
@@ -628,9 +645,7 @@ public class FichajesCron {
                         log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND,
                                 USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                         mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_RESEND_BODY,
-                                notificationThreshold, lastFichajeDateTime.plusHours(cutOfConnectionThreshold).plusSeconds(
-                                        ChronoUnit.SECONDS.between(currentDateTime,
-                                                lastFichajeDateTime.plusHours(cutOfConnectionThreshold)))
+                                notificationThreshold, calculoAproximadoHoraCorteFichaje
                                         .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                         this.sendSignNotificationEmail(empleado.getEmail(), "",
                                 OVERTIME_ONLINE_NOTIFICATION_RESEND_SUBJECT, mailBody);
