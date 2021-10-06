@@ -177,55 +177,6 @@ public class VacacionesServiceImplTest {
      * [] = Dia de la Jornada
      */
     @Test
-    public void givenValidIdCiaEmployeeWhenObtainingVacationRequestThenOK(){
-
-        List<VcSolicitudesVacaciones> expected = new ArrayList<>();
-        VcSolicitudesVacaciones solicitudA = new VcSolicitudesVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones());
-        solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
-        solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(0)));
-        solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(2)));
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(0);
-        solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
-
-        expected.add(solicitudA);
-
-        // WHEN
-        Exception exception = null;
-        List<VcSolicitudesVacaciones> result = new ArrayList<>();
-
-        try {
-            when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
-            when(solicitudesVacacionesProyectoRepository.getPLsByVacationId(any())).thenReturn(new ArrayList<>());
-
-            result = vacacionesService.getUserVacationRequests(empleadoTest.getIdCiaEmpleado());
-
-        } catch (Exception e) {
-            exception = e;
-            e.printStackTrace();
-        }
-
-        // THEN
-        Assert.assertNull(exception);
-        Assert.assertEquals(expected, result);
-    }
-
-    /** MAPA DEL TEST
-     *          D0      D1      D2      D3      D4      D5      D6
-     *
-     * S0       []      []      []      []      []
-     * S1       []      []      []      []      []
-     * S2       [A]     [A]     [HA]    []      []
-     * S3       []      []      []      []      []
-     * S4       []      [X]     []      []      []
-     * S6       []      []      []      []      []
-     *
-     * H = Hoy, dia actual
-     * X = Dia de caducidad de las vacaciones
-     * [] = Dia de la Jornada
-     */
-    @Test
     public void givenConsecutivePastDatesWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
         fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(2).get(0)));

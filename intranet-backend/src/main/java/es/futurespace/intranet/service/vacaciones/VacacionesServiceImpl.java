@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -84,8 +83,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     /**
-     * Devuelve todas las solicitudes de vacaciones del empleado dado por su idCiaEmpleado
-     * @param idCiaEmpleado idCia del empleado a obener sus solicitudes de vacaciones
+     * Devuelve todos los empleados pendientes de validar la solicitud de vacaciones dada por su idSolicitud
+     * @param idSolicitud id de la solicitud de la que obtener los validadores pendientes
      * @return List<VcSolicitudesVacaciones> lista con las solicitudes de vacaciones del empleado
      */
     @Override
@@ -346,7 +345,8 @@ public class VacacionesServiceImpl implements VacacionesService {
         List<PrProyectos> proyectosEmpleadoList;
 
         log.info("[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}; requestDates: {} - {}",
-                userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones(), solicitudVacaciones.getFechaInicio().toLocalDate(), solicitudVacaciones.getFechaFin().toLocalDate());
+                userLoggedIn, tipoOperacion, solicitudVacaciones.getIdSolicitudVacaciones(),
+                solicitudVacaciones.getFechaInicio().toLocalDate(), solicitudVacaciones.getFechaFin().toLocalDate());
 
         try {
             /* Enviar correo de REALIZACION de solicitud */
