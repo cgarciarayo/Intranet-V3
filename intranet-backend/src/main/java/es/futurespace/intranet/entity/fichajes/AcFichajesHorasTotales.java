@@ -17,11 +17,11 @@ public class AcFichajesHorasTotales {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idFichajeHorasTotales;
 
-    @Column(name = "fechaJornada", nullable = false)
-    private Date fechaJornada;
-
     @Column(name = "idCiaEmpleado", nullable = false)
     private Integer idCiaEmpleado;
+
+    @Column(name = "fechaJornada", nullable = false)
+    private Date fechaJornada;
 
     @Column(name = "tiempoTotal", nullable = false)
     private Integer tiempoTotal;
@@ -29,28 +29,30 @@ public class AcFichajesHorasTotales {
     @Column(name = "estado", nullable = false, length = 15)
     private String estado;
 
-    public AcFichajesHorasTotales() {
+
+    public Integer getIdFichajeHorasTotales() {
+        return idFichajeHorasTotales;
     }
 
-    public AcFichajesHorasTotales(int idFichajeHorasTotales, Date fechaJornada, Integer idCiaEmpleado, Integer tiempoTotal, String estado) {
+    public void setIdFichajeHorasTotales(Integer idFichajeHorasTotales) {
         this.idFichajeHorasTotales = idFichajeHorasTotales;
-        this.fechaJornada = fechaJornada;
-        this.idCiaEmpleado = idCiaEmpleado;
-        this.tiempoTotal = tiempoTotal;
-        this.estado = estado;
     }
 
-    public int getIdFichajeHorasTotales() {return idFichajeHorasTotales;}
+    public Integer getIdCiaEmpleado() {
+        return idCiaEmpleado;
+    }
 
-    public void setIdFichajeHorasTotales(int idFichajeHorasTotales) {this.idFichajeHorasTotales = idFichajeHorasTotales; }
+    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
+        this.idCiaEmpleado = idCiaEmpleado;
+    }
 
-    public Date getFechaJornada() {return fechaJornada;}
+    public Date getFechaJornada() {
+        return fechaJornada;
+    }
 
-    public void setFechaJornada(Date fechaJornada) {this.fechaJornada = fechaJornada;}
-
-    public Integer getIdCiaEmpleado() {return idCiaEmpleado;}
-
-    public void setIdCiaEmpleado(Integer idCiaEmpleado) {this.idCiaEmpleado = idCiaEmpleado;}
+    public void setFechaJornada(Date fechaJornada) {
+        this.fechaJornada = fechaJornada;
+    }
 
     public Integer getTiempoTotal() {
         return tiempoTotal;
@@ -73,11 +75,7 @@ public class AcFichajesHorasTotales {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         AcFichajesHorasTotales that = (AcFichajesHorasTotales) o;
-        return idFichajeHorasTotales == that.idFichajeHorasTotales &&
-                fechaJornada.equals(that.fechaJornada) &&
-                idCiaEmpleado.equals(that.idCiaEmpleado) &&
-                tiempoTotal.equals(that.tiempoTotal) &&
-                estado.equals(that.estado);
+        return Objects.equals(idFichajeHorasTotales, that.idFichajeHorasTotales) && Objects.equals(fechaJornada, that.fechaJornada) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(tiempoTotal, that.tiempoTotal) && Objects.equals(estado, that.estado);
     }
 
     @Override

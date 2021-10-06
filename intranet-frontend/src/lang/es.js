@@ -328,6 +328,7 @@ const messages = {
     tMantenimientoTipoProyecto: 'Mantenimiento Tipos de Proyecto',
     tMantenimientoUnidadesEjecucion: 'Mantenimiento Unidades de Ejecución',
     tMantenimientoValores: 'Mantenimiento valores',
+    tMonthlyBreakdown: 'Desglose mensual',
     tMonthlyIncomeDistribution: 'Distribución Menusal de Ingresos',
     tNewActivity: 'Alta Actividad',
     tNewBankAccount: 'Nueva Cuenta Bancaria',

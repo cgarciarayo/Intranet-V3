@@ -44,9 +44,6 @@ public class FichajesCron {
 
     private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String CORRECTO = "Correcto";
-    private static final String INCONGRUENTE = "Incongruente";
-    private static final String NO_VALIDO = "No Valido";
     private static final String USER_LOGGED = "FUTURE SPACE";
     private static final Integer USER_UIDCIA = 0;
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
@@ -76,9 +73,13 @@ public class FichajesCron {
 
 
     @Autowired
-    public FichajesCron(EmpleadosService empleadosService, AcHorasTotalesRepository acHorasTotalesRepository,
-                        AcFichajesRepository acFichajesRepository, EmpleadosRepository empleadosRepository, GestionTarjetasRepository gestionTarjetasRepository,
-                        GestionTarjetasService gestionTarjetasService, Environment env,
+    public FichajesCron(EmpleadosService empleadosService,
+                        AcHorasTotalesRepository acHorasTotalesRepository,
+                        AcFichajesRepository acFichajesRepository,
+                        EmpleadosRepository empleadosRepository,
+                        GestionTarjetasRepository gestionTarjetasRepository,
+                        GestionTarjetasService gestionTarjetasService,
+                        Environment env,
                         ValoresRepository valoresRepository,
                         AcMantenimientoFichajesRepository acMantenimientoFichajesRepository,
                         @Qualifier("smtpMailSender") MailSender mailSender){
@@ -96,7 +97,6 @@ public class FichajesCron {
 
     private final static Integer ESTADO_CONECTADO = 0;
     private final static Integer ESTADO_DESCONECTADO = 1;
-    private final static Integer ESTADO_PAUSA = 2;
     private final static Integer ESTADO_PRIMERO = -1;
 
     private final static Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
@@ -280,13 +280,13 @@ public class FichajesCron {
      */
     @Scheduled(cron = "${fichajeCalculoHorasTotal}")
     public void fichajesCalculoHorasTotal(){
-        log.info("[{}]Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
+        log.info("[{}] Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
 
         // Establezco la fecha de ejecución del CRON y la convierto a Date
         LocalDateTime ldtHoy = LocalDateTime.now();
 
         // Obtengo la fecha del último registro de cálculo de horas
-        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.getOne(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.findMantenimientoById(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
         Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
 
         // Convierto a LocalDateTime la fecha del último registro para poder incrementar en días su valor
@@ -301,12 +301,13 @@ public class FichajesCron {
             // Paso las fechas del último registro y del día siguiente
             saveEmpleadosXDia(ldFechaPuntero, listaEmpleados);
 
+            // actualizar la fecha de ldPuntero
+            Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.atZone(ZoneId.systemDefault()).toInstant());
+            acMantenimientoFichajesRepository.update(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+
             // Incremento el día del último registro y del día posterior al último registro
             ldFechaPuntero = ldFechaPuntero.plusDays(1);
         }
-        // actualizar la fecha al dia anterior a la fecha de ldPuntero
-        acMantenimientoFichajesRepository.update(java.util.Date.from(ldFechaPuntero.minusDays(1).atZone(ZoneId.systemDefault())
-                                                                                    .toInstant()), MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
     }
 
     /**
@@ -319,8 +320,8 @@ public class FichajesCron {
 
         for(EmEmpleados empleado : listaEmpleados){
             List<AcFichajes> listaFichajes = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(
-                                                    java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
-                                                    , java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
+                                                    java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
+                                                    , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
                                                     , empleado.getIdCiaEmpleado());
 
             AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
@@ -341,7 +342,8 @@ public class FichajesCron {
                 horasTotales.setTiempoTotal(estadoHoras.getValue());
             }
 
-            acHorasTotalesRepository.saveAndFlush(horasTotales);
+
+            acHorasTotalesRepository.save(horasTotales);
         }
     }
 
@@ -365,7 +367,7 @@ public class FichajesCron {
             if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
                 inicioJornada = fichaje.getHoraFichaje().getTime();
                 tipoFichaje = ESTADO_CONECTADO;
-                procedenciaFichaje = fichaje.getAcTipoFichaje().getTipoFichaje();
+                procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdOficina();
             } else {
                 if (inicioJornada == 0) {
                     inicioJornada = java.util.Date.from(fichaje.getHoraFichaje().toInstant().atZone(ZoneId.systemDefault()).
@@ -373,7 +375,7 @@ public class FichajesCron {
                     finJornada = fichaje.getHoraFichaje().getTime();
                     tiempoTrabajado += (finJornada - inicioJornada);
                     tipoFichaje = ESTADO_DESCONECTADO;
-                    procedenciaFichaje = fichaje.getAcTipoFichaje().getTipoFichaje();
+                    procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdOficina();
                 } else {
                     if (fichaje.getAcTipoProcedencia().getIdOficina().equals(procedenciaFichaje)){
                         if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(tipoFichaje)){
@@ -410,17 +412,21 @@ public class FichajesCron {
     private AcFichajes ultimoFichajeDiaAnterior(LocalDateTime fechaPuntero, Integer idCiaEmpleado) {
         AcFichajes result;
         List<AcFichajes> fichajesList;
-
+        int contadorDias = 0;
         do{
             fechaPuntero = fechaPuntero.minusDays(1);
             fichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(
                     java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
-                    , java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
+                    , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
                     , idCiaEmpleado);
+            contadorDias++;
+        } while (fichajesList.isEmpty() && contadorDias < 3);
 
-        } while (fichajesList.isEmpty());
-
-        result = fichajesList.get(fichajesList.size() - 1);
+        if(contadorDias >= 3){
+            result = new AcFichajes(-1, idCiaEmpleado, null, null, null, new AcTipoFichaje(ESTADO_DESCONECTADO, null));
+        } else {
+            result = fichajesList.get(fichajesList.size() - 1);
+        }
 
         return result;
     }
