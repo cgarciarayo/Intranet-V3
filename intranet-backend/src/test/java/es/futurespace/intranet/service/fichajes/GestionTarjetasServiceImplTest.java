@@ -818,7 +818,7 @@ public class GestionTarjetasServiceImplTest {
     public void allOkWhenGetSignsFromRaspberriesAndSaveInDataBaseThenOk(){
         AcMantenimientoFichajes mantenimientoFichajes = new AcMantenimientoFichajes();
         mantenimientoFichajes.setIdMantenimientoFichajes(1);
-        mantenimientoFichajes.setDescripción("");
+        mantenimientoFichajes.setDescripcion("");
         mantenimientoFichajes.setFechaRegistro(java.util.Date.from(ZonedDateTime.of(2021,8,1,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant()));
 
         Date currentTimestamp = Date.from(ZonedDateTime.of(2021,8,5,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant());
@@ -854,7 +854,7 @@ public class GestionTarjetasServiceImplTest {
     public void allRaspberriesFailedWhenGetSignsFromRaspberriesAndSaveInDataBaseThenOk(){
         AcMantenimientoFichajes mantenimientoFichajes = new AcMantenimientoFichajes();
         mantenimientoFichajes.setIdMantenimientoFichajes(1);
-        mantenimientoFichajes.setDescripción("");
+        mantenimientoFichajes.setDescripcion("");
         mantenimientoFichajes.setFechaRegistro(java.util.Date.from(ZonedDateTime.of(2021,8,1,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant()));
 
         Date currentTimestamp = Date.from(ZonedDateTime.of(2021,8,5,0,0,0,0,ZoneId.of("Europe/Madrid")).toInstant());
