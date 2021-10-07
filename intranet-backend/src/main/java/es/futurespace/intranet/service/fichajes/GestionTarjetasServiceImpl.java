@@ -640,25 +640,24 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     /**
      * Método que registra en la tabla AC_TARJETAS la tarjeta permanente que un empleado tiene asignada en la tabla
      * EM_EMPLEADOS. Para que funcione el empleado no tiene que tener previamente ninguna tarjeta registrada
-     * @param idCiaEmpleado el idCia del empleado al que se le quiere activar la tarjeta
+     * @param empleado el empleado al que se le quiere activar la tarjeta
      * @param userLoggedIn nombre del usuario que realiza la operación
      * @param userLoggedIdCia idCia del usuario que realiza la operación
      * @return objeto AcTarjetas de la nueva tarjeta creada
      * @throws IntranetException cuando el empleado no se ha encontrado, cuando el empleado no tiene tarjeta permanente
      *         registrada en la tabla EM_EMPLEADOS o cuando ya tiene una tarjeta registrada en AC_TARJETAS
      */
-    public AcTarjetas registerPermanentCardForEmployee(Integer idCiaEmpleado, String userLoggedIn, int userLoggedIdCia)
+    public AcTarjetas registerPermanentCardForEmployee(EmEmpleados empleado, String userLoggedIn, int userLoggedIdCia)
             throws IntranetException{
         try{
             //validación
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
             if (empleado == null) {
                 throw new IntranetException(EMPLOYEE_NOT_FOUND);
             }
             if (empleado.getTarjeta() == null) {
                 throw new IntranetException(CARD_NULL);
             }
-            AcTarjetas deleteTarjeta = gestionTarjetasRepository.getEmployeeCardById(idCiaEmpleado);
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.getEmployeeCardById(empleado.getIdCiaEmpleado());
             if (deleteTarjeta != null) {
                 throw new IntranetException(CARD_ALREADY_REGISTER_FOR_EMPLOYEE);
             }
@@ -668,11 +667,31 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             AcTarjetas newTarjeta = new AcTarjetas();
             newTarjeta.setTarjeta(empleado.getTarjeta());
             newTarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-            newTarjeta.setProcedencia(empleado.getOficina().getNombre());
+            if (empleado.getIdOficina()==1){
+                newTarjeta.setProcedencia("Madrid");
+            }
+            else {
+                newTarjeta.setProcedencia("Cuenca");
+            }
+
+
             newTarjeta.setTipoTarjeta("1");
             newTarjeta.setIdCiaUsuarioAlta(userLoggedIdCia);
             newTarjeta.setDescripcion(empleado.getNombre() + " " + empleado.getPrimerApellido() + " " +
                     empleado.getSegundoApellido());
+            newTarjeta.setAccesoCPD(empleado.isAccesoCPD());
+            newTarjeta.setAccesoAlmacen(empleado.isAccesoAlmacen());
+
+            //Fecha de alta de la tarjeta
+            Calendar auxFechaAlta = Calendar.getInstance();
+            auxFechaAlta.setTime(empleado.getFechaAltaCia());
+            Calendar calendarAlta = Calendar.getInstance();
+            calendarAlta.set(auxFechaAlta.get(Calendar.YEAR), auxFechaAlta.get(Calendar.MONTH),
+                    auxFechaAlta.get(Calendar.DATE), calendarAlta.get(Calendar.HOUR_OF_DAY),
+                    calendarAlta.get(Calendar.MINUTE), calendarAlta.get(Calendar.SECOND));
+
+            Date fechaAlta = calendarAlta.getTime();
+            newTarjeta.setFechaAltaTarjeta(fechaAlta);
 
             gestionTarjetasRepository.save(newTarjeta);
             log.debug("[{}] Tarjeta permanente con id[{}] para el usuario con código [{}] se ha registrado", userLoggedIn,
@@ -965,7 +984,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     //de eliminarla
                     deleteCardForEmployee(expiredCard.getIdCiaEmpleado(),userLogged);
                     //Se vuelve a activar la tarjeta permanente
-                    tarjetaRegistered = registerPermanentCardForEmployee(expiredCard.getIdCiaEmpleado(),userLogged,
+                    tarjetaRegistered = registerPermanentCardForEmployee(empleado,userLogged,
                             userLoggedIdCia);
                     response = this.addCard2RaspBerry(
                             tarjetaRegistered.getIdCiaEmpleado().toString(),

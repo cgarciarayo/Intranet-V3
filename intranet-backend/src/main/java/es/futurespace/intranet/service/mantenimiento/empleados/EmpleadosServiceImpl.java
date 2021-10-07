@@ -178,23 +178,21 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 }
                 empleadosRepository.save(empleado);
 
-                empleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
-
                 if (empleado.getTarjeta() != null){
-                    try {
-                        gestionTarjetasService.deleteCardForEmployee(empleado.getIdCiaEmpleado(),userLoggedIn);
-                    }catch (Exception e){
-                        log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                        errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-                    }
 
-                    gestionTarjetasService.registerPermanentCardForEmployee(empleado.getIdCiaEmpleado(), userLoggedIn,
+                    gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn,
                             userUidCia);
 
-                    gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
-                            empleado.getTarjeta(),empleado.getOficina().getNombre(),userLoggedIn);
-                    gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
-                            empleado.getTarjeta(), empleado.getOficina().getNombre(),userLoggedIn);
+                    if (empleado.getIdOficina()==1){
+
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), "Madrid",userLoggedIn);
+                    }
+                    else {
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), "Cuenca",userLoggedIn);
+                    }
+
                     if (empleado.isAccesoCPD()){
                         gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
                                 empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(),userLoggedIn);
@@ -267,29 +265,51 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 boolean accesoCPD = empleado.isAccesoCPD();
                 boolean accesoAlmacen = empleado.isAccesoAlmacen();
 
+                EmEmpleados empleadoSinActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+
+
+                if (empleadoSinActualizar.getTarjeta() != null) {
+                    try {
+                        gestionTarjetasService.deleteCardForEmployee(empleadoSinActualizar.getIdCiaEmpleado(), userLoggedIn);
+
+                        if (empleado.getIdOficina()==1){
+
+                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                    empleado.getTarjeta(),"Madrid",userLoggedIn);
+                        }
+                        else {
+                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                    empleado.getTarjeta(),"Cuenca",userLoggedIn);
+                        }
+
+
+                    } catch (Exception e) {
+                        log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                        errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    }
+                }
+
                 empleadosRepository.updateEmployee(idCiaEmpleadoActualizado, tarjeta, accesoCPD, accesoAlmacen,
                         horasSemanales, fechaAltaCia,
                         fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina,
                         excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan,
                         diasVacacionesPresente, diasVacacionesFuturo, userUidCia);
 
-                empleado = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                if (empleado.getTarjeta() != null) {
 
-                if (empleado.getTarjeta() != null){
-                    try {
-                        gestionTarjetasService.deleteCardForEmployee(empleado.getIdCiaEmpleado(),userLoggedIn);
-                    }catch (Exception e){
-                        log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                        errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    if (empleado.getIdOficina()==1){
+
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), "Madrid",userLoggedIn);
+                    }
+                    else {
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
+                                empleado.getTarjeta(), "Cuenca",userLoggedIn);
                     }
 
-                    gestionTarjetasService.registerPermanentCardForEmployee(empleado.getIdCiaEmpleado(), userLoggedIn,
+                    gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn,
                             userUidCia);
 
-                    gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(),
-                            empleado.getTarjeta(),empleado.getOficina().getNombre(),userLoggedIn);
-                    gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
-                            empleado.getTarjeta(), empleado.getOficina().getNombre(),userLoggedIn);
                     if (empleado.isAccesoCPD()){
                         gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(),
                                 empleado.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(),userLoggedIn);
@@ -299,6 +319,8 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                                 empleado.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(),userLoggedIn);
                     }
                 }
+
+
 
                 log.info("Employee updated");
             }

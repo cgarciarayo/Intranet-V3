@@ -363,12 +363,14 @@ public class GestionTarjetasServiceImplTest {
         Assert.assertNotNull(acTarjetas);
     }
 
-    @Ignore
+
     @Test
+    @Ignore
     public void givenInvalidDatesWhenCreateTemporaryEmployeeCardThrowException(){
         //Given
         AcTarjetas acTarjetas = new AcTarjetas();
         acTarjetas.setTarjeta(NUM_TARJETA);
+        acTarjetas.setIdCiaEmpleado(ID_EMPLEADO);
         acTarjetas.setProcedencia(CUENCA);
         acTarjetas.setDescripcion(DESCRIPCION);
         acTarjetas.setTipoTarjeta(TIPO_TARJETA);
@@ -683,11 +685,12 @@ public class GestionTarjetasServiceImplTest {
 
     @Test
     public void employeeNullWhenRegisterPermanentCardForEmployeeThenThrowException(){
+        EmEmpleados empleado = new EmEmpleados();
         when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(null);
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.registerPermanentCardForEmployee(ID_EMPLEADO, USER_LOGGED, USER_LOGGED_ID_CIA);
+            gestionTarjetasService.registerPermanentCardForEmployee(empleado, USER_LOGGED, USER_LOGGED_ID_CIA);
         } catch (IntranetException e){
             exception = e;
         }
@@ -701,11 +704,11 @@ public class GestionTarjetasServiceImplTest {
         EmEmpleados empleado = new EmEmpleados();
         empleado.setIdCiaEmpleado(-1);
         empleado.setTarjeta(null);
-        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
+        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(null);
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.registerPermanentCardForEmployee(ID_EMPLEADO, USER_LOGGED, USER_LOGGED_ID_CIA);
+            gestionTarjetasService.registerPermanentCardForEmployee(empleado, USER_LOGGED, USER_LOGGED_ID_CIA);
         } catch (IntranetException e){
             exception = e;
         }
@@ -717,12 +720,13 @@ public class GestionTarjetasServiceImplTest {
     @Test
     public void employeeCardRegisterWhenRegisterPermanentCardForEmployeeThenThrowException(){
         AcTarjetas tarjeta = new AcTarjetas();
+        EmEmpleados empleado = new EmEmpleados();
         tarjeta.setTarjeta("000000000000");
         when(gestionTarjetasRepository.getEmployeeCardById(any())).thenReturn(tarjeta);
         //When
         Exception exception = null;
         try{
-            gestionTarjetasService.registerPermanentCardForEmployee(ID_EMPLEADO, USER_LOGGED, USER_LOGGED_ID_CIA);
+            gestionTarjetasService.registerPermanentCardForEmployee(empleado, USER_LOGGED, USER_LOGGED_ID_CIA);
         } catch (IntranetException e){
             exception = e;
         }

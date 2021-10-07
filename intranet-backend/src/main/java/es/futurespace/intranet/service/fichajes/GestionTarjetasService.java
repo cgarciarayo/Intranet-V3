@@ -4,6 +4,7 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.json.simple.parser.ParseException;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +31,7 @@ public interface GestionTarjetasService {
 
     AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException;
 
-    AcTarjetas registerPermanentCardForEmployee(Integer idCiaEmpleado, String userLoggedIn, int userLoggedIdCia) throws IntranetException;
+    AcTarjetas registerPermanentCardForEmployee(EmEmpleados empleado, String userLoggedIn, int userLoggedIdCia) throws IntranetException;
 
     ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia, String usserLogged) throws IntranetException;
 
