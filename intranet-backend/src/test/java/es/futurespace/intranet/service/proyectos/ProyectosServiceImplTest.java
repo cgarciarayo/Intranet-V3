@@ -4,7 +4,7 @@ import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartu
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -30,9 +30,7 @@ import org.powermock.modules.junit4.PowerMockRunner;
 
 import java.sql.Date;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -829,7 +827,7 @@ public class ProyectosServiceImplTest {
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
         ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
-        List<Ofertas> ofertas=new ArrayList<>();
+        List<PrOfertas> ofertas=new ArrayList<>();
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
         when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);
@@ -876,7 +874,7 @@ public class ProyectosServiceImplTest {
         proyecto.setResponsableTecnico(PR_RESPONSABLE);
         ClClientes cliente = new ClClientes();
         cliente.setIdCliente(ID_CLIENT);
-        List<Ofertas> ofertas=new ArrayList<>();
+        List<PrOfertas> ofertas=new ArrayList<>();
         //When
         when(clienteRepository.findByIdCliente(any())).thenReturn(cliente);
         when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyecto);

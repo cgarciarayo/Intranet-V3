@@ -1,8 +1,8 @@
 package es.futurespace.intranet.utils;
 
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
-import es.futurespace.intranet.entity.proyectos.Ofertas;
-import es.futurespace.intranet.entity.proyectos.PrPedido;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
@@ -11,7 +11,6 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.Logger;
 
-import javax.inject.Inject;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -26,7 +25,7 @@ import java.util.regex.Pattern;
 public class PathCreator {
 
     private static final String BARRA = System.getProperty("file.separator");//Recoge el tipo de slash dependiendo del entono (Unix o Win).
-    private static final String DIRECTORIO_RAIZ = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
+    private static final String DIRECTORIO_RAIZ = (BARRA.equals("\\")) ? "C:\\PrOfertas" : "/PrOfertas";
 
     private static final Logger log = FsLogManager.getLogger(PathCreator.class);
     private static final Logger logError = FsLogManager.getErrorLog();
@@ -78,12 +77,12 @@ public class PathCreator {
         }
         FileUtils.copyDirectory(carpetaProyectoAntiguo, carpetaProyectoNuevo);
 
-        List<Ofertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getIdProyecto());
+        List<PrOfertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getIdProyecto());
         String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
         String separador = Pattern.quote(BARRA);
         String atomicBarra = BARRA;
 
-        for (Ofertas o : oferta) {
+        for (PrOfertas o : oferta) {
             if (o.getURL() != null) {
                 String[] aux = o.getURL().split(separador);
                 String auxUrl = urlNueva + atomicBarra + aux[aux.length - 3] + atomicBarra + aux[aux.length - 2] + atomicBarra + aux[aux.length - 1];
@@ -144,12 +143,12 @@ public class PathCreator {
      * desde un fichero externo que pueda ser editable desde fuera del código del proyecto.
      *://docs.oracle.com/javase/8/docs/api/java/io/File.html#mkdirs--
      */
-    public static String guardarFichero(PrPedido prPedido, String nombreCliente, byte[] bytes) {
+    public static String guardarFichero(PrPedidos prPedidos, String nombreCliente, byte[] bytes) {
         // La url lleva esta composicion  idProyecto + "@@@"+ nombreCliente(Compañia) + "@@@" + nombreProyecto + "@@@" + nombreArchivo
 
-        String projectDescription = prPedido.getProyecto().getNombre();
-        String projectID = prPedido.getIdProyecto().toString();
-        String fileName = prPedido.getUri();
+        String projectDescription = prPedidos.getProyecto().getNombre();
+        String projectID = prPedidos.getIdProyecto().toString();
+        String fileName = prPedidos.getUri();
         Character firstCharRoot = nombreCliente.charAt(0);
 
         if (projectDescription.contains("/")) {
@@ -200,7 +199,7 @@ public class PathCreator {
 //                    "23 Plan de Calidad-Planificaci_n detallada",
                     "23 Plan de Calidad-Planificación detallada",
                     "24 Peticion de RRHH",
-                    "25 PrPedido de Cliente"};
+                    "25 PrPedidos de Cliente"};
 
     private static final String[] subDirectory3 = new String[]
             {"30 Documento no oficial",

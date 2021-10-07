@@ -7,7 +7,7 @@ import java.util.Date;
 
 @Entity
 @Table(name = "PR_PEDIDOS")
-public class PrPedido {
+public class PrPedidos {
 
     @Id
     @Column(name = "idPedido", nullable = false)
@@ -43,8 +43,8 @@ public class PrPedido {
     @JoinColumn(name = "idProyecto", referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
-    public PrPedido(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta,
-                    Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja, PrProyectos proyecto) {
+    public PrPedidos(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta,
+                     Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja, PrProyectos proyecto) {
         this.id = id;
         this.uri = uri;
         this.idProyecto = idProyecto;
@@ -57,7 +57,7 @@ public class PrPedido {
         this.proyecto = proyecto;
     }
 
-    public PrPedido() {
+    public PrPedidos() {
     }
 
     public Integer getId() {

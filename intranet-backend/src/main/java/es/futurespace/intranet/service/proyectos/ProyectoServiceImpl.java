@@ -192,7 +192,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                         }
                     }
 
-                    /////// Ofertas ///////
+                    /////// PrOfertas ///////
                     ofertasService.controlOfertas(proyectoDTO, filesOfertas, SecurityUtils.getCurrentUserLogin());
                     validateProyectoEstadosAndOfertas(proyectoDTO,usserLoogedIn);
                     /////// Tabla Ejecucion Rentabilidad ///////
@@ -355,7 +355,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             validateProyecto(proyecto, usserLoggedIn);
             validateProyectsConflicts(proyecto, usserLoggedIn);
             PrProyectos proyectoEnBDD = proyectoRepo.findById(proyecto.getIdProyecto()).orElse(null);
-            List<Ofertas> tieneOfertaAsociada = ofertasRepository.findByProyecto(proyecto.getIdProyecto());
+            List<PrOfertas> tieneOfertaAsociada = ofertasRepository.findByProyecto(proyecto.getIdProyecto());
             PrProyectos result;
             boolean enviarCorreoAlManager = false;
             if (proyectoEnBDD != null) {
@@ -505,11 +505,11 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @param userLoggedIn información del usuario que realiza la acción
      * @return mapa con los ficheros de las ofertas y su url
      */
-    private Map<String, MultipartFile> createMapOfertas(Map<String, MultipartFile> fileMap, List<Ofertas> ofertas, PanelProyectoDTO proyectoDTO,String userLoggedIn) {
+    private Map<String, MultipartFile> createMapOfertas(Map<String, MultipartFile> fileMap, List<PrOfertas> ofertas, PanelProyectoDTO proyectoDTO, String userLoggedIn) {
         try{
             Map<String, MultipartFile> result = new HashMap<>();
             if(!ofertas.isEmpty()){
-                for (Ofertas oferta : ofertas){
+                for (PrOfertas oferta : ofertas){
                     for (String key : fileMap.keySet()){
                         MultipartFile file = fileMap.get(key);
                         String[] pathsURL = oferta.getURL().split("@@@");
@@ -1170,7 +1170,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
         }
 
-        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getIdProyecto());
+        List<PrOfertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getIdProyecto());
 
         if(proyectoDTO.getProyecto().getIdEstadoproyecto() == PERDIDA && (ofertas.isEmpty() && proyectoDTO.getOfertasNuevas().isEmpty()
                 || proyectoDTO.getOfertasABorrar().size() >= (ofertas.size() + proyectoDTO.getOfertasNuevas().size()))){
@@ -1196,7 +1196,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (newPedidos == null){
             newPedidos = new ArrayList<>();
         }
-        List<PrPedido> prPedidos = pedidoRepository.findActiveByIdPro(proyectoDTO.getProyecto().getIdProyecto());
+        List<PrPedidos> prPedidos = pedidoRepository.findActiveByIdPro(proyectoDTO.getProyecto().getIdProyecto());
         if((proyectoDTO.getProyecto().getIdEstadoproyecto()==ACUERDO)){//acuerdo
             if((!prPedidos.isEmpty()) && (deletePedidos.isEmpty())){
                 log.error("[{}] Un proyecto en estado acuerdo no puede tener un pedido asociado {}", trid, IntranetException.class.getSimpleName());
@@ -1208,13 +1208,13 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
         }
 
-        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedido
+        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedidos
             if((prPedidos ==null || (prPedidos.isEmpty()))  && (!updatePedidos.isEmpty()) && newPedidos.isEmpty()){
-                log.error("[{}] Un proyecto en estado PrPedido no tiene insertada pedido {}", trid, IntranetException.class.getSimpleName());
+                log.error("[{}] Un proyecto en estado PrPedidos no tiene insertada pedido {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROJECT_DELIVERY_NULL);
             }
             if(prPedidos !=null && (!prPedidos.isEmpty()) && (!deletePedidos.isEmpty()) && updatePedidos.isEmpty() && newPedidos.isEmpty()){
-                log.error("[{}] Un proyecto en estado PrPedido tiene pedido pero se le va a borrar y no hay otro insertado para actualizar {}", trid, IntranetException.class.getSimpleName());
+                log.error("[{}] Un proyecto en estado PrPedidos tiene pedido pero se le va a borrar y no hay otro insertado para actualizar {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROJECT_DELIVERY_NULL);
             }
         }
@@ -1227,10 +1227,10 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @throws IntranetException
      */
     private void validateProyectoEstadosAndOfertas(PanelProyectoDTO proyectoDTO,String userLoggedIn) throws IntranetException {
-        List<Ofertas> newOfertas = proyectoDTO.getOfertasNuevas();
+        List<PrOfertas> newOfertas = proyectoDTO.getOfertasNuevas();
         List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
-        List<Ofertas> updateOfertas = proyectoDTO.getOfertasEditadas();
-        List<Ofertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getIdProyecto());
+        List<PrOfertas> updateOfertas = proyectoDTO.getOfertasEditadas();
+        List<PrOfertas> ofertas = ofertasRepository.findByProyecto(proyectoDTO.getProyecto().getIdProyecto());
 
         if((proyectoDTO.getProyecto().getIdEstadoproyecto()==ACUERDO)){//acuerdo
             if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
@@ -1242,13 +1242,13 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(ErroresEnum.PROJECT_WITH_NO_OFFER);
             }
         }
-        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedido
+        if((proyectoDTO.getProyecto().getIdEstadoproyecto()==PEDIDO)){//PrPedidos
             if((ofertas.isEmpty()) && deleteOfertas.isEmpty() && updateOfertas.isEmpty() && newOfertas.isEmpty()){
-                log.error("[{}] Un proyecto en estado PrPedido no tiene insertada oferta {}", userLoggedIn, IntranetException.class.getSimpleName());
+                log.error("[{}] Un proyecto en estado PrPedidos no tiene insertada oferta {}", userLoggedIn, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROJECT_WITH_OFFER);
             }
             if((!ofertas.isEmpty()) && (!deleteOfertas.isEmpty())&& updateOfertas.isEmpty() && newOfertas.isEmpty()){
-                log.error("[{}] Un proyecto en estado PrPedido tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", userLoggedIn, IntranetException.class.getSimpleName());
+                log.error("[{}] Un proyecto en estado PrPedidos tiene oferta pero se le va a borrar y no hay otra insertada para actualizar {}", userLoggedIn, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROJECT_WITH_OFFER);
             }
         }

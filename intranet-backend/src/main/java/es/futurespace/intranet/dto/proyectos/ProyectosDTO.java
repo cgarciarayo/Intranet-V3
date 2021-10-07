@@ -1,0 +1,109 @@
+package es.futurespace.intranet.dto.proyectos;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Esta clase es un DTO para el modal de alta y edición de proyectos
+ */
+public class ProyectosDTO {
+
+    private static final Logger log = LogManager.getLogger(ProyectosDTO.class);
+
+    private PrProyectos proyecto;
+
+    private List<EmEmpleados> validadores;
+
+    private PrEquiposTrabajo equiposTrabajo;
+
+    private List<PrPedidos> pedidos;
+
+    private List<PrOfertas> ofertas;
+
+    public ProyectosDTO(){};
+
+    public ProyectosDTO(PrProyectos proyecto, List<EmEmpleados> validadores, PrEquiposTrabajo equiposTrabajo, List<PrPedidos> pedidos, List<PrOfertas> ofertas) {
+        this.proyecto = proyecto;
+        this.validadores = validadores;
+        this.equiposTrabajo = equiposTrabajo;
+        this.pedidos = pedidos;
+        this.ofertas = ofertas;
+    }
+
+    public static Logger getLog() {
+        return log;
+    }
+
+    public PrProyectos getProyecto() {
+        return proyecto;
+    }
+
+    public void setProyecto(PrProyectos proyecto) {
+        this.proyecto = proyecto;
+    }
+
+    public List<EmEmpleados> getValidadores() {
+        return validadores;
+    }
+
+    public void setValidadores(List<EmEmpleados> validadores) {
+        this.validadores = validadores;
+    }
+
+    public PrEquiposTrabajo getEquiposTrabajo() {
+        return equiposTrabajo;
+    }
+
+    public void setEquiposTrabajo(PrEquiposTrabajo equiposTrabajo) {
+        this.equiposTrabajo = equiposTrabajo;
+    }
+
+    public List<PrPedidos> getPedidos() {
+        return pedidos;
+    }
+
+    public void setPedidos(List<PrPedidos> pedidos) {
+        this.pedidos = pedidos;
+    }
+
+    public List<PrOfertas> getOfertas() {
+        return ofertas;
+    }
+
+    public void setOfertas(List<PrOfertas> ofertas) {
+        this.ofertas = ofertas;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        ProyectosDTO that = (ProyectosDTO) o;
+        return Objects.equals(proyecto, that.proyecto) && Objects.equals(validadores, that.validadores) && Objects.equals(equiposTrabajo, that.equiposTrabajo) && Objects.equals(pedidos, that.pedidos) && Objects.equals(ofertas, that.ofertas);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(proyecto, validadores, equiposTrabajo, pedidos, ofertas);
+    }
+
+    @Override
+    public String toString() {
+        return "ProyectosDTO{" +
+                "proyecto=" + proyecto +
+                ", validadores=" + validadores +
+                ", equiposTrabajo=" + equiposTrabajo +
+                ", pedidos=" + pedidos +
+                ", ofertas=" + ofertas +
+                '}';
+    }
+}
+
+

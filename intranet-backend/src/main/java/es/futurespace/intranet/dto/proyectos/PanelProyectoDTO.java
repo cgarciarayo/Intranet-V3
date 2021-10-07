@@ -2,14 +2,12 @@ package es.futurespace.intranet.dto.proyectos;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class PanelProyectoDTO {
@@ -23,11 +21,11 @@ public class PanelProyectoDTO {
     @JsonProperty("ofertasABorrar")
     private List<Integer> ofertasABorrar;
 
-    @JsonProperty("ofertasEditadas")
-    private List<Ofertas> ofertasEditadas;
+    @JsonProperty("prOfertasEditadas")
+    private List<PrOfertas> prOfertasEditadas;
 
-    @JsonProperty("ofertasNuevas")
-    private List<Ofertas> ofertasNuevas;
+    @JsonProperty("prOfertasNuevas")
+    private List<PrOfertas> prOfertasNuevas;
 
     @JsonProperty("proyecto")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -41,7 +39,7 @@ public class PanelProyectoDTO {
 
     /**Lista pedidos del proyecto*/
     @JsonProperty("pedidos")
-    private List<PrPedido> pedidos;
+    private List<PrPedidos> pedidos;
 
     @JsonProperty("pedidosABorrar")
     private List<Integer> pedidosAEliminar;
@@ -73,7 +71,7 @@ public class PanelProyectoDTO {
 
     /**Lista ofertas del proyecto. Necesario para el front de ofertas*/
     @JsonProperty("numOfertas")
-    private List<Ofertas> numOfertas;
+    private List<PrOfertas> numOfertas;
 
     @JsonProperty("periodo")
     private List<Object []> getPeriodo;
@@ -87,16 +85,16 @@ public class PanelProyectoDTO {
     @JsonProperty("projectWithAnalysts")
     private boolean projectWithAnalysts;
 
-    public PanelProyectoDTO(List<PrEquiposTrabajo> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
-                            List<Ofertas> ofertasNuevas, PrProyectos proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<PrPedido> pedidos,
+    public PanelProyectoDTO(List<PrEquiposTrabajo> equipo, String equipoJson, List<Integer> ofertasABorrar, List<PrOfertas> prOfertasEditadas,
+                            List<PrOfertas> prOfertasNuevas, PrProyectos proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<PrPedidos> pedidos,
                             List<Integer> pedidosAEliminar, List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
-                            List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
+                            List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<PrOfertas> numOfertas,
                             List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
         this.equipo = equipo;
         this.equipoJson = equipoJson;
         this.ofertasABorrar = ofertasABorrar;
-        this.ofertasEditadas = ofertasEditadas;
-        this.ofertasNuevas = ofertasNuevas;
+        this.prOfertasEditadas = prOfertasEditadas;
+        this.prOfertasNuevas = prOfertasNuevas;
         this.proyecto = proyecto;
         this.validadores = validadores;
         this.validadoresAEliminar = validadoresAEliminar;
@@ -148,20 +146,20 @@ public class PanelProyectoDTO {
         this.ofertasABorrar = ofertasABorrar;
     }
 
-    public List<Ofertas> getOfertasEditadas() {
-        return ofertasEditadas;
+    public List<PrOfertas> getOfertasEditadas() {
+        return prOfertasEditadas;
     }
 
-    public void setOfertasEditadas(List<Ofertas> ofertasEditadas) {
-        this.ofertasEditadas = ofertasEditadas;
+    public void setOfertasEditadas(List<PrOfertas> prOfertasEditadas) {
+        this.prOfertasEditadas = prOfertasEditadas;
     }
 
-    public List<Ofertas> getOfertasNuevas() {
-        return ofertasNuevas;
+    public List<PrOfertas> getOfertasNuevas() {
+        return prOfertasNuevas;
     }
 
-    public void setOfertasNuevas(List<Ofertas> ofertasNuevas) {
-        this.ofertasNuevas = ofertasNuevas;
+    public void setOfertasNuevas(List<PrOfertas> prOfertasNuevas) {
+        this.prOfertasNuevas = prOfertasNuevas;
     }
 
     public PrProyectos getProyecto() {
@@ -188,9 +186,9 @@ public class PanelProyectoDTO {
         this.validadoresAEliminar = validadoresAEliminar;
     }
 
-    public List<PrPedido> getPedidos() { return pedidos; }
+    public List<PrPedidos> getPedidos() { return pedidos; }
 
-    public void setPedidos(List<PrPedido> pedidos) { this.pedidos = pedidos; }
+    public void setPedidos(List<PrPedidos> pedidos) { this.pedidos = pedidos; }
 
     public List<Integer> getPedidosAEliminar() {
         return pedidosAEliminar;
@@ -264,11 +262,11 @@ public class PanelProyectoDTO {
         this.costeHora = costeHora;
     }
 
-    public List<Ofertas> getNumOfertas() {
+    public List<PrOfertas> getNumOfertas() {
         return numOfertas;
     }
 
-    public void setNumOfertas(List<Ofertas> numOfertas) {
+    public void setNumOfertas(List<PrOfertas> numOfertas) {
         this.numOfertas = numOfertas;
     }
 
@@ -300,8 +298,8 @@ public class PanelProyectoDTO {
         return "PanelProyectoDTO{" +
                 "equipo=" + equipo +
                 ", ofertasABorrar=" + ofertasABorrar +
-                ", ofertasEditadas=" + ofertasEditadas +
-                ", ofertasNuevas=" + ofertasNuevas +
+                ", prOfertasEditadas=" + prOfertasEditadas +
+                ", prOfertasNuevas=" + prOfertasNuevas +
                 ", proyecto=" + proyecto +
                 ", validadores=" + validadores +
                 ", validadoresAEliminar=" + validadoresAEliminar +
