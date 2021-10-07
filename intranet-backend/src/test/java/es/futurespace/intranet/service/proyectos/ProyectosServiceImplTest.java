@@ -89,7 +89,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -122,7 +122,7 @@ public class ProyectosServiceImplTest {
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -157,7 +157,7 @@ public class ProyectosServiceImplTest {
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -192,7 +192,7 @@ public class ProyectosServiceImplTest {
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -263,7 +263,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
         proyecto.setFechaGarantia(GARANTEE_DATE);
@@ -298,7 +298,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setFechaInicio(START_DATE);
         proyecto.setFechaGarantia(GARANTEE_DATE);
@@ -332,7 +332,7 @@ public class ProyectosServiceImplTest {
         proyecto.setNombre(PROJECT_NAME);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setUnidadEjecucion(EJECUTION_UNIT);
@@ -366,7 +366,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -398,7 +398,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -433,7 +433,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -470,7 +470,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -502,7 +502,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(FINAL_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -536,7 +536,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaFin(Date.valueOf("2019-12-01"));
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -572,7 +572,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(Date.valueOf("2019-12-01"));
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -608,7 +608,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(Date.valueOf("2020-02-01"));
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -648,7 +648,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -748,7 +748,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -817,7 +817,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);
@@ -864,7 +864,7 @@ public class ProyectosServiceImplTest {
         proyecto.setFechaGarantia(GARANTEE_DATE);
         proyecto.setIdTipoGestorDocumental(DOCUMENTATION);
         proyecto.setIdTipoDesarrollo(DEVELOP_TYPE);
-        proyecto.setTipoproyecto(PROJECT_TYPE);
+        proyecto.setTipoProyecto(PROJECT_TYPE);
         proyecto.setLugar(PROYECT_PLACE);
         proyecto.setIdEstadoproyecto(PROJECT_STATE);
         proyecto.setFechaInicio(START_DATE);

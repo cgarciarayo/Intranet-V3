@@ -32,7 +32,7 @@
                         md="2"
                     >
                       <v-text-field
-                          v-model="panelProyectoDTO.proyecto.idProyecto"
+                          v-model="proyectoDTO.proyecto.idProyecto"
                           :rules="[rules.required, rules.noNegativeValue]"
                           :label="$t('lCode')"
                           type="number"
@@ -47,7 +47,7 @@
                         md="4"
                     >
                       <v-text-field
-                          v-model="panelProyectoDTO.proyecto.nombre"
+                          v-model="proyectoDTO.proyecto.nombre"
                           :rules="[rules.required,rules.notEmptyText]"
                           :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -60,7 +60,7 @@
                         md="3"
                     >
                       <v-text-field
-                          :value="panelProyectoDTO.proyecto.cliente.nombre"
+                          :value="proyectoDTO.proyecto.cliente.nombre"
                           :label="$t('lClient')"
                           append-icon="mdi-magnify"
                           @click="clientDialog=true"
@@ -82,7 +82,7 @@
                         md="3"
                     >
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.estadoProyecto"
+                          v-model="proyectoDTO.proyecto.estadoProyecto"
                           :items="estadosProyecto"
                           :item-text="item => item.nombre"
                           item-value="idEstadoProyecto"
@@ -98,7 +98,7 @@
                     <!--Lugar-->
                     <v-col cols="auto">
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.lugar"
+                          v-model="proyectoDTO.proyecto.lugar"
                           :items="lugar"
                           append-icon="mdi-map"
                           :label="$t('lPlace')"
@@ -110,7 +110,7 @@
                     <!--tipo proyecto-->
                     <v-col>
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.tipoProyecto"
+                          v-model="proyectoDTO.proyecto.tipoProyecto"
                           :items="tiposProyecto"
                           :item-text="item => item.nombre"
                           item-value="idTipoProyecto"
@@ -123,7 +123,7 @@
                     <!--tipo desarrollo-->
                     <v-col>
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.tiposDesarrollo"
+                          v-model="proyectoDTO.proyecto.tiposDesarrollo"
                           :items="tiposDesarrollo"
                           :item-text="item=> item.nombre"
                           item-value="idTipoDesarrollo"
@@ -136,7 +136,7 @@
                     <!--unidad de ejecuciçon-->
                     <v-col>
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.unidadEjecucion"
+                          v-model="proyectoDTO.proyecto.unidadEjecucion"
                           :items="unidadesEjecucion"
                           :item-text="item => item.nombre"
                           item-value="idUnidadEjecucion"
@@ -154,7 +154,7 @@
                         md="3"
                     >
                       <v-text-field
-                          v-model="panelProyectoDTO.proyecto.idProyectoPadre"
+                          v-model="proyectoDTO.proyecto.idProyectoPadre"
                           :rules="[rules.required,rules.notEmptyText]"
                           :label="$t('lDadProyect')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -177,7 +177,7 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
-                              v-model="panelProyectoDTO.proyecto.fechaInicio"
+                              v-model="proyectoDTO.proyecto.fechaInicio"
                               :label="$t('lInitialDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
@@ -188,7 +188,7 @@
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="panelProyectoDTO.fechaInicio"
+                              v-model="proyectoDTO.fechaInicio"
                               class="mt-4"
                               locale='es'
                           >
@@ -203,7 +203,7 @@
                             <v-btn
                                 text
                                 color="primary"
-                                @click="$refs.fechaInicio.save(panelProyectoDTO.fechaInicio)"
+                                @click="$refs.fechaInicio.save(proyectoDTO.fechaInicio)"
                             >
                               OK
                             </v-btn>
@@ -224,7 +224,7 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
-                              v-model="panelProyectoDTO.proyecto.fechaFin"
+                              v-model="proyectoDTO.proyecto.fechaFin"
                               :label="$t('lEndDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
@@ -235,7 +235,7 @@
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="panelProyectoDTO.fechaFin"
+                              v-model="proyectoDTO.fechaFin"
                               class="mt-4"
                               locale='es'
                           >
@@ -250,7 +250,7 @@
                             <v-btn
                                 text
                                 color="primary"
-                                @click="$refs.fechaFin.save(panelProyectoDTO.fechaFin)"
+                                @click="$refs.fechaFin.save(proyectoDTO.fechaFin)"
                             >
                               OK
                             </v-btn>
@@ -271,7 +271,7 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
-                              v-model="panelProyectoDTO.proyecto.fechaGarantia"
+                              v-model="proyectoDTO.proyecto.fechaGarantia"
                               :label="$t('lWarrantyDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
@@ -282,7 +282,7 @@
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="panelProyectoDTO.fechaCaducidad"
+                              v-model="proyectoDTO.fechaCaducidad"
                               locale='es'
                               class="mt-4"
                           >
@@ -297,7 +297,7 @@
                             <v-btn
                                 text
                                 color="primary"
-                                @click="$refs.fechaGarantia.save(panelProyectoDTO.fechaCaducidad)"
+                                @click="$refs.fechaGarantia.save(proyectoDTO.fechaCaducidad)"
                             >
                               OK
                             </v-btn>
@@ -310,8 +310,8 @@
                     <!--documentación-->
                     <v-col cols="12" md="5">
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.tipoGestorDocumental"
-                          :items="panelProyectoDTO.tiposGestorDocumental"
+                          v-model="proyectoDTO.proyecto.tipoGestorDocumental"
+                          :items="proyectoDTO.tiposGestorDocumental"
                           :item-text="item => item.descripcion"
                           item-value="id"
                           :label="$t('lProyectDocumentation')"
@@ -325,7 +325,7 @@
                     <!--observaciones-->
                     <v-col>
                       <v-textarea
-                          v-model="panelProyectoDTO.proyecto.observaciones"
+                          v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
                           :counter="600"
                           rows="1"
@@ -358,7 +358,7 @@
                         md="6"
                     >
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.responsableComercial"
+                          v-model="proyectoDTO.proyecto.responsableComercial"
                           :items="responsablesComerciales"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                           item-value="idCiaEmpleado"
@@ -374,7 +374,7 @@
                         md="6"
                     >
                       <v-autocomplete
-                          v-model="panelProyectoDTO.proyecto.responsableTecnico"
+                          v-model="proyectoDTO.proyecto.responsableTecnico"
                           :items="responsablesTecnicos"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                           return-object
@@ -405,7 +405,7 @@
                     <v-col cols="12" md="12">
                       <v-data-table
                           :headers="validatorsHeaders"
-                          :items="panelProyectoDTO.validadores"
+                          :items="proyectoDTO.validadores"
                           :footer-props="footerProps"
                           sort-by="idCiaEmpleado"
                           class="elevation-1"
@@ -608,7 +608,7 @@
           <v-tab-item>
             <rentabilidad
                 :tab-item-rentabilidad="true"
-                :estado-proyecto="panelProyectoDTO"
+                :estado-proyecto="proyectoDTO"
             />
           </v-tab-item>
           <!--          Pestaña de Documentación-->
@@ -895,7 +895,7 @@ export default {
       ],
       rules: validations,
       idProyectoEditable: false,
-      panelProyectoDTO: [],
+      proyectoDTO: [],
 
       //Variables de DATOS DEL PROYECTO
       nameEditable: false,
@@ -1001,7 +1001,7 @@ export default {
     saveClienteSelector(clientes) {
       this.cliente.splice(0, 1)
       this.cliente.push(clientes)
-      this.panelProyectoDTO.proyecto.cliente = clientes
+      this.proyectoDTO.proyecto.cliente = clientes
       this.clientDialog = false
     },
     saveEmpleadoSelector(empleados) {
@@ -1016,15 +1016,14 @@ export default {
     },
 
     getProjectInfo() {
-      this.panelProyectoDTO = []
+      this.proyectoDTO = []
       ProyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-            this.panelProyectoDTO = response.data
-            this.cliente.push(this.panelProyectoDTO.proyecto.cliente)
-            this.workTeam = this.panelProyectoDTO.equipo
-            this.offers = this.panelProyectoDTO.numOfertas
-            debugger
-            console.log(this.panelProyectoDTO)
+            this.proyectoDTO = response.data
+            this.cliente.push(this.proyectoDTO.proyecto.cliente)
+            this.workTeam = this.proyectoDTO.equipo
+            this.offers = this.proyectoDTO.numOfertas
+
           })
           .catch((error) => {
             console.log(error)
@@ -1126,7 +1125,7 @@ export default {
           .then((response) => {
             this.allOffers = response.data
             // var currentDate = new Date().getTime()
-            // if(this.panelProyectoDTO.fechaFin < currentDate) {
+            // if(this.proyectoDTO.fechaFin < currentDate) {
             this.allOffers.splice(1, 1)
             this.allOffers.splice(2, 3)
             // }
@@ -1145,22 +1144,22 @@ export default {
     },
 
     selectRT() {
-      this.workTeam.push(this.panelProyectoDTO.proyecto.responsableTecnico)
+      this.workTeam.push(this.proyectoDTO.proyecto.responsableTecnico)
     },
     saveValidators() {
-      this.panelProyectoDTO.validadores = this.validatorsSelected
+      this.proyectoDTO.validadores = this.validatorsSelected
       this.validatorDialog = false
       this.validatorSearch = ''
     },
     cancelValidators() {
       this.validatorDialog = false
       this.validatorSearch = ''
-      this.validatorsSelected = this.panelProyectoDTO.validadores
+      this.validatorsSelected = this.proyectoDTO.validadores
     },
     deleteValidator(item) {
-      let index = this.panelProyectoDTO.validadores.indexOf(item)
-      this.panelProyectoDTO.validadores.splice(index, 1)
-      this.validatorsSelected = this.panelProyectoDTO.validadores
+      let index = this.proyectoDTO.validadores.indexOf(item)
+      this.proyectoDTO.validadores.splice(index, 1)
+      this.validatorsSelected = this.proyectoDTO.validadores
     },
 
     getAllWorkTeam() {
@@ -1214,7 +1213,7 @@ export default {
     },
 
     save() {
-      ProyectoService.saveOrUpdateProject(this.panelProyectoDTO)
+      ProyectoService.saveOrUpdateProject(this.proyectoDTO)
           .then(() =>{
                 gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
           }).catch((error) => {
@@ -1231,13 +1230,13 @@ export default {
       return this.$route.meta.title
     },
     // computedDateFormattedInitial() {
-    //   return this.formatDate(this.panelProyectoDTO.fechaInicio)
+    //   return this.formatDate(this.proyectoDTO.fechaInicio)
     // },
     // computedDateFormattedFinal() {
-    //   return this.formatDate(this.panelProyectoDTO.fechaFin)
+    //   return this.formatDate(this.proyectoDTO.fechaFin)
     // },
     // computedDateFormattedGarantee() {
-    //   return this.formatDate(this.panelProyectoDTO.fechaCaducidad)
+    //   return this.formatDate(this.proyectoDTO.fechaCaducidad)
     // },
   },
   mounted() {

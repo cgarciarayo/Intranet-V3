@@ -218,7 +218,7 @@ public class PrProyectos {
 
     public Integer getIdProyectoPadre() { return idProyectoPadre; }
 
-    public void setTipoproyecto(Integer idTipoProyecto) { this.idTipoProyecto = idTipoProyecto; }
+    public void setTipoProyecto(Integer idTipoProyecto) { this.idTipoProyecto = idTipoProyecto; }
 
     public void setProyectopadre(Integer idProyectoPadre) { this.idProyectoPadre = idProyectoPadre; }
 
@@ -289,7 +289,7 @@ public class PrProyectos {
     //FK
     public CtTiposProyecto getTipoProyecto(){return this.tipoproyecto;}
 
-    public void setTipoproyecto(CtTiposProyecto tipoProyecto){this.tipoproyecto=tipoProyecto;}
+    public void setTipoProyecto(CtTiposProyecto tipoProyecto){this.tipoproyecto=tipoProyecto;}
 
     public CtUnidadesEjecucion getUnidadEjecucion() { return unidadEjecucion; }
 

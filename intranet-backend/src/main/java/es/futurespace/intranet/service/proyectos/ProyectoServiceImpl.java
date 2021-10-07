@@ -9,9 +9,7 @@ import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapter;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
-import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.*;
 import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
@@ -46,7 +44,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
-import javax.inject.Inject;
 import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletRequest;
 import java.sql.Date;
@@ -188,6 +185,22 @@ public class ProyectoServiceImpl implements ProyectoService {
         }else {
             log.info("[{}] - Getting template for a new project.",usserLogged);
             proyectosDTO.setProyecto(new PrProyectos());
+            proyectosDTO.getProyecto().setNombre("");
+            proyectosDTO.getProyecto().setUnidadesEjecucion(new CtUnidadesEjecucion());
+            proyectosDTO.getProyecto().getUnidadEjecucion().setIdUnidadEjecucion(null);
+
+            proyectosDTO.getProyecto().setCliente(new ClClientes());
+            proyectosDTO.getProyecto().getCliente().setIdCliente(null);
+
+            proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
+            proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+
+            proyectosDTO.getProyecto().setTipoProyecto(new CtTiposProyecto());
+            proyectosDTO.getProyecto().getTipoProyecto().setIdTipoProyecto(null);
+
+            proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
+            proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+
             proyectosDTO.setValidadores(new ArrayList<>());
             proyectosDTO.setPedidos(new ArrayList<>());
             proyectosDTO.setOfertas(new ArrayList<>());
@@ -196,6 +209,22 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
 
         proyectosDTO.setProyecto(new PrProyectos());
+        proyectosDTO.getProyecto().setNombre("");
+        proyectosDTO.getProyecto().setUnidadesEjecucion(new CtUnidadesEjecucion());
+        proyectosDTO.getProyecto().getUnidadEjecucion().setIdUnidadEjecucion(null);
+
+        proyectosDTO.getProyecto().setCliente(new ClClientes());
+        proyectosDTO.getProyecto().getCliente().setIdCliente(null);
+
+        proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
+        proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+
+        proyectosDTO.getProyecto().setTipoProyecto(new CtTiposProyecto());
+        proyectosDTO.getProyecto().getTipoProyecto().setIdTipoProyecto(null);
+
+        proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
+        proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
@@ -447,7 +476,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 proyectoEnBDD.setIdCliente(proyecto.getIdCliente());
                 proyectoEnBDD.setIdEstadoproyecto(proyecto.getIdEstadoproyecto());
                 proyectoEnBDD.setLugar(proyecto.getLugar());
-                proyectoEnBDD.setTipoproyecto(proyecto.getIdTipoproyecto());
+                proyectoEnBDD.setTipoProyecto(proyecto.getIdTipoproyecto());
                 proyectoEnBDD.setIdTipoDesarrollo(proyecto.getIdTiposDesarrollo());
                 proyectoEnBDD.setIdUnidadEjecucion(proyecto.getIdUnidadEjecucion());
                 proyectoEnBDD.setFechaFin(proyecto.getFechaFin());
