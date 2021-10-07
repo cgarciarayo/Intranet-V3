@@ -545,11 +545,11 @@ public class FichajesCron {
 
         int differenceOfChecksInSeconds = (int) ((currentTimestamp.getTime() - lastCheckTimestamp.getTime()) /1000 );
 
-        int notificationThreshold = valoresRepository.getOne(
+        int notificationThreshold = valoresRepository.findCtValoresById(
                 ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId()).getValor();
-        int notificationPeriod = valoresRepository.getOne(
+        int notificationPeriod = valoresRepository.findCtValoresById(
                 ValoresEnum.PERIODO_NOTIFICACION_CONEXION_PROLONGADA.getId()).getValor();
-        int cutOfConnectionThreshold = valoresRepository.getOne(
+        int cutOfConnectionThreshold = valoresRepository.findCtValoresById(
                 ValoresEnum.UMBRAL_CORTE_CONEXION.getId()).getValor();
 
         lastFichajeDateTime = ZonedDateTime.ofInstant(fichaje.getHoraFichaje().toInstant(),
