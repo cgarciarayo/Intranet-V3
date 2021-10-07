@@ -120,11 +120,11 @@ public class FichajesCronTest {
         when(acFichajesRepository.getCurrentTimestamp()).thenReturn(new Date());
         when(env.getProperty(any())).thenReturn("Europe/Madrid");
         when(acMantenimientoFichajesRepository.findMantenimientoById(anyInt())).thenReturn(mantenimientoFichaje);
-        when(valoresRepository.getOne(ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId()))
+        when(valoresRepository.findCtValoresById(ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId()))
                 .thenReturn(valorUmbral1);
-        when(valoresRepository.getOne(ValoresEnum.UMBRAL_CORTE_CONEXION.getId()))
+        when(valoresRepository.findCtValoresById(ValoresEnum.UMBRAL_CORTE_CONEXION.getId()))
                 .thenReturn(valorUmbral2);
-        when(valoresRepository.getOne(ValoresEnum.PERIODO_NOTIFICACION_CONEXION_PROLONGADA.getId())).thenReturn(periodo);
+        when(valoresRepository.findCtValoresById(ValoresEnum.PERIODO_NOTIFICACION_CONEXION_PROLONGADA.getId())).thenReturn(periodo);
 
         //When
         Exception exception = null;
