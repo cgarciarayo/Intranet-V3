@@ -2,6 +2,7 @@ package es.futurespace.intranet.dto.proyectos;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
@@ -32,10 +33,7 @@ public class PanelProyectoDTO {
     private PrProyectos proyecto;
 
     @JsonProperty("validadores")
-    private List<PrValidadores> validadores;
-
-    @JsonProperty("validadoresAEliminar")
-    private List<PrValidadores> validadoresAEliminar;
+    private List<EmEmpleados> validadores;
 
     /**Lista pedidos del proyecto*/
     @JsonProperty("pedidos")
@@ -86,7 +84,7 @@ public class PanelProyectoDTO {
     private boolean projectWithAnalysts;
 
     public PanelProyectoDTO(List<PrEquiposTrabajo> equipo, String equipoJson, List<Integer> ofertasABorrar, List<PrOfertas> prOfertasEditadas,
-                            List<PrOfertas> prOfertasNuevas, PrProyectos proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<PrPedidos> pedidos,
+                            List<PrOfertas> prOfertasNuevas, PrProyectos proyecto, List<EmEmpleados> validadores, List<PrPedidos> pedidos,
                             List<Integer> pedidosAEliminar, List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
                             List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<PrOfertas> numOfertas,
                             List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
@@ -97,7 +95,6 @@ public class PanelProyectoDTO {
         this.prOfertasNuevas = prOfertasNuevas;
         this.proyecto = proyecto;
         this.validadores = validadores;
-        this.validadoresAEliminar = validadoresAEliminar;
         this.pedidos = pedidos;
         this.pedidosAEliminar = pedidosAEliminar;
         this.pedidosEditados = pedidosEditados;
@@ -170,21 +167,14 @@ public class PanelProyectoDTO {
         this.proyecto = proyecto;
     }
 
-    public List<PrValidadores> getValidadores() {
+    public List<EmEmpleados> getValidadores() {
         return validadores;
     }
 
-    public void setValidadores(List<PrValidadores> validadores) {
+    public void setValidadores(List<EmEmpleados> validadores) {
         this.validadores = validadores;
     }
 
-    public List<PrValidadores> getValidadoresAEliminar() {
-        return validadoresAEliminar;
-    }
-
-    public void setValidadoresAEliminar(List<PrValidadores> validadoresAEliminar) {
-        this.validadoresAEliminar = validadoresAEliminar;
-    }
 
     public List<PrPedidos> getPedidos() { return pedidos; }
 
@@ -302,7 +292,6 @@ public class PanelProyectoDTO {
                 ", prOfertasNuevas=" + prOfertasNuevas +
                 ", proyecto=" + proyecto +
                 ", validadores=" + validadores +
-                ", validadoresAEliminar=" + validadoresAEliminar +
                 ", pedidos=" + pedidos +
                 ", pedidosAEliminar=" + pedidosAEliminar +
                 ", pedidosEditados=" + pedidosEditados +

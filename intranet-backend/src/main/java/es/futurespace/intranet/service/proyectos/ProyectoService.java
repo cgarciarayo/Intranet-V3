@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.proyectos;
 
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
@@ -59,5 +60,9 @@ public interface ProyectoService {
      * @return Bean con los datos del contenedor de proyecto para ese proyecto
      * */
     PanelProyectoDTO createDTOEditPanelProyeto (Integer idProyecto, String usserLoggedIn) throws IntranetException;
+
+    ProyectosDTO saveOrUpdateProyectoDTO(ProyectosDTO proyectosDTO, String usserLogged) throws IntranetException;
+
+    ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
 
 }

@@ -1,18 +1,29 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const ProyectoService = {
-    retrieveProjectInfo
+    retrieveProjectInfo,
+    saveOrUpdateProject,
 }
 
 function retrieveProjectInfo (idProyecto) {
     return AXIOS({
         method: 'get',
-        url: '/api/proyecto/getPanelProyectoDTO',
+        url: '/api/proyecto/getProyecto',
         params: {idProyecto:idProyecto},
         headers: {
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, PUT, PATCH, DELETE',
             'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function saveOrUpdateProject (panelProyectoDTO) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/saveOrUpdate',
+        data: panelProyectoDTO,
+        headers: {
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })

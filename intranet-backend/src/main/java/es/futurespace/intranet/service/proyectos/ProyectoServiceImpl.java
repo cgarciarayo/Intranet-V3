@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapter;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
@@ -71,64 +72,146 @@ public class ProyectoServiceImpl implements ProyectoService {
     private static final String HIJO="Hijo";
 
 
+    private final Environment env;
 
+    private final EquiposTrabajoRepository equiposTrabajoRepository;
 
-    @Inject
-    private Environment env;
+    private final EmpleadosRepository empleadosRepository;
 
-    @Autowired
-    private EquiposTrabajoRepository equiposTrabajoRepository;
+    private final ProyectoRepository proyectoRepo;
 
-    @Inject
-    EmpleadosRepository empleadosRepository;
+    private final EquiposTrabajoService equiposTrabajoService;
 
-    @Inject
-    private ProyectoRepository proyectoRepo;
+    private final AlarmaEventoManager alarmaEventoManager;
 
-    @Autowired
-    private EquiposTrabajoService equiposTrabajoService;
+    private final OfertasRepository ofertasRepository;
 
-    @Inject
-    private AlarmaEventoManager alarmaEventoManager;
+    private final RtEjecucionesRepository rtEjecucionesRepository;
 
-    @Inject
-    private OfertasRepository ofertasRepository;
+    private final ValidadoresService validadoresService;
 
-    @Inject
-    private RtEjecucionesRepository rtEjecucionesRepository;
+    private final ClienteRepository clienteRepository;
 
-    @Inject
-    private ValidadoresService validadoresService;
+    private final ImputacionesActividadRepository imputacionesActividadRepository;
 
-    @Inject
-    private ClienteRepository clienteRepository;
+    private final PedidoRepository pedidoRepository;
 
-    @Inject
-    private ImputacionesActividadRepository imputacionesActividadRepository;
+    private final UnidadEjecucionRepository unidadEjecucionRepository;
 
-    @Inject
-    private PedidoRepository pedidoRepository;
+    private final RentabilidadService rentabilidadService;
 
-    @Inject
-    private UnidadEjecucionRepository unidadEjecucionRepository;
+    private final OfertasService ofertasService;
+
+    private final PedidosProyectoService pedidosProyectoService;
+
+    private final TiposGestorDocumentalService tiposGestorDocumentalService;
+
+    private final MailSender mailSender;
 
     @Autowired
-    private RentabilidadService rentabilidadService;
+    public ProyectoServiceImpl (Environment env, EquiposTrabajoRepository equiposTrabajoRepository,
+                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepo,
+                                EquiposTrabajoService equiposTrabajoService,AlarmaEventoManager alarmaEventoManager,
+                                OfertasRepository ofertasRepository, RtEjecucionesRepository rtEjecucionesRepository,
+                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
+                                ImputacionesActividadRepository imputacionesActividadRepository,
+                                PedidoRepository pedidoRepository,
+                                UnidadEjecucionRepository unidadEjecucionRepository,
+                                RentabilidadService rentabilidadService, OfertasService ofertasService,
+                                PedidosProyectoService pedidosProyectoService,
+                                TiposGestorDocumentalService tiposGestorDocumentalService,
+                                @Qualifier("smtpMailSender") MailSender mailSender){
+        this.env = env;
+        this.equiposTrabajoRepository = equiposTrabajoRepository;
+        this.equiposTrabajoService = equiposTrabajoService;
+        this.empleadosRepository = empleadosRepository;
+        this.proyectoRepo = proyectoRepo;
+        this.alarmaEventoManager = alarmaEventoManager;
+        this.ofertasRepository = ofertasRepository;
+        this.rtEjecucionesRepository = rtEjecucionesRepository;
+        this.validadoresService = validadoresService;
+        this.clienteRepository = clienteRepository;
+        this.imputacionesActividadRepository = imputacionesActividadRepository;
+        this.pedidoRepository = pedidoRepository;
+        this.unidadEjecucionRepository = unidadEjecucionRepository;
+        this.rentabilidadService = rentabilidadService;
+        this.ofertasService = ofertasService;
+        this.pedidosProyectoService = pedidosProyectoService;
+        this.tiposGestorDocumentalService = tiposGestorDocumentalService;
+        this.mailSender = mailSender;
 
-    @Autowired
-    private OfertasService ofertasService;
+    }
 
-    @Autowired
-    private PedidosProyectoService pedidosProyectoService;
+    /**
+     * Método para guardar o actualizar los datos de un proyecto
+     * @param proyectosDTO el DTO recibido de front con todos los datos a guardar
+     * @param usserLogged el nombre del usuario que realiza la operación
+     * @return el DTO del proyecto
+     * @throws IntranetException
+     */
+    public ProyectosDTO saveOrUpdateProyectoDTO(ProyectosDTO proyectosDTO, String usserLogged) throws IntranetException{
+        if (proyectosDTO.getProyecto().getIdProyecto()!=null){
+            log.info("[{}] - Project updating process started. Project code: {}",usserLogged,
+                    proyectosDTO.getProyecto().getIdProyecto());
+        }else {
+            log.info("[{}] - New project saving process started.",usserLogged);
+        }
 
-    @Autowired
-    private TiposGestorDocumentalService tiposGestorDocumentalService;
 
-    @Inject
-    @Qualifier("smtpMailSender")//Como hay dos clases que implementan esta interface, es necesario nombrar
-    private MailSender mailSender;
+        //Datos del proyecto
 
+        //Responsables
 
+        //Equipo de trabajo
+
+        //Rentabilidad
+
+        //Documentación
+
+        return proyectosDTO;
+    }
+
+    /**
+     * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
+     * proyecto y si el campo se indica a null, se devuelve un objeto inicializado pero sin información para ser
+     * utilizado en el formulario de alta de proyecto
+     * @param idProyecto id del proyecto
+     * @param usserLogged usuario que esta realizando la operación
+     * @return el objeto ProyectosDTO generado
+     * @throws IntranetException
+     */
+    public ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException{
+        ProyectosDTO proyectosDTO = new ProyectosDTO();
+        if (idProyecto!=null){
+            log.info("[{}] - Getting proyecto with code {}",usserLogged,
+                    idProyecto);
+        }else {
+            log.info("[{}] - Getting template for a new project.",usserLogged);
+            proyectosDTO.setProyecto(new PrProyectos());
+            proyectosDTO.setValidadores(new ArrayList<>());
+            proyectosDTO.setPedidos(new ArrayList<>());
+            proyectosDTO.setOfertas(new ArrayList<>());
+            proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
+            return proyectosDTO;
+        }
+
+        proyectosDTO.setProyecto(new PrProyectos());
+        proyectosDTO.setValidadores(new ArrayList<>());
+        proyectosDTO.setPedidos(new ArrayList<>());
+        proyectosDTO.setOfertas(new ArrayList<>());
+        proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
+        //Datos del proyecto
+
+        //Responsables
+
+        //Equipo de trabajo
+
+        //Rentabilidad
+
+        //Documentación
+
+        return proyectosDTO;
+    }
 
     /**
      * Metodo utilizado para guardar/editar un proyecto
@@ -176,7 +259,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                     Map<String, MultipartFile> filesOfertas = createMapOfertas(files, proyectoDTO.getOfertasNuevas(), proyectoDTO,usserLoogedIn);
 
                     /////// Validadores ///////
-                    saveOrDeleteValidadores(proyectoDTO.getValidadores(), proyectoDTO.getValidadoresAEliminar(), proyectoDTO,usserLoogedIn);
+//                    saveOrDeleteValidadores(proyectoDTO.getValidadores(), proyectoDTO.getValidadoresAEliminar(), proyectoDTO,usserLoogedIn);
 
                     /////// Pedidos ///////
                     pedidosProyectoService.controlPedidos(proyectoDTO.getPedidosNuevos(), proyectoDTO.getPedidosEditados(),

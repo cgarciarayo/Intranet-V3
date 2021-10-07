@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -43,14 +44,14 @@ public class ProyectosController {
     private GestionProyectosService gestionProyectosService;
 
     /**
-     * POST  /proyectos/saveall :
-     * Metodo que se utiliza para guardar la informacion del panel de alta/edicion de proyectos de la intranet
-     * @param request contains the proyecto´s information
+     * PUT /proyecto/saveAll :
+     * Metodo que se utiliza para guardar la información del panel de alta/edicion de proyectos de la intranet
+     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
-    @PostMapping(value = "/proyectos/saveall",
+    @PutMapping(value = "/proyecto/saveOrUpdate",
                 produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> saveAllProyecto(HttpServletRequest request) throws Exception{
+    public ResponseEntity<ProyectosDTO> saveOrUpdateProyecto(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         if(userLoggedIn==null){
@@ -60,12 +61,60 @@ public class ProyectosController {
                 userLoggedIn, RequestMethod.GET);
 
         try{
-            String proyectoGuardado= proyectoService.saveAllProyecto(request,userLoggedIn);
-            return new ResponseEntity<>(proyectoGuardado,httpStatus);
-        } catch (Exception e){
+            return new ResponseEntity<>(proyectoService.saveOrUpdateProyectoDTO(proyectosDTO,userLoggedIn),httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+    /**
+     * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
+     * un DTO inicializado
+     * @param idProyecto id del proyecto del que se quiere obtener la información
+     * @return un DTO con la información del proyecto necesaria
+     * */
+    @GetMapping(value = "/proyecto/getProyecto",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<ProyectosDTO> getProyectoDTO(@RequestParam Integer idProyecto) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Get project", userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto,userLoggedIn), HttpStatus.OK);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
