@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
+import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDiasDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesMesesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
@@ -331,9 +332,24 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         if(desglose){
             for(Integer idCiaEmpleado : idList){
                 log.info("[{}] Poniendo Horas Totales de id {}", userLogin, idCiaEmpleado);
-                List<AcFichajesHorasTotales> tiemposDia = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
+                List<AcFichajesHorasTotales> acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
                 EmEmpleados e = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(tiemposDia), calculateTiempoMes(fechaInicio, fechaFin, idCiaEmpleado),
+
+                List<AcFichajesHorasTotalesDiasDTO> tiemposDia = new ArrayList<AcFichajesHorasTotalesDiasDTO>();
+                for(AcFichajesHorasTotales dia : acFichajesHorasTotalesList){
+                    // TODO traer el idTipoImputacionActividad y setearlo en el objeto AcFichajesHorasTotalesDiasDTO
+
+                    AcFichajesHorasTotalesDiasDTO aux = new AcFichajesHorasTotalesDiasDTO(
+                            dia.getIdCiaEmpleado(),
+                            dia.getFechaJornada(),
+                            dia.getTiempoTotal(),
+                            dia.getEstado()
+                    );
+                    // hasta que se implemente correctamente la imputacion de actividad, se genera un n aleatorio para pruebas
+                    aux.setIdImputacion((int) (Math.random() * 8));
+                    tiemposDia.add(aux);
+                }
+                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), calculateTiempoMes(fechaInicio, fechaFin, idCiaEmpleado),
                         tiemposDia, fechaInicio, fechaFin, e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido()));
             }
         } else {
@@ -363,7 +379,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<AcFichajesHorasTotales> tiemposDia;
         LocalDate diaInicio = fechaInicio.toLocalDate();
         LocalDate diaFin = fechaFin.toLocalDate();
-        boolean fin = false;
         do {
             if (diaInicio.getMonthValue() == diaFin.getMonthValue() && diaInicio.getYear() == diaFin.getYear()) {
                 tiemposDia = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(

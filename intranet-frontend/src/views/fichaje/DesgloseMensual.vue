@@ -124,34 +124,27 @@
           </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
 
-          <v-card
-              v-model="employeesSelected"
-              style="margin: 20px;"
-              v-if="employeesSelected">
+
             <!-- data table con meses de cada empleado-->
-            <v-card-title>
+
               <v-text-field
                   v-model="search"
+                  :loading="loading"
+                  :loading-text="$t('lLoading')"
                   class="mr-6"
                   append-icon="mdi-magnify"
                   :label="$t('lFilterCiaCode')"
                   single-line
                   hide-details
               ></v-text-field>
-            </v-card-title>
-            <v-card
-                elevation="0">
               <v-data-table
+                  v-if="employeesSelected"
                   :headers=headersFinal
                   :items=listaFinal
                   :search="search"
-                  :loading="listaFinal.length === 0"
-                  :loading-text="$t('lLoading')"
                   sort-by=key
               >
               </v-data-table>
-            </v-card>
-          </v-card>
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
@@ -212,6 +205,9 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
+
+      loading: false,
+
       // Model of the excel loading
       loadingExcel: false,
 
@@ -224,12 +220,14 @@ export default {
     searchHorasTotales(){
       if(this.$refs.form.validate()) {
 
+        this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
               console.log('empleadosFichajesMap1: ' + this.empleadosFichajesMap)
               this.employeesSelected = true
+              this.loading = false
             })
       }
     },

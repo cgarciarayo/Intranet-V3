@@ -15,7 +15,7 @@ public class AcFichajesHorasTotalesDTO {
 
     private List<AcFichajesHorasTotalesMesesDTO> tiempoMes;
 
-    private List<AcFichajesHorasTotales> tiempoDia;
+    private List<AcFichajesHorasTotalesDiasDTO> tiempoDia;
 
     private Date fechaInicio;
 
@@ -26,7 +26,7 @@ public class AcFichajesHorasTotalesDTO {
     public AcFichajesHorasTotalesDTO() {
     }
 
-    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<AcFichajesHorasTotalesMesesDTO> tiempoMes, List<AcFichajesHorasTotales> tiempoDia) {
+    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<AcFichajesHorasTotalesMesesDTO> tiempoMes, List<AcFichajesHorasTotalesDiasDTO> tiempoDia) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.tiempoTotal = tiempoTotal;
         this.tiempoMes = tiempoMes;
@@ -34,7 +34,7 @@ public class AcFichajesHorasTotalesDTO {
     }
 
     public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<AcFichajesHorasTotalesMesesDTO> tiempoMes,
-                                     List<AcFichajesHorasTotales> tiempoDia, Date fechaInicio, Date fechaFin, String nombreCompleto) {
+                                     List<AcFichajesHorasTotalesDiasDTO> tiempoDia, Date fechaInicio, Date fechaFin, String nombreCompleto) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.tiempoTotal = tiempoTotal;
         this.tiempoMes = tiempoMes;
@@ -56,9 +56,9 @@ public class AcFichajesHorasTotalesDTO {
 
     public void setTiempoMes(List<AcFichajesHorasTotalesMesesDTO> tiempoMes) { this.tiempoMes = tiempoMes; }
 
-    public List<AcFichajesHorasTotales> getTiempoDia() { return tiempoDia; }
+    public List<AcFichajesHorasTotalesDiasDTO> getTiempoDia() { return tiempoDia; }
 
-    public void setTiempoDia(List<AcFichajesHorasTotales> tiempoDia) { this.tiempoDia = tiempoDia; }
+    public void setTiempoDia(List<AcFichajesHorasTotalesDiasDTO> tiempoDia) { this.tiempoDia = tiempoDia; }
 
     public Date getFechaInicio() { return fechaInicio; }
 

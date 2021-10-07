@@ -158,7 +158,8 @@
                 </v-btn>
               </v-tab>
             </v-tabs>
-            <v-tabs-items v-model="tab">
+            <v-tabs-items v-model="tab"
+            >
               <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
               <v-tab-item
                   v-for="items in empleadosFichajesMap"
@@ -206,7 +207,7 @@
                 <v-card
                   elevation="0">
                   <v-card-title>{{$t('lTotalTime')}}</v-card-title>
-                  <v-card-text>{{parserToH(items.tiempoTotal)}}</v-card-text>
+                  <v-card-text>{{secondsToHms(items.tiempoTotal)}}</v-card-text>
 
                   <!-- data table con meses de cada empleado-->
                   <v-card
@@ -232,6 +233,7 @@
                     <v-data-table
                         :headers="headers"
                         :items=items.tiempoDia
+                        :item-class="itemBackColor"
                         :loading="items.length === 0"
                         :loading-text="$t('lLoading')"
                         sort-by="fechaJornada"
@@ -244,9 +246,13 @@
                         }}
                       </template>
                       <!--                  Todo poner tooltip en cada item de estado explicando qué es-->
-                      <template v-slot:[`item.estado`]="{item}">
-                        {{item.estado}}
-                      </template>
+                      <v-tooltip top>
+                        <template v-slot:[`item.estado`]="{item}">
+                          {{item.estado}}
+                          <span>{{setTooltip(item.estado)}}</span>
+                        </template>
+                      </v-tooltip>
+
                       <template v-slot:[`item.tiempoTotal`]="{item}">
                         {{secondsToHms(item.tiempoTotal)}}
                       </template>
@@ -333,6 +339,10 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
+
+      // DataTable loading
+      loading: false,
+
       // Model of the excel loading
       loadingExcel: false,
 
@@ -345,6 +355,7 @@ export default {
     searchHorasTotales(){
       if(this.$refs.form.validate()) {
 
+        this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = [];
@@ -354,6 +365,7 @@ export default {
               }
               this.showDes = this.desglose;
               this.employeesSelected = true
+              this.loading = false
             })
       }
     },
@@ -460,15 +472,42 @@ export default {
 
     },
 
-    /**
-     * Mét0do que convierte segundos a segundos, minutos y horas.
-     * @param d segundos de un día
-     * @returns {string} Cadena con horas, minutos y segundos
-     */
-    parserToH(d) {
-      d = Number(d);
-      let h = Math.floor(d / 3600)
-      return h + ' ' + this.$t('lHours')
+    itemBackColor: function (item) {
+      console.log('item: ' +item)
+      switch(item.idImputacion){
+        case 0: console.log('imp=0: ' +item.idImputacion)
+          return "backDayFuture";
+        case 1: console.log('imp=1: ' +item.idImputacion)
+          return "backMarriage";
+        case 2: console.log('imp=2: ' +item.idImputacion)
+          return "backPaternityMaternity";
+        case 3: console.log('imp=3: ' +item.idImputacion)
+          return "backMedicalDischarge";
+        case 4: console.log('imp=4: ' +item.idImputacion)
+          return "backCompensationDays";
+        case 5: console.log('imp=5: ' +item.idImputacion)
+          return "backRegulatoryPermits";
+        case 6: console.log('imp=6: ' +item.idImputacion)
+          return "backDisease";
+        case 7: console.log('imp=7: ' +item.idImputacion)
+          return "backHolidays";
+        default:
+          return "backDefault";
+      }
+    },
+
+    setTooltip(estado){
+      switch(estado){
+        case 'Válido': console.log('Válido')
+              return "El fichaje se realizó correctamente";
+        case 'No válido': console.log('No válido')
+          return "El fichaje no es válido";
+        case 'Incongruente': console.log('Incongruente')
+          return "El empleado dejó la sesión conectada durante todo el día";
+        default: console.log('default')
+          return "El fichaje se realizó correctamente";
+      }
+
     },
 
   },
@@ -525,43 +564,39 @@ export default {
 }
 </script>
 
-<style scoped>
+<style>
+.backDefault {
+  background-color: white;
+  color: black;
+}
+.backDayFuture {
+  background-color: #F8FB01;
+}
+.backMarriage {
+  background-color: #FBA001;
+}
+.backPaternityMaternity {
+  background-color: #ED01FB;
+  color: white;
+}
+.backMedicalDischarge {
+  background-color: #FB0101;
+  color: white;
+}
+.backCompensationDays {
+  background-color: #72E733;
+}
+.backRegulatoryPermits {
+  background-color: #4AFEF7;
+}
+.backDisease {
+  background-color: #FF96E2;
+}
+.backHolidays {
+  background-color: #0064CB;
+}
 .card-consultas{
   padding-right: 20px;
   padding-left: 20px;
-}
-
-/*Animation of loading excel*/
-@-moz-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-webkit-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-o-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

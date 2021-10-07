@@ -1,10 +1,8 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
+import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDiasDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesMesesDTO;
-import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
@@ -23,7 +21,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
         // Cabeceras
         String [] cTotal = {"Codigo Empleado", "Nombre y apellidos", "Fecha inicio", "Fecha fin", "Horas totales"};
         String [] cMes = {"Mes", "Horas"};
-        String [] cDia = {"Día", "Horas"};
+        String [] cDia = {"Día","Estado", "Horas", "Id imputación de actividad"};
 
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
@@ -32,6 +30,11 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
         headerFont.setColor(IndexedColors.BLUE.getIndex());
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
+
+        //TODO cambiar el color según la imputación
+        CellStyle dayCellStyle = workbook.createCellStyle();
+        dayCellStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
+        dayCellStyle.setFillBackgroundColor(IndexedColors.GREEN.getIndex());
 
         List<AcFichajesHorasTotalesDTO> listaHorasTotales = (List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
 
@@ -112,11 +115,14 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                 cellD.setCellStyle(headerCellStyle);
             }
             // Contenido horas dia
-            for(AcFichajesHorasTotales ad : a.getTiempoDia()){
+            for(AcFichajesHorasTotalesDiasDTO ad : a.getTiempoDia()){
                 row = sheet.createRow(iRow);
                 iRow++;
+                row.setRowStyle(dayCellStyle);
                 row.createCell(0).setCellValue(formatter.format(ad.getFechaJornada()));
-                row.createCell(1).setCellValue(calculateHyM(ad.getTiempoTotal()));
+                row.createCell(1).setCellValue(ad.getEstado());
+                row.createCell(2).setCellValue(calculateHyM(ad.getTiempoTotal()));
+                row.createCell(3).setCellValue(calculateHyM(ad.getIdImputacion()));
             }
         }
     }
