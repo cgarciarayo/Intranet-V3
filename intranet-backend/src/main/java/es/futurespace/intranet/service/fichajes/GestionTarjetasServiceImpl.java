@@ -540,6 +540,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     acTarjetas.getAccesoAlmacen()
             );
 
+            modifyCardFromRaspBerry(acTarjetas.getIdCiaEmpleado().toString(), acTarjetas.getTarjeta(), acTarjetas.getProcedencia(), userLoggedIn);
+
             //Inserto un registro en la tabla de EM_EMPLEADOS
             EmEmpleados empleado;
             empleado = empleadosRepository.findByIdCiaEmpleado(acTarjetas.getIdCiaEmpleado());
