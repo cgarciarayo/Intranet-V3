@@ -1,8 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDiasDTO;
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesMesesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
@@ -20,6 +18,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -335,19 +334,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 List<AcFichajesHorasTotales> acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
                 EmEmpleados e = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
 
-                List<AcFichajesHorasTotalesDiasDTO> tiemposDia = new ArrayList<AcFichajesHorasTotalesDiasDTO>();
+                List<Pair<AcFichajesHorasTotales, Integer>> tiemposDia = new ArrayList<Pair<AcFichajesHorasTotales, Integer>>();
                 for(AcFichajesHorasTotales dia : acFichajesHorasTotalesList){
                     // TODO traer el idTipoImputacionActividad y setearlo en el objeto AcFichajesHorasTotalesDiasDTO
-
-                    AcFichajesHorasTotalesDiasDTO aux = new AcFichajesHorasTotalesDiasDTO(
-                            dia.getIdCiaEmpleado(),
-                            dia.getFechaJornada(),
-                            dia.getTiempoTotal(),
-                            dia.getEstado()
-                    );
                     // hasta que se implemente correctamente la imputacion de actividad, se genera un n aleatorio para pruebas
-                    aux.setIdImputacion((int) (Math.random() * 8));
-                    tiemposDia.add(aux);
+                    tiemposDia.add(new Pair<>(dia, (int) (Math.random() * 10)));
                 }
                 result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), calculateTiempoMes(fechaInicio, fechaFin, idCiaEmpleado),
                         tiemposDia, fechaInicio, fechaFin, e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido()));
@@ -373,8 +364,8 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return result;
     }
 
-    private List<AcFichajesHorasTotalesMesesDTO> calculateTiempoMes(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idCiaEmpleado){
-        List<AcFichajesHorasTotalesMesesDTO> result = new ArrayList<>();
+    private List<Pair<String, Integer>> calculateTiempoMes(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idCiaEmpleado){
+        List<Pair<String, Integer>> result = new ArrayList<>();
         String patronFecha = "LLL-yyyy";
         List<AcFichajesHorasTotales> tiemposDia;
         LocalDate diaInicio = fechaInicio.toLocalDate();
@@ -386,7 +377,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                         java.util.Date.from(diaFin.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()),
                         idCiaEmpleado
                 );
-                result.add(new AcFichajesHorasTotalesMesesDTO(diaInicio.format(DateTimeFormatter.ofPattern(patronFecha)).toUpperCase(), calculateTiempoTotal(tiemposDia)));
+                result.add(new Pair<>(diaInicio.format(DateTimeFormatter.ofPattern(patronFecha)).toUpperCase(), calculateTiempoTotal(tiemposDia)));
                 diaInicio = diaFin;
             } else {
                 LocalDate finMesAux = diaInicio.plusMonths(1).minusDays(diaInicio.getDayOfMonth() - 1L);
@@ -396,7 +387,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                         java.util.Date.from(finMesAux.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()),
                         idCiaEmpleado
                 );
-                result.add(new AcFichajesHorasTotalesMesesDTO(diaInicio.format(DateTimeFormatter.ofPattern(patronFecha)).toUpperCase(), calculateTiempoTotal(tiemposDia)));
+                result.add(new Pair<>(diaInicio.format(DateTimeFormatter.ofPattern(patronFecha)).toUpperCase(), calculateTiempoTotal(tiemposDia)));
                 diaInicio = finMesAux;
             }
         } while (diaInicio.isBefore(diaFin));

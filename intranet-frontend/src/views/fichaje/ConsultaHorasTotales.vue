@@ -233,28 +233,35 @@
                     <v-data-table
                         :headers="headers"
                         :items=items.tiempoDia
-                        :item-class="itemBackColor"
                         :loading="items.length === 0"
                         :loading-text="$t('lLoading')"
                         sort-by="fechaJornada"
                         :footer-props="footerProps"
                     >
                       <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
-                      <template v-slot:[`item.fechaJornada`]="{item}">
+                      <template v-slot:[`item.key.fechaJornada`]="{item}">
                         {{
-                          new Date(Date.parse(item.fechaJornada)).toLocaleDateString()
+                          new Date(Date.parse(item.key.fechaJornada)).toLocaleDateString()
                         }}
                       </template>
                       <!--                  Todo poner tooltip en cada item de estado explicando qué es-->
-                      <v-tooltip top>
-                        <template v-slot:[`item.estado`]="{item}">
-                          {{item.estado}}
-                          <span>{{setTooltip(item.estado)}}</span>
-                        </template>
-                      </v-tooltip>
+                      <template v-slot:[`item.key.estado`]="{item}">
+                        <v-tooltip top>
 
-                      <template v-slot:[`item.tiempoTotal`]="{item}">
-                        {{secondsToHms(item.tiempoTotal)}}
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-chip class="ma-2"
+                                    :color="setColorImputacion(item)"
+                                    v-bind="attrs"
+                                    v-on="on"
+                            >
+                              {{item.key.estado}}
+                            </v-chip>
+                          </template>
+                          <span>{{setDescripcionEstado(item.key.estado)}}</span>
+                        </v-tooltip>
+                      </template>
+                      <template v-slot:[`item.key.tiempoTotal`]="{item}">
+                        {{secondsToHms(item.key.tiempoTotal)}}
                       </template>
                     </v-data-table>
                   </v-card>
@@ -278,6 +285,19 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+
+const DAY_FUTURE          = 0
+const MARRIAGE            = 1
+const PATERNITY_MATERNITY = 2
+const MEDICAL_DISCHARGE   = 3
+const COMPENSATION_DAYS   = 4
+const REGULATORY_PERMITS  = 5
+const DISEASE             = 6
+const HOLIDAYS            = 7
+
+const VALIDO        = 'Válido'
+const NO_VALIDO     = 'No válido'
+const INCONGRUENTE  = 'Incongruente'
 
 export default {
   name: "ConsultaHorasTotales",
@@ -329,9 +349,9 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 3, align: 'center'},
-        {text: this.$t('lState'), value: 'estado', width: 6, align: 'center'},
-        {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 1, align: 'center'},
+        {text: this.$t('lSigningDate'), value: 'key.fechaJornada', sortable: true, width: 3, align: 'center'},
+        {text: this.$t('lState'), value: 'key.estado', width: 6, align: 'center'},
+        {text: this.$t('lConnectionTime'), value: 'key.tiempoTotal', width: 1, align: 'center'},
       ],
 
       // Properties for the footer of the data table
@@ -472,42 +492,32 @@ export default {
 
     },
 
-    itemBackColor: function (item) {
-      console.log('item: ' +item)
-      switch(item.idImputacion){
-        case 0: console.log('imp=0: ' +item.idImputacion)
-          return "backDayFuture";
-        case 1: console.log('imp=1: ' +item.idImputacion)
-          return "backMarriage";
-        case 2: console.log('imp=2: ' +item.idImputacion)
-          return "backPaternityMaternity";
-        case 3: console.log('imp=3: ' +item.idImputacion)
-          return "backMedicalDischarge";
-        case 4: console.log('imp=4: ' +item.idImputacion)
-          return "backCompensationDays";
-        case 5: console.log('imp=5: ' +item.idImputacion)
-          return "backRegulatoryPermits";
-        case 6: console.log('imp=6: ' +item.idImputacion)
-          return "backDisease";
-        case 7: console.log('imp=7: ' +item.idImputacion)
-          return "backHolidays";
-        default:
-          return "backDefault";
+    setColorImputacion(item) {
+
+      switch (item.value) {
+        case DAY_FUTURE: return '#F8FB01';
+        case MARRIAGE: return '#FBA001'
+        case PATERNITY_MATERNITY: return '#ED01FB'
+        case MEDICAL_DISCHARGE: return 'FB0101'
+        case COMPENSATION_DAYS: return '#72E733'
+        case REGULATORY_PERMITS: return '#4AFEF7'
+        case DISEASE: return '#FF96E2'
+        case HOLIDAYS: return '#0064CB'
+        default: return '#FFFFFF'
       }
     },
 
-    setTooltip(estado){
+    setDescripcionEstado(estado){
       switch(estado){
-        case 'Válido': console.log('Válido')
+        case VALIDO: console.log('Válido')
               return "El fichaje se realizó correctamente";
-        case 'No válido': console.log('No válido')
+        case NO_VALIDO: console.log('No válido')
           return "El fichaje no es válido";
-        case 'Incongruente': console.log('Incongruente')
+        case INCONGRUENTE: console.log('Incongruente')
           return "El empleado dejó la sesión conectada durante todo el día";
         default: console.log('default')
           return "El fichaje se realizó correctamente";
       }
-
     },
 
   },
@@ -524,8 +534,8 @@ export default {
       }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let o = {
-          text: x.mes,
-          value: x.mes
+          text: x.key,
+          value: x.key
         }
         header.push(o)
       })
@@ -542,8 +552,8 @@ export default {
       }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let t;
-        let h = Math.floor(x.horas / 3600)
-        let m = Math.floor(x.horas % 3600 / 60)
+        let h = Math.floor(x.value / 3600)
+        let m = Math.floor(x.value % 3600 / 60)
         if(h===0 && m === 0){
           t = '--'
         } else {
@@ -553,7 +563,7 @@ export default {
             m = "0" + m;
           t = h + ':' + m
         }
-        ob[x.mes] = t;
+        ob[x.key] = t;
       })
       lista.push(ob);
 
@@ -565,36 +575,6 @@ export default {
 </script>
 
 <style>
-.backDefault {
-  background-color: white;
-  color: black;
-}
-.backDayFuture {
-  background-color: #F8FB01;
-}
-.backMarriage {
-  background-color: #FBA001;
-}
-.backPaternityMaternity {
-  background-color: #ED01FB;
-  color: white;
-}
-.backMedicalDischarge {
-  background-color: #FB0101;
-  color: white;
-}
-.backCompensationDays {
-  background-color: #72E733;
-}
-.backRegulatoryPermits {
-  background-color: #4AFEF7;
-}
-.backDisease {
-  background-color: #FF96E2;
-}
-.backHolidays {
-  background-color: #0064CB;
-}
 .card-consultas{
   padding-right: 20px;
   padding-left: 20px;

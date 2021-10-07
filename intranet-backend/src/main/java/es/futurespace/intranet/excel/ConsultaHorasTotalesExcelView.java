@@ -1,8 +1,6 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDiasDTO;
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesMesesDTO;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
@@ -98,13 +96,14 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                 cellM.setCellStyle(headerCellStyle);
             }
             // Contenido horas mes
+            /*
             for(AcFichajesHorasTotalesMesesDTO am : a.getTiempoMes()){
                 row = sheet.createRow(iRow);
                 iRow++;
                 row.createCell(0).setCellValue(am.getMes());
                 row.createCell(1).setCellValue(calculateHyM(am.getHoras()));
             }
-
+*/
             iRow++;
             row = sheet.createRow(iRow);
             iRow++;
@@ -115,6 +114,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                 cellD.setCellStyle(headerCellStyle);
             }
             // Contenido horas dia
+            /*
             for(AcFichajesHorasTotalesDiasDTO ad : a.getTiempoDia()){
                 row = sheet.createRow(iRow);
                 iRow++;
@@ -124,6 +124,8 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
                 row.createCell(2).setCellValue(calculateHyM(ad.getTiempoTotal()));
                 row.createCell(3).setCellValue(calculateHyM(ad.getIdImputacion()));
             }
+
+             */
         }
     }
 
