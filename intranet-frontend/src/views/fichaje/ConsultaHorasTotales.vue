@@ -137,9 +137,9 @@
           </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
 
-          <v-card v-model="employeesSelected" style="margin: 20px;">
+          <v-card v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
             <!--      V_Tab para mostrar cada empleado seleccionado-->
-            <v-tabs v-if="employeesSelected" v-model="tab">
+            <v-tabs v-model="tab">
               <v-tab
                   v-for="emp in selectedEmpleados"
                   :key="emp.idCiaEmpleado"
@@ -247,14 +247,12 @@
                       <!--                  Todo poner tooltip en cada item de estado explicando qué es-->
                       <template v-slot:[`item.key.estado`]="{item}">
                         <v-tooltip top>
-
                           <template v-slot:activator="{ on, attrs }">
                             <v-chip class="ma-2"
-                                    :color="setColorImputacion(item)"
                                     v-bind="attrs"
                                     v-on="on"
                             >
-                              {{item.key.estado}}
+                              {{(item.key.estado)}}
                             </v-chip>
                           </template>
                           <span>{{setDescripcionEstado(item.key.estado)}}</span>
@@ -262,6 +260,20 @@
                       </template>
                       <template v-slot:[`item.key.tiempoTotal`]="{item}">
                         {{secondsToHms(item.key.tiempoTotal)}}
+                      </template>
+                      <template v-slot:[`item.value`]="{item}">
+                        <v-tooltip top>
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-chip class="ma-2"
+                                    :color="setColorImputacion(item)"
+                                    v-bind="attrs"
+                                    v-on="on"
+                            >
+                              {{setDescripcionImputacion(item.value)}}
+                            </v-chip>
+                          </template>
+                          <span>{{setDescripcionImputacion(item.value)}}</span>
+                        </v-tooltip>
                       </template>
                     </v-data-table>
                   </v-card>
@@ -350,8 +362,9 @@ export default {
       //Headers of the data table
       headers: [
         {text: this.$t('lSigningDate'), value: 'key.fechaJornada', sortable: true, width: 3, align: 'center'},
-        {text: this.$t('lState'), value: 'key.estado', width: 6, align: 'center'},
+        {text: this.$t('lState'), value: 'key.estado', width: 4, align: 'center'},
         {text: this.$t('lConnectionTime'), value: 'key.tiempoTotal', width: 1, align: 'center'},
+        {text: this.$t('lActivityAllocation'), value: 'value', width: 4, align: 'center'},
       ],
 
       // Properties for the footer of the data table
@@ -422,13 +435,17 @@ export default {
 
       if ( i !== -1 ) {
         this.selectedIds.splice( i, 1 );
-        this.searchHorasTotales();
+        if(this.selectedIds.length !== 0){
+          this.searchHorasTotales();
+        } else {
+          this.employeesSelected = false
+        }
       }
       if ( j !== -1 ) {
-        if ( j === 0) {
-          this.empleadoSeleccionado = this.selectedEmpleados[1]
-        }
         this.selectedEmpleados.splice( j, 1 );
+        if (this.selectedEmpleados.length !== 0) {
+          this.empleadoSeleccionado = this.selectedEmpleados[j]
+        }
       }
     },
 
@@ -498,7 +515,7 @@ export default {
         case DAY_FUTURE: return '#F8FB01';
         case MARRIAGE: return '#FBA001'
         case PATERNITY_MATERNITY: return '#ED01FB'
-        case MEDICAL_DISCHARGE: return 'FB0101'
+        case MEDICAL_DISCHARGE: return '#FB0101'
         case COMPENSATION_DAYS: return '#72E733'
         case REGULATORY_PERMITS: return '#4AFEF7'
         case DISEASE: return '#FF96E2'
@@ -509,14 +526,24 @@ export default {
 
     setDescripcionEstado(estado){
       switch(estado){
-        case VALIDO: console.log('Válido')
-              return "El fichaje se realizó correctamente";
-        case NO_VALIDO: console.log('No válido')
-          return "El fichaje no es válido";
-        case INCONGRUENTE: console.log('Incongruente')
-          return "El empleado dejó la sesión conectada durante todo el día";
-        default: console.log('default')
-          return "El fichaje se realizó correctamente";
+        case VALIDO: return "El fichaje se realizó correctamente";
+        case NO_VALIDO: return "El empleado realizó dos registros de entrada o salida de distinta procedencia";
+        case INCONGRUENTE: return "El empleado dejó la sesión conectada durante todo el día";
+        default: return "El fichaje se realizó correctamente";
+      }
+    },
+
+    setDescripcionImputacion(imputacion){
+      switch (imputacion) {
+        case DAY_FUTURE: return this.$t('lDayFestive')+'/'+ this.$t('lDayFuture');
+        case MARRIAGE: return this.$t('lMarriage')
+        case PATERNITY_MATERNITY: return this.$t('lPaternityMaternity')
+        case MEDICAL_DISCHARGE: return this.$t('lMedicalDischarge')
+        case COMPENSATION_DAYS: return this.$t('lCompensationDays')
+        case REGULATORY_PERMITS: return this.$t('lRegulatoryPermits')
+        case DISEASE: return this.$t('lDisease')
+        case HOLIDAYS: return this.$t('tHolidays')
+        default: return 'Normal'
       }
     },
 

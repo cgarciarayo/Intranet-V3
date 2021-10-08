@@ -7,6 +7,7 @@ const messages = {
     lAccessAlmacen:'Access to warehouse',
     lActions: 'Actions',
     lActivity: 'Activity',
+    lActivityAllocation: 'Activity allocation',
     lAlarmType: 'Alarm Type',
     lAccountNumber: 'Account Number',
     lAll: 'All',

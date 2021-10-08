@@ -16,6 +16,7 @@ const messages = {
     lAccessAlmacen:'Acceso al almacén',
     lActions: 'Acciones',
     lActivity: 'Actividad',
+    lActivityAllocation: 'Imputación de actividad',
     lAlarmType: 'Tipo de Alarma',
     lAccountNumber: 'Nº Cuenta',
     lAll: 'Todas',
