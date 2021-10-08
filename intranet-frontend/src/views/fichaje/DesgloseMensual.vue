@@ -332,8 +332,8 @@ export default {
       header.push(n)
       this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
         let o = {
-          text: x.mes,
-          value: x.mes,
+          text: x.key,
+          value: x.key,
           width: '145',
           align: 'center',
         }
@@ -356,8 +356,8 @@ export default {
 
         emp.tiempoMes.forEach(function (x){
           let t;
-          let h = Math.floor(x.horas / 3600)
-          let m = Math.floor(x.horas % 3600 / 60)
+          let h = Math.floor(x.value / 3600)
+          let m = Math.floor(x.value % 3600 / 60)
           if(h===0 && m === 0){
             t = '--'
           } else {
@@ -367,7 +367,7 @@ export default {
               m = "0" + m;
             t = h + ':' + m
           }
-          ob[x.mes] = t;
+          ob[x.key] = t;
         })
         lista.push(ob);
         i++;
