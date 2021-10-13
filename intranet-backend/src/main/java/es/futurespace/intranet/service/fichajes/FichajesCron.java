@@ -498,29 +498,35 @@ public class FichajesCron {
         AcFichajes lastFichajeOnline;
         Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
 
-        for (EmEmpleados empleado : listEmpleadosActivos){
-            lastFichajeOficina = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
-                    empleado.getIdCiaEmpleado(),empleado.getIdOficina());
-            lastFichajeOnline = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
-                    empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+        try{
+            for (EmEmpleados empleado : listEmpleadosActivos){
+                lastFichajeOficina = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                        empleado.getIdCiaEmpleado(),empleado.getIdOficina());
+                lastFichajeOnline = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                        empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
 
-            //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
-            if (lastFichajeOficina != null){
-                if (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
-                        TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
-                    this.checkConnectionTime(lastFichajeOficina,empleado);
+                //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
+                if (lastFichajeOficina != null){
+                    if (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
+                            TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                        this.checkConnectionTime(lastFichajeOficina,empleado);
+                    }
+                }
+
+                //Si existe un fichaje online se envía a la función que comprueba el fichaje
+                if (lastFichajeOnline != null){
+                    if (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() ==
+                            TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                        this.checkConnectionTime(lastFichajeOnline,empleado);
+                    }
                 }
             }
-
-            //Si existe un fichaje online se envía a la función que comprueba el fichaje
-            if (lastFichajeOnline != null){
-                if (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() ==
-                        TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
-                    this.checkConnectionTime(lastFichajeOnline,empleado);
-                }
-            }
+            acMantenimientoFichajesRepository.update(currentTimestamp,2);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE,USER_LOGGED,e.getClass().getSimpleName(),
+                    e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE,USER_LOGGED, Utilities.printStackTrace(e));
         }
-        acMantenimientoFichajesRepository.update(currentTimestamp,2);
 
         log.info("Finished cron to check employee login time");
     }
@@ -538,19 +544,20 @@ public class FichajesCron {
         tipoFichajeForcedDisconnect.setTipoFichaje(3);
         ZonedDateTime calculoAproximadoHoraCorteFichaje;
 
-        String mailBody, mailSubject;
+        String mailBody;
+        String mailSubject;
         String emailManager = "";
 
         int n;
 
         int differenceOfChecksInSeconds = (int) ((currentTimestamp.getTime() - lastCheckTimestamp.getTime()) /1000 );
 
-        int notificationThreshold = valoresRepository.findCtValoresById(
-                ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId()).getValor();
-        int notificationPeriod = valoresRepository.findCtValoresById(
-                ValoresEnum.PERIODO_NOTIFICACION_CONEXION_PROLONGADA.getId()).getValor();
-        int cutOfConnectionThreshold = valoresRepository.findCtValoresById(
-                ValoresEnum.UMBRAL_CORTE_CONEXION.getId()).getValor();
+        int notificationThreshold = valoresRepository.findCtValoresValueById(
+                ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId());
+        int notificationPeriod = valoresRepository.findCtValoresValueById(
+                ValoresEnum.PERIODO_NOTIFICACION_CONEXION_PROLONGADA.getId());
+        int cutOfConnectionThreshold = valoresRepository.findCtValoresValueById(
+                ValoresEnum.UMBRAL_CORTE_CONEXION.getId());
 
         lastFichajeDateTime = ZonedDateTime.ofInstant(fichaje.getHoraFichaje().toInstant(),
                 currentZoneId);
@@ -636,9 +643,9 @@ public class FichajesCron {
             n = 1;
             while (true) {
                 if ((lastCheckDateTime.plusHours(notificationThreshold + ((long) n * notificationPeriod))
-                        .compareTo(currentDateTime) >= 0) && (lastCheckDateTime.plusHours(
+                        .compareTo(currentDateTime) <= 0) && (lastCheckDateTime.plusHours(
                         notificationThreshold + ((long) n * notificationPeriod))
-                        .plusSeconds(differenceOfChecksInSeconds).compareTo(currentDateTime) < 0)) {
+                        .plusSeconds(differenceOfChecksInSeconds).compareTo(currentDateTime) > 0)) {
                     if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
                         log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND,
                                 USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
