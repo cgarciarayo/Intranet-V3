@@ -391,10 +391,10 @@ export default {
       }
 
     },
-    updateCounters(selectedDate, isSubstraction){
+    updateCounters(selectedDate, isSubtraction){
       let daysConsumedBeforeExpiration = this.selectedDatesList.filter(item =>
           item.setHours(0) <= this.fechaCaducidad.setHours(0)).length
-      let count = isSubstraction ? -1: 1
+      let count = isSubtraction ? -1: 1
 
       /* OPERACION DE SELECCION, RESTA DE CONTADORES*/
       if(count < 0) {
@@ -507,12 +507,14 @@ export default {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
             this.fetchVacationRequests()
             this.fetchUserVacationData()
+            this.fetchVacationCalendar()
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             this.fetchVacationRequests()
             this.fetchUserVacationData()
+            this.fetchVacationCalendar()
           })
     },
     cancelVacationRequestDialog (item) {
