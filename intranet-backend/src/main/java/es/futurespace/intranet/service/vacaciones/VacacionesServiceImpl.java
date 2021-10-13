@@ -134,8 +134,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws MessagingException: Error al enviar correos
      */
     @Override
-    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
-    isolation = Isolation.SERIALIZABLE)
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
     public List<VcSolicitudesVacaciones> saveUserVacationRequests(List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -787,11 +786,11 @@ public class VacacionesServiceImpl implements VacacionesService {
      *  - Todas las fechas deben ser como mucho 10 dias laborales anteriores a la fecha actual
      *  - Todas las fechas deben ser solo jornada
      *  -
-     * @param diasSolicitados
-     * @param empleadoSolicitante
-     * @param calendariosVacaciones
-     * @param userLoggedIn
-     * @throws IntranetException
+     * @param diasSolicitados List<Date> lista de fechas que se desean pedir como vacaciones en formato sql Date
+     * @param empleadoSolicitante Empleado que desea tener los diasSolicitados como vacaciones
+     * @param calendariosVacaciones Datos del calendario correspondientes a las vacaciones
+     * @param userLoggedIn Usuario que realiza la operación
+     * @throws IntranetException Si no cumple con las validaciones
      */
     private void validateDatesRequested(List<Date> diasSolicitados, EmEmpleados empleadoSolicitante, CaCalendariosVacaciones calendariosVacaciones,
                                          String userLoggedIn) throws IntranetException {
@@ -809,7 +808,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
 
             CaCalendarios calendarItem = calendarioService.getCalendarByDate(fechaSolicitada, empleadoSolicitante.getIdOficina());
-            if(calendarItem == null || calendarItem.getTipoDia() != null){
+            if(calendarItem == null || calendarItem.getIdTipoDia() != null){
                 log.error("[{}] Date requested must be workdays only: dateRequested {}. Throwing {}",
                         userLoggedIn, fechaSolicitada.toLocalDate(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NOT_A_WORKDAY);
