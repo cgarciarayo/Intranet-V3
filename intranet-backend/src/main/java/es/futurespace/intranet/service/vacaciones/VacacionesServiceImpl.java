@@ -196,7 +196,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     /**
      * Cancela una solicitud de vacaciones dada por su idSolicitudVacaciones
-     * @param idSolicitudVacaciones identificador unico de la solicitud de vacaciones
+     * @param idSolicitudVacaciones identificador único de la solicitud de vacaciones
      * @param userUidCia idCia del usuario que cancela las vacaciones
      * @return VcSolicitudesVacaciones objeto solicitud de vacaciones borrado
      * @throws IntranetException: Fallo de las validaciones
@@ -626,6 +626,18 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    /**
+     * Metodo que genera una lista de solicitudes vacaciones a partir de lo dias solicitados.
+     * Se tiene en cuenta la fecha de caducidad, los datos del calendario asociado al empleado
+     * @param diasSolicitados List<Date> lista de fechas solicitadas
+     * @param empleadoSolicitante Empleado al cual le corresponden las vacaciones
+     * @param calendariosVacaciones CaCalendariosVacaciones correspondiente a los datos de vacaciones del calendario
+     * @param proyectosEmpleadoList List<PrProyectos> lista de proyectos en los que el empleado se encuentra actualmente
+     * @param userLoggedIn Nombre de usuario de quien invoca el método
+     * @param userUidCia IdCia del usuario que invoca el método
+     * @return List<VcSolicitudesVacaciones> lista de solicitudes de vacaciones generada
+     * @throws IntranetException Si falla alguna validación
+     */
     private List<VcSolicitudesVacaciones> generateVacationRequest(List<Date> diasSolicitados, EmEmpleados empleadoSolicitante,
                                                                   CaCalendariosVacaciones calendariosVacaciones, List<PrProyectos> proyectosEmpleadoList,
                                                                   String userLoggedIn, Integer userUidCia) throws IntranetException {
@@ -696,6 +708,12 @@ public class VacacionesServiceImpl implements VacacionesService {
         return result;
     }
 
+    /**
+     * Dada la fecha de fin de la solicitud, devuelve el estado en el que dicha solicitud debe guardarse
+     * @param fechaFinSolicitud fecha fin de la solicitud
+     * @param isEmployeeInProject Flag que indica si el empleado esta en algun proyecto
+     * @return EstadoVacacionesEnum correspondiente a la solicitud a guardar
+     */
     private EstadoVacacionesEnum calculateVacationRequestState(@NonNull Date fechaFinSolicitud, boolean isEmployeeInProject){
         EstadoVacacionesEnum result;
         LocalDate today = LocalDate.now();
