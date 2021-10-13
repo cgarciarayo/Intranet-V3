@@ -42,14 +42,13 @@ public enum ErroresEnum {
     INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
 
     //Modulo Vacaciones (1200 - 1299)
-    RANGE_PERIOT_NULL("1200","Vacations period requeried is null or empty"),
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
-    VACATION_DAYS_DATES_MISMATCH("1203", "The difference between resquested vacation dates and used vacation days does not match"),
+    VACATION_DAYS_DATES_MISMATCH("1203", "The difference between requested vacation dates and used vacation days does not match"),
     NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
     INVALID_VACATION_STATE("1205","The vacation state is invalid or do not exist"),
     NOT_A_WORKDAY("1206", "All the vacation days requested must be workdays"),
-    ALREADY_REQUESTED_DATE("1206", "TODO"),
-    VACATION_CALENDAR_NOT_FOUND("1206", "TODO"),
+    ALREADY_REQUESTED_DATE("1206", "Date requested is already in a vacation request"),
+    VACATION_CALENDAR_NOT_FOUND("1206", "Vacation calendar associated not found"),
 
     //Modulo Proyectos (1300 - 1399)
     INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
