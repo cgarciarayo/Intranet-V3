@@ -826,7 +826,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
 
             CaCalendarios calendarItem = calendarioService.getCalendarByDate(fechaSolicitada, empleadoSolicitante.getIdOficina());
-            if(calendarItem == null || calendarItem.getIdTipoDia() != null){
+            if(calendarItem != null && calendarItem.getIdTipoDia() != null){
                 log.error("[{}] Date requested must be workdays only: dateRequested {}. Throwing {}",
                         userLoggedIn, fechaSolicitada.toLocalDate(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NOT_A_WORKDAY);
