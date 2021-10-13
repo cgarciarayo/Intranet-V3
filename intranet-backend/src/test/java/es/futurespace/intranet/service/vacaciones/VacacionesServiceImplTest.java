@@ -560,7 +560,159 @@ public class VacacionesServiceImplTest {
         Assert.assertEquals(solicitudesList, result);
     }
 
+    @Test
+    public void givenInvalidEmployeeWhenCreateVacationRequestThenThrowException(){
+        List<Date> fechasSolicitud = new ArrayList<>();
 
+        // WHEN
+        Exception exception = null;
+
+        try {
+            when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(null);
+            vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenPastDateMoreThan10DaysWhenCreateVacationRequestThenThrowException(){
+        List<Date> dates = new ArrayList<>(Collections.nCopies(11, Date.valueOf(LocalDate.now().minusDays(11))));
+
+        // WHEN
+        Exception exception = null;
+
+        try {
+            when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
+            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
+            when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
+            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(dates);
+
+            vacacionesService.saveUserVacationRequests(dates, empleadoTest.getIdCiaEmpleado());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenNotAWorkdayDateWhenCreateVacationRequestThenThrowException(){
+        List<Date> dates = new ArrayList<>(Collections.nCopies(11, Date.valueOf(LocalDate.now().minusDays(11))));
+
+        CaCalendarios diaCalendario = new CaCalendarios();
+        diaCalendario.setIdTipoDia(1);
+
+        // WHEN
+        Exception exception = null;
+
+        try {
+            when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
+            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
+            when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
+            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(diaCalendario);
+
+            vacacionesService.saveUserVacationRequests(dates, empleadoTest.getIdCiaEmpleado());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenAlreadyRequestedDatesWhenCreateVacationRequestThenThrowException(){
+        List<Date> fechasSolicitud = new ArrayList<>();
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(0)));
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(1)));
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(2)));
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(3)));
+
+        List<VcSolicitudesVacaciones> solicitudesList = new ArrayList<>();
+        VcSolicitudesVacaciones solicitudA = new VcSolicitudesVacaciones();
+        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
+        solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
+        solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(4).get(0)));
+        solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(4).get(3)));
+        solicitudA.setDiasPasadoConsumidos(4);
+        solicitudA.setDiasPresenteConsumidos(0);
+        solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
+
+        solicitudesList.add(solicitudA);
+
+        // WHEN
+        Exception exception = null;
+
+        try {
+            when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
+            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
+            when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesList);
+            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+
+            vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenTooMuchDaysWhenCreateVacationRequestThenThrowException(){
+        List<Date> fechasSolicitud = new ArrayList<>();
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(0)));
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(1)));
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(2)));
+        fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(4).get(3)));
+
+        empleadoTest.setDiasVacacionesPasado(0);
+        empleadoTest.setDiasVacacionesPresente(0);
+
+        // WHEN
+        Exception exception = null;
+
+        try {
+            when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
+            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
+            when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
+            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+
+            vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
 
     @Test
     public void givenValidIdWhenCancelVacationRequestThenOK() {
