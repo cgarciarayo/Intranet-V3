@@ -41,20 +41,20 @@ La vista de seleccion de dias de vacaciones consta de 2 botones:
 
 | Attribute | Description | Type | Accepted Values | Default |
 | ---------:| :-----------| ----:| ---------------:| -------:| 
-| showCalendar | Atributo que indica si se debe mostrar la vista del calendario selector de dias | Boolean | True/False | False |
-| loadingData | Atributo que indica si se debe mostrar aros de carga en las diversas zonas de la vista, Esta activo durante la carga de datos | Boolean | True/False | True |
+| isCalendarLoaded | Atributo que indica si se debe mostrar la vista del calendario selector de dias | Boolean | True/False | False |
+| isVacationRequestListLoaded | Atributo que indica si se debe mostrar aros de carga en las diversas zonas de la vista, Esta activo durante la carga de datos | Boolean | True/False | True |
 | vacationRequestsList | Lista en la que se almacenan las solicitudes de vacaciones que tiene registradas el usuario | Array | ANY | [] |
+| calendarItemsList | Lista que almacena los dias del calendario de la empresa, como dias future o festivos | Array | ANY | [] |
+| selectedDatesList | Lista en la que se almacenan temporalmente los dias seleccionados por el usuario | Array | Date | [] |
 | dataSourceCalendar | Lista requerida por el selector de dias del calendario en la que se almacenan los dias a mostrar en el mismo | Array | ANY | [] |
-| selectedDays | Lista en la que se almacenan temporalmente los dias seleccionados por el usuario | Array | Date | [] |
-| expirationDate | Fecha de caducidad de las vacaciones obtenida del calendario de la oficina del usuario | Date | Date | Null |
-| expirationPastDays | Indicador de caducidad de los dias de vacaciones, si es True los dias caducan en la fecha de caducidad, si es False no caducan | Boolean | True/False | True |
-| pastVacationDays | Contador de dias de vacaciones disponibles del año anterior | Integer | Value > 0 | -1 |
-| presentVacationDays | Contador de dias de vacaciones disponibles del año en curso | Integer | Value > 0 | -1 |
-| totalPastVacationDays | Atributo que almacena los dias de vacaciones disponibles del año anterior antes de solicitar vacaciones | Integer | Value > 0 | -1 |
-| totalPresentVacationDays | Atributo que almacena los dias de vacaciones disponibles del año en curso antes de solicitar vacaciones | Integer | Value > 0 | -1 |
-| totalVacationDays | Atributo que almacena todos los dias de vacaciones disponibles para gastar este año | Integer | Value > 0 | -1 |
-| vacationRequestItem | Objeto solictudVacaciones que almacena modela la solicitud de vacaciones trabajada en el back | Object | {Intger, Integer, Integer, Date, Date, Integer, Integer, String} | {idSolicitudVacaciones: -1, idCiaEmpleado: null, idEstadoVacaciones: null, fechaInicio: null, fechaFin: null, diasPasadoConsumidos: null, diasPresenteConsumidos: null, descripcion: null } |
-| vacationRequestItem | Objeto auxiliar para restablecer vacationRequestItem a su estado por defecto | Object | | {idSolicitudVacaciones: -1, idCiaEmpleado: null, idEstadoVacaciones: null, fechaInicio: null, fechaFin: null, diasPasadoConsumidos: null, diasPresenteConsumidos: null, descripcion: null } |
+| fechaCaducidad | Fecha de caducidad de las vacaciones obtenida del calendario de la oficina del usuario | Date | Date | Null |
+| diasVacacionesPasado | Contador de dias de vacaciones disponibles del año anterior | Integer | Value > 0 | -1 |
+| diasVacacionesPasadoTotal | Atributo que almacena los dias de vacaciones disponibles del año anterior antes de solicitar vacaciones | Integer | Value > 0 | -1 |
+| diasVacacionesPasadoCaducan | Indicador de caducidad de los dias de vacaciones, si es True los dias caducan en la fecha de caducidad, si es False no caducan | Boolean | True/False | True |
+| diasVacacionesPresente | Contador de dias de vacaciones disponibles del año en curso | Integer | Value > 0 | -1 |
+| diasVacacionesPresenteTotal | Atributo que almacena los dias de vacaciones disponibles del año en curso antes de solicitar vacaciones | Integer | Value > 0 | -1 |
+| diasVacacionesTotal | Atributo que almacena todos los dias de vacaciones disponibles para gastar este año | Integer | Value > 0 | -1 |
+| estadosVacaciones | Objeto diccionario que almacena los distintos estados que puede tener una solicitud de vacaciones | Object |  |  |
 | search | Elemento que modela el contenido del buscador de la vista | String | ANY | '' |
 | footerProps | Elemento que contiene las propiedades del footer de la tabla | Object | | {} |
 | headers | Elemento que modela los datos que se muestran en la tabla | Array | | [] |
@@ -65,19 +65,17 @@ La vista de seleccion de dias de vacaciones consta de 2 botones:
 | Method Name | Description | Parameters |
 | ----------:| :------------| ---------:|
 | clickDay | Se ejecuta cada vez que se selecciona un dia del calendario. Selecciona/Deselecciona y llama al resto de metodos para actualizar las variables | **event**: evento enviado por el componente del calendario al clicar en un dia |
-| validateCounterUpdate | Devuelve True si se han actualizado los contadores correctamente; False si no se han actualizado | **date**: fecha seleccionada/deseleccionada; **count**: indica si se quiere sumar or restar los contadores [-1,+1] |
-| validateSelectedDay | Devuelve True si el dia es elegible para ser solicitado como vacaciones; False en caso contrario | **events**: lista de los tipos de dias de una fecha especifica del calendario; **date**: fecha especifica selecciondada/deseleccionada por el usuario|
-| generateVacationRequests | Genera y devuelve la lista de solicitudes de vacaciones para mandarlas al back; Devuelve undefined si algo falla | **daysRequested**: lista de fechas tipo Date seleccionadas por el usuario; **consumedPastDays**: dias del año anterior consumidos durante la seleccion de fechas; **consumedPresentDays**: dias del año en curso consumidos durante la seleccion de fechas |
+| updateCounters | Devuelve True si se han actualizado los contadores correctamente; False si no se han actualizado | **selectedDate**: fecha seleccionada/deseleccionada; **isSubtraction**: indica si se quiere sumar or restar los contadores [True, False] |
 | cancelCalendarSelection | Limpia los dias seleccionados por el usuario y retorna a la pantalla principal de solicitud de vacaciones. Se ejecuta al pulsar el boton de "cancelar" en la pantalla de selecciond de dias del calendario  | |
 | saveVacationRequests | Realiza llamada Axios al back para guardar las solicitudes de vacaciones generadas | |
 | cancelVacationRequest | Realiza llamada Axios al back para cancelar la solicitud seleccionada | |
-| getVacationRequests | Realiza llamada Axios al back para obtener la lista de solicitudes de vacaciones que tiene el usuario | |
-| getVacationData | Realiza llamada Axios al back para obtener datos adicionales de las vacaciones (contadores, caducidad)  | |
-| getVacationCalendar | Realiza llamada Axios al back para obtener los datos del calendario relevantes al usurio | |
-| setVacationCalendar | Inicializa dataSourceCalendar con los datos obtenidos del calendario de oficina y las solicitudes del usuario para que se muestren por pantalla | **calendario**: calendario de oficina; **solicitudesVacaciones**: lista de solicitudes de vacaciones del usuario  |
+| cancelVacationRequestDialog | Muestra dialogo de confirmacion para la cancelacion de una solicitud de vacaciones | **item**: solicitud de vacaciones a cancelar|
+| loadVacationCalendar | Inicializa dataSourceCalendar con los datos obtenidos del calendario de oficina y las solicitudes del usuario para que se muestren por pantalla |  |
+| fetchVacationRequests | Realiza llamada Axios al back para obtener la lista de solicitudes de vacaciones que tiene el usuario | |
+| fetchUserVacationData | Realiza llamada Axios al back para obtener datos adicionales de las vacaciones (contadores, caducidad)  | |
+| fetchVacationCalendar | Realiza llamada Axios al back para obtener los datos del calendario relevantes al usurio | |
 | customDayRenderer | Metodo para mostrar los dias del calendario con un formato especifico. Metodo utilizado por el componente externo del calendario | |
 | statusColorRenderer | Metodo para mostrar los estados de las solicitudes de vacaciones con un formato especifico | **status**: objeto de tipo estadoVacaciones |
-| deleteItem | Metodo que elimina una entrada de la tabla | **item**: elemento a eliminar |
 
 
 ## Computed
