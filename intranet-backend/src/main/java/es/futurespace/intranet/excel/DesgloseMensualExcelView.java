@@ -3,6 +3,7 @@ package es.futurespace.intranet.excel;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import javafx.util.Pair;
 import org.apache.poi.ss.usermodel.*;
+import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
 
 import javax.servlet.http.HttpServletRequest;
@@ -10,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
+@Component
 public class DesgloseMensualExcelView extends AbstractXlsView {
 
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
@@ -33,7 +35,7 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
         Row headerRow = sheet.createRow(iRow);
 
         Cell cellFi = headerRow.createCell(0);
-        cellFi.setCellValue(cTotal[2]);
+        cellFi.setCellValue(cTotal[0]);
         cellFi.setCellStyle(headerCellStyle);
         headerRow.createCell(1).setCellValue(listaHorasTotales.get(0).getFechaInicio().toString());
 
@@ -42,7 +44,7 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
         headerRow = sheet.createRow(iRow);
 
         Cell cellFf = headerRow.createCell(0);
-        cellFf.setCellValue(cTotal[3]);
+        cellFf.setCellValue(cTotal[1]);
         cellFf.setCellStyle(headerCellStyle);
         headerRow.createCell(1).setCellValue(listaHorasTotales.get(0).getFechaFin().toString());
 

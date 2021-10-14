@@ -100,10 +100,28 @@
             <v-btn
                 class="px-3 ma-3"
                 right
+                :loading="loading"
                 @click="searchHorasTotales"
                 color="primary"
                 :disabled="!fechaFin || !fechaInicio"
             >{{$t('bSearch')}}</v-btn>
+
+            <v-tooltip top>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn
+                    class="px-3 ma-3"
+                    right
+                    :loading="loadingExcel"
+                    @click="confirmExport"
+                    v-bind="attrs"
+                    v-on="on"
+                    color="primary"
+                    :disabled="!fechaFin || !fechaInicio"
+                >{{$t('bExport')}}</v-btn>
+              </template>
+              <span>{{$t('ttExcelExport')}}</span>
+            </v-tooltip>
+
 
           </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
@@ -191,6 +209,7 @@ export default {
       },
 
       loading: false,
+      loadingExcel: false,
     }
   },
   methods: {
@@ -227,6 +246,44 @@ export default {
 
     openDialogEmpleados(){
       this.dialogEmpleadoSelector = true
+    },
+
+    confirmExport(){
+      if(this.selectedIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportHorasTotales()
+          }
+        })
+      }else{
+        this.exportHorasTotales()
+      }
+
+    },
+
+    /**
+     * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
+     * y que este devuelve la exportación a excel
+     */
+    exportHorasTotales(){
+      if(this.$refs.form.validate()) {
+        this.loadingExcel = true
+        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
+            .then((response) => {
+              this.loadingExcel = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'consultaHorasTotales.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.loadingExcel = false
+        })
+      }
     },
 
 

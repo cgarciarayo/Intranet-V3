@@ -16,14 +16,15 @@ import java.util.Map;
 @Component
 public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
 
-    private static final int DAY_FUTURE          = 0;
-    private static final int MARRIAGE            = 1;
-    private static final int PATERNITY_MATERNITY = 2;
-    private static final int MEDICAL_DISCHARGE   = 3;
-    private static final int COMPENSATION_DAYS   = 4;
-    private static final int REGULATORY_PERMITS  = 5;
-    private static final int DISEASE             = 6;
-    private static final int HOLIDAYS            = 7;
+    private static final int DAY_FUTURE             = 0;
+    private static final int DAY_FESTIVE            = 1;
+    private static final int MARRIAGE               = 2;
+    private static final int PATERNITY_MATERNITY    = 3;
+    private static final int MEDICAL_DISCHARGE      = 4;
+    private static final int COMPENSATION_DAYS      = 5;
+    private static final int REGULATORY_PERMITS     = 6;
+    private static final int DISEASE                = 7;
+    private static final int HOLIDAYS               = 8;
     
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
@@ -39,8 +40,6 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
         headerFont.setColor(IndexedColors.BLUE.getIndex());
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
-
-
 
         List<AcFichajesHorasTotalesDTO> listaHorasTotales = (List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
 
@@ -114,106 +113,117 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
             iRow++;
             row = sheet.createRow(iRow);
             iRow++;
-            // Cabecera horas dia
-            for (int col = 0; col < cDia.length; col++) {
-                Cell cellD = row.createCell(col);
-                cellD.setCellValue(cDia[col]);
-                cellD.setCellStyle(headerCellStyle);
-            }
-            // Contenido horas dia
-            for(Pair<AcFichajesHorasTotales, Integer> horasDia : horasTotalesEmpleado.getTiempoDia()){
-                row = sheet.createRow(iRow);
-                iRow++;
-                int imputacion = horasDia.getValue();
-                String celdaImputacion;
-                row.createCell(0).setCellValue(horasDia.getKey().getFechaJornada().toString());
-                row.createCell(1).setCellValue(horasDia.getKey().getEstado());
-                row.createCell(2).setCellValue(calculateHyM(horasDia.getKey().getTiempoTotal()));
-                Cell fechaDia = row.createCell(3);
-                CellStyle dayCellStyle;
-                Font imputFont;
+            if(horasTotalesEmpleado.getTiempoDia() != null){
+                // Cabecera horas dia
+                for (int col = 0; col < cDia.length; col++) {
+                    Cell cellD = row.createCell(col);
+                    cellD.setCellValue(cDia[col]);
+                    cellD.setCellStyle(headerCellStyle);
+                }
+                // Contenido horas dia
+                for(Pair<AcFichajesHorasTotales, Integer> horasDia : horasTotalesEmpleado.getTiempoDia()){
+                    row = sheet.createRow(iRow);
+                    iRow++;
+                    int imputacion = horasDia.getValue();
+                    String celdaImputacion;
+                    row.createCell(0).setCellValue(formatter.format(horasDia.getKey().getFechaJornada()));
+                    row.createCell(1).setCellValue(horasDia.getKey().getEstado());
+                    row.createCell(2).setCellValue(calculateHyM(horasDia.getKey().getTiempoTotal()));
+                    Cell fechaDia = row.createCell(3);
+                    CellStyle dayCellStyle;
+                    Font imputFont;
 
-                switch (imputacion) {
-                    case DAY_FUTURE:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.YELLOW.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Día future/festivo";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
-                    case MARRIAGE:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.LIGHT_ORANGE.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Matrimonio";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
-                    case PATERNITY_MATERNITY:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.PINK.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Paternidad/Maternidad";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
-                    case MEDICAL_DISCHARGE:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.RED.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Baja médica";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
-                    case COMPENSATION_DAYS:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.BRIGHT_GREEN.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Día de compensación";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
-                    case REGULATORY_PERMITS:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.TURQUOISE.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Permisos reglamentarios";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
-                    case DISEASE:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.ROSE.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Enfermedad";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
-                    case HOLIDAYS:
-                        dayCellStyle = workbook.createCellStyle();
-                        imputFont = workbook.createFont();
-                        imputFont.setColor(IndexedColors.LIGHT_BLUE.getIndex());
-                        dayCellStyle.setFont(imputFont);
-                        celdaImputacion = "Vacaciones";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
+                    switch (imputacion) {
+                        case DAY_FUTURE:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.SKY_BLUE.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Día future";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case DAY_FESTIVE:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.CORAL.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Día festivo";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case MARRIAGE:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.LIGHT_ORANGE.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Matrimonio";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case PATERNITY_MATERNITY:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.PINK.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Paternidad/Maternidad";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case MEDICAL_DISCHARGE:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.RED.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Baja médica";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case COMPENSATION_DAYS:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.BRIGHT_GREEN.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Día de compensación";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case REGULATORY_PERMITS:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.YELLOW.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Permisos reglamentarios";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case DISEASE:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.ROSE.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Enfermedad";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                        case HOLIDAYS:
+                            dayCellStyle = workbook.createCellStyle();
+                            imputFont = workbook.createFont();
+                            imputFont.setColor(IndexedColors.LIGHT_BLUE.getIndex());
+                            dayCellStyle.setFont(imputFont);
+                            celdaImputacion = "Vacaciones";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
 
-                    default:
-                        dayCellStyle = workbook.createCellStyle();
-                        dayCellStyle.setFillPattern(FillPatternType.NO_FILL);
-                        celdaImputacion = "";
-                        fechaDia.setCellValue(celdaImputacion);
-                        fechaDia.setCellStyle(dayCellStyle);
-                        break;
+                        default:
+                            dayCellStyle = workbook.createCellStyle();
+                            dayCellStyle.setFillPattern(FillPatternType.NO_FILL);
+                            celdaImputacion = "";
+                            fechaDia.setCellValue(celdaImputacion);
+                            fechaDia.setCellStyle(dayCellStyle);
+                            break;
+                    }
                 }
             }
         }

@@ -113,6 +113,7 @@
             <v-btn
                 class="px-3 ma-3"
                 right
+                :loading="loading"
                 @click="searchHorasTotales"
                 color="primary"
                 :disabled="selectedIds.length === 0 || selectedIds.length > 10 || !fechaFin || !fechaInicio"
@@ -165,44 +166,6 @@
                   v-for="items in empleadosFichajesMap"
                   :key="items.idCiaEmpleado"
               >
-                <!-- Leyendas de días del calendario-->
-                <v-row>
-                  <v-col class="text-left pr-0" >
-                    <span style="background-color:#F8FB01; padding-left:19px; margin-left:5px"></span>
-                    {{ $t('lDayFestive')+'/'+$t('lDayFuture') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#FBA001; padding-left:19px; margin-left:5px"></span>
-                    {{  $t('lMarriage') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#ED01FB; padding-left:19px; margin-left:5px"></span>
-                    {{  $t('lPaternityMaternity') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#FB0101;  padding-left:19px; margin-left:5px"></span>
-                    {{ $t('lMedicalDischarge') }}
-                  </v-col>
-                </v-row>
-                <v-row>
-                  <v-col  class="text-left pr-0">
-                    <span style="background-color:#72E733; padding-left:19px; margin-left:5px"></span>
-                    {{ $t('lCompensationDays') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#4AFEF7; padding-left:19px; margin-left:5px" ></span>
-                    {{ $t('lRegulatoryPermits') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#FF96E2; padding-left:19px; margin-left:5px" ></span>
-                    {{ $t('lDisease') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#0064CB; padding-left:19px; margin-left:5px" ></span>
-                    {{  $t('tHolidays') }}
-                  </v-col>
-                </v-row>
-
                 <!-- Horas totales -->
                 <v-card
                   elevation="0">
@@ -244,7 +207,6 @@
                           new Date(Date.parse(item.key.fechaJornada)).toLocaleDateString()
                         }}
                       </template>
-                      <!--                  Todo poner tooltip en cada item de estado explicando qué es-->
                       <template v-slot:[`item.key.estado`]="{item}">
                         <v-tooltip top>
                           <template v-slot:activator="{ on, attrs }">
@@ -299,13 +261,14 @@ import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.se
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 const DAY_FUTURE          = 0
-const MARRIAGE            = 1
-const PATERNITY_MATERNITY = 2
-const MEDICAL_DISCHARGE   = 3
-const COMPENSATION_DAYS   = 4
-const REGULATORY_PERMITS  = 5
-const DISEASE             = 6
-const HOLIDAYS            = 7
+const DAY_FESTIVE         = 1
+const MARRIAGE            = 2
+const PATERNITY_MATERNITY = 3
+const MEDICAL_DISCHARGE   = 4
+const COMPENSATION_DAYS   = 5
+const REGULATORY_PERMITS  = 6
+const DISEASE             = 7
+const HOLIDAYS            = 8
 
 const VALIDO        = 'Válido'
 const NO_VALIDO     = 'No válido'
@@ -470,7 +433,7 @@ export default {
     exportHorasTotales(){
       if(this.$refs.form.validate()) {
         this.loadingExcel = true
-        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin)
+        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.loadingExcel = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -512,12 +475,13 @@ export default {
     setColorImputacion(item) {
 
       switch (item.value) {
-        case DAY_FUTURE: return '#F8FB01';
+        case DAY_FUTURE: return '#5DADE2';
+        case DAY_FESTIVE: return '#D98880';
         case MARRIAGE: return '#FBA001'
         case PATERNITY_MATERNITY: return '#ED01FB'
         case MEDICAL_DISCHARGE: return '#FB0101'
         case COMPENSATION_DAYS: return '#72E733'
-        case REGULATORY_PERMITS: return '#4AFEF7'
+        case REGULATORY_PERMITS: return '#F8FB01'
         case DISEASE: return '#FF96E2'
         case HOLIDAYS: return '#0064CB'
         default: return '#FFFFFF'
@@ -526,16 +490,17 @@ export default {
 
     setDescripcionEstado(estado){
       switch(estado){
-        case VALIDO: return "El fichaje se realizó correctamente";
-        case NO_VALIDO: return "El empleado realizó dos registros de entrada o salida de distinta procedencia";
-        case INCONGRUENTE: return "El empleado dejó la sesión conectada durante todo el día";
-        default: return "El fichaje se realizó correctamente";
+        case VALIDO: return this.$t('lValidSigning')
+        case NO_VALIDO: return this.$t('lInvalidSigning')
+        case INCONGRUENTE: return this.$t('lIncongrousSigning')
+        default: return "No existe información sobre el estado de este registro"
       }
     },
 
     setDescripcionImputacion(imputacion){
       switch (imputacion) {
-        case DAY_FUTURE: return this.$t('lDayFestive')+'/'+ this.$t('lDayFuture');
+        case DAY_FUTURE: return this.$t('lDayFuture')
+        case DAY_FESTIVE: return this.$t('lDayFestive')
         case MARRIAGE: return this.$t('lMarriage')
         case PATERNITY_MATERNITY: return this.$t('lPaternityMaternity')
         case MEDICAL_DISCHARGE: return this.$t('lMedicalDischarge')
