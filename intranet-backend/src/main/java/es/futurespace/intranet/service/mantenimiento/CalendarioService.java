@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVaca
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.lang.NonNull;
 
+import java.sql.Date;
 import java.util.List;
 
 public interface CalendarioService {
@@ -30,4 +31,6 @@ public interface CalendarioService {
     List<CaCalendarios> deleteCalendar(@NonNull List<CaCalendarios> calendariosList) throws IntranetException;
     // Devuelve la fecha de caducidad de dias de vacaciones que esta activa ahora
     java.sql.Date getActiveExpirationDate();
+    // Devuelve el bojeto calendario asociado a la fecha de entrada
+    CaCalendarios getCalendarByDate(@NonNull Date fecha, Integer idOficina);
 }

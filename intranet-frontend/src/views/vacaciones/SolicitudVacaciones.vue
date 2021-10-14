@@ -9,7 +9,7 @@
           <v-col cols="9">
 
             <!-- Card del listado de solicitud de vacaciones -->
-            <v-card v-show="!showCalendar" tile>
+            <v-card v-show="!isCalendarLoaded" tile>
               <v-card-title style="font-size:3ex">
                 <v-container fluid>
                   <v-row>
@@ -19,9 +19,8 @@
                     <v-btn
                         right
                         color="primary"
-                        @click="getVacationCalendar"
+                        @click="loadVacationCalendar"
                     >
-                      <v-icon medium>mdi-plus</v-icon>
                       <span>{{ $t('bRequest') }}</span>
                     </v-btn>
                   </v-row>
@@ -44,7 +43,7 @@
                     :headers="headers"
                     :items="vacationRequestsList"
                     :search="search"
-                    :loading="loadingData"
+                    :loading="!isVacationRequestListLoaded"
                     :loading-text="$t('lLoading')"
                     sort-by="fechaAlta"
                     :footer-props="footerProps"
@@ -58,7 +57,7 @@
                             class="mr-2"
                             v-bind="attrs"
                             v-on="on"
-                            @click="deleteItem(item)"
+                            @click="cancelVacationRequestDialog(item)"
                             :disabled="item.estadoVacaciones.estado !== 'Pendiente' &&
                                         item.estadoVacaciones.estado !== 'Validada'"
                         >
@@ -94,7 +93,7 @@
                       <span>
                         {{item.estadoVacaciones.descripcion}}
                         <br>
-                        {{item.listaPLFaltaValidar}}
+                        {{item.validadoresRestantesString}}
                       </span>
                     </v-tooltip>
                   </template>
@@ -103,7 +102,7 @@
             </v-card>
 
             <!-- Card de calendario para solicitar los días de vacaciones -->
-            <v-card v-show="showCalendar" tile>
+            <v-card v-show="isCalendarLoaded" tile>
               <v-card-title class="justify-center">
                     <span style="color: black; font-size:3ex" class="ma-4">
                       {{ $t('lTypeOfDay')}}
@@ -129,7 +128,7 @@
                   </v-col>
                   <v-col class="text-center pl-0 pr-0" align-self="end">
                     {{ $t('lExpiration') }}
-                    <span style="background-color:#546E7A; padding-left:19px; margin-left:5px" ></span>
+                    <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
                   </v-col>
                 </v-row>
               </v-card-subtitle>
@@ -137,15 +136,13 @@
                 <v-row>
                   <v-col class="ma-5 mt-0">
                       <Calendar
-                          style="height: 800px"
                           :data-source="dataSourceCalendar"
                           :language="$i18n.locale"
-                          :min-date="new Date(new Date().getFullYear()-1,0,1)"
-                          :max-date="new Date(new Date().getFullYear()+1,11,31)"
+                          :min-date="new Date(new Date().getFullYear(),0,1)"
+                          :max-date="new Date(new Date().getFullYear(),11,31)"
                           :disabled-week-days="[0,6]"
                           render-style="custom"
-                          :custom-data-source-renderer="customDayRenderer"
-                          :enable-context-menu="true"
+                          :custom-day-renderer="customDayRenderer"
                           @click-day="clickDay"
                       >
                       </Calendar>
@@ -185,18 +182,18 @@
                 <template v-slot:activator="{ on, attrs }">
                   <v-card-text
                       style="color:black"
-                      v-show="totalVacationDays>=0 && totalVacationDays>=(presentVacationDays + pastVacationDays)"
+                      v-show="diasVacacionesTotal>=0 && diasVacacionesTotal>=(diasVacacionesPresente + diasVacacionesPasado)"
                       v-bind="attrs"
                       v-on="on"
                   >
-                    <span style="font-size:10ex">{{ totalVacationDays - (presentVacationDays + pastVacationDays) }}</span>
-                    <span style="font-size:5ex; color:gray">/{{ totalVacationDays }}</span>
+                    <span style="font-size:10ex">{{ diasVacacionesTotal - (diasVacacionesPresente + diasVacacionesPasado) }}</span>
+                    <span style="font-size:5ex; color:gray">/{{ diasVacacionesTotal }}</span>
                   </v-card-text>
                 </template>
                 <span>{{ $t('lVacationDaysExplanation') }}</span>
               </v-tooltip>
               <v-progress-circular
-                  v-show="totalVacationDays<0 || totalVacationDays<(presentVacationDays + pastVacationDays)"
+                  v-show="diasVacacionesTotal<0 || diasVacacionesTotal<(diasVacacionesPresente + diasVacacionesPasado)"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -208,11 +205,11 @@
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays')  + ' ' + (new Date().getFullYear()-1)}}</span>
               </v-card-title>
-              <v-card-text style="color:black" v-show="totalVacationDays>=0">
-                <span style="font-size:10ex">{{ pastVacationDays }}</span>
+              <v-card-text style="color:black" v-show="diasVacacionesTotal>=0">
+                <span style="font-size:10ex">{{ diasVacacionesPasado }}</span>
               </v-card-text>
               <v-progress-circular
-                  v-show="pastVacationDays<0"
+                  v-show="diasVacacionesPasado<0"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -224,11 +221,11 @@
               <v-card-title style="font-size:3ex" class="justify-center ma-3">
                 <span>{{ $t('lPendingDays') + ' ' + (new Date().getFullYear())}}</span>
               </v-card-title>
-              <v-card-text style="color:black" v-show="totalVacationDays>=0">
-                <span style="font-size:10ex">{{ presentVacationDays }}</span>
+              <v-card-text style="color:black" v-show="diasVacacionesTotal>=0">
+                <span style="font-size:10ex">{{ diasVacacionesPresente }}</span>
               </v-card-text>
               <v-progress-circular
-                  v-show="presentVacationDays<0"
+                  v-show="diasVacacionesPresente<0"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -247,29 +244,29 @@
 <script>
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
+import { empleadosService } from '@/services/mantenimiento/empleados.service'
+
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 /* Constantes de calendario */
-const EXPIRATION = "Caducidad"
-const FUTURE = "Future"
-const HOLIDAY = "Festivo"
-const SELECTED = "Seleccionado"
-const VALIDATED_ENJOYED = "Validado_Disfrutado"
-const WORKDAY = "Jornada"
-
-/* Constantes estado solicitud */
-const REJECTED = "Rechazada"
-const VALIDATED = "Validada"
-const ENJOYED = "Disfrutada"
-const CANCELLED = "Cancelada"
-const EJOYED_PENDING = "Disfrutada/Pendiente"
+const DIA_CADUCIDAD = "Caducidad"
+const DIA_FUTURE = "Dia Future"
+const DIA_FESTIVO = "Dia Festivo"
+const DIA_SELECCIONADO = "Seleccionado"
 
 /* Constantes comunes */
-const PENDING = "Pendiente"
 const PAST = "Pasado"
 const PRESENT = "Presnte"
+const DAY_SELECTED = "Seleccionado"
+
+const ESTADO_PENDIENTE = "Pendiente"
+const ESTADO_RECHAZADA = "Rechazada"
+const ESTADO_VALIDADA = "Validada"
+const ESTADO_CANCELADA = "Cancelada"
+const ESTADO_DISFRUTADA = "Disfrutada"
+const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   components: {
@@ -277,37 +274,80 @@ export default {
   },
   data () {
     return {
-      showCalendar: false,
-      loadingData: true,
+      isCalendarLoaded: false,
+      isVacationRequestListLoaded: false,
       vacationRequestsList: [],
+      calendarItemsList: [],
+      selectedDatesList: [],
       dataSourceCalendar: [],
-      selectedDays: [],
-      expirationDate: null,
-      expirationPastDays: true,
-      pastVacationDays: -1,
-      presentVacationDays: -1,
-      totalPastVacationDays: -1,
-      totalPresentVacationDays: -1,
-      totalVacationDays: -1,
-      vacationRequestItem: {
-        idSolicitudVacaciones: -1,
-        idCiaEmpleado: null,
-        idEstadoVacaciones: null,
-        fechaInicio: null,
-        fechaFin: null,
-        diasPasadoConsumidos: null,
-        diasPresenteConsumidos: null,
-        descripcion: null,
-      },
-      vacationRequestItemDefault: {
-        idSolicitudVacaciones: -1,
-        idCiaEmpleado: null,
-        idEstadoVacaciones: null,
-        fechaInicio: null,
-        fechaFin: null,
-        diasPasadoConsumidos: null,
-        diasPresenteConsumidos: null,
-        descripcion: null,
+      fechaCaducidad: null,
+      diasVacacionesPasado: -1,
+      diasVacacionesPasadoTotal: -1,
+      diasVacacionesPasadoCaducan: true,
+      diasVacacionesPresente: -1,
+      diasVacacionesPresenteTotal: -1,
+      diasVacacionesTotal: -1,
+      estadosVacaciones:{
+        pendientePL:{
+          id: 10,
+          descripcion: "Pendiente Validacion Pl",
+          estado: ESTADO_PENDIENTE,
+          color: '#F4D03F'
+        },
+        pendienteManager:{
+          id: 11,
+          descripcion: "Pendiente Validacion Manager",
+          estado: ESTADO_PENDIENTE,
+          color: '#F4D03F'
+        },
+        pendienteRRHH:{
+          id: 12,
+          descripcion: "Pendiente Validacion RRHH",
+          estado: ESTADO_PENDIENTE,
+          color: '#F4D03F'
+        },
+        rechazadaPL:{
+          id: 13,
+          descripcion: "Rechazada por Pl",
+          estado: ESTADO_RECHAZADA,
+          color: 'red'
+        },
+        rechazadaManager:{
+          id: 14,
+          descripcion: "Rechazada por Manager",
+          estado: ESTADO_RECHAZADA,
+          color: 'red'
+        },
+        rechazadaRRHH:{
+          id: 15,
+          descripcion: "Rechazada por RRHH",
+          estado: ESTADO_RECHAZADA,
+          color: 'red'
+        },
+        validada:{
+          id: 16,
+          descripcion: "Validada",
+          estado: ESTADO_VALIDADA,
+          color: '#2ECC71'
+        },
+        cancelada:{
+          id: 17,
+          descripcion: "Cancelada por el usuario",
+          estado: ESTADO_CANCELADA,
+          color: '#E3DAF7'
+        },
+        disfrutada:{
+          id: 18,
+          descripcion: "Disfrutada",
+          estado: ESTADO_DISFRUTADA,
+          color: '#2ECC71'
+        },
+        disfrutadaPendiente:{
+          id: 19,
+          descripcion: "Disfrutada pendiente de validacion",
+          estado: ESTADO_DISFRUTADA_PENDIENTE,
+          color: '#A5CE53'
+        },
       },
       search: '',
       footerProps: {
@@ -326,67 +366,57 @@ export default {
   },
   methods: {
     clickDay(event){
-
-      let calendarDayEvents = event.events
-      let calendarDay = calendarDayEvents.find(item => item.name === SELECTED)
       let date = new Date(event.date)
+      let isDateSelected = this.selectedDatesList.find(item => item.setHours(0) === date.setHours(0)) !== undefined
+      let dataSourceItem = {
+        startDate: date,
+        endDate: date,
+        name: DIA_SELECCIONADO
+      }
 
-      if(calendarDay === undefined){    // Operaciones de SELECCION de dia
-
-        /* Comprobamos que el dia seleccionado es valido*/
-        if(!this.validateSelectedDay(calendarDayEvents, date)) return
-
-        /* Creacion del dia */
-        calendarDay = {
-          startDate: date,
-          endDate: date,
-          name: SELECTED,
+      // Solo se guardan los dias si se han actualizado los contadores correctamente
+      if(this.updateCounters(date, !isDateSelected)) {
+        if (!isDateSelected) {              // Operacion de SELECCION
+          this.selectedDatesList.push(date)
+          this.dataSourceCalendar.push(dataSourceItem)
         }
-
-        /* Introducimos dia y restamos contadores */
-        if(!this.validateCounterUpdate(date, -1)) return
-
-        this.dataSourceCalendar.push(calendarDay)
-        this.selectedDays.push(calendarDay)
-
+        else {                             // Operacion de DESELECCION
+          this.selectedDatesList.splice(this.selectedDatesList.findIndex(item =>
+              item.setHours(0) === date.setHours(0)),
+              1)
+          this.dataSourceCalendar.splice(this.dataSourceCalendar.findIndex(item =>
+              item.name === DIA_SELECCIONADO && item.startDate.setHours(0) === date.setHours(0)),
+              1)
+        }
       }
-      else{                             // Operaciones de DESELECCION de dia
 
-        /* Quitamos dia de las listas y sumamos contadores */
-        if(!this.validateCounterUpdate(date, 1)) return
-
-        this.dataSourceCalendar.splice(this.dataSourceCalendar.indexOf(calendarDay), 1)
-        this.selectedDays.splice(this.selectedDays.indexOf(calendarDay),1)
-
-      }
     },
-    validateCounterUpdate(date, count){
-      let selectedDay = new Date(date).setHours(0,0,0,0)
-      let daysConsumedBeforeExpiration = this.selectedDays.filter(item =>
-          item.startDate.setHours(0,0,0,0) <=
-          this.expirationDate.setHours(0,0,0,0)).length
+    updateCounters(selectedDate, isSubtraction){
+      let daysConsumedBeforeExpiration = this.selectedDatesList.filter(item =>
+          item.setHours(0) <= this.fechaCaducidad.setHours(0)).length
+      let count = isSubtraction ? -1: 1
 
       /* OPERACION DE SELECCION, RESTA DE CONTADORES*/
       if(count < 0) {
-        if (selectedDay > this.expirationDate.setHours(0,0,0,0)) {   // Dia seleccionado es POSTERIOR a la fecha de caducidad
-          if (this.expirationPastDays) {                          // Dias a pasado SI caducan
-            if (this.presentVacationDays > 0) {                       // SI quedan dias pendientes PRESENTE
-              this.presentVacationDays += count
+        if (selectedDate.setHours(0) > this.fechaCaducidad.setHours(0)) {   // Dia seleccionado es POSTERIOR a la fecha de caducidad
+          if (this.diasVacacionesPasadoCaducan) {                          // Dias a pasado SI caducan
+            if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
+              this.diasVacacionesPresente += count
               return true
             }
             else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.expirationDate.toLocaleDateString())
+              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString())
               return false
             }
           }
           else {                                                  // Dias a pasado NO caducan
-            if (this.pastVacationDays > 0) {                        // SI quedan dias pendientes PASADO
-              this.pastVacationDays += count
+            if (this.diasVacacionesPasado > 0) {                        // SI quedan dias pendientes PASADO
+              this.diasVacacionesPasado += count
               return true
             }
             else {                                                  // NO quedan dias pendientes PASADO
-              if (this.presentVacationDays > 0) {                       // SI quedan dias pendientes PRESENTE
-                this.presentVacationDays += count
+              if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
+                this.diasVacacionesPresente += count
                 return true
               }
               else {                                                    // NO quedan dias pendientes PRESENTE
@@ -397,13 +427,13 @@ export default {
           }
         }
         else {                                                // Dia seleccionado es ANTERIOR o IGUAL a la fecha de caducidad
-          if (this.pastVacationDays > 0) {                        // SI quedan dias pendientes PASADO
-            this.pastVacationDays += count
+          if (this.diasVacacionesPasado > 0) {                        // SI quedan dias pendientes PASADO
+            this.diasVacacionesPasado += count
             return true
           }
           else {                                                  // NO quedan dias pendientes PASADO
-            if (this.presentVacationDays > 0) {                       // SI quedan dias pendientes PRESENTE
-              this.presentVacationDays += count
+            if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
+              this.diasVacacionesPresente += count
               return true
             }
             else {                                                    // NO quedan dias pendientes PRESENTE
@@ -415,399 +445,79 @@ export default {
       }
       /* OPERACION DE DESELECCION, SUMA DE CONTADORES*/
       else if(count > 0){
-        if (selectedDay > this.expirationDate.setHours(0,0,0,0)) {   // Dia deseleccionado es POSTERIOR a la fecha de caducidad
-          if (this.expirationPastDays) {                          // Dias a pasado SI caducan
-            this.presentVacationDays += count
+        if (selectedDate.setHours(0) > this.fechaCaducidad.setHours(0)) {   // Dia deseleccionado es POSTERIOR a la fecha de caducidad
+          if (this.diasVacacionesPasadoCaducan) {                          // Dias a pasado SI caducan
+            this.diasVacacionesPresente += count
             return true
           }
           else {                                                  // Dias a pasado NO caducan
-            if(this.totalPastVacationDays > this.pastVacationDays){   // NO se ha llegado al maximo de dias a pasado
-              this.pastVacationDays += count
+            if(this.diasVacacionesPasadoTotal > this.diasVacacionesPasado){   // NO se ha llegado al maximo de dias a pasado
+              this.diasVacacionesPasado += count
               return true
             }
             else{                                                     // SI se ha llegado al maximo de dias a pasado
-              this.presentVacationDays += count
+              this.diasVacacionesPresente += count
               return true
             }
           }
         }
         else {                                               // Dia deseleccionado es ANTERIOR o IGUAL a la fecha de caducidad
-          if(this.totalPastVacationDays >= daysConsumedBeforeExpiration){   // NO se han consumido todos los dias PASADO que pueden usarse como PASADO
-            this.pastVacationDays += count
+          if(this.diasVacacionesPasadoTotal >= daysConsumedBeforeExpiration){   // NO se han consumido todos los dias PASADO que pueden usarse como PASADO
+            this.diasVacacionesPasado += count
             return true
           }
           else{                                                             // SI se han consumido todos los dias PASADO que pueden usarse como PASADO
-            this.presentVacationDays += count
+            this.diasVacacionesPresente += count
             return true
           }
         }
       }
       else return false
-
-    },
-    validateSelectedDay(events, date){
-      let today = new Date().setHours(0,0,0,0)
-      let selectedDay = new Date(date).setHours(0,0,0,0)
-      let diff = (today - selectedDay)/(1000*60*60*24)
-      let valid = true
-
-      /* Dia seleccionado no puede ser anterior a 10 dias de la fecha actual */
-      if(diff>10) {
-        valid = false
-        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1250'))
-      }
-
-      /* Dia seleccionado debe ser jornada */
-      if(events.length === 0){
-        valid = false
-        gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1251'))
-      }
-
-      /* Dia seleccionado solo puede ser jornada o seleccionado*/
-      for(let i=0; i<events.length && valid; i++){
-        if((events[i].name !== WORKDAY &&
-            events[i].name !== SELECTED &&
-            events[i].name !== EXPIRATION)){
-          valid = false
-          gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1251'))
-        }
-      }
-
-      /* Debe quedar algun dia disponible al seleccionar dia */
-      if(this.pastVacationDays === 0 && this.presentVacationDays === 0){
-        valid = false
-        gestionarAvisos('error',this.$t('tErrorAlert'), this.$t('e1249'))
-      }
-
-      return valid
-
-    },
-    generateVacationRequests(daysRequested, consumedPastDays, consumedPresentDays){
-      if (daysRequested.length === 0) return
-
-      let vacationList = []
-      let itemAux
-
-      if(daysRequested.length !== (consumedPastDays + consumedPresentDays)){
-        gestionarAvisos('error',this.$t('tErrorAlert'), this.$t('e1252'))
-        return undefined
-      }
-
-      daysRequested.sort(function compare( a, b ) {
-            if ( a.startDate < b.endDate ) return -1;
-            if ( a.startDate > b.endDate ) return 1;
-            return 0;
-          }
-      )
-
-      /* Recorremos la lista de dias seleccionados para generar las peticiones correspondientes */
-      while(daysRequested.length > 0){
-        let day = daysRequested.shift()
-
-        if(this.vacationRequestItem.fechaInicio === null ||
-            this.vacationRequestItem.fechaFin === null){
-
-          this.vacationRequestItem.fechaInicio = day.startDate
-          this.vacationRequestItem.fechaFin = day.endDate
-          if(consumedPastDays > 0) {
-            consumedPastDays --
-            this.vacationRequestItem.diasPasadoConsumidos ++
-          }
-          else{
-            consumedPresentDays --
-            this.vacationRequestItem.diasPresenteConsumidos ++
-          }
-        }
-        else{
-          /* Calculamos los dias de diferencia entre el dia solicitado y la fecha fin de la solicitud */
-          let diffDaysEndDate = (day.startDate.setHours(0,0,0,0) -
-              this.vacationRequestItem.fechaFin.setHours(0,0,0,0))
-              /(1000*60*60*24)
-
-          /* Calculamos los dias de diferencia entre el dia solicitado y la fecha actual */
-          let diffDaysCurrentDate = (day.startDate.setHours(0,0,0,0) -
-              new Date().setHours(0,0,0,0))
-              /(1000*60*60*24)
-
-          /* Si el dia solicitado NO es consecutivo al que hay en la solicitud, o es el dia posterior a la fecha actual
-           se guarda la solicitud y crea otra nueva con el dia seleccionado */
-          if(diffDaysEndDate !== 1 || diffDaysCurrentDate === 1){
-            itemAux = Object.assign({},this.vacationRequestItem)
-            vacationList.push(itemAux)
-            Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
-
-            this.vacationRequestItem.fechaInicio = day.startDate
-            this.vacationRequestItem.fechaFin = day.endDate
-            if(consumedPastDays > 0) {
-              consumedPastDays --
-              this.vacationRequestItem.diasPasadoConsumidos ++
-            }
-            else{
-              consumedPresentDays --
-              this.vacationRequestItem.diasPresenteConsumidos ++
-            }
-          }
-
-          /* Si el dia solicitado SI es consecutivo al que hay en la solicitud, se incluye en la misma */
-          else{
-            this.vacationRequestItem.fechaFin = day.endDate
-            if(consumedPastDays > 0) {
-              consumedPastDays --
-              this.vacationRequestItem.diasPasadoConsumidos ++
-            }
-            else{
-              consumedPresentDays --
-              this.vacationRequestItem.diasPresenteConsumidos ++
-            }
-          }
-        }
-      }
-
-      itemAux = Object.assign({},this.vacationRequestItem)
-      vacationList.push(itemAux)
-      Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
-
-      return vacationList
     },
     cancelCalendarSelection(){
-      this.showCalendar = false
-      this.selectedDays = []
-      this.getVacationData()
-      this.getVacationRequests()
+      this.isCalendarLoaded = false
+      this.selectedDatesList = []
+
+      this.diasVacacionesPasado = this.diasVacacionesPasadoTotal
+      this.diasVacacionesPresente = this.diasVacacionesPresenteTotal
     },
     saveVacationRequests(){
-      let vacationList = this.generateVacationRequests(this.selectedDays,
-          this.totalPastVacationDays - this.pastVacationDays,
-        this.totalPresentVacationDays - this.presentVacationDays)
+      if(this.selectedDatesList.length === 0) return
 
-      if(vacationList === undefined) {
-        this.getVacationData()
-        this.getVacationCalendar()
-        this.selectedDays = []
-        return
-      }
-
-      if(vacationList.length === 0) return
-
-      vacacionesService.saveRequests(vacationList)
+      vacacionesService.saveVacationRequests(this.selectedDatesList)
           .then(() => {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
-            this.selectedDays = []
-
-            this.getVacationRequests()
-            this.getVacationData()
-            this.showCalendar = false
+            this.selectedDatesList = []
+            this.fetchVacationRequests()
+            this.fetchUserVacationData()
+            this.isCalendarLoaded = false
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-
-            this.selectedDays = []
-            this.getVacationRequests()
-            this.getVacationData()
-            this.showCalendar = false
+            this.selectedDatesList = []
+            this.fetchVacationRequests()
+            this.fetchUserVacationData()
+            this.isCalendarLoaded = false
           })
     },
-    cancelVacationRequest(){
-      vacacionesService.cancelVacationRequest(this.vacationRequestItem.idSolicitudVacaciones)
+    cancelVacationRequest(idSolicitudVacaciones){
+      vacacionesService.cancelVacationRequest(idSolicitudVacaciones)
           .then(() => {
-            Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
-            this.getVacationRequests()
-            this.getVacationData()
+            this.fetchVacationRequests()
+            this.fetchUserVacationData()
+            this.fetchVacationCalendar()
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
-            this.getVacationRequests()
-            this.getVacationData()
+            this.fetchVacationRequests()
+            this.fetchUserVacationData()
+            this.fetchVacationCalendar()
           })
     },
-    getVacationRequests () {
-      this.vacationRequestsList = []
-      vacacionesService.getRequests()
-        .then((response) => {
-
-          this.vacationRequestsList = response.data.map(function (item){
-            let vacationRequest
-            let plNames = item.listaPLFaltaValidar.map(function(plList) {
-              return plList['nombre'] + ' ' + plList['primerApellido'] + ' ' + plList['segundoApellido']
-            })
-            vacationRequest = item.solicitudVacaciones
-            vacationRequest.listaPLFaltaValidar = plNames.length === 0? "" : plNames.join('; ')
-            return vacationRequest
-          })
-
-          this.loadingData = false
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-    },
-    getVacationData() {
-      this.totalVacationDays = -1
-      this.pastVacationDays = -1
-      this.presentVacationDays = -1
-      this.totalVacationDays = -1
-      this.totalPastVacationDays = -1
-      this.totalPresentVacationDays = -1
-      this.expirationPastDays = true
-      vacacionesService.getUserVacationData()
-        .then((response) => {
-          this.pastVacationDays = response.data.diasVacacionesPasado
-          this.presentVacationDays = response.data.diasVacacionesPresente
-          this.totalVacationDays = response.data.diasVacacionesTotal
-          this.totalPastVacationDays = response.data.diasVacacionesPasado
-          this.totalPresentVacationDays = response.data.diasVacacionesPresente
-          this.expirationPastDays = !response.data.vacacionesPasadoNoCaducan
-
-          if(this.pastVacationDays + this.presentVacationDays > this.totalVacationDays ||
-            this.pastVacationDays < 0 || this.presentVacationDays < 0 || this.totalVacationDays < 0 ){
-            gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
-          }
-
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-    },
-    getVacationCalendar () {
-      this.dataSourceCalendar = []
-      vacacionesService.getVacationCalendar()
-          .then((response) => {
-            this.setVacationCalendar(response.data, this.vacationRequestsList)
-            this.showCalendar = true
-          })
-          .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    setVacationCalendar(calendario, solicitudesVacaciones){
-      let day= {
-        startDate: null,
-        endDate: null,
-        name: null
-      }
-
-      for (let i = 0; i < calendario['listaJornadas'].length; i++) {
-        day.startDate = new Date(calendario['listaJornadas'][i].fechaInicio)
-        day.endDate = new Date(calendario['listaJornadas'][i].fechaFin)
-        day.name = WORKDAY
-
-        this.dataSourceCalendar.push(day)
-        day = Object.assign({},{})
-      }
-
-      for (let i = 0; i < calendario['listaDias'].length; i++) {
-        if (calendario['listaDias'][i].nombre === "Dia Future") {
-          day.startDate = new Date(calendario['listaDias'][i].fechaInicio)
-          day.endDate = new Date(calendario['listaDias'][i].fechaFin)
-          day.name = FUTURE
-
-          this.dataSourceCalendar.push(day)
-          day = Object.assign({},{})
-        }
-        if (calendario['listaDias'][i].nombre === "Dia Festivo") {
-          day.startDate = new Date(calendario['listaDias'][i].fechaInicio)
-          day.endDate = new Date(calendario['listaDias'][i].fechaFin)
-          day.name = HOLIDAY
-
-          this.dataSourceCalendar.push(day)
-          day = Object.assign({},{})
-        }
-      }
-      for (let i = 0; i < calendario['listaDias'].length; i++) {
-        if (calendario['listaDias'][i].nombre === EXPIRATION) {
-          day.startDate = new Date(calendario['listaDias'][i].fechaInicio)
-          day.endDate = new Date(calendario['listaDias'][i].fechaFin)
-          day.name = EXPIRATION
-
-          this.expirationDate = new Date(calendario['listaDias'][i].fechaInicio)
-          this.dataSourceCalendar.push(day)
-          day = Object.assign({},{})
-        }
-      }
-      for (let i = 0; i < solicitudesVacaciones.length; i++) {
-        if (solicitudesVacaciones[i].estadoVacaciones.estado[0] === "V" ||
-            solicitudesVacaciones[i].estadoVacaciones.estado[0] === "D") {
-          day.startDate = new Date(solicitudesVacaciones[i].fechaInicio)
-          day.endDate = new Date(solicitudesVacaciones[i].fechaFin)
-          day.name = VALIDATED_ENJOYED
-
-          this.dataSourceCalendar.push(day)
-          day = Object.assign({},{})
-        }
-        if (solicitudesVacaciones[i].estadoVacaciones.estado[0] === "P") {
-          day.startDate = new Date(solicitudesVacaciones[i].fechaInicio)
-          day.endDate = new Date(solicitudesVacaciones[i].fechaFin)
-          day.name = PENDING
-
-          this.dataSourceCalendar.push(day)
-          day = Object.assign({},{})
-        }
-      }
-    },
-    customDayRenderer: function(element, date, calendarDayEvents){
-      let dominantEvent = false;
-      let event = null;
-
-      for( let i=0; i<calendarDayEvents.length && !dominantEvent; i++){
-        event = calendarDayEvents[i]
-
-        switch (event.name){
-          case WORKDAY:
-            element.parentElement.style.backgroundColor = '#E3DAF7';
-            break
-
-          case FUTURE:
-            element.parentElement.style.backgroundColor = '#5DADE2';
-            element.parentElement.className = "day disabled"
-            break
-
-          case HOLIDAY:
-            element.parentElement.style.backgroundColor = '#D98880';
-            element.parentElement.className = "day disabled"
-            break
-
-          case EXPIRATION:
-            element.parentElement.style.backgroundColor = '#546E7A';
-            break
-
-          case PENDING:
-            element.parentElement.style.backgroundColor = '#F4D03F';
-            element.parentElement.className = "day disabled"
-            break
-
-          case VALIDATED_ENJOYED:
-            element.parentElement.style.backgroundColor = '#2ECC71';
-            element.parentElement.className = "day disabled"
-            break
-
-          case SELECTED:
-            element.parentElement.style.backgroundColor = '#9E9E9E';
-            break
-        }
-      }
-    },
-    statusColorRenderer: function (status){
-
-      switch (status.estado){
-        case CANCELLED: return '#E3DAF7';
-        case VALIDATED: return '#2ECC71'
-        case ENJOYED: return '#2ECC71'
-        case REJECTED: return 'red'
-        case PENDING: return '#F4D03F'
-        case EJOYED_PENDING: return '#A5CE53'
-
-      }
-    },
-    deleteItem (item) {
-      Object.assign(this.vacationRequestItem, item)
-
+    cancelVacationRequestDialog (item) {
       this.$swal({
         title: this.$t('tDeleteItem'),
         text: this.$t('lDeleteItem'),
@@ -823,11 +533,143 @@ export default {
         allowOutsideClick: false
       }).then((result) => {
         if (result.isConfirmed) {
-          this.cancelVacationRequest()
-        } else if (result.isDismissed) {
-          Object.assign(this.vacationRequestItem, this.vacationRequestItemDefault)
+          this.cancelVacationRequest(item.idSolicitudVacaciones)
         }
       })
+    },
+    loadVacationCalendar(){
+      this.isCalendarLoaded = false
+      this.selectedDatesList = []
+      this.dataSourceCalendar = []
+      this.fechaCaducidad = null
+
+      this.dataSourceCalendar = this.dataSourceCalendar
+          .concat( this.vacationRequestsList.map(vacationRequest => {
+                return {
+                  startDate: new Date(vacationRequest.fechaInicio),
+                  endDate: new Date(vacationRequest.fechaFin),
+                  name: vacationRequest.estadoVacaciones.estado
+                }})
+          )
+          .concat( this.calendarItemsList.map(calendarItem => {
+                return {
+                  startDate: new Date(calendarItem.key),
+                  endDate: new Date(calendarItem.key),
+                  name: calendarItem.value
+                }})
+          )
+
+      this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+      this.fechaCaducidad.setHours(0)
+
+      this.isCalendarLoaded = true
+    },
+    fetchVacationRequests () {
+      vacacionesService.getVacationRequest()
+          .then((response) => {
+            this.vacationRequestsList = response.data.map(item => {
+              let vacationRequest
+              let validatorNames = item.validadoresRestantes.map(validador => {
+                return validador['nombre'] + ' ' + validador['primerApellido'] + ' ' + validador['segundoApellido']
+              })
+              vacationRequest = item.solicitudVacaciones
+              vacationRequest.validadoresRestantesString = validatorNames.length === 0? "" : validatorNames.join('; ')
+              return vacationRequest
+            })
+
+            this.isVacationRequestListLoaded = true
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    fetchUserVacationData() {
+      empleadosService.getUserLoggedIn()
+          .then((response) => {
+            this.diasVacacionesPasado = response.data.diasVacacionesPasado
+            this.diasVacacionesPresente = response.data.diasVacacionesPresente
+            this.diasVacacionesTotal = response.data.diasVacacionesTotal
+            this.diasVacacionesPasadoTotal = response.data.diasVacacionesPasado
+            this.diasVacacionesPresenteTotal = response.data.diasVacacionesPresente
+            this.diasVacacionesPasadoCaducan = !response.data.vacacionesPasadoNoCaducan
+
+            if(this.diasVacacionesPasado + this.diasVacacionesPresente > this.diasVacacionesTotal ||
+                this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesTotal < 0 ){
+              gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
+            }
+
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    fetchVacationCalendar () {
+      vacacionesService.getVacationCalendar(new Date().getFullYear())
+          .then((response) => {
+            this.calendarItemsList = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    customDayRenderer: function(element,  date){
+      let today = new Date().setHours(0,0,0,0)
+      let isWeekend = date.getDay() === 0 || date.getDay() === 6
+      let specialDaysInRange = this.dataSourceCalendar.filter(item => item.name === DIA_FUTURE || item.name === DIA_FESTIVO).length
+      let workdayDaysBetweenToday = ((today - date)/(1000*60*60*24)) - specialDaysInRange
+      let eventsList = this.dataSourceCalendar.filter(item =>
+          new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
+          && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
+
+      for(let i=0; i<eventsList.length; i++){
+        let dataSourceItem = eventsList[i]
+
+        if(dataSourceItem.name === ESTADO_PENDIENTE){
+          element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
+          element.parentElement.className = "day disabled"
+        }
+        if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
+            || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE){
+          element.parentElement.style.backgroundColor = this.estadosVacaciones.disfrutada.color;
+          element.parentElement.className = "day disabled"
+        }
+        if(dataSourceItem.name === DIA_FESTIVO){
+          element.parentElement.style.backgroundColor = '#D98880';
+          element.parentElement.className = "day disabled"
+        }
+        if(dataSourceItem.name === DIA_FUTURE) {
+          element.parentElement.style.backgroundColor = '#5DADE2';
+          element.parentElement.className = "day disabled"
+        }
+        if(dataSourceItem.name === DIA_CADUCIDAD){
+          element.parentElement.style.border = 'solid #546E7A'
+        }
+        if(dataSourceItem.name === DIA_SELECCIONADO){
+          element.parentElement.style.backgroundColor = '#9E9E9E';
+        }
+      }
+
+      if(isWeekend){
+        element.parentElement.style.backgroundColor = '#E8F2F9'
+      }
+
+      if(workdayDaysBetweenToday > 10){
+        element.parentElement.className = "day disabled"
+      }
+
+    },
+    statusColorRenderer: function (status){
+      switch (status.estado){
+        case ESTADO_CANCELADA: return this.estadosVacaciones.cancelada.color
+        case ESTADO_VALIDADA: return this.estadosVacaciones.validada.color
+        case ESTADO_DISFRUTADA: return this.estadosVacaciones.disfrutada.color
+        case ESTADO_RECHAZADA: return this.estadosVacaciones.rechazadaPL.color
+        case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
+        case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
+      }
     },
   },
   computed: {
@@ -836,17 +678,14 @@ export default {
     },
   },
   created () {
-    this.getVacationRequests()
-    this.getVacationData()
+    this.fetchVacationRequests()
+    this.fetchUserVacationData()
+    this.fetchVacationCalendar()
   },
 
 }
 </script>
 <style>
-.month-container{
-  margin-bottom: 35px !important;
-}
-
 .calendar table.month td.disabled, .calendar table.month td.disabled:hover {
   color: inherit;
 }

@@ -438,6 +438,18 @@ public class CalendarioServiceImpl implements CalendarioService{
     }
 
     /**
+     * Devuelve el objeto calenario asociado a la fecha y la oficina dados
+     * @param fecha fecha del objeto calendar
+     * @param idOficina idOficina del objeto calendario
+     * @return CaCalendario si existe tal objeto, null en otro caso
+     */
+    @Override
+    public CaCalendarios getCalendarByDate(Date fecha, Integer idOficina) {
+        CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
+        return calendarioCache.findCalendarByOfficeAndDate(idOficina, fecha);
+    }
+
+    /**
      * Devuelve los dias laborales (dias que son jornada laboral) entre dos fechas y de una oficina concreta
      * @param fechaInicio fecha donde empezar a contar los dias (puede ser o no ser jornada)
      * @param fechaFin fecha donde termina de contar los dias (puede ser o no ser jornada)
@@ -451,7 +463,7 @@ public class CalendarioServiceImpl implements CalendarioService{
         List<java.sql.Date> resultDays = new ArrayList<>();
 
         try {
-            log.info("[{}] Getting workdays between {} and {}", userLoggedIn, fechaInicio, fechaFin);
+            log.info("[{}] Getting workdays between {} and {}", userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
             CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
             validateIdOffice(idOficina, userLoggedIn);
             List<CaCalendarios> calendarioList = calendarioCache.findCalendarByOfficeAndYear(idOficina, fechaInicio.toLocalDate().getYear()) ;
@@ -481,7 +493,7 @@ public class CalendarioServiceImpl implements CalendarioService{
                 fechaPuntero = fechaPuntero.plusDays(1);
             }
 
-            log.info("[{}] Obtained {} workdays between {} and {}", userLoggedIn, resultDays.size(), fechaInicio, fechaFin);
+            log.info("[{}] Obtained {} workdays between {} and {}", userLoggedIn, resultDays.size(), fechaInicio.toLocalDate(), fechaFin.toLocalDate());
             return resultDays;
         }
         catch (Exception e) {
