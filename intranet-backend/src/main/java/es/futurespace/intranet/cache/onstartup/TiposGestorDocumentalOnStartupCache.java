@@ -3,7 +3,7 @@ package es.futurespace.intranet.cache.onstartup;
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.CacheObservable;
 import es.futurespace.intranet.cache.ObserverInterface;
-import es.futurespace.intranet.entity.proyectos.TiposGestorDocumental;
+import es.futurespace.intranet.entity.proyectos.CtTiposGestorDocumental;
 import es.futurespace.intranet.repository.proyectos.TiposGestorDocumentalRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -23,9 +23,9 @@ public class TiposGestorDocumentalOnStartupCache implements ObserverInterface {
     private static TiposGestorDocumentalOnStartupCache instance = null;
 
     //Estructuras donde se almacenarán los datos cacheados
-    private List<TiposGestorDocumental> tiposGestorDocumentalList;
-    private HashMap<Integer,TiposGestorDocumental> tiposGestorDocumentalHashMapById;
-    private HashMap<String, TiposGestorDocumental> tiposGestorDocumentalHashMapByDesc;
+    private List<CtTiposGestorDocumental> tiposGestorDocumentalList;
+    private HashMap<Integer, CtTiposGestorDocumental> tiposGestorDocumentalHashMapById;
+    private HashMap<String, CtTiposGestorDocumental> tiposGestorDocumentalHashMapByDesc;
 
     //constructor oculto
     private TiposGestorDocumentalOnStartupCache() {
@@ -55,9 +55,9 @@ public class TiposGestorDocumentalOnStartupCache implements ObserverInterface {
         long startTime = System.currentTimeMillis();
 
         //Se crean estructuras auxiliares que llevarán los nuevos datos
-        List<TiposGestorDocumental> tiposGestorDocumentalListAux = getTiposGestorDocumentalList();
-        HashMap<Integer, TiposGestorDocumental> tiposGestorDocumentalHashMapByIdAux = getAllTiposGestorDocumentalById(tiposGestorDocumentalListAux);
-        HashMap<String, TiposGestorDocumental>tiposGestorDocumentalHashMapByDescAux = getAllTiposGestorDocumentalByDesc(tiposGestorDocumentalListAux);
+        List<CtTiposGestorDocumental> tiposGestorDocumentalListAux = getTiposGestorDocumentalList();
+        HashMap<Integer, CtTiposGestorDocumental> tiposGestorDocumentalHashMapByIdAux = getAllTiposGestorDocumentalById(tiposGestorDocumentalListAux);
+        HashMap<String, CtTiposGestorDocumental>tiposGestorDocumentalHashMapByDescAux = getAllTiposGestorDocumentalByDesc(tiposGestorDocumentalListAux);
 
         //En tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
@@ -70,15 +70,15 @@ public class TiposGestorDocumentalOnStartupCache implements ObserverInterface {
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private List<TiposGestorDocumental> getTiposGestorDocumentalList(){
+    private List<CtTiposGestorDocumental> getTiposGestorDocumentalList(){
         TiposGestorDocumentalRepository tiposGestorDocumentalRepository = ApplicationContextHolder.getContext().getBean(TiposGestorDocumentalRepository.class);
-        List<TiposGestorDocumental> tiposGestorDocumentalList = tiposGestorDocumentalRepository.findAll();
+        List<CtTiposGestorDocumental> tiposGestorDocumentalList = tiposGestorDocumentalRepository.findAll();
         log.debug("TiposGestorDocumentalList size = {}", tiposGestorDocumentalList.size());
         return tiposGestorDocumentalList;
     }
 
-    private HashMap<Integer,TiposGestorDocumental> getAllTiposGestorDocumentalById(List<TiposGestorDocumental> tiposGestorDocumentalList) {
-        HashMap<Integer, TiposGestorDocumental> map = new HashMap<>();
+    private HashMap<Integer, CtTiposGestorDocumental> getAllTiposGestorDocumentalById(List<CtTiposGestorDocumental> tiposGestorDocumentalList) {
+        HashMap<Integer, CtTiposGestorDocumental> map = new HashMap<>();
         tiposGestorDocumentalList.forEach( tiposGestorDocumental -> {
             log.trace("inserting <k={},v={}>",  tiposGestorDocumental.getId(),  tiposGestorDocumental.toString());
             map.put( tiposGestorDocumental.getId(),  tiposGestorDocumental);
@@ -86,8 +86,8 @@ public class TiposGestorDocumentalOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    private HashMap<String,TiposGestorDocumental> getAllTiposGestorDocumentalByDesc(List<TiposGestorDocumental> tiposGestorDocumentalList) {
-        HashMap<String, TiposGestorDocumental> map = new HashMap<>();
+    private HashMap<String, CtTiposGestorDocumental> getAllTiposGestorDocumentalByDesc(List<CtTiposGestorDocumental> tiposGestorDocumentalList) {
+        HashMap<String, CtTiposGestorDocumental> map = new HashMap<>();
         tiposGestorDocumentalList.forEach(tiposGestorDocumental -> {
             log.trace("inserting <k={},v={}>", tiposGestorDocumental.getId(), tiposGestorDocumental.toString());
             map.put(tiposGestorDocumental.getDescripcion(), tiposGestorDocumental);
@@ -95,17 +95,17 @@ public class TiposGestorDocumentalOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public TiposGestorDocumental getTiposGestorDocumentalById(Integer id){
+    public CtTiposGestorDocumental getTiposGestorDocumentalById(Integer id){
         synchronized (lock) {
             return tiposGestorDocumentalHashMapById.get(id);
         }
     }
-    public TiposGestorDocumental getTiposGestorDocumentalByDesc(String desc){
+    public CtTiposGestorDocumental getTiposGestorDocumentalByDesc(String desc){
         synchronized (lock) {
             return tiposGestorDocumentalHashMapByDesc.get(desc);
         }
     }
-    public List<TiposGestorDocumental> getAllTiposGestorDocumental(){
+    public List<CtTiposGestorDocumental> getAllTiposGestorDocumental(){
         synchronized (lock) {
             return tiposGestorDocumentalList;
         }

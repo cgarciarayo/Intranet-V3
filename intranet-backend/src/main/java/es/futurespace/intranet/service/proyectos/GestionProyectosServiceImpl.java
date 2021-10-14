@@ -209,12 +209,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 PrProyectos datosProyecto = new PrProyectos();
                 PrProyectos datosProyectoPadre = new PrProyectos();
                 ClClientes datosCliente = new ClClientes();
-                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
+                datosProyecto.setIdProyecto(Integer.valueOf(fields[0].toString()));
                 datosCliente.setNombre(fields[4].toString());
                 datosProyecto.setIdCliente(datosCliente.getIdCliente());
                 datosProyecto.setCliente(datosCliente);
                 if (fields[5] != null) {
-                    datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
+                    datosProyectoPadre.setIdProyectoPadre(Integer.valueOf(fields[5].toString()));
                 }
                 datosProyecto.setFechaInicio((Date) fields[2]);
                 datosProyecto.setNombre(fields[1].toString());
@@ -225,21 +225,21 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     datosProyecto.setFechaGarantia((Date) fields[6]);
                 }
                 CtEstadosProyecto estadosProyecto = new CtEstadosProyecto(Integer.valueOf(fields[7].toString()), fields[8].toString());
-                datosProyecto.setIdEstadoproyecto(Integer.valueOf(fields[7].toString()));
+                datosProyecto.setIdEstadoProyecto(Integer.valueOf(fields[7].toString()));
                 datosProyecto.setEstadoProyecto(estadosProyecto);
-                datosProyecto.setIdProyectoPadre(datosProyectoPadre);
+                datosProyecto.setProyectoPadre(datosProyectoPadre);
 
                 EmEmpleados empleadoResponsableAux = new EmEmpleados();
                 if (fields[9] != null) {
                     empleadoResponsableAux.setIdEmpleado(Integer.valueOf(fields[9].toString()));
                 }
-                datosProyecto.setResponsablePR(empleadoResponsableAux);
+                datosProyecto.setResponsableTecnico(empleadoResponsableAux);
                 datosProyecto.setIdCiaRT(empleadoResponsableAux.getIdCiaEmpleado());
                 EmEmpleados empleadoComercialAux = new EmEmpleados();
                 if (fields[10] != null) {
                     empleadoComercialAux.setIdEmpleado(Integer.valueOf(fields[10].toString()));
                 }
-                datosProyecto.setResponsableCM(empleadoComercialAux);
+                datosProyecto.setResponsableComercial(empleadoComercialAux);
                 datosProyecto.setIdCiaRC(empleadoComercialAux.getIdCiaEmpleado());
 
                 proyectos.add(datosProyecto);

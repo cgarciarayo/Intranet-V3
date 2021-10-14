@@ -78,7 +78,7 @@ public class PanelProyectoDTO {
     private List<Object> padre;
 
     @JsonProperty("tiposGestorDocumental")
-    private List<TiposGestorDocumental> tiposGestorDocumental;
+    private List<CtTiposGestorDocumental> tiposGestorDocumental;
 
     @JsonProperty("projectWithAnalysts")
     private boolean projectWithAnalysts;
@@ -87,7 +87,7 @@ public class PanelProyectoDTO {
                             List<PrOfertas> prOfertasNuevas, PrProyectos proyecto, List<EmEmpleados> validadores, List<PrPedidos> pedidos,
                             List<Integer> pedidosAEliminar, List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
                             List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<PrOfertas> numOfertas,
-                            List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
+                            List<Object []> getPeriodo, List<Object> padre, List<CtTiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
         this.equipo = equipo;
         this.equipoJson = equipoJson;
         this.ofertasABorrar = ofertasABorrar;
@@ -268,11 +268,11 @@ public class PanelProyectoDTO {
         this.padre = padre;
     }
 
-    public List<TiposGestorDocumental> getTiposGestorDocumental() {
+    public List<CtTiposGestorDocumental> getTiposGestorDocumental() {
         return tiposGestorDocumental;
     }
 
-    public void setTiposGestorDocumental(List<TiposGestorDocumental> tiposGestorDocumental) {
+    public void setTiposGestorDocumental(List<CtTiposGestorDocumental> tiposGestorDocumental) {
         this.tiposGestorDocumental = tiposGestorDocumental;
     }
 

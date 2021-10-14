@@ -119,7 +119,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		private void validateValidador(PrValidadores validadores,String userLoggedIn)  throws IntranetException{
 			Date fechaInicio=validadores.getFechaInicio();
 			Date fechaFin=validadores.getFechaFin();
-			EquipoTrabajoId equipoTrabajoId=validadores.getEpid();
+
 			if(fechaInicio == null){
 				log.error("[{}] fechaInicio is null. Throwing {}",
 						userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
@@ -130,8 +130,8 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 						userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
 				throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
 			}
-			validateIdCiaEmpleado(equipoTrabajoId.getEmpleado().getIdCiaEmpleado(),userLoggedIn);
-			validateIdProyecto(equipoTrabajoId.getProyecto().getIdProyecto(),userLoggedIn);
+			validateIdCiaEmpleado(validadores.getIdCiaEmpleado(),userLoggedIn);
+			validateIdProyecto(validadores.getIdProyecto(),userLoggedIn);
 		}
 		private void validateIdProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException{
     		List<Integer> proyectos= proyectoRepository.findAllIdsProyecto();

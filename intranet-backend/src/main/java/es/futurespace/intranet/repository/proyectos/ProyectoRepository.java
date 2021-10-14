@@ -92,8 +92,8 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = 0")
     PrProyectos getProyecto0();
 
-    @Query(value = "SELECT ep.estadoproyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
-    Integer getidEstadoProyecto(@Param("idEstadoProyecto") Integer idProyecto);
+    @Query(value = "SELECT ep.idEstadoProyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
+    Integer getIdEstadoProyecto(@Param("idEstadoProyecto") Integer idProyecto);
 
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -115,7 +115,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
     @Query(value="SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto.idProyecto =:idProyecto")
+    @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto =:idProyecto")
     List<Integer> checkOffers(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto")

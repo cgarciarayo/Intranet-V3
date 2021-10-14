@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.cache.onstartup.TiposGestorDocumentalOnStartupCache;
-import es.futurespace.intranet.entity.proyectos.TiposGestorDocumental;
+import es.futurespace.intranet.entity.proyectos.CtTiposGestorDocumental;
 import es.futurespace.intranet.repository.proyectos.TiposGestorDocumentalRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -21,10 +21,10 @@ public class TiposGestorDocumentalServiceImpl implements TiposGestorDocumentalSe
     private TiposGestorDocumentalRepository tiposGestorDocumentalRepository;
 
     @Override
-    public List<TiposGestorDocumental> getAllTiposGestorDocumental(String trid) {
+    public List<CtTiposGestorDocumental> getAllTiposGestorDocumental(String trid) {
         try {
             TiposGestorDocumentalOnStartupCache tiposGestorDocumentalCache = TiposGestorDocumentalOnStartupCache.getInstance();
-            List<TiposGestorDocumental> tiposGestorDocumentalList = tiposGestorDocumentalCache.getAllTiposGestorDocumental();
+            List<CtTiposGestorDocumental> tiposGestorDocumentalList = tiposGestorDocumentalCache.getAllTiposGestorDocumental();
             log.debug("[{}] tiposGestorDocumentalList.size = {}", trid, tiposGestorDocumentalList.size());
             if(log.isTraceEnabled()){
                 tiposGestorDocumentalList.forEach(e -> log.trace("[{}] {}", trid, e.toString()));

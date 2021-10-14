@@ -163,14 +163,14 @@ public class OfertasServiceImpl implements OfertasService {
             }
 
             for (PrOfertas oferta : listaOfertas) {
-                log.debug("Oferta a crearse: {}", oferta.getNOferta());
+                log.debug("Oferta a crearse: {}", oferta.getNumeroOferta());
                 oferta = validateNOferta(oferta, userLoggedIn);
                 oferta = validateNVersion(oferta, userLoggedIn);
                 oferta = validateNRevision(oferta, userLoggedIn);
                 oferta = validateidResponsableComercial(oferta, userLoggedIn);
 
-                oferta.setIdProyecto(proyectoDTO.getProyecto());
-                oferta.setNOferta(oferta.getNOferta());
+                oferta.setIdProyecto(proyectoDTO.getProyecto().getIdProyecto());
+                oferta.setNumeroOferta(oferta.getNumeroOferta());
                 oferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
                 String urlFinal = parseUrl(oferta,proyectoDTO);
@@ -321,7 +321,7 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     public PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
-            if(oferta.getNVersion() == null) {
+            if(oferta.getNumeroVersion() == null) {
                 log.error("[{}] El campo NVersion no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_VERSION_NOT_NULL);
             }
@@ -338,7 +338,7 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     public PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
-            if(oferta.getNOferta() == null) {
+            if(oferta.getNumeroOferta() == null) {
                 log.error("[{}] El campo NOferta no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_OFERTA_NOT_NULL);
             }
@@ -355,7 +355,7 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     public PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
-            if(oferta.getNRevision() == null) {
+            if(oferta.getNumeroRevision() == null) {
                 log.error("[{}] El campo NRevision no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_REVISION_NOT_NULL);
             }

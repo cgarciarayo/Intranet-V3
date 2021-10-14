@@ -22,7 +22,7 @@ public class PrEquiposTrabajo implements Serializable{
 
     @Id
     @Type(type = "integer")
-    @Column(name = "idEquipoTrabajo", length = 11, nullable = false)
+    @Column(name = "idEquipoTrabajo", nullable = false)
     @GeneratedValue(strategy=GenerationType.AUTO)
     private Integer idEquipoTrabajo;
 
@@ -52,7 +52,6 @@ public class PrEquiposTrabajo implements Serializable{
     private java.util.Date fechaAlta;
 
     @NotNull
-    @Type(type="integer")
     @Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
     private Integer idCiaUsuarioAlta;
 
@@ -60,11 +59,9 @@ public class PrEquiposTrabajo implements Serializable{
     @Column(name="fechaModi")
     private java.util.Date fechaModi;
 
-    @Type(type="integer")
     @Column(name="idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
 
-    @Type(type="integer")
     @Column(name="dedicacion", length = 3)
     private Integer dedicacion;
 

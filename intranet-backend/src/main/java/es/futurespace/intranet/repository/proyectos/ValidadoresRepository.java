@@ -20,12 +20,12 @@ public interface ValidadoresRepository extends JpaRepository<PrValidadores, Long
 
 
 	//SE UTILIZA
-	@Query("SELECT v FROM PrValidadores v WHERE v.equipoTrabajoId.proyecto.id = :idProyecto")
+	@Query("SELECT v FROM PrValidadores v WHERE v.idProyecto = :idProyecto")
 	List<PrValidadores> findByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
-	@Query("SELECT v FROM PrValidadores v WHERE v.equipoTrabajoId.empleado.idCiaEmpleado = :idCiaEmpleado")
+	@Query("SELECT v FROM PrValidadores v WHERE v.idCiaEmpleado = :idCiaEmpleado")
 	List<PrValidadores> findByIdValidador(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-	@Query("SELECT v FROM PrValidadores v WHERE v.equipoTrabajoId.proyecto.id = :idProyecto")
+	@Query("SELECT v FROM PrValidadores v WHERE v.idProyecto = :idProyecto")
 	PrValidadores findValidadorById(@Param("idProyecto") Integer idProyecto);
 }

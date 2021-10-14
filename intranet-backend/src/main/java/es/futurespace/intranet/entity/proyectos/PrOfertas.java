@@ -14,37 +14,45 @@ import java.util.Objects;
 public class PrOfertas {
 
     @Id
-    @Column(name = "idOferta", length = 7, nullable = false)
+    @Column(name = "idOferta", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idOferta;
 
+    @Column(name = "idResponsableComercial")
+    private Integer idResponsableComercial;
+    
     @ManyToOne
-    @JoinColumn(name="idResponsableComercial", referencedColumnName = "idCiaEmpleado")
-    private EmEmpleados idResponsableComercial;
+    @JoinColumn(name="idResponsableComercial",
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleadoResponsableComercial;
+
+    @Column(name= "idProyecto")
+    private Integer idProyecto;
 
     @ManyToOne
-    @JoinColumn(name = "idProyecto", nullable = false)
-    private PrProyectos idProyecto;
+    @JoinColumn(name = "idProyecto",
+            referencedColumnName = "idProyecto", insertable = false, updatable = false)
+    private PrProyectos proyecto;
 
-    @Type(type = "int")
-    @Column(name = "nOferta", length = 5, nullable = false)
-    private Integer nOferta;
+    @Column(name = "numeroOferta", nullable = false)
+    private Integer numeroOferta;
 
-    @Type(type = "int")
-    @Column(name = "nVersion", length = 2, nullable = false)
-    private Integer nVersion;
+    @Column(name = "numeroVersion", nullable = false)
+    private Integer numeroVersion;
 
-    @Type(type = "int")
-    @Column(name = "nRevision", length = 2, nullable = false)
-    private Integer nRevision;
+    @Column(name = "numeroRevision", nullable = false)
+    private Integer numeroRevision;
 
-    @Type(type = "string")
     @Column(name = "url", length = 500)
     private String url;
 
+    @Column(name= "idEstadoOferta", nullable = false)
+    private Integer idEstadoOferta;
+
     @ManyToOne
-    @JoinColumn(name = "idEstadoOferta", nullable = false)
-    private CtEstadosOferta idEstadoOferta;
+    @JoinColumn(name = "idEstadoOferta",
+            referencedColumnName = "idEstadoOferta", insertable = false, updatable = false)
+    private CtEstadosOferta estadoOferta;
 
     @Type(type = "big_decimal")
     @Column(name = "importe", precision = 12, scale = 3)
@@ -57,7 +65,6 @@ public class PrOfertas {
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    //@Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
@@ -66,14 +73,14 @@ public class PrOfertas {
     @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-    public PrOfertas(Integer idOferta, EmEmpleados idResponsableComercial, PrProyectos idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
+    public PrOfertas(Integer idOferta, Integer idResponsableComercial, Integer idProyecto, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision, String url, Integer idEstadoOferta,
                      BigDecimal importe, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja) {
         this.idOferta = idOferta;
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
-        this.nOferta = nOferta;
-        this.nVersion = nVersion;
-        this.nRevision = nRevision;
+        this.numeroOferta = numeroOferta;
+        this.numeroVersion = numeroVersion;
+        this.numeroRevision = numeroRevision;
         this.url = url;
         this.idEstadoOferta = idEstadoOferta;
         this.importe = importe;
@@ -84,13 +91,13 @@ public class PrOfertas {
         this.fechaBaja = fechaBaja;
     }
 
-    public PrOfertas(EmEmpleados idResponsableComercial, PrProyectos idProyecto, Integer nOferta, Integer nVersion, Integer nRevision, String url, CtEstadosOferta idEstadoOferta,
+    public PrOfertas(Integer idResponsableComercial, Integer idProyecto, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision, String url, Integer idEstadoOferta,
                      BigDecimal importe, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja) {
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
-        this.nOferta = nOferta;
-        this.nVersion = nVersion;
-        this.nRevision = nRevision;
+        this.numeroOferta = numeroOferta;
+        this.numeroVersion = numeroVersion;
+        this.numeroRevision = numeroRevision;
         this.url = url;
         this.idEstadoOferta = idEstadoOferta;
         this.importe = importe;
@@ -107,18 +114,18 @@ public class PrOfertas {
      * @param idProyecto       Proyecto
      * @param idEstadoOferta       EstadosOferta
      * @param idResponsableComercial      EmEmpleados
-     * @param nOferta   Integer
-     * @param nRevision Integer
-     * @param nVersion  Integer
+     * @param numeroOferta   Integer
+     * @param numeroRevision Integer
+     * @param numeroVersion  Integer
      * @param idCiaUsuarioAlta     String
      */
-    public PrOfertas(PrProyectos idProyecto, EmEmpleados idResponsableComercial, CtEstadosOferta idEstadoOferta, Integer nOferta, Integer nVersion, Integer nRevision,
+    public PrOfertas(Integer idProyecto, Integer idResponsableComercial, Integer idEstadoOferta, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision,
                      Integer idCiaUsuarioAlta) {
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
-        this.nOferta = nOferta;
-        this.nVersion = nVersion;
-        this.nRevision = nRevision;
+        this.numeroOferta = numeroOferta;
+        this.numeroVersion = numeroVersion;
+        this.numeroRevision = numeroRevision;
         this.idEstadoOferta = idEstadoOferta;
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
     }
@@ -132,9 +139,9 @@ public class PrOfertas {
     public PrOfertas(PrOfertas minimo, String url) {
         this.idProyecto = minimo.idProyecto;
         this.idResponsableComercial = minimo.idResponsableComercial;
-        this.nOferta = minimo.nOferta;
-        this.nVersion = minimo.nVersion;
-        this.nRevision = minimo.nRevision;
+        this.numeroOferta = minimo.numeroOferta;
+        this.numeroVersion = minimo.numeroVersion;
+        this.numeroRevision = minimo.numeroRevision;
         this.idEstadoOferta = minimo.idEstadoOferta;
         this.fechaAlta = minimo.fechaAlta;
         this.idCiaUsuarioAlta = minimo.idCiaUsuarioAlta;
@@ -146,9 +153,9 @@ public class PrOfertas {
         this.idOferta = prOfertas.idOferta;
         this.idResponsableComercial = prOfertas.idResponsableComercial;
         this.idProyecto = prOfertas.idProyecto;
-        this.nOferta = prOfertas.nOferta;
-        this.nVersion = prOfertas.nVersion;
-        this.nRevision = prOfertas.nRevision;
+        this.numeroOferta = prOfertas.numeroOferta;
+        this.numeroVersion = prOfertas.numeroVersion;
+        this.numeroRevision = prOfertas.numeroRevision;
         this.url = prOfertas.url;
         this.idEstadoOferta = prOfertas.idEstadoOferta;
         this.importe = prOfertas.importe;
@@ -170,44 +177,60 @@ public class PrOfertas {
         this.idOferta = idOferta;
     }
 
-    public EmEmpleados getIdResponsableComercial() {
+    public Integer getIdResponsableComercial() {
         return idResponsableComercial;
     }
 
-    public void setIdResponsableComercial(EmEmpleados idResponsableComercial) {
+    public void setIdResponsableComercial(Integer idResponsableComercial) {
         this.idResponsableComercial = idResponsableComercial;
     }
 
-    public PrProyectos getIdProyecto() {
+    public EmEmpleados getEmpleadoResponsableComercial() {
+        return empleadoResponsableComercial;
+    }
+
+    public void setEmpleadoResponsableComercial(EmEmpleados empleadoResponsableComercial) {
+        this.empleadoResponsableComercial = empleadoResponsableComercial;
+    }
+
+    public Integer getIdProyecto() {
         return idProyecto;
     }
 
-    public void setIdProyecto(PrProyectos idProyecto) {
+    public void setIdProyecto(Integer idProyecto) {
         this.idProyecto = idProyecto;
     }
 
-    public Integer getNOferta() {
-        return nOferta;
+    public PrProyectos getProyecto() {
+        return proyecto;
     }
 
-    public void setNOferta(Integer nOferta) {
-        this.nOferta = nOferta;
+    public void setProyecto(PrProyectos proyecto) {
+        this.proyecto = proyecto;
     }
 
-    public Integer getNVersion() {
-        return nVersion;
+    public Integer getNumeroOferta() {
+        return numeroOferta;
     }
 
-    public void setNVersion(Integer nVersion) {
-        this.nVersion = nVersion;
+    public void setNumeroOferta(Integer numeroOferta) {
+        this.numeroOferta = numeroOferta;
     }
 
-    public Integer getNRevision() {
-        return nRevision;
+    public Integer getNumeroVersion() {
+        return numeroVersion;
     }
 
-    public void setNRevision(Integer nRevision) {
-        this.nRevision = nRevision;
+    public void setNumeroVersion(Integer numeroVersion) {
+        this.numeroVersion = numeroVersion;
+    }
+
+    public Integer getNumeroRevision() {
+        return numeroRevision;
+    }
+
+    public void setNumeroRevision(Integer numeroRevision) {
+        this.numeroRevision = numeroRevision;
     }
 
     public String getURL() {
@@ -218,12 +241,20 @@ public class PrOfertas {
         this.url = url;
     }
 
-    public CtEstadosOferta getIdEstadoOferta() {
+    public Integer getIdEstadoOferta() {
         return idEstadoOferta;
     }
 
-    public void setIdEstadoOferta(CtEstadosOferta idEstadoOferta) {
+    public void setIdEstadoOferta(Integer idEstadoOferta) {
         this.idEstadoOferta = idEstadoOferta;
+    }
+
+    public CtEstadosOferta getEstadoOferta() {
+        return estadoOferta;
+    }
+
+    public void setEstadoOferta(CtEstadosOferta estadoOferta) {
+        this.estadoOferta = estadoOferta;
     }
 
     public BigDecimal getImporte() {
@@ -238,6 +269,10 @@ public class PrOfertas {
         return fechaAlta;
     }
 
+    public void setFechaAlta(Date fechaAlta) {
+        this.fechaAlta = fechaAlta;
+    }
+
     public Integer getIdCiaUsuarioAlta() {
         return idCiaUsuarioAlta;
     }
@@ -250,6 +285,9 @@ public class PrOfertas {
         return fechaModi;
     }
 
+    public void setFechaModi(Date fechaModi) {
+        this.fechaModi = fechaModi;
+    }
 
     public Integer getIdCiaUsuarioModi() {
         return idCiaUsuarioModi;
@@ -276,16 +314,16 @@ public class PrOfertas {
             return true;
         if (other == null)
             return false;
-        if (nRevision == null) {
-            if (other.nRevision != null)
+        if (numeroRevision == null) {
+            if (other.numeroRevision != null)
                 return false;
-        } else if (!nRevision.equals(other.nRevision))
+        } else if (!numeroRevision.equals(other.numeroRevision))
             return false;
 
-        if (nVersion == null) {
-            if (other.nVersion != null)
+        if (numeroVersion == null) {
+            if (other.numeroVersion != null)
                 return false;
-        } else if (!nVersion.equals(other.nVersion))
+        } else if (!numeroVersion.equals(other.numeroVersion))
             return false;
 
         return true;
@@ -293,8 +331,8 @@ public class PrOfertas {
 
     @Override
     public String toString() {
-        return "PrOfertas [id=" + idOferta + ", idResp=" + idResponsableComercial + ", idPro=" + idProyecto + ", numOferta=" + nOferta
-                + ", numVersion=" + nVersion + ", numRevision=" + nRevision + ", url=" + url + ", idEst=" + idEstadoOferta
+        return "PrOfertas [id=" + idOferta + ", idResp=" + idResponsableComercial + ", idPro=" + idProyecto + ", numOferta=" + numeroOferta
+                + ", numVersion=" + numeroVersion + ", numRevision=" + numeroRevision + ", url=" + url + ", idEst=" + idEstadoOferta
                 + ", importe=" + importe + ", fechaAlta=" + fechaAlta + ", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModi="
                 + fechaModi + ", usuModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja + "]";
     }
@@ -302,26 +340,13 @@ public class PrOfertas {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PrOfertas)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         PrOfertas prOfertas = (PrOfertas) o;
-        return getIdCiaUsuarioAlta() == prOfertas.getIdCiaUsuarioAlta() &&
-                getIdCiaUsuarioModi() == prOfertas.getIdCiaUsuarioModi() &&
-                Objects.equals(getIdOferta(), prOfertas.getIdOferta()) &&
-                Objects.equals(getIdResponsableComercial(), prOfertas.getIdResponsableComercial()) &&
-                Objects.equals(getIdProyecto(), prOfertas.getIdProyecto()) &&
-                Objects.equals(getNOferta(), prOfertas.getNOferta()) &&
-                Objects.equals(getNVersion(), prOfertas.getNVersion()) &&
-                Objects.equals(getNRevision(), prOfertas.getNRevision()) &&
-                Objects.equals(url, prOfertas.url) &&
-                Objects.equals(getIdEstadoOferta(), prOfertas.getIdEstadoOferta()) &&
-                Objects.equals(getImporte(), prOfertas.getImporte()) &&
-                Objects.equals(getFechaAlta(), prOfertas.getFechaAlta()) &&
-                Objects.equals(getFechaModi(), prOfertas.getFechaModi()) &&
-                Objects.equals(getFechaBaja(), prOfertas.getFechaBaja());
+        return Objects.equals(idOferta, prOfertas.idOferta) && Objects.equals(idResponsableComercial, prOfertas.idResponsableComercial) && Objects.equals(empleadoResponsableComercial, prOfertas.empleadoResponsableComercial) && Objects.equals(idProyecto, prOfertas.idProyecto) && Objects.equals(proyecto, prOfertas.proyecto) && Objects.equals(numeroOferta, prOfertas.numeroOferta) && Objects.equals(numeroVersion, prOfertas.numeroVersion) && Objects.equals(numeroRevision, prOfertas.numeroRevision) && Objects.equals(url, prOfertas.url) && Objects.equals(idEstadoOferta, prOfertas.idEstadoOferta) && Objects.equals(estadoOferta, prOfertas.estadoOferta) && Objects.equals(importe, prOfertas.importe) && Objects.equals(fechaAlta, prOfertas.fechaAlta) && Objects.equals(idCiaUsuarioAlta, prOfertas.idCiaUsuarioAlta) && Objects.equals(fechaModi, prOfertas.fechaModi) && Objects.equals(idCiaUsuarioModi, prOfertas.idCiaUsuarioModi) && Objects.equals(fechaBaja, prOfertas.fechaBaja);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdOferta(), getIdResponsableComercial(), getIdProyecto(), getNOferta(), getNVersion(), getNRevision(), url, getIdEstadoOferta(), getImporte(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(), getFechaBaja());
+        return Objects.hash(idOferta, idResponsableComercial, empleadoResponsableComercial, idProyecto, proyecto, numeroOferta, numeroVersion, numeroRevision, url, idEstadoOferta, estadoOferta, importe, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja);
     }
 }
