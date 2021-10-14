@@ -23,9 +23,11 @@ public interface ProyectoService {
 
     ProyectosDTO getProyectoDTO (Integer idProyecto, String usserLogged) throws IntranetException;
 
-    ProyectosDTO updateProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException;
+    ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
     ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException;
+
+    ProyectosDTO getProyectoTemplateDTO(String usserLogged);
 
 //
 //    /**

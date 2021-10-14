@@ -37,11 +37,15 @@ public class ProyectosController {
     private final Logger log = FsLogManager.getLogger(ProyectosController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
-    @Autowired
-    private ProyectoService proyectoService;
+    private final ProyectoService proyectoService;
+
+    private final GestionProyectosService gestionProyectosService;
 
     @Autowired
-    private GestionProyectosService gestionProyectosService;
+    public ProyectosController(ProyectoService proyectoService, GestionProyectosService gestionProyectosService){
+        this.proyectoService = proyectoService;
+        this.gestionProyectosService = gestionProyectosService;
+    }
 
     /**
      * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
@@ -49,10 +53,10 @@ public class ProyectosController {
      * @param idProyecto id del proyecto del que se quiere obtener la información
      * @return un DTO con la información del proyecto necesaria
      * */
-    @GetMapping(value = "/proyecto/getProyecto",
+    @GetMapping(value = "/proyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<ProyectosDTO> getProyectoDTO(@RequestParam Integer idProyecto) throws IntranetException{
+    public ResponseEntity<ProyectosDTO> getProyectoDTO(@PathVariable Integer idProyecto) throws IntranetException{
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -98,7 +102,7 @@ public class ProyectosController {
         log.info("[{}] {} - update Project - {} ", idProyecto, userLoggedIn, RequestMethod.PUT);
 
         try{
-            return new ResponseEntity<>(proyectoService.updateProyectoDTO(proyectosDTO),httpStatus);
+            return new ResponseEntity<>(proyectoService.updateProyectoDTO(idProyecto,proyectosDTO),httpStatus);
         } catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
@@ -123,15 +127,15 @@ public class ProyectosController {
      * @param proyectosDTO contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
-    @PostMapping(value = "/proyecto/{idProyecto}",
+    @PostMapping(value = "/proyecto",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> createProyectoDTO( @PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
+    public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         if(userLoggedIn==null){
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - create Project - {} ", idProyecto, userLoggedIn, RequestMethod.POST);
+        log.info("[{}] - Create Project - {} ", userLoggedIn, RequestMethod.POST);
 
         try{
             return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO),httpStatus);
@@ -143,6 +147,35 @@ public class ProyectosController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+    /**
+     * Método que devuelve un DTO inicializado
+     * @return un DTO con la información del proyecto necesaria
+     * */
+    @GetMapping(value = "/proyecto/template",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<ProyectosDTO> getProyectoDTOTemplate() throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Get project", userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(proyectoService.getProyectoTemplateDTO(userLoggedIn), HttpStatus.OK);
         }
         catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

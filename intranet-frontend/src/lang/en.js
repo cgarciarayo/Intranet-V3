@@ -415,6 +415,10 @@ const messages = {
         'Refresh the page and if the problem persist, please contact with the administrator',
     e1253: 'There aren`t available vacation days. The available days must be consumed before expiration date',
 
+    // ====== Modulo Proyectos (1300 - 1399) ======
+    e1341: 'The project cannot be found if a code is not specified',
+    e1342: 'The project data is empty',
+
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
     e1402:'Error al mostrar la cuenta del emplead',
@@ -574,6 +578,7 @@ const messages = {
     e1824:'External user card not found',
     e1825:'Invalid external user card id',
     e1826:'External user card already exists',
+    e1900:'Project not found and can not get its validators',
 }
 
 export default messages

@@ -1054,7 +1054,7 @@ export default {
             console.log(error)
           })
     },
-    getResponsableComercial() {
+    getAllResponsablesComerciales() {
       let idRolResponsableComercial = 7
       empleadosService.getEmployeesByIdRol(idRolResponsableComercial)
           .then((response) => {
@@ -1065,7 +1065,7 @@ export default {
           })
     },
 
-    getResponsableTecnico() {
+    getAllResponsablesTecnicos() {
       let idRolResponsableTecnico = 5
       empleadosService.getEmployeesByIdRol(idRolResponsableTecnico)
           .then((response) => {
@@ -1215,7 +1215,7 @@ export default {
     },
 
     save() {
-      ProyectoService.saveOrUpdateProject(this.proyectoDTO)
+      ProyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
           .then(() =>{
                 gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
           }).catch((error) => {
@@ -1245,8 +1245,8 @@ export default {
     this.getProjectInfo(this.$route.params.id)
     this.getEU()
     this.getEstadosProyecto()
-    this.getResponsableComercial()
-    this.getResponsableTecnico()
+    this.getAllResponsablesComerciales()
+    this.getAllResponsablesTecnicos()
     this.getProjectTypes()
     this.getAllTiposDesarrollo()
     this.getAllValidators()

@@ -45,9 +45,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
-import javax.mail.MessagingException;
-import javax.servlet.http.HttpServletRequest;
-import java.sql.Date;
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+
 import java.util.*;
 
 @Service
@@ -151,13 +150,26 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @throws IntranetException
      */
     public ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException{
+        if (idProyecto==null){
+            throw new IntranetException(PROJECT_ID_IS_NULL);
+        }
+        log.info("[{}] - Getting proyecto with code {}",usserLogged,
+                idProyecto);
+
         ProyectosDTO proyectosDTO = new ProyectosDTO();
 
         //Datos del proyecto
         PrProyectos proyecto = proyectoRepo.findProyectoById(idProyecto);
         proyectosDTO.setProyecto(proyecto);
 
-        //Responsables
+        //Responsables y validadores
+        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto,usserLogged);
+        proyectosDTO.setValidadores(new ArrayList<>());
+        if (!validadoresList.isEmpty()){
+            for (PrValidadores validador : validadoresList){
+                proyectosDTO.getValidadores().add(new EmEmpleados());
+            }
+        }
 
         //Equipo de trabajo
 
@@ -169,6 +181,9 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     public ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
+        if (proyectosDTO==null){
+            throw new IntranetException(PROJECT_DTO_IS_NULL);
+        }
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createProyecto", userLoggedIn);
@@ -199,7 +214,13 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     @Override
-    public ProyectosDTO updateProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
+    public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException {
+        if (proyectosDTO==null){
+            throw new IntranetException(PROJECT_DTO_IS_NULL);
+        }
+        if (idProyecto==null){
+            throw new IntranetException(PROJECT_ID_IS_NULL);
+        }
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateProyecto", userLoggedIn);
 
@@ -207,7 +228,43 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectosDTO;
     }
 
+    /**
+     * Método para obtener un ProyectosDTO inicializado
+     * @param usserLogged el usuario que realiza la operación
+     * @return un objeto ProyectosDTO inicializado
+     */
+    @Override
+    public ProyectosDTO getProyectoTemplateDTO(String usserLogged){
+        log.info("[{}] - Getting template for a new project.",usserLogged);
+        ProyectosDTO proyectosDTO = new ProyectosDTO();
+        proyectosDTO.setProyecto(new PrProyectos());
+        proyectosDTO.getProyecto().setNombre("");
+        proyectosDTO.getProyecto().setUnidadEjecucion(new CtUnidadesEjecucion());
+        proyectosDTO.getProyecto().getUnidadEjecucion().setIdUnidadEjecucion(null);
+        proyectosDTO.setProyecto(new PrProyectos());
+        proyectosDTO.getProyecto().setNombre("");
+        proyectosDTO.getProyecto().setUnidadEjecucion(new CtUnidadesEjecucion());
+        proyectosDTO.getProyecto().getUnidadEjecucion().setIdUnidadEjecucion(null);
 
+        proyectosDTO.getProyecto().setCliente(new ClClientes());
+        proyectosDTO.getProyecto().getCliente().setIdCliente(null);
+
+        proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
+        proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+
+        proyectosDTO.getProyecto().setTipoProyecto(new CtTiposProyecto());
+        proyectosDTO.getProyecto().getTipoProyecto().setIdTipoProyecto(null);
+
+        proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
+        proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+
+        proyectosDTO.setValidadores(new ArrayList<>());
+        proyectosDTO.setPedidos(new ArrayList<>());
+        proyectosDTO.setOfertas(new ArrayList<>());
+        proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
+
+        return  proyectosDTO;
+    }
 
 //
 //

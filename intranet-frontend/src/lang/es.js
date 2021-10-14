@@ -435,9 +435,11 @@ const messages = {
         'Recarge la pagina y si el problema persiste contacte con administracion',
     e1253: 'No quedan dias disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
 
-    // ====== Módulo Proyectos (1810 - 1899) ======
+    // ====== Modulo Proyectos (1300 - 1399) ======
     e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
     e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
+    e1341: 'No se puede encontrar el proyecto si no se especifica un código',
+    e1342: 'La información del proyecto está vacía',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
@@ -600,6 +602,7 @@ const messages = {
     e1824:'Tarjeta de usuario externo no encontrada',
     e1825:'Numero de tarjeta para usuario externo no valido',
     e1826:'La tarjeta de usuario externo ya existe',
+    e1900:'El proyecto no se ha encontrado y no se pueden obtener sus validadores',
 
 
 }

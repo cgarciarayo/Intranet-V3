@@ -92,6 +92,8 @@ public enum ErroresEnum {
     PROJECT_FATHER_GARANTEE_DATE_SMALLER("1338","Project father garantee date must be before to the project sons garantee dates"),
     PROJECT_FATHER_FINAL_DATE_SMALLER("1339","Project father final date must be before to the project sons garantee dates"),
     PROJECT_FATHER_INITIAL_DATE_SMALLER("1340","Project father initial date must be before to the project sons garantee dates"),
+    PROJECT_ID_IS_NULL("1341","The project cannot be found if an id is not specified"),
+    PROJECT_DTO_IS_NULL("1342","The project DTO is null"),
 
 
     InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
@@ -315,7 +317,10 @@ public enum ErroresEnum {
     EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found"),
     INVALID_ID_EXTERNAL_USER_CARD("1825", "Invalid external user card id"),
     EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists"),
-    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES");
+    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
+
+    //Validadores (1900-1909)
+    PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS("1900","Project not found and can not get its validators");
 
 
     private final String code;
