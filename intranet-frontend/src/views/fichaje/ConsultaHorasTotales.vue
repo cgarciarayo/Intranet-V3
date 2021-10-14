@@ -113,6 +113,7 @@
             <v-btn
                 class="px-3 ma-3"
                 right
+                :loading="loading"
                 @click="searchHorasTotales"
                 color="primary"
                 :disabled="selectedIds.length === 0 || selectedIds.length > 10 || !fechaFin || !fechaInicio"
@@ -137,9 +138,9 @@
           </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
 
-          <v-card v-model="employeesSelected" style="margin: 20px;">
+          <v-card v-if="employeesSelected" v-model="employeesSelected" style="margin: 20px;">
             <!--      V_Tab para mostrar cada empleado seleccionado-->
-            <v-tabs v-if="employeesSelected" v-model="tab">
+            <v-tabs v-model="tab">
               <v-tab
                   v-for="emp in selectedEmpleados"
                   :key="emp.idCiaEmpleado"
@@ -158,55 +159,18 @@
                 </v-btn>
               </v-tab>
             </v-tabs>
-            <v-tabs-items v-model="tab">
+            <v-tabs-items v-model="tab"
+            >
               <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
               <v-tab-item
                   v-for="items in empleadosFichajesMap"
                   :key="items.idCiaEmpleado"
               >
-                <!-- Leyendas de días del calendario-->
-                <v-row>
-                  <v-col class="text-left pr-0" >
-                    <span style="background-color:#F8FB01; padding-left:19px; margin-left:5px"></span>
-                    {{ $t('lDayFestive')+'/'+$t('lDayFuture') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#FBA001; padding-left:19px; margin-left:5px"></span>
-                    {{  $t('lMarriage') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#ED01FB; padding-left:19px; margin-left:5px"></span>
-                    {{  $t('lPaternityMaternity') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#FB0101;  padding-left:19px; margin-left:5px"></span>
-                    {{ $t('lMedicalDischarge') }}
-                  </v-col>
-                </v-row>
-                <v-row>
-                  <v-col  class="text-left pr-0">
-                    <span style="background-color:#72E733; padding-left:19px; margin-left:5px"></span>
-                    {{ $t('lCompensationDays') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#4AFEF7; padding-left:19px; margin-left:5px" ></span>
-                    {{ $t('lRegulatoryPermits') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#FF96E2; padding-left:19px; margin-left:5px" ></span>
-                    {{ $t('lDisease') }}
-                  </v-col>
-                  <v-col class="text-left pr-0">
-                    <span style="background-color:#0064CB; padding-left:19px; margin-left:5px" ></span>
-                    {{  $t('tHolidays') }}
-                  </v-col>
-                </v-row>
-
                 <!-- Horas totales -->
                 <v-card
                   elevation="0">
                   <v-card-title>{{$t('lTotalTime')}}</v-card-title>
-                  <v-card-text>{{parserToH(items.tiempoTotal)}}</v-card-text>
+                  <v-card-text>{{secondsToHms(items.tiempoTotal)}}</v-card-text>
 
                   <!-- data table con meses de cada empleado-->
                   <v-card
@@ -238,17 +202,40 @@
                         :footer-props="footerProps"
                     >
                       <!--       Fecha anterior new Date(Date.parse(item.fechaJornada)).toLocaleDateString()-->
-                      <template v-slot:[`item.fechaJornada`]="{item}">
+                      <template v-slot:[`item.key.fechaJornada`]="{item}">
                         {{
-                          new Date(Date.parse(item.fechaJornada)).toLocaleDateString()
+                          new Date(Date.parse(item.key.fechaJornada)).toLocaleDateString()
                         }}
                       </template>
-                      <!--                  Todo poner tooltip en cada item de estado explicando qué es-->
-                      <template v-slot:[`item.estado`]="{item}">
-                        {{item.estado}}
+                      <template v-slot:[`item.key.estado`]="{item}">
+                        <v-tooltip top>
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-chip class="ma-2"
+                                    v-bind="attrs"
+                                    v-on="on"
+                            >
+                              {{(item.key.estado)}}
+                            </v-chip>
+                          </template>
+                          <span>{{setDescripcionEstado(item.key.estado)}}</span>
+                        </v-tooltip>
                       </template>
-                      <template v-slot:[`item.tiempoTotal`]="{item}">
-                        {{secondsToHms(item.tiempoTotal)}}
+                      <template v-slot:[`item.key.tiempoTotal`]="{item}">
+                        {{secondsToHms(item.key.tiempoTotal)}}
+                      </template>
+                      <template v-slot:[`item.value`]="{item}">
+                        <v-tooltip top>
+                          <template v-slot:activator="{ on, attrs }">
+                            <v-chip class="ma-2"
+                                    :color="setColorImputacion(item)"
+                                    v-bind="attrs"
+                                    v-on="on"
+                            >
+                              {{setDescripcionImputacion(item.value)}}
+                            </v-chip>
+                          </template>
+                          <span>{{setDescripcionImputacion(item.value)}}</span>
+                        </v-tooltip>
                       </template>
                     </v-data-table>
                   </v-card>
@@ -272,6 +259,20 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+
+const DAY_FUTURE          = 0
+const DAY_FESTIVE         = 1
+const MARRIAGE            = 2
+const PATERNITY_MATERNITY = 3
+const MEDICAL_DISCHARGE   = 4
+const COMPENSATION_DAYS   = 5
+const REGULATORY_PERMITS  = 6
+const DISEASE             = 7
+const HOLIDAYS            = 8
+
+const VALIDO        = 'Válido'
+const NO_VALIDO     = 'No válido'
+const INCONGRUENTE  = 'Incongruente'
 
 export default {
   name: "ConsultaHorasTotales",
@@ -323,9 +324,10 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 3, align: 'center'},
-        {text: this.$t('lState'), value: 'estado', width: 6, align: 'center'},
-        {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 1, align: 'center'},
+        {text: this.$t('lSigningDate'), value: 'key.fechaJornada', sortable: true, width: 3, align: 'center'},
+        {text: this.$t('lState'), value: 'key.estado', width: 4, align: 'center'},
+        {text: this.$t('lConnectionTime'), value: 'key.tiempoTotal', width: 1, align: 'center'},
+        {text: this.$t('lActivityAllocation'), value: 'value', width: 4, align: 'center'},
       ],
 
       // Properties for the footer of the data table
@@ -333,6 +335,10 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
+
+      // DataTable loading
+      loading: false,
+
       // Model of the excel loading
       loadingExcel: false,
 
@@ -345,6 +351,7 @@ export default {
     searchHorasTotales(){
       if(this.$refs.form.validate()) {
 
+        this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.empleadosFichajesMap = [];
@@ -354,6 +361,7 @@ export default {
               }
               this.showDes = this.desglose;
               this.employeesSelected = true
+              this.loading = false
             })
       }
     },
@@ -390,13 +398,17 @@ export default {
 
       if ( i !== -1 ) {
         this.selectedIds.splice( i, 1 );
-        this.searchHorasTotales();
+        if(this.selectedIds.length !== 0){
+          this.searchHorasTotales();
+        } else {
+          this.employeesSelected = false
+        }
       }
       if ( j !== -1 ) {
-        if ( j === 0) {
-          this.empleadoSeleccionado = this.selectedEmpleados[1]
-        }
         this.selectedEmpleados.splice( j, 1 );
+        if (this.selectedEmpleados.length !== 0) {
+          this.empleadoSeleccionado = this.selectedEmpleados[j]
+        }
       }
     },
 
@@ -421,7 +433,7 @@ export default {
     exportHorasTotales(){
       if(this.$refs.form.validate()) {
         this.loadingExcel = true
-        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin)
+        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
               this.loadingExcel = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -460,15 +472,44 @@ export default {
 
     },
 
-    /**
-     * Mét0do que convierte segundos a segundos, minutos y horas.
-     * @param d segundos de un día
-     * @returns {string} Cadena con horas, minutos y segundos
-     */
-    parserToH(d) {
-      d = Number(d);
-      let h = Math.floor(d / 3600)
-      return h + ' ' + this.$t('lHours')
+    setColorImputacion(item) {
+
+      switch (item.value) {
+        case DAY_FUTURE: return '#5DADE2';
+        case DAY_FESTIVE: return '#D98880';
+        case MARRIAGE: return '#FBA001'
+        case PATERNITY_MATERNITY: return '#ED01FB'
+        case MEDICAL_DISCHARGE: return '#FB0101'
+        case COMPENSATION_DAYS: return '#72E733'
+        case REGULATORY_PERMITS: return '#F8FB01'
+        case DISEASE: return '#FF96E2'
+        case HOLIDAYS: return '#0064CB'
+        default: return '#FFFFFF'
+      }
+    },
+
+    setDescripcionEstado(estado){
+      switch(estado){
+        case VALIDO: return this.$t('lValidSigning')
+        case NO_VALIDO: return this.$t('lInvalidSigning')
+        case INCONGRUENTE: return this.$t('lIncongrousSigning')
+        default: return "No existe información sobre el estado de este registro"
+      }
+    },
+
+    setDescripcionImputacion(imputacion){
+      switch (imputacion) {
+        case DAY_FUTURE: return this.$t('lDayFuture')
+        case DAY_FESTIVE: return this.$t('lDayFestive')
+        case MARRIAGE: return this.$t('lMarriage')
+        case PATERNITY_MATERNITY: return this.$t('lPaternityMaternity')
+        case MEDICAL_DISCHARGE: return this.$t('lMedicalDischarge')
+        case COMPENSATION_DAYS: return this.$t('lCompensationDays')
+        case REGULATORY_PERMITS: return this.$t('lRegulatoryPermits')
+        case DISEASE: return this.$t('lDisease')
+        case HOLIDAYS: return this.$t('tHolidays')
+        default: return 'Normal'
+      }
     },
 
   },
@@ -485,8 +526,8 @@ export default {
       }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let o = {
-          text: x.mes,
-          value: x.mes
+          text: x.key,
+          value: x.key
         }
         header.push(o)
       })
@@ -503,8 +544,8 @@ export default {
       }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let t;
-        let h = Math.floor(x.horas / 3600)
-        let m = Math.floor(x.horas % 3600 / 60)
+        let h = Math.floor(x.value / 3600)
+        let m = Math.floor(x.value % 3600 / 60)
         if(h===0 && m === 0){
           t = '--'
         } else {
@@ -514,7 +555,7 @@ export default {
             m = "0" + m;
           t = h + ':' + m
         }
-        ob[x.mes] = t;
+        ob[x.key] = t;
       })
       lista.push(ob);
 
@@ -525,43 +566,9 @@ export default {
 }
 </script>
 
-<style scoped>
+<style>
 .card-consultas{
   padding-right: 20px;
   padding-left: 20px;
-}
-
-/*Animation of loading excel*/
-@-moz-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-webkit-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-o-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
 }
 </style>

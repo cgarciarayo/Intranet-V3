@@ -118,8 +118,8 @@ public class MailConstants {
     public static final String OVERTIME_OFFICE_NOTIFICATION_RESEND_SUBJECT = "[AVISO] Fichajes - Periodo de fichaje prolongado";
     public static final String OVERTIME_OFFICE_NOTIFICATION_RESEND_BODY = "El tiempo que ha pasado desde el último " +
             "fichaje de entrada a la oficina se ha prolongado mas de %s horas. Si no se detecta un fichaje de salida " +
-            "antes de la fecha y hora %s, se cerrará su fichaje automáticamente y será considerado un fichaje no valido.<br/>";
-    public static final String OVERTIME_ONLINE_NOTIFICATION_RESEND_SUBJECT = "[AVISO] Fichajes - Tiempo de conexión prolongado";
+            "antes de la fecha y hora %s, se cerrará su fichaje automáticamente.<br/>";
+    public static final String OVERTIME_ONLINE_NOTIFICATION_RESEND_SUBJECT = "[AVISO] Fichajes - Recordatorio tiempo de conexión prolongado";
     public static final String OVERTIME_ONLINE_NOTIFICATION_RESEND_BODY = "El tiempo que ha pasado desde el último " +
             "fichaje de conexión online se ha prolongado mas de %s horas. Si no se detecta un fichaje de desconexión " +
             "antes de la fecha y hora %s, se cerrará su fichaje automáticamente.<br/>";

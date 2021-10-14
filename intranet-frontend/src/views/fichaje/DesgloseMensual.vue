@@ -96,10 +96,11 @@
                 />
               </v-col>
             </v-row>
-            <!-- Botones de buscar y exportar-->
+            <!-- Boton de buscar-->
             <v-btn
                 class="px-3 ma-3"
                 right
+                :loading="loading"
                 @click="searchHorasTotales"
                 color="primary"
                 :disabled="!fechaFin || !fechaInicio"
@@ -121,37 +122,31 @@
               <span>{{$t('ttExcelExport')}}</span>
             </v-tooltip>
 
+
           </v-card-title>
           <!--          termina el encabezado con los calendarios y los botones-->
 
-          <v-card
-              v-model="employeesSelected"
-              style="margin: 20px;"
-              v-if="employeesSelected">
             <!-- data table con meses de cada empleado-->
-            <v-card-title>
+
               <v-text-field
                   v-model="search"
+                  v-if="employeesSelected"
+                  :loading="loading"
+                  :loading-text="$t('lLoading')"
                   class="mr-6"
                   append-icon="mdi-magnify"
                   :label="$t('lFilterCiaCode')"
                   single-line
                   hide-details
               ></v-text-field>
-            </v-card-title>
-            <v-card
-                elevation="0">
               <v-data-table
+                  v-if="employeesSelected"
                   :headers=headersFinal
                   :items=listaFinal
                   :search="search"
-                  :loading="listaFinal.length === 0"
-                  :loading-text="$t('lLoading')"
                   sort-by=key
               >
               </v-data-table>
-            </v-card>
-          </v-card>
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
@@ -212,9 +207,9 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
-      // Model of the excel loading
-      loadingExcel: false,
 
+      loading: false,
+      loadingExcel: false,
     }
   },
   methods: {
@@ -224,12 +219,14 @@ export default {
     searchHorasTotales(){
       if(this.$refs.form.validate()) {
 
+        this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
               console.log('empleadosFichajesMap1: ' + this.empleadosFichajesMap)
               this.employeesSelected = true
+              this.loading = false
             })
       }
     },
@@ -262,6 +259,7 @@ export default {
       }else{
         this.exportHorasTotales()
       }
+
     },
 
     /**
@@ -271,7 +269,7 @@ export default {
     exportHorasTotales(){
       if(this.$refs.form.validate()) {
         this.loadingExcel = true
-        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin)
+        consultasHorasTotales.exportHorasTotalesEmpleados(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               this.loadingExcel = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -287,6 +285,7 @@ export default {
         })
       }
     },
+
 
     /**
      * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
@@ -334,8 +333,8 @@ export default {
       header.push(n)
       this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
         let o = {
-          text: x.mes,
-          value: x.mes,
+          text: x.key,
+          value: x.key,
           width: '145',
           align: 'center',
         }
@@ -358,8 +357,8 @@ export default {
 
         emp.tiempoMes.forEach(function (x){
           let t;
-          let h = Math.floor(x.horas / 3600)
-          let m = Math.floor(x.horas % 3600 / 60)
+          let h = Math.floor(x.value / 3600)
+          let m = Math.floor(x.value % 3600 / 60)
           if(h===0 && m === 0){
             t = '--'
           } else {
@@ -369,7 +368,7 @@ export default {
               m = "0" + m;
             t = h + ':' + m
           }
-          ob[x.mes] = t;
+          ob[x.key] = t;
         })
         lista.push(ob);
         i++;
