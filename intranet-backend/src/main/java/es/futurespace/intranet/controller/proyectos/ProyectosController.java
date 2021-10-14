@@ -44,44 +44,6 @@ public class ProyectosController {
     private GestionProyectosService gestionProyectosService;
 
     /**
-     * PUT /proyecto/saveAll :
-     * Metodo que se utiliza para guardar la información del panel de alta/edicion de proyectos de la intranet
-     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
-     * @return responseEntity
-     */
-    @PutMapping(value = "/proyecto/saveOrUpdate",
-                produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> saveOrUpdateProyecto(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        if(userLoggedIn==null){
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-        log.info("[{}] {} - Save Project",
-                userLoggedIn, RequestMethod.GET);
-
-        try{
-            return new ResponseEntity<>(proyectoService.saveOrUpdateProyectoDTO(proyectosDTO,userLoggedIn),httpStatus);
-        } catch (IntranetException e){
-            httpStatus  = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        }
-        catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-        finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
-
-    /**
      * Metodo que devuelve los datos de un proyecto, en caso de que el id del proyecto se reciba a null, se devolverá
      * un DTO inicializado
      * @param idProyecto id del proyecto del que se quiere obtener la información
@@ -119,6 +81,79 @@ public class ProyectosController {
         }
 
     }
+    /**
+     * PUT /proyecto/{idProyecto} :
+     * Metodo que se utiliza para guardar la información del panel de edicion de proyectos de la intranet
+     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
+     * @return responseEntity
+     */
+    @PutMapping(value = "/proyecto/{idProyecto}",
+                produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ProyectosDTO> updateProyectoDTO( @PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLoggedIn==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - update Project - {} ", idProyecto, userLoggedIn, RequestMethod.PUT);
+
+        try{
+            return new ResponseEntity<>(proyectoService.updateProyectoDTO(proyectosDTO),httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+    /**
+     * POST /proyecto/{idProyecto} :
+     * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
+     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
+     * @return responseEntity
+     */
+    @PostMapping(value = "/proyecto/{idProyecto}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ProyectosDTO> createProyectoDTO( @PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLoggedIn==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - create Project - {} ", idProyecto, userLoggedIn, RequestMethod.POST);
+
+        try{
+            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO),httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
 
 //
 //    /** Este metodo se utiliza para devolver al front informacion de los proyectos Padre-Hijo (Como puede ser fechas o IDs)

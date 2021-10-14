@@ -123,7 +123,7 @@
                     <!--tipo desarrollo-->
                     <v-col>
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.tiposDesarrollo"
+                          v-model="proyectoDTO.proyecto.tipoDesarrollo"
                           :items="tiposDesarrollo"
                           :item-text="item=> item.nombre"
                           item-value="idTipoDesarrollo"
@@ -311,9 +311,9 @@
                     <v-col cols="12" md="5">
                       <v-autocomplete
                           v-model="proyectoDTO.proyecto.tipoGestorDocumental"
-                          :items="proyectoDTO.tiposGestorDocumental"
+                          :items="tiposGestionDocumental"
                           :item-text="item => item.descripcion"
-                          item-value="id"
+                          item-value="idTipoGestorDocumental"
                           :label="$t('lProyectDocumentation')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
@@ -906,6 +906,7 @@ export default {
       lugar: ['Oficina', 'Cliente'],
       tiposDesarrollo: [],
       tiposProyecto: [],
+      tiposGestionDocumental: ['Drive' ,'Otro'],
       unidadesEjecucion: [],
       fechaFinDialog: false,
       fechaInicioDialog: false,
@@ -1108,6 +1109,7 @@ export default {
             this.showErrorMessage()
           })
     },
+
     getAllValidators() {
       this.allValidators = []
       rolesService.retrieveRolesExcept(8)

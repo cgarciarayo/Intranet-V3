@@ -21,10 +21,11 @@ import java.util.Set;
 public interface ProyectoService {
 
 
-    ProyectosDTO saveOrUpdateProyectoDTO(ProyectosDTO proyectosDTO, String usserLogged) throws IntranetException;
+    ProyectosDTO getProyectoDTO (Integer idProyecto, String usserLogged) throws IntranetException;
 
-    ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
+    ProyectosDTO updateProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException;
 
+    ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException;
 
 //
 //    /**

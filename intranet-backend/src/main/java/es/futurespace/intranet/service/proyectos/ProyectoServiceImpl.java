@@ -9,6 +9,7 @@ import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapter;
 import es.futurespace.intranet.dto.proyectos.adapters.DateTimeAdapterSQL;
 import es.futurespace.intranet.dto.proyectos.adapters.RentabilidadEjecucionAdapter;
+import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.*;
 import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
@@ -139,34 +140,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     }
 
-    /**
-     * Método para guardar o actualizar los datos de un proyecto
-     * @param proyectosDTO el DTO recibido de front con todos los datos a guardar
-     * @param usserLogged el nombre del usuario que realiza la operación
-     * @return el DTO del proyecto
-     * @throws IntranetException
-     */
-    public ProyectosDTO saveOrUpdateProyectoDTO(ProyectosDTO proyectosDTO, String usserLogged) throws IntranetException{
-        if (proyectosDTO.getProyecto().getIdProyecto()!=null){
-            log.info("[{}] - Project updating process started. Project code: {}",usserLogged,
-                    proyectosDTO.getProyecto().getIdProyecto());
-        }else {
-            log.info("[{}] - New project saving process started.",usserLogged);
-        }
-
-
-        //Datos del proyecto
-
-        //Responsables
-
-        //Equipo de trabajo
-
-        //Rentabilidad
-
-        //Documentación
-
-        return proyectosDTO;
-    }
 
     /**
      * Método para inicializar y obtener un ProyectosDTO, si se indica un idProyecto se incluye la información del
@@ -179,34 +152,26 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     public ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException{
         ProyectosDTO proyectosDTO = new ProyectosDTO();
-        if (idProyecto!=null){
-            log.info("[{}] - Getting proyecto with code {}",usserLogged,
-                    idProyecto);
-        }else {
-            log.info("[{}] - Getting template for a new project.",usserLogged);
-            proyectosDTO.setProyecto(new PrProyectos());
-            proyectosDTO.getProyecto().setNombre("");
-            proyectosDTO.getProyecto().setUnidadEjecucion(new CtUnidadesEjecucion());
-            proyectosDTO.getProyecto().getUnidadEjecucion().setIdUnidadEjecucion(null);
 
-            proyectosDTO.getProyecto().setCliente(new ClClientes());
-            proyectosDTO.getProyecto().getCliente().setIdCliente(null);
+        //Datos del proyecto
+        PrProyectos proyecto = proyectoRepo.findProyectoById(idProyecto);
+        proyectosDTO.setProyecto(proyecto);
 
-            proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
-            proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+        //Responsables
 
-            proyectosDTO.getProyecto().setTipoProyecto(new CtTiposProyecto());
-            proyectosDTO.getProyecto().getTipoProyecto().setIdTipoProyecto(null);
+        //Equipo de trabajo
 
-            proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
-            proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+        //Rentabilidad
 
-            proyectosDTO.setValidadores(new ArrayList<>());
-            proyectosDTO.setPedidos(new ArrayList<>());
-            proyectosDTO.setOfertas(new ArrayList<>());
-            proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
-            return proyectosDTO;
-        }
+        //Documentación
+
+        return proyectosDTO;
+    }
+
+    public ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] createProyecto", userLoggedIn);
 
         proyectosDTO.setProyecto(new PrProyectos());
         proyectosDTO.getProyecto().setNombre("");
@@ -229,19 +194,18 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
         proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
-        //Datos del proyecto
+        return proyectosDTO;
 
-        //Responsables
+    }
 
-        //Equipo de trabajo
+    @Override
+    public ProyectosDTO updateProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] updateProyecto", userLoggedIn);
 
-        //Rentabilidad
-
-        //Documentación
 
         return proyectosDTO;
     }
-
 
 
 
