@@ -367,6 +367,7 @@ const messages = {
     tResponsible:"RESPONSABLES",
     tTimeRegistration: 'Registro Horario',
     tSelectClient:'Seleccionar Cliente',
+    tSelectProject: 'Seleccionar Proyecto',
     tSelectEmployee:'Seleccionar Empleado',
     tSelectEmployeeTamSdm: 'Seleccionar Empleado TAM/SDM',
     tSelectManagers:'Seleccionar Managers',

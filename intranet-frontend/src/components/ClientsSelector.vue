@@ -13,7 +13,7 @@
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
-              v-model="search"
+              v-model="userTextFilter"
               class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilterClients')"
@@ -29,12 +29,19 @@
               v-model="selectedClient"
               :headers="headers"
               :items="clientes"
+              :search="userTextFilter"
+              sort-by="idCliente"
+              item-key ="idCliente"
+              :footer-props="footerProps"
+              :options.sync="pageOptions"
+              :server-items-length="pageOptions.totalItems"
+              :loading="loading"
               :single-select="true"
+              :loading-text="$t('lLoading')"
+              :no-reults="this.clientes.length===0"
+              :no-data-text="this.$t('tNoDataAvailable')"
               show-select
               class="elevation-1"
-              :search="search"
-              :footer-props="footerProps"
-              item-key="idCliente"
               return-object
           >
             <!-- footer de la tabla-->
@@ -67,7 +74,7 @@
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 
 export default {
-  name:'clientsSelector',
+  name:'clienteSelector',
   props: {
     dialogListaClientes: {
       type: Boolean,
@@ -79,10 +86,20 @@ export default {
   data () {
     return {
       clientes: [],
-      search: '',
+      userTextFilter: '',
+      pageOptions: {
+        page:1,
+        itemsPerPage:10,
+        totalItems:0,
+        sortBy:['idCliente'],
+        sortDesc:[false],
+        sorting: 'idCliente' + ',' + 'asc'
+
+      },
+      loading: false,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       beforeSelectedCliente: [{}],
       selectedClient: [{}],
@@ -97,14 +114,21 @@ export default {
   },
   methods: {
     getClientes () {
-      clientesService.getAllClientes()
+      this.clientes = []
+      this.loading =true
+      clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
           .then((response) => {
-            this.clientes = response.data
+            this.clientes = response.data.content
+            this.pageOptions.totalItems=response.data.totalElements
+            this.footerProps["items-per-page-options"][3].value= this.pageOptions.totalItems
+            this.loading=false
           })
           .catch((error) => {
-            console.log(error)
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+
     cancel(){
       this.$emit('cancel')
       this.selectedClient = this.beforeSelectedCliente
@@ -119,11 +143,22 @@ export default {
       return this.$t('tSelectClient')
     }
   },
-  watch: {
-    clientSelected: function(){
-      this.beforeSelectedCliente = this.selectedClient = this.clientSelected
+  watch:{
+
+    userTextFilter: {
+      handler(){
+        this.getClientes()
+      },
+    },
+
+    pageOptions: {
+      handler() {
+        this.getClientes()
+      },
+      deep: true,
     }
   },
+
   mounted () {
     this.selectedClient = this.clientSelected
     this.getClientes()

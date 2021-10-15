@@ -63,15 +63,15 @@
                           :value="proyectoDTO.proyecto.cliente.nombre"
                           :label="$t('lClient')"
                           append-icon="mdi-magnify"
-                          @click="clientDialog=true"
-                          :rules="[rules.required]"
+                          @click="dialogListaClientes=true"
                           readonly
                       >
                       </v-text-field>
-                      <cliente-selector
-                          :dialog-lista-clientes.sync="clientDialog"
-                          :client-selected.sync="cliente"
-                          @cancel="clientDialog = false"
+                      <clientsSelector
+                          :dialogListaClientes.sync="dialogListaClientes"
+                          :clientSelected.sync="cliente"
+                          :singleSelection="true"
+                          @cancel="dialogListaClientes = false"
                           @save="saveClienteSelector"
                           class="elevation-2"
                       />
@@ -154,12 +154,23 @@
                         md="3"
                     >
                       <v-text-field
-                          v-model="proyectoDTO.proyecto.idProyectoPadre"
-                          :rules="[rules.required,rules.notEmptyText]"
+                          :value="proyectoDTO.proyecto.idProyectoPadre"
                           :label="$t('lDadProyect')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
+                          @click="dialogProyectoSelector = true"
+                          readonly
                       ></v-text-field>
+                      <proyecto-selector
+                          :dialog-proyecto-selector.sync="dialogProyectoSelector"
+                          :proyecto-selected.sync="selectedProyecto"
+                          @cancel="dialogProyectoSelector=false"
+                          @save="saveProyectoSelector"
+                          class="elevation-2"
+                          :singleSelection="true"
+
+                      />
+
                     </v-col>
                     <!--fecha inicio-->
                     <v-col
@@ -870,10 +881,11 @@ import {tiposProyectosService} from "@/services/mantenimiento/tipoProyectos.serv
 import {tipoDesarrolloService} from "@/services/mantenimiento/tiposDesarrollo.service";
 import {rolesService} from "@/services/mantenimiento/roles.service";
 import {estadosOfertaService} from "@/services/mantenimiento/estadosOferta.service";
-import clienteSelector from "@/components/ClientsSelector"
 import rentabilidad from "@/components/Proyectos/Rentabilidad";
 import EmpleadoSelector from "@/components/EmpleadoSelector";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import ClientsSelector from "@/components/ClientsSelector";
+import proyectoSelector from "@/components/ProyectoSelector";
 
 const originView = 'Proyecto'
 export default {
@@ -881,7 +893,8 @@ export default {
   components: {
     EmpleadoSelector,
     rentabilidad,
-    clienteSelector,
+    ClientsSelector,
+    proyectoSelector,
   },
   data() {
     return {
@@ -924,10 +937,13 @@ export default {
 
       //Variables de DATOS DEL PROYECTO
       nameEditable: false,
-      clientDialog: false,
-      // clientes: [],
+      dialogListaClientes: false,
+      dialogProyectoSelector: false,
+      selectedProyecto: null,
+      clientes: [],
       cliente: [],
       estadosProyecto: [],
+      selectedProyectoId: [],
       lugar: ['Oficina', 'Cliente'],
       tiposDesarrollo: [],
       tiposProyecto: [],
@@ -1024,11 +1040,12 @@ export default {
     }
   },
   methods: {
-    saveClienteSelector(clientes) {
-      this.cliente.splice(0, 1)
-      this.cliente.push(clientes)
-      this.proyectoDTO.proyecto.cliente = clientes
-      this.clientDialog = false
+    saveClienteSelector(cliente) {
+      this.dialogListaClientes = false
+      cliente != null ?
+          this.proyectoDTO.proyecto.cliente = cliente :
+          this.proyectoDTO.proyecto.cliente = null
+
     },
     saveEmpleadoSelector(empleados) {
       debugger
@@ -1040,13 +1057,21 @@ export default {
       // }
       this.dialogEmpleadoSelector = false
     },
+   saveProyectoSelector(ProyectoPadre){
+      this.selectProyectoPadre=[]
+      this.dialogProyectoSelector = false
+     ProyectoPadre != null ?
+          this.selectProyectoPadre = ProyectoPadre :
+          this.selectProyectoPadre = null
+
+     this.proyectoDTO.proyecto.proyectoPadre = this.selectProyectoPadre[0]
+    },
 
     getProjectInfo() {
       this.proyectoDTO = []
       ProyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.proyectoDTO = response.data
-            this.cliente.push(this.proyectoDTO.proyecto.cliente)
             this.workTeam = this.proyectoDTO.equipo
             this.offers = this.proyectoDTO.numOfertas
 
@@ -1100,17 +1125,17 @@ export default {
             console.log(error)
           })
     },
-    // retrieveClientes() {
-    //   this.clientes = []
-    //   clientesService.getAllClientes()
-    //       .then((response) => {
-    //         this.clientes = response.data
-    //       })
-    //       .catch((error) => {
-    //         console.log(error)
-    //         this.showErrorMessage()
-    //       })
-    // },
+     retrieveClientes() {
+       this.clientes = []
+       clientesService.getClientsPageable()
+           .then((response) => {
+             this.clientes = response.data
+           })
+           .catch((error) => {
+             console.log(error)
+            this.showErrorMessage()
+          })
+     },
     getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;

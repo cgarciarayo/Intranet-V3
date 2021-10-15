@@ -349,6 +349,7 @@ const messages = {
     tResponsible:"RESPONSIBLES",
     tTimeRegistration: 'Time Registration',
     tSelectClient:'Select Client',
+    tSelectProject: 'Select Project',
     tSelectEmployee:'Select Employee',
     tSelectEmployeeTamSdm: 'Select Employee TAM/SDM',
     tSelectManagers:'Select Managers',
