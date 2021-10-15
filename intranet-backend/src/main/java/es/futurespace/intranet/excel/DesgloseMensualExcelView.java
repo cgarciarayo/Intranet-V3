@@ -17,7 +17,7 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
         String[] cTotal = {"Fecha inicio", "Fecha fin"};
-        String [] cMes = {"Mes", "Horas"};
+        String [] cMes = {"Código", "Nombre y apellidos"};
 
         // Vista de datos
         Font headerFont = workbook.createFont();
@@ -27,7 +27,6 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
         headerCellStyle.setFont(headerFont);
 
         List<AcFichajesHorasTotalesDTO> listaHorasTotales = (List<AcFichajesHorasTotalesDTO>) mapAuxiliar.get("contenido");
-
 
         Sheet sheet = workbook.createSheet("Desglose mensual");
         int iRow = 0;

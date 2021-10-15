@@ -436,10 +436,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             e.printStackTrace();
         }
         if(Boolean.TRUE.equals(desglose)){
-            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"consultaHorasTotales.xlsx\"");
+            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales.xlsx\"");
             return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
         } else {
-            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"desgloseMensual.xlsx\"");
+            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensual.xlsx\"");
             return new ModelAndView(desgloseMensualExcelView, mapaAuxiliar);
         }
     }
