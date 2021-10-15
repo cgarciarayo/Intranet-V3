@@ -151,7 +151,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
 
     /**
-     * Método para obtener la ultima conexion del empleado
+     * Método para obtener la ultima conexión del empleado
      * @param empleado empleado del que se quieren obtener los datos
      * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
      */
@@ -168,7 +168,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
+                return null;
             }
+
             return lastFichaje;
 
         }catch (Exception e){
@@ -200,6 +202,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
                 return null;
+            }
+            if (lastFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                AcFichajes fichajeConexionAfterDesconexion = acFichajesRepository.getFirstFichajeOfPeriod(
+                        empleado.getIdCiaEmpleado(),idProcedencia);
+                if (fichajeConexionAfterDesconexion != null){
+                    lastFichaje = fichajeConexionAfterDesconexion;
+                }
             }
             return lastFichaje.getHoraFichaje();
         }catch (Exception e){

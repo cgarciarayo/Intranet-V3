@@ -490,9 +490,8 @@ public class FichajesCron {
         }
     }
 
-//    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
-    @GetMapping(value = "/fichajes/horas", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> checkConnectionTimeOfEmployees(){
+    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
+    public void checkConnectionTimeOfEmployees(){
         log.info("Started cron to check employee login time");
 
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
@@ -536,7 +535,6 @@ public class FichajesCron {
         }
 
         log.info("Finished cron to check employee login time");
-        return new ResponseEntity<>(HttpStatus.OK);
     }
 
     public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
