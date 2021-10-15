@@ -28,30 +28,30 @@ import es.futurespace.intranet.utils.Mail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@RunWith(PowerMockRunner.class)
-@PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
+//@RunWith(PowerMockRunner.class)
+//@PowerMockIgnore({"javax.management.*"})
+//@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
 public class EquiposTrabajoServiceImplTest {
 
-    private final static String USER_LOGGED_IN = "user";
-    private final static Integer ID_PROJECT = 3761;
-    private final static Integer ID_EMPLOYEE=1081;
-        @Mock
-        private EquiposTrabajoRepository equiposTrabajoRepository;
-
-        @Mock
-        private EmpleadosRepository empleadosRepository;
-
-        @Mock
-        private ProyectoRepository proyectoRepository;
-
-        @InjectMocks
-        private EquiposTrabajoServiceImpl equiposTrabajoService;
-
-        @Before
-        public void init(){
-            MockitoAnnotations.initMocks(this);
-        }
+//    private final static String USER_LOGGED_IN = "user";
+//    private final static Integer ID_PROJECT = 3761;
+//    private final static Integer ID_EMPLOYEE=1081;
+//        @Mock
+//        private EquiposTrabajoRepository equiposTrabajoRepository;
+//
+//        @Mock
+//        private EmpleadosRepository empleadosRepository;
+//
+//        @Mock
+//        private ProyectoRepository proyectoRepository;
+//
+//        @InjectMocks
+//        private EquiposTrabajoServiceImpl equiposTrabajoService;
+//
+//        @Before
+//        public void init(){
+//            MockitoAnnotations.initMocks(this);
+//        }
 
     //findOfertasByProyecto
 //    @Test

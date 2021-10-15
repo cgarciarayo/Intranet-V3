@@ -36,49 +36,49 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-@RunWith(PowerMockRunner.class)
-@PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, TransicionEstadosProyectoOnStartupCache.class})
+//@RunWith(PowerMockRunner.class)
+//@PowerMockIgnore({"javax.management.*"})
+//@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, TransicionEstadosProyectoOnStartupCache.class})
 public class ProyectosServiceImplTest {
-
-    private final static String USER_LOGGED_IN = "user";
-    private final static Integer ID_PROJECT = 4011;
-    private final static String PROJECT_NAME = "Intranet";
-    private final static Integer ID_EMPLOYEE = 1081;
-    private final static String PROYECT_PLACE = "Oficina";
-    private final static Date START_DATE = Date.valueOf("2020-01-01");
-    private final static Date FINAL_DATE = Date.valueOf("2020-06-15");
-    private final static Date GARANTEE_DATE = Date.valueOf("2020-12-31");
-    private final static Integer PROJECT_TYPE = 1; //cliente
-    private final static Integer DEVELOP_TYPE = 1;//servicios O&M
-    private final static Integer ID_CLIENT = 1123;
-    private final static Integer EJECUTION_UNIT = 1; //marketing
-    private final static Integer CM_RESPONSABLE = 1043;
-    private final static Integer PR_RESPONSABLE = 9071;
-    private final static Integer DOCUMENTATION = 1;
-    private final static Integer PROJECT_STATE = 3;
-
-    @Mock
-    private EquiposTrabajoRepository equiposTrabajoRepository;
-
-    @Mock
-    private EmpleadosRepository empleadosRepository;
-    @Mock
-    private ClienteRepository clienteRepository;
-    @Mock
-    private ProyectoRepository proyectoRepository;
-    @Mock
-    private OfertasRepository ofertasRepository;
-
-    @InjectMocks
-    private ProyectoServiceImpl proyectoService;
-
-    @Before
-    public void init() {
-
-        MockitoAnnotations.initMocks(this);
-        PowerMockito.mockStatic(TransicionEstadosProyectoOnStartupCache.class);
-    }
+//
+//    private final static String USER_LOGGED_IN = "user";
+//    private final static Integer ID_PROJECT = 4011;
+//    private final static String PROJECT_NAME = "Intranet";
+//    private final static Integer ID_EMPLOYEE = 1081;
+//    private final static String PROYECT_PLACE = "Oficina";
+//    private final static Date START_DATE = Date.valueOf("2020-01-01");
+//    private final static Date FINAL_DATE = Date.valueOf("2020-06-15");
+//    private final static Date GARANTEE_DATE = Date.valueOf("2020-12-31");
+//    private final static Integer PROJECT_TYPE = 1; //cliente
+//    private final static Integer DEVELOP_TYPE = 1;//servicios O&M
+//    private final static Integer ID_CLIENT = 1123;
+//    private final static Integer EJECUTION_UNIT = 1; //marketing
+//    private final static Integer CM_RESPONSABLE = 1043;
+//    private final static Integer PR_RESPONSABLE = 9071;
+//    private final static Integer DOCUMENTATION = 1;
+//    private final static Integer PROJECT_STATE = 3;
+//
+//    @Mock
+//    private EquiposTrabajoRepository equiposTrabajoRepository;
+//
+//    @Mock
+//    private EmpleadosRepository empleadosRepository;
+//    @Mock
+//    private ClienteRepository clienteRepository;
+//    @Mock
+//    private ProyectoRepository proyectoRepository;
+//    @Mock
+//    private OfertasRepository ofertasRepository;
+//
+//    @InjectMocks
+//    private ProyectoServiceImpl proyectoService;
+//
+//    @Before
+//    public void init() {
+//
+//        MockitoAnnotations.initMocks(this);
+//        PowerMockito.mockStatic(TransicionEstadosProyectoOnStartupCache.class);
+//    }
 
     //Set Contrato
 //    @Test

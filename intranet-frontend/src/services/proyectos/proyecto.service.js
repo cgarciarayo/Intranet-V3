@@ -10,7 +10,7 @@ export const ProyectoService = {
 function retrieveProjectInfo (idProyecto) {
     return AXIOS({
         method: 'get',
-        url: '/api/proyecto/{' + idProyecto + '}',
+        url: '/api/proyecto/' + idProyecto,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -18,7 +18,7 @@ function retrieveProjectInfo (idProyecto) {
     })
 }
 
-function saveNewProyecto (panelProyectoDTO) {
+function saveNewProject (panelProyectoDTO) {
     return AXIOS({
         method: 'post',
         url: '/api/proyecto',
@@ -30,10 +30,10 @@ function saveNewProyecto (panelProyectoDTO) {
     })
 }
 
-function updateProyecto (idProyecto, panelProyectoDTO) {
+function updateProject (idProyecto, panelProyectoDTO) {
     return AXIOS({
         method: 'put',
-        url: '/api/proyecto/{' + idProyecto + '}',
+        url: '/api/proyecto/' + idProyecto,
         data: panelProyectoDTO,
         headers: {
             'Content-Type': 'application/json',

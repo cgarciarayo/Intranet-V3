@@ -163,13 +163,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setProyecto(proyecto);
 
         //Responsables y validadores
-        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto,usserLogged);
-        proyectosDTO.setValidadores(new ArrayList<>());
-        if (!validadoresList.isEmpty()){
-            for (PrValidadores validador : validadoresList){
-                proyectosDTO.getValidadores().add(new EmEmpleados());
-            }
-        }
+//        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto,usserLogged);
+//        proyectosDTO.setValidadores(new ArrayList<>());
+//        if (!validadoresList.isEmpty()){
+//            for (PrValidadores validador : validadoresList){
+//                proyectosDTO.getValidadores().add(new EmEmpleados());
+//            }
+//        }
 
         //Equipo de trabajo
 
