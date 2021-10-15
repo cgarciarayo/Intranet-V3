@@ -66,7 +66,7 @@
                           mdi-delete
                         </v-icon>
                       </template>
-                      <span>{{ $t('ttDeactivate') }}</span>
+                      <span>{{ $t('ttCancelRequest') }}</span>
                     </v-tooltip>
                   </template>
 
@@ -256,7 +256,7 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -526,22 +526,12 @@ export default {
           })
     },
     cancelVacationRequestDialog (item) {
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tCancelRequest'),this.$t('lCancelRequest'),
+          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.cancelVacationRequest(item.idSolicitudVacaciones)
+        } else if (result.isDismissed) {
+          this.closeDelete()
         }
       })
     },
