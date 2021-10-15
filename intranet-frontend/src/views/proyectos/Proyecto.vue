@@ -895,7 +895,32 @@ export default {
       ],
       rules: validations,
       idProyectoEditable: false,
-      proyectoDTO: [],
+      proyectoDTO: {
+        fechaInicio: null,
+        fechaFin: null,
+        fechaCaducidad: null,
+        proyecto: {
+          idProyecto: null,
+          nombre: null,
+          cliente: {
+            nombre: null,
+          },
+          estadoProyecto: null,
+          lugar: null,
+          tipoProyecto: null,
+          tipoDesarrollo: null,
+          unidadEjecucion: null,
+          idProyectoPadre: null,
+          fechaInicio: null,
+          fechaFin: null,
+          fechaGarantia: null,
+          tipoGestorDocumental: null,
+          observaciones: null,
+          responsableComercial: null,
+          responsableTecnico: null,
+        },
+
+      },
 
       //Variables de DATOS DEL PROYECTO
       nameEditable: false,
@@ -1242,7 +1267,9 @@ export default {
     // },
   },
   mounted() {
-    this.getProjectInfo(this.$route.params.id)
+    if (this.$route.params.id !== undefined){
+      this.getProjectInfo(this.$route.params.id)
+    }
     this.getEU()
     this.getEstadosProyecto()
     this.getAllResponsablesComerciales()

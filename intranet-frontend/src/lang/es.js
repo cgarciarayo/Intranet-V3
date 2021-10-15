@@ -299,6 +299,7 @@ const messages = {
     tFichajeOnline: 'Fichaje Online',
     tGestionProyectos:'Gestión de Proyectos',
     tGestionProyectosProyecto:'Proyecto',
+    tGestionProyectosProyectoAdd:'Añadir Proyecto',
     tGestionTarjetas: 'Gestión de Tarjetas',
     tHolidays: 'Vacaciones',
     tHolidaysValidation: 'Validación de Vacaciones',

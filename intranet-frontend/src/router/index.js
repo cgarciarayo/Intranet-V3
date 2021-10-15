@@ -215,6 +215,12 @@ const routes = [
         meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
       },
       {
+        path: '/intranet/gestionProyectos/proyecto/',
+        name: 'proyectoNew',
+        component: Proyecto,
+        meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
+      },
+      {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
         name: 'consultasProyectosAdminRentabilidad',
         component: ConsultaRentabilidad,
