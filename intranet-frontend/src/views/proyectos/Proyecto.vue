@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 ml-5">
-      <h1>{{ this.pageTitle }} - {{ editedItem.id }}</h1>
+      <h1>{{ this.$route.params.id? this.pageTitle + " " + proyectoDTO.proyecto.idProyecto: "Nuevo Proyecto"}}</h1>
     </div>
     <template>
       <v-card>
@@ -37,8 +37,9 @@
                           :label="$t('lCode')"
                           type="number"
                           append-icon="mdi-numeric"
-                          readonly
-                          min="0"
+                          :disabled="this.$route.params.id !== undefined"
+
+                      min="0"
                       ></v-text-field>
                     </v-col>
                     <!--nombre-->
@@ -52,6 +53,7 @@
                           :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
+                          :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                     </v-col>
                     <!--cliente-->
