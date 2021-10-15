@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -283,14 +284,14 @@ public class FichajesCron {
         log.info("[{}] Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
 
         // Establezco la fecha de ejecución del CRON y la convierto a Date
-        LocalDateTime ldtHoy = LocalDateTime.now();
+        LocalDateTime ldtHoy = LocalDate.now().atStartOfDay();
 
         // Obtengo la fecha del último registro de cálculo de horas
         AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.findMantenimientoById(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
         Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
 
         // Convierto a LocalDateTime la fecha del último registro para poder incrementar en días su valor
-        LocalDateTime ldFechaPuntero = dateUltimoRegistro.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime().plusDays(1);
+        LocalDateTime ldFechaPuntero = dateUltimoRegistro.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
 
         while(ldFechaPuntero.isBefore(ldtHoy)){
 
@@ -405,7 +406,7 @@ public class FichajesCron {
             tiempoTrabajado += (fin - inicioJornada);
         }
 
-        result = new Pair(estado, (int) tiempoTrabajado/1000);
+        result = new Pair<>(estado, (int) tiempoTrabajado/1000);
         return result;
     }
 
