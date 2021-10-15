@@ -47,6 +47,8 @@
                     :loading-text="$t('lLoading')"
                     sort-by="fechaAlta"
                     :footer-props="footerProps"
+                    :no-reults="vacationRequestsList.length===0"
+                    :no-data-text="$t('tNoDataAvailable')"
                 >
                   <!-- Personalización de columna de acciones con el boton de baja-->
                   <template v-slot:[`item.actions`]="{ item }">
@@ -97,6 +99,12 @@
                       </span>
                     </v-tooltip>
                   </template>
+
+                  <!-- footer de la tabla-->
+                  <template v-slot:[`footer.page-text`]="props">
+                    {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                  </template>
+
                 </v-data-table>
               </v-card-text>
             </v-card>
