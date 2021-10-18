@@ -21,7 +21,7 @@ public class ProyectosDTO {
 
     private List<EmEmpleados> validadores;
 
-    private PrEquiposTrabajo equiposTrabajo;
+    private List<EmEmpleados> equiposTrabajo;
 
     private List<PrPedidos> pedidos;
 
@@ -29,7 +29,7 @@ public class ProyectosDTO {
 
     public ProyectosDTO(){};
 
-    public ProyectosDTO(PrProyectos proyecto, List<EmEmpleados> validadores, PrEquiposTrabajo equiposTrabajo, List<PrPedidos> pedidos, List<PrOfertas> ofertas) {
+    public ProyectosDTO(PrProyectos proyecto, List<EmEmpleados> validadores, List<EmEmpleados> equiposTrabajo, List<PrPedidos> pedidos, List<PrOfertas> ofertas) {
         this.proyecto = proyecto;
         this.validadores = validadores;
         this.equiposTrabajo = equiposTrabajo;
@@ -57,11 +57,11 @@ public class ProyectosDTO {
         this.validadores = validadores;
     }
 
-    public PrEquiposTrabajo getEquiposTrabajo() {
+    public List<EmEmpleados> getEquiposTrabajo() {
         return equiposTrabajo;
     }
 
-    public void setEquiposTrabajo(PrEquiposTrabajo equiposTrabajo) {
+    public void setEquiposTrabajo(List<EmEmpleados> equiposTrabajo) {
         this.equiposTrabajo = equiposTrabajo;
     }
 

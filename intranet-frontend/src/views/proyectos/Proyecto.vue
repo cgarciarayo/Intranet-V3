@@ -1047,7 +1047,9 @@ export default {
           .then((response) => {
             this.proyectoDTO = response.data
             this.cliente.push(this.proyectoDTO.proyecto.cliente)
-            this.workTeam = this.proyectoDTO.equipo
+            this.workTeam = this.proyectoDTO.equiposTrabajo
+            console.debug(this.workTeam)
+            console.log(this.workTeam)
             this.offers = this.proyectoDTO.numOfertas
 
           })
@@ -1204,14 +1206,13 @@ export default {
 
     },
     saveWorkTeam() {
-      debugger
-      this.workTeam = this.workTeamSelected
-      console.log(this.workTeam)
-      // for(let emp in this.workTeam){
-      //   if emp.
-      // }
+      for (let emp of this.workTeamSelected) {
+        this.workTeam.push(emp)
+      }
+
       this.workTeamDialog = false
       this.workTeamSearch = ''
+      this.workTeamSelected = []
     },
     cancelWorkTeam() {
       this.workTeamDialog = false
