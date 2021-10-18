@@ -1,12 +1,14 @@
 package es.futurespace.intranet.service.fichajes;
 
 
+import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
+import es.futurespace.intranet.repository.fichajes.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -34,6 +36,8 @@ import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -56,24 +60,35 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private static final String PERMANENT_NUMBER = "1";
     private static final String KEY = "Bar12345Bar12345";
     private static final String PROPERTIES_PREFIX = "AccessControll.";
-    private static final String LOG_ERROR_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
     private final EmpleadosRepository empleadosRepository;
+    private final AcMantenimientoFichajesRepository mantenimientoFichajesRepository;
     private final Environment env;
     private final RestTemplate restTemplate;
     private final MailSender mailSender;
+    private final AcFichajesRepository fichajesRepository;
+    private final AcFichajesErroneosRepository fichajesErroneosRepository;
+    private final AcFichajesExternosRepository fichajesExternosRepository;
 
     @Autowired
     public GestionTarjetasServiceImpl(GestionTarjetasRepository gestionTarjetasRepository,
+                                      AcMantenimientoFichajesRepository mantenimientoFichajesRepository,
                                       EmpleadosRepository empleadosRepository,
                                       Environment env, RestTemplate restTemplate,
-                                      @Qualifier("smtpMailSender") MailSender mailSender){
+                                      @Qualifier("smtpMailSender") MailSender mailSender,
+                                      AcFichajesRepository fichajesRepository,
+                                      AcFichajesErroneosRepository fichajesErroneosRepository,
+                                      AcFichajesExternosRepository fichajesExternosRepository){
         this.gestionTarjetasRepository = gestionTarjetasRepository;
+        this.mantenimientoFichajesRepository = mantenimientoFichajesRepository;
         this.empleadosRepository = empleadosRepository;
         this.env = env;
         this.restTemplate = restTemplate;
         this.mailSender = mailSender;
+        this.fichajesRepository = fichajesRepository;
+        this.fichajesErroneosRepository = fichajesErroneosRepository;
+        this.fichajesExternosRepository = fichajesExternosRepository;
     }
 
     /**
@@ -104,7 +119,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             if (tarjetasResponse.getStatusCode().value()== 200){
                 if (tarjetasResponse.getBody()!=null) {
-                    listaTarjetas.addAll(parseJsonToAccessCard(tarjetasResponse.getBody()));
+                    listaTarjetas.addAll(this.parseJsonToAccessCard(tarjetasResponse.getBody()));
                 }
             }
             else {
@@ -653,6 +668,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param idEmpleado id del empleado que tiene asignada la tarjeta
      * @param numTarjeta código de la tarjeta
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
+     * @param usserLogged usuario que esta realizando la operación
      * @return respuesta con solo el HttpStatus
      */
     public ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia,
@@ -694,6 +710,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param idEmpleado id del empleado que tiene asignada la tarjeta
      * @param numTarjeta código de la tarjeta
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
+     * @param usserLogged usuario que esta realizando la operación
      * @return respuesta con solo el HttpStatus
      */
     public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta,String procedencia,
@@ -735,6 +752,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      * @param idEmpleado id del empleado que tiene asignada la tarjeta
      * @param numTarjeta código de la tarjeta
      * @param procedencia raspberry de la cual se quiere borrar la tarjeta
+     * @param usserLogged usuario que esta realizando la operación
      * @return respuesta con solo el HttpStatus
      */
     public ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia,
@@ -754,10 +772,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     HttpMethod.POST,new HttpEntity<>(params),String.class);
             log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
             if(response.getStatusCode().value()==200){
-                log.info("Card removed successfully");
+                log.info("[{}] Card removed successfully", usserLogged);
                 return new ResponseEntity<>(HttpStatus.OK);
             }else{
-                log.info("The server could not delete the user's card, status code : {}",
+                log.info("[{}] The server could not delete the user's card, status code : {}", usserLogged,
                         response.getStatusCode().value());
             }
         }catch (ResourceAccessException e) {
@@ -765,7 +783,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         }catch (Exception e){
-            log.info("Failure to connect to the server to delete the card");
+            log.info("[{}] Failure to connect to the server to delete the card", usserLogged);
             log.error(LOG_ERROR_RESPONSE, usserLogged ,e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, usserLogged,Utilities.printStackTrace(e));
         }
@@ -774,41 +792,108 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     }
 
-//    public ResponseEntity<String> getLogAccessFromRapsBerry(Date dateTimeInicio,String procedencia, String usserLogged)
-//            throws
-//            IntranetException{
-//        log.info("Request to get access log from: {}",procedencia);
-//        String uri;
-//        String params = "{ \"ts\" : "+dateTimeInicio.getTime()+" }";
-//
-//        String paramsMD5=getMd5(params);
-//
-//        try{
-//            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/logAccesoNoDelete";
-//            String intracrypt = encryptSign(paramsMD5);
-//            ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt + "&h="+ "",
-//                    HttpMethod.POST,new HttpEntity<>(params),String.class);
-//            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
-//            if(response.getStatusCode().value()==200){
-//                log.info("Logs successfully obtained");
-//                return new ResponseEntity<>(HttpStatus.OK);
-//            }else{
-//                log.info("The server could not get log data, status code : {}",
-//                        response.getStatusCode().value());
-//            }
-//        }catch (ResourceAccessException e) {
-//            log.error(LOG_ERROR_CONNECTION,
-//                    SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
-//            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
-//        }catch (Exception e){
-//            log.info("Failure to connect to the server to delete the card");
-//            log.error(LOG_ERROR_RESPONSE, usserLogged ,e.getClass().getSimpleName(), e.getMessage());
-//            errorLog.error(ERROR_LOG_RESPONSE, usserLogged,Utilities.printStackTrace(e));
-//        }
-//
-//        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-//
-//    }
+    /**
+     * Método para obtener la lista de fichajes de la raspberry realizados desde la fecha de inicio indicada y durante
+     * los 7 dias siguientes
+     * @param dateTimeInicio fecha de inicio desde la que se empiezan a recoger los fichajes
+     * @param procedencia raspberry de la que se quieren obtener
+     * @param usserLogged usuario que esta realizando la operación
+     * @return lista con los fichajes obtenidos
+     * @throws IntranetException cuando no puede comunicarse ocn la raspberry
+     */
+    public List<FichajesControlAccesoDTO> getSignsFromRapsBerry(Date dateTimeInicio, String procedencia,
+                                                                              String usserLogged) throws IntranetException, ParseException {
+        log.info("Request to get access log from: {}",procedencia);
+        String uri;
+        List<FichajesControlAccesoDTO> listaTarjetas = null;
+        //La base de datos de la raspberry guarda los timestamp como un entero que representa los segundos que han
+        //pasado desde el 1 de Enero de 1970, 00:00:00 (UTC), el objeto Date por defecto trabaja en milisegundos por lo
+        //que hay que dividir entre mil para pasarlo a segundos y que lo entienda correctamente la aplicación de la
+        //raspberry
+        String params = "{ \"ts\" : "+(int)(dateTimeInicio.getTime()/1000)+" }";
+
+        String paramsMD5=getMd5(params);
+
+        try{
+            listaTarjetas = new ArrayList<>();
+            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/logAccesoNoDelete";
+            String intracrypt = encryptSign(paramsMD5);
+            ResponseEntity<String> response = restTemplate.exchange(uri+"?s="+ intracrypt + "&h="+ "",
+                    HttpMethod.POST,new HttpEntity<>(params),String.class);
+            log.info("[{}] The status code of the communication has been the : {}", usserLogged, response.getStatusCode().value());
+            if(response.getStatusCode().value()==200){
+                log.info("[{}] Logs successfully obtained", usserLogged);
+                listaTarjetas.addAll(this.parseJsonToAccessSigns(response.getBody()));
+
+            }else{
+                log.info("[{}] The server could not get log data, status code : {}", usserLogged,
+                        response.getStatusCode().value());
+            }
+            return listaTarjetas;
+        }catch (ResourceAccessException e) {
+            log.error(LOG_ERROR_CONNECTION,
+                    SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
+            throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
+        }catch (Exception e){
+            log.info("[{}] Failure complete the operation", usserLogged);
+            log.error(LOG_ERROR_RESPONSE, usserLogged ,e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, usserLogged,Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para parsear los datos recibidos de la raspberry y obtener una lista de FichajesControlAccesoDTO
+     * @param logJson String con la información a convertir
+     * @return lista con los datos obtenidos
+     * @throws ParseException cuando ocurre un error al parsear los datos al inicio
+     */
+    private List<FichajesControlAccesoDTO> parseJsonToAccessSigns(String logJson) throws ParseException {
+
+        List<FichajesControlAccesoDTO> listaFichajesControlAcceso = new ArrayList<>();
+        Date dateAux = null;
+
+        if (logJson != null) {
+            JSONParser jsonParser = new JSONParser();
+            JSONObject jsonObject;
+            JSONArray arrayLogsJson;
+            try{
+                jsonObject = (JSONObject) jsonParser.parse(logJson);
+                arrayLogsJson = (JSONArray) jsonObject.get("data");
+            }catch (ParseException e){
+                log.error("Error when parsing JSON to AcessLog");
+                throw e;
+            }
+
+            FichajesControlAccesoDTO fichajesControlAccesoDTO;
+
+            for (Object logObject : arrayLogsJson) {
+
+                fichajesControlAccesoDTO= new FichajesControlAccesoDTO();
+
+                fichajesControlAccesoDTO.setIdUsuario(
+                        Integer.parseInt(((JSONObject) logObject).get("idEmpleado").toString()));
+                fichajesControlAccesoDTO.setTarjetaControlAcceso(
+                        (String) ((JSONObject) logObject).get("card"));
+                fichajesControlAccesoDTO.setTarjetaControlAcceso(
+                        fichajesControlAccesoDTO.getTarjetaControlAcceso().replaceAll("["+'\u0002'+ '\u0003' + "]",""));
+                fichajesControlAccesoDTO.setPuerta(
+                        Integer.parseInt(((JSONObject) logObject).get("puerta").toString()));
+                fichajesControlAccesoDTO.setFichajeValido(
+                        Integer.parseInt(((JSONObject) logObject).get("idEmpleado").toString()) != -1);
+
+                dateAux = new Date();
+                //Como la raspberry almacena el timestamp como los segundos que pasaron desde la fecha de referencia
+                //(01/01/1970 00:00:00 UTC) y el objeto Date trabaja con milisegundos, hay que multiplicar por 1000
+                dateAux.setTime(Long.parseLong(((JSONObject) logObject).get("ts").toString())*1000);
+                fichajesControlAccesoDTO.setFechaHoraFichaje(dateAux);
+
+                listaFichajesControlAcceso.add(fichajesControlAccesoDTO);
+            }
+        }
+        return listaFichajesControlAcceso;
+    }
+
 
     ////////////////////////////////////////////////Servicios para los crons/////////////////////////////////////////////
     /**
@@ -952,6 +1037,12 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             log.info("Error sending email to rrhh in en GestionTarjetasResource.java: {}", e.getMessage());
         }
     }
+
+    /**
+     * Servicio para eliminar las tarjetas de los empleados que han sido dados de baja
+     * @param userLogged usuario que llama a la operación
+     * @param userLoggedIdCia idCia del usuario que llama a la operación
+     */
 
     public void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia){
         List<TarjetasControlAccesoDTO> tarjetasRasp;
@@ -1128,6 +1219,255 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             " a los que los códigos de las tarjetas no les coinciden: <br/>" + listaErrores + "<br/>"
             );
             log.info("Sending the email to rrhh about the cards that not match with data in raspberrys.");
+        } catch (Exception e) {
+            log.info("Error sending email to rrhh in GestionTarjetasResource.java: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * Servicio para volcar los fichajes de las raspberries en la base de datos
+     * @param userLoggedIdCia idCia del usuario que llama a la operación
+     * @param userLogged nombre de usuario que llama a la operación
+     * @throws IntranetException si no se puede detectar la ultima fecha en la que se realizo un volcado
+     */
+
+    public void getSignsFromRaspberriesAndSaveInDataBase(int userLoggedIdCia, String userLogged) throws IntranetException{
+        List<FichajesControlAccesoDTO> fichajesMadrid = new ArrayList<>();
+        List<FichajesControlAccesoDTO> fichajesCuenca = new ArrayList<>();
+        List<FichajesControlAccesoDTO> fichajesCPD = new ArrayList<>();
+        List<FichajesControlAccesoDTO> fichajesAlmacen = new ArrayList<>();
+        List<List<FichajesControlAccesoDTO>> listasTarjetas = new ArrayList<>();
+        listasTarjetas.add(fichajesMadrid);
+        listasTarjetas.add(fichajesCuenca);
+        listasTarjetas.add(fichajesCPD);
+        listasTarjetas.add(fichajesAlmacen);
+
+        Date ultimaFechaFichajesCorrectos;
+        Date fechaHoraActual;
+
+        String raspDondeHaFallado = "";
+        boolean madridFailed = false;
+        boolean cuencaFailed = false;
+        boolean cpdFailed = false;
+        boolean almacenFailed = false;
+
+        AcMantenimientoFichajes ultimoVolcado = mantenimientoFichajesRepository.findById(1).orElse(null);
+        fechaHoraActual = mantenimientoFichajesRepository.getCurrentTimestamp();
+        if (ultimoVolcado != null){
+            ultimaFechaFichajesCorrectos = ultimoVolcado.getFechaRegistro();
+        }else{
+            log.error("[{}] There is no information about last signs dump date in database", userLogged);
+            throw new IntranetException(LAST_SIGNS_DUMP_DATE_NOT_FOUND);
+        }
+
+        ZonedDateTime dateTimeAux = ZonedDateTime.ofInstant(ultimaFechaFichajesCorrectos.toInstant(),
+                ZoneId.of("Europe/Madrid"));
+
+        Date fechaInicio;
+
+        AcFichajes lastFichaje = fichajesRepository.getLastFichajeNotOnline();
+        AcFichajesErroneos lastFichajeErroneo = fichajesErroneosRepository.getLastFichaje();
+        AcFichajesExternos lastFichajeExterno = fichajesExternosRepository.getLastFichaje();
+
+        Date dateLastFichaje = new Date();
+        Date dateLastFichajeErroneo = new Date();
+        Date dateLastFichajeExterno = new Date();
+
+        if (lastFichaje == null){
+            dateLastFichaje.setTime(0);
+        }else {
+            dateLastFichaje = lastFichaje.getHoraFichaje();
+        }
+
+        if (lastFichajeErroneo == null){
+            dateLastFichajeErroneo.setTime(0);
+        }else {
+            dateLastFichajeErroneo = lastFichajeErroneo.getHoraFichaje();
+        }
+
+        if (lastFichajeExterno == null){
+            dateLastFichajeExterno.setTime(0);
+        }else {
+            dateLastFichajeExterno = lastFichajeExterno.getHoraFichaje();
+        }
+
+        //Como la raspberry solo devuelve datos en periodos de 7 dias, hay que repetir la consulta tantas veces como sean
+        //necesarias para obtener los datos hasta la fecha actual
+        while (dateTimeAux.compareTo(ZonedDateTime.now())<1){
+            fechaInicio = Date.from(dateTimeAux.toInstant());
+            try{
+                fichajesMadrid.addAll(this.getSignsFromRapsBerry(fechaInicio,ProcedenciaEnum.MADRID.getNombreOficina(),userLogged));
+             }catch (Exception e){
+                log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
+                        e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE,userLogged, Utilities.printStackTrace(e));
+                madridFailed = true;
+            }
+            try{
+                fichajesCuenca.addAll(this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.CUENCA.getNombreOficina(),userLogged));
+            }catch (Exception e){
+                log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
+                        e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE,userLogged, Utilities.printStackTrace(e));
+                cuencaFailed = true;
+            }
+
+            try{
+                fichajesCPD.addAll(this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.CPD.getNombreOficina(),userLogged));
+            }catch (Exception e){
+                log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
+                        e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE,userLogged, Utilities.printStackTrace(e));
+                cpdFailed = true;
+            }
+            try {
+                fichajesAlmacen.addAll(this.getSignsFromRapsBerry(fechaInicio, ProcedenciaEnum.ALMACEN.getNombreOficina(),userLogged));
+            }catch (Exception e){
+                log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
+                        e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE,userLogged, Utilities.printStackTrace(e));
+                almacenFailed = true;
+            }
+            dateTimeAux = dateTimeAux.plusDays(7);
+        }
+
+        //Si en una de las raspberries falla la obtención de los datos aunque sea 1 sola vez, se vacia su lista y no se vuelcan
+        if(madridFailed){
+            fichajesMadrid.clear();
+        }
+        if(cuencaFailed){
+            fichajesCuenca.clear();
+        }
+        if(cpdFailed){
+            fichajesCPD.clear();
+        }
+        if(almacenFailed){
+            fichajesAlmacen.clear();
+        }
+
+        int idProcedencia = 1;
+        AcFichajes fichajesAux;
+        AcFichajesExternos fichajesExternosAux;
+        AcFichajesErroneos fichajesErroneosAux;
+        AcTipoFichaje tipoFichajeAux;
+        AcTipoProcedencia tipoProcedenciaAux;
+
+        for (List<FichajesControlAccesoDTO> listaTarjetasRasp : listasTarjetas){
+            for (FichajesControlAccesoDTO fichajeRasp : listaTarjetasRasp){
+                tipoFichajeAux = new AcTipoFichaje();
+                if (fichajeRasp.getPuerta()==0){
+                    tipoFichajeAux.setNombre(TipoFichajesEnum.CONEXION.getNombreTipoFichajes());
+                    tipoFichajeAux.setTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje());
+                }else {
+                    tipoFichajeAux.setNombre(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes());
+                    tipoFichajeAux.setTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje());
+                }
+                tipoProcedenciaAux = new AcTipoProcedencia();
+                tipoProcedenciaAux.setIdOficina(ProcedenciaEnum.values()[idProcedencia].getIdProcedencia());
+                tipoProcedenciaAux.setNombre(ProcedenciaEnum.values()[idProcedencia].getNombreOficina());
+
+                try {
+                    //Caso de fichaje no valido
+                    if ((fichajeRasp.getIdUsuario()==-1)&&
+                            (fichajeRasp.getFechaHoraFichaje().getTime()>dateLastFichajeErroneo.getTime())){
+                        fichajesErroneosAux = new AcFichajesErroneos();
+                        fichajesErroneosAux.setIdUsuario(fichajeRasp.getIdUsuario());
+                        fichajesErroneosAux.setHoraFichaje(fichajeRasp.getFechaHoraFichaje());
+                        fichajesErroneosAux.setTarjeta(fichajeRasp.getTarjetaControlAcceso());
+
+                        fichajesErroneosAux.setAcTipoFichaje(tipoFichajeAux);
+
+                        fichajesErroneosAux.setAcTipoProcedencia(tipoProcedenciaAux);
+
+                        fichajesErroneosRepository.save(fichajesErroneosAux);
+
+                    }else if(fichajeRasp.getIdUsuario() >=10000 &&
+                            (fichajeRasp.getFechaHoraFichaje().getTime()>dateLastFichajeExterno.getTime())) {
+                        //Caso de fichaje de usuario externo
+                        fichajesExternosAux = new AcFichajesExternos();
+                        fichajesExternosAux.setIdUsuario(fichajeRasp.getIdUsuario());
+                        fichajesExternosAux.setHoraFichaje(fichajeRasp.getFechaHoraFichaje());
+                        fichajesExternosAux.setTarjeta(fichajeRasp.getTarjetaControlAcceso());
+
+                        fichajesExternosAux.setAcTipoFichaje(tipoFichajeAux);
+
+                        fichajesExternosAux.setAcTipoProcedencia(tipoProcedenciaAux);
+
+                        fichajesExternosRepository.save(fichajesExternosAux);
+
+                    }else if (fichajeRasp.getFechaHoraFichaje().getTime()>dateLastFichaje.getTime()){
+                        //Caso de fichaje de empleado
+                        fichajesAux = new AcFichajes();
+                        fichajesAux.setIdCiaEmpleado(fichajeRasp.getIdUsuario());
+                        fichajesAux.setHoraFichaje(fichajeRasp.getFechaHoraFichaje());
+                        fichajesAux.setTarjeta(fichajeRasp.getTarjetaControlAcceso());
+
+                        fichajesAux.setAcTipoFichaje(tipoFichajeAux);
+
+                        fichajesAux.setAcTipoProcedencia(tipoProcedenciaAux);
+
+                        fichajesRepository.save(fichajesAux);
+                    }
+                }catch (Exception e){
+                    log.error(LOG_ERROR_RESPONSE,userLogged,e.getClass().getSimpleName(),
+                            e.getMessage());
+                    errorLog.error(ERROR_LOG_RESPONSE,userLogged, Utilities.printStackTrace(e));
+
+                    switch (idProcedencia){
+                        case 1:
+                            madridFailed = true;
+                            break;
+                        case 2:
+                            cuencaFailed=true;
+                            break;
+                        case 3:
+                            cpdFailed=true;
+                            break;
+                        case 4:
+                            almacenFailed=true;
+                            break;
+                        default:
+                            break;
+                    }
+                    break;
+                }
+
+            }
+            idProcedencia++;
+        }
+        if (madridFailed){
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Madrid");
+        }
+        if (cuencaFailed){
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Cuenca");
+        }
+        if (cpdFailed){
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-CPD");
+        }
+        if (almacenFailed){
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Almacén");
+        }
+
+        if (raspDondeHaFallado.length()>0){
+            this.sendRRHHEmailGetSignsFromRaspberriesFailed(raspDondeHaFallado);
+        }else {
+            this.mantenimientoFichajesRepository.update(fechaHoraActual,1);
+        }
+    }
+
+    /**
+     * Método para enviar un correo a rrhh en caso de que falle el servicio para volcar los fichajes.
+     * @param listaFallosRasp la lista con las raspberries en las que se han producido fallos, con el formato
+     *                        correspondiente para incluirlo en el cuerpo del mensaje.
+     */
+    private void sendRRHHEmailGetSignsFromRaspberriesFailed(String listaFallosRasp){
+        try {
+            mailSender.send(env.getProperty("mail.rrhh"), "",
+                    "Error al volcar los fichajes de las raspberries",
+                    "Se ha producido un error al volcar los datos de las siguientes raspberries: <br/>" +
+                            listaFallosRasp + "<br/>"
+            );
+            log.info("Sending the email to rrhh about the error getting signs from raspberries");
         } catch (Exception e) {
             log.info("Error sending email to rrhh in GestionTarjetasResource.java: {}", e.getMessage());
         }

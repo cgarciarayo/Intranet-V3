@@ -27,7 +27,7 @@ public class PrEquiposTrabajo implements Serializable{
     private Integer idEquipoTrabajo;
 
     @Column(name="idCiaEmpleado")
-    private Integer idEmpleado;
+    private Integer idCiaEmpleado;
 
     @ManyToOne
     @JoinColumn(name="idCiaEmpleado",referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
@@ -65,9 +65,7 @@ public class PrEquiposTrabajo implements Serializable{
     @Column(name="dedicacion", length = 3)
     private Integer dedicacion;
 
-
-
-    public PrEquiposTrabajo(){}
+    public PrEquiposTrabajo() { }
 
     public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, java.util.Date fechaInicio, java.util.Date fechaFin, Integer dedicacion){
 

@@ -155,6 +155,7 @@ public class NavBarController {
     private final SubMenu fichajes = new SubMenu("fichajes", "Consulta Fichajes", false, "fichajes");
     private final SubMenu tarjetas = new SubMenu("tarjetas", "Gestión Tarjetas", false, "tarjetas");
     private final SubMenu horasTotales = new SubMenu("horasTotales", "Consulta Horas Totales", false, "horasTotales");
+    private final SubMenu desgloseMensual = new SubMenu("desgloseMensual", "Desglose Mensual", false, "desgloseMensual");
 
     /////////////////////////////////////////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -473,6 +474,7 @@ public class NavBarController {
         // Menu Fichaje
         menuFichaje.subMenu.add(fichajes);
         menuFichaje.subMenu.add(horasTotales);
+        menuFichaje.subMenu.add(desgloseMensual);
         menuFichaje.subMenu.add(tarjetas);
 
         navBar.add(menuFichaje);

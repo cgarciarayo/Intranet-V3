@@ -172,6 +172,12 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
 
         //Equipo de trabajo
+        List<PrEquiposTrabajo> equiposTrabajoList = equiposTrabajoRepository.findByIdProyecto(proyecto.getIdProyecto());
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        for(PrEquiposTrabajo et : equiposTrabajoList){
+            empleadosList.add(et.getEmpleado());
+        }
+        proyectosDTO.setEquiposTrabajo(empleadosList);
 
         //Rentabilidad
 
@@ -218,7 +224,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
-        proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
+        proyectosDTO.setEquiposTrabajo(new ArrayList<>());
         return proyectosDTO;
 
     }
@@ -278,7 +284,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
-        proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
+        proyectosDTO.setEquiposTrabajo(new ArrayList<>());
 
         return  proyectosDTO;
     }

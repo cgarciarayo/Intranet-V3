@@ -38,6 +38,7 @@ import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
+import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 
 Vue.use(VueRouter)
 
@@ -411,8 +412,13 @@ const routes = [
         name: 'tarjetas',
         component: GestionTarjetas,
         meta: { requiresAuth: true , title: i18n.t('tGestionTarjetas')}
+      },
+      {
+        path: '/intranet/fichaje/desgloseMensual',
+        name: 'desgloseMensual',
+        component: DesgloseMensual,
+        meta: { requiresAuth: true , title: i18n.t('tMonthlyBreakdown')}
       }
-
     ]
   }
 ]

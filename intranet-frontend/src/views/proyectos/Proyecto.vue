@@ -1074,7 +1074,7 @@ export default {
       ProyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.proyectoDTO = response.data
-            this.workTeam = this.proyectoDTO.equipo
+            this.workTeam = this.proyectoDTO.equiposTrabajo
             this.offers = this.proyectoDTO.numOfertas
 
           })
@@ -1239,14 +1239,13 @@ export default {
 
     },
     saveWorkTeam() {
-      debugger
-      this.workTeam = this.workTeamSelected
-      console.log(this.workTeam)
-      // for(let emp in this.workTeam){
-      //   if emp.
-      // }
+      for (let emp of this.workTeamSelected) {
+        this.workTeam.push(emp)
+      }
+
       this.workTeamDialog = false
       this.workTeamSearch = ''
+      this.workTeamSelected = []
     },
     cancelWorkTeam() {
       this.workTeamDialog = false
