@@ -21,8 +21,21 @@ import java.util.Date;
 
 public interface AcMantenimientoFichajesRepository extends JpaRepository<AcMantenimientoFichajes, Integer> {
 
+//    /**
+//     * Query para obtener el último mantenimento de un determinado tipo
+//     * @param descripcion del mantenimiento
+//     * @return el AcMantenimientoFichaje correspondiente
+//     */
+//    @Query(value = "SELECT * FROM AC_MANTENIMIENTO_FICHAJES WHERE descripcion = :descripcion ORDER BY fechaJornada DESC LIMIT 1", nativeQuery = true)
+//    AcMantenimientoFichajes getLastAcMantenimientoFichajesByDescripcion(@Param("descripcion") String descripcion );
+
+    @Query(value = "SELECT ac FROM AcMantenimientoFichajes ac WHERE ac.idMantenimientoFichajes = :id")
+    AcMantenimientoFichajes findMantenimientoById(@Param("id")int id);
+
     @Modifying
     @Query(value = "UPDATE AcMantenimientoFichajes ac SET ac.fechaRegistro = :fechaRegistro WHERE ac.idMantenimientoFichajes = :idMantenimientoFichajes")
     void update(@Param ("fechaRegistro") Date fechaRegistro, @Param ("idMantenimientoFichajes") Integer idMantenimientoFichajes);
 
+    @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
+    Date getCurrentTimestamp();
 }

@@ -370,15 +370,14 @@ public class FichajesController {
     @PostMapping(value = "/fichajes/horasTotales/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaHorasTotalesExcel(@RequestParam(required = false) List<Integer> listaIds,
-                                                     @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
+                                                     @RequestParam java.sql.Date fechaInicio,
+                                                     @RequestParam java.sql.Date fechaFin,
+                                                     @RequestParam Boolean desglose,
                                                      HttpServletResponse response){
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        // Controlar que sea un usuario identificado el que realiza esta consulta
-        // Crear un log.info con la información correspondiente
 
-        //return null;
-        return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, response, userLogged);
+        return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, desglose, response, userLogged);
     }
 
 
