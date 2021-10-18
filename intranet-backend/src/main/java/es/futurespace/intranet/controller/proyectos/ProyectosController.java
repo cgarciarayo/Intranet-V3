@@ -93,7 +93,7 @@ public class ProyectosController {
      */
     @PutMapping(value = "/proyecto/{idProyecto}",
                 produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> updateProyectoDTO( @PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
+    public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         if(userLoggedIn==null){

@@ -163,13 +163,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setProyecto(proyecto);
 
         //Responsables y validadores
-//        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto,usserLogged);
-//        proyectosDTO.setValidadores(new ArrayList<>());
-//        if (!validadoresList.isEmpty()){
-//            for (PrValidadores validador : validadoresList){
-//                proyectosDTO.getValidadores().add(new EmEmpleados());
-//            }
-//        }
+        List<PrValidadores> validadoresList = validadoresService.getValidadoresByIdProyecto(idProyecto,usserLogged);
+        proyectosDTO.setValidadores(new ArrayList<>());
+        if (!validadoresList.isEmpty()){
+            for (PrValidadores validador : validadoresList){
+                proyectosDTO.getValidadores().add(validador.getEmpleado());
+            }
+        }
 
         //Equipo de trabajo
 
@@ -192,7 +192,6 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.getProyecto().setNombre("");
         proyectosDTO.getProyecto().setUnidadEjecucion(new CtUnidadesEjecucion());
         proyectosDTO.getProyecto().getUnidadEjecucion().setIdUnidadEjecucion(null);
-
         proyectosDTO.getProyecto().setCliente(new ClClientes());
         proyectosDTO.getProyecto().getCliente().setIdCliente(null);
 
@@ -204,6 +203,17 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
         proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+
+        PrProyectos proyectoCreado = proyectoRepo.save(proyectosDTO.getProyecto());
+
+        //Responsables y validadores
+        if (proyectosDTO.getValidadores()!=null){
+            validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
+                    proyectoCreado.getIdProyecto());
+        }else {
+            log.info("[{}] - Validators list is null for new project with code {}", userLoggedIn,
+                    proyectoCreado.getIdProyecto());
+        }
 
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
@@ -224,6 +234,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateProyecto", userLoggedIn);
 
+
+        //Responsables y validadores
+        if (proyectosDTO.getValidadores()!=null){
+            validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
+        }else {
+            log.info("[{}] - Validators list is null for project with code {}", userLoggedIn, idProyecto);
+        }
 
         return proyectosDTO;
     }

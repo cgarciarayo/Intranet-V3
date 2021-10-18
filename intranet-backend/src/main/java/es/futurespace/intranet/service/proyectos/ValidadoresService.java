@@ -11,6 +11,8 @@ public interface ValidadoresService {
 
     List<PrValidadores> getValidadoresByIdProyecto (@NotNull Integer idProyecto, String userLogged) throws IntranetException;
 
-    void saveNewValidadores(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto, String userLogged) throws IntranetException;
+    void saveValidadoresForNewProject(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException;
+
+    void updateValidadoresProyecto(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException;
 
 }
