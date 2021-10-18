@@ -498,6 +498,7 @@ export default {
             this.selectedDatesList = []
             this.fetchVacationRequests()
             this.fetchUserVacationData()
+            this.fetchVacationCalendar()
             this.isCalendarLoaded = false
           })
           .catch((error) => {
@@ -506,6 +507,7 @@ export default {
             this.selectedDatesList = []
             this.fetchVacationRequests()
             this.fetchUserVacationData()
+            this.fetchVacationCalendar()
             this.isCalendarLoaded = false
           })
     },
