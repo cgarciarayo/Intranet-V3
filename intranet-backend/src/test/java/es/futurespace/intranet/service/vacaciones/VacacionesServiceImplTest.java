@@ -448,6 +448,7 @@ public class VacacionesServiceImplTest {
 
         // THEN
         Assert.assertNull(exception);
+        Assert.assertEquals(solicitudesList.size(), result.size());
         for(int i=0; i<solicitudesList.size(); i++){
             Assert.assertEquals(solicitudesList.get(i), result.get(i));
         }
@@ -543,6 +544,7 @@ public class VacacionesServiceImplTest {
 
         // THEN
         Assert.assertNull(exception);
+        Assert.assertEquals(solicitudesList.size(), result.size());
         for(int i=0; i<solicitudesList.size(); i++){
             Assert.assertEquals(solicitudesList.get(i), result.get(i));
         }

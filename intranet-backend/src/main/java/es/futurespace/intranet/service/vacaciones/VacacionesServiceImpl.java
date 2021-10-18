@@ -35,6 +35,7 @@ import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static java.time.temporal.ChronoUnit.DAYS;
 
@@ -643,66 +644,69 @@ public class VacacionesServiceImpl implements VacacionesService {
                                                                   String userLoggedIn, Integer userUidCia) throws IntranetException {
         List<VcSolicitudesVacaciones> result = new ArrayList<>();
 
-        VcSolicitudesVacaciones solicitudVacaciones = new VcSolicitudesVacaciones();
-        solicitudVacaciones.setFechaInicio(diasSolicitados.get(0));
-        solicitudVacaciones.setFechaFin(diasSolicitados.get(0));
-        boolean isDateConsecutive;
-        boolean isEndDateToday;
-        boolean isLastDate;
+        // Agrupamos las fechas de entrada en listas separadas cada una correspondiente a una solicitud
+        List<List<Date>> fechasSolicitudes = new ArrayList<>();
         List<Date> fechasSolicitud = new ArrayList<>();
+        Date fechaPuntero;
+        boolean isDateConsecutive;
+        boolean isPrevDateToday;
+        for (int i=0; i<diasSolicitados.size(); i++) {
+            if(i==0){
+                fechasSolicitud = new ArrayList<>();
+                fechasSolicitud.add(diasSolicitados.get(i));
+            }
+            else{
+                fechaPuntero = diasSolicitados.get(i);
+                isDateConsecutive = DAYS.between(diasSolicitados.get(i-1).toLocalDate(), fechaPuntero.toLocalDate()) <= 1;
+                isPrevDateToday = LocalDate.now().isEqual(diasSolicitados.get(i-1).toLocalDate());
 
+                if(!isDateConsecutive || isPrevDateToday){
+                    fechasSolicitudes.add(fechasSolicitud);
+                    fechasSolicitud = new ArrayList<>();
+                }
+                fechasSolicitud.add(fechaPuntero);
+            }
+        }
+        fechasSolicitudes.add(fechasSolicitud);
+
+        log.debug("[{}] Generating {} vacation request for dates {}",
+                userLoggedIn, fechasSolicitudes.size(), diasSolicitados.stream().map(Date::toLocalDate).collect(Collectors.toList()));
+
+        // Generamos tantas solicitudes como divisiones de fechas se hayan hecho anteriormente
         int diasPresenteEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPresente()).orElse(0);
         int diasPasadoEmpleado =  Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPasado()).orElse(0);
 
-        for (Date fechaPuntero : diasSolicitados) {
-            isDateConsecutive = DAYS.between(solicitudVacaciones.getFechaFin().toLocalDate(), fechaPuntero.toLocalDate()) <= 1;
-            isEndDateToday = LocalDate.now().isEqual(solicitudVacaciones.getFechaFin().toLocalDate());
-            isLastDate = fechaPuntero.toLocalDate().isEqual(diasSolicitados.get(diasSolicitados.size()-1).toLocalDate());
+        for (List<Date> fechasList : fechasSolicitudes) {
+            log.debug("[{}] Dates corresponding to the vacation request {}",
+                    userLoggedIn, fechasList.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
-            if (!isDateConsecutive || isEndDateToday || isLastDate) {
-                if(isLastDate){
-                    solicitudVacaciones.setFechaFin(fechaPuntero);
-                    fechasSolicitud.add(fechaPuntero);
-                }
-                // Generamos parametros restantes
-                Optional<Pair<Integer,Integer>> contadoresPresentePasado = calculateVacationCounters(
-                        fechasSolicitud, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
-                        diasPasadoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
+            Optional<Pair<Integer,Integer>> contadoresPresentePasado = calculateVacationCounters(
+                    fechasList, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
+                    diasPasadoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
 
-                if(!contadoresPresentePasado.isPresent()){
-                    log.error("[{}] Consumed days and requested days do not match. Throwing {}",
-                            userLoggedIn, IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
-                }
-
-                // Establecemos parámetros y guardamos en la lista
-                solicitudVacaciones.setIdEstadoVacaciones(
-                        calculateVacationRequestState(solicitudVacaciones.getFechaFin(), !proyectosEmpleadoList.isEmpty())
-                                .getIdEstadoVacaciones());
-                solicitudVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
-                solicitudVacaciones.setIdCiaUsuarioAlta(userUidCia);
-                solicitudVacaciones.setDiasPresenteConsumidos(diasPresenteEmpleado - contadoresPresentePasado.get().getKey());
-                solicitudVacaciones.setDiasPasadoConsumidos(diasPasadoEmpleado - contadoresPresentePasado.get().getValue());
-
-                result.add(solicitudVacaciones);
-
-                // Creamos nueva solicitud para la siguiente iteracion
-                solicitudVacaciones = new VcSolicitudesVacaciones();
-                solicitudVacaciones.setFechaInicio(fechaPuntero);
-                solicitudVacaciones.setFechaFin(fechaPuntero);
-
-                // limpiamos lista auxiliar y actualizamos contadores
-                fechasSolicitud.clear();
-                fechasSolicitud.add(fechaPuntero);
-
-                diasPresenteEmpleado = contadoresPresentePasado.get().getKey();
-                diasPasadoEmpleado = contadoresPresentePasado.get().getValue();
-
+            if(!contadoresPresentePasado.isPresent()){
+                log.error("[{}] Consumed days and requested days do not match. Throwing {}",
+                        userLoggedIn, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
             }
-            else {
-                solicitudVacaciones.setFechaFin(fechaPuntero);
-                fechasSolicitud.add(fechaPuntero);
-            }
+
+            // Establecemos parámetros y guardamos en la lista
+            VcSolicitudesVacaciones solicitudVacaciones = new VcSolicitudesVacaciones();
+            solicitudVacaciones.setFechaInicio(fechasList.get(0));
+            solicitudVacaciones.setFechaFin(fechasList.get(fechasList.size()-1));
+            solicitudVacaciones.setIdEstadoVacaciones(
+                    calculateVacationRequestState(solicitudVacaciones.getFechaFin(), !proyectosEmpleadoList.isEmpty())
+                            .getIdEstadoVacaciones());
+            solicitudVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
+            solicitudVacaciones.setIdCiaUsuarioAlta(userUidCia);
+            solicitudVacaciones.setDiasPresenteConsumidos(diasPresenteEmpleado - contadoresPresentePasado.get().getKey());
+            solicitudVacaciones.setDiasPasadoConsumidos(diasPasadoEmpleado - contadoresPresentePasado.get().getValue());
+
+            result.add(solicitudVacaciones);
+
+            // actualizamos contadores del empleado
+            diasPresenteEmpleado = contadoresPresentePasado.get().getKey();
+            diasPasadoEmpleado = contadoresPresentePasado.get().getValue();
         }
 
         return result;
