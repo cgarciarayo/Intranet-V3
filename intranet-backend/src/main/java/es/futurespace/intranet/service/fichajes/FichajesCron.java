@@ -572,7 +572,7 @@ public class FichajesCron {
 
         //Se calcula la hora aproximada de corte de fichaje y se pone el contador de minutos y segundos a 0 restando el
         //valor actual
-        calculoAproximadoHoraCorteFichaje = lastFichajeDateTime.plusHours(cutOfConnectionThreshold+1);
+        calculoAproximadoHoraCorteFichaje = lastFichajeDateTime.plusHours((long)cutOfConnectionThreshold+1);
         calculoAproximadoHoraCorteFichaje =  calculoAproximadoHoraCorteFichaje.minusMinutes(
                 calculoAproximadoHoraCorteFichaje.getMinute());
         calculoAproximadoHoraCorteFichaje = calculoAproximadoHoraCorteFichaje.minusSeconds(
