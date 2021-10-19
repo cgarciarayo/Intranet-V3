@@ -84,7 +84,7 @@
                         md="3"
                     >
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.estadoProyecto"
+                          v-model="proyectoDTO.proyecto.idEstadoProyecto"
                           :items="estadosProyecto"
                           :item-text="item => item.nombre"
                           item-value="idEstadoProyecto"
@@ -112,7 +112,7 @@
                     <!--tipo proyecto-->
                     <v-col>
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.tipoProyecto"
+                          v-model="proyectoDTO.proyecto.idTipoProyecto"
                           :items="tiposProyecto"
                           :item-text="item => item.nombre"
                           item-value="idTipoProyecto"
@@ -125,7 +125,7 @@
                     <!--tipo desarrollo-->
                     <v-col>
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.tipoDesarrollo"
+                          v-model="proyectoDTO.proyecto.idTipoDesarrollo"
                           :items="tiposDesarrollo"
                           :item-text="item=> item.nombre"
                           item-value="idTipoDesarrollo"
@@ -138,7 +138,7 @@
                     <!--unidad de ejecuciçon-->
                     <v-col>
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.unidadEjecucion"
+                          v-model="proyectoDTO.proyecto.idUnidadEjecucion"
                           :items="unidadesEjecucion"
                           :item-text="item => item.nombre"
                           item-value="idUnidadEjecucion"
@@ -201,7 +201,7 @@
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="proyectoDTO.fechaInicio"
+                              v-model="proyectoDTO.proyecto.fechaInicio"
                               class="mt-4"
                               locale='es'
                           >
@@ -216,7 +216,7 @@
                             <v-btn
                                 text
                                 color="primary"
-                                @click="$refs.fechaInicio.save(proyectoDTO.fechaInicio)"
+                                @click="$refs.fechaInicio.save(proyectoDTO.proyecto.fechaInicio)"
                             >
                               OK
                             </v-btn>
@@ -248,7 +248,7 @@
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="proyectoDTO.fechaFin"
+                              v-model="proyectoDTO.proyecto.fechaFin"
                               class="mt-4"
                               locale='es'
                           >
@@ -263,7 +263,7 @@
                             <v-btn
                                 text
                                 color="primary"
-                                @click="$refs.fechaFin.save(proyectoDTO.fechaFin)"
+                                @click="$refs.fechaFin.save(proyectoDTO.proyecto.fechaFin)"
                             >
                               OK
                             </v-btn>
@@ -295,7 +295,7 @@
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="proyectoDTO.fechaCaducidad"
+                              v-model="proyectoDTO.proyecto.fechaGarantia"
                               locale='es'
                               class="mt-4"
                           >
@@ -310,7 +310,7 @@
                             <v-btn
                                 text
                                 color="primary"
-                                @click="$refs.fechaGarantia.save(proyectoDTO.fechaCaducidad)"
+                                @click="$refs.fechaGarantia.save(proyectoDTO.proyecto.fechaGarantia)"
                             >
                               OK
                             </v-btn>
@@ -323,7 +323,7 @@
                     <!--documentación-->
                     <v-col cols="12" md="5">
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.tipoGestorDocumental"
+                          v-model="proyectoDTO.proyecto.tipoGestorDocumental.descripcion"
                           :items="tiposGestionDocumental"
                           :item-text="item => item.descripcion"
                           item-value="idTipoGestorDocumental"
@@ -909,28 +909,33 @@ export default {
         this.$t('tProyectDocumentation'),
       ],
       rules: validations,
-      idProyectoEditable: false,
+
       proyectoDTO: {
-        fechaInicio: null,
-        fechaFin: null,
-        fechaCaducidad: null,
+        equiposTrabajo: null,
+        ofertas: null,
+        pedidos: null,
         proyecto: {
           idProyecto: null,
           nombre: null,
-          cliente: {
-            nombre: null,
-          },
+          fechaInicio: null,
+          fechaFin: null,
           estadoProyecto: null,
           lugar: null,
           tipoProyecto: null,
           tipoDesarrollo: null,
           unidadEjecucion: null,
           idProyectoPadre: null,
-          fechaInicio: null,
-          fechaFin: null,
+          idTipoGestorDocumental: null,
           fechaGarantia: null,
-          tipoGestorDocumental: null,
+          tipoGestorDocumental:{
+            id: null,
+            descripcion : null
+             },
           observaciones: null,
+          cliente: {
+            nombre: null,
+          },
+        validadores: null,
           responsableComercial: null,
           responsableTecnico: null,
         },
@@ -938,18 +943,16 @@ export default {
       },
 
       //Variables de DATOS DEL PROYECTO
-      nameEditable: false,
       dialogListaClientes: false,
       dialogProyectoSelector: false,
       selectedProyecto: null,
       clientes: [],
       cliente: [],
       estadosProyecto: [],
-      selectedProyectoId: [],
       lugar: ['Oficina', 'Cliente'],
       tiposDesarrollo: [],
       tiposProyecto: [],
-      tiposGestionDocumental: ['Drive' ,'Otro'],
+      tiposGestionDocumental: ['Drive','Otro' ],
       unidadesEjecucion: [],
       fechaFinDialog: false,
       fechaInicioDialog: false,
@@ -1048,6 +1051,7 @@ export default {
           this.proyectoDTO.proyecto.cliente = cliente :
           this.proyectoDTO.proyecto.cliente = null
 
+    this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
     },
     saveEmpleadoSelector(empleados) {
       debugger
@@ -1059,14 +1063,16 @@ export default {
       // }
       this.dialogEmpleadoSelector = false
     },
+
    saveProyectoSelector(ProyectoPadre){
-      this.selectProyectoPadre=[]
+      //this.selectProyectoPadre=[]
       this.dialogProyectoSelector = false
      ProyectoPadre != null ?
           this.selectProyectoPadre = ProyectoPadre :
           this.selectProyectoPadre = null
 
-     this.proyectoDTO.proyecto.proyectoPadre = this.selectProyectoPadre[0]
+     this.proyectoDTO.proyecto.proyectoPadre = this.selectProyectoPadre[0].proyecto
+     this.proyectoDTO.proyecto.idProyectoPadre = this.proyectoDTO.proyecto.proyectoPadre.idProyecto
     },
 
     getProjectInfo() {
@@ -1092,7 +1098,6 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
-            console.log(error)
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
