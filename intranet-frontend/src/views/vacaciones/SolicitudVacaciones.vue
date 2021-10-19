@@ -47,6 +47,8 @@
                     :loading-text="$t('lLoading')"
                     sort-by="fechaAlta"
                     :footer-props="footerProps"
+                    :no-reults="vacationRequestsList.length===0"
+                    :no-data-text="$t('tNoDataAvailable')"
                 >
                   <!-- Personalización de columna de acciones con el boton de baja-->
                   <template v-slot:[`item.actions`]="{ item }">
@@ -64,7 +66,7 @@
                           mdi-delete
                         </v-icon>
                       </template>
-                      <span>{{ $t('ttDeactivate') }}</span>
+                      <span>{{ $t('ttCancelRequest') }}</span>
                     </v-tooltip>
                   </template>
 
@@ -97,6 +99,12 @@
                       </span>
                     </v-tooltip>
                   </template>
+
+                  <!-- footer de la tabla-->
+                  <template v-slot:[`footer.page-text`]="props">
+                    {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+                  </template>
+
                 </v-data-table>
               </v-card-text>
             </v-card>
@@ -248,7 +256,7 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -490,6 +498,7 @@ export default {
             this.selectedDatesList = []
             this.fetchVacationRequests()
             this.fetchUserVacationData()
+            this.fetchVacationCalendar()
             this.isCalendarLoaded = false
           })
           .catch((error) => {
@@ -498,6 +507,7 @@ export default {
             this.selectedDatesList = []
             this.fetchVacationRequests()
             this.fetchUserVacationData()
+            this.fetchVacationCalendar()
             this.isCalendarLoaded = false
           })
     },
@@ -518,22 +528,12 @@ export default {
           })
     },
     cancelVacationRequestDialog (item) {
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tCancelRequest'),this.$t('lCancelRequest'),
+          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.cancelVacationRequest(item.idSolicitudVacaciones)
+        } else if (result.isDismissed) {
+          this.closeDelete()
         }
       })
     },
