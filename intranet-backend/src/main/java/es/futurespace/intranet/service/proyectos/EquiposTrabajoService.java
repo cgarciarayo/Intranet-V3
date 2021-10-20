@@ -19,7 +19,9 @@ public interface EquiposTrabajoService {
 
     List<Integer> getIdByIdEmpleadosDelProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException;
 
-    List<Mail> asignarEquipoTrabajo(List<PrEquiposTrabajo> equipoTrabajo, Integer idProyecto,String userLoggedIn) throws IntranetException;
+    void saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException;
+
+    List<Mail> updateEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException;
 
     List<EmEmpleados> getEmpleadosNoHanImputadoAlProyecto (Integer idProyecto , Date fechaInicio,Date fechaFin, String userLoggedIn) throws IntranetException;
 

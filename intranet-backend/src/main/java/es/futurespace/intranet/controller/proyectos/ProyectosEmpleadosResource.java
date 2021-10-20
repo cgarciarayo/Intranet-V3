@@ -104,24 +104,25 @@ public class ProyectosEmpleadosResource {
         return new ResponseEntity<>(empDeProyectoSinImputar, HttpStatus.OK);
     }
 
-        /**
-         * Metodo para asignar el equipo de trabajo a un proyecto
-         * @param equipoTrabajo - equipo de trabajo
-         * @param idProyecto - id de proyecto
-         * @return correo a enviar
-         * @throws IntranetException
-         */
-        @RequestMapping(value = "/asignarEquipoTrabajo/{equipoTrabajo}/{idProyecto}",
-                method = RequestMethod.GET,
-                produces = MediaType.APPLICATION_JSON_VALUE)
-        @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.DIRECTOR+ "')")
-        @Transactional(rollbackFor = Exception.class)
-        public ResponseEntity<List<Mail>> asignarEquipoTrabajo(@PathVariable("equipoTrabajo") List<PrEquiposTrabajo> equipoTrabajo, @PathVariable("idProyecto") Integer idProyecto) throws IntranetException {
+    /**
+     * Metodo para asignar el equipo de trabajo a un proyecto
+     * @param equipoTrabajo - equipo de trabajo
+     * @param idProyecto - id de proyecto
+     * @return correo a enviar
+     * @throws IntranetException
+     */
+    /*
+    @RequestMapping(value = "/asignarEquipoTrabajo/{equipoTrabajo}/{idProyecto}",
+            method = RequestMethod.GET,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.DIRECTOR+ "')")
+    @Transactional(rollbackFor = Exception.class)
+    public ResponseEntity<List<Mail>> asignarEquipoTrabajo(@PathVariable("equipoTrabajo") List<PrEquiposTrabajo> equipoTrabajo, @PathVariable("idProyecto") Integer idProyecto) throws IntranetException {
         String trid = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - asignarEquipoTrabajo", trid, RequestMethod.GET);
         log.debug("Lista de empleados del proyecto {} - {}", idProyecto, equipoTrabajo);
 
-        List<Mail> correos = equiposTrabajoService.asignarEquipoTrabajo(equipoTrabajo,idProyecto,trid);
+        List<Mail> correos = equiposTrabajoService.asignarEquipoTrabajo(equipoTrabajo,idProyecto);
 
         return Optional.ofNullable(correos)
                 .map(result -> new ResponseEntity<>(
@@ -129,6 +130,7 @@ public class ProyectosEmpleadosResource {
                         HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
+    */
 }
 
 

@@ -172,12 +172,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
 
         //Equipo de trabajo
-        List<PrEquiposTrabajo> equiposTrabajoList = equiposTrabajoRepository.findByIdProyecto(proyecto.getIdProyecto());
-        List<EmEmpleados> empleadosList = new ArrayList<>();
-        for(PrEquiposTrabajo et : equiposTrabajoList){
-            empleadosList.add(et.getEmpleado());
-        }
-        proyectosDTO.setEquiposTrabajo(empleadosList);
+        proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(proyecto.getIdProyecto()));
 
         //Rentabilidad
 
@@ -221,12 +216,19 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyectoCreado.getIdProyecto());
         }
 
+        //Equipo de trabajo
+        if (proyectosDTO.getEquiposTrabajo()!=null){
+            equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectoCreado.getIdProyecto());
+        }else {
+            log.info("[{}] - Employees list is null for new project with code {}", userLoggedIn,
+                    proyectoCreado.getIdProyecto());
+        }
+
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
         proyectosDTO.setEquiposTrabajo(new ArrayList<>());
         return proyectosDTO;
-
     }
 
     @Override
@@ -246,6 +248,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
         }else {
             log.info("[{}] - Validators list is null for project with code {}", userLoggedIn, idProyecto);
+        }
+
+        //Equipos de trabajo
+        if (!proyectosDTO.getEquiposTrabajo().isEmpty()){
+            equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
         }
 
         return proyectosDTO;
