@@ -18,39 +18,34 @@ import java.util.List;
 @Transactional
 public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo, Long> {
 
-    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.id in :idProyecto")
-    List<PrEquiposTrabajo> findById(@Param("idProyecto") Integer id);
+    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto in :idProyecto")
+    List<PrEquiposTrabajo> findById(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.id in :idProyecto")
-    List<PrEquiposTrabajo> findById(@Param("idProyecto") List<Integer> id);
+    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto in :idProyecto")
+    List<PrEquiposTrabajo> findById(@Param("idProyecto") List<Integer> idProyecto);
 
-    @Query(value = "SELECT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.id = :idProyecto")
-    List<EmEmpleados> findByIdEmpleadosDelProyecto(@Param("idProyecto") Integer idProyecto);
+    @Query(value = "SELECT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
+    List<EmEmpleados> getEmpleadosDelProyectoById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT DISTINCT pe.proyecto.idProyecto FROM PrEquiposTrabajo pe " +
             "GROUP BY pe.proyecto.idProyecto HAVING count(pe.empleado.idEmpleado)>1")
     List<Integer> getCountEmpleadosProyecto();
 
-    @Query(value = "SELECT pe.empleado.idEmpleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.id = :idProyecto")
-    List<Integer> getIdByIdEmpleadosDelProyecto(@Param("idProyecto") Integer idProyecto);
-
-    /* Devuelve los proyectosEmpleado de los cuales soy PL */
-    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.id in :idProyecto")
-    List<PrEquiposTrabajo> findByIdProyecto(@Param("idProyecto") Integer idProyecto);
-
+    @Query(value = "SELECT pe.empleado.idEmpleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
+    List<Integer> getIdCiaEmpleadosById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado " +
-            "and pe.proyecto.id = :idProyecto ")
+            "and pe.proyecto.idProyecto = :idProyecto ")
     PrEquiposTrabajo findByIdEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                    @Param("idProyecto") Integer idProyecto);
 
-    @Query(value = "SELECT pe.proyecto.id FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado AND pe.fechaInicio > :fechaInicio ORDER BY pe.proyecto.id DESC")
+    @Query(value = "SELECT pe.proyecto.idProyecto FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado AND pe.fechaInicio > :fechaInicio ORDER BY pe.proyecto.idProyecto DESC")
     List<Integer> findIdProjectByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
     @Query("SELECT pe.proyecto FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado AND pe.fechaInicio <= :fechaInicio AND pe.fechaFin > current_date")
     List<PrProyectos> findProjectsByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
-    @Query(value="SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo  et WHERE et.proyecto.id in:idProyecto " +
+    @Query(value="SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo  et WHERE et.proyecto.idProyecto in:idProyecto " +
             "AND et.fechaInicio in :fechaInicio AND et.fechaFin in:fechaFin ")
     List<Integer> findIdCiaempleadoInProyectoWithFInicioAndFFin(@Param("idProyecto") Integer idProyecto,
                                                                 @Param("fechaInicio") Date fechaInicio,
@@ -62,6 +57,6 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     //---------NO REVISADO-------//
 
-    @Query(value = "SELECT COUNT(pe) FROM PrEquiposTrabajo pe WHERE pe.empleado.idPuesto IN :puestosAnalysts AND pe.proyecto.id = :idProyecto")
+    @Query(value = "SELECT COUNT(pe) FROM PrEquiposTrabajo pe WHERE pe.empleado.idPuesto IN :puestosAnalysts AND pe.proyecto.idProyecto = :idProyecto")
    boolean areAnalystsInProject(@Param("puestosAnalysts") List<Integer> puestosAnalysts, @Param("idProyecto") Integer idProyecto);
 }
