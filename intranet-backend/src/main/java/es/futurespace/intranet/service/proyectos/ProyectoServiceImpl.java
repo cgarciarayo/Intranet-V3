@@ -321,7 +321,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
-        proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
+        proyectosDTO.setEquiposTrabajo(new ArrayList<>());
 
         return  proyectosDTO;
     }
