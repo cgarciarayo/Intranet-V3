@@ -375,9 +375,11 @@
                           :items="responsablesComerciales"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                           return-object
+                          clearable
                           :label="$t('lRoleFilter2')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
+                          @change="selectRC"
                       >
                       </v-autocomplete>
                     </v-col>
@@ -391,9 +393,9 @@
                           :items="responsablesTecnicos"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                           return-object
+                          clearable
                           :label="$t('lRoleFilter1')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
                           @change="selectRT"
                       >
                       </v-autocomplete>
@@ -418,10 +420,11 @@
                     <v-col cols="12" md="12">
                       <v-data-table
                           :headers="validatorsHeaders"
-                          :items="proyectoDTO.validadores"
+                          :items="this.proyectoDTO.validadores"
                           :footer-props="footerProps"
                           sort-by="idCiaEmpleado"
                           class="elevation-1"
+                          :no-data-text="$t('tNoValidatorsAssigned')"
                       >
                         <template v-slot:[`item.actions`]="{ item }">
                           <v-tooltip top>
@@ -764,7 +767,7 @@
                                   </v-btn>
                                   <v-spacer></v-spacer>
                                   <v-spacer></v-spacer>
-                                  <v-btn color="primary" @click="saveOffer(validatorsSelected)">
+                                  <v-btn color="primary" @click="saveOffer()">
                                     {{ $t('bSave') }}
                                   </v-btn>
                                 </v-card-actions>
@@ -873,7 +876,7 @@
 </template>
 
 <script>
-import {ProyectoService} from '@/services/proyectos/proyecto.service'
+import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
@@ -911,9 +914,10 @@ export default {
       rules: validations,
 
       proyectoDTO: {
-        equiposTrabajo: null,
-        ofertas: null,
-        pedidos: null,
+        equiposTrabajo: [],
+        ofertas: [],
+        pedidos: [],
+        validadores: [],
         proyecto: {
           idProyecto: null,
           nombre: null,
@@ -925,6 +929,8 @@ export default {
           tipoDesarrollo: null,
           unidadEjecucion: null,
           idProyectoPadre: null,
+          idCiaRT: null,
+          idCiaRC: null,
           idTipoGestorDocumental: null,
           fechaGarantia: null,
           tipoGestorDocumental:{
@@ -935,7 +941,6 @@ export default {
           cliente: {
             nombre: null,
           },
-        validadores: null,
           responsableComercial: null,
           responsableTecnico: null,
         },
@@ -965,6 +970,7 @@ export default {
       allValidators: [],
       validatorsSelected: [],
       validatorSearch: '',
+      lastRTidCiaBeforeChange: null,
 
       //Variables de EQUIPO DE TRABAJO
       workTeamDialog: false,
@@ -1077,11 +1083,13 @@ export default {
 
     getProjectInfo() {
       this.proyectoDTO = []
-      ProyectoService.retrieveProjectInfo(this.$route.params.id)
+      proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             this.proyectoDTO = response.data
             this.workTeam = this.proyectoDTO.equipo
             this.offers = this.proyectoDTO.numOfertas
+            this.validatorsSelected = this.proyectoDTO.validadores
+            this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado
 
           })
           .catch((error) => {
@@ -1174,14 +1182,19 @@ export default {
 
     getAllValidators() {
       this.allValidators = []
-      rolesService.retrieveRolesExcept(8)
-          .then((response) => {
-            this.allValidators = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+      proyectoService.getEmpleadosCanBeValidators().then((response) => {
+        this.allValidators = response.data
+
+        let indexRT = this.allValidators.findIndex(empleado => empleado.idCiaEmpleado ===
+            this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado)
+        if (indexRT!==-1){
+          this.allValidators.splice(indexRT,1)
+        }
+
+      }).catch((error) => {
+        gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
     },
 
     getOffers() {
@@ -1201,16 +1214,27 @@ export default {
           })
     },
 
-    showErrorMessage() {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-
     selectRT() {
-      this.workTeam.push(this.proyectoDTO.proyecto.responsableTecnico)
+      // this.workTeam.add(this.proyectoDTO.proyecto.responsableTecnico)
+      this.proyectoDTO.proyecto.idCiaRT = this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado
+      let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
+          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado)
+      if (indexRT!==-1){
+        this.proyectoDTO.validadores.splice(indexRT,1)
+      }
+      if (this.lastRTidCiaBeforeChange!==null){
+        indexRT = this.equiposTrabajo.findIndex(empleado =>
+            empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
+        if (indexRT!==-1){
+          this.equiposTrabajo.splice(indexRT,1)
+        }
+      }
+      this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado
+      this.equiposTrabajo.push(this.proyectoDTO.proyecto.responsableTecnico)
+      this.getAllValidators()
+    },
+    selectRC() {
+      this.proyectoDTO.proyecto.idCiaRC = this.proyectoDTO.proyecto.responsableComercial.idCiaEmpleado
     },
     saveValidators() {
       this.proyectoDTO.validadores = this.validatorsSelected
@@ -1281,7 +1305,7 @@ export default {
 
     save() {
       if(this.$route.params.id !== undefined){
-        ProyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
+        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
             }).catch((error) => {
@@ -1289,7 +1313,7 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       }else {
-        ProyectoService.saveNewProject(this.proyectoDTO)
+        proyectoService.saveNewProject(this.proyectoDTO)
             .then(() =>{
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
             }).catch((error) => {

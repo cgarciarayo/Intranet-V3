@@ -15,4 +15,5 @@ public interface ValidadoresService {
 
     void updateValidadoresProyecto(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException;
 
+    void validateValidadores(@NotNull List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException;
 }

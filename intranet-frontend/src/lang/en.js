@@ -334,6 +334,7 @@ const messages = {
     tNewTypeClient: 'New Type of Client',
     tNewVideo: 'New Video',
     tNoEmployeeAssigned: 'No assigned employees',
+    tNoValidatorsAssigned:'No assigned validators',
     tNoDataAvailable: 'No data available',
     tNotificationEmail: 'Notification E-mail',
     tOffers:'Offers',
@@ -420,6 +421,15 @@ const messages = {
     // ====== Modulo Proyectos (1300 - 1399) ======
     e1341: 'The project cannot be found if a code is not specified',
     e1342: 'The project data is empty',
+    e1343: 'Project not found and can not get its validators',
+    e1344: 'One validator assigned to this project has been discharged an can not be assigned as validator. Check list of validators before saving',
+    e1345: 'Employee assigned as RT to this project has been discharged an can not be assigned as RT',
+    e1346: 'Employee assigned as RC to this project has been discharged an can not be assigned as RC',
+    e1347: 'One validator assigned to this project has no validator role. Check list of validators before saving',
+    e1348: 'Employee assigned as RT to this project has no project leader role',
+    e1349: 'Employee assigned as RC to this project has no RC role',
+    e1350: 'Object with the list of validators cannot be a null, it must be a list even if empty',
+    e1351: 'Project has not RT and no validators are assigned. A project must have at least a RT or 1 validator',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',

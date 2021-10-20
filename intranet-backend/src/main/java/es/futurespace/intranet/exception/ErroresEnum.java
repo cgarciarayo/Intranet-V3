@@ -94,7 +94,15 @@ public enum ErroresEnum {
     PROJECT_FATHER_INITIAL_DATE_SMALLER("1340","Project father initial date must be before to the project sons garantee dates"),
     PROJECT_ID_IS_NULL("1341","The project cannot be found if an id is not specified"),
     PROJECT_DTO_IS_NULL("1342","The project DTO is null"),
-
+    PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS("1343","Project not found and can not get its validators"),
+    PROJECT_VALIDATOR_IS_DISCHARGED("1344","One validator assigned to this project has been discharged an can not be assigned as validator"),
+    PROJECT_RT_IS_DISCHARGED("1345","Employee assigned as RT to this project has been discharged an can not be assigned as RT"),
+    PROJECT_RC_IS_DISCHARGED("1346","Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
+    PROJECT_VALIDATOR_HAS_NO_ROLE("1347","One validator assigned to this project has no validator role"),
+    PROJECT_RT_HAS_NO_ROLE("1348","Employee assigned as RT to this project has no project leader role"),
+    PROJECT_RC_HAS_NO_ROLE("1349","Employee assigned as RC to this project has no RC role"),
+    PROJECT_VALIDATOR_LIST_IS_NULL("1350","Validators list is null, and can not be null"),
+    PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS("1351","Project has not any validators an no RT is assigned"),
 
     InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
     NotOfferAssociatedInLostStatud("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
@@ -312,15 +320,12 @@ public enum ErroresEnum {
     NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters"),
     ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
     USER_NOT_FOUND("1821", "User not found"),
-    ACCESS_CONTROL_FAILED_REQUEST("1822","The access control module {} has not completed the operation correctly"),
+    ACCESS_CONTROL_FAILED_REQUEST("1822","The access control module has not completed the operation correctly"),
     CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823","This employee has a card assigned, delete its before give him another one"),
     EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found"),
     INVALID_ID_EXTERNAL_USER_CARD("1825", "Invalid external user card id"),
     EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists"),
-    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
-
-    //Validadores (1900-1909)
-    PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS("1900","Project not found and can not get its validators");
+    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES");
 
 
     private final String code;

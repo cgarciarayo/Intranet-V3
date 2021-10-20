@@ -30,15 +30,16 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
             "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar,"+ "p.idTipoProyecto=:idTipoProyecto," +
             "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," +"p.idProyectoPadre=:idProyectoPadre," +
             "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," +"p.fechaGarantia=:fechaGarantia," +
-            "p.idTipoGestorDocumental=:idTipoGestorDocumental," +"p.observaciones=:observaciones" +
-            " WHERE p.idProyecto = :idProyecto")
+            "p.idTipoGestorDocumental=:idTipoGestorDocumental," +"p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT,"+
+            "p.idCiaRC=:idCiaRC"+ " WHERE p.idProyecto = :idProyecto")
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto,@Param("lugar") String lugar,
                        @Param("idTipoProyecto") Integer idTipoProyecto,  @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
                        @Param("idUnidadEjecucion") Integer idUnidadEjecucion,@Param("idProyectoPadre") Integer idProyectoPadre,
                        @Param("fechaInicio") java.util.Date fechaInicio,@Param("fechaFin") java.util.Date fechaFin,
                        @Param("fechaGarantia") java.util.Date fechaGarantia,@Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
-                       @Param("observaciones") String observaciones);
+                       @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
+                       @Param("idCiaRC") Integer idCiaRC);
 
     @Query(value = "select count(p) " +
             "from PrProyectos p " +

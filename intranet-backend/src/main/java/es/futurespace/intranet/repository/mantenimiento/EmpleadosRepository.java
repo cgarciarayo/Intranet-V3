@@ -272,6 +272,17 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           " (SELECT DISTINCT p.idUnidadEjecucion FROM PrProyectos p WHERE p.idProyecto = :idProyecto))" )
   List<EmEmpleados> getPMProyecto (@Param("idProyecto") Integer idProyecto);
 
+  /**
+   * Esta query busca aquellos empleados activos que ocupen un puésto dentro de la lista
+   * (5,6,8,9,12,13,14,15,16,17,20,21) o que tengan el rol de validador (9).
+   * @return una lista con los empleados, que según los criterios actuales, pueden ser validadores de un proyecto
+   */
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM " +
+          "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
+          "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado))and (e.fechaBajaCia is NULL or e.fechaBajaCia " +
+          ">= current_date) ORDER BY e.idCiaEmpleado ")
+  List<EmEmpleados> findEmpleadosCanBeValidators();
+
   ///////////////////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   @Query(value = "SELECT e FROM EmEmpleados e WHERE e.tarjeta = :tarjeta AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >=current_date)")
   List<EmEmpleados> findEmpleadoByTarjeta(@Param("tarjeta") String tarjeta);
@@ -279,5 +290,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   //Obtiene una lista de empleados activos con tarjeta de empleado en el momento de la consulta
   @Query("SELECT e FROM EmEmpleados e WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE AND e.tarjeta IS NOT NULL)")
   List<EmEmpleados> getAllActiveEmployeesWithCard();
+
+
 
 }
