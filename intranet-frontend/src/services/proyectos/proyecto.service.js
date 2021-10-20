@@ -1,10 +1,11 @@
 import { AXIOS } from '@/plugins/axios'
 
-export const ProyectoService = {
+export const proyectoService = {
     retrieveProjectInfo,
     saveNewProject,
     updateProject,
     getDTOTemplate,
+    getEmpleadosCanBeValidators,
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -47,7 +48,18 @@ function getDTOTemplate () {
         method: 'get',
         url: '/api/proyecto/template',
         headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEmpleadosCanBeValidators () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/validadores',
+        headers: {
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })

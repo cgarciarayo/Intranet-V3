@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
@@ -28,6 +29,8 @@ public interface ProyectoService {
     ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException;
 
     ProyectosDTO getProyectoTemplateDTO(String usserLogged);
+
+    List<EmEmpleados> getEmpleadosCanBeValidators();
 
 //
 //    /**

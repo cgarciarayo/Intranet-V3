@@ -45,8 +45,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartHttpServletRequest;
 
-import static es.futurespace.intranet.exception.ErroresEnum.*;
+import javax.validation.constraints.NotNull;
 
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
 import java.util.*;
 
 @Service
@@ -75,7 +80,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final EmpleadosRepository empleadosRepository;
 
-    private final ProyectoRepository proyectoRepo;
+    private final ProyectoRepository proyectoRepository;
 
     private final EquiposTrabajoService equiposTrabajoService;
 
@@ -107,7 +112,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     @Autowired
     public ProyectoServiceImpl (Environment env, EquiposTrabajoRepository equiposTrabajoRepository,
-                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepo,
+                                EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
                                 EquiposTrabajoService equiposTrabajoService,AlarmaEventoManager alarmaEventoManager,
                                 OfertasRepository ofertasRepository, RtEjecucionesRepository rtEjecucionesRepository,
                                 ValidadoresService validadoresService, ClienteRepository clienteRepository,
@@ -122,7 +127,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
         this.empleadosRepository = empleadosRepository;
-        this.proyectoRepo = proyectoRepo;
+        this.proyectoRepository = proyectoRepository;
         this.alarmaEventoManager = alarmaEventoManager;
         this.ofertasRepository = ofertasRepository;
         this.rtEjecucionesRepository = rtEjecucionesRepository;
@@ -159,7 +164,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         ProyectosDTO proyectosDTO = new ProyectosDTO();
 
         //Datos del proyecto
-        PrProyectos proyecto = proyectoRepo.findProyectoById(idProyecto);
+        PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
         proyectosDTO.setProyecto(proyecto);
 
         //Responsables y validadores
@@ -167,7 +172,8 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setValidadores(new ArrayList<>());
         if (!validadoresList.isEmpty()){
             for (PrValidadores validador : validadoresList){
-                proyectosDTO.getValidadores().add(validador.getEmpleado());
+                proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
+                        validador.getEmpleado().getIdCiaEmpleado()));
             }
         }
 
@@ -187,68 +193,99 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     public ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
-        if (proyectosDTO==null){
-            throw new IntranetException(PROJECT_DTO_IS_NULL);
-        }
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] createProyecto", userLoggedIn);
 
-        proyectosDTO.setProyecto(new PrProyectos());
-        proyectosDTO.getProyecto().setNombre("");
-        proyectosDTO.getProyecto().setUnidadEjecucion(new CtUnidadesEjecucion());
-        proyectosDTO.getProyecto().getUnidadEjecucion().setIdUnidadEjecucion(null);
-        proyectosDTO.getProyecto().setCliente(new ClClientes());
-        proyectosDTO.getProyecto().getCliente().setIdCliente(null);
+        try {
+            if (proyectosDTO == null) {
+                throw new IntranetException(PROJECT_DTO_IS_NULL);
+            }
 
-        proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
-        proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+            proyectosDTO.getProyecto().setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-        proyectosDTO.getProyecto().setTipoProyecto(new CtTiposProyecto());
-        proyectosDTO.getProyecto().getTipoProyecto().setIdTipoProyecto(null);
 
-        proyectosDTO.getProyecto().setEstadoProyecto(new CtEstadosProyecto());
-        proyectosDTO.getProyecto().getEstadoProyecto().setIdEstadoProyecto(null);
+            //Validar responsables y validadores
+            if (proyectosDTO.getValidadores()!=null){
+                validadoresService.validateValidadores(proyectosDTO.getValidadores(),null);
 
-        PrProyectos proyectoCreado = proyectoRepo.save(proyectosDTO.getProyecto());
+            }else {
+                log.info("[{}] - Validators list can not be null for new project", userLoggedIn);
+                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
+            }
 
-        //Responsables y validadores
-        if (proyectosDTO.getValidadores()!=null){
+            // Guardar proyecto
+            PrProyectos proyectoCreado = proyectoRepository.save(proyectosDTO.getProyecto());
+
+
+            //Guardar Responsables y validadores
             validadoresService.saveValidadoresForNewProject(proyectosDTO.getValidadores(),
                     proyectoCreado.getIdProyecto());
-        }else {
-            log.info("[{}] - Validators list is null for new project with code {}", userLoggedIn,
-                    proyectoCreado.getIdProyecto());
-        }
 
-        proyectosDTO.setValidadores(new ArrayList<>());
-        proyectosDTO.setPedidos(new ArrayList<>());
-        proyectosDTO.setOfertas(new ArrayList<>());
-        proyectosDTO.setEquiposTrabajo(new ArrayList<>());
-        return proyectosDTO;
+            proyectosDTO.setValidadores(new ArrayList<>());
+            proyectosDTO.setPedidos(new ArrayList<>());
+            proyectosDTO.setOfertas(new ArrayList<>());
+            proyectosDTO.setEquiposTrabajo(new ArrayList<>());
+            return proyectosDTO;
+        }
+         catch (Exception e) {
+             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+             throw e;
+    }
 
     }
 
     @Override
     public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException {
-        if (proyectosDTO==null){
-            throw new IntranetException(PROJECT_DTO_IS_NULL);
-        }
-        if (idProyecto==null){
-            throw new IntranetException(PROJECT_ID_IS_NULL);
-        }
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateProyecto", userLoggedIn);
+        try {
+            if (proyectosDTO == null) {
+                throw new IntranetException(PROJECT_DTO_IS_NULL);
+            }
+            if (idProyecto == null) {
+                throw new IntranetException(PROJECT_ID_IS_NULL);
+            }
+
+            //Datos del proyecto
+           if(proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")){
+                proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
+                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
+            }
+            else{
+                proyectosDTO.getProyecto().setIdTipoGestorDocumental(2);
+                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(2);
+            }
 
 
-        //Responsables y validadores
-        if (proyectosDTO.getValidadores()!=null){
+            //Validar responsables y validadores
+            if (proyectosDTO.getValidadores()!=null){
+                this.validateResponsableTecnico(proyectosDTO.getProyecto(),proyectosDTO.getValidadores());
+                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
+            }else {
+                log.info("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
+            }
+
+            //Guardar Proyecto
+            proyectoRepository.updateProject(proyectosDTO.getProyecto().getIdProyecto(), proyectosDTO.getProyecto().getNombre(),
+                    proyectosDTO.getProyecto().getIdCliente(), proyectosDTO.getProyecto().getIdEstadoProyecto(), proyectosDTO.getProyecto().getLugar(),
+                    proyectosDTO.getProyecto().getIdTipoProyecto(), proyectosDTO.getProyecto().getIdTipoDesarrollo(), proyectosDTO.getProyecto().getIdUnidadEjecucion(),
+                    proyectosDTO.getProyecto().getIdProyectoPadre(), proyectosDTO.getProyecto().getFechaInicio(), proyectosDTO.getProyecto().getFechaFin(),
+                    proyectosDTO.getProyecto().getFechaGarantia(), proyectosDTO.getProyecto().getIdTipoGestorDocumental(), proyectosDTO.getProyecto().getObservaciones(),
+                    proyectosDTO.getProyecto().getIdCiaRT(),
+                    proyectosDTO.getProyecto().getIdCiaRC());
+
+            //Guardar Responsables y validadores
             validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
-        }else {
-            log.info("[{}] - Validators list is null for project with code {}", userLoggedIn, idProyecto);
-        }
 
-        return proyectosDTO;
+                return proyectosDTO;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
@@ -284,9 +321,50 @@ public class ProyectoServiceImpl implements ProyectoService {
         proyectosDTO.setValidadores(new ArrayList<>());
         proyectosDTO.setPedidos(new ArrayList<>());
         proyectosDTO.setOfertas(new ArrayList<>());
-        proyectosDTO.setEquiposTrabajo(new ArrayList<>());
+        proyectosDTO.setEquiposTrabajo(new PrEquiposTrabajo());
 
         return  proyectosDTO;
+    }
+
+    /**
+     * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
+     * @return lista con los empleados
+     */
+    public List<EmEmpleados> getEmpleadosCanBeValidators(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of employees that can be validators",userLoggedIn);
+        try{
+            return empleadosRepository.findEmpleadosCanBeValidators();
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+    private void validateResponsableTecnico(@NotNull PrProyectos proyecto, @NotNull List<EmEmpleados> validadores)
+            throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Started validation of RT for project with code {}",userLoggedIn, proyecto.getIdProyecto());
+        EmEmpleados responsableTecnico = null;
+
+        if (proyecto.getResponsableTecnico()!=null){
+            responsableTecnico = empleadosRepository.findByIdCiaEmpleado(
+                    proyecto.getIdCiaRT());
+            if (responsableTecnico.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null){
+                log.info("[{}] - Employee with code {} assigned as RT has not project leader role",userLoggedIn,
+                        responsableTecnico.getIdCiaEmpleado());
+                throw new IntranetException(PROJECT_RT_HAS_NO_ROLE);
+            }
+        }
+
+
+        if (responsableTecnico == null && validadores.isEmpty()){
+            log.info("[{}] - Project with code {} has not RT and no validators are assigned. A project must " +
+                    "have at least one of the 2", userLoggedIn, proyecto.getIdProyecto());
+            throw new IntranetException(PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS);
+        }
+
     }
 
 //

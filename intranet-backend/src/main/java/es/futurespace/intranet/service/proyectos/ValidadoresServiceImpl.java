@@ -1,13 +1,15 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -18,16 +20,18 @@ import org.springframework.stereotype.Service;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
 public class ValidadoresServiceImpl implements ValidadoresService{
 
 	// Constantes de clase
-	private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
+	private static final Logger log = LogManager.getLogger(ValidadoresServiceImpl.class);
 	private static final Logger errorLog = FsLogManager.getErrorLog();
 	private static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist. Can not get " +
 			"its validators";
@@ -38,12 +42,16 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 
 	private final EmpleadosRepository empleadosRepository;
 
+	private final RolesEmpleadoRepository rolesEmpleadoRepository;
+
 	@Autowired
 	public ValidadoresServiceImpl(ValidadoresRepository validadoresRepository, ProyectoRepository proyectoRepository,
-								  EmpleadosRepository empleadosRepository) {
+								  EmpleadosRepository empleadosRepository,
+								  RolesEmpleadoRepository rolesEmpleadoRepository) {
 		this.validadoresRepository = validadoresRepository;
 		this.proyectoRepository = proyectoRepository;
 		this.empleadosRepository = empleadosRepository;
+		this.rolesEmpleadoRepository = rolesEmpleadoRepository;
 	}
 
 
@@ -144,9 +152,11 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		List<PrValidadores> validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
 				idProyecto);
 		PrValidadores validador;
-		try {
-			log.info("[{}] - Saving list of employees assigned as validators in project {}",userLogged, idProyecto);
 
+		try {
+			this.validateValidadores(empleadosList,idProyecto);
+
+			log.info("[{}] - Saving list of employees assigned as validators in project {}",userLogged, idProyecto);
 
 			for (EmEmpleados empleado : empleadosList){
 				validador = validadoresAssigned2Project.stream().filter(
@@ -178,12 +188,86 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 			}
 
 			log.info("[{}] - List of validators saved for project {}",userLogged,idProyecto);
-		}catch (Exception e){
+		}catch (IntranetException e){
+			throw e;
+		} catch (Exception e){
 			log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
 			errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
 			throw e;
 		}
 
+	}
+
+	/**
+	 * Método para validar que los empleados que se han asignado como validadores son válidos
+	 * @param empleadosList lista de empleados que se han elegido para ser validadores de un proyecto
+	 * @param idProyecto el proyecto al que se van a asignar como validadores
+	 * @throws IntranetException si no se cumple alguna de las validaciones
+	 */
+	public void validateValidadores(@NotNull List<EmEmpleados> empleadosList, Integer idProyecto)
+			throws IntranetException{
+		String userLogged = SecurityUtils.getCurrentUserLogin();
+		EmEmpleados empleadoAValidar;
+		Date currentDate = Date.valueOf(LocalDate.now());
+		List<Integer> puestosAcceptedToBeValidator = new ArrayList<>();
+		EmRolesEmpleado newRol = null;
+
+		puestosAcceptedToBeValidator.add(PuestosEnum.CONSULTANT.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.DESIGNER.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.DIRECTOR_RRHH.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.DIRECTOR_UNIDAD_NEGOCIO.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.PRODUCT_MANAGER.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.PROJECT_LEADER.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.SPECIALIST.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.TAM.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.ANALISTA_INTELIGENCIA.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.VICEPRESIDENTE.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.PRESIDENTE.getIdPuesto());
+		puestosAcceptedToBeValidator.add(PuestosEnum.SDM.getIdPuesto());
+		//Flags para decidir al final cual excepción se debe lanzar
+		boolean empleadoDischarged = false;
+		boolean empleadoHasNoRole = false;
+		log.info("[{}] - Validation of validators for project {} has been started",userLogged,idProyecto);
+		//Como solo se envían y reciben los datos de los empleados justos y necesarios hay que buscarlos todos para hacer
+		//las comprobaciones
+		for (EmEmpleados empleado : empleadosList){
+			empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+
+			if (empleadoAValidar.getFechaBajaCia()!=null && empleadoAValidar.getFechaBajaCia().getTime()< currentDate.getTime()){
+				log.info("[{}] - Employee with code {} has been discharged an can not be validator for project {}",
+						userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
+				empleadoDischarged = true;
+
+			}else if (empleadoAValidar.getRoles().stream().filter(
+					rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
+			&& !puestosAcceptedToBeValidator.contains(empleadoAValidar.getIdPuesto())){
+				log.info("[{}] - Employee with code {} has no validator role an can not be validator for project {}",
+						userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
+				empleadoHasNoRole = true;
+			}else {
+				//Si el empleado tiene un puesto valido, pero no tiene el rol de validador, se le asigna rol de validador
+				log.info("[{}] - Setting role validator to employee with code {}",userLogged,
+						empleadoAValidar.getIdCiaEmpleado());
+				newRol = new EmRolesEmpleado();
+				newRol.setIdCiaEmpleado(empleadoAValidar.getIdCiaEmpleado());
+				newRol.setIdRol(ROLE_VALIDADOR.getIdRol());
+				newRol.setIdCiaUsuarioAlta(empleadoAValidar.getIdCiaEmpleado());
+				rolesEmpleadoRepository.save(newRol);
+				log.info("[{}] - Role validator set correctly to employee with code {}",userLogged,
+						empleadoAValidar.getIdCiaEmpleado());
+			}
+		}
+		if (empleadoDischarged){
+			log.info("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
+					idProyecto);
+			throw new IntranetException(PROJECT_VALIDATOR_IS_DISCHARGED);
+		}else if(empleadoHasNoRole){
+			log.info("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
+					idProyecto);
+			throw new IntranetException(PROJECT_VALIDATOR_HAS_NO_ROLE);
+		}else {
+			log.info("[{}] - Validation of validators for project {} has been passed correctly", userLogged, idProyecto);
+		}
 	}
 
 }
