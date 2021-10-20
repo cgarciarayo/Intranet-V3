@@ -615,11 +615,26 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    calculateWorkdaysBetweenDates(startDate, endDate){
+      let specialDaysInRange = this.dataSourceCalendar.filter(item => (item.name === DIA_FUTURE || item.name === DIA_FESTIVO)
+          && (startDate.setHours(0) <= item.endDate.setHours(0) && endDate.setHours(0) >= item.startDate.setHours(0))).length
+      let daysBetweenDateAndToday = Math.round((endDate.setHours(0) - startDate.setHours(0))/(1000*60*60*24)) + 1
+      let weekendDays = 0
+
+      let datePointer = new Date(startDate)
+      while(datePointer.setHours(0) <= endDate.setHours(0)){
+        if(datePointer.getDay() === 0 || datePointer.getDay() === 6){
+          weekendDays ++
+        }
+        datePointer.setDate(datePointer.getDate()+1)
+      }
+      return daysBetweenDateAndToday - (specialDaysInRange + weekendDays)
+    },
     customDayRenderer: function(element,  date){
-      let today = new Date().setHours(0,0,0,0)
+      let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
-      let specialDaysInRange = this.dataSourceCalendar.filter(item => item.name === DIA_FUTURE || item.name === DIA_FESTIVO).length
-      let workdayDaysBetweenToday = ((today - date)/(1000*60*60*24)) - specialDaysInRange
+      let workdayDaysBetweenToday = this.calculateWorkdaysBetweenDates(date, today)
+
       let eventsList = this.dataSourceCalendar.filter(item =>
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
@@ -659,7 +674,6 @@ export default {
       if(workdayDaysBetweenToday > 10){
         element.parentElement.className = "day disabled"
       }
-
     },
     statusColorRenderer: function (status){
       switch (status.estado){
