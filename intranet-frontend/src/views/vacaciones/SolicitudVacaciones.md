@@ -74,6 +74,7 @@ La vista de seleccion de dias de vacaciones consta de 2 botones:
 | fetchVacationRequests | Realiza llamada Axios al back para obtener la lista de solicitudes de vacaciones que tiene el usuario | |
 | fetchUserVacationData | Realiza llamada Axios al back para obtener datos adicionales de las vacaciones (contadores, caducidad)  | |
 | fetchVacationCalendar | Realiza llamada Axios al back para obtener los datos del calendario relevantes al usurio | |
+| calculateWorkdaysBetweenDates | Metodo para calcular los dias laborables entre 2 fechas inclusive; El parámetro endDate debe ser posterior a startDate | **startDate**: Fecha inicio del rango tipo Date; **endDate**: Fecha fin del rango tipo Date |
 | customDayRenderer | Metodo para mostrar los dias del calendario con un formato especifico. Metodo utilizado por el componente externo del calendario | |
 | statusColorRenderer | Metodo para mostrar los estados de las solicitudes de vacaciones con un formato especifico | **status**: objeto de tipo estadoVacaciones |
 

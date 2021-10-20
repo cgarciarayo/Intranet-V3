@@ -612,16 +612,12 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param projectsEmployee lista de de proyectos asociados al empleado que ha solicitado las vacaciones
      */
     private void saveVacationRequestsProject(VcSolicitudesVacaciones vacationRequest, List<PrProyectos> projectsEmployee) {
-        Iterator<PrProyectos> it = projectsEmployee.iterator();
-        Integer idProject;
-        Integer idVacationRequest = vacationRequest.getIdSolicitudVacaciones();
-        while(it.hasNext()){
-            idProject = it.next().getIdProyecto();
-            VcSolicitudesVacacionesProyecto vacationRequestProject = new VcSolicitudesVacacionesProyecto();
+        for(PrProyectos proyecto : projectsEmployee){
 
-            vacationRequestProject.setIdSolicitudVacaciones(idVacationRequest);
-            vacationRequestProject.setIdProyecto(idProject);
-            vacationRequestProject.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_PL.getIdEstadoVacaciones());
+            VcSolicitudesVacacionesProyecto vacationRequestProject = new VcSolicitudesVacacionesProyecto();
+            vacationRequestProject.setIdSolicitudVacaciones(vacationRequest.getIdSolicitudVacaciones());
+            vacationRequestProject.setIdProyecto(proyecto.getIdProyecto());
+            vacationRequestProject.setIdEstadoVacaciones(vacationRequest.getIdEstadoVacaciones());
 
             solicitudesVacacionesProyectoRepository.save(vacationRequestProject);
         }
@@ -823,7 +819,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         for(Date fechaSolicitada : diasSolicitados){
             List<Date> diasJornada = calendarioService.getWorkdaysBetweenDates(fechaSolicitada,Date.valueOf(fechaActual),empleadoSolicitante.getIdOficina());
-            if(diasJornada.size() >= 10){
+            if(diasJornada.size() > 10){
                 log.error("[{}] Date requested must be at most 10 days before current date: dateRequested {}; currentDate {}. Throwing {}",
                         userLoggedIn, fechaSolicitada.toLocalDate(), fechaActual, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_DATES);
