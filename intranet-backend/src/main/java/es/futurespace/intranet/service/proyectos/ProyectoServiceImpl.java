@@ -334,6 +334,47 @@ public class ProyectoServiceImpl implements ProyectoService {
         return  proyectosDTO;
     }
 
+    /**
+     * Método para obtener la lista de empleados que pueden ser validadores en un proyecto
+     * @return lista con los empleados
+     */
+    public List<EmEmpleados> getEmpleadosCanBeValidators(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of employees that can be validators",userLoggedIn);
+        try{
+            return empleadosRepository.findEmpleadosCanBeValidators();
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+    private void validateResponsableTecnico(@NotNull PrProyectos proyecto, @NotNull List<EmEmpleados> validadores)
+            throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Started validation of RT for project with code {}",userLoggedIn, proyecto.getIdProyecto());
+        EmEmpleados responsableTecnico = null;
+
+        if (proyecto.getResponsableTecnico()!=null){
+            responsableTecnico = empleadosRepository.findByIdCiaEmpleado(
+                    proyecto.getIdCiaRT());
+            if (responsableTecnico.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null){
+                log.info("[{}] - Employee with code {} assigned as RT has not project leader role",userLoggedIn,
+                        responsableTecnico.getIdCiaEmpleado());
+                throw new IntranetException(PROJECT_RT_HAS_NO_ROLE);
+            }
+        }
+
+
+        if (responsableTecnico == null && validadores.isEmpty()){
+            log.info("[{}] - Project with code {} has not RT and no validators are assigned. A project must " +
+                    "have at least one of the 2", userLoggedIn, proyecto.getIdProyecto());
+            throw new IntranetException(PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS);
+        }
+
+    }
+
 //
 //
 //    /**
