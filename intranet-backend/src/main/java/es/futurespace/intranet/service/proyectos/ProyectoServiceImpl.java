@@ -196,6 +196,16 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (proyectosDTO == null) {
                 throw new IntranetException(PROJECT_DTO_IS_NULL);
             }
+            //Datos del proyecto
+
+            if(proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")){
+                proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
+                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
+            }
+            else{
+                proyectosDTO.getProyecto().setIdTipoGestorDocumental(2);
+                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(2);
+            }
 
             proyectosDTO.getProyecto().setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 

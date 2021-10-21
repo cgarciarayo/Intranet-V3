@@ -26,22 +26,6 @@
               <v-card-text>
                 <v-container>
                   <v-row>
-                    <!--id Proyecto-->
-                    <v-col
-                        cols="12"
-                        md="2"
-                    >
-                      <v-text-field
-                          v-model="proyectoDTO.proyecto.idProyecto"
-                          :rules="[rules.required, rules.noNegativeValue]"
-                          :label="$t('lCode')"
-                          type="number"
-                          append-icon="mdi-numeric"
-                          :disabled="this.$route.params.id !== undefined"
-
-                      min="0"
-                      ></v-text-field>
-                    </v-col>
                     <!--nombre-->
                     <v-col
                         cols="12"
@@ -64,6 +48,7 @@
                       <v-text-field
                           :value="proyectoDTO.proyecto.cliente.nombre"
                           :label="$t('lClient')"
+                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-magnify"
                           @click="dialogListaClientes=true"
                           readonly
@@ -95,10 +80,11 @@
                       >
                       </v-autocomplete>
                     </v-col>
-                  </v-row>
-                  <v-row>
                     <!--Lugar-->
-                    <v-col cols="auto">
+                    <v-col
+                        cols="12"
+                        md="2"
+                    >
                       <v-autocomplete
                           v-model="proyectoDTO.proyecto.lugar"
                           :items="lugar"
@@ -109,6 +95,9 @@
                       >
                       </v-autocomplete>
                     </v-col>
+                  </v-row>
+                  <v-row>
+
                     <!--tipo proyecto-->
                     <v-col>
                       <v-autocomplete
@@ -321,7 +310,7 @@
                   </v-row>
                   <v-row>
                     <!--documentación-->
-                    <v-col cols="12" md="5">
+                    <v-col cols="12" md="3">
                       <v-autocomplete
                           v-model="proyectoDTO.proyecto.tipoGestorDocumental.descripcion"
                           :items="tiposGestionDocumental"
@@ -333,10 +322,11 @@
                       >
                       </v-autocomplete>
                     </v-col>
-                  </v-row>
-                  <v-row>
                     <!--observaciones-->
-                    <v-col>
+                    <v-col
+                        cols="12"
+                        md="9"
+                    >
                       <v-textarea
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
@@ -345,6 +335,7 @@
                       ></v-textarea>
                     </v-col>
                   </v-row>
+
                 </v-container>
                 <!--                <v-card-actions>-->
                 <!--                  <v-btn color="secondary">-->
@@ -371,15 +362,15 @@
                         md="6"
                     >
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.responsableComercial"
+                          v-model="proyectoDTO.proyecto.idCiaRC"
                           :items="responsablesComerciales"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
-                          return-object
+                          item-value="idCiaEmpleado"
                           clearable
                           :label="$t('lRoleFilter2')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.required]"
-                          @change="selectRC"
+
                       >
                       </v-autocomplete>
                     </v-col>
@@ -389,10 +380,10 @@
                         md="6"
                     >
                       <v-autocomplete
-                          v-model="proyectoDTO.proyecto.responsableTecnico"
+                          v-model="proyectoDTO.proyecto.idCiaRT"
                           :items="responsablesTecnicos"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
-                          return-object
+                          item-value="idCiaEmpleado"
                           clearable
                           :label="$t('lRoleFilter1')"
                           :placeholder="$t('lRequiredPlaceholder')"
@@ -855,6 +846,9 @@
           </v-tab-item>
         </v-tabs-items>
         <v-card-actions>
+
+          <v-col cols="5" md="2">
+          </v-col>
           <v-btn
               color="secondary"
               @click="cancel"
@@ -869,6 +863,8 @@
           >
             {{ $t('bSave') }}
           </v-btn>
+          <v-col cols="5" md="2">
+          </v-col>
         </v-card-actions>
       </v-card>
     </template>
@@ -914,23 +910,17 @@ export default {
       rules: validations,
 
       proyectoDTO: {
-        equiposTrabajo: [],
-        ofertas: [],
-        pedidos: [],
+        equiposTrabajo: null,
+        ofertas: null,
+        pedidos: null,
         validadores: [],
         proyecto: {
           idProyecto: null,
           nombre: null,
           fechaInicio: null,
           fechaFin: null,
-          estadoProyecto: null,
           lugar: null,
-          tipoProyecto: null,
-          tipoDesarrollo: null,
-          unidadEjecucion: null,
           idProyectoPadre: null,
-          idCiaRT: null,
-          idCiaRC: null,
           idTipoGestorDocumental: null,
           fechaGarantia: null,
           tipoGestorDocumental:{
@@ -941,8 +931,8 @@ export default {
           cliente: {
             nombre: null,
           },
-          responsableComercial: null,
-          responsableTecnico: null,
+          idCiaRC: null,
+          idCiaRT: null,
         },
 
       },
@@ -1071,7 +1061,6 @@ export default {
     },
 
    saveProyectoSelector(ProyectoPadre){
-      //this.selectProyectoPadre=[]
       this.dialogProyectoSelector = false
      ProyectoPadre != null ?
           this.selectProyectoPadre = ProyectoPadre :
@@ -1216,7 +1205,7 @@ export default {
 
     selectRT() {
       // this.workTeam.add(this.proyectoDTO.proyecto.responsableTecnico)
-      this.proyectoDTO.proyecto.idCiaRT = this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado
+
       let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
           empleado.idCiaEmpleado === this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado)
       if (indexRT!==-1){
@@ -1233,9 +1222,7 @@ export default {
       this.equiposTrabajo.push(this.proyectoDTO.proyecto.responsableTecnico)
       this.getAllValidators()
     },
-    selectRC() {
-      this.proyectoDTO.proyecto.idCiaRC = this.proyectoDTO.proyecto.responsableComercial.idCiaEmpleado
-    },
+
     saveValidators() {
       this.proyectoDTO.validadores = this.validatorsSelected
       this.validatorDialog = false

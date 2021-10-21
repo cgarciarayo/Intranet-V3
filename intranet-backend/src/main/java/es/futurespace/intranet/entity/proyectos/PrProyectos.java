@@ -43,7 +43,7 @@ public class PrProyectos {
             referencedColumnName = "idTipoProyecto",insertable = false,updatable = false)
     private CtTiposProyecto tipoProyecto;
 
-    @Column(name= "idProyectoPadre",insertable = false,updatable = false)
+    @Column(name= "idProyectoPadre")
     private Integer idProyectoPadre;
 
     @ManyToOne
@@ -99,7 +99,7 @@ public class PrProyectos {
             referencedColumnName = "idTipoDesarrollo",insertable = false,updatable = false)
     private CtTiposDesarrollo tipoDesarrollo;
 
-    @Column(name="idTipoGestorDocumental",insertable = false,updatable = false)
+    @Column(name="idTipoGestorDocumental")
     private Integer idTipoGestorDocumental;
 
     @ManyToOne
@@ -401,11 +401,29 @@ public class PrProyectos {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PrProyectos that = (PrProyectos) o;
-        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(lugar, that.lugar) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto) && Objects.equals(tipoProyecto, that.tipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre) && Objects.equals(proyectoPadre, that.proyectoPadre) && Objects.equals(idCliente, that.idCliente) && Objects.equals(cliente, that.cliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT) && Objects.equals(responsableTecnico, that.responsableTecnico) && Objects.equals(idCiaRC, that.idCiaRC) && Objects.equals(responsableComercial, that.responsableComercial) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto) && Objects.equals(estadoProyecto, that.estadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo) && Objects.equals(tipoDesarrollo, that.tipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental) && Objects.equals(tipoGestorDocumental, that.tipoGestorDocumental) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre)
+                && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin)
+                && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(lugar, that.lugar)
+                && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto)
+                && Objects.equals(tipoProyecto, that.tipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre)
+                && Objects.equals(proyectoPadre, that.proyectoPadre) && Objects.equals(idCliente, that.idCliente)
+                && Objects.equals(cliente, that.cliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion)
+                && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT)
+                && Objects.equals(responsableTecnico, that.responsableTecnico) && Objects.equals(idCiaRC, that.idCiaRC)
+                && Objects.equals(responsableComercial, that.responsableComercial) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto)
+                && Objects.equals(estadoProyecto, that.estadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo)
+                && Objects.equals(tipoDesarrollo, that.tipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental)
+                && Objects.equals(tipoGestorDocumental, that.tipoGestorDocumental) && Objects.equals(fechaAlta, that.fechaAlta)
+                && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi)
+                && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, lugar, observaciones, idTipoProyecto, tipoProyecto, idProyectoPadre, proyectoPadre, idCliente, cliente, idUnidadEjecucion, unidadEjecucion, idCiaRT, responsableTecnico, idCiaRC, responsableComercial, idEstadoProyecto, estadoProyecto, idTipoDesarrollo, tipoDesarrollo, idTipoGestorDocumental, tipoGestorDocumental, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, lugar, observaciones,
+                idTipoProyecto, tipoProyecto, idProyectoPadre, proyectoPadre, idCliente, cliente, idUnidadEjecucion,
+                unidadEjecucion, idCiaRT, responsableTecnico, idCiaRC, responsableComercial, idEstadoProyecto,
+                estadoProyecto, idTipoDesarrollo, tipoDesarrollo, idTipoGestorDocumental, tipoGestorDocumental,
+                fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 }
