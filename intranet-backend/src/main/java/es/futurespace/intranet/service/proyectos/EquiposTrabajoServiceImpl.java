@@ -234,7 +234,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param idProyecto proyecto al que se van a asignar los empleados
      * @throws IntranetException si no se cumple alguna de las validaciones
      */
-    public void validateEquiposTrabajo(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException{
+    private void validateEquiposTrabajo(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoAValidar;
         Date currentDate = Date.valueOf(LocalDate.now());
@@ -285,8 +285,9 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
-    public void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
+    private void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
         if (proyectoRepository.getProyectoById(idProyecto)==null){
+            // TODO cambiar el log
             log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
             throw new IntranetException(INVALID_ID_PROYECT);
         }
