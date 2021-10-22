@@ -327,6 +327,7 @@ export default {
   },
   methods: {
     addItem() {
+      this.$router.push('/intranet/gestionProyectos/proyecto/');
     },
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)

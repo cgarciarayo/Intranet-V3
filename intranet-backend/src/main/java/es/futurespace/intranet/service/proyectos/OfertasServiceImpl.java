@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -41,7 +41,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
     private final Logger logError = FsLogManager.getErrorLog();
-    private static final String OFERTAS = "Ofertas";
+    private static final String OFERTAS = "PrOfertas";
     private static final String BARRA = System.getProperty("file.separator");//Recoge el tipo de slash dependiendo del entono (Unix o Win).
 
     @Inject
@@ -62,10 +62,10 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception{
-        log.info(" {} - saveAllProyecto - controlOfertas - Iniciando Control de Ofertas", RequestMethod.POST);
-        List<Ofertas> newOfertas = proyectoDTO.getOfertasNuevas();
+        log.info(" {} - saveAllProyecto - controlOfertas - Iniciando Control de PrOfertas", RequestMethod.POST);
+        List<PrOfertas> newOfertas = proyectoDTO.getOfertasNuevas();
         List<Integer> deleteOfertas = proyectoDTO.getOfertasABorrar();
-        List<Ofertas> updateOfertas = proyectoDTO.getOfertasEditadas();
+        List<PrOfertas> updateOfertas = proyectoDTO.getOfertasEditadas();
         ResponseEntity response = new ResponseEntity(HttpStatus.OK);
         try {
             if (!newOfertas.isEmpty()) {
@@ -82,8 +82,8 @@ public class OfertasServiceImpl implements OfertasService {
             if (!updateOfertas.isEmpty()) {
                 response = editarOfertas(updateOfertas, userLoggedIn);
             }
-            log.info(" {} - saveAllProyecto - controlOfertas - Respuesta Control de Ofertas {}", RequestMethod.POST, response.getStatusCode().value());
-            log.info(" {} - saveAllProyecto - controlOfertas - Fin Control de Ofertas", RequestMethod.POST);
+            log.info(" {} - saveAllProyecto - controlOfertas - Respuesta Control de PrOfertas {}", RequestMethod.POST, response.getStatusCode().value());
+            log.info(" {} - saveAllProyecto - controlOfertas - Fin Control de PrOfertas", RequestMethod.POST);
         }catch (Exception e){
             logError.error(e.getMessage());
             log.error(e.getMessage());
@@ -101,12 +101,12 @@ public class OfertasServiceImpl implements OfertasService {
      * @param id - id del proyecto
      * @return - Lista de ofertas
      */
-    public List<Ofertas> findByProyecto(Integer id, String userLoggedIn) throws IntranetException {
+    public List<PrOfertas> findByProyecto(Integer id, String userLoggedIn) throws IntranetException {
         try{
             if (id == null) {
                 throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
             }
-            List<Ofertas> ofertas = ofertasRepository.findByProyecto(id);
+            List<PrOfertas> ofertas = ofertasRepository.findByProyecto(id);
             log.debug("Número de ofertas asociadas al proyecto: {}", ofertas.size());
             return ofertas;
         } catch(Exception e){
@@ -136,18 +136,18 @@ public class OfertasServiceImpl implements OfertasService {
      * Crea la oferta en base de datos
      * @param listaOfertas - Lista de ofertas
      * @param proyectoDTO - Bean de guardado de proyecto
-     * @return - Devuelve la lista de Ofertas
+     * @return - Devuelve la lista de PrOfertas
      */
     @Override
-    public ResponseEntity<Ofertas> crearOfertas(List<Ofertas> listaOfertas, PanelProyectoDTO proyectoDTO,
-    String userLoggedIn) throws Exception {
+    public ResponseEntity<PrOfertas> crearOfertas(List<PrOfertas> listaOfertas, PanelProyectoDTO proyectoDTO,
+                                                  String userLoggedIn) throws Exception {
         try {
             HttpHeaders responseHeaders = new HttpHeaders();
             String uri = "/ofertasProyecto";
             responseHeaders.setLocation(new URI(uri));
             responseHeaders.add("Crear_ofertas", "Creando ofertas");
 
-            ResponseEntity<Ofertas> resultado = new ResponseEntity<>(HttpStatus.CHECKPOINT);
+            ResponseEntity<PrOfertas> resultado = new ResponseEntity<>(HttpStatus.CHECKPOINT);
 
             if(userLoggedIn == null){
                 log.debug(IntranetGlobalDefinitions.OFERTASRESOURCE_ERROR_LOGIN_DEFAULT);
@@ -162,15 +162,15 @@ public class OfertasServiceImpl implements OfertasService {
                 rootDirectory = "C:";
             }
 
-            for (Ofertas oferta : listaOfertas) {
-                log.debug("Oferta a crearse: {}", oferta.getNOferta());
+            for (PrOfertas oferta : listaOfertas) {
+                log.debug("Oferta a crearse: {}", oferta.getNumeroOferta());
                 oferta = validateNOferta(oferta, userLoggedIn);
                 oferta = validateNVersion(oferta, userLoggedIn);
                 oferta = validateNRevision(oferta, userLoggedIn);
                 oferta = validateidResponsableComercial(oferta, userLoggedIn);
 
-                oferta.setIdProyecto(proyectoDTO.getProyecto());
-                oferta.setNOferta(oferta.getNOferta());
+                oferta.setIdProyecto(proyectoDTO.getProyecto().getIdProyecto());
+                oferta.setNumeroOferta(oferta.getNumeroOferta());
                 oferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
                 String urlFinal = parseUrl(oferta,proyectoDTO);
@@ -199,7 +199,7 @@ public class OfertasServiceImpl implements OfertasService {
      */
     @Override
     public ResponseEntity<Integer> bajaOfertas(List<Integer> listaIdOfertas, String userLoggedIn) throws Exception {
-        List<Ofertas> ofertaList = new ArrayList<>();
+        List<PrOfertas> ofertaList = new ArrayList<>();
 
         HttpHeaders responseHeaders = new HttpHeaders();
         String uri = "/oferta";
@@ -212,7 +212,7 @@ public class OfertasServiceImpl implements OfertasService {
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
         for (Integer ofertaId : listaIdOfertas) {
             // Recuperamos una oferta
-            Ofertas oferta = ofertasRepository.getOne(ofertaId);
+            PrOfertas oferta = ofertasRepository.getOne(ofertaId);
             if(oferta == null) {
                 log.error("[{}] Intentando dar de baja una Oferta con id[{}] no existente. Lanzando {}",
                   userLoggedIn, ofertaId, IntranetException.class.getSimpleName());
@@ -255,12 +255,12 @@ public class OfertasServiceImpl implements OfertasService {
 
     /**
      * Edita la oferta en base de datos
-     * @param listaOfertas - Lista de Ofertas a editar
+     * @param listaOfertas - Lista de PrOfertas a editar
      * @return respuesta
      * @throws Exception
      */
     @Override
-    public ResponseEntity<Void> editarOfertas(List<Ofertas> listaOfertas, String userLoggedIn) throws Exception {
+    public ResponseEntity<Void> editarOfertas(List<PrOfertas> listaOfertas, String userLoggedIn) throws Exception {
         if(userLoggedIn == null){
             log.debug(IntranetGlobalDefinitions.OFERTASRESOURCE_ERROR_LOGIN_DEFAULT);
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
@@ -275,7 +275,7 @@ public class OfertasServiceImpl implements OfertasService {
 
         log.debug("REST request to update Oferta's list: {}", listaOfertas.size());
 
-        for (Ofertas oferta : listaOfertas) {
+        for (PrOfertas oferta : listaOfertas) {
             log.debug("Oferta a actualizar: {}", oferta.getIdOferta());
             oferta = validateNOferta(oferta, userLoggedIn);
             oferta = validateNVersion(oferta, userLoggedIn);
@@ -288,7 +288,7 @@ public class OfertasServiceImpl implements OfertasService {
             log.debug("Oferta actualizada en URL {} por el usuario {}", urlFinal, userLoggedIn);
             ofertasRepository.save(oferta);
         }
-        return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("Ofertas actualizadas")).build();
+        return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("PrOfertas actualizadas")).build();
     }
 
     /**
@@ -297,7 +297,7 @@ public class OfertasServiceImpl implements OfertasService {
      * @return String con el path absoluto donde se encuentra la oferta.
      */
     @Override
-    public String parseUrl(Ofertas oferta, PanelProyectoDTO proyectoDTO) {
+    public String parseUrl(PrOfertas oferta, PanelProyectoDTO proyectoDTO) {
         String createUrl = oferta.getURL(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
         String[] pathsURL = createUrl.split("@@@");
         if (null!=proyectoDTO){
@@ -319,9 +319,9 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     @Override
-    public Ofertas validateNVersion(Ofertas oferta, String userLoggedIn) throws IntranetException {
+    public PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
-            if(oferta.getNVersion() == null) {
+            if(oferta.getNumeroVersion() == null) {
                 log.error("[{}] El campo NVersion no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_VERSION_NOT_NULL);
             }
@@ -336,9 +336,9 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     @Override
-    public Ofertas validateNOferta(Ofertas oferta, String userLoggedIn) throws IntranetException {
+    public PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
-            if(oferta.getNOferta() == null) {
+            if(oferta.getNumeroOferta() == null) {
                 log.error("[{}] El campo NOferta no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_OFERTA_NOT_NULL);
             }
@@ -353,9 +353,9 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     @Override
-    public Ofertas validateNRevision(Ofertas oferta, String userLoggedIn) throws IntranetException {
+    public PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
-            if(oferta.getNRevision() == null) {
+            if(oferta.getNumeroRevision() == null) {
                 log.error("[{}] El campo NRevision no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_REVISION_NOT_NULL);
             }
@@ -370,7 +370,7 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     @Override
-    public Ofertas validateidResponsableComercial(Ofertas oferta, String userLoggedIn) throws IntranetException {
+    public PrOfertas validateidResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if(oferta.getIdResponsableComercial() == null) {
                 log.error("[{}] El campo idResponsableComercial no puede ser nulo", userLoggedIn);

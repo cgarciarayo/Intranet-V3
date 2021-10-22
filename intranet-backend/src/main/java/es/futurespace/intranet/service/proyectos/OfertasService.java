@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.http.ResponseEntity;
@@ -18,28 +18,28 @@ public interface OfertasService {
     void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception;
 
     // Método que devuelve las ofertas de un proyecto
-    List<Ofertas> findByProyecto(Integer id, String userLoggedIn) throws IntranetException;
+    List<PrOfertas> findByProyecto(Integer id, String userLoggedIn) throws IntranetException;
 
     List<Long> getOfertasProyectoIdOnly(String userLoggedIn);
 
     // Método que inserta las ofertas en base de datos
-    ResponseEntity<Ofertas> crearOfertas(List<Ofertas> listaOfertas, PanelProyectoDTO proyectoDTO, String userLoggedIn) throws Exception;
+    ResponseEntity<PrOfertas> crearOfertas(List<PrOfertas> listaOfertas, PanelProyectoDTO proyectoDTO, String userLoggedIn) throws Exception;
 
     // Método que da de baja ofertas en base de datos
     ResponseEntity<Integer> bajaOfertas(List<Integer> listaIdOfertas, String userLoggedIn) throws Exception;
 
     // Método para actualizar ofertas
-    ResponseEntity<Void> editarOfertas(List<Ofertas> listaOfertas, String userLoggedIn) throws Exception;
+    ResponseEntity<Void> editarOfertas(List<PrOfertas> listaOfertas, String userLoggedIn) throws Exception;
 
     // Método que devuelve el path adaptado a la oferta
-    String parseUrl(Ofertas oferta, PanelProyectoDTO proyectoDTO);
+    String parseUrl(PrOfertas oferta, PanelProyectoDTO proyectoDTO);
 
-    Ofertas validateNOferta(Ofertas oferta, String userLoggedIn) throws IntranetException;
+    PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 
-    Ofertas validateNVersion(Ofertas oferta, String userLoggedIn) throws IntranetException;
+    PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 
-    Ofertas validateNRevision(Ofertas oferta, String userLoggedIn) throws IntranetException;
+    PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 
-    Ofertas validateidResponsableComercial(Ofertas oferta, String userLoggedIn) throws IntranetException;
+    PrOfertas validateidResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 
 }

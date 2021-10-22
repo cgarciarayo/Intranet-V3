@@ -285,8 +285,9 @@ const messages = {
     tEmployeesMaintenance: 'Employees Maintenance',
     tError: 'An error has ocurred',
     tErrorAlert: 'Error',
-    tGestionProyectos:'Proyect Management',
-    tGestionProyectosProyecto:'Proyect',
+    tGestionProyectos:'Project Management',
+    tGestionProyectosProyecto:'Project',
+    tGestionProyectosProyectoAdd:'Add Project',
     tGestionTarjetas: 'Card Management',
     tHolidays: 'Holidays',
     tHolidaysValidation: 'Holidays Validation',
@@ -340,6 +341,7 @@ const messages = {
     tNewTypeClient: 'New Type of Client',
     tNewVideo: 'New Video',
     tNoEmployeeAssigned: 'No assigned employees',
+    tNoValidatorsAssigned:'No assigned validators',
     tNoDataAvailable: 'No data available',
     tNotificationEmail: 'Notification E-mail',
     tOffers:'Offers',
@@ -355,6 +357,7 @@ const messages = {
     tResponsible:"RESPONSIBLES",
     tTimeRegistration: 'Time Registration',
     tSelectClient:'Select Client',
+    tSelectProject: 'Select Project',
     tSelectEmployee:'Select Employee',
     tSelectEmployeeTamSdm: 'Select Employee TAM/SDM',
     tSelectManagers:'Select Managers',
@@ -422,6 +425,20 @@ const messages = {
     e1252: 'Something went wrong: Requested dates do not match consumed days. ' +
         'Refresh the page and if the problem persist, please contact with the administrator',
     e1253: 'There aren`t available vacation days. The available days must be consumed before expiration date',
+
+    // ====== Modulo Proyectos (1300 - 1399) ======
+    e1341: 'The project cannot be found if a code is not specified',
+    e1342: 'The project data is empty',
+    e1343: 'Project not found and can not get its validators',
+    e1344: 'One validator assigned to this project has been discharged an can not be assigned as validator. Check list of validators before saving',
+    e1345: 'Employee assigned as RT to this project has been discharged an can not be assigned as RT',
+    e1346: 'Employee assigned as RC to this project has been discharged an can not be assigned as RC',
+    e1347: 'One validator assigned to this project has no validator role. Check list of validators before saving',
+    e1348: 'Employee assigned as RT to this project has no project leader role',
+    e1349: 'Employee assigned as RC to this project has no RC role',
+    e1350: 'Object with the list of validators cannot be a null, it must be a list even if empty',
+    e1351: 'Project has not RT and no validators are assigned. A project must have at least a RT or 1 validator',
+    e1352: 'Project must has a RC',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
@@ -583,6 +600,7 @@ const messages = {
     e1825:'Invalid external user card id',
     e1826:'External user card already exists',
     e1829:'This card is assigned to another employee'
+    e1900:'Project not found and can not get its validators',
 }
 
 export default messages

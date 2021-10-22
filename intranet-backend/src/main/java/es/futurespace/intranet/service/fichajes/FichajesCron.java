@@ -302,12 +302,12 @@ public class FichajesCron {
             // Paso las fechas del último registro y del día siguiente
             saveEmpleadosXDia(ldFechaPuntero, listaEmpleados);
 
-            // actualizar la fecha de ldPuntero
-            Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.atZone(ZoneId.systemDefault()).toInstant());
-            acMantenimientoFichajesRepository.update(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
-
             // Incremento el día del último registro y del día posterior al último registro
             ldFechaPuntero = ldFechaPuntero.plusDays(1);
+
+            // actualizar la fecha de ldPuntero con la fecha de hoy a las 00:00 que es hasta donde se han calculado las horas totales
+            Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.atZone(ZoneId.systemDefault()).toInstant());
+            acMantenimientoFichajesRepository.update(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
         }
     }
 
@@ -572,7 +572,7 @@ public class FichajesCron {
 
         //Se calcula la hora aproximada de corte de fichaje y se pone el contador de minutos y segundos a 0 restando el
         //valor actual
-        calculoAproximadoHoraCorteFichaje = lastFichajeDateTime.plusHours(cutOfConnectionThreshold+1);
+        calculoAproximadoHoraCorteFichaje = lastFichajeDateTime.plusHours((long)cutOfConnectionThreshold+1);
         calculoAproximadoHoraCorteFichaje =  calculoAproximadoHoraCorteFichaje.minusMinutes(
                 calculoAproximadoHoraCorteFichaje.getMinute());
         calculoAproximadoHoraCorteFichaje = calculoAproximadoHoraCorteFichaje.minusSeconds(

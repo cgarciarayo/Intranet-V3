@@ -2,7 +2,7 @@
   <v-dialog
       v-model="dialogProyectoSelector"
       persistent
-      max-width="1000px"
+      max-width="800px"
       hide-overlay
       transition="dialog-bottom-transition">
     <div>
@@ -112,8 +112,8 @@ export default {
       headers: [
         { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'  },
         { text: this.$t('lName'), value: 'proyecto.nombre', align: 'start', sortable: true, filterable: true, width: '12%' },
-        { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
-        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'start', sortable: true, filterable: true, width: '15%' },
+       // { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
+        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'start', sortable: true, filterable: true, width: '15%' },
         { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
       ],

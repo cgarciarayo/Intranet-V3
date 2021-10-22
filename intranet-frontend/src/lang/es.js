@@ -260,9 +260,6 @@ const messages = {
     tAssignRoles: 'Asignar Roles',
     tBadUserPass: 'Usuario o contraseña incorrectos',
     tSignInCompleted:'Fichaje completado',
-    tSignInConnectOk: 'El estado a cambiado a Conectado',
-    tSignInDisconnectOk: 'El estado a cambiado a Desconectado',
-    tSignInPauseOk: 'El estado a cambiado a Pausado',
     tCancelRequest: 'Cancelación de solicitud',
     tConsultaFichajes: 'Consulta de Fichajes',
     tConsultAdminCostEffectiveness: 'Consulta Rentabilidad Administración',
@@ -305,6 +302,7 @@ const messages = {
     tFichajeOnline: 'Fichaje Online',
     tGestionProyectos:'Gestión de Proyectos',
     tGestionProyectosProyecto:'Proyecto',
+    tGestionProyectosProyectoAdd:'Añadir Proyecto',
     tGestionTarjetas: 'Gestión de Tarjetas',
     tHolidays: 'Vacaciones',
     tHolidaysValidation: 'Validación de Vacaciones',
@@ -357,8 +355,9 @@ const messages = {
     tNewSector: 'Alta Sector',
     tNewTypeClient: 'Nuevo Tipo de Cliente',
     tNewVideo: 'Alta Vídeo',
-    tNoEmployeeAssigned: 'No hay empleados asignados',
     tNoDataAvailable: 'No hay datos disponibles',
+    tNoEmployeeAssigned: 'No hay empleados asignados',
+    tNoValidatorsAssigned:'No se han asignado validadores',
     tNotificationEmail: 'E-mail de Notificación',
     tOffers:'Ofertas',
     tOrders:'Pedidos',
@@ -373,9 +372,13 @@ const messages = {
     tResponsible:"RESPONSABLES",
     tTimeRegistration: 'Registro Horario',
     tSelectClient:'Seleccionar Cliente',
+    tSelectProject: 'Seleccionar Proyecto',
     tSelectEmployee:'Seleccionar Empleado',
     tSelectEmployeeTamSdm: 'Seleccionar Empleado TAM/SDM',
     tSelectManagers:'Seleccionar Managers',
+    tSignInConnectOk: 'El estado ha cambiado a Conectado',
+    tSignInDisconnectOk: 'El estado ha cambiado a Desconectado',
+    tSignInPauseOk: 'El estado ha cambiado a Pausado',
     tSolicitudCambioCuentaBancaria: 'Solicitud Cambio Cuenta Bancaria',
     tTweets: 'Tweets',
     tVacations: 'Vacaciones',
@@ -394,7 +397,7 @@ const messages = {
     ttEditGuestCard:'Editar tarjeta de invitado',
     ttEditEmployeeCard: 'Editar tarjeta de empleado',
     ttEmailColumn : 'En este campo se almacena la posición de la columna en la que se encuentra el e-mail de la query que se ha puesto en el campo “consulta” del formulario. Si email se encuentra por ejemplo en la primera posición de la Query, el campo tendrá valor 0. Si email se encuentra en la segunda posición de la Query, el campo tendrá un valor 1, y así sucesivamente',
-    ttExcelExport: 'Exporar a Excel',
+    ttExcelExport: 'Exportar a Excel',
     ttModify: 'Modificar',
     ttModifyEmployee: 'Modificar empleado',
 
@@ -443,9 +446,21 @@ const messages = {
         'Recarge la pagina y si el problema persiste contacte con administracion',
     e1253: 'No quedan dias disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
 
-    // ====== Módulo Proyectos (1810 - 1899) ======
+    // ====== Modulo Proyectos (1300 - 1399) ======
     e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
     e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
+    e1341: 'No se puede encontrar el proyecto si no se especifica un código',
+    e1342: 'La información del proyecto está vacía',
+    e1343: 'El proyecto no se ha encontrado y no se pueden obtener los validadores',
+    e1344: 'Uno de los validadores asignados al proyecto ha sido dado de baja y no se puede asignar, revise la lista de validadores antes de guardar',
+    e1345: 'El empleado asignado como RT ha sido dado de baja, por favor, elija otro empleado',
+    e1346: 'El empleado asignado como RC ha sido dado de baja, por favor, elija otro empleado',
+    e1347: 'Uno de los validadores no tiene el rol de validador, revise la lista de validadores antes de guardar',
+    e1348: 'El empleado asignado como RT no tiene el rol de jefe de proyecto, por favor, elija otro empleado',
+    e1349: 'El empleado asignado como RC no tiene el rol de RC, por favor, elija otro empleado',
+    e1350: 'El objeto con la lista de validadores no puede ser null, debe ser una lista aunque esté vacía',
+    e1351: 'El proyecto no tiene responsable técnico y no hay ningún validador asignado. Un proyecto debe tener al menos o un responsable técnico o 1 validador',
+    e1352: 'El proyecto debe tener un responsable comercial',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
@@ -609,6 +624,7 @@ const messages = {
     e1825:'Numero de tarjeta para usuario externo no valido',
     e1826:'La tarjeta de usuario externo ya existe',
     e1829:'La tarjeta introducida pertenece a otro empleado'
+    e1900:'El proyecto no se ha encontrado y no se pueden obtener sus validadores',
 
 
 }
