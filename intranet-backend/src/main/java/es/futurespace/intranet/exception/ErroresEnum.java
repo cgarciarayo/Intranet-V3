@@ -103,6 +103,7 @@ public enum ErroresEnum {
     PROJECT_RC_HAS_NO_ROLE("1349","Employee assigned as RC to this project has no RC role"),
     PROJECT_VALIDATOR_LIST_IS_NULL("1350","Validators list is null, and can not be null"),
     PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS("1351","Project has not any validators an no RT is assigned"),
+    PROJECT_WORKTEAM_IS_DISCHARGED("1358","One workteam assigned to this project has been discharged an can not be assigned as workteam"),
 
     InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
     NotOfferAssociatedInLostStatud("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
