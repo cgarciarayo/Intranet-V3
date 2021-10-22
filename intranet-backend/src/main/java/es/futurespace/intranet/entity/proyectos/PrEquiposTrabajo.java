@@ -40,13 +40,6 @@ public class PrEquiposTrabajo implements Serializable{
     @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
-    @Column (name="fechaInicio")
-    private Date fechaInicio;
-
-
-    @Column (name="fechaFin")
-    private Date fechaFin;
-
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name="fechaAlta", nullable = false)
     private java.util.Date fechaAlta;
@@ -67,20 +60,16 @@ public class PrEquiposTrabajo implements Serializable{
 
     public PrEquiposTrabajo() { }
 
-    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, java.util.Date fechaInicio, java.util.Date fechaFin, Integer dedicacion){
+    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, Integer dedicacion){
 
         this.idEquipoTrabajo=idEquipoTrabajo;
         this.empleado = new EmEmpleados(empleado.getIdCiaEmpleado(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail());
-        this.fechaInicio=new Date(fechaInicio.getTime());
-        this.fechaFin=new Date(fechaFin.getTime());
         this.dedicacion=dedicacion;
     }
     public PrEquiposTrabajo (PrEquiposTrabajo cmproyectosEmpleados){
         this.idEquipoTrabajo = cmproyectosEmpleados.idEquipoTrabajo;
         this.empleado = cmproyectosEmpleados.empleado;
         this.proyecto = cmproyectosEmpleados.proyecto;
-        this.fechaInicio = cmproyectosEmpleados.fechaInicio;
-        this.fechaFin = cmproyectosEmpleados.fechaFin;
         this.dedicacion=cmproyectosEmpleados.dedicacion;
         this.idCiaUsuarioAlta = cmproyectosEmpleados.idCiaUsuarioAlta;
         this.idCiaUsuarioModi = cmproyectosEmpleados.idCiaUsuarioModi;
@@ -99,14 +88,6 @@ public class PrEquiposTrabajo implements Serializable{
     public PrProyectos getProyecto(){ return proyecto; }
 
     public void setProyecto(PrProyectos proyecto){ this.proyecto = proyecto; }
-
-    public Date getFechaInicio(){return fechaInicio;}
-
-    public void setFechaInicio(Date fechaInicio){this.fechaInicio=fechaInicio;}
-
-    public Date getFechaFin(){return fechaFin;}
-
-    public void setFechaFin(Date fechaFin){this.fechaFin=fechaFin;}
 
     public java.util.Date getFechaAlta(){return fechaAlta;}
 
@@ -134,8 +115,6 @@ public class PrEquiposTrabajo implements Serializable{
                 "idPoryecto empleado="+ idEquipoTrabajo+
                 "id_empleado=" + empleado.getIdEmpleado()+
                 ", id_proyecto=" + proyecto.getIdProyecto() +
-                ",fecha inicio=" + fechaInicio+
-                ",fecha fin=" + fechaFin +
                 ",idCiausuarioAlta=" +idCiaUsuarioAlta+
                 ",fecha alta=" +fechaAlta+
                 ",idCiaUsuarioModi=" +idCiaUsuarioModi+
@@ -146,8 +125,8 @@ public class PrEquiposTrabajo implements Serializable{
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdEquipoTrabajo(), getEmpleado(), getProyecto(), getFechaInicio(), getFechaFin(),
-                getIdCiaUsuarioAlta(), getIdCiaUsuarioModi(), getFechaAlta(), getFechaModi(),getDedicacion());
+        return Objects.hash(getIdEquipoTrabajo(), getEmpleado(), getProyecto(), getIdCiaUsuarioAlta(),
+                getIdCiaUsuarioModi(), getFechaAlta(), getFechaModi(),getDedicacion());
     }
 
     @Override
@@ -158,8 +137,6 @@ public class PrEquiposTrabajo implements Serializable{
         return getIdEquipoTrabajo().equals(that.getIdEquipoTrabajo()) &&
                 getEmpleado().equals(that.getEmpleado()) &&
                 getProyecto().equals(that.getProyecto()) &&
-                getFechaInicio().equals(that.getFechaInicio()) &&
-                getFechaFin().equals(that.getFechaFin()) &&
                 getFechaAlta().equals(that.getFechaAlta()) &&
                 getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
                 getFechaModi().equals(that.getFechaModi()) &&

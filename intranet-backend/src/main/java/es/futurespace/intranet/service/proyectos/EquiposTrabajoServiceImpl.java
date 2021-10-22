@@ -213,8 +213,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
         equipoTrabajo.setEmpleado(empleado);
         equipoTrabajo.setProyecto(proyecto);
-        equipoTrabajo.setFechaInicio(proyecto.getFechaInicio());
-        equipoTrabajo.setFechaFin(proyecto.getFechaFin());
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
