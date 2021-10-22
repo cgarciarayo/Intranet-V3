@@ -64,7 +64,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 	 */
 	public List<PrValidadores> getValidadoresByIdProyecto (@NotNull Integer idProyecto, String userLogged) throws IntranetException{
 		if (proyectoRepository.getProyectoById(idProyecto)==null){
-			log.info(PROJECT_NOT_EXIST, userLogged,
+			log.error(PROJECT_NOT_EXIST, userLogged,
 					idProyecto);
 			throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
 		}
@@ -95,7 +95,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 
 
 		if (proyectoRepository.getProyectoById(idProyecto)==null){
-			log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
+			log.error(PROJECT_NOT_EXIST, userLogged, idProyecto);
 			throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
 		}
 		if (empleadosList.isEmpty()){
@@ -139,7 +139,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		java.sql.Date currentDate = Date.valueOf(LocalDate.now());
 
 		if (proyectoRepository.getProyectoById(idProyecto)==null){
-			log.info(PROJECT_NOT_EXIST, userLogged,
+			log.error(PROJECT_NOT_EXIST, userLogged,
 					idProyecto);
 			throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
 		}
@@ -210,7 +210,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		EmEmpleados empleadoAValidar;
 		Date currentDate = Date.valueOf(LocalDate.now());
 		List<Integer> puestosAcceptedToBeValidator = new ArrayList<>();
-		EmRolesEmpleado newRol = null;
+		EmRolesEmpleado newRol;
 
 		puestosAcceptedToBeValidator.add(PuestosEnum.CONSULTANT.getIdPuesto());
 		puestosAcceptedToBeValidator.add(PuestosEnum.DESIGNER.getIdPuesto());
@@ -258,11 +258,11 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 			}
 		}
 		if (empleadoDischarged){
-			log.info("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
+			log.error("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
 					idProyecto);
 			throw new IntranetException(PROJECT_VALIDATOR_IS_DISCHARGED);
 		}else if(empleadoHasNoRole){
-			log.info("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
+			log.error("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
 					idProyecto);
 			throw new IntranetException(PROJECT_VALIDATOR_HAS_NO_ROLE);
 		}else {

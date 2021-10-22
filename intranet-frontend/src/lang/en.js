@@ -436,6 +436,7 @@ const messages = {
     e1349: 'Employee assigned as RC to this project has no RC role',
     e1350: 'Object with the list of validators cannot be a null, it must be a list even if empty',
     e1351: 'Project has not RT and no validators are assigned. A project must have at least a RT or 1 validator',
+    e1352: 'Project must has a RC',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',

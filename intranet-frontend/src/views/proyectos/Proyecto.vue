@@ -1078,7 +1078,7 @@ export default {
             this.workTeam = this.proyectoDTO.equiposTrabajo
             this.offers = this.proyectoDTO.numOfertas
             this.validatorsSelected = this.proyectoDTO.validadores
-            this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado
+            this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
 
           })
           .catch((error) => {
@@ -1175,7 +1175,7 @@ export default {
         this.allValidators = response.data
 
         let indexRT = this.allValidators.findIndex(empleado => empleado.idCiaEmpleado ===
-            this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado)
+            this.proyectoDTO.proyecto.idCiaRT)
         if (indexRT!==-1){
           this.allValidators.splice(indexRT,1)
         }
@@ -1204,22 +1204,24 @@ export default {
     },
 
     selectRT() {
-      // this.workTeam.add(this.proyectoDTO.proyecto.responsableTecnico)
-
       let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
-          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado)
+          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
       if (indexRT!==-1){
         this.proyectoDTO.validadores.splice(indexRT,1)
       }
-      if (this.lastRTidCiaBeforeChange!==null){
-        indexRT = this.equiposTrabajo.findIndex(empleado =>
+      if (this.lastRTidCiaBeforeChange!==null && this.proyectoDTO.equiposTrabajo!==null){
+        indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
         if (indexRT!==-1){
-          this.equiposTrabajo.splice(indexRT,1)
+          this.proyectoDTO.equiposTrabajo.splice(indexRT,1)
         }
       }
-      this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.responsableTecnico.idCiaEmpleado
-      this.equiposTrabajo.push(this.proyectoDTO.proyecto.responsableTecnico)
+      this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
+      if (this.proyectoDTO.equiposTrabajo===null){
+        this.proyectoDTO.equiposTrabajo = []
+      }
+      this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
+          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
       this.getAllValidators()
     },
 

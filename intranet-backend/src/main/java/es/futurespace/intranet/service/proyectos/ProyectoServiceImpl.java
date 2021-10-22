@@ -50,8 +50,10 @@ import javax.validation.constraints.NotNull;
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+
+import java.sql.Date;
+import java.time.LocalDate;
 import java.util.*;
 
 @Service
@@ -215,7 +217,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),null);
 
             }else {
-                log.info("[{}] - Validators list can not be null for new project", userLoggedIn);
+                log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
@@ -273,11 +275,12 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
             //Validar responsables y validadores
+            this.validateResponsableComercial(proyectosDTO.getProyecto());
             if (proyectosDTO.getValidadores()!=null){
                 this.validateResponsableTecnico(proyectosDTO.getProyecto(),proyectosDTO.getValidadores());
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
             }else {
-                log.info("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
@@ -364,25 +367,56 @@ public class ProyectoServiceImpl implements ProyectoService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - Started validation of RT for project with code {}",userLoggedIn, proyecto.getIdProyecto());
         EmEmpleados responsableTecnico = null;
-
+        java.sql.Date currentDate = Date.valueOf(LocalDate.now());
         if (proyecto.getResponsableTecnico()!=null){
             responsableTecnico = empleadosRepository.findByIdCiaEmpleado(
                     proyecto.getIdCiaRT());
             if (responsableTecnico.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null){
-                log.info("[{}] - Employee with code {} assigned as RT has not project leader role",userLoggedIn,
+                log.error("[{}] - Employee with code {} assigned as RT has not project leader role",userLoggedIn,
                         responsableTecnico.getIdCiaEmpleado());
                 throw new IntranetException(PROJECT_RT_HAS_NO_ROLE);
+            }else if (responsableTecnico.getFechaBajaCia()!=null && responsableTecnico.getFechaBajaCia().getTime()
+                    < currentDate.getTime()){
+                log.error("[{}] - Employee with code {} has been discharged an can not be RT for project {}",
+                        userLoggedIn, responsableTecnico.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                throw new IntranetException(PROJECT_RT_IS_DISCHARGED);
             }
         }
 
 
         if (responsableTecnico == null && validadores.isEmpty()){
-            log.info("[{}] - Project with code {} has not RT and no validators are assigned. A project must " +
+            log.error("[{}] - Project with code {} has not RT and no validators are assigned. A project must " +
                     "have at least one of the 2", userLoggedIn, proyecto.getIdProyecto());
             throw new IntranetException(PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS);
         }
 
+    }
+
+    private void validateResponsableComercial(@NotNull PrProyectos proyecto) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Started validation of RC for project with code {}",userLoggedIn, proyecto.getIdProyecto());
+        EmEmpleados responsableComercial;
+        java.sql.Date currentDate = Date.valueOf(LocalDate.now());
+
+        if (proyecto.getResponsableTecnico()!=null){
+            responsableComercial = empleadosRepository.findByIdCiaEmpleado(
+                    proyecto.getIdCiaRT());
+            if (responsableComercial.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+                log.error("[{}] - Employee with code {} assigned as RC has not commercial manager role",userLoggedIn,
+                        responsableComercial.getIdCiaEmpleado());
+                throw new IntranetException(PROJECT_RC_HAS_NO_ROLE);
+            }else if (responsableComercial.getFechaBajaCia()!=null && responsableComercial.getFechaBajaCia().getTime()
+                    < currentDate.getTime()){
+                log.error("[{}] - Employee with code {} has been discharged an can not be RC for project {}",
+                        userLoggedIn, responsableComercial.getIdCiaEmpleado(), proyecto.getIdProyecto());
+                throw new IntranetException(PROJECT_RC_IS_DISCHARGED);
+            }
+        }else {
+            log.error("[{}] - RC can not be null",userLoggedIn);
+            throw new IntranetException(PROJECT_RC_IS_NULL);
+        }
     }
 
 //
