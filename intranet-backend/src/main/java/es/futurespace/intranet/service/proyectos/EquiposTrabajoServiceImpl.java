@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -19,13 +20,16 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.validation.constraints.NotNull;
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import static es.futurespace.intranet.exception.ErroresEnum.INVALID_ID_PROYECT;
+import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
 
 
 /** Clase que implementa los metodos de la interfaz EquiposTrabajo (metodos relacionados con los equipos de trabajo de un proyecto) */
@@ -36,7 +40,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     private static final Logger log = LogManager.getLogger(EquiposTrabajoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist. Can not get " +
-            "its validators";;
+            "its validators";
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -53,186 +57,71 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         this.empleadosRepository = empleadosRepository;
     }
 
-    /**
-     * Obtener una lista de ProyectosEmpleados asignados al proyecto introducido por parametros
-     * @param idProyecto - id del proyecto
-     * @return lista de los equipos de trabajo que estén trabajando en ese proyecto*/
-    public List<PrEquiposTrabajo> findByIds(List<Integer> idProyecto,String userLoggedIn) throws IntranetException {
-        try{
-            validateListIdProyectoNotNull(idProyecto,userLoggedIn);
-            return equiposTrabajoRepository.findById(idProyecto);
-        }catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
+
 
     /**
-     * Obtener una lista de Empleado asignados al proyecto introducido por parametros
-     * @param idProyecto id del proyecto que queremos obtener el equipo de trbaajo asignado
-     * @param userLoggedIn datos del ususario que realiza la consulta
-     * @return lista de empleados asignados a ese proyecto
-     * @throws IntranetException
+     * Metodo para guardar el equipo de trabajo de un proyecto
+     * @param empleadosList - empleados que forman parte del equipo de trabajo
+     * @param idProyecto - id de proyecto
+     * @return lista de correos a enviar a cada empleado
+     * @throws IntranetException si ocurre alguna excepcion
      */
-    public List<EmEmpleados> getEmpleadoPorProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException {
+    public List<Mail> saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
         try {
-            validateIdProyectoNotNull(idProyecto,userLoggedIn);
-            return equiposTrabajoRepository.getEmpleadosDelProyectoById(idProyecto);
+            validateEquiposTrabajo(empleadosList, idProyecto);
+            log.info("[{}] - Saving list of employees assigned as workteam in project {}",userLogged, idProyecto);
 
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
+            PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+            List<Mail> correos = new ArrayList<>();
 
-    /**
-     * Obtener una lista de ids de proyecto de proyectos con empleado asignado
-     * */
-    public List<Integer> empleadosProyectoIdOnly(){
-        List<Integer> proyectos = new ArrayList<>();
-        try {
-            proyectos = equiposTrabajoRepository.getCountEmpleadosProyecto();
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-        return proyectos;
-    }
-
-    /**
-     * Metodo para obtener los idCias de los empleados en un proyecto
-     * @param idProyecto id del proyecto
-     * @param userLoggedIn lista de empleados asignados a ese proyecto
-     * @return lista de id del equipo de trabajo del proyecto
-     * @throws IntranetException
-     */
-    public List<Integer> getIdByIdEmpleadosDelProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException{
-        try{
-            validateIdProyectoNotNull(idProyecto,userLoggedIn);
-            return equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
-
-        }catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * metodo que devuelve los esquipos de trabajo de un proyecto
-     * @param idProyecto id del proyecto
-     * @param userLoggedIn lista de empleados asignados a ese proyecto
-     * @return lista con los equipos de trabajo del proyecto
-     * @throws IntranetException
-     */
-   public  List<PrEquiposTrabajo> findByIdProyecto(Integer idProyecto,String userLoggedIn) throws IntranetException{
-       try{
-           validateIdProyectoNotNull(idProyecto,userLoggedIn);
-           return equiposTrabajoRepository.findById(idProyecto);
-
-       }catch (Exception e) {
-           log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-           errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-           throw e;
-       }
-   }
-
-    /**
-     * Obtiene un objeto ProyectosEmpleados por id de empleado y proyecto
-     * @param idCiaEmpleado - id empleado
-     * @param idProyecto - id proyecto
-     * @return - Objeto ProyectosEmpleados
-     */
-    public PrEquiposTrabajo findByIdEmpleadoAndIdProyecto(Integer idCiaEmpleado, Integer idProyecto,String userLoggedIn) throws IntranetException{
-        try{
-            validateIdProyectoNotNull(idProyecto,userLoggedIn);
-            validateIdCiaEmpleado(idCiaEmpleado,userLoggedIn);
-            return equiposTrabajoRepository.findByIdEmpleadoAndIdProyecto(idCiaEmpleado, idProyecto);
-        }catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    public void saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-        List<Mail> correos = new ArrayList<>();
-
-        // TODO comprobar validaciones
-        validateIdProyectoNotNull(idProyecto, userLoggedIn);
-
-        if (proyectoRepository.getProyectoById(idProyecto)==null){
-            log.info(PROJECT_NOT_EXIST, userLoggedIn, idProyecto);
-            throw new IntranetException(INVALID_ID_PROYECT);
-        }
-
-        if(empleadosList.isEmpty()){
-            log.info("[{}] - List of validators to save for project {} is empty, any validator will be register",
-                    userLoggedIn,idProyecto);
-        } else {
             for (EmEmpleados empleado : empleadosList) {
-                PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
-                equipoTrabajo.setEmpleado(empleado);
-                equipoTrabajo.setProyecto(proyecto);
-                equipoTrabajo.setFechaInicio(proyecto.getFechaInicio());
-                equipoTrabajo.setFechaFin(proyecto.getFechaFin());
-                equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
-                equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-                String textoSubject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT, proyecto.getIdProyecto(), proyecto.getNombre());
-                String textoBody = String.format(MailConstants.PROYECTO_IMPUTADO_BODY, proyecto.getNombre(), proyecto.getIdProyecto());
-
-                correos.add(new Mail(empleado.getEmail(), "", textoSubject, textoBody));
-                equiposTrabajoRepository.saveAndFlush(equipoTrabajo);
+                correos.add(createWorkTeam(empleado, proyecto));
             }
+            return correos;
+
+        } catch (IntranetException e){
+            throw e;
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            throw e;
         }
     }
 
-        /**
-         * Metodo para asignar el equipo de trabajo a un proyecto
-         * @param empleadosList - empleados que forman parte del equipo de trabajo
-         * @param idProyecto - id de proyecto
-         * @return correo a enviar
-         * @throws IntranetException
-         */
+    /**
+     * Metodo para actualizar el equipo de trabajo de un proyecto
+     * @param empleadosList - empleados que forman parte del equipo de trabajo
+     * @param idProyecto - id de proyecto
+     * @return lista de correos a enviar a cada empleado
+     * @throws IntranetException si ocurre alguna excepcion
+     */
     public List<Mail> updateEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-        List<PrEquiposTrabajo> equiposTrabajoList = equiposTrabajoRepository.findById(idProyecto);
-        List<EmEmpleados> empleadosEquipoTrabajo = equiposTrabajoRepository.getEmpleadosDelProyectoById(idProyecto);
-        List<Mail> correos = new ArrayList<>();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
 
-        // TODO comprobar validaciones
-        validateIdProyectoNotNull(idProyecto,userLoggedIn);
-        validateIdProyect(equiposTrabajoList,idProyecto,userLoggedIn);
+        try{
+            validateEquiposTrabajo(empleadosList, idProyecto);
+            log.info("[{}] - Updating list of employees assigned as workteam in project {}",userLogged, idProyecto);
 
-        for(PrEquiposTrabajo et: equiposTrabajoList){
-            validateEquipoTrabajo(et,userLoggedIn);
-        }
+            PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+            List<EmEmpleados> empleadosEquipoTrabajo = equiposTrabajoRepository.getEmpleadosDelProyectoById(idProyecto);
+            List<Mail> correos = new ArrayList<>();
 
-        for(EmEmpleados empleado : empleadosList){
-            if(!empleadosEquipoTrabajo.contains(empleado)){
-                PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
-                equipoTrabajo.setEmpleado(empleado);
-                equipoTrabajo.setProyecto(proyecto);
-                equipoTrabajo.setFechaInicio(proyecto.getFechaInicio());
-                equipoTrabajo.setFechaFin(proyecto.getFechaFin());
-                equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
-                equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-                String textoSubject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto.getIdProyecto(),proyecto.getNombre());
-                String textoBody = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto.getNombre(),proyecto.getIdProyecto());
-
-                correos.add(new Mail(empleado.getEmail(), "", textoSubject, textoBody));
-                equiposTrabajoRepository.saveAndFlush(equipoTrabajo);
+            for(EmEmpleados empleado : empleadosList){
+                if(!empleadosEquipoTrabajo.contains(empleado)){
+                    correos.add(createWorkTeam(empleado, proyecto));
+                }
             }
+            return correos;
+        } catch (IntranetException e){
+            throw e;
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            throw e;
         }
-        return correos;
+
 /*
         /*Siempre vamos a recibir al menos un id en equipo de trabajo, porque no se puede guardar un proyecto sin
          * incorporar al equipo al PL.
@@ -292,31 +181,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         */
     }
 
-    /** Obtiene una lista de los empleados que no han imputado al proyecto
-     * @param idProyecto  - ide de proyecto
-     * @param  fechaInicio- fecha de inicio del empleado en el proyecto
-     * @param fechaFin- fecha fin del empleado en el proyecto
-     * @return - Lista de empleados*/
-    public List<EmEmpleados> getEmpleadosNoHanImputadoAlProyecto (Integer idProyecto ,Date fechaInicio,Date fechaFin,String userLoggedIn) throws IntranetException {
+    @Override
+    public List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String userLogged) throws IntranetException {
         try{
-        validateDates(fechaInicio,fechaFin,userLoggedIn);
-        validateIdProyectoNotNull(idProyecto,userLoggedIn);
-
-        //Lista de empleados que están vinculados al proyecto
-        List<Integer> empleadosEnProyecto = getIdByIdEmpleadosDelProyecto(idProyecto,userLoggedIn);
-
-
-        //Carga de empleados que han imputado al proyecto en los periodos que pasamos como parametro
-        List<Integer> empNoHanImputadoprImputado = equiposTrabajoRepository.findIdCiaempleadoInProyectoWithFInicioAndFFin(idProyecto, fechaInicio, fechaFin);
-        List<EmEmpleados> empDeProyectoSinImputar = new ArrayList<>();
-        //Carga en la lista los empleados que no han imputado al proyecto
-        for (Integer idemp : empleadosEnProyecto) {
-            //Si la lista de empleados que no han imputado al proyecto no contiene a los empleados que pertenecen al proyecto, se agregan a la lista de pendientes.
-            if (!empNoHanImputadoprImputado.contains(idemp)) {
-                empDeProyectoSinImputar.add(empleadosRepository.findByIdCiaEmpleado(idemp));
+            for(Integer idProyecto : idsProyectos){
+                validateProyecto(idProyecto, userLogged);
             }
-        }
-            return empDeProyectoSinImputar;
+            return equiposTrabajoRepository.findById(idsProyectos);
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
@@ -325,155 +196,99 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     }
 
     @Override
-    public List<Integer> findByIdEmpleado(Integer userLoggedIn, Date valueOf) {
-        try{
-            return equiposTrabajoRepository.findIdProjectByIdEmpleadoAndDate(userLoggedIn,valueOf);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-
-    }
-
-    /**
-     * Devuelve una lista de los proyectos en los que se encuentra el empleado dado por su idCia a partir de la fechaInicio
-     * @param idCiaEmpleado IdCia del empleado a obtener sus proyetos
-     * @param fechaInicio Fecha a partir de la cual se quiere buscar
-     * @return List<PrProyectos> Lista de proyectos en los que se encuentra el empleado
-     */
-    @Override
     public List<PrProyectos> getAllProjectsAssignedEmployeeSinceDate(Integer idCiaEmpleado, Date fechaInicio) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         try{
-            validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
-            validateDates(fechaInicio,fechaInicio,userLoggedIn);
-
+            validateIdCiaEmpleado(idCiaEmpleado, userLogged);
             return equiposTrabajoRepository.findProjectsByIdEmpleadoAndDate(idCiaEmpleado, fechaInicio);
         }
         catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
+    }
+
+    private Mail createWorkTeam(EmEmpleados empleado, PrProyectos proyecto) {
+        PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
+        equipoTrabajo.setEmpleado(empleado);
+        equipoTrabajo.setProyecto(proyecto);
+        equipoTrabajo.setFechaInicio(proyecto.getFechaInicio());
+        equipoTrabajo.setFechaFin(proyecto.getFechaFin());
+        equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
+        equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+        equiposTrabajoRepository.saveAndFlush(equipoTrabajo);
+
+        String textoSubject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto.getIdProyecto(),proyecto.getNombre());
+        String textoBody = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto.getNombre(),proyecto.getIdProyecto());
+
+        return new Mail(empleado.getEmail(), "", textoSubject, textoBody);
     }
 
     /////////////////////////////VALIDACIONES\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     * Validación de que el equipo de trabajo que queremos modificar se corresponde con el proyecto que queremos modificar
-     * @param equipoTrabajo equipo de trbajo con los empleados que añadimos
-     * @param idproyecto proyecto que queremos asignar un equipo
-     * @param userLoggedIn nombre de la persona que está realizando la acción
-     * @throws IntranetException
+     * Método para validar que los empleados que se han asignado como validadores son válidos
+     * @param empleadosList empleados que se han elegido para el equipo de trabajo de un proyecto
+     * @param idProyecto proyecto al que se van a asignar los empleados
+     * @throws IntranetException si no se cumple alguna de las validaciones
      */
-    private void validateIdProyect(List<PrEquiposTrabajo> equipoTrabajo, Integer idproyecto, String userLoggedIn)  throws IntranetException{
-        boolean idCorrecto=false;
-        for(PrEquiposTrabajo et:equipoTrabajo){
-            idCorrecto=et.getProyecto().getIdProyecto().equals(idproyecto);
-        }
-        if(!idCorrecto){
-            log.error("[{}] idProyecto is not valid. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(INVALID_ID_PROYECT);
-        }
-        if (idproyecto == null) {
-            log.error("[{}] idProyecto is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(INVALID_ID_PROYECT);
+    public void validateEquiposTrabajo(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException{
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoAValidar;
+        Date currentDate = Date.valueOf(LocalDate.now());
 
-        }
-    }
+        log.info("[{}] - Validation of workteam for project {} has been started",userLogged,idProyecto);
 
-    private void validateEquipoTrabajo(PrEquiposTrabajo equiposTrabajo,String userLoggedIn) throws IntranetException {
-        Integer idCiaEmpleado = equiposTrabajo.getEmpleado().getIdCiaEmpleado();
-        Integer idProyecto= equiposTrabajo.getProyecto().getIdProyecto();
-        java.util.Date fechaAlta = equiposTrabajo.getFechaAlta();
-        Date fechaInicio=equiposTrabajo.getFechaInicio();
-        Date fechaFin=equiposTrabajo.getFechaFin();
-        Integer dedicacion=equiposTrabajo.getDedicacion();
+        validateProyecto(idProyecto, userLogged);
 
-        if(idProyecto == null){
-            log.error("[{}] idProyecto is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
-        }
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
-        if(fechaAlta == null){
-            log.error("[{}] fechaAlta is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+        if(proyecto.getFechaInicio() == null || proyecto.getFechaFin() == null){
+            log.error("[{}] any date is null. Throwing {}",
+                    userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
 
-        if(fechaInicio == null){
-            log.error("[{}] fechaInicio is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_INICIO_NULL);
-        }
-        if(fechaFin == null){
-            log.error("[{}] fechaFin is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
+        if(empleadosList.isEmpty()){
+            log.info("[{}] - List of workteam to save for project {} is empty, any workteam will be register",
+                    userLogged,idProyecto);
+            throw new IntranetException(PROJECT_WORK_TEAM_NULL);
         }
 
-        if(dedicacion == null){
-            log.error("[{}] dedicacion is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.DEDICACION_NULL);
-        }
-        if(idCiaEmpleado == null){
-            log.error("[{}] email is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
-        }
-    }
+        for (EmEmpleados empleado : empleadosList){
+            validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
+            empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-    private void validateIdProyectoNotNull(Integer idProyecto, String userLoggedIn) throws IntranetException{
-        if(idProyecto==null){
-            log.error("[{}] idProyecto is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
-        }
-    }
+            if (empleadoAValidar.getFechaBajaCia()!=null && empleadoAValidar.getFechaBajaCia().getTime()< currentDate.getTime()){
+                log.info("[{}] - Employee with code {} has been discharged an can not be validator for project {}",
+                        userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
 
-    private void validateListIdProyectoNotNull(List<Integer> idProyecto, String userLoggedIn) throws IntranetException{
-        boolean nulo=false;
-        for(Integer id: idProyecto){
-            if(id==null) {
-                nulo=true;
+                log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                        idProyecto);
+                throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
             }
         }
-        if(nulo){
-            log.error("[{}] idProyecto is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
-        }
     }
 
-    private void validateIdCiaEmpleado(Integer idCiaEmpleado,String userLoggedIn) throws IntranetException{
+    private void validateIdCiaEmpleado(Integer idCiaEmpleado, String userLogged) throws IntranetException {
         if(idCiaEmpleado==null){
             log.error("[{}] idCiaEmpleado is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                    userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
         }
         if(empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado) ==null){
             log.error("[{}] idCiaEmpleado is not valid. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                    userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_EMPLOYEE);
         }
     }
 
-    private void validateDates(Date fechaInicio,Date fechaFin, String userLoggedIn) throws IntranetException {
-        if(fechaInicio==null){
-            log.error("[{}] fechaInicio is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_INICIO_NULL);
+    public void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
+        if (proyectoRepository.getProyectoById(idProyecto)==null){
+            log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
+            throw new IntranetException(INVALID_ID_PROYECT);
         }
-        if(fechaFin==null){
-            log.error("[{}] fechaFin is null. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.FECHA_FIN_NULL);
-        }
-
     }
 }
