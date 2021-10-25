@@ -23,7 +23,7 @@ public class PrEquiposTrabajo implements Serializable{
     @Id
     @Type(type = "integer")
     @Column(name = "idEquipoTrabajo", nullable = false)
-    @GeneratedValue(strategy=GenerationType.AUTO)
+    @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idEquipoTrabajo;
 
     @Column(name="idCiaEmpleado")
@@ -85,9 +85,17 @@ public class PrEquiposTrabajo implements Serializable{
 
     public void setEmpleado(EmEmpleados empleado){ this.empleado = empleado; }
 
+    public Integer getIdCiaEmpleado(){ return idCiaEmpleado; }
+
+    public void setIdCiaEmpleado(Integer idCiaEmpleado){ this.idCiaEmpleado = idCiaEmpleado; }
+
     public PrProyectos getProyecto(){ return proyecto; }
 
     public void setProyecto(PrProyectos proyecto){ this.proyecto = proyecto; }
+
+    public Integer getIdProyecto(){ return idProyecto; }
+
+    public void setIdProyecto(Integer idProyecto){ this.idProyecto = idProyecto; }
 
     public java.util.Date getFechaAlta(){return fechaAlta;}
 

@@ -267,41 +267,40 @@ public class ProyectoServiceImpl implements ProyectoService {
            if(proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")){
                 proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
                 proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
-            }
-            else{
-                proyectosDTO.getProyecto().setIdTipoGestorDocumental(2);
-                proyectosDTO.getProyecto().getTipoGestorDocumental().setId(2);
-            }
+           }
+           else{
+               proyectosDTO.getProyecto().setIdTipoGestorDocumental(2);
+               proyectosDTO.getProyecto().getTipoGestorDocumental().setId(2);
+           }
 
 
-            //Validar responsables y validadores
-            this.validateResponsableComercial(proyectosDTO.getProyecto());
-            if (proyectosDTO.getValidadores()!=null){
-                this.validateResponsableTecnico(proyectosDTO.getProyecto(),proyectosDTO.getValidadores());
-                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
-            }else {
-                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
-                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
-            }
+           //Validar responsables y validadores
+           this.validateResponsableComercial(proyectosDTO.getProyecto());
+           if (proyectosDTO.getValidadores()!=null){
+               this.validateResponsableTecnico(proyectosDTO.getProyecto(),proyectosDTO.getValidadores());
+               validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
+           }else {
+               log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+               throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
+           }
 
-            //Guardar Proyecto
-            proyectoRepository.updateProject(proyectosDTO.getProyecto().getIdProyecto(), proyectosDTO.getProyecto().getNombre(),
-                    proyectosDTO.getProyecto().getIdCliente(), proyectosDTO.getProyecto().getIdEstadoProyecto(), proyectosDTO.getProyecto().getLugar(),
-                    proyectosDTO.getProyecto().getIdTipoProyecto(), proyectosDTO.getProyecto().getIdTipoDesarrollo(), proyectosDTO.getProyecto().getIdUnidadEjecucion(),
-                    proyectosDTO.getProyecto().getIdProyectoPadre(), proyectosDTO.getProyecto().getFechaInicio(), proyectosDTO.getProyecto().getFechaFin(),
-                    proyectosDTO.getProyecto().getFechaGarantia(), proyectosDTO.getProyecto().getIdTipoGestorDocumental(), proyectosDTO.getProyecto().getObservaciones(),
-                    proyectosDTO.getProyecto().getIdCiaRT(),
-                    proyectosDTO.getProyecto().getIdCiaRC());
+           //Guardar Proyecto
+           proyectoRepository.updateProject(proyectosDTO.getProyecto().getIdProyecto(), proyectosDTO.getProyecto().getNombre(),
+                   proyectosDTO.getProyecto().getIdCliente(), proyectosDTO.getProyecto().getIdEstadoProyecto(), proyectosDTO.getProyecto().getLugar(),
+                   proyectosDTO.getProyecto().getIdTipoProyecto(), proyectosDTO.getProyecto().getIdTipoDesarrollo(), proyectosDTO.getProyecto().getIdUnidadEjecucion(),
+                   proyectosDTO.getProyecto().getIdProyectoPadre(), proyectosDTO.getProyecto().getFechaInicio(), proyectosDTO.getProyecto().getFechaFin(),
+                   proyectosDTO.getProyecto().getFechaGarantia(), proyectosDTO.getProyecto().getIdTipoGestorDocumental(), proyectosDTO.getProyecto().getObservaciones(),
+                   proyectosDTO.getProyecto().getIdCiaRT(),
+                   proyectosDTO.getProyecto().getIdCiaRC());
 
-            //Guardar Responsables y validadores
-            validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
+           //Guardar Responsables y validadores
+           validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
-            //Equipos de trabajo
-            if (!proyectosDTO.getEquiposTrabajo().isEmpty()){
-                equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
-            }
+           //Equipos de trabajo
+           equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
 
-            return proyectosDTO;
+
+           return proyectosDTO;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
