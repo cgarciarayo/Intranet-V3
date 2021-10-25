@@ -104,22 +104,27 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             log.info("[{}] - Updating list of employees assigned as workteam in project {}",userLogged, idProyecto);
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-            List<EmEmpleados> empleadosEquipoTrabajo = equiposTrabajoRepository.getEmpleadosDelProyectoById(idProyecto);
+            List <Integer> idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
             List<Mail> correos = new ArrayList<>();
 
             // Recorre la lista de empleados nuevos y los que no pertenezcan al equipo de trabajo los añade
             for(EmEmpleados empleado : empleadosNuevos){
-                if(!empleadosEquipoTrabajo.contains(empleado)){
+                if(!idEmpleadosViejosEquipoTrabajo.contains(empleado.getIdCiaEmpleado())){
                     correos.add(createWorkTeam(empleado, proyecto));
                 }
             }
 
             // Recorre la lista de empleados del equipo de trabajo y los que ya no deben estar los borra
-            for(EmEmpleados empleado : empleadosEquipoTrabajo){
-                if(!empleadosNuevos.contains(empleado)){
-                    equiposTrabajoRepository.delete(equiposTrabajoRepository
-                            .findByIdEmpleadoAndIdProyecto(empleado.getIdCiaEmpleado(), proyecto.getIdProyecto()));
+            for(Integer idCiaEmpleadoViejo : idEmpleadosViejosEquipoTrabajo){
+                boolean encontrado = false;
+                for(EmEmpleados empleadoNuevo : empleadosNuevos){
+                    if (idCiaEmpleadoViejo.equals(empleadoNuevo.getIdCiaEmpleado())) {
+                        encontrado = true;
+                        break;
+                    }
                 }
+                if(!encontrado) equiposTrabajoRepository.delete(equiposTrabajoRepository
+                        .findByIdCiaEmpleadoAndIdProyecto(idCiaEmpleadoViejo, proyecto.getIdProyecto()));
             }
 
             return correos;
@@ -209,7 +214,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         try{
             validateIdCiaEmpleado(idCiaEmpleado, userLogged);
-            return equiposTrabajoRepository.findProjectsByIdEmpleadoAndDate(idCiaEmpleado, fechaInicio);
+            return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
         }
         catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());

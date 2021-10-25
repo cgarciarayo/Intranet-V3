@@ -31,16 +31,16 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
             "GROUP BY pe.proyecto.idProyecto HAVING count(pe.empleado.idEmpleado)>1")
     List<Integer> getCountEmpleadosProyecto();
 
-    @Query(value = "SELECT pe.empleado.idEmpleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
+    @Query(value = "SELECT pe.empleado.idCiaEmpleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
     List<Integer> getIdCiaEmpleadosById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado " +
             "and pe.proyecto.idProyecto = :idProyecto ")
-    PrEquiposTrabajo findByIdEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+    PrEquiposTrabajo findByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                    @Param("idProyecto") Integer idProyecto);
 
     @Query("SELECT pr FROM PrProyectos pr JOIN PrEquiposTrabajo et ON pr.idProyecto = et.idProyecto WHERE et.idCiaEmpleado = :idCiaEmpleado AND pr.fechaInicio <= :fechaInicio AND pr.fechaFin > current_date")
-    List<PrProyectos> findProjectsByIdEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
+    List<PrProyectos> findProjectsByIdCiaEmpleadoAndDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio);
 
     //---------NO REVISADO-------//
 
