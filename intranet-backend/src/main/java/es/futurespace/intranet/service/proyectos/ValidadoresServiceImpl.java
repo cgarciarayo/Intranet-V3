@@ -35,6 +35,8 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 	private static final Logger errorLog = FsLogManager.getErrorLog();
 	private static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist. Can not get " +
 			"its validators";
+	private static final String VALIDATION_NOT_PASSED_CORRECTLY = "[{}] - Validation of validators for project {} " +
+			"has not been passed correctly";
 
 	private final ValidadoresRepository validadoresRepository;
 
@@ -64,8 +66,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 	 */
 	public List<PrValidadores> getValidadoresByIdProyecto (@NotNull Integer idProyecto, String userLogged) throws IntranetException{
 		if (proyectoRepository.getProyectoById(idProyecto)==null){
-			log.error(PROJECT_NOT_EXIST, userLogged,
-					idProyecto);
+			log.error(PROJECT_NOT_EXIST, userLogged, idProyecto);
 			throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
 		}
 		log.info("[{}] - Getting validators for project {}",userLogged,idProyecto);
@@ -92,7 +93,6 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		String userLogged = SecurityUtils.getCurrentUserLogin();
 		Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
 		java.sql.Date currentDate = Date.valueOf(LocalDate.now());
-
 
 		if (proyectoRepository.getProyectoById(idProyecto)==null){
 			log.error(PROJECT_NOT_EXIST, userLogged, idProyecto);
@@ -154,8 +154,6 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		PrValidadores validador;
 
 		try {
-			this.validateValidadores(empleadosList,idProyecto);
-
 			log.info("[{}] - Saving list of employees assigned as validators in project {}",userLogged, idProyecto);
 
 			for (EmEmpleados empleado : empleadosList){
@@ -188,8 +186,6 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 			}
 
 			log.info("[{}] - List of validators saved for project {}",userLogged,idProyecto);
-		}catch (IntranetException e){
-			throw e;
 		} catch (Exception e){
 			log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
 			errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
@@ -226,14 +222,18 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		puestosAcceptedToBeValidator.add(PuestosEnum.SDM.getIdPuesto());
 		//Flags para decidir al final cual excepción se debe lanzar
 		boolean empleadoDischarged = false;
-		boolean empleadoHasNoRole = false;
+		boolean empleadoHasNoValidPuesto = false;
+		boolean empleadoNotFound = false;
 		log.info("[{}] - Validation of validators for project {} has been started",userLogged,idProyecto);
 		//Como solo se envían y reciben los datos de los empleados justos y necesarios hay que buscarlos todos para hacer
 		//las comprobaciones
 		for (EmEmpleados empleado : empleadosList){
 			empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-			if (empleadoAValidar.getFechaBajaCia()!=null && empleadoAValidar.getFechaBajaCia().getTime()< currentDate.getTime()){
+			if (empleadoAValidar == null){
+				log.error("[{}] - Employee with code {} not found",userLogged,empleado.getIdCiaEmpleado());
+				empleadoNotFound = true;
+			} else if (empleadoAValidar.getFechaBajaCia()!=null && empleadoAValidar.getFechaBajaCia().getTime()< currentDate.getTime()){
 				log.info("[{}] - Employee with code {} has been discharged an can not be validator for project {}",
 						userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
 				empleadoDischarged = true;
@@ -243,7 +243,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 			&& !puestosAcceptedToBeValidator.contains(empleadoAValidar.getIdPuesto())){
 				log.info("[{}] - Employee with code {} has no validator role an can not be validator for project {}",
 						userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
-				empleadoHasNoRole = true;
+				empleadoHasNoValidPuesto = true;
 			}else {
 				//Si el empleado tiene un puesto valido, pero no tiene el rol de validador, se le asigna rol de validador
 				log.info("[{}] - Setting role validator to employee with code {}",userLogged,
@@ -257,12 +257,16 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 						empleadoAValidar.getIdCiaEmpleado());
 			}
 		}
-		if (empleadoDischarged){
-			log.error("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
+		if (empleadoNotFound){
+			log.error(VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
+					idProyecto);
+			throw new IntranetException(EMPLOYEE_NOT_FOUND);
+		} else if (empleadoDischarged){
+			log.error(VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
 					idProyecto);
 			throw new IntranetException(PROJECT_VALIDATOR_IS_DISCHARGED);
-		}else if(empleadoHasNoRole){
-			log.error("[{}] - Validation of validators for project {} has not been passed correctly", userLogged,
+		}else if(empleadoHasNoValidPuesto){
+			log.error(VALIDATION_NOT_PASSED_CORRECTLY, userLogged,
 					idProyecto);
 			throw new IntranetException(PROJECT_VALIDATOR_HAS_NO_ROLE);
 		}else {

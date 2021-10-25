@@ -175,7 +175,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (!validadoresList.isEmpty()){
             for (PrValidadores validador : validadoresList){
                 proyectosDTO.getValidadores().add(empleadosRepository.findByIdCiaEmpleadoLimited(
-                        validador.getEmpleado().getIdCiaEmpleado()));
+                        validador.getIdCiaEmpleado()));
             }
         }
 

@@ -2,11 +2,14 @@ package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -15,6 +18,7 @@ import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -28,57 +32,202 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
-//@RunWith(PowerMockRunner.class)
-//@PowerMockIgnore({"javax.management.*"})
-//@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, TransicionEstadosProyectoOnStartupCache.class})
+@RunWith(PowerMockRunner.class)
+@PowerMockIgnore({"javax.management.*"})
+@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, TransicionEstadosProyectoOnStartupCache.class})
 public class ProyectosServiceImplTest {
-//
-//    private final static String USER_LOGGED_IN = "user";
-//    private final static Integer ID_PROJECT = 4011;
-//    private final static String PROJECT_NAME = "Intranet";
-//    private final static Integer ID_EMPLOYEE = 1081;
-//    private final static String PROYECT_PLACE = "Oficina";
-//    private final static Date START_DATE = Date.valueOf("2020-01-01");
-//    private final static Date FINAL_DATE = Date.valueOf("2020-06-15");
-//    private final static Date GARANTEE_DATE = Date.valueOf("2020-12-31");
-//    private final static Integer PROJECT_TYPE = 1; //cliente
-//    private final static Integer DEVELOP_TYPE = 1;//servicios O&M
-//    private final static Integer ID_CLIENT = 1123;
-//    private final static Integer EJECUTION_UNIT = 1; //marketing
-//    private final static Integer CM_RESPONSABLE = 1043;
-//    private final static Integer PR_RESPONSABLE = 9071;
-//    private final static Integer DOCUMENTATION = 1;
-//    private final static Integer PROJECT_STATE = 3;
-//
-//    @Mock
-//    private EquiposTrabajoRepository equiposTrabajoRepository;
-//
-//    @Mock
-//    private EmpleadosRepository empleadosRepository;
-//    @Mock
-//    private ClienteRepository clienteRepository;
-//    @Mock
-//    private ProyectoRepository proyectoRepository;
-//    @Mock
-//    private OfertasRepository ofertasRepository;
-//
-//    @InjectMocks
-//    private ProyectoServiceImpl proyectoService;
-//
-//    @Before
-//    public void init() {
-//
-//        MockitoAnnotations.initMocks(this);
-//        PowerMockito.mockStatic(TransicionEstadosProyectoOnStartupCache.class);
-//    }
+
+    private final static String USER_LOGGED_IN = "user";
+    private final static Integer ID_PROJECT = 4011;
+    private final static String PROJECT_NAME = "Intranet";
+    private final static Integer ID_EMPLOYEE = 1081;
+    private final static String PROYECT_PLACE = "Oficina";
+    private final static Date START_DATE = Date.valueOf("2020-01-01");
+    private final static Date FINAL_DATE = Date.valueOf("2020-06-15");
+    private final static Date GARANTEE_DATE = Date.valueOf("2020-12-31");
+    private final static Integer PROJECT_TYPE = 1; //cliente
+    private final static Integer DEVELOP_TYPE = 1;//servicios O&M
+    private final static Integer ID_CLIENT = 1123;
+    private final static Integer EJECUTION_UNIT = 1; //marketing
+    private final static Integer CM_RESPONSABLE = 1043;
+    private final static Integer PR_RESPONSABLE = 9071;
+    private final static Integer DOCUMENTATION = 1;
+    private final static Integer PROJECT_STATE = 3;
+    private EmEmpleados empleadoTest;
+    private PrProyectos proyectoTest;
+    private PrValidadores validadorTest;
+
+    @Mock
+    private EquiposTrabajoRepository equiposTrabajoRepository;
+
+    @Mock
+    private EmpleadosRepository empleadosRepository;
+    @Mock
+    private ProyectoRepository proyectoRepository;
+    @Mock
+    private ValidadoresService validadoresService;
+
+    @InjectMocks
+    private ProyectoServiceImpl proyectoService;
+
+    @Before
+    public void init() {
+
+        MockitoAnnotations.initMocks(this);
+        PowerMockito.mockStatic(TransicionEstadosProyectoOnStartupCache.class);
+        PowerMockito.mockStatic(SecurityUtils.class);
+        this.initTestEmployee();
+        this.initTestProject();
+        this.initTestValidador();
+
+        ReflectionTestUtils.setField(proyectoService, "empleadosRepository", empleadosRepository);
+        ReflectionTestUtils.setField(proyectoService, "proyectoRepository", proyectoRepository);
+        ReflectionTestUtils.setField(proyectoService, "validadoresService", validadoresService);
+        ReflectionTestUtils.setField(proyectoService, "equiposTrabajoRepository", equiposTrabajoRepository);
+    }
+
+
+    private void initTestEmployee(){
+        EmEmpleados empleadoManager = new EmEmpleados();
+        empleadoManager.setIdCiaEmpleado(9998);
+        empleadoManager.setNombre("Antonela");
+        empleadoManager.setPrimerApellido("Manivela");
+        empleadoManager.setSegundoApellido("Pomela");
+        empleadoManager.setEmail("notafakemail2@futrespace.test");
+
+        empleadoTest = new EmEmpleados();
+        empleadoTest.setIdCiaEmpleado(9999);
+        empleadoTest.setNombre("Pablo Emilio");
+        empleadoTest.setPrimerApellido("Escobar");
+        empleadoTest.setSegundoApellido("Gaviria");
+        empleadoTest.setEmail("notafakemail@futrespace.test");
+        empleadoTest.setIdOficina(1);
+        empleadoTest.setManager(empleadoManager);
+
+        CtRoles roles = new CtRoles();
+        roles.setIdRol(RolesEnum.ROLE_VALIDADOR.getIdRol());
+
+        empleadoTest.setRoles(new ArrayList<>());
+        empleadoTest.getRoles().add(roles);
+    }
+
+    private void initTestProject(){
+
+        proyectoTest = new PrProyectos();
+        proyectoTest.setIdProyecto(17999);
+    }
+    private void initTestValidador(){
+        validadorTest = new PrValidadores();
+        validadorTest.setIdCiaEmpleado(9997);
+        validadorTest.setIdProyecto(17999);
+        validadorTest.setIdValidador(1);
+        validadorTest.setFechaInicio(Date.valueOf(LocalDate.of(2020,1,1)));
+        validadorTest.setFechaFin(Date.valueOf(LocalDate.of(2022,1,1)));
+    }
+
+    //Obtener empleados que pueden ser validadores
+    @Test
+    public void allOkWhenGetValidadoresThenOk(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        EmEmpleados anotherEmployee = new EmEmpleados();
+        anotherEmployee = new EmEmpleados();
+        anotherEmployee.setIdCiaEmpleado(9950);
+        anotherEmployee.setNombre("Isabel");
+        anotherEmployee.setPrimerApellido("Diaz");
+        anotherEmployee.setSegundoApellido("Ayuso");
+        anotherEmployee.setEmail("iayuso@futrespace.test");
+        anotherEmployee.setIdOficina(1);
+        empleadosList.add(anotherEmployee);
+
+        List<EmEmpleados> result = null;
+        try {
+            when(empleadosRepository.findEmpleadosCanBeValidators()).thenReturn(empleadosList);
+
+            result = proyectoService.getEmpleadosCanBeValidators();
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+        Assert.assertEquals(empleadosList, result);
+    }
+
+    @Test
+    public void givenAnyExceptionWhenGetValidadoresThenThrowException(){
+        // WHEN
+        Exception exception = null;
+
+        List<EmEmpleados> result = null;
+        try {
+            when(empleadosRepository.findEmpleadosCanBeValidators()).thenThrow(new NullPointerException());
+            proyectoService.getEmpleadosCanBeValidators();
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(exception.getClass(), NullPointerException.class);
+    }
+
+    // Obtener proyecto
+    @Test
+    public void givenIdProyectoWhenGetProyectoDTOThenOk(){
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        new EmEmpleados();
+        EmEmpleados anotherEmployee;
+        anotherEmployee = new EmEmpleados();
+        anotherEmployee.setIdCiaEmpleado(9950);
+        anotherEmployee.setNombre("Isabel");
+        anotherEmployee.setPrimerApellido("Diaz");
+        anotherEmployee.setSegundoApellido("Ayuso");
+        anotherEmployee.setEmail("iayuso@futrespace.test");
+        anotherEmployee.setIdOficina(1);
+        empleadosList.add(anotherEmployee);
+
+
+        List<PrValidadores> validadoresList = new ArrayList<>();
+        validadoresList.add(validadorTest);
+        PrValidadores anotherValidador = new PrValidadores();
+        anotherValidador.setIdValidador(2);
+        anotherValidador.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
+        anotherValidador.setIdProyecto(proyectoTest.getIdProyecto());
+        validadoresList.add(anotherValidador);
+        //When
+        try {
+            when(proyectoRepository.findProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresService.getValidadoresByIdProyecto(any(),any())).thenReturn(validadoresList);
+            when(empleadosRepository.findByIdCiaEmpleadoLimited(any())).thenReturn(empleadoTest);
+            when(equiposTrabajoRepository.getEmpleadosDelProyectoById(any())).thenReturn(new ArrayList<>());
+
+            proyectoService.getProyectoDTO(proyectoTest.getIdProyecto(),USER_LOGGED_IN);
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        Assert.assertNull(exception);
+
+    }
 
     //Set Contrato
 //    @Test
