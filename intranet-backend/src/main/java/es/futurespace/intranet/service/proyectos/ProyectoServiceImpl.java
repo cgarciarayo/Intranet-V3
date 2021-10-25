@@ -195,6 +195,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] createProyecto", userLoggedIn);
 
         try {
+            validateProject(proyectosDTO);
             if (proyectosDTO == null) {
                 throw new IntranetException(PROJECT_DTO_IS_NULL);
             }
@@ -256,6 +257,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateProyecto", userLoggedIn);
         try {
+            validateProject(proyectosDTO);
             if (proyectosDTO == null) {
                 throw new IntranetException(PROJECT_DTO_IS_NULL);
             }
@@ -361,6 +363,9 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw e;
         }
     }
+
+    /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
+
     private void validateResponsableTecnico(@NotNull PrProyectos proyecto, @NotNull List<EmEmpleados> validadores)
             throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -415,6 +420,63 @@ public class ProyectoServiceImpl implements ProyectoService {
         }else {
             log.error("[{}] - RC can not be null",userLoggedIn);
             throw new IntranetException(PROJECT_RC_IS_NULL);
+        }
+    }
+    private void validateProject (ProyectosDTO proyectosDTO) throws IntranetException{
+
+        Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
+        java.util.Date fechaInicio = proyectosDTO.getProyecto().getFechaInicio();
+        java.util.Date fechaFin = proyectosDTO.getProyecto().getFechaFin();
+        Calendar date = Calendar.getInstance();
+        Calendar dateAux = Calendar.getInstance();
+        dateAux.set(date.get(Calendar.YEAR),date.get(Calendar.MONTH),date.get(Calendar.DATE) ,0, 0, 0);
+        java.util.Date now =dateAux.getTime();
+
+        //Validación fechas
+        if(fechaFin != null) {
+            if (fechaFin.getTime() < now.getTime()) {
+                log.error("[{}] La fecha fin no puede ser anterior a la fecha actual. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_DATES);
+            }
+            if (fechaFin.getTime() < fechaInicio.getTime()) {
+                log.error("[{}] La fecha fin no puede ser anterior a la fecha de inicio. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_DATES);
+            }
+        }
+        if(fechaInicio != null && idProyecto == null){
+            if (fechaInicio.getTime() < now.getTime()) {
+                log.error("[{}] La fecha de inicio no puede ser anterior a la fecha actual. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_DATES);
+            }
+            if (fechaInicio.getTime() > fechaFin.getTime()) {
+                log.error("[{}] La fecha de inicio no puede ser psterior a la fecha fin. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.INVALID_DATES);
+            }
+        }
+        validateParamLength(proyectosDTO);
+    }
+
+    private void validateParamLength(ProyectosDTO proyectosDTO) throws IntranetException{
+
+        if(proyectosDTO.getProyecto().getNombre() != null && proyectosDTO.getProyecto().getNombre().length() > 125 ){
+            log.error("[{}] El campo nombre del proyecto no puede exceder 125 caracteres. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        }
+        if(proyectosDTO.getProyecto().getObservaciones() != null && proyectosDTO.getProyecto().getObservaciones().length() > 300 ){
+            log.error("[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
 

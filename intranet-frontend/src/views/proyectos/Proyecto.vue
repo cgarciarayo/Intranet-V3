@@ -20,8 +20,10 @@
         </template>
 
         <v-tabs-items v-model="tabs">
+          <v-form ref="form" >
           <!--          Pestaña de Datos del Proyecto-->
           <v-tab-item>
+
             <v-card flat>
               <v-card-text>
                 <v-container>
@@ -33,7 +35,7 @@
                     >
                       <v-text-field
                           v-model="proyectoDTO.proyecto.nombre"
-                          :rules="[rules.required,rules.notEmptyText]"
+                          :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
                           :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
@@ -47,6 +49,7 @@
                     >
                       <v-text-field
                           :value="proyectoDTO.proyecto.cliente.nombre"
+                          :rules="[rules.val.required]"
                           :label="$t('lClient')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-magnify"
@@ -76,7 +79,9 @@
                           append-icon="mdi-history"
                           :label="$t('lState')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
+                          v-show="disableEstadoProyecto"
+
                       >
                       </v-autocomplete>
                     </v-col>
@@ -91,7 +96,7 @@
                           append-icon="mdi-map"
                           :label="$t('lPlace')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
@@ -107,7 +112,7 @@
                           item-value="idTipoProyecto"
                           :label="$t('lProyectType')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
@@ -120,7 +125,7 @@
                           item-value="idTipoDesarrollo"
                           :label="$t('DevelopmentType')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
@@ -133,7 +138,7 @@
                           item-value="idUnidadEjecucion"
                           :label="$t('lEU')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
@@ -183,6 +188,8 @@
                               :label="$t('lInitialDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :rules="[rules.val.required]"
                               readonly
                               v-bind="attrs"
                               v-on="on"
@@ -193,6 +200,7 @@
                               v-model="proyectoDTO.proyecto.fechaInicio"
                               class="mt-4"
                               locale='es'
+                              :max ="proyectoDTO.proyecto.fechaFin"
                           >
                             <v-spacer></v-spacer>
                             <v-btn
@@ -230,9 +238,12 @@
                               :label="$t('lEndDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
+                              :placeholder="$t('lRequiredPlaceholder')"
                               readonly
+                              :rules="[rules.val.required]"
                               v-bind="attrs"
                               v-on="on"
+
                           ></v-text-field>
                         </template>
                         <v-row justify="center">
@@ -240,6 +251,7 @@
                               v-model="proyectoDTO.proyecto.fechaFin"
                               class="mt-4"
                               locale='es'
+                              :min="proyectoDTO.proyecto.fechaInicio"
                           >
                             <v-spacer></v-spacer>
                             <v-btn
@@ -280,6 +292,7 @@
                               readonly
                               v-bind="attrs"
                               v-on="on"
+                              :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
                         <v-row justify="center">
@@ -318,7 +331,7 @@
                           item-value="idTipoGestorDocumental"
                           :label="$t('lProyectDocumentation')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
@@ -330,7 +343,8 @@
                       <v-textarea
                           v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
-                          :counter="600"
+                          :counter="300"
+                          :rules="[rules.maxLength300]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
@@ -369,7 +383,7 @@
                           clearable
                           :label="$t('lRoleFilter2')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
 
                       >
                       </v-autocomplete>
@@ -387,6 +401,7 @@
                           clearable
                           :label="$t('lRoleFilter1')"
                           :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
                           @change="selectRT"
                       >
                       </v-autocomplete>
@@ -844,6 +859,7 @@
               <!--              </v-card-actions>-->
             </v-card>
           </v-tab-item>
+          </v-form>
         </v-tabs-items>
         <v-card-actions>
 
@@ -859,7 +875,7 @@
           <v-spacer></v-spacer>
           <v-btn
               color="primary"
-              @click="save"
+              @click="saveCreateProyect"
           >
             {{ $t('bSave') }}
           </v-btn>
@@ -907,7 +923,16 @@ export default {
         this.$t('tProyectCostEffectiveness'),
         this.$t('tProyectDocumentation'),
       ],
-      rules: validations,
+      rules:{
+        val: validations,
+        maxLength125: value => {
+          return (!value || (value) && (value.trim().length <= 125)) || this.$t('lMaxLengthDefault')
+        },
+
+        maxLength300: value => {
+          return (!value || (value) && (value.trim().length <= 300)) || this.$t('lMaxLengthDefault')
+        },
+      } ,
 
       proyectoDTO: {
         equiposTrabajo: null,
@@ -920,7 +945,7 @@ export default {
           fechaInicio: null,
           fechaFin: null,
           lugar: null,
-          idProyectoPadre: null,
+          idProyectoPadre: 0,
           idTipoGestorDocumental: null,
           fechaGarantia: null,
           tipoGestorDocumental:{
@@ -939,6 +964,7 @@ export default {
 
       //Variables de DATOS DEL PROYECTO
       dialogListaClientes: false,
+      disableEstadoProyecto: true,
       dialogProyectoSelector: false,
       selectedProyecto: null,
       clientes: [],
@@ -1066,8 +1092,7 @@ export default {
           this.selectProyectoPadre = ProyectoPadre :
           this.selectProyectoPadre = null
 
-     this.proyectoDTO.proyecto.proyectoPadre = this.selectProyectoPadre[0].proyecto
-     this.proyectoDTO.proyecto.idProyectoPadre = this.proyectoDTO.proyecto.proyectoPadre.idProyecto
+     this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].proyecto.idProyecto
     },
 
     getProjectInfo() {
@@ -1313,7 +1338,33 @@ export default {
     },
     cancel() {
       this.$router.push('/intranet/gestionProyectos/proyectos')
+      this.clearValidations()
     },
+
+    saveCreateProyect(){
+      if (this.validate()) {
+        this.save()
+      //  this.cancel()
+        this.$router.push('/intranet/gestionProyectos/proyectos')
+      }
+    },
+    validate() {
+      return this.$refs.form.validate()
+    },
+    clearValidations() {
+      if (this.$refs.form) {
+        return this.$refs.form.reset()
+      }
+    },
+
+    createProyectDefaultValue(){
+      if(this.$route.params.id === undefined){
+        this.disableEstadoProyecto = false
+        this.proyectoDTO.proyecto.idEstadoProyecto = 3
+
+      }
+    }
+
   },
   computed: {
     pageTitle() {
@@ -1332,6 +1383,9 @@ export default {
   mounted() {
     if (this.$route.params.id !== undefined){
       this.getProjectInfo(this.$route.params.id)
+    }
+    else{
+      this.createProyectDefaultValue()
     }
     this.getEU()
     this.getEstadosProyecto()
