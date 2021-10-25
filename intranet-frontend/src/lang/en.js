@@ -386,7 +386,7 @@ const messages = {
     bAddTemporaryCard: 'Add Temporary Card',
     bAddOffert:'Add Offerts',
     bAddOrder:'Add Order',
-    bAddValidators:'Add Validators',
+    bAddValidators:'Add',
     bAddWorkTeam:'Add Work Team',
     bAssignNewEmployee2Manager:'Assign',
     bCancel: 'Cancel',

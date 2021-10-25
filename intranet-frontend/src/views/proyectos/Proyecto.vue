@@ -412,7 +412,6 @@
                   <v-row>
                     <h2>{{ $t('tValidators') }}</h2>
                     <v-spacer></v-spacer>
-                    <v-spacer></v-spacer>
                     <v-btn
                         right
                         color="primary"
@@ -423,7 +422,6 @@
                   </v-row>
                   <!--Tabla Validadores-->
                   <v-row>
-                    <v-col cols="12" md="12">
                       <v-data-table
                           :headers="validatorsHeaders"
                           :items="this.proyectoDTO.validadores"
@@ -431,6 +429,7 @@
                           sort-by="idCiaEmpleado"
                           class="elevation-1"
                           :no-data-text="$t('tNoValidatorsAssigned')"
+                          style="width: 100%; margin-top: 15px"
                       >
                         <template v-slot:[`item.actions`]="{ item }">
                           <v-tooltip top>
@@ -502,7 +501,6 @@
                           </v-dialog>
                         </template>
                       </v-data-table>
-                    </v-col>
                   </v-row>
                 </v-container>
               </v-card-text>

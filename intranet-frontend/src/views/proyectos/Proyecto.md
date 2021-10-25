@@ -14,12 +14,23 @@ documentación.
 La mayor parte de las validaciones se hacen en back, en front solo hay algunas de las basicas como comprobar los campos
 obligatorios
 
+## Responsables y validadores
+
+En esta pestaña se seleccionan a los RT y RC y se eligen a los validadores del proyecto. Cuando se modifica al RT esté 
+deja de estar disponible como validador (el RT siempre hace validaciones) y se actualiza la tabla de equipo de trabajo
+para eliminar al antiguo RT y añadir el nuevo.
+
+El RC es obligatorio, pero el RT puede no ser seleccionado si hay al menos un validador en la lista.
+
+Para añadir validadores, se pulsa el botón de añadir. Se abrirá un modal de selección de empleados y ahi se
+seleccionarán los empleados que se quieren como validadores.
+
+
 ## Atributes
 
 | Attribute | Description | Type | Accepted Values | Default |
 | ---------:| :-----------| ----:| ---------------:| -------:| 
 | proyectoDTO | El dto que contiene el proyecto, la lista de empleados que son validadores, la lista de empleados que forman el equipo de trabajo, la oferta y el pedido | Diccionario | { } | Diccionario inicializado con diferentes parámetros por defecto
-| estadoFichaje | Elemento que determina el estado del fichaje tanto dialog como icono del navbar| boolean | true/false | false
 | responsablesTecnicos | Lista con todos los empleados que pueden ser responsables técnicos | Array | Objetos empleado | []
 | responsablesComerciales | Lista con todos los empleados que pueden ser responsables comerciales | Array | Objetos empleado | []
 | validatorDialog | Flag para abrir y cerrar el modal para seleccionar validadores | Boolean | true/false | false

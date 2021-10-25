@@ -407,7 +407,7 @@ const messages = {
     bAddOffert:'Añadir ofertas',
     bAddOrder:'Añadir pedido',
     bAddWorkTeam:'Añadir equipo de trabajo',
-    bAddValidators:'Añadir Validadores',
+    bAddValidators:'Añadir',
     bAssignNewEmployee2Manager:'Asignar',
     bCancel: 'Cancelar',
     bDeactivate: 'Dar de baja',
