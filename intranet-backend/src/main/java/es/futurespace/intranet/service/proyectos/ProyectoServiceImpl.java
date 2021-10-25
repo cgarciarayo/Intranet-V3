@@ -398,9 +398,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         EmEmpleados responsableComercial;
         java.sql.Date currentDate = Date.valueOf(LocalDate.now());
 
-        if (proyecto.getResponsableTecnico()!=null){
+        if (proyecto.getResponsableComercial()!=null){
             responsableComercial = empleadosRepository.findByIdCiaEmpleado(
-                    proyecto.getIdCiaRT());
+                    proyecto.getIdCiaRC());
             if (responsableComercial.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
                 log.error("[{}] - Employee with code {} assigned as RC has not commercial manager role",userLoggedIn,
