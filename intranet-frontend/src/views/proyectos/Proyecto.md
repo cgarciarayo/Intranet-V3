@@ -40,6 +40,31 @@ obligatorios
 | cancelValidator | Se ejecuta cuando se cancela la operación de seleccionar validadores | vacío
 | deleteValidator | Se ejecuta cuando se pulsa el botón de borrar en la lista de validadores | objeto del empleado a borrar
 
+## Equipo de trabajo
+
+La pestaña de **Equipo de Trabajo** contiene la información relacionada con los empleados que pertenecen al equipo de trabajo de un proyecto.
+En esta pestaña se puede ver un botón para dar de alta a empleados en ese proyecto y una tabla con los empleados que ya pertenecen al proyecto.
+Los componentes de esta pestaña son:
+## Attributes
+
+| Attribute | Description | Type | Accepted Values | Default |
+| ---------:| :-----------| ----:| ---------------:| -------:|
+| workTeamDialog | boolean que será true cuando se pulse el botón de añadir empleados | boolean | true/false | false
+| allWorkTeam | array utilizado para guardar la información de todos los empleados cuando se abre el selector de empleados | Array |  | empty
+| workTeamSelected | array utilizado para guardar los empleados seleccionados para añadirse al equipo de trabajo | Array |  | empty
+| workTeam | array utilizado almacenar los empleados que pertenecen al equipo de trabajo | Array |  | empty
+| workTeamSearch | Cadena de caracteres para realizar búsquedas en el selector de empleados | String |  | empty
+
+## Methods
+
+| Method Name | Description | Parameters |
+| ----------:| :------------| ---------:| 
+| getAllWorkTeam | Método que obtiene la lista de empleados del selector de empleados ||
+| saveWorkTeam | Método que guarda los empleados de workTeamSelected en workTeam ||
+| cancelWorkTeam | Método que cierra el selector de empleados ||
+| deleteWorkTeam | Método que elimina un empleado de la tabla de empleados que pertenecen al equipo de trabajo | objeto empleado a eliminar |
+
+
 ## Computed
 | Computed Name | Description | Parameters |
 | ----------:| :------------| ---------:| 
