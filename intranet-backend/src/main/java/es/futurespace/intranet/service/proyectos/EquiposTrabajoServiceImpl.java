@@ -111,6 +111,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             for(EmEmpleados empleado : empleadosNuevos){
                 if(!idEmpleadosViejosEquipoTrabajo.contains(empleado.getIdCiaEmpleado())){
                     correos.add(createWorkTeam(empleado, proyecto));
+                    idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
                 }
             }
 
@@ -135,64 +136,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
-
-/*
-        /*Siempre vamos a recibir al menos un id en equipo de trabajo, porque no se puede guardar un proyecto sin
-         * incorporar al equipo al PL.
-         * Desde el front, siempre vamos a recibir los empleados que queremos que estén el proyecto, por lo que, lo
-         * que hubiese antes nos va a dar igual. Siempre vamos a gaurdar el conjunto de empleados que se reciban.*/
-/*
-        List<Integer> idEquipostrabajo = new ArrayList<>();
-        for (EmEmpleados emp : equipoTrabajo){
-            idEquipostrabajo.add(id.getIdEquipoTrabajo());
-        }
-
-        List<EmEmpleados> empleadosNuevos = empleadosRepository.findEmpleadosfromWorkTeam(idEquipostrabajo);
-        List<PrEquiposTrabajo> empleadosProyecto = equiposTrabajoRepository.findByIdProyecto(idProyecto);
-        List<EmEmpleados> empleadosAnteriores = equiposTrabajoRepository.findByIdEmpleadosDelProyecto(idProyecto);
-        PrProyectos proyecto2 = proyectoRepository.findProyectoById(idProyecto);
-
-        //Si alguno de los que ya estaban asignados al proyecto, no está en la lista nueva
-        //lo eliminamos
-        for (PrEquiposTrabajo ep: empleadosProyecto) {
-            try{
-                //Si hay más de una asignación de un idEmp para ese idPro, saltará la excepción.
-                if(!empleadosNuevos.contains(ep.getEmpleado())){
-                    log.info("Desasignamos al empleado {} del proyecto {}", ep.getEmpleado().getIdCiaEmpleado(), ep.getProyecto().getIdProyecto());
-                    equiposTrabajoRepository.delete(ep);
-                }
-            } catch (IncorrectResultSizeDataAccessException nure){
-                //Si un empleado se ha guardado varias veces, lo eliminamos
-                log.warn("Se ha encontrado el empleado {} asignado varias veces al proyecto {}", ep.getEmpleado().getIdEmpleado(), ep.getProyecto().getIdProyecto());
-                equiposTrabajoRepository.delete(ep);
-                throw nure;
-            }
-        }
-        //ya tenemos la lista del equipo de trabajo nuevo, ahora tenemos que añadir los datos necesarios a los nuevos empleados
-        for(PrEquiposTrabajo et: empleadosProyecto){
-            for (EmEmpleados nuevo : empleadosNuevos) {
-                if (!empleadosAnteriores.contains(nuevo) && et.getEmpleado().getIdCiaEmpleado().equals(nuevo.getIdCiaEmpleado())) {
-                    // dar de alta
-                    PrEquiposTrabajo equiposTrabajo = new PrEquiposTrabajo();
-                    equiposTrabajo.setEmpleado(nuevo);
-                    equiposTrabajo.setProyecto(proyecto2);
-                    equiposTrabajo.setFechaInicio(et.getFechaInicio());
-                    equiposTrabajo.setFechaFin(et.getFechaFin());
-                    equiposTrabajo.setDedicacion(et.getDedicacion());
-                    equiposTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
-                    equiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-                    String texto_subject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto2.getIdProyecto(),proyecto2.getNombre());
-                    String texto_body = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto2.getNombre(),proyecto2.getIdProyecto());
-
-                    correos.add(new Mail(nuevo.getEmail(), "", texto_subject, texto_body));
-                    equiposTrabajoRepository.saveAndFlush(equiposTrabajo);
-                }
-            }
-        }
-        //Si en la lista recibida, hay empleados que no estaban antes, los agregamos
-        return correos;
-        */
     }
 
     @Override
