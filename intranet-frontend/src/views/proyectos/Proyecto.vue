@@ -31,7 +31,24 @@
                     <!--nombre-->
                     <v-col
                         cols="12"
+                        md="5"
+                        v-if="this.$route.params.id === undefined"
+                    >
+
+                      <v-text-field
+                          v-model="proyectoDTO.proyecto.nombre"
+                          :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
+                          :label="$t('lName')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-account-outline"
+                          :disabled="this.$route.params.id !== undefined"
+                      ></v-text-field>
+                    </v-col>
+
+                    <v-col
+                        cols="12"
                         md="4"
+                        v-else
                     >
                       <v-text-field
                           v-model="proyectoDTO.proyecto.nombre"
@@ -45,7 +62,33 @@
                     <!--cliente-->
                     <v-col
                         cols="12"
+                        md="5"
+                        v-if="this.$route.params.id === undefined"
+                    >
+                      <v-text-field
+                          :value="proyectoDTO.proyecto.cliente.nombre"
+                          :rules="[rules.val.required]"
+                          :label="$t('lClient')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-magnify"
+                          @click="dialogListaClientes=true"
+                          readonly
+                      >
+                      </v-text-field>
+                      <clientsSelector
+                          :dialogListaClientes.sync="dialogListaClientes"
+                          :clientSelected.sync="cliente"
+                          :singleSelection="true"
+                          @cancel="dialogListaClientes = false"
+                          @save="saveClienteSelector"
+                          class="elevation-2"
+                      />
+                    </v-col>
+
+                    <v-col
+                        cols="12"
                         md="3"
+                        v-else
                     >
                       <v-text-field
                           :value="proyectoDTO.proyecto.cliente.nombre"
@@ -70,6 +113,7 @@
                     <v-col
                         cols="12"
                         md="3"
+                        v-show="disableEstadoProyecto"
                     >
                       <v-autocomplete
                           v-model="proyectoDTO.proyecto.idEstadoProyecto"
@@ -80,7 +124,6 @@
                           :label="$t('lState')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
-                          v-show="disableEstadoProyecto"
 
                       >
                       </v-autocomplete>
