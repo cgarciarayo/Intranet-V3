@@ -4,7 +4,6 @@ export const proyectoService = {
     retrieveProjectInfo,
     saveNewProject,
     updateProject,
-    getDTOTemplate,
     getEmpleadosCanBeValidators,
 }
 
@@ -36,17 +35,6 @@ function updateProject (idProyecto, panelProyectoDTO) {
         method: 'put',
         url: '/api/proyecto/' + idProyecto,
         data: panelProyectoDTO,
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
-function getDTOTemplate () {
-    return AXIOS({
-        method: 'get',
-        url: '/api/proyecto/template',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

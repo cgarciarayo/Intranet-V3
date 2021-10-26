@@ -300,6 +300,7 @@
                               v-model="proyectoDTO.proyecto.fechaGarantia"
                               locale='es'
                               class="mt-4"
+                              :min="proyectoDTO.proyecto.fechaFin"
                           >
                             <v-spacer></v-spacer>
                             <v-btn
@@ -1318,7 +1319,7 @@ export default {
       if(this.$route.params.id !== undefined){
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
-              gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+              gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))

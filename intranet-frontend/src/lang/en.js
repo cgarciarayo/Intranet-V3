@@ -425,6 +425,8 @@ const messages = {
     e1253: 'There aren`t available vacation days. The available days must be consumed before expiration date',
 
     // ====== Modulo Proyectos (1300 - 1399) ======
+    e1329:'Initial date after final date',
+    e1330:' Garantee date after final date',
     e1341: 'The project cannot be found if a code is not specified',
     e1342: 'The project data is empty',
     e1343: 'Project not found and can not get its validators',
@@ -437,6 +439,10 @@ const messages = {
     e1350: 'Object with the list of validators cannot be a null, it must be a list even if empty',
     e1351: 'Project has not RT and no validators are assigned. A project must have at least a RT or 1 validator',
     e1352: 'Project must has a RC',
+    e1359: 'Project already exists',
+    e1360:'Initial date cannot be earlier than the current date',
+    e1361:'End date cannot be earlier than the start date',
+    e1362:'End date cannot be earlier than the current date',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',

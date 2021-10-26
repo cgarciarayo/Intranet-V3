@@ -3,13 +3,11 @@ package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrOfertas;
-import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.proyectos.PrValidadores;
+import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -37,6 +35,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -48,7 +47,7 @@ import static org.mockito.Mockito.when;
 public class ProyectosServiceImplTest {
 
     private final static String USER_LOGGED_IN = "user";
-    private final static Integer ID_PROJECT = 4011;
+    private final static Integer ID_PROJECT = 17999;
     private final static String PROJECT_NAME = "Intranet";
     private final static Integer ID_EMPLOYEE = 1081;
     private final static String PROYECT_PLACE = "Oficina";
@@ -94,6 +93,8 @@ public class ProyectosServiceImplTest {
         ReflectionTestUtils.setField(proyectoService, "proyectoRepository", proyectoRepository);
         ReflectionTestUtils.setField(proyectoService, "validadoresService", validadoresService);
         ReflectionTestUtils.setField(proyectoService, "equiposTrabajoRepository", equiposTrabajoRepository);
+
+        when(SecurityUtils.getCurrentUserLogin()).thenReturn(this.getClass().getSimpleName());
     }
 
 
@@ -123,8 +124,15 @@ public class ProyectosServiceImplTest {
 
     private void initTestProject(){
 
+        CtTiposGestorDocumental tiposGestorDocumental = new CtTiposGestorDocumental();
+        tiposGestorDocumental.setDescripcion("Drive");
+
+
         proyectoTest = new PrProyectos();
-        proyectoTest.setIdProyecto(17999);
+        proyectoTest.setIdProyecto(ID_PROJECT);
+        proyectoTest.setTipoGestorDocumental(tiposGestorDocumental);
+        proyectoTest.setFechaInicio(Date.valueOf(LocalDate.of(2020,1,1)));
+        proyectoTest.setFechaFin(Date.valueOf(LocalDate.of(2022,1,1)));
     }
     private void initTestValidador(){
         validadorTest = new PrValidadores();
@@ -228,6 +236,105 @@ public class ProyectosServiceImplTest {
         Assert.assertNull(exception);
 
     }
+    //CREATE PROJECT
+    @Test
+    public void givenNullNameWhenCreateProjectDTOThrowException() throws Exception {
+
+        //Given
+        ProyectosDTO proyectosDTO = new ProyectosDTO();
+        proyectosDTO.setProyecto(proyectoTest);
+
+        when(proyectoRepository.save(any())).thenReturn(null);
+        when(proyectoRepository.getOne(any())).thenReturn(null);
+
+        //When
+        Exception exception = null;
+        try{
+            proyectoService.createProyectoDTO(proyectosDTO);
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+    @Test
+    public void givenExistingNameWhenCreateProjectThenTrowException() throws Exception {
+        //Given
+        ProyectosDTO proyectosDTO = new ProyectosDTO();
+        proyectoTest.setNombre(PROJECT_NAME);
+        proyectosDTO.setProyecto(proyectoTest);
+
+        PrProyectos proyectoAux = new PrProyectos();
+        proyectoAux.setIdProyecto(proyectoTest.getIdProyecto()+1);
+        proyectoAux.setNombre(PROJECT_NAME);
+
+        when(proyectoRepository.save(any())).thenReturn(proyectosDTO);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyectoAux);
+        when(proyectoRepository.getOne(any())).thenReturn(proyectosDTO.getProyecto());
+
+        //When
+        Exception exception = null;
+        try{
+            proyectoService.createProyectoDTO(proyectosDTO);
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    //UPDATE PROJECT
+    @Test
+    public void givenNullNameWhenUpdateProjectDTOThrowException() throws Exception {
+
+        //Given
+        ProyectosDTO proyectosDTO = new ProyectosDTO();
+        proyectosDTO.setProyecto(proyectoTest);
+
+        when(proyectoRepository.save(any())).thenReturn(null);
+        when(proyectoRepository.getOne(any())).thenReturn(null);
+
+        //When
+        Exception exception = null;
+        try{
+            proyectoService.updateProyectoDTO(proyectosDTO.getProyecto().getIdProyecto(),proyectosDTO);
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+    @Test
+    public void givenExistingNameWhenUpdateProjectThenTrowException() throws Exception {
+        //Given
+        ProyectosDTO proyectosDTO = new ProyectosDTO();
+        proyectoTest.setNombre(PROJECT_NAME);
+        proyectosDTO.setProyecto(proyectoTest);
+
+        PrProyectos proyectoAux = new PrProyectos();
+        proyectoAux.setIdProyecto(proyectoTest.getIdProyecto()+1);
+        proyectoAux.setNombre(PROJECT_NAME);
+
+        when(proyectoRepository.save(any())).thenReturn(proyectosDTO);
+        when(proyectoRepository.findProyectoByNombre(any())).thenReturn(proyectoAux);
+        when(proyectoRepository.getOne(any())).thenReturn(proyectosDTO.getProyecto());
+
+        //When
+        Exception exception = null;
+        try{
+            proyectoService.updateProyectoDTO(proyectosDTO.getProyecto().getIdProyecto(),proyectosDTO);
+        } catch (IntranetException e){
+            exception = e;
+        }
+
+        //Then
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+
 
     //Set Contrato
 //    @Test
