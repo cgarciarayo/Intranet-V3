@@ -28,8 +28,6 @@ public interface ProyectoService {
 
     ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException;
 
-    ProyectosDTO getProyectoTemplateDTO(String usserLogged);
-
     List<EmEmpleados> getEmpleadosCanBeValidators();
 
 //

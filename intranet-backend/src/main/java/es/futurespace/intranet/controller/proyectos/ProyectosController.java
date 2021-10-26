@@ -153,34 +153,6 @@ public class ProyectosController {
 
     }
 
-    /**
-     * Método que devuelve un DTO inicializado
-     * @return un DTO con la información del proyecto necesaria
-     * */
-    @GetMapping(value = "/proyecto/template",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> getProyectoDTOTemplate() throws IntranetException{
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-        try{
-            log.info("[{}] {} - Get project", userLoggedIn, RequestMethod.GET);
-            return new ResponseEntity<>(proyectoService.getProyectoTemplateDTO(userLoggedIn), HttpStatus.OK);
-        }
-        catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-        finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
-
 
     /**
      * API EndPoint para obtener la lista de proyectos completa y con Paginacion.

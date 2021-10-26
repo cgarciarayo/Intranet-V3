@@ -409,7 +409,7 @@ const messages = {
     bAddOffert:'Añadir ofertas',
     bAddOrder:'Añadir pedido',
     bAddWorkTeam:'Añadir equipo de trabajo',
-    bAddValidators:'Añadir Validadores',
+    bAddValidators:'Añadir',
     bAssignNewEmployee2Manager:'Asignar',
     bCancel: 'Cancelar',
     bDeactivate: 'Dar de baja',
@@ -449,6 +449,8 @@ const messages = {
     // ====== Modulo Proyectos (1300 - 1399) ======
     e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
     e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
+    e1329:'La fecha de inicio no puede ser posterior a la fecha fin',
+    e1330:' La fecha de garantía no puede ser anterior a la fecha fin',
     e1341: 'No se puede encontrar el proyecto si no se especifica un código',
     e1342: 'La información del proyecto está vacía',
     e1343: 'El proyecto no se ha encontrado y no se pueden obtener los validadores',
@@ -461,6 +463,10 @@ const messages = {
     e1350: 'El objeto con la lista de validadores no puede ser null, debe ser una lista aunque esté vacía',
     e1351: 'El proyecto no tiene responsable técnico y no hay ningún validador asignado. Un proyecto debe tener al menos o un responsable técnico o 1 validador',
     e1352: 'El proyecto debe tener un responsable comercial',
+    e1359: 'El proyecto ya existe',
+    e1360:'La fecha de inicio no puede ser anterior a la fecha actual',
+    e1361:'La fecha fin no puede ser anterior a la fecha de inicio',
+    e1362:'La fecha fin no puede ser anterior a la fecha actual',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',

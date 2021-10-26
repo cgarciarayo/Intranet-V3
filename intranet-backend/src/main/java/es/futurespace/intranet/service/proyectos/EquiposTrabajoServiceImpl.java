@@ -39,8 +39,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EquiposTrabajoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist. Can not get " +
-            "its validators";
+    private static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist.";
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -92,27 +91,43 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     /**
      * Metodo para actualizar el equipo de trabajo de un proyecto
-     * @param empleadosList - empleados que forman parte del equipo de trabajo
+     * @param empleadosNuevos - empleados que forman parte del equipo de trabajo
      * @param idProyecto - id de proyecto
      * @return lista de correos a enviar a cada empleado
      * @throws IntranetException si ocurre alguna excepcion
      */
-    public List<Mail> updateEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException {
+    public List<Mail> updateEquipoTrabajo(List<EmEmpleados> empleadosNuevos, Integer idProyecto) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try{
-            validateEquiposTrabajo(empleadosList, idProyecto);
+            validateEquiposTrabajo(empleadosNuevos, idProyecto);
             log.info("[{}] - Updating list of employees assigned as workteam in project {}",userLogged, idProyecto);
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-            List<EmEmpleados> empleadosEquipoTrabajo = equiposTrabajoRepository.getEmpleadosDelProyectoById(idProyecto);
+            List <Integer> idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
             List<Mail> correos = new ArrayList<>();
 
-            for(EmEmpleados empleado : empleadosList){
-                if(!empleadosEquipoTrabajo.contains(empleado)){
+            // Recorre la lista de empleados nuevos y los que no pertenezcan al equipo de trabajo los añade
+            for(EmEmpleados empleado : empleadosNuevos){
+                if(!idEmpleadosViejosEquipoTrabajo.contains(empleado.getIdCiaEmpleado())){
                     correos.add(createWorkTeam(empleado, proyecto));
+                    idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
                 }
             }
+
+            // Recorre la lista de empleados del equipo de trabajo y los que ya no deben estar los borra
+            for(Integer idCiaEmpleadoViejo : idEmpleadosViejosEquipoTrabajo){
+                boolean encontrado = false;
+                for(EmEmpleados empleadoNuevo : empleadosNuevos){
+                    if (idCiaEmpleadoViejo.equals(empleadoNuevo.getIdCiaEmpleado())) {
+                        encontrado = true;
+                        break;
+                    }
+                }
+                if(!encontrado) equiposTrabajoRepository.delete(equiposTrabajoRepository
+                        .findByIdCiaEmpleadoAndIdProyecto(idCiaEmpleadoViejo, proyecto.getIdProyecto()));
+            }
+
             return correos;
         } catch (IntranetException e){
             throw e;
@@ -121,64 +136,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
-
-/*
-        /*Siempre vamos a recibir al menos un id en equipo de trabajo, porque no se puede guardar un proyecto sin
-         * incorporar al equipo al PL.
-         * Desde el front, siempre vamos a recibir los empleados que queremos que estén el proyecto, por lo que, lo
-         * que hubiese antes nos va a dar igual. Siempre vamos a gaurdar el conjunto de empleados que se reciban.*/
-/*
-        List<Integer> idEquipostrabajo = new ArrayList<>();
-        for (EmEmpleados emp : equipoTrabajo){
-            idEquipostrabajo.add(id.getIdEquipoTrabajo());
-        }
-
-        List<EmEmpleados> empleadosNuevos = empleadosRepository.findEmpleadosfromWorkTeam(idEquipostrabajo);
-        List<PrEquiposTrabajo> empleadosProyecto = equiposTrabajoRepository.findByIdProyecto(idProyecto);
-        List<EmEmpleados> empleadosAnteriores = equiposTrabajoRepository.findByIdEmpleadosDelProyecto(idProyecto);
-        PrProyectos proyecto2 = proyectoRepository.findProyectoById(idProyecto);
-
-        //Si alguno de los que ya estaban asignados al proyecto, no está en la lista nueva
-        //lo eliminamos
-        for (PrEquiposTrabajo ep: empleadosProyecto) {
-            try{
-                //Si hay más de una asignación de un idEmp para ese idPro, saltará la excepción.
-                if(!empleadosNuevos.contains(ep.getEmpleado())){
-                    log.info("Desasignamos al empleado {} del proyecto {}", ep.getEmpleado().getIdCiaEmpleado(), ep.getProyecto().getIdProyecto());
-                    equiposTrabajoRepository.delete(ep);
-                }
-            } catch (IncorrectResultSizeDataAccessException nure){
-                //Si un empleado se ha guardado varias veces, lo eliminamos
-                log.warn("Se ha encontrado el empleado {} asignado varias veces al proyecto {}", ep.getEmpleado().getIdEmpleado(), ep.getProyecto().getIdProyecto());
-                equiposTrabajoRepository.delete(ep);
-                throw nure;
-            }
-        }
-        //ya tenemos la lista del equipo de trabajo nuevo, ahora tenemos que añadir los datos necesarios a los nuevos empleados
-        for(PrEquiposTrabajo et: empleadosProyecto){
-            for (EmEmpleados nuevo : empleadosNuevos) {
-                if (!empleadosAnteriores.contains(nuevo) && et.getEmpleado().getIdCiaEmpleado().equals(nuevo.getIdCiaEmpleado())) {
-                    // dar de alta
-                    PrEquiposTrabajo equiposTrabajo = new PrEquiposTrabajo();
-                    equiposTrabajo.setEmpleado(nuevo);
-                    equiposTrabajo.setProyecto(proyecto2);
-                    equiposTrabajo.setFechaInicio(et.getFechaInicio());
-                    equiposTrabajo.setFechaFin(et.getFechaFin());
-                    equiposTrabajo.setDedicacion(et.getDedicacion());
-                    equiposTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
-                    equiposTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-                    String texto_subject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto2.getIdProyecto(),proyecto2.getNombre());
-                    String texto_body = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto2.getNombre(),proyecto2.getIdProyecto());
-
-                    correos.add(new Mail(nuevo.getEmail(), "", texto_subject, texto_body));
-                    equiposTrabajoRepository.saveAndFlush(equiposTrabajo);
-                }
-            }
-        }
-        //Si en la lista recibida, hay empleados que no estaban antes, los agregamos
-        return correos;
-        */
     }
 
     @Override
@@ -200,7 +157,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         try{
             validateIdCiaEmpleado(idCiaEmpleado, userLogged);
-            return equiposTrabajoRepository.findProjectsByIdEmpleadoAndDate(idCiaEmpleado, fechaInicio);
+            return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
         }
         catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
@@ -211,10 +168,13 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     private Mail createWorkTeam(EmEmpleados empleado, PrProyectos proyecto) {
         PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
+        equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
         equipoTrabajo.setEmpleado(empleado);
+        equipoTrabajo.setIdProyecto(proyecto.getIdProyecto());
         equipoTrabajo.setProyecto(proyecto);
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+        equipoTrabajo.setDedicacion(0);
 
         equiposTrabajoRepository.saveAndFlush(equipoTrabajo);
 
@@ -232,7 +192,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param idProyecto proyecto al que se van a asignar los empleados
      * @throws IntranetException si no se cumple alguna de las validaciones
      */
-    private void validateEquiposTrabajo(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException{
+    private void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoAValidar;
         Date currentDate = Date.valueOf(LocalDate.now());
@@ -249,23 +209,19 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
 
-        if(empleadosList.isEmpty()){
-            log.info("[{}] - List of workteam to save for project {} is empty, any workteam will be register",
-                    userLogged,idProyecto);
-            throw new IntranetException(PROJECT_WORK_TEAM_NULL);
-        }
+        if(!empleadosList.isEmpty()) {
+            for (EmEmpleados empleado : empleadosList) {
+                validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
+                empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-        for (EmEmpleados empleado : empleadosList){
-            validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
-            empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
+                    log.info("[{}] - Employee with code {} has been discharged an can not be validator for project {}",
+                            userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
 
-            if (empleadoAValidar.getFechaBajaCia()!=null && empleadoAValidar.getFechaBajaCia().getTime()< currentDate.getTime()){
-                log.info("[{}] - Employee with code {} has been discharged an can not be validator for project {}",
-                        userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
-
-                log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
-                        idProyecto);
-                throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
+                    log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                            idProyecto);
+                    throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
+                }
             }
         }
     }
@@ -285,7 +241,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     private void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
         if (proyectoRepository.getProyectoById(idProyecto)==null){
-            // TODO cambiar el log
             log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
             throw new IntranetException(INVALID_ID_PROYECT);
         }
