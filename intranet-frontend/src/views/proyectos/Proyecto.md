@@ -14,6 +14,47 @@ documentación.
 La mayor parte de las validaciones se hacen en back, en front solo hay algunas de las basicas como comprobar los campos
 obligatorios
 
+## Datos del proyecto
+
+En esta pestaña se rellenan los principales datos del proyecto (Nombre, Cliente, Lugar, Tipo de proyecto, 
+Tipo de desarrollo, Unidades de ejecución, Proyecto padre, Fecha inicio, Fecha fin, Fecha Garantía,
+Documentación y Descripción).
+
+Todos ellos son obligatorios salvo la fecha de garantía, que solo es obligatoria si el estado del proyecto es "Finalizado".
+
+## Atributes
+| Attribute | Description | Type | Accepted Values | Default |
+| ---------:| :-----------| ----:| ---------------:| -------:| 
+| proyectoDTO | El dto que contiene el proyecto, la lista de empleados que son validadores, la lista de empleados que forman el equipo de trabajo, la oferta y el pedido | Diccionario | { } | Diccionario inicializado con diferentes parámetros por defecto
+| dialogListaClientes | boolean que será true cuando se desee de añadir un cliente  | boolean | true/false | false
+| disableEstadoProyecto | boolean que sirve para ocultar el estado proyecto cuando se desee dar de alta un proyecto | boolean | true/false | true
+| dialogProyectoSelector | boolean que será true cuando se desee de añadir un proyecto padre  | boolean | true/false | false
+| selectedProyecto | Proyecto padre que se selecciona cuando eliges uno | Objet | Objetos proyecto | null
+| cliente | Array para almacenar el cliente seleccionado | Array | Objetos cliente | [ ]
+| estadosProyecto |  Array para almacenar los estados del proyecto| Array | Objetos estados proyecto | [ ]
+| lugar | Array para almacenar los lugares | Array | Oficina, Cliente | [ ]
+| tiposDesarrollo |  Array para almacenar los tipos de desarrollos| Array | Objetos tipo desarrollo | [ ]
+| tiposProyecto |  Array para almacenar los tipos de proyectos| Array | Objetos tipo proyecto | [ ]
+| tiposGestionDocumental | Array para almacenar los tipos de gestión documental | Array | Drive, Otro | [ ]
+| unidadesEjecucion |  Array para almacenar las unidades de ejecución| Array | Objetos tipo proyecto | [ ]
+| fechaInicioDialog | boolean que será true cuando se desee introducir la fecha de inicio  | boolean | true/false | false
+| fechaFinDialog | boolean que será true cuando se desee introducir la fecha fin  | boolean | true/false | false
+| fechaGarantiaDialog | boolean que será true cuando se desee introducir la fecha de garantía  | boolean | true/false | false
+
+## Methods
+
+| Method Name | Description | Parameters |
+| ----------:| :------------| ---------:| 
+| getProjectInfo | Obtiene la información del proyecto que se desea editar| vacío
+| saveClienteSelector |Se ejecuta cuando se guarda el ciente seleccionado en el selector de clientes | vacío
+| saveProyectoSelector | Se ejecuta cuando se guarda el proyecto padre seleccionado en el selector de proyectos | vacío
+| getEstadosProyecto |Obtiene la lista de los estados de los proyectos| vacío
+| getEU |Obtiene la lista de las unidades de ejecución| vacío
+| getProjectTypes | Obtiene la lista de los tipos de proyectos | vacío
+| getAllTiposDesarrollo | Obtiene la lista de los tipos de desarrollo| vacío
+| save | Se ejecuta cuando se desea guardar un proyecto con todos sus datos | vacío
+| createProyectDefaultValue | Se ejecuta cuando se pulsa deseas dar de alta un proyecto| vacío
+
 ## Responsables y validadores
 
 En esta pestaña se seleccionan a los RT y RC y se eligen a los validadores del proyecto. Cuando se modifica al RT esté 

@@ -977,7 +977,7 @@ export default {
       } ,
 
       proyectoDTO: {
-        equiposTrabajo: null,
+        equiposTrabajo: [],
         ofertas: null,
         pedidos: null,
         validadores: [],
@@ -1009,7 +1009,6 @@ export default {
       disableEstadoProyecto: true,
       dialogProyectoSelector: false,
       selectedProyecto: null,
-      clientes: [],
       cliente: [],
       estadosProyecto: [],
       lugar: ['Oficina', 'Cliente'],
@@ -1201,17 +1200,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-     retrieveClientes() {
-       this.clientes = []
-       clientesService.getClientsPageable()
-           .then((response) => {
-             this.clientes = response.data
-           })
-           .catch((error) => {
-             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-     },
+
     getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;
