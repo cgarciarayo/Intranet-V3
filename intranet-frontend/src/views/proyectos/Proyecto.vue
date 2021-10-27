@@ -244,6 +244,8 @@
                               class="mt-4"
                               locale='es'
                               :max ="proyectoDTO.proyecto.fechaFin"
+
+
                           >
                             <v-spacer></v-spacer>
                             <v-btn
@@ -294,7 +296,8 @@
                               v-model="proyectoDTO.proyecto.fechaFin"
                               class="mt-4"
                               locale='es'
-                              :min="proyectoDTO.proyecto.fechaInicio"
+                              :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
+
                           >
                             <v-spacer></v-spacer>
                             <v-btn
@@ -958,6 +961,7 @@ export default {
   data() {
     return {
       tabs: null,
+      now: null,
       tabItems: [
         this.$t('tProyectData'),
         this.$t('tResponsible'),
@@ -977,7 +981,7 @@ export default {
       } ,
 
       proyectoDTO: {
-        equiposTrabajo: null,
+        equiposTrabajo: [],
         ofertas: null,
         pedidos: null,
         validadores: [],
@@ -1009,7 +1013,6 @@ export default {
       disableEstadoProyecto: true,
       dialogProyectoSelector: false,
       selectedProyecto: null,
-      clientes: [],
       cliente: [],
       estadosProyecto: [],
       lugar: ['Oficina', 'Cliente'],
@@ -1201,17 +1204,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-     retrieveClientes() {
-       this.clientes = []
-       clientesService.getClientsPageable()
-           .then((response) => {
-             this.clientes = response.data
-           })
-           .catch((error) => {
-             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-     },
+
     getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;
@@ -1289,6 +1282,8 @@ export default {
       }
       this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
           empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+      this.workTeam.push(this.responsablesTecnicos.find(empleado =>
+          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
       this.getAllValidators()
     },
 
@@ -1326,6 +1321,7 @@ export default {
     saveWorkTeam() {
       for (let emp of this.workTeamSelected) {
         this.workTeam.push(emp)
+        this.proyectoDTO.equiposTrabajo.push(emp)
       }
 
       this.workTeamDialog = false
@@ -1405,7 +1401,23 @@ export default {
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
 
       }
-    }
+    },
+    dateNow(){
+        this.now = new Date();
+        this.month = '' + (this.now.getMonth() + 1);
+        this.day = '' + this.now.getDate();
+        this.year = this.now.getFullYear();
+
+        if (this.month.length < 2) {
+          this.month = '0' + this.month;
+        }
+        if (this.day.length < 2) {
+          this.day = '0' + this.day;
+        }
+        this.now=[this.year, this.month, this.day].join('-')
+
+    },
+
 
   },
   computed: {
@@ -1438,6 +1450,7 @@ export default {
     this.getAllValidators()
     this.getAllWorkTeam()
     this.getOffers()
+    this.dateNow()
   }
 }
 </script>

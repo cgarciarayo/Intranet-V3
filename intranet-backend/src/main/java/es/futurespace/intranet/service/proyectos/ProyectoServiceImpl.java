@@ -417,7 +417,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         //Validación fechas
         if(fechaFin != null) {
-            if (fechaFin.getTime() < now.getTime()) {
+            if ((fechaFin.getTime() < now.getTime()) && (fechaInicio.getTime()>=now.getTime())) {
                 log.error("[{}] La fecha fin no puede ser anterior a la fecha actual. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
@@ -431,18 +431,19 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
         }
         if(fechaInicio != null && idProyecto == null && fechaFin != null){
-            if (fechaInicio.getTime() < now.getTime()) {
+           /* if (fechaInicio.getTime() < now.getTime()) {
                 log.error("[{}] La fecha de inicio no puede ser anterior a la fecha actual. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_INITIAL_DATENOW);
-            }
+            }*/
             if (fechaInicio.getTime() > fechaFin.getTime()) {
                 log.error("[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_INITIAL_DATE);
             }
+
         }
         if(fechaGarantia != null && fechaFin != null && fechaGarantia.getTime() < fechaFin.getTime()){
             log.error("[{}] La fecha de garantía no puede ser anterior a la fecha fin. Lanzando {}",

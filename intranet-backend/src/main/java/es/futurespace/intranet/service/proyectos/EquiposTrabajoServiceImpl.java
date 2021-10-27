@@ -169,14 +169,15 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     private Mail createWorkTeam(EmEmpleados empleado, PrProyectos proyecto) {
         PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
         equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-        equipoTrabajo.setEmpleado(empleado);
+        equipoTrabajo.setEmpleado(empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()));
         equipoTrabajo.setIdProyecto(proyecto.getIdProyecto());
         equipoTrabajo.setProyecto(proyecto);
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
         equipoTrabajo.setDedicacion(0);
 
-        equiposTrabajoRepository.saveAndFlush(equipoTrabajo);
+        //equiposTrabajoRepository.saveAndFlush(equipoTrabajo);
+        equiposTrabajoRepository.save(equipoTrabajo);
 
         String textoSubject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto.getIdProyecto(),proyecto.getNombre());
         String textoBody = String.format(MailConstants.PROYECTO_IMPUTADO_BODY,proyecto.getNombre(),proyecto.getIdProyecto());
