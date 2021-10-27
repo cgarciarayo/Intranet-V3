@@ -1282,6 +1282,8 @@ export default {
       }
       this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
           empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+      this.workTeam.push(this.responsablesTecnicos.find(empleado =>
+          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
       this.getAllValidators()
     },
 
@@ -1319,6 +1321,7 @@ export default {
     saveWorkTeam() {
       for (let emp of this.workTeamSelected) {
         this.workTeam.push(emp)
+        this.proyectoDTO.equiposTrabajo.push(emp)
       }
 
       this.workTeamDialog = false

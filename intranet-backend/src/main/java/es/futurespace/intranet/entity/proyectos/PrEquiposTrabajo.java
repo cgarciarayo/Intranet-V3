@@ -29,7 +29,7 @@ public class PrEquiposTrabajo implements Serializable{
     @Column(name="idCiaEmpleado")
     private Integer idCiaEmpleado;
 
-    @ManyToOne
+    @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(name="idCiaEmpleado",referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleado;
 
