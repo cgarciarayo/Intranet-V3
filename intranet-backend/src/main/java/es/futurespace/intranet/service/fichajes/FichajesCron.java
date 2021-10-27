@@ -306,7 +306,7 @@ public class FichajesCron {
             ldFechaPuntero = ldFechaPuntero.plusDays(1);
 
             // actualizar la fecha de ldPuntero con la fecha de hoy a las 00:00 que es hasta donde se han calculado las horas totales
-            Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant());
+            Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.atZone(ZoneId.systemDefault()).toInstant());
             acMantenimientoFichajesRepository.update(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
         }
     }
