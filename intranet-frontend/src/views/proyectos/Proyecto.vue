@@ -242,27 +242,10 @@
                           <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaInicio"
                               class="mt-4"
-                              locale='es'
                               :max ="proyectoDTO.proyecto.fechaFin"
-
-
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="fechaInicioDialog = false"
-                            >
-                              Cancel
-                            </v-btn>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="$refs.fechaInicio.save(proyectoDTO.proyecto.fechaInicio)"
-                            >
-                              OK
-                            </v-btn>
-                          </v-date-picker>
+                              locale="es-ES"
+                              @input="fechaInicioDialog = false"
+                          ></v-date-picker>
                         </v-row>
                       </v-menu>
                     </v-col>
@@ -295,26 +278,10 @@
                           <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaFin"
                               class="mt-4"
-                              locale='es'
+                              locale="es-ES"
                               :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
-
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="fechaFinDialog = false"
-                            >
-                              Cancel
-                            </v-btn>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="$refs.fechaFin.save(proyectoDTO.proyecto.fechaFin)"
-                            >
-                              OK
-                            </v-btn>
-                          </v-date-picker>
+                              @input="fechaFinDialog = false"
+                          ></v-date-picker>
                         </v-row>
                       </v-menu>
                     </v-col>
@@ -344,26 +311,11 @@
                         <v-row justify="center">
                           <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaGarantia"
-                              locale='es'
+                              locale="es-ES"
                               class="mt-4"
                               :min="proyectoDTO.proyecto.fechaFin"
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="fechaGarantiaDialog = false"
-                            >
-                              Cancel
-                            </v-btn>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="$refs.fechaGarantia.save(proyectoDTO.proyecto.fechaGarantia)"
-                            >
-                              OK
-                            </v-btn>
-                          </v-date-picker>
+                              @input="fechaGarantiaDialog = false"
+                          ></v-date-picker>
                         </v-row>
                       </v-menu>
                     </v-col>

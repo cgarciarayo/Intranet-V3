@@ -388,6 +388,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     private void validateProject (ProyectosDTO proyectosDTO) throws IntranetException{
 
         Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
+        Integer idCiaRT = proyectosDTO.getProyecto().getIdCiaRT();
+        Integer idCiaRC = proyectosDTO.getProyecto().getIdCiaRC();
         String nombre = proyectosDTO.getProyecto().getNombre();
         Date fechaInicio = proyectosDTO.getProyecto().getFechaInicio();
         Date fechaFin = proyectosDTO.getProyecto().getFechaFin();
@@ -414,7 +416,18 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
             }
         }
-
+        if (idCiaRC == null) {
+            log.error("[{}] El  RC no puede ser null. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.PROJECT_RC_IS_NULL);
+        }
+        if (null == idCiaRT) {
+            log.error("[{}] El RT no puede ser null. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.PROJECT_RT_IS_NULL);
+        }
         //Validación fechas
         if(fechaFin != null) {
             if ((fechaFin.getTime() < now.getTime()) && (fechaInicio.getTime()>=now.getTime())) {
