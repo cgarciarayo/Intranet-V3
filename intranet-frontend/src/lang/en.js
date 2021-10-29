@@ -425,6 +425,7 @@ const messages = {
     e1253: 'There aren`t available vacation days. The available days must be consumed before expiration date',
 
     // ====== Modulo Proyectos (1300 - 1399) ======
+    e1320: 'Place can not be null',
     e1329:'Initial date after final date',
     e1330:' Garantee date after final date',
     e1341: 'The project cannot be found if a code is not specified',

@@ -445,6 +445,7 @@ const messages = {
     e1253: 'No quedan dias disponibles y los que hay deben ser consumidos antes de la fecha de caducidad',
 
     // ====== Modulo Proyectos (1300 - 1399) ======
+    e1320: 'Lugar no puede ser nulo',
     e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
     e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
     e1329:'La fecha de inicio no puede ser posterior a la fecha fin',
