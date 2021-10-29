@@ -165,7 +165,7 @@ public class ProyectosController {
      */
     @PostMapping(value = "/gestionProyectos/getProyectosPageable",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<GestionProyectosDTO>> getProyectosPageableGestionProyectos( Pageable pageable,
+    public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos( Pageable pageable,
                                                                                           @RequestParam("activos") boolean activos,
                                                                                           @RequestParam(value = "userTextFilter", required = false) String userTextFilter,
                                                                                           @RequestParam("rol") int rol,
@@ -179,23 +179,22 @@ public class ProyectosController {
 
         String url = "/api/gestionProyectos/getProyectosPageable";
         HttpStatus httpStatus = HttpStatus.OK;
-        String trid = SecurityUtils.getCurrentUserLogin();
 
         try {
-            // Obtenemos la lista de Proyectos con Paginacion del servicio
-            Page<PrProyectos> proyectos = gestionProyectosService.getProyectosPageableGestionProyectos(pageable,
+
+            Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(pageable,
                     activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
-
-            if (proyectos.getContent().isEmpty()) {
-                throw new IntranetException(ErroresEnum.NOT_PROJECTS_FOUNDS);
-            }
-
-            // Creamos el GestionProyectosDTO
-            List<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.createGestionProyectosDTO(
-                    proyectos.getContent(), trid);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(proyectos, url); // Generamos las cabeceras necesarias para la paginacion
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, url); // Generamos las cabeceras necesarias para la paginacion
             return new ResponseEntity<>(listaGestionProyectosDTO, headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
+        }catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);

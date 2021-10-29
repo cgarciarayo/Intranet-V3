@@ -25,93 +25,93 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-
-@RunWith(PowerMockRunner.class)
-@PowerMockIgnore({"javax.management.*"})
-@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, TransicionEstadosProyectoOnStartupCache.class})
-public class GestionProyectosServiceImplTest {
-
-    @Mock
-    private ProyectoRepository proyectoRepository;
-    @Mock
-    private UnidadEjecucionRepository unidadEjecucionRepository;
-
-    @InjectMocks
-    private GestionProyectosServiceImpl gestionProyectosService;
-
-    @Mock
-    private ClienteRepository clienteRepository;
-
-    @Before
-    public void init() {
-
-        MockitoAnnotations.initMocks(this);
-        PowerMockito.mockStatic(TransicionEstadosProyectoOnStartupCache.class);
-    }
-
-    //Valid EU
-    @Test
-    public void givenNotValidExecutionUnitThrowsIntraneetException() {
-        //Given
-       List<Integer> unidadesEjecucion=new ArrayList<>();
-       unidadesEjecucion.add(2345);
-       unidadesEjecucion.add(2345);
-        Pageable pageable = null;
-        boolean active=false;
-        String filtro="";
-        Integer rol=3;
-        List<Integer> idsCliente=new ArrayList<>();
-        List<Integer> unidadesValidas=null;
-
-
-        //When
-        when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesValidas);
-        Exception exception = null;
-        try {
-            gestionProyectosService.getProyectosPageableGestionProyectos(pageable, active,filtro,3,unidadesEjecucion,idsCliente);
-        } catch (Exception e) {
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-    @Test
-    public void givenIdUnidadEjecucionThenOk() throws IntranetException {
-        //Given
-        List<Integer> idsUnidadEjecucionGiven = new ArrayList<>();
-        //When
-        List<Integer> idsUnidadEjecucionFound = unidadEjecucionRepository.getUnidadesEjecucionValidas(idsUnidadEjecucionGiven);
-
-        //Then
-        Assert.assertEquals(idsUnidadEjecucionGiven, idsUnidadEjecucionFound);
-    }
-
-
-    //Valid idsCliente
-    @Test
-    public void givenNotValidIdsClienteThrowsIntraneetException() {
-        //Given
-        List<Integer> idsCliente=new ArrayList<>();
-        idsCliente.add(2345);
-        Pageable pageable = null;
-        boolean active=false;
-        String filtro="";
-        Integer rol=3;
-        List<Integer> clientesValidos=null;
-
-
-        //When
-        when(clienteRepository.getNumberValidClients(any())).thenReturn(clientesValidos);
-        Exception exception = null;
-        try {
-            gestionProyectosService.getProyectosPageableGestionProyectos(pageable, active,filtro,3,null,idsCliente);
-        } catch (Exception e) {
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-}
+//
+//@RunWith(PowerMockRunner.class)
+//@PowerMockIgnore({"javax.management.*"})
+//@PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class, TransicionEstadosProyectoOnStartupCache.class})
+//public class GestionProyectosServiceImplTest {
+//
+//    @Mock
+//    private ProyectoRepository proyectoRepository;
+//    @Mock
+//    private UnidadEjecucionRepository unidadEjecucionRepository;
+//
+//    @InjectMocks
+//    private GestionProyectosServiceImpl gestionProyectosService;
+//
+//    @Mock
+//    private ClienteRepository clienteRepository;
+//
+//    @Before
+//    public void init() {
+//
+//        MockitoAnnotations.initMocks(this);
+//        PowerMockito.mockStatic(TransicionEstadosProyectoOnStartupCache.class);
+//    }
+//
+//    //Valid EU
+//    @Test
+//    public void givenNotValidExecutionUnitThrowsIntraneetException() {
+//        //Given
+//       List<Integer> unidadesEjecucion=new ArrayList<>();
+//       unidadesEjecucion.add(2345);
+//       unidadesEjecucion.add(2345);
+//        Pageable pageable = null;
+//        boolean active=false;
+//        String filtro="";
+//        Integer rol=3;
+//        List<Integer> idsCliente=new ArrayList<>();
+//        List<Integer> unidadesValidas=null;
+//
+//
+//        //When
+//        when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesValidas);
+//        Exception exception = null;
+//        try {
+//            gestionProyectosService.getProyectosPageableGestionProyectos(pageable, active,filtro,3,unidadesEjecucion,idsCliente);
+//        } catch (Exception e) {
+//            exception = e;
+//        }
+//        //Then
+//        assert exception != null;
+//        Assert.assertEquals(IntranetException.class, exception.getClass());
+//    }
+//    @Test
+//    public void givenIdUnidadEjecucionThenOk() throws IntranetException {
+//        //Given
+//        List<Integer> idsUnidadEjecucionGiven = new ArrayList<>();
+//        //When
+//        List<Integer> idsUnidadEjecucionFound = unidadEjecucionRepository.getUnidadesEjecucionValidas(idsUnidadEjecucionGiven);
+//
+//        //Then
+//        Assert.assertEquals(idsUnidadEjecucionGiven, idsUnidadEjecucionFound);
+//    }
+//
+//
+//    //Valid idsCliente
+//    @Test
+//    public void givenNotValidIdsClienteThrowsIntraneetException() {
+//        //Given
+//        List<Integer> idsCliente=new ArrayList<>();
+//        idsCliente.add(2345);
+//        Pageable pageable = null;
+//        boolean active=false;
+//        String filtro="";
+//        Integer rol=3;
+//        List<Integer> clientesValidos=null;
+//
+//
+//        //When
+//        when(clienteRepository.getNumberValidClients(any())).thenReturn(clientesValidos);
+//        Exception exception = null;
+//        try {
+//            gestionProyectosService.getProyectosPageableGestionProyectos(pageable, active,filtro,3,null,idsCliente);
+//        } catch (Exception e) {
+//            exception = e;
+//        }
+//        //Then
+//        assert exception != null;
+//        Assert.assertEquals(IntranetException.class, exception.getClass());
+//    }
+//
+//}

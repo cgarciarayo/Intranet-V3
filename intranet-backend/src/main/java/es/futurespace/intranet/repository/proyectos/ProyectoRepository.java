@@ -17,7 +17,14 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> , PagingAndSortingRepository<PrProyectos, Integer> {
+public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
+
+    ////////////////Obtener lista de proyectos //////////////////////
+    @Query(value = "SELECT * FROM PR_PROYECTOS as pr INNER JOIN CL_CLIENTES as cl on pr.idCliente=cl.idCliente " +
+            "INNER JOIN CT_ESTADOS_PROYECTO as ep on pr.idEstadoProyecto=ep.idEstadoProyecto WHERE :query",nativeQuery = true)
+    Page<PrProyectos> findProyectosPageable(Pageable pageable, String query);
+
+    ////////////////////////////////////////////////////////////////
 
     @Query(value="SELECT p FROM PrProyectos p WHERE p.nombre=:nombre")
     PrProyectos findProyectoByNombre(@Param("nombre") String nombre);

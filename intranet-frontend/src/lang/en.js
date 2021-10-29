@@ -427,6 +427,7 @@ const messages = {
     e1253: 'There aren`t available vacation days. The available days must be consumed before expiration date',
 
     // ====== Modulo Proyectos (1300 - 1399) ======
+    e1320: 'Place can not be null',
     e1329:'Initial date after final date',
     e1330:' Garantee date after final date',
     e1341: 'The project cannot be found if a code is not specified',
@@ -437,15 +438,14 @@ const messages = {
     e1346: 'Employee assigned as RC to this project has been discharged an can not be assigned as RC',
     e1347: 'One validator assigned to this project has no validator role. Check list of validators before saving',
     e1348: 'Employee assigned as RT to this project has no project leader role',
-    e1349: 'Employee assigned as RC to this project has no RC role',
-    e1350: 'Object with the list of validators cannot be a null, it must be a list even if empty',
-    e1351: 'Project has not RT and no validators are assigned. A project must have at least a RT or 1 validator',
-    e1352: 'Project must has a RC',
     e1359: 'Project already exists',
     e1360:'Initial date cannot be earlier than the current date',
     e1361:'End date cannot be earlier than the start date',
     e1362:'End date cannot be earlier than the current date',
-
+    e1363: 'Employee assigned as RC to this project has no RC role',
+    e1364: 'Object with the list of validators cannot be a null, it must be a list even if empty',
+    e1365: 'Project has not RT and no validators are assigned. A project must have at least a RT or 1 validator',
+    e1366: 'Project must has a RC',
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
     e1402:'Error al mostrar la cuenta del emplead',
