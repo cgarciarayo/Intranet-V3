@@ -31,7 +31,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     //NOTA: varía según los requisitos de cada caché
     private List<CtUnidadesEjecucion> unidadEjecucionList;
     private HashMap<Integer, CtUnidadesEjecucion> unidadEjecucionHashMapById;
-    private HashMap<String, CtUnidadesEjecucion> unidadEjecucionHashMapByDesc;
+    private HashMap<String, CtUnidadesEjecucion> unidadEjecucionHashMapByName;
     private List<Integer> unidadEjecucionAllIdList;
 
     //constructor oculto
@@ -64,14 +64,14 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         //se crean estructuras auxiliares que llevarán los nuevos datos
         List<CtUnidadesEjecucion> unidadEjecucionListAux = getUnidadEjecucionList();
         HashMap<Integer, CtUnidadesEjecucion> unidadEjecucionHashMapByIdAux = getAllUnidadEjecucionById(unidadEjecucionListAux);
-        HashMap<String, CtUnidadesEjecucion> unidadEjecucionHashMapByDescAux = getAllUnidadEjecucionByDesc(unidadEjecucionListAux);
+        HashMap<String, CtUnidadesEjecucion> unidadEjecucionHashMapByNameAux = getAllUnidadEjecucionByName(unidadEjecucionListAux);
         List<Integer> unidadEjecucionAllIdListAux = getUnidadEjecucionIdList(unidadEjecucionListAux);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
             unidadEjecucionList = unidadEjecucionListAux;
             unidadEjecucionHashMapById = unidadEjecucionHashMapByIdAux;
-            unidadEjecucionHashMapByDesc = unidadEjecucionHashMapByDescAux;
+            unidadEjecucionHashMapByName = unidadEjecucionHashMapByNameAux;
             unidadEjecucionAllIdList = unidadEjecucionAllIdListAux;
         }
 
@@ -96,7 +96,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         return map;
     }
 
-    private HashMap<String, CtUnidadesEjecucion> getAllUnidadEjecucionByDesc(List<CtUnidadesEjecucion> unidadEjecucionList) {
+    private HashMap<String, CtUnidadesEjecucion> getAllUnidadEjecucionByName(List<CtUnidadesEjecucion> unidadEjecucionList) {
         HashMap<String, CtUnidadesEjecucion> map = new HashMap<>();
         unidadEjecucionList.forEach(unidadEjecucion -> {
             log.trace(KEY_VALUE_UE, unidadEjecucion.getIdUnidadEjecucion(), unidadEjecucion);
@@ -123,9 +123,9 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
             return unidadEjecucionHashMapById.get(id);
         }
     }
-    public CtUnidadesEjecucion getUnidadEjecucionByDesc(String desc){
+    public CtUnidadesEjecucion getUnidadEjecucionByName(String name){
         synchronized (lock) {
-            return unidadEjecucionHashMapByDesc.get(desc);
+            return unidadEjecucionHashMapByName.get(name);
         }
     }
     public List<CtUnidadesEjecucion> getAllUnidadEjecucion(){

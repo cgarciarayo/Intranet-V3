@@ -34,20 +34,32 @@
           <template v-slot:[`item.actions`]="{ item }">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
+                <v-icon
+                    color="primary"
+                    v-bind="attrs"
+                    class="mr-2"
+                    v-on="on"
+                    @click="editItem(item)"
+                > mdi-pencil </v-icon>
               </template>
               <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
-                <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
+                <v-icon
+                    color="error"
+                    v-bind="attrs"
+                    class="mr-2"
+                    v-on="on"
+                    @click="deleteItem(item)"
+                > mdi-delete </v-icon>
               </template>
-              <span>Eliminar</span>
+              <span>{{ $t('ttDelete') }}</span>
             </v-tooltip>
           </template>
 
           <template v-slot:top>
-            <v-dialog v-model="dialogEdit" persistent max-width="650px">
+            <v-dialog v-model="dialogEdit" persistent max-width="45%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -123,6 +135,7 @@
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
 import validations from '@/mixins/validations'
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
 
 const originView = 'cmDocumentos'
 
@@ -145,7 +158,7 @@ export default {
         { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: false },
         { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'center', sortable: false },
         { text: this.$t('lUrl'), value: 'url', sortable: false },
-        { text: this.$t('lActions'), value: 'actions', sortable: false }
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
       ],
       rules: validations,
       offices: [],
@@ -165,21 +178,13 @@ export default {
 
       comunicacionService.getDocuments(originView)
         .then((response) => {
-          console.log(response)
           this.documents = response.data
-        })
-        .catch((error) => {
-          console.log(error)
         })
     },
     getAllOffices() {
       oficinasService.getAllOffices(originView)
           .then((response) => {
-            console.log(response)
             this.offices = response.data
-          })
-          .catch((error) =>{
-            console.log(error)
           })
     },
     parseDate (date) {
@@ -207,19 +212,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.documents.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteDocument'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowOutsideClick: true
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
+          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteDocument(item)
         }
@@ -228,64 +222,37 @@ export default {
     },
     newDocument (editedItem) {
       comunicacionService.newDocument(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getDocuments()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
         })
-        .catch((error) => {
-          console.log(error)
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+        .catch(() => {
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     updateDocument (editedItem) {
       comunicacionService.updateDocument(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getDocuments()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
         })
-        .catch((error) => {
-          console.log(error)
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+        .catch(() => {
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     deleteDocument (item) {
       const idDocumento = item.idDocumento
 
       comunicacionService.deleteDocument(idDocumento)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getDocuments()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
         })
-        .catch((error) => {
-          console.log(error)
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+        .catch(() => {
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
     }

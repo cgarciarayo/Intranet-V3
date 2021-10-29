@@ -123,6 +123,7 @@ function checkTime(time, date){
 
 const validations = {
     required: value => !!value || i18n.t('lRequired'),
+    minLength1: value =>  value.length>0 || i18n.t('lRequired'),
     maxLength2: value => ((value && !!value.trim()) && (value.length <= 2)) || i18n.t('lMaxLength2'),
     notEmptyText: value => (value && !!value.trim()) || i18n.t('lNotEmpty'),
     passwordStrength: value => (!value || checkStrength(value) > 40) || i18n.t('validations.passwordStrength'),

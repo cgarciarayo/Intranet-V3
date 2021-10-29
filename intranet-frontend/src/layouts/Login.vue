@@ -8,7 +8,6 @@
                     :src="require('../assets/logo_fs_01.jpg')"
                     alt="Left image">
             </v-img>
-            <!-- <p class="text-center box-title login-bg text-uppercase">{{ $t("titles.login") }}</p> -->
             <v-card-text>
               <!-- login alerts/errors -->
               <v-alert :value="loginError === 'Unauthorized'" color="error" icon="warning" prominent
@@ -37,18 +36,6 @@
                   :append-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
                   @click:append="showPassword = !showPassword">
               </v-text-field>
-              <div>
-                <v-row justify="center">
-                  <H3>Cambiar fondo</H3>
-                </v-row>
-                <v-row justify="center">
-                  <v-switch
-                      class="ma-0"
-                      v-model="switch1"
-                      @change="changeBackground"
-                  ></v-switch>
-                </v-row>
-              </div>
             </v-card-text>
             <v-card-actions>
               <!-- default button -->
@@ -90,7 +77,6 @@
         rules: validations,
         // indicates whether show the pass or not
         showPassword: false,
-        switch1: false
       }
     },
     computed: {
@@ -122,15 +108,6 @@
           this.loading = false
           this.loginError = 'unauthorized'
         })
-      },
-      changeBackground () {
-        if(this.switch1 === false){
-          document.getElementById("principal").className = "fill-height login-bg";
-          this.$forceUpdate()
-        } else {
-          document.getElementById("principal").className = "fill-height login-bg2";
-          this.$forceUpdate()
-        }
       }
     },
 
@@ -178,49 +155,7 @@
     /* This is what makes the background image rescale based
        on the container's size */
     background-size: cover;
-
-    /*!* Set a background color that will be displayed*/
-    /*   while the background image is loading *!*/
-    /*background-color: #464646;*/
   }
-
-  .login-bg2 {
-    /* Location of the image */
-    background-image: url("../assets/login_backgrounds/Login.jpg");
-
-    /* Background image is centered vertically and horizontally at all times */
-    background-position: center center;
-
-    /* Background image doesn't tile */
-    background-repeat: no-repeat;
-
-    /* Background image is fixed in the viewport so that it doesn't move when
-       the content's height is greater than the image's height */
-    background-attachment: fixed;
-
-    /* This is what makes the background image rescale based
-       on the container's size */
-    background-size: cover;
-
-    /*!* Set a background color that will be displayed*/
-    /*   while the background image is loading *!*/
-    /*background-color: #464646;*/
-  }
-
-  /* .login-bg {
-       background: #092756;
-       background: -moz-radial-gradient(0% 100%, rgba(104, 128, 138, .4) 10%, rgba(138, 114, 76, 0) 40%), -moz-linear-gradient(top, rgba(57, 173, 219, .25) 0%, rgba(42, 60, 87, .4) 100%), -moz-linear-gradient(-45deg, #670d10 0%, #092756 100%);
-       background: -webkit-radial-gradient(0% 100%, rgba(104, 128, 138, .4) 10%, rgba(138, 114, 76, 0) 40%), -webkit-linear-gradient(top, rgba(57, 173, 219, .25) 0%, rgba(42, 60, 87, .4) 100%), -webkit-linear-gradient(-45deg, #670d10 0%, #092756 100%);
-       background: -o-radial-gradient(0% 100%, rgba(104, 128, 138, .4) 10%, rgba(138, 114, 76, 0) 40%), -o-linear-gradient(top, rgba(57, 173, 219, .25) 0%, rgba(42, 60, 87, .4) 100%), -o-linear-gradient(-45deg, #670d10 0%, #092756 100%);
-       background: -ms-radial-gradient(0% 100%, rgba(104, 128, 138, .4) 10%, rgba(138, 114, 76, 0) 40%), -ms-linear-gradient(top, rgba(57, 173, 219, .25) 0%, rgba(42, 60, 87, .4) 100%), -ms-linear-gradient(-45deg, #670d10 0%, #092756 100%);
-       background: -webkit-radial-gradient(0% 100%, rgba(104, 128, 138, .4) 10%, rgba(138, 114, 76, 0) 40%), linear-gradient(to bottom, rgba(57, 173, 219, .25) 0%, rgba(42, 60, 87, .4) 100%), linear-gradient(135deg, #1d1818 0%, #092756 100%); *//*@at-root background: -moz-linear-gradient(
-       top, #3c8dbc 0%, #60abf8 50%, #9eceff 100%); FF3.6-15
-      background: -webkit-linear-gradient(
-              top, #3c8dbc 0%,#60abf8 50%,#9eceff 100%); /* Chrome10-25,Safari5.1-6
-      background: linear-gradient(
-              to bottom, #3c8dbc 0%,#60abf8 50%,#9eceff 100%);
-    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#3E1D6D', endColorstr='#092756', GradientType=1);
-  }*/
 
   .box {
     position: relative;
@@ -236,49 +171,4 @@
     -ms-transform: scale(1);
     z-index: 5;
   }
-  /*&:before {*/
-  /*  content: "";*/
-  /*  width: 100%;*/
-  /*  height: 30px;*/
-  /*  border-radius: 10px;*/
-  /*  position: absolute;*/
-  /*  top: -10px;*/
-  /*  background: rgba(255, 255, 255, .6);*/
-  /*  left: 0;*/
-  /*  transform: scale(.95);*/
-  /*  -webkit-transform: scale(.95);*/
-  /*  -ms-transform: scale(.95);*/
-  /*  z-index: -1;*/
-  /*}*/
-
-  /*.box-title {*/
-  /*    line-height: 46px;*/
-  /*    font-size: 22px;*/
-  /*    font-weight: 700;*/
-  /*    letter-spacing: 2px;*/
-  /*    -webkit-background-clip: text;*/
-  /*    -webkit-text-fill-color: transparent;*/
-
-  /*&:before, &:after {*/
-  /*               content: "";*/
-  /*               width: 5px;*/
-  /*               height: 50px;*/
-  /*               top: 58px;*/
-  /*               position: absolute;*/
-  /*               background: linear-gradient(135deg, rgba(3, 14, 64, 1) 0%, rgba(50, 70, 103, 0.8) 100%);*/
-  /*           }*/
-
-  /*&:before {*/
-  /*     border-bottom-right-radius: 5px;*/
-  /*     border-top-right-radius: 5px;*/
-  /*     left: -.5px;*/
-  /* }*/
-
-  /*&:after {*/
-  /*     border-bottom-left-radius: 5px;*/
-  /*     border-top-left-radius: 5px;*/
-  /*     right: -.5px;*/
-  /* }*/
-  /*}*/
-  /*}*/
 </style>

@@ -1,0 +1,32 @@
+package es.futurespace.intranet.repository.mantenimiento;
+
+import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import javax.transaction.Transactional;
+import java.util.List;
+
+/**
+ * Esta clase es el repository de EmRoles que sirve de interfaz para realizar operaciones con la base de datos y la tabla
+ * EM_ROLES_EMPLEADO
+ */
+@Repository
+@Transactional
+public interface RolesEmpleadoRepository extends JpaRepository<EmRolesEmpleado, Integer> {
+
+  @Modifying
+  @Query(value = "DELETE FROM EmRolesEmpleado er WHERE er.idRol = :idRol AND er.idCiaEmpleado = :idCiaEmpleado")
+  void deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(@Param("idRol")Integer idRol, @Param("idCiaEmpleado")Integer idCiaEmpleado);
+
+  List<EmRolesEmpleado> findByIdRolAndIdCiaEmpleado(Integer idRol, Integer idCiaEmpleado);
+
+
+  @Query(value = "SELECT er.idRol FROM EmRolesEmpleado er " +
+          "WHERE er.idCiaEmpleado = :idCiaEmpleado")
+  List<Integer> findIdRolesByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
+
+}

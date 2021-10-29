@@ -14,14 +14,21 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
+
 @Service
 public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
     private static final Logger log = FsLogManager.getLogger(TipoDesarrolloServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    private final TipoDesarrolloRepository tipoDesarrolloRepository;
+
     @Autowired
-    TipoDesarrolloRepository tipoDesarrolloRepository;
+    TipoDesarrolloServiceImpl(TipoDesarrolloRepository tipoDesarrolloRepository){
+        this.tipoDesarrolloRepository = tipoDesarrolloRepository;
+    }
 
     /**
      * Devuelve una lista con todos los tipos de desarrollo
@@ -38,14 +45,14 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrolloList.size());
             if (log.isTraceEnabled()) {
-                tipoDesarrolloList.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
+                tipoDesarrolloList.forEach(e -> log.trace(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
             }
 
             return tipoDesarrolloList;
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -64,14 +71,14 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrolloList.size());
             if (log.isTraceEnabled()) {
-                tipoDesarrolloList.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
+                tipoDesarrolloList.forEach(e -> log.trace(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
             }
 
             return tipoDesarrolloList;
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -106,8 +113,8 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
             return tipoDesarrolloObtenido;
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -141,8 +148,8 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
             return tipoDesarrolloObtenido;
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -156,7 +163,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     @Override
     public CtTiposDesarrollo createTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(), tipoDesarrollo);
+            log.debug(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), tipoDesarrollo);
 
             TipoDesarrolloOnStartupCache tipoDesarrolloCache = TipoDesarrolloOnStartupCache.getInstance();
 
@@ -179,8 +186,8 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), e.getStackTrace() /*Utilities.printStackTrace(e)*/);
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getStackTrace() /*Utilities.printStackTrace(e)*/);
             throw e;
         }
     }
@@ -194,7 +201,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     @Override
     public CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(), tipoDesarrollo);
+            log.debug(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), tipoDesarrollo);
 
             TipoDesarrolloOnStartupCache tipoDesarrolloCache = TipoDesarrolloOnStartupCache.getInstance();
 
@@ -217,8 +224,8 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -233,7 +240,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     @Override
     public CtTiposDesarrollo dischargeTipodesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(), tipoDesarrollo);
+            log.debug(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), tipoDesarrollo);
 
             TipoDesarrolloOnStartupCache tipoDesarrolloCache = TipoDesarrolloOnStartupCache.getInstance();
 
@@ -255,8 +262,8 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 

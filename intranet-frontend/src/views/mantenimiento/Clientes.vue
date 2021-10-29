@@ -8,7 +8,7 @@
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
-              v-model="search"
+              v-model="userTextFilter"
               class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
@@ -18,9 +18,9 @@
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
           <v-btn
+              color="primary"
               right
               hide-details
-              color="primary"
               @click="addItem()"
           >{{ $t('bAdd') }}
           </v-btn>
@@ -30,15 +30,21 @@
         <v-data-table
             :headers="headers"
             :items="elements"
-            :search="search"
-            :loading="this.elements.length === 0"
-            :loading-text="$t('lLoading')"
+            :search="userTextFilter"
             sort-by="idCliente"
             :footer-props="footerProps"
+            :options.sync="pageOptions"
+            :server-items-length="pageOptions.totalItems"
+            :loading="loading"
+            :loading-text="$t('lLoading')"
+            :no-reults="this.elements.length===0"
+            :no-data-text="this.$t('tNoDataAvailable')"
+
+
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="1000px">
+            <v-dialog v-model="dialogSave" persistent max-width="80%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -52,6 +58,7 @@
                               :label="$t('lName')"
                               :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLength100]"
                               type="text"
+                              append-icon="mdi-account-outline"
                           ></v-text-field>
                         </v-col>
                         <v-col cols="2">
@@ -59,6 +66,7 @@
                               v-model.trim="editedItem.cif"
                               :rules="[rules.validations.cif]"
                               :label="$t('lCif')"
+                              append-icon="mdi-smart-card-outline"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -75,6 +83,7 @@
                               v-model.trim="editedItem.direccion"
                               :rules="[rules.maxLength100]"
                               :label="$t('lAddress')"
+                              append-icon="mdi-map-marker-outline"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -83,6 +92,7 @@
                               v-model.trim="editedItem.codigoPostal"
                               :rules="[rules.validations.alphanumeric, rules.maxLength5]"
                               :label="$t('lPostalCode')"
+                              append-icon="mdi-mailbox-up-outline"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -94,6 +104,7 @@
                               v-model="editedItem.pais"
                               :items="paises"
                               :label="$t('lCountry')"
+                              append-icon="mdi-map-marker-outline"
                               @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
                               return-object
                           ></v-autocomplete>
@@ -104,6 +115,7 @@
                               v-model="editedItem.provincia"
                               :items="provincias"
                               :label="$t('lProvince')"
+                              append-icon="mdi-map-marker-outline"
                               :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
                               return-object
                           ></v-autocomplete>
@@ -113,6 +125,7 @@
                               v-model.trim="editedItem.localidad"
                               :rules="[rules.maxLength30]"
                               :label="$t('lCity')"
+                              append-icon="mdi-map-marker-outline"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -123,6 +136,7 @@
                               v-model.trim="editedItem.telefono1"
                               :rules="[rules.validations.phoneNumber]"
                               :label="$t('lPhoneNumber1')"
+                              append-icon="mdi-phone-outline"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -131,6 +145,7 @@
                               v-model.trim="editedItem.telefono2"
                               :rules="[rules.validations.phoneNumber]"
                               :label="$t('lPhoneNumber2')"
+                              append-icon="mdi-phone-outline"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -139,6 +154,7 @@
                               v-model.trim="editedItem.fax"
                               :rules="[rules.validations.phoneNumber]"
                               :label="$t('lFaxNumber')"
+                              append-icon="mdi-fax"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -147,6 +163,7 @@
                               v-model.trim="editedItem.web"
                               :rules="[rules.validations.web]"
                               :label="$t('lWeb')"
+                              append-icon="mdi-web"
                               type="text"
                           ></v-text-field>
                         </v-col>
@@ -178,11 +195,11 @@
                                       editedItem.empleadoTAM.primerApellido + ' ' +
                                       editedItem.empleadoTAM.segundoApellido
                                     : ''"
-                              :label="$t('lEmployeeTam')"
+                              :label="$t('lEmployeeTamSdm')"
                               type="text"
                               readonly
-                              append-icon="mdi-briefcase-search"
-                              @click="dialogEmpleadoSelector = true"
+                              append-icon="mdi-account-outline"
+                              @click="dialogEmpleadoByPuestoSelector = true"
                           >
                           </v-text-field>
                         </v-col>
@@ -198,16 +215,16 @@
                 </v-card>
               </v-form>
             </v-dialog>
-            <!-- Dialog de seleccion de empleadoTAM-->
-            <empleado-selector
-                :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
+            <!-- Dialog de seleccion de empleadoTAM/SDM-->
+            <empleado-by-puesto-selector
+                :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
                 :empleadoSelected.sync="editedItem.empleadoTAM"
                 :singleSelection="true"
                 @cancel="cancelEmpleadoSelector"
                 @save="saveEmpleadoSelector"
                 class="elevation-2"
             />
-            <!---->
+
           </template>
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
@@ -227,7 +244,7 @@
             </v-tooltip>
           </template>
 
-          <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [apellido2]-->
+          <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
           <template v-slot:[`item.empleadoTAM`]="{item}">
               {{item.empleadoTAM !== null ?
                 item.empleadoTAM.idCiaEmpleado + ' - ' +
@@ -249,29 +266,46 @@
 
 <script>
 import validations from '@/mixins/validations'
-import empleadoSelector from "@/components/EmpleadoSelector";
+import empleadoByPuestoSelector from "@/components/EmpleadoByPuestoSelector"
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
+import {gestionarErrores, gestionarAvisos} from '@/mixins/gestionAvisos.js'
+
+const originView = 'selectorEmpleadosByPuesto'
+
 
 export default {
   name: 'clientes',
   components: {
-    empleadoSelector,
+    empleadoByPuestoSelector,
   },
-  data () {
+
+
+  data() {
     return {
       elements: [],
       sectores: [],
       tiposCliente: [],
       paises: [],
+      pageOptions: {
+        page:1,
+        itemsPerPage:10,
+        totalItems:0,
+        sortBy:['idCliente'],
+        sortDesc:[false],
+        sorting: 'idCliente' + ',' + 'asc'
+
+      },
       provincias: [],
       dialogSave: false,
-      dialogEmpleadoSelector: false,
-      search: '',
+      dialogEmpleadoByPuestoSelector: false,
+      userTextFilter: '',
+      addButtonColor: this.$vuetify.theme.themes.light.primary,
       rules: {
         validations: validations,
+
         maxLength100: value => {
           return (!value || (value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
         },
@@ -283,9 +317,11 @@ export default {
         },
 
       },
+      loading: false,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value:-1}],
+
       },
       editedIndex: -1,
       editedItem: {
@@ -325,135 +361,139 @@ export default {
         sector: null,
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lSector'), value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lEmployeeTam'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        {text: this.$t('lCode'), value: 'idCliente', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '20%'},
+        {text: this.$t('lCif'), value: 'cif', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', align: 'start', sortable: true, filterable: true, width: '15%'},
+        {text: this.$t('lSector'),value: 'sector.nombre', align: 'start', sortable: true, filterable: true, width: '10%'},
+        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', align: 'start', sortable: true, filterable: false, width: '20%'},
+        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
       ],
+      empleados: [],
+      selectedEmpleado: [{}],
+      defaultEmpleado: [{}],
+      afterSelectionEmpleado: [{}],
     }
   },
   methods: {
-    addItem () {
+    addItem() {
       this.editItem(this.editedItem)
     },
-    editItem (item) {
+    editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogSave = true
     },
-    close () {
+    close() {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultItem)
       this.editedIndex = -1
       this.clearValidations()
     },
-    cancelEmpleadoSelector(){
-      this.dialogEmpleadoSelector = false
+    cancelEmpleadoSelector() {
+      this.dialogEmpleadoByPuestoSelector = false
     },
-    saveEmpleadoSelector(empleado){
-      this.dialogEmpleadoSelector = false
+    saveEmpleadoSelector(empleado) {
+      this.dialogEmpleadoByPuestoSelector = false
       empleado != null ?
           this.editedItem.empleadoTAM = empleado :
           this.editedItem.empleadoTAM = null
     },
-    saveItemConfirm () {
+    saveItemConfirm() {
       if (this.validate()) {
         this.saveCliente()
         this.close()
       }
     },
-    retrieveClientes () {
+    retrieveClientes() {
       this.elements = []
-      clientesService.getAllClientes()
-          .then((response) => {
-            this.elements = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
-          })
+      this.loading =true
+      clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
+            .then((response) => {
+              this.elements = response.data.content
+              this.pageOptions.totalItems=response.data.totalElements
+              this.footerProps["items-per-page-options"][3].value= this.pageOptions.totalItems
+              this.loading=false
+
+            })
+            .catch((error) => {
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+
     },
-    retrieveSectores () {
+    retrieveSectores() {
       sectoresService.retrieveSectors(true)
           .then((response) => {
             this.sectores = response.data
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    retrieveTiposCliente () {
+    retrieveTiposCliente() {
       tipoclientesService.getAllTipoCliente(true)
           .then((response) => {
             this.tiposCliente = response.data
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    retrieveUbicaciones(){
+    retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    saveCliente () {
+    saveCliente() {
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              this.showSuccessMessage(this.$t('lRegisterAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       } else {
         clientesService.updateCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              this.showSuccessMessage(this.$t('lEditAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }
     },
-    validate () {
+
+    validate() {
       return this.$refs.form.validate()
     },
-    clearValidations () {
+    clearValidations() {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
+    mensaje(){
+      console.log('in')
     },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
+    mensaje2(){
+      console.log('out')
     },
 
   },
+
   computed: {
 
     itemDialogTitle () {
@@ -464,11 +504,29 @@ export default {
     },
   },
 
+  watch:{
+
+    userTextFilter: {
+      handler(){
+        this.retrieveClientes()
+      },
+    },
+
+    pageOptions: {
+      handler() {
+        this.retrieveClientes()
+      },
+      deep: true,
+    }
+  },
+
   created () {
     this.retrieveClientes()
     this.retrieveSectores()
     this.retrieveTiposCliente()
     this.retrieveUbicaciones()
+
   }
 }
 </script>
+

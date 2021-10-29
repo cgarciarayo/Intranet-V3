@@ -20,32 +20,29 @@ public class CtUnidadesEjecucion {
 	@Column(name="nombre", length = 60, nullable = false)
 	private String nombre;
 
-	@Column(name = "idCiaDirector", length = 4, nullable = false)
+	@Column(name = "idCiaDirector", length = 11, nullable = false)
 	private Integer idCiaDirector;
 
-	@Column(name = "idCiaPM")
+	@Column(name = "idCiaPM", length = 11)
 	private Integer idCiaPM;
 
 	@Column(name="fechaAlta")
 	private Date fechaAlta;
 
-	@Column(name="idCiaUsuarioAlta",length = 4, nullable = false)
+	@Column(name="idCiaUsuarioAlta",length = 11, nullable = false)
 	private Integer idCiaUsuarioAlta;
 
 	@Column(name="fechaModi")
 	private Date fechaModi;
 
-	@Column(name="idCiaUsuarioModi", length = 4)
+	@Column(name="idCiaUsuarioModi", length = 11)
 	private Integer idCiaUsuarioModi;
 
 	@Column(name="fechaBaja")
 	private Date fechaBaja;
 
-	@Column(name="idCiaUsuarioBaja", length = 4)
+	@Column(name="idCiaUsuarioBaja", length = 11)
 	private Integer idCiaUsuarioBaja;
-
-	@Transient
-	private String nombreResponsable;
 
 
     public Integer getIdUnidadEjecucion() {
@@ -104,14 +101,6 @@ public class CtUnidadesEjecucion {
 		this.fechaBaja = fechaBaja;
 	}
 
-	public String getNombreResponsable() {
-		return nombreResponsable;
-	}
-
-	public void setNombreResponsable(String nombreResponsable) {
-		this.nombreResponsable = nombreResponsable;
-	}
-
 	public Integer getIdCiaDirector() {
 		return idCiaDirector;
 	}
@@ -150,13 +139,12 @@ public class CtUnidadesEjecucion {
 				Objects.equals(fechaModi, that.fechaModi) &&
 				Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
 				Objects.equals(fechaBaja, that.fechaBaja) &&
-				Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja) &&
-				Objects.equals(nombreResponsable, that.nombreResponsable);
+				Objects.equals(idCiaUsuarioBaja, that.idCiaUsuarioBaja);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(idUnidadEjecucion, nombre, idCiaDirector, idCiaPM, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja, nombreResponsable);
+		return Objects.hash(idUnidadEjecucion, nombre, idCiaDirector, idCiaPM, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, idCiaUsuarioBaja);
 	}
 
 	@Override

@@ -12,6 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.List;
 
 /**
@@ -23,10 +25,12 @@ public class RolesController {
 
     private static final Logger log = FsLogManager.getLogger(RolesController.class);
 
-    private static final String RESPONSE = "[{}] Response {}";
+    private final RolesService rolesService;
 
     @Autowired
-    private RolesService rolesService;
+    public RolesController(RolesService rolesService){
+        this.rolesService = rolesService;
+    }
 
     /**
      * GET  api/rolesEmpleadosWithoutIdRol
@@ -51,7 +55,7 @@ public class RolesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -69,7 +73,7 @@ public class RolesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - assign a role to several Empleados", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO+" assign a role to several Empleados", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<EmRolesEmpleado> rolesEmpleados = rolesService.addRoleToEmpleados(idRol, idCiasEmpleado, userLoggedIn);
@@ -81,7 +85,7 @@ public class RolesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -99,7 +103,7 @@ public class RolesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRolesToEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - assign roles to an Empleado", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO+" assign roles to an Empleado", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<EmRolesEmpleado> rolesEmpleados = rolesService.addRolesToAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);
@@ -111,7 +115,7 @@ public class RolesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -129,7 +133,7 @@ public class RolesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - delete roles from an Empleado", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO+" delete roles from an Empleado", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             rolesService.deleteRolesFromAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);
@@ -141,7 +145,7 @@ public class RolesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -168,7 +172,7 @@ public class RolesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 

@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.List;
@@ -17,7 +17,7 @@ public interface TipoClienteService {
      * automáticamente cuando se da de baja , y el usuario que da de baja dicho tipo de cliente. todas las fechas
      * vienen dadas en día, mes, año, horas, minutos y segundos.
      */
-    List<CtTipoCliente> getAllTipoCliente() throws IntranetException;
+    List<CtTiposCliente> getAllTipoCliente() throws IntranetException;
 
     /**
      * Clase que crea un tipo de cliente nuevo
@@ -26,15 +26,15 @@ public interface TipoClienteService {
      * @return Tipocliente con los datos necesarios para que esté dado de alta en la BDD
      * @throws IntranetException
      */
-    CtTipoCliente createTipoCliente(CtTipoCliente tipoCliente) throws Exception;
+    CtTiposCliente createTipoCliente(CtTiposCliente tipoCliente) throws Exception;
 
     /**
      * Modifica un objeto de TipoCliente y devuelve su valor.
      * @param tipoCliente TipoCliente que se va a modificar
-     * @return TipoCliente con fechaModificacion y iCiaUsuarioModificacion cambiados.
+     * @return TipoCliente con fechaModi y iCiaUsuarioModificacion cambiados.
      * @throws IntranetException
      */
-    CtTipoCliente updateTipoCliente(CtTipoCliente tipoCliente) throws Exception;
+    CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws Exception;
 
     /**
      *Función que da de baja un tipoCliente, modificando su fecha de baja y el usuario que ha realizado la operacion
@@ -43,13 +43,13 @@ public interface TipoClienteService {
      * @return TipoCliente con fechaBaja modificado con la fecha en la que se da de baja y el ususario que ha realizado la accioón
      * @throws IntranetException
      */
-    CtTipoCliente bajaTipoCliente(CtTipoCliente tipoCliente) throws Exception;
+    CtTiposCliente bajaTipoCliente(CtTiposCliente tipoCliente) throws Exception;
 
     /**
      * Función que devuelve solo los tipo cliente que estan activos, es decir, fecha de baja null
      * @return TipoCliente que fechabaja es null
      */
-    List<CtTipoCliente> getTipoClienteFiltereActive() ;
+    List<CtTiposCliente> getTipoClienteFiltereActive() ;
 
     /**
      * Devuelve el tipo cliente que contenga le nombre pasado por parámetro
@@ -57,13 +57,13 @@ public interface TipoClienteService {
      * @return TipoCliente que contenga le nombre especificado por parámetro
      * @throws IntranetException
      */
-    CtTipoCliente getTipoClienteByName (String nombre) throws IntranetException;
+    CtTiposCliente getTipoClienteByName (String nombre) throws IntranetException;
 
     /**
      * Devuelve el tipo cliente que contenga le nombre pasado por parámetro
-     * @param idTipoCli String con el id a buscar
+     * @param idTipoCliente String con el id a buscar
      * @return TipoCliente que contenga le nombre especificado por parámetro
      * @throws IntranetException
      */
-    CtTipoCliente getTipoClienteById (Integer idTipoCli) throws IntranetException;
+    CtTiposCliente getTipoClienteById (Integer idTipoCliente) throws IntranetException;
     }

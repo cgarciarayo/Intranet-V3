@@ -11,21 +11,21 @@ public class CtValores {
 
 
     @Id
-    @Column(name = "idValores", nullable = false)
+    @Column(name = "idValor", nullable = false)
     @Type(type = "integer")
     @GeneratedValue(strategy=GenerationType.IDENTITY)
-    private Integer idValores;
+    private Integer idValor;
 
 
     @Column(name = "tipo", length = 3, nullable = false)
     @Type(type = "integer")
     private Integer tipo;
 
-    @Column(name = "descripcion", length = 500, nullable = false)
+    @Column(name = "descripcion", length = 60, nullable = false)
     @Type(type = "string")
     private String descripcion;
 
-    @Column(name = "clave", length = 50, nullable = false)
+    @Column(name = "clave", length = 60, nullable = false)
     @Type(type = "string")
     private String clave;
 
@@ -44,42 +44,33 @@ public class CtValores {
     @Column(name="fechaModi")
     private Date fechaModi;
 
-    @Column(name="idCiausuarioModificacion")
-    private Integer idCiaUsuarioModificacion;
+    @Column(name="idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
 
-    @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaBaja")
-    private Date fechaBaja;
-
-    @Column(name="idCiaUsuarioBaja")
-    private Integer idCiaUsuarioBaja;
 
     public CtValores() {
     }
 
-    public CtValores(Integer idValores, Integer tipo, String descripcion, String clave, Integer valor,
+    public CtValores(Integer idValor, Integer tipo, String descripcion, String clave, Integer valor,
                      Date fechaAlta, Integer idCiaUsuarioAlta,
-                     Date fechaModi, Integer idCiaUsuarioModificacion,
-                     Date fechaBaja, Integer idCiaUsuarioBaja) {
-        this.idValores = idValores;
+                     Date fechaModi, Integer idCiaUsuarioModi) {
+        this.idValor = idValor;
         this.tipo = tipo;
         this.descripcion = descripcion;
         this.clave = clave;
         this.valor = valor;
         this.fechaAlta = fechaAlta;
         this.fechaModi=fechaModi;
-        this.fechaBaja=fechaBaja;
         this.idCiaUsuarioAlta =idCiaUsuarioAlta;
-        this.idCiaUsuarioModificacion =idCiaUsuarioModificacion;
-        this.idCiaUsuarioBaja =idCiaUsuarioBaja;
+        this.idCiaUsuarioModi =idCiaUsuarioModi;
     }
 
     public Integer getIdValores() {
-        return idValores;
+        return idValor;
     }
 
     public void setIdValores(Integer idValores) {
-        this.idValores = idValores;
+        this.idValor = idValores;
     }
 
     public Integer getTipo() {
@@ -119,7 +110,7 @@ public class CtValores {
      * @return devuelve la fecha de alta de tipo cliente que se genera al dar de alta un tipo cliente en la base de datos
      */
 
-    public Date getFechaAltaAlta() {
+    public Date getFechaAlta() {
         return fechaAlta;
     }
 
@@ -171,53 +162,20 @@ public class CtValores {
      * Devuelve el usuario que ha realizado al modificación de un tipo cliente
      * @return Integer con el identificador del usuario que ha modificado un tipo cliente
      */
-    public Integer getIdCiaUsuarioModificacion() {
-        return idCiaUsuarioModificacion;
+    public Integer getIdCiaUsuarioModi() {
+        return idCiaUsuarioModi;
     }
 
     /**
      * Modifica el usuario que ha modificado un tipo cliente
-     * @param idCiaUsuarioModificacion Integer con el nuevo usuario que ha modificado un tipo cliente
+     * @param idCiaUsuarioModi Integer con el nuevo usuario que ha modificado un tipo cliente
      */
-    public void setIdCiaUsuarioModificacion(Integer idCiaUsuarioModificacion) {
-        this.idCiaUsuarioModificacion = idCiaUsuarioModificacion;
+    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
+        this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    /**
-     * Devuelve la fecha de baja de un tipo cliente
-     * @return Date generado en el back con la fecha de baja de un tipo cliente
-     */
 
-    public Date getFechaBaja() {
-        return fechaBaja;
-    }
 
-    /**
-     * Modifica la fehca de baja de un tipo cliente
-     * @param fechaBaja Date con la nueva fecha de baja de un tipo cliente
-     */
-
-    public void setFechaBaja(Date fechaBaja) {
-        this.fechaBaja = fechaBaja;
-    }
-
-    /**
-     * Devuelve el usuario que da de baja un tipo cliente
-     * @return integer con el identificador dle ususario que da de baja un tipo cliente.
-     */
-
-    public Integer getIdCiaUsuarioBaja() {
-        return idCiaUsuarioBaja;
-    }
-
-    /**
-     * Modifica el usuario que da de baja un tipo cliente
-     * @param idCiaUsuarioBaja Integer con el usuario que da de baja un tipo cliente
-     */
-
-    public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-    }
     @Override
     public int hashCode() {
         final int prime = 31;
@@ -226,13 +184,11 @@ public class CtValores {
         result = prime * result + ((tipo == null) ? 0 : tipo.hashCode());
         result = prime * result + ((clave == null) ? 0 : clave.hashCode());
         result = prime * result + ((valor == null) ? 0 : valor.hashCode());
-        result = prime * result + ((fechaBaja == null) ? 0 : fechaBaja.hashCode());
         result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
         result = prime * result + ((fechaModi == null) ? 0 : fechaModi.hashCode());
-        result = prime * result + ((idValores == null) ? 0 : idValores.hashCode());
+        result = prime * result + ((idValor == null) ? 0 : idValor.hashCode());
         result = prime * result + ((idCiaUsuarioAlta== null) ? 0 : idCiaUsuarioAlta.hashCode());
-        result = prime * result + ((idCiaUsuarioModificacion == null) ? 0 : idCiaUsuarioModificacion.hashCode());
-        result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
+        result = prime * result + ((idCiaUsuarioModi == null) ? 0 : idCiaUsuarioModi.hashCode());
         return result;
     }
 
@@ -265,11 +221,6 @@ public class CtValores {
                 return false;
         } else if (!valor.equals(other.valor))
             return false;
-        if (fechaBaja == null) {
-            if (other.fechaBaja != null)
-                return false;
-        } else if (!fechaBaja.equals(other.fechaBaja))
-            return false;
         if (fechaAlta == null) {
             if (other.fechaAlta != null)
                 return false;
@@ -280,36 +231,31 @@ public class CtValores {
                 return false;
         } else if (!fechaModi.equals(other.fechaModi))
             return false;
-        if (idValores == null) {
-            if (other.idValores != null)
+        if (idValor == null) {
+            if (other.idValor != null)
                 return false;
-        } else if (!idValores.equals(other.idValores))
+        } else if (!idValor.equals(other.idValor))
             return false;
         if (idCiaUsuarioAlta == null) {
             if (other.idCiaUsuarioAlta != null)
                 return false;
         } else if (!idCiaUsuarioAlta.equals(other.idCiaUsuarioAlta))
             return false;
-        if (idCiaUsuarioModificacion == null) {
-            if (other.idCiaUsuarioModificacion != null)
+        if (idCiaUsuarioModi == null) {
+            if (other.idCiaUsuarioModi != null)
                 return false;
-        } else if (!idCiaUsuarioModificacion.equals(other.idCiaUsuarioModificacion))
+        } else if (!idCiaUsuarioModi.equals(other.idCiaUsuarioModi))
             return false;
-        if(idCiaUsuarioBaja==null){
-            if(other.idCiaUsuarioBaja !=null )
-                return false;
-        }else if(!idCiaUsuarioBaja.equals(other.idCiaUsuarioBaja))
-            return false;
+
         return true;
     }
 
     @Override
     public String toString() {
-        return "Valores [id=" + idValores + ", descripcion=" + descripcion + "clave=" + clave +
+        return "Valores [id=" + idValor + ", descripcion=" + descripcion + "clave=" + clave +
                 ",tipo=" + tipo + "valor=" + valor + ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModificacion=" + fechaModi +
-                ", idCiaUsuarioModificacion=" + idCiaUsuarioModificacion + ", fechaBaja=" + fechaBaja +
-                ",idCiaUsuarioBaja=" + idCiaUsuarioBaja+"]";
+                ", idCiaUsuarioModificacion=" + idCiaUsuarioModi +"]";
     }
 
 }

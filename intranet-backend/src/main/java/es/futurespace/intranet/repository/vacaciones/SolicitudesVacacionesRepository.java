@@ -57,7 +57,8 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
 
     @Modifying
     @Transactional
-    @Query(value = "UPDATE VcSolicitudesVacaciones vc SET vc.descripcion = :descripcion, " +
+    @Query(value = "UPDATE VcSolicitudesVacaciones vc SET " +
+            "vc.descripcion = :descripcion, " +
             "vc.idEstadoVacaciones = :idEstadoVacaciones, " +
             "vc.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones")
@@ -65,5 +66,20 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                 @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
                                 @Param("descripcion") String descripcion);
+
+    @Query("SELECT vc FROM VcSolicitudesVacaciones vc " +
+            "WHERE vc.idEstadoVacaciones IN (10,11,12,19) " +
+            "AND vc.fechaInicio <= :fechaLimite")
+    List<VcSolicitudesVacaciones> findPendingVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);
+
+    @Query("SELECT vc FROM VcSolicitudesVacaciones vc " +
+            "WHERE vc.idEstadoVacaciones IN (10,11,12) " +
+            "AND vc.idCiaEmpleado = :idCiaEmpleado")
+    List<VcSolicitudesVacaciones> findPendingVacationRequestOfEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query("SELECT vc FROM VcSolicitudesVacaciones vc " +
+            "WHERE vc.idEstadoVacaciones = 16 " +
+            "AND vc.fechaFin < :fechaLimite")
+    List<VcSolicitudesVacaciones> findValidatedVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);
 }
 

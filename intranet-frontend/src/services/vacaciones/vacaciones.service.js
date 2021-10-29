@@ -1,21 +1,20 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const vacacionesService = {
-    saveRequests,
+    saveVacationRequests,
     cancelVacationRequest,
-    getRequests,
-    getUserVacationData,
+    getVacationRequest,
     getVacationCalendar,
     getValidateByPL,
     getValidateByManager,
     getValidateByRRHH,
 
 }
-function saveRequests (solicitudesVacacionesList) {
+function saveVacationRequests (fechasSeleccionadas) {
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/solicitud',
-        data: JSON.stringify(solicitudesVacacionesList),
+        data: fechasSeleccionadas,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -32,7 +31,7 @@ function cancelVacationRequest(idSolicitudVacationes){
         }
     })
 }
-function getRequests () {
+function getVacationRequest () {
     return AXIOS({
         method: 'get',
         url: '/api/vacaciones/solicitud',
@@ -43,21 +42,11 @@ function getRequests () {
     })
 }
 
-function getUserVacationData() {
-    return AXIOS({
-        method: 'get',
-        url: '/api/empleados/loggedIn',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
-function getVacationCalendar () {
+function getVacationCalendar (year) {
     return AXIOS({
         method: 'get',
         url: 'api/vacaciones/calendario',
+        params: {year: year},
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

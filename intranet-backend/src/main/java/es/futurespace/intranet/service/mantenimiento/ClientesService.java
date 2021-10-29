@@ -1,34 +1,40 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
-import es.futurespace.intranet.exception.IntranetException;
 
-import java.util.List;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
 
 public interface ClientesService {
 
+
     /**
-     * Metodo que devuelve una lista de todos los clientes
-     * @return List<CltClientes> Lista de clientes almacenados
+     * Método que devuelve una lista de los cientes con paginación y
+     * filtra la lista según la palabra introducida en el filtro de busqueda
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF, Tipo Cliente o Sector. Input de busqueda.
+     * @return Devuelve la lista de clientes con paginación dependiendo del filtro de busqueda
      * @throws IntranetException IntranetException
      */
-    List<CltClientes> getAllClientes() throws IntranetException;
+    Page<ClClientes> getClientsPageable(Pageable pageable, String userTextFilter)throws IntranetException;
 
     /**
      * Metodo para dar de alta un nuevo cliente
      * @param cliente Objeto cliente a ser almacenado
-     * @return CltClientes Objeto cliente que se ha dado de alta
+     * @return ClClientes Objeto cliente que se ha dado de alta
      * @throws IntranetException IntranetException
      */
-    CltClientes createCliente(CltClientes cliente) throws IntranetException;
+    ClClientes createCliente(ClClientes cliente) throws IntranetException;
 
     /**
      * Metodo para actualizar un cliente
      * @param cliente Objeto cliente modificado para actualizar al anterior
-     * @return CltClientes objeto cliente actualizddo
+     * @return ClClientes objeto cliente actualizddo
      * @throws IntranetException IntranetException
      */
-    CltClientes updateCliente(CltClientes cliente) throws IntranetException;
+    ClClientes updateCliente(ClClientes cliente) throws IntranetException;
+
 
 }

@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -66,10 +66,10 @@ public class PedidoServiceImplTest {
   @Test
   public void givenEmpleadoDirectorWhenAuthenticateUpdatePedidoThenReturnTrue() {
     //Given
-    List<Authority> roles = new ArrayList<>();
-    roles.add(new Authority("ROLE_DIRECTOR"));
+    List<CtRoles> roles = new ArrayList<>();
+    roles.add(new CtRoles("ROLE_DIRECTOR"));
     EmEmpleados emEmpleados = new EmEmpleados();
-    emEmpleados.setAuthorities(roles);
+    emEmpleados.setRoles(roles);
     Integer idProyecto = 1;
 
     //When
@@ -82,10 +82,10 @@ public class PedidoServiceImplTest {
   @Test
   public void givenEmpleadoAdminWhenAuthenticateUpdatePedidoThenReturnTrue() {
     //Given
-    List<Authority> roles = new ArrayList<>();
-    roles.add(new Authority("ROLE_ADMIN"));
+    List<CtRoles> roles = new ArrayList<>();
+    roles.add(new CtRoles("ROLE_ADMIN"));
     EmEmpleados emEmpleados = new EmEmpleados();
-    emEmpleados.setAuthorities(roles);
+    emEmpleados.setRoles(roles);
     Integer idProyecto = 1;
 
     //When
@@ -98,10 +98,10 @@ public class PedidoServiceImplTest {
   @Test
   public void givenEmpleadonNotAdminOrDirectorWhenAuthenticateUpdatePedidoThenReturnFalse() {
     //Given
-    List<Authority> roles = new ArrayList<>();
-    roles.add(new Authority("ROLE_MANAGER"));
+    List<CtRoles> roles = new ArrayList<>();
+    roles.add(new CtRoles("ROLE_MANAGER"));
     EmEmpleados emEmpleados = new EmEmpleados();
-    emEmpleados.setAuthorities(roles);
+    emEmpleados.setRoles(roles);
     Integer idProyecto = 1;
 
     //When

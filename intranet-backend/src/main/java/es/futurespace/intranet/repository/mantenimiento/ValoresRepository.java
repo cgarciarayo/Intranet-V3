@@ -14,9 +14,12 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
 
 
 
-    //CtValores findByClaveAndTipo(String clave, Integer tipo);
-    @Query("SELECT ct from CtValores ct where ct.idValores = :idValores")
+
+    @Query("SELECT ct from CtValores ct where ct.idValor = :idValores")
     CtValores findCtValoresById(Integer idValores);
+
+    @Query("SELECT ct.valor from CtValores ct where ct.idValor = :idValores")
+    int findCtValoresValueById(Integer idValores);
 
     @Query("SELECT value.valor from CtValores value where value.tipo = ?001 AND value.clave like :key")
     String getDaysValidationByClave(@Param("key") String key);
@@ -26,19 +29,19 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
 
     @Transactional
     @Modifying
-    @Query(value = "DELETE FROM CtValores p WHERE p.idValores = ?1")
+    @Query(value = "DELETE FROM CtValores p WHERE p.idValor = ?1")
     int deleteValores(Integer idValores); //Al ser un cambio en la BD, no se lleva a Caché
 
-    /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
-    @Query(value="SELECT td FROM CtValores td WHERE td.fechaBaja is null")
+    /* Devuelve una lista con los tipos de desarrollo*/
+    @Query(value="SELECT td FROM CtValores td")
     List<CtValores> findAllFilterActives();
 
     @Modifying
     @javax.transaction.Transactional
     @Query(value = "UPDATE CtValores ct SET ct.descripcion = :descripcion," +
             "ct.tipo =:tipo,"+ "ct.clave =:clave," + "ct.valor =:valor," +
-            " ct.idCiaUsuarioModificacion = :idCiaUsuarioModificacion"+
-            " WHERE ct.idValores = :idValores")
+            " ct.idCiaUsuarioModi = :idCiaUsuarioModificacion"+
+            " WHERE ct.idValor = :idValores")
     void updateValores(@Param("idValores") Integer idValores,
                             @Param("descripcion") String descripcion,
                             @Param ("tipo") Integer tipo,

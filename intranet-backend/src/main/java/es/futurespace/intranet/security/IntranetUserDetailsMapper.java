@@ -1,6 +1,6 @@
 package es.futurespace.intranet.security;
 
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -48,8 +48,8 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
         EmEmpleados empleadoAuxiliar = null;
 
         Integer uidEmpleadoCia = null;
-        Authority authorityAux = new Authority("ROL");
-        GrantedAuthority aux = new SimpleGrantedAuthority(authorityAux.getNombre());
+        CtRoles ctRolesAux = new CtRoles("ROL");
+        GrantedAuthority aux = new SimpleGrantedAuthority(ctRolesAux.getNombre());
         List<GrantedAuthority> grantedAuthoritiesAux = new ArrayList<>();
         grantedAuthoritiesAux.add(aux);
 
@@ -75,7 +75,7 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
         {
             return new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
         } else{
-            List<GrantedAuthority> grantedAuthorities = e.getAuthorities().stream()
+            List<GrantedAuthority> grantedAuthorities = e.getRoles().stream()
                     .map(authority -> {
                         GrantedAuthority auth = new SimpleGrantedAuthority(authority.getNombre());
                         log.info("Authorities {}", auth);

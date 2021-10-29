@@ -37,7 +37,7 @@
       :headers="headers"
       :items="elements"
       :search="search"
-      :loading="this.elements.length === 0?true:false"
+      :loading="this.elements.length === 0"
       :loading-text="$t('lLoading')"
       sort-by="nombre"
       :footer-props="footerProps"
@@ -79,7 +79,7 @@
           <template v-slot:activator="{ on, attrs }">
             <v-icon
               :color="item.fechaBaja? 'secondary':'primary'"
-              :disabled="item.fechaBaja?true:false"
+              :disabled="!!item.fechaBaja"
               class="mr-2"
               v-bind="attrs"
               v-on="on"
@@ -88,13 +88,13 @@
               mdi-pencil
             </v-icon>
           </template>
-          <span>{{ $t('ttModify') }}</span>
+          <span>{{ $t('ttEdit') }}</span>
         </v-tooltip>
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
             <v-icon
               :color="item.fechaBaja? 'secondary':'error'"
-              :disabled="item.fechaBaja?true:false"
+              :disabled="!!item.fechaBaja"
               class="mr-2"
               v-bind="attrs"
               v-on="on"
@@ -138,26 +138,26 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idTipoCli: -1,
+        idTipoCliente: -1,
         nombre: '',
         idCiaUsuarioAlta: '',
         fechaAlta: 0,
         fechaBaja: null,
         fechaModi: 0,
-        idCiaUsuarioModificacion: ''
+        idCiaUsuarioModi: ''
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '70%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', filterable: false, width: '30%' }
       ],
       defaultTypeClient: {
-        idTipoCli: -1,
+        idTipoCliente: -1,
         nombre: '',
         fechaAlta: 0,
         fechaBaja: null,
         fechaModi: 0,
         idCiaUsuarioAlta: -1,
-        idCiaUsuarioModificacion: -1
+        idCiaUsuarioModi: -1
       }
     }
   },
@@ -206,13 +206,11 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteTipocliente()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.addTipoCliente()
         this.close()
       }
@@ -221,46 +219,38 @@ export default {
       tipoclientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.showErrorMessage()
         })
     },
     deleteTipocliente () {
-      tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCli)
-        .then((response) => {
-          console.log(response)
+      tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCliente)
+        .then(() => {
           this.getAllTipoCliente()
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
-        .catch((error) => {
-          console.log(error)
+        .catch(() => {
           this.showErrorMessage()
         })
     },
     addTipoCliente () {
-      if (this.editedItem.idTipoCli === -1) {
+      if (this.editedItem.idTipoCliente === -1) {
         tipoclientesService.createTipoCliente(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getAllTipoCliente()
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
       } else {
         tipoclientesService.updateTipoCliente(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getAllTipoCliente()
             this.showSuccessMessage(this.$t('lEditAlert'))
           })
-          .catch((error) => {
-            console.log(error)
+          .catch(() => {
             this.showErrorMessage()
           })
       }

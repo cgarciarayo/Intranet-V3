@@ -9,28 +9,28 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 
-import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 
 import java.util.List;
 
 @Repository
 @Transactional
-public interface TipoClienteRepository extends JpaRepository<CtTipoCliente, Integer>{
+public interface TipoClienteRepository extends JpaRepository<CtTiposCliente, Integer>{
 
 	/**
 	 * Query que devuelve todos los tipo cliente activos
 	 * @return TipoCliente que no tenga fecha de baja
 	 */
 	//Returns all TipoCliente that do not have fechabaja or is null
-	@Query(value = "SELECT tipo FROM CtTipoCliente tipo WHERE tipo.fechaBaja is null ORDER BY nombre ASC ")
-	List<CtTipoCliente> findAllFilterActives();
+	@Query(value = "SELECT tipo FROM CtTiposCliente tipo WHERE tipo.fechaBaja is null ORDER BY tipo.nombre ASC ")
+	List<CtTiposCliente> findAllFilterActives();
 
 	@Modifying
 	@Transactional
-	@Query(value = "UPDATE CtTipoCliente ct SET ct.nombre = :nombre," +
-			" ct.idCiaUsuarioModificacion = :idCiaUsuarioModificacion"+
-			" WHERE ct.idTipoCli = :idTipoCli")
-	void updateTiposCliente(@Param("idTipoCli") Integer idTipoCli,
+	@Query(value = "UPDATE CtTiposCliente ct SET ct.nombre = :nombre," +
+			" ct.idCiaUsuarioModi = :idCiaUsuarioModi"+
+			" WHERE ct.idTipoCliente = :idTipoCliente")
+	void updateTiposCliente(@Param("idTipoCliente") Integer idTipoCliente,
 						   @Param("nombre") String nombre,
-						   @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
+						   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 }

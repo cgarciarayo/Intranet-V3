@@ -1,7 +1,10 @@
 package es.futurespace.intranet.service.fichajes;
 
+import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -12,13 +15,13 @@ import java.util.Map;
 
 public interface FichajeOnlineService {
 
-    AcFichajes createFichaje (AcFichajes acFichajes) throws Exception;
+    AcFichajes setNewFichajeOnline (EmEmpleados empleado, String connectionType) throws IntranetException;
 
-    AcFichajes getLastConnexion (Integer id, Integer procedencia);
+    AcFichajes getLastConnexion (EmEmpleados empleado, Integer idProcedencia);
 
-    Date getTimeConnexion (Integer id);
+    Date getLastConnectionDateByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException;
 
-    Date getTimePause (Integer id);
+    Date getDatabaseCurrentTimestamp();
 
     List<Date> getTimesPause (Integer id);
 
@@ -26,9 +29,13 @@ public interface FichajeOnlineService {
 
     Map<Integer, List<AcFichajes>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
 
-    ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, HttpServletResponse response);
+    ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response);
 
-    Map<Integer, List<AcFichajesHorasTotales>> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
+    List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(java.sql.Date fechaInicio, java.sql.Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException;
 
-    ModelAndView getHorasTotalesExcel(Map<Integer, List<AcFichajesHorasTotales>> fichajesPorEmpleado, HttpServletResponse response);
+    ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged);
+
+    List<AcFichajesErroneos> getAllFichajesErroneosByFechas(Date fechaInicio, Date fechaFin, String userLogin) throws IntranetException;
+
+
 }

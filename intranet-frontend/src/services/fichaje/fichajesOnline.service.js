@@ -5,15 +5,16 @@ export const fichajesOnlineService = {
     newFichajeDesconexion,
     newFichajePausa,
     statusEmpleado,
-    horaEmpleado,
-    horaPausa,
-    tiemposPausa
+    lastConnection,
+    lastPausa,
+    tiemposPausa,
+    getDatabaseCurrentTimestamp,
 }
 
 // executes the request to save signing
 function newFichajeConexion () {
     return AXIOS({
-        method: 'get',
+        method: 'put',
         url: '/api/fichajeOnline/fichajeConexion',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -25,7 +26,7 @@ function newFichajeConexion () {
 // executes the request to save signing
 function newFichajeDesconexion () {
     return AXIOS({
-        method: 'get',
+        method: 'put',
         url: '/api/fichajeOnline/fichajeDesconexion',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -37,7 +38,7 @@ function newFichajeDesconexion () {
 // executes the request to save signing
 function newFichajePausa () {
     return AXIOS({
-        method: 'get',
+        method: 'put',
         url: '/api/fichajeOnline/fichajePausa',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -58,11 +59,14 @@ function statusEmpleado () {
     })
 }
 
-// executes the request to get employee status
-function horaEmpleado () {
+// executes the request to get last connection register
+function lastConnection () {
     return AXIOS({
         method: 'get',
-        url: '/api/fichajesOnline/horaConexion',
+        url: '/api/fichajesOnline/ultimoFichajePorTipo',
+        params: {
+            connectionType: 0
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -70,11 +74,14 @@ function horaEmpleado () {
     })
 }
 
-
-function horaPausa () {
+// executes the request to get last pause register
+function lastPausa () {
     return AXIOS({
         method: 'get',
-        url: '/api/fichajesOnline/horaPausa',
+        url: '/api/fichajesOnline/ultimoFichajePorTipo',
+        params: {
+            connectionType: 2
+        },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -86,6 +93,17 @@ function tiemposPausa () {
     return AXIOS({
         method: 'get',
         url: '/api/fichajesOnline/tiemposPausa',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getDatabaseCurrentTimestamp(){
+    return AXIOS({
+        method: 'get',
+        url: '/api/fichajesOnline/horaActualBBDD',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

@@ -34,10 +34,10 @@ function createTipoCliente (tipoCliente) {
 }
 
 // executes the request to add a new position
-function bajaTipoCliente (idTipoCli) {
+function bajaTipoCliente (idTipoCliente) {
   return AXIOS({
     method: 'delete',
-    url: '/api/tiposCliente/' + idTipoCli,
+    url: '/api/tiposCliente/' + idTipoCliente,
     headers: {
       Authorization: sessionStorage.getItem('token')
     }
@@ -49,7 +49,7 @@ function updateTipoCliente (tipoCliente) {
   return AXIOS({
     method: 'put',
     url: '/api/tiposCliente',
-    data: JSON.stringify({ idTipoCli: tipoCliente.idTipoCli, nombre: tipoCliente.nombre }),
+    data: JSON.stringify({ idTipoCliente: tipoCliente.idTipoCliente, nombre: tipoCliente.nombre }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

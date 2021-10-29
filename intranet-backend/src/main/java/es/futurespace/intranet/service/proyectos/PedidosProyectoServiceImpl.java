@@ -1,13 +1,12 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrPedido;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -105,7 +104,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 if (empleadoLogado != null) {
                     if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
 
-                        PrPedido prPedidoAGuardar = new PrPedido();
+                        PrPedidos prPedidosAGuardar = new PrPedidos();
 
                         //Obteción de los datos del proyecto
                         PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
@@ -115,38 +114,38 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         PrProyectos proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
 
                         // si el proyecto no esta activo pero es admin si tiene que poder guardar la oferta
-                        if(proyecto == null && (empleado.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN)))){
+                        if(proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))){
                             proyecto = proyectoRepository.findById(idProyecto).orElse(null);
                         }
 
                         //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
                         // si no que sigue en PEDIDO, se permite el guardado
                         else if (proyectoFinalizadoSinEstadoFinalizado!=null ){
-                          //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getIdEstadosProyecto()== 6 ){
+                          //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getidEstadoProyecto()== 6 ){
                             proyecto = proyectoRepository.findById(idProyecto).orElse(null);
                         }
 
                         else {
                             //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                            //if ((proyecto == null || proyecto.getEstadoproyecto().getIdEstadosProyecto() != 6L)) {
+                            //if ((proyecto == null || proyecto.getEstadoproyecto().getidEstadoProyecto() != 6L)) {
                             //    throw new IntranetInvalidParamException("El Estado del proyecto No admite Pedidos");
                             //}
                         }
 
                         //String nombreCliente = proyecto.getCliente().getNombre();
                         String nombreCliente=null;
-                        prPedidoAGuardar.setProyecto(proyecto);
-                        prPedidoAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
-                        prPedidoAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
-                        prPedidoAGuardar.setUri(fileName);
+                        prPedidosAGuardar.setProyecto(proyecto);
+                        prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
+                        prPedidosAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
+                        prPedidosAGuardar.setUri(fileName);
 
                         //Guardado del documento del pedido
                         input = multipartFile.getInputStream();
-                        String filePath = PathCreator.guardarFichero(prPedidoAGuardar,nombreCliente, getBytes(input));
+                        String filePath = PathCreator.guardarFichero(prPedidosAGuardar,nombreCliente, getBytes(input));
                         input.close();
                         log.info("Fichero creado correctamente.");
-                        prPedidoAGuardar.setUri(Paths.get(filePath).toString());
-                        saveAndFlush(prPedidoAGuardar);
+                        prPedidosAGuardar.setUri(Paths.get(filePath).toString());
+                        saveAndFlush(prPedidosAGuardar);
                     } else {
                         controlErrores(userLoggedIn, idProyecto);
                     }
@@ -197,12 +196,12 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         try{
             log.info("[{}] - updatePedido", userLoggedIn);
             EmEmpleados empleadoLogado;
-            PrPedido prPedido;
+            PrPedidos prPedidos;
 
             //Extraemos los datos recibidos
             for (PedidoDTO pedidoDTO: pedidoDTOList) {
                 InputStream input;
-                prPedido = pedidoRepository.findById(pedidoDTO.getPedido().getId()).orElse(null);
+                prPedidos = pedidoRepository.findById(pedidoDTO.getPedido().getId()).orElse(null);
 
                 MultipartFile multipartFile = pedidoDTO.getFile();
                 String fileName = multipartFile.getOriginalFilename();
@@ -210,22 +209,22 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
 
                 if ((empleadoLogado = validarUsuario()) != null) {
-                    if (tieneAutorizacionParaSubirPedido(empleadoLogado, prPedido.getProyecto().getIdProyecto())) {
+                    if (tieneAutorizacionParaSubirPedido(empleadoLogado, prPedidos.getProyecto().getIdProyecto())) {
 
-                        //Guardado del documento del prPedido
+                        //Guardado del documento del prPedidos
 
                         input = multipartFile.getInputStream();
-                        String filePath = PathCreator.updateFile(prPedido.getUri(),fileName, getBytes(input));
+                        String filePath = PathCreator.updateFile(prPedidos.getUri(),fileName, getBytes(input));
                         input.close();
                         log.info("Fichero creado correctamente.");
-                        prPedido.setUri(Paths.get(filePath).toString());
-                        prPedido.setFechaModi(new Date(System.currentTimeMillis()));
-                        prPedido.setIdCiaUsuarioModi(empleadoLogado.getIdCiaEmpleado());
+                        prPedidos.setUri(Paths.get(filePath).toString());
+                        prPedidos.setFechaModi(new Date(System.currentTimeMillis()));
+                        prPedidos.setIdCiaUsuarioModi(empleadoLogado.getIdCiaEmpleado());
 
-                        saveAndFlush(prPedido);
+                        saveAndFlush(prPedidos);
 
                     } else {
-                        if(!proyectoRepository.isProyectActive(prPedido.getProyecto().getIdProyecto())) {//412
+                        if(!proyectoRepository.isProyectActive(prPedidos.getProyecto().getIdProyecto())) {//412
                             throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_DATES_ERROR);
                         }
                         throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION);
@@ -277,10 +276,10 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 if ((empleadoLogado = validarUsuario()) != null) {
                     if (tieneAutorizacionParaSubirPedido(empleadoLogado,
                       pedidoRepository.getOne(idPedido).getProyecto().getIdProyecto())) {
-                        PrPedido prPedidoBorrado = pedidoRepository.getOne(idPedido);
-                        prPedidoBorrado.setFechaBaja(new Date(System.currentTimeMillis()));
-                        prPedidoBorrado.setIdCiaUsuarioBaja(empleadoLogado.getIdCiaEmpleado());
-                        saveAndFlush(prPedidoBorrado);
+                        PrPedidos prPedidosBorrado = pedidoRepository.getOne(idPedido);
+                        prPedidosBorrado.setFechaBaja(new Date(System.currentTimeMillis()));
+                        prPedidosBorrado.setIdCiaUsuarioBaja(empleadoLogado.getIdCiaEmpleado());
+                        saveAndFlush(prPedidosBorrado);
                     } else {
                         throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION);
                     }
@@ -298,14 +297,14 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     /**
      * Generalización de guardar un pedido
-     * @param prPedidoGuardado PrPedido que se desee guardar
+     * @param prPedidosGuardado PrPedidos que se desee guardar
      * @return 200, si se ha guardado correctamente
      * 409, si se ha encontrado algun error durante el guardado
      */
     @Override
-    public void saveAndFlush(PrPedido prPedidoGuardado) throws Exception {
+    public void saveAndFlush(PrPedidos prPedidosGuardado) throws Exception {
         try {
-            log.info("PrPedido guardado correctamente.");
+            log.info("PrPedidos guardado correctamente.");
         } catch (Exception e) {
             log.warn("Se ha encontrado un error durante el guardado.\n\t{}", e.getMessage(), e);
             throw new IntranetException(ErroresEnum.PROJEC_PEDIDO_SAVE_GENERAL_ERROR);
@@ -334,12 +333,12 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     public boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto) {
 
         if (empleadoPeticion != null) {
-            if (empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.ADMIN))
-                    || empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.DIRECTOR))) {
+            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN))
+                    || empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.DIRECTOR))) {
                 //Siempre que es admin se le deja subir pedidos
                 return true;
                 //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleadoPeticion.getAuthorities().contains(new Authority(AuthoritiesConstants.COMERCIAL)))
+            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.COMERCIAL)))
                 return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getIdEmpleado(), idProyecto);
         }
         return false;
@@ -351,13 +350,13 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return - Devuelve un bean PedidoDTO
      */
     @Override
-    public PrPedido getPedido(Integer id, String userLoggedIn) {
+    public PrPedidos getPedido(Integer id, String userLoggedIn) {
         try {
             log.info("[{}] - getPedido", userLoggedIn);
-            PrPedido prPedido;
+            PrPedidos prPedidos;
 
-            prPedido = pedidoRepository.getOne(id);
-            return prPedido;
+            prPedidos = pedidoRepository.getOne(id);
+            return prPedidos;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -373,11 +372,11 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return Lista de PedidoDTO
      */
     @Override
-    public List<PrPedido> getAllPedidos(Integer idProyecto, String userLoggedIn) {
+    public List<PrPedidos> getAllPedidos(Integer idProyecto, String userLoggedIn) {
         try {
             log.info("[{}] - getAllPedidos", userLoggedIn);
-            List<PrPedido> prPedidoList = pedidoRepository.findActiveByIdPro(idProyecto);
-            return prPedidoList;
+            List<PrPedidos> prPedidosList = pedidoRepository.findActiveByIdPro(idProyecto);
+            return prPedidosList;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

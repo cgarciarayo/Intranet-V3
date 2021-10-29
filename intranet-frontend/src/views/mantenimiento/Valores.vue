@@ -41,7 +41,7 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="500px">
+            <v-dialog v-model="dialogSave" persistent max-width="35%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -157,6 +157,7 @@
 
 import validations from '@/mixins/validations'
 import { valoresService } from "@/services/mantenimiento/valores.service";
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data() {
@@ -255,7 +256,6 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm() {
-      console.log(this.editedItem)
       this.deleteValue()
       this.closeDelete()
     },
@@ -269,50 +269,43 @@ export default {
       valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
             this.elements = response.data
-            console.log(this.elements)
           })
-          .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+          .catch(() => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     deleteValue() {
       valoresService.bajaValues(this.editedItem.idValores)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getAllValues()
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
           })
-          .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+          .catch(() => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     addValue() {
       if (this.editedItem.idValores === -1) {
-        console.log('new Valor')
-        console.log(this.editedItem.idValores)
         valoresService.createValues(this.editedItem)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getAllValues()
               this.showSuccessMessage(this.$t('lRegisterAlert'))
             })
-            .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+            .catch(() => {
+              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       } else {
-        console.log(this.editedItem)
         valoresService.updateValues(this.editedItem)
-            .then((response) => {
-              console.log(response)
+            .then(() => {
               this.getAllValues()
               this.showSuccessMessage(this.$t('lEditAlert'))
             })
-            .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+            .catch(() => {
+              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }
     },
@@ -360,46 +353,6 @@ tbody tr:nth-of-type(odd) {
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th
 {
   font-size: 18px !important;
-}
-
-#swal2-title {
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 24px !important;
-  font-weight: 400;
-}
-
-#swal2-content{
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 14px !important;
-}
-
-.swal2-cancel{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-.swal2-confirm{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-button.swal2-confirm{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #dc3545;
-  border-color: #dc3545 !important;
-  margin: 0px 0px 0px 8px;
-}
-
-button.swal2-cancel{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #424242;
-  border-color: #424242 !important;
 }
 
 :focus {

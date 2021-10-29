@@ -1,17 +1,21 @@
 import Swal from 'sweetalert2/dist/sweetalert2.js'
+import { i18n } from "@/plugins/i18n"
 
 export const gestionarAvisos = (icono,titulo,texto) => {
   Swal.fire({
     icon: icono,
     title: titulo,
-    text: texto
-  }) 
+    text: texto,
+    customClass: {
+      confirmButton: "swal-button-ok",
+    },
+  })
 };
 
 export const gestionarErrores = (error,icono,titulo,texto) => {
   console.log('error', error.status);
-  if (error !== null && error !== undefined && error.status === 401) {
-      this.$router.push('/');
+  if (error.status === 401) {
+      this.$router.push('/').then();
   } else {
       console.error('error', error);
   }
@@ -20,4 +24,25 @@ export const gestionarErrores = (error,icono,titulo,texto) => {
 
 export const mostrarMensajeError = (mensaje) => {
   console.log('mensaje', mensaje);
+};
+
+export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButtonText, confirmButtonText)=>{
+  return Swal.fire({
+    title: title,
+    text: text,
+    icon: icon,
+    showCancelButton: true,
+    cancelButtonText: cancelButtonText,
+    confirmButtonText: confirmButtonText,
+    customClass: {
+      confirmButton: "swal-button-accept",
+      cancelButton: "swal-button-cancel",
+    },
+    buttonsStyling: true,
+    reverseButtons: true,
+    focusCancel: false,
+    focusConfirm: false,
+    allowEscapeKey: false,
+    allowOutsideClick: false
+  })
 };

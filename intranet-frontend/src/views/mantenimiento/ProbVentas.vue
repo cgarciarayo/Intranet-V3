@@ -145,7 +145,7 @@ export default {
       },
       editedIndex: -1,
       editedProbVentas: {
-        idProbabilidadVentas: -1,
+        idProbabilidadesVentas: -1,
         probabilidad: '',
         fechaAlta: 0,
         fechaBaja: null,
@@ -159,7 +159,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       defaultProbVentas: {
-        idProbabilidadVentas: -1,
+        idProbabilidadesVentas: -1,
         probabilidad: '',
         fechaAlta: 0,
         fechaBaja: null,
@@ -235,7 +235,6 @@ export default {
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
     deleteItemConfirm () {
-      console.log(this.editedProbVentas)
       this.deleteProbVentas()
       this.closeDelete()
     },
@@ -244,7 +243,6 @@ export default {
      */
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedProbVentas)
         this.sendProbVentas()
         this.close()
       }
@@ -260,7 +258,6 @@ export default {
           this.elements = response.data
           for(let elemento of this.elements)
             elemento.probabilidad = String(elemento.probabilidad + '%')
-          console.log(this.elements)
         })
         .catch((error) => {
           console.log(error)
@@ -271,9 +268,8 @@ export default {
      * Metodo que llama al servicio de eliminar las probabilidades de ventas, mostrando un mensaje si ha ido bien o mal
      */
     deleteProbVentas () {
-      probVentasService.deleteProbVentas(this.editedProbVentas.idProbabilidadVentas)
+      probVentasService.deleteProbVentas(this.editedProbVentas.idProbabilidadesVentas)
         .then((response) => {
-          console.log(response)
           this.getProbVentas(this.filterActive)
           this.showSuccessMessage(this.$t('lDeactivateAlert'))
         })
@@ -287,10 +283,9 @@ export default {
      */
     sendProbVentas () {
         this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
-      if (this.editedProbVentas.idProbabilidadVentas === -1) {
+      if (this.editedProbVentas.idProbabilidadesVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
           .then((response) => {
-            console.log(response)
             this.getProbVentas(this.filterActive)
             this.showSuccessMessage(this.$t('lRegisterAlert'))
           })
@@ -301,7 +296,6 @@ export default {
       } else {
         probVentasService.updateProbVentas(this.editedProbVentas)
           .then((response) => {
-            console.log(response)
             this.getProbVentas(this.filterActive)
             this.showSuccessMessage(this.$t('lEditAlert'))
           })

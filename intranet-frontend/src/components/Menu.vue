@@ -4,6 +4,7 @@
             v-for="menu in this.menu" :key="menu.id">
       <template v-slot:activator="{ on }">
         <v-btn
+            class="menu-items"
             dark
             v-on="on"
             text

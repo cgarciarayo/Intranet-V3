@@ -11,7 +11,7 @@ import java.util.Objects;
 public class CtTiposDesarrollo {
 
     @Id
-    @Column(name="idTipoDesarrollo")
+    @Column(name="idTipoDesarrollo", length = 2)
     @Type(type = "integer")
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idTipoDesarrollo;
@@ -24,7 +24,7 @@ public class CtTiposDesarrollo {
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaAlta;
 
-    @Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
+    @Column(name="idCiaUsuarioAlta", length = 11, nullable = false)
     @Type(type = "integer")
     private Integer idCiaUsuarioAlta;
 
@@ -32,7 +32,7 @@ public class CtTiposDesarrollo {
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 
-    @Column(name="idCiaUsuarioModi", length = 4)
+    @Column(name="idCiaUsuarioModi", length = 11)
     @Type(type = "integer")
     private Integer idCiaUsuarioModi;
 
@@ -40,7 +40,7 @@ public class CtTiposDesarrollo {
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaBaja;
 
-    @Column(name="idCiaUsuarioBaja", length = 4)
+    @Column(name="idCiaUsuarioBaja", length = 11)
     @Type(type = "integer")
     private Integer idCiaUsuarioBaja;
 

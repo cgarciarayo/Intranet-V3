@@ -262,7 +262,6 @@ export default {
       this.overlay = true
       solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount)
         .then((response) => {
-          console.log(response)
           this.getActualAccount()
           this.overlay = false
           gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'));

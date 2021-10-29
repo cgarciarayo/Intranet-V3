@@ -15,18 +15,18 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
 
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -54,99 +54,83 @@ public class FichajeOnlineServiceImplTest {
     @Before
     public void init(){
         MockitoAnnotations.initMocks(this);
+        ReflectionTestUtils.setField(fichajeOnlineService,
+                "acFichajesRepository",
+                acFichajesRepository);
     }
 
     @Test
-    public void givenAllCreateFichajeThenOK() throws Exception{
-
-        PowerMockito.mockStatic(SecurityUtils.class);
+    public void givenAlreadyConnectedEmployeeWhenConnectionThrowException(){
+        //Given
         EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
 
-        //Given
-        AcFichajes fichaje = new AcFichajes();
+        AcFichajes acFichajes = new AcFichajes();
 
-        fichaje.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
-        fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
-        fichaje.setHoraFichaje(FECHA_FICHAJE);
-        fichaje.setTarjeta(TARJETA);
-        fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
+        acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
+
+        when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(any(),any())).thenReturn(acFichajes);
 
         //When
-        when(acFichajesRepository.save(fichaje)).thenReturn(fichaje);
-        when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
-        AcFichajes createdFichaje = fichajeOnlineService.createFichaje(fichaje);
-
+        Exception exception = null;
+        try{
+            fichajeOnlineService.setNewFichajeOnline(empleado,CONNECT_CHECK_OUT);
+        } catch (IntranetException e){
+            exception = e;
+        }
         //Then
-        Assert.assertEquals(fichaje, createdFichaje);
-    }
-
-    @Test
-    public void givenExistingFichajeWhenGetLastConnexionThenOk(){
-
-        //Given
-        AcFichajes fichaje = new AcFichajes();
-        fichaje.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
-        fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
-        fichaje.setHoraFichaje(FECHA_FICHAJE);
-        fichaje.setTarjeta(TARJETA);
-        fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
-
-        List<AcFichajes> acFichajesList = new ArrayList<>();
-        acFichajesList.add(fichaje);
-        AcFichajes fichajeAux = acFichajesList.get(0);
-
-        //When
-        when(acFichajesRepository.getUltimaConexion(ID_CIA_EMPLEADO1,ORIGEN)).thenReturn(acFichajesList);
-
-        //Then
-        Assert.assertEquals(fichaje, fichajeAux);
-    }
-
-    @Test
-    public void givenExistingFichajeWhenGetTimeConnexionThenOk(){
-
-        //Given
-        Date horaConexion;
-        List<AcFichajes> fichajesList = new ArrayList<>();
-        AcFichajes fichaje = new AcFichajes();
-        fichaje.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
-        fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
-        fichaje.setHoraFichaje(FECHA_FICHAJE);
-        fichaje.setTarjeta(TARJETA);
-        fichaje.setIdCiaUsuario(ID_CIA_EMPLEADO1);
-
-        fichajesList.add(fichaje);
-        horaConexion = fichajesList.get(0).getHoraFichaje();
-
-        //When
-        when(acFichajesRepository.getHoraConexion(ID_CIA_EMPLEADO1,ORIGEN,TIPO_CONEXION)).thenReturn(fichajesList);
-
-        //Then
-        Assert.assertEquals(horaConexion, FECHA_FICHAJE);
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
 
     }
 
     @Test
-    public void givenNonExistingFichajeWhenGetTimeConnexionThenOk(){
-
-        //EmEmpleados
-        PowerMockito.mockStatic(SecurityUtils.class);
+    public void givenAlreadyDisconnectedEmployeeWhenDisconnectionThrowException(){
+        //Given
         EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
 
-        //Given
-        Date horaConexion;
-        List<AcFichajes> fichajesList = new ArrayList<>();
-        AcFichajes fichaje = new AcFichajes();
+        AcFichajes acFichajes = new AcFichajes();
 
-        fichajesList.add(fichaje);
-        horaConexion = fichajesList.get(0).getHoraFichaje();
+        acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
+
+        when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(any(),any())).thenReturn(acFichajes);
 
         //When
-        when(SecurityUtils.getCurrentUser()).thenReturn(empleado);
-        when(acFichajesRepository.getHoraConexion(ID_CIA_EMPLEADO1,ORIGEN,TIPO_CONEXION)).thenReturn(fichajesList);
-
+        Exception exception = null;
+        try{
+            fichajeOnlineService.setNewFichajeOnline(empleado,DISCONNECT_CHECK_OUT);
+        } catch (IntranetException e){
+            exception = e;
+        }
         //Then
-        Assert.assertEquals(horaConexion, null);
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+
+    }
+
+    @Test
+    public void givenAlreadyPausedEmployeeWhenPausedThrowException(){
+        //Given
+        EmEmpleados empleado = new EmEmpleados();
+        empleado.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
+
+        AcFichajes acFichajes = new AcFichajes();
+
+        acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
+
+        when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(any(),any())).thenReturn(acFichajes);
+
+        //When
+        Exception exception = null;
+        try{
+            fichajeOnlineService.setNewFichajeOnline(empleado,PAUSE_CHECK_OUT);
+        } catch (IntranetException e){
+            exception = e;
+        }
+        //Then
+        assert exception != null;
+        Assert.assertEquals(IntranetException.class, exception.getClass());
 
     }
 
@@ -233,7 +217,7 @@ public class FichajeOnlineServiceImplTest {
         fichaje1.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
         fichaje1.setHoraFichaje(FECHA_FICHAJE);
         fichaje1.setTarjeta(TARJETA);
-        fichaje1.setIdCiaUsuario(ID_CIA_EMPLEADO1);
+        fichaje1.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
         acFichajesList1.add(fichaje1);
         List<AcFichajes> acFichajesList2 = new ArrayList<>();
         AcFichajes fichaje2 = new AcFichajes();
@@ -242,11 +226,11 @@ public class FichajeOnlineServiceImplTest {
         fichaje2.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
         fichaje2.setHoraFichaje(FECHA_FICHAJE);
         fichaje2.setTarjeta(TARJETA);
-        fichaje2.setIdCiaUsuario(ID_CIA_EMPLEADO2);
+        fichaje2.setIdCiaEmpleado(ID_CIA_EMPLEADO2);
         acFichajesList2.add(fichaje2);
 
-        when(acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(fechaInicial, fechaFinal, ID_CIA_EMPLEADO1)).thenReturn(acFichajesList1);
-        when(acFichajesRepository.getFichajesByFechasAndIdCiaUsuario(fechaInicial, fechaFinal, ID_CIA_EMPLEADO2)).thenReturn(acFichajesList2);
+        when(acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicial, fechaFinal, ID_CIA_EMPLEADO1)).thenReturn(acFichajesList1);
+        when(acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicial, fechaFinal, ID_CIA_EMPLEADO2)).thenReturn(acFichajesList2);
         try{
             fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicial, fechaFinal, idsEmpleados, USER_LOGGED);
         }catch(Exception e){

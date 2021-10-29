@@ -1,5 +1,6 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
+import com.sun.istack.NotNull;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -18,15 +19,13 @@ public class CtPuestos implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idPuesto;
 
-	@Type(type = "string")
     @Column(name = "nombre", length = 60, nullable = false)
     private String nombre;
 
-	@Type(type = "string")
-    @Column(name = "abreviatura", length = 4)
-    private String abreviatura;
+	@Column(name = "conRentabilidad")
+	private boolean conRentabilidad;
 
-    @Column(name = "fechaAlta")
+	@Column(name = "fechaAlta")
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
@@ -63,12 +62,13 @@ public class CtPuestos implements Serializable {
 		this.nombre = nombre;
 	}
 
-	public String getAbreviatura() {
-		return abreviatura;
+
+	public boolean getConRentabilidad() {
+		return conRentabilidad;
 	}
 
-	public void setAbreviatura(String abreviatura) {
-		this.abreviatura = abreviatura;
+	public void setConRentabilidad(boolean conRentabilidad) {
+		this.conRentabilidad = conRentabilidad;
 	}
 
 	public Date getFechaAlta() {
@@ -111,6 +111,15 @@ public class CtPuestos implements Serializable {
 		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
 	}
 
+	public BigDecimal getCosteHora() {
+		return costeHora;
+	}
+
+	public void setCosteHora(BigDecimal costeHora) {
+		this.costeHora = costeHora;
+	}
+
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) return true;
@@ -118,7 +127,7 @@ public class CtPuestos implements Serializable {
 		CtPuestos ctPuestos = (CtPuestos) o;
 		return Objects.equals(idPuesto, ctPuestos.idPuesto) &&
 				Objects.equals(nombre, ctPuestos.nombre) &&
-				Objects.equals(abreviatura, ctPuestos.abreviatura) &&
+				Objects.equals(conRentabilidad, ctPuestos.conRentabilidad) &&
 				Objects.equals(fechaAlta, ctPuestos.fechaAlta) &&
 				Objects.equals(idCiaUsuarioAlta, ctPuestos.idCiaUsuarioAlta) &&
 				Objects.equals(fechaModi, ctPuestos.fechaModi) &&
@@ -130,16 +139,7 @@ public class CtPuestos implements Serializable {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(idPuesto, nombre, abreviatura, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, costeHora, idCiaUsuarioBaja);
-	}
-
-
-	public BigDecimal getCosteHora() {
-		return costeHora;
-	}
-
-	public void setCosteHora(BigDecimal costeHora) {
-		this.costeHora = costeHora;
+		return Objects.hash(idPuesto, nombre, conRentabilidad, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, costeHora, idCiaUsuarioBaja);
 	}
 
 
@@ -148,7 +148,7 @@ public class CtPuestos implements Serializable {
 		return "CtPuestos{" +
 				"id=" + idPuesto +
 				", nombre='" + nombre + '\'' +
-				", abreviatura='" + abreviatura + '\'' +
+				", conRentabilidad='" + conRentabilidad + '\'' +
 				", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
 				", idCiaUsuarioModi='" + idCiaUsuarioModi + '\'' +
 				", fechaBaja=" + fechaBaja +

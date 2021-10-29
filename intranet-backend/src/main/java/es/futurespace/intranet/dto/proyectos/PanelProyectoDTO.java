@@ -9,7 +9,6 @@ import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class PanelProyectoDTO {
@@ -23,25 +22,22 @@ public class PanelProyectoDTO {
     @JsonProperty("ofertasABorrar")
     private List<Integer> ofertasABorrar;
 
-    @JsonProperty("ofertasEditadas")
-    private List<Ofertas> ofertasEditadas;
+    @JsonProperty("prOfertasEditadas")
+    private List<PrOfertas> prOfertasEditadas;
 
-    @JsonProperty("ofertasNuevas")
-    private List<Ofertas> ofertasNuevas;
+    @JsonProperty("prOfertasNuevas")
+    private List<PrOfertas> prOfertasNuevas;
 
     @JsonProperty("proyecto")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
     private PrProyectos proyecto;
 
     @JsonProperty("validadores")
-    private List<PrValidadores> validadores;
-
-    @JsonProperty("validadoresAEliminar")
-    private List<PrValidadores> validadoresAEliminar;
+    private List<EmEmpleados> validadores;
 
     /**Lista pedidos del proyecto*/
     @JsonProperty("pedidos")
-    private List<PrPedido> pedidos;
+    private List<PrPedidos> pedidos;
 
     @JsonProperty("pedidosABorrar")
     private List<Integer> pedidosAEliminar;
@@ -73,7 +69,7 @@ public class PanelProyectoDTO {
 
     /**Lista ofertas del proyecto. Necesario para el front de ofertas*/
     @JsonProperty("numOfertas")
-    private List<Ofertas> numOfertas;
+    private List<PrOfertas> numOfertas;
 
     @JsonProperty("periodo")
     private List<Object []> getPeriodo;
@@ -82,24 +78,23 @@ public class PanelProyectoDTO {
     private List<Object> padre;
 
     @JsonProperty("tiposGestorDocumental")
-    private List<TiposGestorDocumental> tiposGestorDocumental;
+    private List<CtTiposGestorDocumental> tiposGestorDocumental;
 
     @JsonProperty("projectWithAnalysts")
     private boolean projectWithAnalysts;
 
-    public PanelProyectoDTO(List<PrEquiposTrabajo> equipo, String equipoJson, List<Integer> ofertasABorrar, List<Ofertas> ofertasEditadas,
-                            List<Ofertas> ofertasNuevas, PrProyectos proyecto, List<PrValidadores> validadores, List<PrValidadores> validadoresAEliminar, List<PrPedido> pedidos,
+    public PanelProyectoDTO(List<PrEquiposTrabajo> equipo, String equipoJson, List<Integer> ofertasABorrar, List<PrOfertas> prOfertasEditadas,
+                            List<PrOfertas> prOfertasNuevas, PrProyectos proyecto, List<EmEmpleados> validadores, List<PrPedidos> pedidos,
                             List<Integer> pedidosAEliminar, List<PedidoDTO> pedidosEditados, List<PedidoDTO> pedidosNuevos, RtEstadosRentabilidad estadosRentabilidad, List<RtEjecuciones> ofertas,
-                            List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<Ofertas> numOfertas,
-                            List<Object []> getPeriodo, List<Object> padre, List<TiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
+                            List<RtEjecuciones> ejecuciones, boolean masPresupuesto, List<RtEjecuciones> ejecucionesEliminar, List<BigDecimal> costeHora, List<PrOfertas> numOfertas,
+                            List<Object []> getPeriodo, List<Object> padre, List<CtTiposGestorDocumental> tiposGestorDocumental, boolean projectWithAnalysts) {
         this.equipo = equipo;
         this.equipoJson = equipoJson;
         this.ofertasABorrar = ofertasABorrar;
-        this.ofertasEditadas = ofertasEditadas;
-        this.ofertasNuevas = ofertasNuevas;
+        this.prOfertasEditadas = prOfertasEditadas;
+        this.prOfertasNuevas = prOfertasNuevas;
         this.proyecto = proyecto;
         this.validadores = validadores;
-        this.validadoresAEliminar = validadoresAEliminar;
         this.pedidos = pedidos;
         this.pedidosAEliminar = pedidosAEliminar;
         this.pedidosEditados = pedidosEditados;
@@ -148,20 +143,20 @@ public class PanelProyectoDTO {
         this.ofertasABorrar = ofertasABorrar;
     }
 
-    public List<Ofertas> getOfertasEditadas() {
-        return ofertasEditadas;
+    public List<PrOfertas> getOfertasEditadas() {
+        return prOfertasEditadas;
     }
 
-    public void setOfertasEditadas(List<Ofertas> ofertasEditadas) {
-        this.ofertasEditadas = ofertasEditadas;
+    public void setOfertasEditadas(List<PrOfertas> prOfertasEditadas) {
+        this.prOfertasEditadas = prOfertasEditadas;
     }
 
-    public List<Ofertas> getOfertasNuevas() {
-        return ofertasNuevas;
+    public List<PrOfertas> getOfertasNuevas() {
+        return prOfertasNuevas;
     }
 
-    public void setOfertasNuevas(List<Ofertas> ofertasNuevas) {
-        this.ofertasNuevas = ofertasNuevas;
+    public void setOfertasNuevas(List<PrOfertas> prOfertasNuevas) {
+        this.prOfertasNuevas = prOfertasNuevas;
     }
 
     public PrProyectos getProyecto() {
@@ -172,25 +167,18 @@ public class PanelProyectoDTO {
         this.proyecto = proyecto;
     }
 
-    public List<PrValidadores> getValidadores() {
+    public List<EmEmpleados> getValidadores() {
         return validadores;
     }
 
-    public void setValidadores(List<PrValidadores> validadores) {
+    public void setValidadores(List<EmEmpleados> validadores) {
         this.validadores = validadores;
     }
 
-    public List<PrValidadores> getValidadoresAEliminar() {
-        return validadoresAEliminar;
-    }
 
-    public void setValidadoresAEliminar(List<PrValidadores> validadoresAEliminar) {
-        this.validadoresAEliminar = validadoresAEliminar;
-    }
+    public List<PrPedidos> getPedidos() { return pedidos; }
 
-    public List<PrPedido> getPedidos() { return pedidos; }
-
-    public void setPedidos(List<PrPedido> pedidos) { this.pedidos = pedidos; }
+    public void setPedidos(List<PrPedidos> pedidos) { this.pedidos = pedidos; }
 
     public List<Integer> getPedidosAEliminar() {
         return pedidosAEliminar;
@@ -264,11 +252,11 @@ public class PanelProyectoDTO {
         this.costeHora = costeHora;
     }
 
-    public List<Ofertas> getNumOfertas() {
+    public List<PrOfertas> getNumOfertas() {
         return numOfertas;
     }
 
-    public void setNumOfertas(List<Ofertas> numOfertas) {
+    public void setNumOfertas(List<PrOfertas> numOfertas) {
         this.numOfertas = numOfertas;
     }
 
@@ -280,11 +268,11 @@ public class PanelProyectoDTO {
         this.padre = padre;
     }
 
-    public List<TiposGestorDocumental> getTiposGestorDocumental() {
+    public List<CtTiposGestorDocumental> getTiposGestorDocumental() {
         return tiposGestorDocumental;
     }
 
-    public void setTiposGestorDocumental(List<TiposGestorDocumental> tiposGestorDocumental) {
+    public void setTiposGestorDocumental(List<CtTiposGestorDocumental> tiposGestorDocumental) {
         this.tiposGestorDocumental = tiposGestorDocumental;
     }
 
@@ -300,11 +288,10 @@ public class PanelProyectoDTO {
         return "PanelProyectoDTO{" +
                 "equipo=" + equipo +
                 ", ofertasABorrar=" + ofertasABorrar +
-                ", ofertasEditadas=" + ofertasEditadas +
-                ", ofertasNuevas=" + ofertasNuevas +
+                ", prOfertasEditadas=" + prOfertasEditadas +
+                ", prOfertasNuevas=" + prOfertasNuevas +
                 ", proyecto=" + proyecto +
                 ", validadores=" + validadores +
-                ", validadoresAEliminar=" + validadoresAEliminar +
                 ", pedidos=" + pedidos +
                 ", pedidosAEliminar=" + pedidosAEliminar +
                 ", pedidosEditados=" + pedidosEditados +

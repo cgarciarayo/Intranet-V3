@@ -13,28 +13,16 @@
           @click="toHome()"
       >
       </v-img>
-      <v-spacer></v-spacer>
-      <Menu class="hidden-sm-and-down"></Menu>
-      <v-spacer></v-spacer>
-
-      <FichajesOnline :dialog-fichaje-online.sync = "dialogFichajeOnline" @click="toogleFichajeOnline"
-                      :estadoFichaje.sync = "estadoFichaje"
-                      :horaFichaje.sync = "horaFichaje"
-                      :horaPausa.sync = "horaPausa"
-                      @close="refresh">
-      </FichajesOnline>
-
-      <v-btn icon @click="toogleFichajeOnline">
-        <v-icon v-if = "estadoFichaje == 1" large color="red darken-2">mdi-history </v-icon>
-        <v-icon v-if = "estadoFichaje == 0" large color="green darken-2">mdi-history </v-icon>
-        <v-icon v-if = "estadoFichaje == 2"  large color="orange darken-2">mdi-history </v-icon>
-      </v-btn>
+      <Menu class="hidden-sm-and-down menu-div"></Menu>
 
       <v-spacer></v-spacer>
 
-      <h4 class="hidden-sm-and-down" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h4>
+      <FichajesOnline></FichajesOnline>
+
+      <span class="text-username-main-page" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</span>
+
       <v-btn icon @click="logout()" style="color:white">
-        <v-icon>mdi-logout</v-icon>
+      <v-icon>mdi-logout</v-icon>
       </v-btn>
     </v-app-bar>
     <v-app-bar min-height="85px" class="pt-3" dark>
@@ -53,8 +41,7 @@ import Menu from '@/components/Menu.vue'
 import Footer from '@/components/Footer.vue'
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
-import { fichajesOnlineService } from "@/services/fichaje/fichajesOnline.service";
-import moment from 'moment';
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   name: 'dashboard',
@@ -68,10 +55,6 @@ export default {
     return {
       drawer: false,
       user: [],
-      dialogFichajeOnline: false,
-      estadoFichaje: 1,
-      horaFichaje: null,
-      horaPausa: null,
     }
   },
   props: {
@@ -85,55 +68,18 @@ export default {
       .then((response) => {
         this.user = response.data
       })
-      .catch(() => {
+      .catch((error) => {
+        gestionarErrores(error,'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
-    this.getEstadoFichaje()
-    this.getHoraFichaje()
-    this.getHoraPausa()
   },
   methods: {
-    refresh(){
-      this.dialogFichajeOnline = false
-      this.getEstadoFichaje()
-      this.getHoraFichaje()
-      this.getHoraPausa()
-    },
-    getEstadoFichaje(){
-      fichajesOnlineService.statusEmpleado()
-          .then((response) => {
-            this.estadoFichaje = response.data
-          })
-          .catch(() => {
-          })
-    },
-    getHoraFichaje(){
-      fichajesOnlineService.horaEmpleado()
-          .then((response) => {
-            this.horaFichaje = moment(String(response.data)).format('MM/DD/YYYY hh:mm:ss a')
-          })
-          .catch(() => {
-          })
-    },
-    getHoraPausa(){
-      fichajesOnlineService.horaPausa()
-          .then((response) => {
-            this.horaPausa = moment(String(response.data)).format('MM/DD/YYYY hh:mm:ss a')
-          })
-          .catch(() => {
-          })
-    },
+
     toHome () {
       this.$router.push('/intranet/inicio')
     },
     logout () {
       this.$router.push('/')
-    },
-    toogleFichajeOnline () {
-      if(this.dialogFichajeOnline == false){
-        this.dialogFichajeOnline= true;
-      }else{
-        this.dialogFichajeOnline= false;
-      }
     },
   },
 }

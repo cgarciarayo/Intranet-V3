@@ -12,23 +12,27 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 import java.util.Date;
 import java.util.List;
 
 @Service
 public class TiposProyectoServiceImpl implements TiposProyectoService {
-    @Autowired
-    private TipoProyectoRepository tipoProyectoRepository;
+
 
     private static final Logger log = FsLogManager.getLogger(TiposProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String STRING_DEFAULT_DEBUG = "[{}] {}";
-    private static final String STRING_DEFAULT_ERROR = "[{}] {} : {}";
-    private static final String STRING_DEFAULT_ERROR_LOG = "[{}] - {}";
-    
+
+    private final TipoProyectoRepository tipoProyectoRepository;
+
+    @Autowired
+    public TiposProyectoServiceImpl(TipoProyectoRepository tipoProyectoRepository) {
+        this.tipoProyectoRepository = tipoProyectoRepository;
+    }
 
     /**
      * Método que obtiene una lista con todos los tipos de proyecto de la Base de Datos
@@ -46,8 +50,8 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             }
             return ctTiposProyectoList;
         } catch (Exception e){
-            log.error(STRING_DEFAULT_ERROR, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(STRING_DEFAULT_ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -184,7 +188,6 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
 
             ctTiposProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ctTiposProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            ctTiposProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
             tipoProyectoRepository.dischargeTipoProyecto(
                     ctTiposProyecto.getIdTipoProyecto(),
                     ctTiposProyecto.getFechaBaja(),

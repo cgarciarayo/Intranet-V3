@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller;
 
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -26,13 +26,13 @@ public class NavBarController {
 
     // TODO: SUSTITUIR POR ENUM DE ROLES
     /*Conjunto de Roles*/
-    private static final Authority ROLE_ADMIN = new Authority(1, AuthoritiesConstants.ADMIN);
-    private static final Authority ROLE_COMUNICACION = new Authority(3, AuthoritiesConstants.COMUNICACION);
-    private static final Authority ROLE_DIRECTOR = new Authority(4, AuthoritiesConstants.DIRECTOR);
-    private static final Authority ROLE_JEFE_PROYECTO = new Authority(5, AuthoritiesConstants.JEFE_PROYECTO);
-    private static final Authority ROLE_MANAGER = new Authority(6, AuthoritiesConstants.MANAGER);
-    private static final Authority ROLE_RESP_COMERCIAL = new Authority(7, AuthoritiesConstants.COMERCIAL);
-    private static final Authority ROLE_VALIDADOR = new Authority(9, AuthoritiesConstants.VALIDADOR);
+    private static final CtRoles ROLE_ADMIN = new CtRoles(1, AuthoritiesConstants.ADMIN);
+    private static final CtRoles ROLE_COMUNICACION = new CtRoles(3, AuthoritiesConstants.COMUNICACION);
+    private static final CtRoles ROLE_DIRECTOR = new CtRoles(4, AuthoritiesConstants.DIRECTOR);
+    private static final CtRoles ROLE_JEFE_PROYECTO = new CtRoles(5, AuthoritiesConstants.JEFE_PROYECTO);
+    private static final CtRoles ROLE_MANAGER = new CtRoles(6, AuthoritiesConstants.MANAGER);
+    private static final CtRoles ROLE_RESP_COMERCIAL = new CtRoles(7, AuthoritiesConstants.COMERCIAL);
+    private static final CtRoles ROLE_VALIDADOR = new CtRoles(9, AuthoritiesConstants.VALIDADOR);
 
     /*Conjunto de Menús*/
     private final HeaderMenu menuIA = new HeaderMenu("menuIA", "IA", true);
@@ -139,7 +139,7 @@ public class NavBarController {
     private final SubMenu empleadosDeManager = new SubMenu("empleadosDeManager", "Empleados por Manager", false, "empleadosDeManager");
     private final SubMenu estadosOferta = new SubMenu("estadosOferta", "Estados Oferta", false, "estadosOferta");
     private final SubMenu estadosProyecto = new SubMenu("estadosProyecto", "Estados Proyecto", false, "estadosProyecto");
-    private final SubMenu probabilidadVentas = new SubMenu("probabilidadVentas", "Probabilidad ventas", false, "probabilidadVentas");
+    private final SubMenu probabilidadesVenta = new SubMenu("probabilidadesVenta", "Probabilidades venta", false, "probabilidadesVenta");
     private final SubMenu puestos = new SubMenu("puestos", "Puestos", false, "puestos");
     private final SubMenu roles = new SubMenu("roles", "Roles", false, "rolEmpleados");
     private final SubMenu sectores = new SubMenu("sectores", "Sectores", false, "subsector");
@@ -155,12 +155,13 @@ public class NavBarController {
     private final SubMenu fichajes = new SubMenu("fichajes", "Consulta Fichajes", false, "fichajes");
     private final SubMenu tarjetas = new SubMenu("tarjetas", "Gestión Tarjetas", false, "tarjetas");
     private final SubMenu horasTotales = new SubMenu("horasTotales", "Consulta Horas Totales", false, "horasTotales");
+    private final SubMenu desgloseMensual = new SubMenu("desgloseMensual", "Desglose Mensual", false, "desgloseMensual");
 
     /////////////////////////////////////////////////////////////\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     private final LinkedHashSet<HeaderMenu> navBar = new LinkedHashSet<>();
 
-    private LinkedHashSet<Authority> listaRoles;
+    private LinkedHashSet<CtRoles> listaRoles;
 
     /**
      * REST para pintar los menús correspondientes al usuario logado en el navbar
@@ -178,7 +179,7 @@ public class NavBarController {
         EmEmpleados empleadoConectado = SecurityUtils.getCurrentUser();
 
         if (empleadoConectado != null) {
-            listaRoles = new LinkedHashSet<>(empleadoConectado.getAuthorities());
+            listaRoles = new LinkedHashSet<>(empleadoConectado.getRoles());
             clear();
         } else
             return new ResponseEntity<>(HttpStatus.FORBIDDEN);
@@ -273,7 +274,7 @@ public class NavBarController {
         navBar.add(menuProyectos);
         //Menu Mantenimiento
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(contactos);
+        //menuMantenimiento.subMenu.add(contactos);
 
         navBar.add(menuMantenimiento);
     }
@@ -350,7 +351,7 @@ public class NavBarController {
 
         //Menu Mantenimiento
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(contactos);
+        //menuMantenimiento.subMenu.add(contactos);
 
         navBar.add(menuMantenimiento);
     }
@@ -473,6 +474,7 @@ public class NavBarController {
         // Menu Fichaje
         menuFichaje.subMenu.add(fichajes);
         menuFichaje.subMenu.add(horasTotales);
+        menuFichaje.subMenu.add(desgloseMensual);
         menuFichaje.subMenu.add(tarjetas);
 
         navBar.add(menuFichaje);
@@ -484,18 +486,18 @@ public class NavBarController {
         menuMantenimiento.subMenu.add(alarmas);
         menuMantenimiento.subMenu.add(calendario);
         menuMantenimiento.subMenu.add(clientes);
-        menuMantenimiento.subMenu.add(compromisos);
-        menuMantenimiento.subMenu.add(contactos);
+        //menuMantenimiento.subMenu.add(compromisos);
+        //menuMantenimiento.subMenu.add(contactos);
         menuMantenimiento.subMenu.add(empleado);
         menuMantenimiento.subMenu.add(empleadosDeManager);
         menuMantenimiento.subMenu.add(estadosOferta);
         menuMantenimiento.subMenu.add(estadosProyecto);
-        menuMantenimiento.subMenu.add(probabilidadVentas);
+        //menuMantenimiento.subMenu.add(probabilidadesVenta);
         menuMantenimiento.subMenu.add(puestos);
         menuMantenimiento.subMenu.add(roles);
         menuMantenimiento.subMenu.add(sectores);
         menuMantenimiento.subMenu.add(tipoActividad);
-        menuMantenimiento.subMenu.add(tipoCliente);
+        //menuMantenimiento.subMenu.add(tipoCliente);
         menuMantenimiento.subMenu.add(tipoDesarrollo);
         menuMantenimiento.subMenu.add(tipoProyecto);
         menuMantenimiento.subMenu.add(unidadesEjecucion);

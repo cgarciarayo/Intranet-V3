@@ -1,15 +1,19 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.PaginationUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,45 +23,51 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 @Controller
 @RequestMapping("/api")
 @CrossOrigin
 public class ClientesController {
 
     private static final Logger log = LogManager.getLogger(ClientesController.class);
-    private static final String ENTITY_NAME = "CltClientes";
+    private static final String ENTITY_NAME = "ClClientes";
     private static final String URI_BASE = "/api/clientes/";
 
     @Autowired
     private ClientesService clientesService;
 
     /**
-     * GET  /clientes: Devuelve la lista de clientes.
+     *  GET  /clientes: Devuelve la lista de clientes con paginación dependiendo del
+     *  parametro que se introduzca en el fintro de busqueda.
+     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF, Tipo Cliente o Sector. Input de busqueda.
      * @return
-     *  - ResponseEntity con status 201 (Created) y body con lista de clientes,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
+     *  - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo dependiendo
+     *                  de la paginación y del filtro de busqueda,
+     *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *  - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
     @GetMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CltClientes>> getAllClientes() {
+    public ResponseEntity<Page<ClClientes>>getClientsPageable(Pageable pageable ,
+                                                              @RequestParam ( value="userTextFilter",required = false,
+                                                                      defaultValue = "") String userTextFilter) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
-            log.info("[{}] {} - getAll Clientes", userLogin, RequestMethod.GET);
-
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
+            // Obtenemos la lista de Clientes con Paginacion del servicio
 
-            List<CltClientes> clientesList = clientesService.getAllClientes();
+            Page<ClClientes> clientes = clientesService.getClientsPageable(pageable,userTextFilter);
+            HttpHeaders   headers = PaginationUtil.generatePaginationHttpHeaders(clientes, ENTITY_NAME);
 
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
-                    .body(clientesList);
+            return ResponseEntity.ok().headers(headers).body(clientes);
         }
 
         catch (IntranetException e){
@@ -74,7 +84,7 @@ public class ClientesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -88,11 +98,11 @@ public class ClientesController {
      */
     @PostMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CltClientes> createCliente(@RequestBody CltClientes cliente) {
+    public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - create Cliente", userLogin, RequestMethod.POST);
+            log.info(LOG_INFO+" create Cliente", userLogin, RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {
@@ -100,7 +110,7 @@ public class ClientesController {
             }
 
             cliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            CltClientes clienteCreated = clientesService.createCliente(cliente);
+            ClClientes clienteCreated = clientesService.createCliente(cliente);
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -122,7 +132,7 @@ public class ClientesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -131,16 +141,16 @@ public class ClientesController {
      * @return
      *  - ResponseEntity con status 201 (Created) y body con cliente actualizado,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
     @PutMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CltClientes> updateCliente(@RequestBody CltClientes cliente) {
+    public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try{
-            log.info("[{}] {} - update Cliente", userLogin, RequestMethod.PUT);
+            log.info(LOG_INFO+" update Cliente", userLogin, RequestMethod.PUT);
 
             /* Check current user */
             if (userLogin == null) {
@@ -148,7 +158,7 @@ public class ClientesController {
             }
 
             cliente.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            CltClientes clienteCreated = clientesService.updateCliente(cliente);
+            ClClientes clienteCreated = clientesService.updateCliente(cliente);
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -170,7 +180,7 @@ public class ClientesController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 

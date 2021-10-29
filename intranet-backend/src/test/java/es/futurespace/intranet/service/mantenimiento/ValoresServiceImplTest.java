@@ -19,6 +19,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Date;
 
@@ -54,6 +55,10 @@ public class ValoresServiceImplTest {
     public void init(){
         MockitoAnnotations.initMocks(this);
         PowerMockito.mockStatic(ValoresOnStartupCache.class);
+
+        ReflectionTestUtils.setField(valoresService,
+                "valoresRepository",
+                valoresRepository);
     }
 
     //Create
@@ -176,7 +181,7 @@ public class ValoresServiceImplTest {
         valores.setClave(CLAVE1);
         valores.setTipo(TIPO1);
         valores.setValor(VALOR1);
-        valores.setIdCiaUsuarioModificacion(1023);
+        valores.setIdCiaUsuarioModi(1023);
         valores.setIdCiaUsuarioAlta(1223);
         valores.setFechaModi(new Date(System.currentTimeMillis()));
 

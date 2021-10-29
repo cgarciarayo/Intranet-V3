@@ -10,8 +10,6 @@ import java.util.Objects;
  */
 public class GestionProyectosDTO {
 
-    private static final Logger log = LogManager.getLogger(GestionProyectosDTO.class);
-
     private PrProyectos proyecto;
 
     boolean tieneEquipoTrabajo;

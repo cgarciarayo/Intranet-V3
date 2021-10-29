@@ -11,9 +11,9 @@ public class CtEstadosProyecto {
 
     @Id
     @Type(type = "integer")
-    @Column(name = "idEstadosProyecto", nullable = false)
+    @Column(name = "idEstadoProyecto", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer idEstadosProyecto;
+    private Integer idEstadoProyecto;
 
     @Type(type = "string")
     @Column(name = "nombre", length = 50)
@@ -42,10 +42,10 @@ public class CtEstadosProyecto {
 
     public CtEstadosProyecto() { }
 
-    public CtEstadosProyecto(Integer idEstadosProyecto, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta,
-                      Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja) {
+    public CtEstadosProyecto(Integer idEstadoProyecto, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta,
+                             Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja) {
         super();
-        this.idEstadosProyecto = idEstadosProyecto;
+        this.idEstadoProyecto = idEstadoProyecto;
         this.nombre = nombre;
         this.fechaAlta = fechaAlta;
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
@@ -68,7 +68,7 @@ public class CtEstadosProyecto {
     }
 
     public CtEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) {
-        this.idEstadosProyecto = ctEstadosProyecto.idEstadosProyecto;
+        this.idEstadoProyecto = ctEstadosProyecto.idEstadoProyecto;
         this.nombre = ctEstadosProyecto.nombre;
         this.fechaAlta = ctEstadosProyecto.fechaAlta;
         this.idCiaUsuarioAlta = ctEstadosProyecto.idCiaUsuarioAlta;
@@ -78,17 +78,17 @@ public class CtEstadosProyecto {
         this.idCiaUsuarioBaja = ctEstadosProyecto.idCiaUsuarioBaja;
     }
 
-    public CtEstadosProyecto(Integer idEstadosProyecto, String nombre){
-        this.idEstadosProyecto = idEstadosProyecto;
+    public CtEstadosProyecto(Integer idEstadoProyecto, String nombre){
+        this.idEstadoProyecto = idEstadoProyecto;
         this.nombre = nombre;
     }
 
 
-    public Integer getIdEstadosProyecto() {
-        return idEstadosProyecto;
+    public Integer getIdEstadoProyecto() {
+        return idEstadoProyecto;
     }
-    public void setIdEstadosProyecto(Integer idEstadosProyecto) {
-        this.idEstadosProyecto = idEstadosProyecto;
+    public void setIdEstadoProyecto(Integer idEstadoProyecto) {
+        this.idEstadoProyecto = idEstadoProyecto;
     }
 
     public String getNombre() {
@@ -101,7 +101,6 @@ public class CtEstadosProyecto {
     public Date getFechaAlta() {
         return fechaAlta;
     }
-    public void setFechaAlta(Date fechaAlta) { this.fechaAlta = fechaAlta; }
 
     public Integer getIdCiaUsuarioAlta() {
         return idCiaUsuarioAlta;
@@ -113,9 +112,6 @@ public class CtEstadosProyecto {
     public Date getFechaModi() {
         return fechaModi;
     }
-    public void setFechaModi(Date fechaModi) {
-        this.fechaModi = fechaModi;
-    }
 
     public Integer getIdCiaUsuarioModi() {
         return idCiaUsuarioModi;
@@ -126,9 +122,6 @@ public class CtEstadosProyecto {
 
     public Date getFechaBaja() {
         return fechaBaja;
-    }
-    public void setFechaBaja(Date fechaBaja) {
-        this.fechaBaja = fechaBaja;
     }
 
     public Integer getIdCiaUsuarioBaja() {
@@ -143,7 +136,7 @@ public class CtEstadosProyecto {
         if (this == o) return true;
         if (!(o instanceof CtEstadosProyecto)) return false;
         CtEstadosProyecto that = (CtEstadosProyecto) o;
-        return getIdEstadosProyecto().equals(that.getIdEstadosProyecto()) &&
+        return getIdEstadoProyecto().equals(that.getIdEstadoProyecto()) &&
                 getNombre().equals(that.getNombre()) &&
                 Objects.equals(getFechaAlta(), that.getFechaAlta()) &&
                 getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
@@ -155,13 +148,13 @@ public class CtEstadosProyecto {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdEstadosProyecto(), getNombre(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(), getFechaBaja(), getIdCiaUsuarioBaja());
+        return Objects.hash(getIdEstadoProyecto(), getNombre(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(), getFechaBaja(), getIdCiaUsuarioBaja());
     }
 
     @Override
     public String toString() {
         return "CtEstadosProyecto{" +
-                "idEstadosProyecto=" + idEstadosProyecto +
+                "idEstadoProyecto=" + idEstadoProyecto +
                 ", nombre='" + nombre + '\'' +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +

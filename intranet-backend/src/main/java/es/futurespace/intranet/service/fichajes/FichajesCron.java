@@ -1,43 +1,107 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.*;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
+import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesRepository;
+import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
+import es.futurespace.intranet.utils.mail.MailSender;
+import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.env.Environment;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
 
+import javax.mail.MessagingException;
+import javax.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.definitions.MailConstants.*;
 
+//TODO sustituir etiqueta Controller por Service cuando se termine la clase
 @Controller
 public class FichajesCron {
 
 
     private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String CORRECTO = "Correcto";
-    private static final String INCONGRUENTE = "Incongruente";
-    private static final String NO_VALIDO = "No Valido";
+    private static final String USER_LOGGED = "FUTURE SPACE";
+    private static final Integer USER_UIDCIA = 0;
+    private static final String ENV_MAIL_RRHH = "mail.rrhh";
+
+ /*   @Autowired
+    private GestionSinronizacionTarjetas gestionSincronizacionTarjetas;*/
+
+    private final AcFichajesRepository acFichajesRepository;
+
+    private final AcHorasTotalesRepository acHorasTotalesRepository;
+
+    private final AcMantenimientoFichajesRepository acMantenimientoFichajesRepository;
+
+    private final EmpleadosService empleadosService;
+
+    private final EmpleadosRepository empleadosRepository;
+
+    private final GestionTarjetasRepository gestionTarjetasRepository;
+
+    private final GestionTarjetasService gestionTarjetasService;
+
+    private final Environment env;
+
+    private final ValoresRepository valoresRepository;
+
+    private final MailSender mailSender;
+
 
     @Autowired
-    private GestionSinronizacionTarjetas gestionSincronizacionTarjetas;
+    public FichajesCron(EmpleadosService empleadosService,
+                        AcHorasTotalesRepository acHorasTotalesRepository,
+                        AcFichajesRepository acFichajesRepository,
+                        EmpleadosRepository empleadosRepository,
+                        GestionTarjetasRepository gestionTarjetasRepository,
+                        GestionTarjetasService gestionTarjetasService,
+                        Environment env,
+                        ValoresRepository valoresRepository,
+                        AcMantenimientoFichajesRepository acMantenimientoFichajesRepository,
+                        @Qualifier("smtpMailSender") MailSender mailSender){
+        this.acFichajesRepository = acFichajesRepository;
+        this.acHorasTotalesRepository = acHorasTotalesRepository;
+        this.empleadosService = empleadosService;
+        this.empleadosRepository = empleadosRepository;
+        this.gestionTarjetasRepository = gestionTarjetasRepository;
+        this.gestionTarjetasService = gestionTarjetasService;
+        this.env = env;
+        this.valoresRepository = valoresRepository;
+        this.acMantenimientoFichajesRepository = acMantenimientoFichajesRepository;
+        this.mailSender = mailSender;
+    }
 
-    @Autowired
-    private AcFichajesRepository acFichajesRepository;
+    private final static Integer ESTADO_CONECTADO = 0;
+    private final static Integer ESTADO_DESCONECTADO = 1;
+    private final static Integer ESTADO_PRIMERO = -1;
 
-    @Autowired
-    private AcHorasTotalesRepository acHorasTotalesRepository;
-
-    @Autowired
-    private EmpleadosService empleadosService;
+    private final static Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
+    private final static Integer MANTENIMIENTO_FICHAJES_VOLCADO_FICHAJES = 1;
 
     private enum TipoConexionEnum {
         FICHAJE_ONLINE(0),
@@ -113,9 +177,9 @@ public class FichajesCron {
         getDatosSincronizacionBatch(OrigenRaspBerry.OFICINA_MADRID);
     }
 
-
+    //TODO Revisar método sin refactorizar
     public void getDatosSincronizacionBatch(OrigenRaspBerry origenRaspBerry) {
-        /* CODIGO MAGICAMENTE ARREGLADO ASI QUE NO SE TOCA */
+        /* CODIGO MAGICAMENTE ARREGLADO ASI QUE NO SE TOCA *//*
         log.info("Comienza la migracion de fichajes diario de {}", origenRaspBerry.getNombre());
         List<Long> peticionesDiarias = new ArrayList<>();
         // Semanas para traerse del batch, actualmente se trae la totalidad del dato que se establece en el batch
@@ -186,7 +250,7 @@ public class FichajesCron {
                     }
                     fichaje.setAcTipoFichaje(new AcTipoFichaje(puerta));
                     fichaje.setHoraFichaje(ts);
-                    fichaje.setIdCiaUsuario(idEmpleado);
+                    fichaje.setIdCiaEmpleado(idEmpleado);
                     fichaje.setTarjeta(card);
                     listaTarjetas.add(fichaje);
                 }
@@ -208,240 +272,427 @@ public class FichajesCron {
 
 
         // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
-        log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");
+        log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");*/
     }
 
-    //@Scheduled(cron = "${fichajeCalculoHorasTotal}")
-    //@Scheduled(cron = "0 25 9 * * *")
-    public void fichajesCalculoHorasTotal() {
-        log.info("[{}] Inicio de calculo de horas totales de los fichajes traidos ayer",
-                FichajesCron.class.getSimpleName());
-        Calendar cal = Calendar.getInstance();
-        cal.set(Calendar.HOUR_OF_DAY, 1);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
+    /**
+     * Métod0 que calcula las horas totales de los empleados que han fichado desde la última vez que se ejecutó este
+     * mismo métod0
+     */
+    @Scheduled(cron = "${fichajeCalculoHorasTotal}")
+    public void fichajesCalculoHorasTotal(){
+        log.info("[{}] Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
 
-        Date hoy = cal.getTime();
-        cal.add(Calendar.DAY_OF_YEAR, -1);
-        Date ayer = cal.getTime();
+        // Establezco la fecha de ejecución del CRON y la convierto a Date
+        LocalDateTime ldtHoy = LocalDate.now().atStartOfDay();
 
+        // Obtengo la fecha del último registro de cálculo de horas
+        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.findMantenimientoById(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+        Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
 
-        //First we retrieve the (distinct) ids of the employees who clocked from fechaInicio to the actual date
-        List<Integer> listaIdsCias = acFichajesRepository.getDisctinctIdsEmpleadosCia(ayer);
+        // Convierto a LocalDateTime la fecha del último registro para poder incrementar en días su valor
+        LocalDateTime ldFechaPuntero = dateUltimoRegistro.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
 
-        //Then we take the days between fechaInicio and the actual date
+        while(ldFechaPuntero.isBefore(ldtHoy)){
 
-        java.util.Date fechaEntrada = null;
-        java.util.Date fechaEntradaAnterior = null;
-        java.util.Date fechaSalidaAnterior = null;
-        java.util.Date fechaSalida = null;
-        int horasEnSegundos = 0;
-        int tipoConexionOnline;
-        int tipoConexionTarjeta;
-        boolean entrada = false;
-        String estado = null;
-        TipoConexionEnum tipoConexion;
-        boolean primeraEntrada;
-        boolean entradasSeguidas;
-        boolean entradaAux;
+            // Obtengo la lista de todos los empleados
+            List<EmEmpleados> listaEmpleados = empleadosRepository.getAllActiveEmployeesOnDateRangeLimited(java.sql.Date.
+                        valueOf(ldFechaPuntero.toLocalDate()), java.sql.Date.valueOf(ldFechaPuntero.plusDays(1).toLocalDate()));
 
+            // Paso las fechas del último registro y del día siguiente
+            saveEmpleadosXDia(ldFechaPuntero, listaEmpleados);
 
-        for (Integer idCiaEmpleado : listaIdsCias) {
-            entrada = false;
-            tipoConexionOnline = 0;
-            tipoConexionTarjeta = 0;
+            // Incremento el día del último registro y del día posterior al último registro
+            ldFechaPuntero = ldFechaPuntero.plusDays(1);
 
-            log.info("[{}] Recopilando fichajes del id {}", FichajesCron.class.getSimpleName(),
-                    idCiaEmpleado);
-            List<AcFichajes> acFichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaUsuarioOnlyOffice(ayer,
-                    hoy, idCiaEmpleado);
-            if (!acFichajesList.isEmpty()) {
-                int longitud = acFichajesList.size();
-                log.info("[{}] El id {} tiene {} fichajes a partir de la fecha {}", FichajesCron.class.getSimpleName(),
-                        idCiaEmpleado, acFichajesList.size(), ayer);
-                // Ordered by date in DESC order, implies the first acFichaje (last clock of the user) should be of clocking out
-                // Otherwise is invalid and not considered in the adding
+            // actualizar la fecha de ldPuntero con la fecha de hoy a las 00:00 que es hasta donde se han calculado las horas totales
+            Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.atZone(ZoneId.systemDefault()).toInstant());
+            acMantenimientoFichajesRepository.update(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+        }
+    }
 
-                if (acFichajesList.get(0).getAcTipoFichaje().getTipoFichaje()
-                        == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) {
+    /**
+     * Métod0 que guarda para cada empleado de la listaIdsCia el cálculo de horas totales correspondiente a la
+     * fechaPuntero
+     * @param fechaPuntero Fecha de fichajes
+     * @param listaEmpleados lista de empleados que ficharon el dia fechaPuntero
+     */
+    private void saveEmpleadosXDia(LocalDateTime fechaPuntero, List<EmEmpleados> listaEmpleados){
 
-                    for (AcFichajes acFichaje : acFichajesList) {
-                        if (acFichaje.getAcTipoProcedencia().getIdOficina()
-                                == ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia())
-                            tipoConexionOnline++;
-                        if (acFichaje.getAcTipoProcedencia().getIdOficina()
-                                == ProcedenciaEnum.MADRID.getIdProcedencia())
-                            tipoConexionTarjeta++;
+        for(EmEmpleados empleado : listaEmpleados){
+            List<AcFichajes> listaFichajes = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(
+                                                    java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
+                                                    , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
+                                                    , empleado.getIdCiaEmpleado());
 
-                    }
-                    // We determine if the connections are only online, only from card or both
-                    if (longitud == tipoConexionOnline)
-                        tipoConexion = TipoConexionEnum.FICHAJE_ONLINE;
-                    else if (longitud == tipoConexionTarjeta)
-                        tipoConexion = TipoConexionEnum.TARJETA;
-                    else
-                        tipoConexion = TipoConexionEnum.DOBLE;
+            AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
+            horasTotales.setFechaJornada(java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant()));
+            horasTotales.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
-                    switch (tipoConexion) {
-                        case FICHAJE_ONLINE:
-                            if (acFichajesList.get(0).getAcTipoFichaje().getTipoFichaje()
-                                    == TipoFichajesEnum.CONEXION.getIdTipoFichaje())
-                                entrada = true;
-                            for (AcFichajes acFichaje : acFichajesList) {
-                                //We loop through the clocks of the user
-                                int tipoFichaje = acFichaje.getAcTipoFichaje().getTipoFichaje();
-
-                                if (tipoFichaje == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
-                                        && entrada) { //We store the clock out
-                                    fechaEntrada = acFichaje.getHoraFichaje();
-                                    entrada = false;
-                                }
-
-                                if (tipoFichaje == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
-                                        && !entrada) { //We store the clock in
-                                    fechaSalida = acFichaje.getHoraFichaje();
-                                    entrada = true;
-                                }
-
-                                //We first check the hours arent null (invalid connections)
-                                if (fechaSalida != null && fechaEntrada != null) {
-                                    horasEnSegundos = horasEnSegundos + (int) (fechaSalida.getTime() - fechaEntrada.getTime());
-                                    entrada = false;
-                                }
-                            }
-                            if (horasEnSegundos > 0)
-                                estado = CORRECTO;
-                            break;
-
-                        case TARJETA:
-                            if (acFichajesList.size() % 2 == 0)
-                                estado = CORRECTO;
-                            else
-                                estado = INCONGRUENTE;
-                            primeraEntrada = false;
-                            entradasSeguidas = false;
-                            for (AcFichajes acFichaje : acFichajesList) {
-                                if (acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
-                                        && !primeraEntrada)
-                                    primeraEntrada = true;
-                                else if (acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
-                                        && primeraEntrada)
-                                    primeraEntrada = false;
-                                else if (acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
-                                        && primeraEntrada)
-                                    entradasSeguidas = true;
-                            }
-                            if (entradasSeguidas)
-                                estado = INCONGRUENTE;
-                            // We loop over the same list but in ASC order
-                            for (int j = acFichajesList.size() - 1; j >= 0; j--) {
-                                if (acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                                    fechaEntrada = acFichajesList.get(j).getHoraFichaje();
-                                    entrada = true;
-                                }
-                                if (acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
-                                        && entrada) {
-                                    horasEnSegundos = horasEnSegundos + (int) (acFichajesList.get(j).getHoraFichaje()
-                                            .getTime() - fechaEntrada.getTime());
-                                    entrada = false;
-                                }
-                            }
-                            break;
-                        case DOBLE:
-                            if (longitud % 2 == 0) {
-                                //Loop through the clocks in inverted order
-                                for (int j = acFichajesList.size() - 1; j >= 0; j--) {
-                                    if (acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
-                                            && !entrada) {
-                                        fechaEntrada = acFichajesList.get(j).getHoraFichaje();
-                                        entrada = true;
-                                    }
-                                    if (acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
-                                            && entrada) {
-                                        horasEnSegundos = horasEnSegundos + (int) (acFichajesList.get(j).getHoraFichaje()
-                                                .getTime() - fechaEntrada.getTime());
-                                        entrada = false;
-                                    }
-                                }
-                                if (horasEnSegundos > 0)
-                                    estado = CORRECTO;
-                            } else {
-                                estado = INCONGRUENTE;
-                                entradasSeguidas = false;
-                                entradaAux = false;
-                                for (AcFichajes acFichaje : acFichajesList) {
-                                    if (acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
-                                            && !entradaAux)
-                                        entradaAux = true;
-                                    else if (acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
-                                            && entradaAux)
-                                        entradaAux = false;
-                                    else
-                                        entradasSeguidas = true;
-                                }
-
-                                if (entradasSeguidas) {
-                                    //If there is still clockings for that day we keep the calc
-                                    for (AcFichajes acFichaje : acFichajesList) {
-                                        if (acFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                                            if (fechaEntradaAnterior == null)
-                                                fechaEntradaAnterior = acFichaje.getHoraFichaje();
-                                            fechaEntrada = acFichaje.getHoraFichaje();
-                                            if (fechaEntrada.getTime() >= fechaEntradaAnterior.getTime())
-                                                fechaEntradaAnterior = fechaEntrada;
-                                        } else {
-                                            if (fechaSalidaAnterior == null)
-                                                fechaSalidaAnterior = acFichaje.getHoraFichaje();
-                                            fechaSalida = acFichaje.getHoraFichaje();
-                                            if (fechaSalida.getTime() >= fechaSalidaAnterior.getTime())
-                                                fechaSalidaAnterior = fechaSalida;
-                                        }
-                                    }
-                                } else {
-                                    for (int j = acFichajesList.size() - 1; j >= 0; j--) {
-                                        if (acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()
-                                                && !entrada) {
-                                            fechaEntrada = acFichajesList.get(j).getHoraFichaje();
-                                            entrada = true;
-                                        }
-                                        if (acFichajesList.get(j).getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()
-                                                && entrada) {
-                                            horasEnSegundos = horasEnSegundos + (int) (acFichajesList.get(j).getHoraFichaje()
-                                                    .getTime() - fechaEntrada.getTime());
-                                            entrada = false;
-                                        }
-                                    }
-                                }
-                            }
-                            break;
-                        default:
-                            errorLog.info("[{}] Tipo de Fichaje null", FichajesCron.class.getSimpleName());
-                    }
-
-                    // Now we put the hours calculated into the tables
-                    horasEnSegundos = horasEnSegundos / 1000;
-                    AcFichajesHorasTotales horasTotales = new AcFichajesHorasTotales();
-                    horasTotales.setAcFichajesHorasTotalesPK(
-                            new AcFichajesHorasTotalesPK(idCiaEmpleado, ayer)
-                    );
-                    horasTotales.setTiempoTotal(horasEnSegundos);
-                    horasTotales.setEstado(estado);
-                    acHorasTotalesRepository.save(horasTotales);
-                    horasEnSegundos = 0;
-                    log.info("[{}] Horas totales {} del dia {} guardadas", FichajesCron.class.getSimpleName(), horasTotales.getTiempoTotal(),
-                            ayer);
+            if(listaFichajes.isEmpty()){
+                if (ultimoFichajeDiaAnterior(fechaPuntero, empleado.getIdCiaEmpleado()).getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)){
+                    horasTotales.setEstado("Incongruente");
+                    horasTotales.setTiempoTotal(86399); // 23:59:59
                 } else {
-                    estado = NO_VALIDO;
-                    AcFichajesHorasTotales horaTotalAux =
-                            new AcFichajesHorasTotales();
-                    horaTotalAux.setAcFichajesHorasTotalesPK(new AcFichajesHorasTotalesPK(idCiaEmpleado, ayer));
-                    horaTotalAux.setEstado(estado);
-                    horaTotalAux.setTiempoTotal(horasEnSegundos);
-                    acHorasTotalesRepository.save(horaTotalAux);
+                    horasTotales.setEstado("Válido");
+                    horasTotales.setTiempoTotal(0); // 23:59:59
+                }
+            } else {
+                Pair<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
+                horasTotales.setEstado(estadoHoras.getKey());
+                horasTotales.setTiempoTotal(estadoHoras.getValue());
+            }
+
+
+            acHorasTotalesRepository.save(horasTotales);
+        }
+    }
+
+    /**
+     * Métod0 que realiza el cálculo de horas trabajadas a partir de una lista con los fichajes realizados por un
+     * empleado en un día
+     * @param listaFichajesEmpleado lista de objetos tipo AcFichajes con los fichajes realizados por un empleado en un día
+     * @return nùmero de horas totales trabajadas
+     */
+    private Pair<String, Integer> calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado){
+        Pair <String, Integer> result;
+        Integer tipoFichaje = ESTADO_PRIMERO;
+        String estado = "";
+        Integer procedenciaFichaje = ESTADO_PRIMERO;
+        long inicioJornada = 0;
+        long finJornada = 0;
+        long tiempoTrabajado = 0;
+
+        for(AcFichajes fichaje : listaFichajesEmpleado){
+
+            if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
+                inicioJornada = fichaje.getHoraFichaje().getTime();
+                tipoFichaje = ESTADO_CONECTADO;
+                procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdOficina();
+            } else {
+                if (inicioJornada == 0) {
+                    inicioJornada = java.util.Date.from(fichaje.getHoraFichaje().toInstant().atZone(ZoneId.systemDefault()).
+                            toLocalDate().atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()).getTime();
+                    finJornada = fichaje.getHoraFichaje().getTime();
+                    tiempoTrabajado += (finJornada - inicioJornada);
+                    tipoFichaje = ESTADO_DESCONECTADO;
+                    procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdOficina();
+                } else {
+                    if (fichaje.getAcTipoProcedencia().getIdOficina().equals(procedenciaFichaje)){
+                        if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(tipoFichaje)){
+                            tiempoTrabajado += fichaje.getHoraFichaje().getTime() - finJornada;
+                            finJornada = fichaje.getHoraFichaje().getTime();
+                        } else {
+                            finJornada = fichaje.getHoraFichaje().getTime();
+                            tiempoTrabajado += (finJornada - inicioJornada);
+                            tipoFichaje = ESTADO_DESCONECTADO;
+                        }
+
+                    } else {
+                        estado = "No válido";
+                    }
                 }
             }
         }
-        log.info("[{}] Calculo de las horas totales finalizado", FichajesCron.class.getSimpleName());
+        if (estado.equals("")){
+            estado = "Válido";
+        }
+        // si el al finalizar, el estado se mantiene en conectado quiere decir que el empleado ha finalizado su jornada
+        // conectado por lo que se debe contar el tiempo desde que se conectó hasta que acaba el día a las 00:00:00 del
+        // día siguiente
+        if(tipoFichaje.equals(ESTADO_CONECTADO)){
+            long fin = java.util.Date.from(new Date(inicioJornada).toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+                    .plusDays(1).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()).getTime();
+            tiempoTrabajado += (fin - inicioJornada);
+        }
+
+        result = new Pair<>(estado, (int) tiempoTrabajado/1000);
+        return result;
+    }
+
+    private AcFichajes ultimoFichajeDiaAnterior(LocalDateTime fechaPuntero, Integer idCiaEmpleado) {
+        AcFichajes result;
+        List<AcFichajes> fichajesList;
+        int contadorDias = 0;
+        do{
+            fechaPuntero = fechaPuntero.minusDays(1);
+            fichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(
+                    java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
+                    , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
+                    , idCiaEmpleado);
+            contadorDias++;
+        } while (fichajesList.isEmpty() && contadorDias < 3);
+
+        if(contadorDias >= 3){
+            result = new AcFichajes(-1, idCiaEmpleado, null, null, null, new AcTipoFichaje(ESTADO_DESCONECTADO, null));
+        } else {
+            result = fichajesList.get(fichajesList.size() - 1);
+        }
+
+        return result;
+    }
+
+    //////////////////////////////////////Crons gestion de tarjetas////////////////////////////////////////////////////
+    /**
+     * Cron para eliminar las tarjetas temporales que han caducado (Tomando como referencia el CURRENT_TIMESTAMP).
+     * Si la tarjeta temporal es de un empleado que sigue dado de alta y tiene una tarjeta permanente asignada, se
+     * sustituye la tarjeta temporal por su tarjeta permanente
+     */
+    @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasTemporales}")
+    public void deleteExpiredTemporalCards(){
+        log.info("Started cron for delete expired temporal cards");
+        try{
+            gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+        }
+    }
+
+    /**
+     * Cron para eliminar de las rasp las tarjetas de los empleados que han sido dados de baja
+     */
+    @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasEmpleadosBaja}")
+    public void deleteDischargedEmployeeCards(){
+        log.info("Started cron for delete discharged employees cards");
+        try{
+            gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED,USER_UIDCIA);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+        }
+    }
+
+    /**
+     * Cron para comprobar que las tarjetas registradas en la tabla AC_TARJETAS tienen el mismo código que las tarjetas
+     * almacenadas en las raspberrys
+     */
+    @Scheduled(cron = "${fichajes.gestionTarjetas.comprobacionTarjetasCoincidenV3yRasp}")
+    public void checkRegisteredCards(){
+        log.info("Started cron for check that the cards are correctly registered in the rapsberrys");
+        try{
+            gestionTarjetasService.checkRegisteredCards(USER_LOGGED,USER_UIDCIA);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+        }
+    }
+
+    ////////////////////////////////////////Crons gestion de fichajes///////////////////////////////////////////////////
+    @Scheduled(cron = "${fichajes.volcadoDeFichajes}")
+    public void getAccessLogsFromRaspberries(){
+        log.info("Started cron for get access logs registered in the raspberries");
+        try{
+            gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_UIDCIA,USER_LOGGED);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+        }
+    }
+
+    @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
+    public void checkConnectionTimeOfEmployees(){
+        log.info("Started cron to check employee login time");
+
+        List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
+        AcFichajes lastFichajeOficina;
+        AcFichajes lastFichajeOnline;
+        AcFichajes firstFichajeOnlinePeriod;
+        Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
+
+        try{
+            for (EmEmpleados empleado : listEmpleadosActivos){
+                lastFichajeOficina = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                        empleado.getIdCiaEmpleado(),empleado.getIdOficina());
+                lastFichajeOnline = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                        empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+
+                //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
+                if (lastFichajeOficina != null && (lastFichajeOficina.getAcTipoFichaje().getTipoFichaje() ==
+                        TipoFichajesEnum.CONEXION.getIdTipoFichaje())){
+                    this.checkConnectionTime(lastFichajeOficina,empleado);
+                }
+
+                //Si existe un fichaje online se envía a la función que comprueba el fichaje
+                if ((lastFichajeOnline != null) &&
+                        (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje() ||
+                        lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()))
+                {
+                    firstFichajeOnlinePeriod = acFichajesRepository.getFirstFichajeOfPeriod(empleado.getIdCiaEmpleado(),
+                            ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+                    if (firstFichajeOnlinePeriod!=null){
+                        this.checkConnectionTime(firstFichajeOnlinePeriod,empleado);
+                    }else {
+                        this.checkConnectionTime(lastFichajeOnline,empleado);
+                    }
+                }
+            }
+            acMantenimientoFichajesRepository.update(currentTimestamp,2);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE,USER_LOGGED,e.getClass().getSimpleName(),
+                    e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE,USER_LOGGED, Utilities.printStackTrace(e));
+        }
+
+        log.info("Finished cron to check employee login time");
+    }
+
+    public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) {
+        ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
+
+        Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
+        Date lastCheckTimestamp = acMantenimientoFichajesRepository.findMantenimientoById(2).getFechaRegistro();
+        ZonedDateTime currentDateTime = ZonedDateTime.ofInstant(currentTimestamp.toInstant(), currentZoneId);
+        ZonedDateTime lastFichajeDateTime;
+        AcFichajes cutOfSign;
+        AcTipoFichaje tipoFichajeForcedDisconnect = new AcTipoFichaje();
+        tipoFichajeForcedDisconnect.setTipoFichaje(3);
+        ZonedDateTime calculoAproximadoHoraCorteFichaje;
+
+        String mailBody;
+        String mailSubject;
+        String emailManager = "";
+
+        int n;
+
+        int differenceOfCronChecksInSeconds = (int) ((currentTimestamp.getTime() - lastCheckTimestamp.getTime()) /1000 );
+
+        int notificationThreshold = valoresRepository.findCtValoresValueById(
+                ValoresEnum.UMBRAL_NOTIFICACION_CONEXION_PROLONGADA.getId());
+        int notificationPeriod = valoresRepository.findCtValoresValueById(
+                ValoresEnum.PERIODO_NOTIFICACION_CONEXION_PROLONGADA.getId());
+        int cutOfConnectionThreshold = valoresRepository.findCtValoresValueById(
+                ValoresEnum.UMBRAL_CORTE_CONEXION.getId());
+
+        lastFichajeDateTime = ZonedDateTime.ofInstant(fichaje.getHoraFichaje().toInstant(),
+                currentZoneId);
+        if (empleado.getManager()!=null){
+            emailManager = empleado.getManager().getEmail();
+        }
+
+        //Se calcula la hora aproximada de corte de fichaje y se pone el contador de minutos y segundos a 0 restando el
+        //valor actual
+        calculoAproximadoHoraCorteFichaje = lastFichajeDateTime.plusHours((long)cutOfConnectionThreshold+1);
+        calculoAproximadoHoraCorteFichaje =  calculoAproximadoHoraCorteFichaje.minusMinutes(
+                calculoAproximadoHoraCorteFichaje.getMinute());
+        calculoAproximadoHoraCorteFichaje = calculoAproximadoHoraCorteFichaje.minusSeconds(
+                calculoAproximadoHoraCorteFichaje.getSecond());
+
+        //Diferencia de tiempo en horas entre la la hora del fichaje y la hora actual
+        float differenceBetweenCheckAndCurrentTimestamp =
+                (float)ChronoUnit.SECONDS.between(lastFichajeDateTime,currentDateTime)/(3600);
+
+
+        //Se comprueba si la diferencia entre la hora de fichaje y la hora actual supera el umbral de corte
+        if (differenceBetweenCheckAndCurrentTimestamp >= cutOfConnectionThreshold) {
+            //No se indica la tarjeta por que es un fichaje que registra la maquina de forma forzosa
+            cutOfSign = new AcFichajes();
+            cutOfSign.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            cutOfSign.setHoraFichaje(currentTimestamp);
+            cutOfSign.setAcTipoProcedencia(fichaje.getAcTipoProcedencia());
+            cutOfSign.setAcTipoFichaje(tipoFichajeForcedDisconnect);
+
+            if (fichaje.getAcTipoProcedencia().getIdOficina()==0){
+                log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+
+                mailBody = String.format(CUT_OF_ONLINE_NOTIFICATION_BODY,
+                        cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(
+                                DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+
+                this.sendSignNotificationEmail(empleado.getEmail(),CUT_OF_ONLINE_NOTIFICATION_SUBJECT,mailBody);
+
+                //Al manager se le envía un correo distinto
+                mailSubject = String.format(CUT_OF_ONLINE_NOTIFICATION_TO_MANAGER_SUBJECT, empleado.getNombre() + " "
+                        +empleado.getPrimerApellido() + " " +empleado.getSegundoApellido());
+                mailBody = String.format(CUT_OF_ONLINE_NOTIFICATION_TO_MANAGER_BODY,
+                        empleado.getNombre() + " " +empleado.getPrimerApellido() + " " +empleado.getSegundoApellido(),
+                        empleado.getIdCiaEmpleado(), cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(
+                                DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+
+                this.sendSignNotificationEmail(emailManager, mailSubject,mailBody);
+
+            }else{
+                log.info(CUT_OF_NOTIFICATION_OFFICE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+            }
+            acFichajesRepository.save(cutOfSign);
+        }
+        //Si no es momento todavía de cortar la conexión se comprueba si hay que enviar la notificación
+        //Se comprueba si la diferencia de tiempos no supera el umbral de notificación mas el periodo de ejecución del
+        //cron para saber si esta es la primera notificación que se debe mandar
+        else if ((differenceBetweenCheckAndCurrentTimestamp >= notificationThreshold)&&
+                (differenceBetweenCheckAndCurrentTimestamp < notificationThreshold +
+                        ((float)differenceOfCronChecksInSeconds/3600))) {
+
+            if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
+                log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+
+                mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_BODY,
+                        notificationThreshold, calculoAproximadoHoraCorteFichaje
+                                .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+                this.sendSignNotificationEmail(empleado.getEmail(), OVERTIME_ONLINE_NOTIFICATION_SUBJECT, mailBody);
+
+            } else {
+                log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN,
+                        USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+            }
+        }
+        else {
+            //Si no es la primera notificación se comprueba si toca enviarla
+            //Para decidir si toca enviar o no notificación se comprueba que se cumpla la siguiente
+            //condición:
+            //notificationThreshold + (n*notificationPeriod) <= differenceBetweenCheckAndCurrentTimestamp < notificationThreshold + (n*notificationPeriod) + (differenceOfCronChecksInSeconds/3600)
+            //siendo n=1,2,3,... hasta que differenceBetweenCheckAndCurrentTimestamp supere el limite de corte de fichaje.
+            //Esta condición solo funciona bien si notificationPeriod >= differenceOfCronChecksInSeconds,
+            //siendo differenceOfCronChecksInSeconds el periodo de ejecución del cron que actualmente es de 1h
+            n = 1;
+            while (true) {
+                if ((notificationThreshold +(n*notificationPeriod) <= differenceBetweenCheckAndCurrentTimestamp)&&
+                        (differenceBetweenCheckAndCurrentTimestamp <
+                                notificationThreshold +(n*notificationPeriod)+((float)differenceOfCronChecksInSeconds/3600))) {
+                    if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
+                        log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND,
+                                USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                        mailBody = String.format(OVERTIME_ONLINE_NOTIFICATION_RESEND_BODY,
+                                notificationThreshold, calculoAproximadoHoraCorteFichaje
+                                        .format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
+                        this.sendSignNotificationEmail(empleado.getEmail(),OVERTIME_ONLINE_NOTIFICATION_RESEND_SUBJECT,
+                                mailBody);
+                    } else {
+                        log.info(OVERTIME_NOTIFICATION_OFFICE_SIGN_RESEND,
+                                USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
+                    }
+                }
+                if ((notificationThreshold + (n * notificationPeriod)) > cutOfConnectionThreshold) {
+                    break;
+                } else {
+                    n++;
+                }
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * Método para enviar los correos de avisos relativos al cron de fichajes
+     * @param emailEmpleado email del empleado que hay como destinatario
+     * @param subject asunto del correo
+     * @param body cuerpo del correo
+     */
+    private void sendSignNotificationEmail(String emailEmpleado, String subject, String body){
+        try {
+            mailSender.send(emailEmpleado, "",
+                    subject, body);
+
+        } catch (MessagingException messagingException) {
+            log.error(ERROR_SENDING_EMAIL, USER_LOGGED, emailEmpleado);
+            log.error(LOG_ERROR_RESPONSE, USER_LOGGED,messagingException.getClass().getSimpleName(),
+                    messagingException.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED,Utilities.printStackTrace(messagingException));
+        }
     }
 }
+
+

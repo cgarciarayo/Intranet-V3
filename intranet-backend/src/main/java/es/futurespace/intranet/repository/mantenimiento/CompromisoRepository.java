@@ -14,8 +14,8 @@ import java.util.List;
 @Transactional
 public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integer> {
 
-	@Query(value = "SELECT p FROM CtCompromisos p" +
-			" WHERE (p.fechaBaja is null OR p.fechaBaja > NOW()) ORDER BY p.nombre ASC")
+
+	@Query(value = "SELECT p FROM CtCompromisos p where p.fechaBaja is null OR p.fechaBaja > NOW() ORDER BY p.nombre ASC")
 	List<CtCompromisos> searchActives();
 
 	@Modifying

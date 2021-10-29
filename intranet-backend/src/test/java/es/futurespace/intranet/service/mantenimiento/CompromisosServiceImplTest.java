@@ -19,6 +19,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Date;
 import java.util.Optional;
@@ -46,6 +47,10 @@ public class CompromisosServiceImplTest {
         MockitoAnnotations.initMocks(this);
         PowerMockito.mockStatic(CompromisosOnStartupCache.class);
         PowerMockito.mockStatic(SecurityUtils.class);
+
+        ReflectionTestUtils.setField(compromisosService,
+                "compromisoRepository",
+                compromisoRepository);
     }
 
     //Create

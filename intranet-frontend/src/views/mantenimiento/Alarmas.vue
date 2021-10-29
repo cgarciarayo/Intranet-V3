@@ -29,8 +29,7 @@
               <v-btn
                   right
                   hide-details
-                  color="#026fc1"
-                  class="white--text"
+                  color="primary"
                   v-bind="attrs"
                   @click="editedIndex = -1;plantillaEvent = ''; plantillaPeriodic = ''; clearValidations(); dialogAdd = true; "
               >{{ $t('bAdd') }}
@@ -74,7 +73,8 @@
                   <v-card-title>
                     <span class="headline">{{ $t('tNewPeriodicAlarm') }}</span></v-card-title>
                   <v-card-text>
-                    <v-container>
+                    <v-layout style="height: 60vh" class="mx-3"> <!--vh is equivalent to %-->
+                      <v-container class="mx-3">
                       <v-row justify="space-between">
                         <!-- Cuadro de texto de nombre-->
                         <!-- En caso de que sea periodica-->
@@ -269,6 +269,7 @@
                         </v-col>
                       </v-row>
                     </v-container>
+                    </v-layout>
                   </v-card-text>
                   <v-card-actions
                       style="padding-bottom: 25px; padding-right: 28px;">
@@ -279,7 +280,8 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click=" editedAlarm.plantilla = plantillaPeriodic; editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="primary" @click=" editedAlarm.plantilla = plantillaPeriodic; editedAlarm.tipoAlarma = true; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -370,7 +372,8 @@
                         >
                           {{ $t('bCancel') }}
                         </v-btn>
-                        <v-btn color="#026fc1" @click="editedAlarm.plantilla = plantillaEvent; editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                        <v-btn color="primary" @click="editedAlarm.plantilla = plantillaEvent; editedAlarm.tipoAlarma = false; saveItemConfirm();">{{ $t('bSave') }}</v-btn>
+                        <v-spacer></v-spacer>
                       </v-card-actions>
                     </v-card>
                   </v-form>
@@ -385,7 +388,8 @@
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
                   <v-card-text>
-                    <v-container>
+                    <v-layout style="height: 70vh" class="mx-3"> <!--vh is equivalent to %-->
+                      <v-container class="mx-3">
                       <v-row justify="space-between">
                         <!-- Cuadro de texto de nombre -->
                         <v-col
@@ -453,6 +457,7 @@
                         </v-col>
                       </v-row>
                     </v-container>
+                    </v-layout>
                   </v-card-text>
                   <v-card-actions
                       style="padding-bottom: 25px; padding-right: 28px;">
@@ -464,7 +469,8 @@
                     >
                       {{ $t('bCancel') }}
                     </v-btn>
-                    <v-btn color="#026fc1" @click="editedAlarm.plantilla = plantillaEventEdit; editItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-btn color="primary" @click="editedAlarm.plantilla = plantillaEventEdit; editItemConfirm();">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -476,7 +482,8 @@
                   <v-card-title>
                     <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
                   <v-card-text>
-                    <v-container>
+                    <v-layout style="height: 70vh" class="mx-3"> <!--vh is equivalent to %-->
+                      <v-container class="mx-3">
                       <v-row justify="space-between">
                         <!-- Cuadro de texto de nombre-->
                         <!-- En caso de que sea periodica-->
@@ -671,6 +678,7 @@
                         </v-col>
                       </v-row>
                     </v-container>
+                    </v-layout>
                   </v-card-text>
                   <v-card-actions
                       style="padding-bottom: 25px; padding-right: 28px;">
@@ -682,9 +690,10 @@
                       dirtyTextField = false"
                     >
                       {{ $t('bCancel') }}</v-btn>
-                    <v-btn color="#026fc1" class="white--text" @click="
+                    <v-btn color="primary" class="white--text" @click="
                     editedAlarm.plantilla = plantillaPeriodicEdit
                     editItemConfirm()">{{ $t('bSave') }}</v-btn>
+                    <v-spacer></v-spacer>
                   </v-card-actions>
                 </v-card>
               </v-form>
@@ -778,6 +787,7 @@ import 'quill/dist/quill.bubble.css'
 import { alarmaService } from '@/services/mantenimiento/alarma.service.js'
 import validations from '@/mixins/validations'
 import { quillEditor } from 'vue-quill-editor'
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 
 export default {
@@ -864,8 +874,8 @@ export default {
         { text: this.$t('lAlarmType'), value: 'tipoAlarma', sortable: false, width: '10%' },
         { text: this.$t('lPeriodicity'), value: 'periodicidad', width: '10%' },
         { text: this.$t('lNotificationType'), value: 'tipoNotificacion', width: '12%' },
-        { text: this.$t('lState'), value: 'estado', align: 'center', width: '10%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lState'), value: 'estado', align: 'center', width: '15%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
       ],
       defaultAlarm: {
         idAlarma: -1,
@@ -945,20 +955,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -988,11 +986,11 @@ export default {
           .then((response) => {
             //console.log(response)
             this.getAlarms(this.filterActive)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
 
     },
@@ -1059,8 +1057,8 @@ export default {
             //console.log(this.elements)
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -1072,11 +1070,11 @@ export default {
           .then((response) => {
             //console.log(response)
             this.getAlarms(this.filterActive)
-            this.showSuccessMessage(this.$t('lDeactivateAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     /**
@@ -1089,22 +1087,22 @@ export default {
             .then((response) => {
               //console.log(response)
               this.getAlarms(this.filterActive)
-              this.showSuccessMessage(this.$t('lRegisterAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             })
             .catch((error) => {
-              console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       } else {
         alarmaService.updateAlarma(this.editedAlarm)
             .then((response) => {
               //(response)
               this.getAlarms(this.filterActive)
-              this.showSuccessMessage(this.$t('lEditAlert'))
+              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
             })
             .catch((error) => {
-             console.log(error)
-              this.showErrorMessage()
+              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }
       this.close()
@@ -1144,27 +1142,6 @@ export default {
     toggleFilterCheckbox () {
       this.getAlarms(this.filterActive)
     },
-
-    /**
-     * Metodo que muestra una alerta de error
-     */
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    /**
-     * Metodo que muestra una alerta de exito
-     */
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {
@@ -1190,9 +1167,14 @@ export default {
   padding-top: 12px;
 }
 
+.mx-3{
+  overflow-x: hidden;
+}
+
 @media  only screen and (min-width: 580px) and (max-width: 1527px) {
   .switch-estado{
     display: none;
   }
 }
 </style>
+

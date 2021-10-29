@@ -21,12 +21,12 @@ public enum ErroresEnum {
     UNAUTHORIZED_ROL("1003", "Unauthorized rol"),
     NAME_NULL("1004", "null name"),
     SURNAME_NULL("1005", "null surname"),
-    MAX_LENGTH_FIELD_EXCEEDED("1005", "Maximum length exceeded"),
-    INVALID_EMPLOYEE_CODE("1006", "Employee code not valid"),
-    EMAIL_NULL("1007","null email"),
-    EMAIL_ALREADY_EXISTS("1008","email already exists"),
-    INVALID_NAME("1009","invalid name"),
-    NULL_ID("1010","Id is null"),
+    MAX_LENGTH_FIELD_EXCEEDED("1006", "Maximum length exceeded"),
+    INVALID_EMPLOYEE_CODE("1007", "Employee code not valid"),
+    EMAIL_NULL("1008","null email"),
+    EMAIL_ALREADY_EXISTS("1009","email already exists"),
+    INVALID_NAME("1010","invalid name"),
+    NULL_ID("1011","Id is null"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
@@ -42,12 +42,13 @@ public enum ErroresEnum {
     INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
 
     //Modulo Vacaciones (1200 - 1299)
-    RANGE_PERIOT_NULL("1200","Vacations period requeried is null or empty"),
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
-    VACATION_DAYS_DATES_MISMATCH("1203", "The difference between resquested vacation dates and used vacation days does not match"),
+    VACATION_DAYS_DATES_MISMATCH("1203", "The difference between requested vacation dates and used vacation days does not match"),
     NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
     INVALID_VACATION_STATE("1205","The vacation state is invalid or do not exist"),
     NOT_A_WORKDAY("1206", "All the vacation days requested must be workdays"),
+    ALREADY_REQUESTED_DATE("1206", "Date requested is already in a vacation request"),
+    VACATION_CALENDAR_NOT_FOUND("1206", "Vacation calendar associated not found"),
 
     //Modulo Proyectos (1300 - 1399)
     INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
@@ -79,8 +80,7 @@ public enum ErroresEnum {
     PROJECT_RESPONSABLE_CM_NULL("1326", "Null Marketing responsable"),
     PROJECT_RESPONSABLE_PR_NULL("1327", "Null Technical responsable"),
     FINAL_DATE_NULL("1328","Final date null"),
-    INVALID_GARANTEE_DATE("1329","Garante date before initial date"),
-    INVALID_INITIAL_DATE("1330","Initial date after final date"),
+    INVALID_INITIAL_DATE("1329","Initial date after final date"),
     INVALID_FINAL_DATE("1330","Garantee date after final date"),
     ACTUAL_STATE_NULL("1331","Actual project state null"),
     PROJECT_DELIVERY("1332","Proyect with 'acuerdo' state can not have delivery"),
@@ -92,28 +92,14 @@ public enum ErroresEnum {
     PROJECT_FATHER_GARANTEE_DATE_SMALLER("1338","Project father garantee date must be before to the project sons garantee dates"),
     PROJECT_FATHER_FINAL_DATE_SMALLER("1339","Project father final date must be before to the project sons garantee dates"),
     PROJECT_FATHER_INITIAL_DATE_SMALLER("1340","Project father initial date must be before to the project sons garantee dates"),
-
-
-    InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
-    NotOfferAssociatedInLostStatud("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
-    SendingMailError("1305","Se ha producido un error al enviar un correo"),
-    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
-    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
-    RentAvanceGrade("1308","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto." +
-            "La suma del Grado de Avance debe ser del 100%."),
-    RentTotalProyectoAndDistribucionIngresosValidation("1309","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. " +
-            "El TOTAL PROYECTO de la distribución de ingresos inicial siempre tiene que ser igual al valor de la oferta"),
-    RentMinimoObjetivoValidation("1310","El valor de la Rentabilidad Mínima Objetivo no es válido"),
-    RentMinimoObjetivoValorOfertaValidation("1311","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad mínima objetivo, el valor Oferta y la rentabilidad inicial son campos obligatorios."),
-    RentRInicialMayorRMinimaValidation("1312","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial debe ser mayor a la rentabilidad mínima objetivo."),
-    RentRInicialNoNegativeValidation("1313","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial no puede ser negativa."),
-    RentValorOfertaNoNegativeValidation("1314","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta no puede ser negativo."),
-    RentValorOfertaPadreValidation("1315","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto Padre no puede ser nulo"),
-    RentValorOfertaHijoValorOfertaPadreValidation("1316","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto hijo no puede superar el Valor oferta del padre"),
-    RenStatusProjectEstadosRentValidation("1317","Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA "),
-    RenEjecucionDataValidation("1318","Error al guardar los datos de Ejecución."),
-    projecChangeRTValidation("1348","No se puede guardar el proyecto con cambios de Responsable " +
-            "Técnico o Fecha Fin hasta que se validen las vacaciones de sus empleados"),
+    PROJECT_ID_IS_NULL("1341","The project cannot be found if an id is not specified"),
+    PROJECT_DTO_IS_NULL("1342","The project DTO is null"),
+    PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS("1343","Project not found and can not get its validators"),
+    PROJECT_VALIDATOR_IS_DISCHARGED("1344","One validator assigned to this project has been discharged an can not be assigned as validator"),
+    PROJECT_RT_IS_DISCHARGED("1345","Employee assigned as RT to this project has been discharged an can not be assigned as RT"),
+    PROJECT_RC_IS_DISCHARGED("1346","Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
+    PROJECT_VALIDATOR_HAS_NO_ROLE("1347","One validator assigned to this project has no validator role"),
+    PROJECT_RT_HAS_NO_ROLE("1348","Employee assigned as RT to this project has no project leader role"),
     PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349","Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
@@ -126,10 +112,32 @@ public enum ErroresEnum {
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354","Se ha encontrado un error durante el guardado del pedido"),
-    projecOfertaLoggedUserError("1355","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
-            " perteneciente al proyecto. Error Empleado logeado"),
-    projecOfertaGeneralError("1356","Se ha encontrado un error durante el guardado de las ofertas"),
-    projecValidadoresGeneralError("1357","Se ha encontrado un error durante Guardar o modificar los valdadores"),
+    PROJECT_WORKTEAM_IS_DISCHARGED("1358","One workteam assigned to this project has been discharged an can not be assigned as workteam"),
+    PROJECT_ALREADY_EXISTS("1359","Project already exists"),
+    INVALID_INITIAL_DATENOW("1360","Initial date cannot be earlier than the current date"),
+    INVALID_END_DATE("1361","End date cannot be earlier than the start date"),
+    INVALID_END_DATENOW("1362","End date cannot be earlier than the current date"),
+    PROJECT_RC_HAS_NO_ROLE("1363","Employee assigned as RC to this project has no RC role"),
+    PROJECT_VALIDATOR_LIST_IS_NULL("1364","Validators list is null, and can not be null"),
+    PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS("1365","Project has not any validators an no RT is assigned"),
+    PROJECT_RC_IS_NULL("1366","RC of project is null"),
+    PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367","Unexpected error when getting list"),
+
+    SendingMailError("1305","Se ha producido un error al enviar un correo"),
+    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
+    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
+    RentAvanceGrade("1308","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto." +
+            "La suma del Grado de Avance debe ser del 100%."),
+    RentMinimoObjetivoValidation("1310","El valor de la Rentabilidad Mínima Objetivo no es válido"),
+    RentMinimoObjetivoValorOfertaValidation("1311","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad mínima objetivo, el valor Oferta y la rentabilidad inicial son campos obligatorios."),
+    RentRInicialMayorRMinimaValidation("1312","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial debe ser mayor a la rentabilidad mínima objetivo."),
+    RentRInicialNoNegativeValidation("1313","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial no puede ser negativa."),
+    RentValorOfertaNoNegativeValidation("1314","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta no puede ser negativo."),
+    RentValorOfertaPadreValidation("1315","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto Padre no puede ser nulo"),
+    RentValorOfertaHijoValorOfertaPadreValidation("1316","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto hijo no puede superar el Valor oferta del padre"),
+    RenStatusProjectEstadosRentValidation("1317","Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA "),
+    RenEjecucionDataValidation("1318","Error al guardar los datos de Ejecución."),
+
 
     //Modulo Solicitudes (1400 - 1499)
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401","Error al actualizar la cuenta del empleado"),
@@ -167,10 +175,16 @@ public enum ErroresEnum {
     ALARM_THREAD_NOT_FOUND("1606", "Thread of alarm is not found"),
 
     //Calendario (1610 - 1619)
-    INVALID_DAY("1610", "Invalid day"),
-    INVALID_WORKDAY("1611", "Invalid WorkDay"),
-    INVALID_EXPIRATION_DAY("1612", "Invalid Expiration Day"),
-    INVALID_OFFICE("1613", "Invalid office"),
+    INVALID_OFFICE("1610", "Invalid office"),
+    INVALID_YEAR("1611", "Invalid Year"),
+    INVALID_WORKDAY_TYPE("1612", "Invalid Workday Type"),
+    INVALID_CALENDAR_ITEM("1613", "Invalid Calendar Item"),
+    INVALID_EXPIRATION_DATE("1614", "Invalid expiration date"),
+    INVALID_VACATION_DAYS("1615", "Invalid vacation days"),
+    INVALID_VACATION_DATA("1616", "Invalid vacation data"),
+    UPDATING_VACATION_DAYS_OUT_OF_PERIOD("1617", "Period for updating vacation days has past"),
+    UPDATING_EXPIRATION_DATE_OUT_OF_PERIOD("1618", "Period for updating expiration date has past"),
+    UPDATING_WORKDAY_HOURS_OUT_OF_PERIOD("1619", "Period for updating workday hours has past"),
 
     //Clientes (1620 - 1629)
     CLIENT_NOT_FOUND("1620", "Client not found"),
@@ -193,6 +207,9 @@ public enum ErroresEnum {
     EMPLOYEE_NOT_FOUND("1644", "employee not found"),
     INVALID_COMPANY_LEAVING_DATE("1645","invalid company leaving date"),
     MANAGER_WITHOUT_ASSOCIATED_EMPLOYEES("1646","manager without associated employees"),
+    ID_CIA_MANAGER_LIST_NULL("1647","List with managers idCiaEmpleado list is null"),
+    MANAGER_NOT_EXIST("1648","This idCiaEmpleado does not correspond to any manager"),
+    MANAGER_STACK_OVERFLOW("1649","The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
@@ -206,7 +223,7 @@ public enum ErroresEnum {
     ESTADOS_PROYECTO_NAME_NULL("1683", " Proyect states name is null"),
     INVALID_ID_ESTADOS_PROYECTO("1684", "Invalid Proyect state id"),
 
-    //Modulo CtProbabilidadVentas (1690-1699)
+    //Modulo CtProbabilidadesVenta (1690-1699)
     PROBABILIDAD_VENTAS_NOT_FOUND("1690", "Sell Probability not found"),
     PROBABILIDAD_VENTAS_ALREADY_EXISTS("1691", "Sell Probability already exists"),
     PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE("1692", "Mdifying non-existing Sell Probability"),
@@ -221,6 +238,7 @@ public enum ErroresEnum {
     PUESTO_NOT_FOUND_TO_UPDATE("1712", "Modifying non-existing position"),
     INVALID_ID_PUESTOS("1713", "Invalid position id"),
     POSITION_ID_NULL("1714","null position id"),
+    POSITION_ID_FOUND("1715","Position found"),
 
     //Modulo EmRolesEmpleado (1720 - 1729)
     INVALID_ROLE_ID("1720", "Invalid role id"),
@@ -292,8 +310,22 @@ public enum ErroresEnum {
     REPEATED_EMPLOYEES_IDS("1811", "Repeated ids in the given list"),
     INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date"),
     INVALID_SERCH_PARAMETERS("1813", "Some of the search parameters are null"),
-    INIT_DATE_AFTER_FINAL("1814", "Intial date is after final date");
-
+    INIT_DATE_AFTER_FINAL("1814", "Intial date is after final date"),
+    ALREADY_CONNECTED_ERROR("1815","The user is trying to clock in to change his status to connected, but he is already connected"),
+    ALREADY_DISCONNECTED_ERROR("1816","The user is trying to clock in to change his status to disconnected, but he is already disconnected"),
+    ALREADY_PAUSED_ERROR("1817","The user is trying to clock in to change his status to paused, but he is already paused"),
+    CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type"),
+    NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters"),
+    ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
+    USER_NOT_FOUND("1821", "User not found"),
+    ACCESS_CONTROL_FAILED_REQUEST("1822","The access control module has not completed the operation correctly"),
+    CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823","This employee has a card assigned, delete its before give him another one"),
+    EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found"),
+    INVALID_ID_EXTERNAL_USER_CARD("1825", "Invalid external user card id"),
+    EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists"),
+    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
+    CARD_NOT_FOUND("1828", "Employee card not found"),
+    TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "Temporary employee card already exists");
 
 
     private final String code;

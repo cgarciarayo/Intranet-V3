@@ -79,7 +79,7 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
     private HashMap<Integer, CtEstadosProyecto> getAllEstadosProyectoById(List<CtEstadosProyecto> ctEstadosProyectoList) {
         HashMap<Integer, CtEstadosProyecto> map = new HashMap<>();
         ctEstadosProyectoList.forEach(estadosProyecto -> {
-            map.put(estadosProyecto.getIdEstadosProyecto(), estadosProyecto);
+            map.put(estadosProyecto.getIdEstadoProyecto(), estadosProyecto);
         });
         return map;
     }

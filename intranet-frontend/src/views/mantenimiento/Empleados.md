@@ -18,6 +18,8 @@ Esta validación comprobará que se han rellenado todos los campos que están ma
 Cada Empleado se compone de los siguientes campos:
 - **idCiaEmpleado**: id del empleado en la empresa (requerido)
 - **tarjeta**: código de la tarjeta de acceso a la empresa
+- **accesoCPD**: booleano que indica si el empleado tiene acceso al CPD
+- **accesoAlmacen**: booleano que indica si el empleado tiene acceso al almacén
 - **horasSemanales**: número de horas que trabaja a la semana (requerido)
 - **fechaAltaCia**: fecha de alta en la compañía (requerido)
 - **fechaBajaCia**: fecha de baja en la compañía
@@ -67,6 +69,7 @@ Con el resultado de cada acción (alta o modificación) se mostrará un mensaje 
 | positions | Elemento que recoge los puestos que puede tener un empleado | Array | |vacío
 | rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones | validations | | validations
 | search | Elemento que recoge el contenido del campo de búsqueda | String | | vacío
+| checksCPDAlmacenDisabled | Elemento que almacena si los checks de acceso CPD y acceso Almacén están deshabilitados o no (lo están solo si esta seleccionada la oficina de Madrid) | boolean | true/false | true
 
 
 
@@ -90,7 +93,7 @@ Con el resultado de cada acción (alta o modificación) se mostrará un mensaje 
 | editItem | Método que recoge la información del empleado a editar | Objeto con los datos del empleado |
 | newEmployee | Método para dar de alta un empleado | Objeto con los datos del empleado |
 | updateEmployee | Método para actualizar los datos de un empleado | Objeto con los datos del empleado |
-
+| onChangeOffice | Método que es llamado cuando se cambia el campo de Oficina en el modal para dar de alta o editar empleado. Sirve para decidir si se dejan activos los check de acceso almacén y CPD o no|
 
 ## Computed
 | Computed Name | Description | Parameters |

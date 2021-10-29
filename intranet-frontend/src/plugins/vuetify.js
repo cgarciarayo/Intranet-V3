@@ -10,9 +10,15 @@ export default new Vuetify({
         iconfont: 'md'
     },
     theme: {
+        options: {
+            customProperties: true,
+        },
         themes: {
             light: {
-                primary: '#026fc1'
+                //Here are the default background colors
+                primary: '#026fc1',
+                secondary: 'transparent',
+                error: '#dc3545'
             }
         }
     }

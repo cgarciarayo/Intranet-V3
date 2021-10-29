@@ -1,6 +1,5 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
-import es.futurespace.intranet.entity.Authority;
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
 
 import javax.persistence.*;
@@ -72,6 +71,12 @@ public class EmEmpleados implements Serializable {
 	@Column(name = "tarjeta")
 	private String tarjeta;
 
+	@Column(name = "accesoCPD")
+	private boolean accesoCPD;
+
+	@Column(name = "accesoAlmacen")
+	private boolean accesoAlmacen;
+
 	@Column(name = "excluidoNotificaciones")
 	private boolean excluidoNotificaciones;
 
@@ -107,7 +112,7 @@ public class EmEmpleados implements Serializable {
 			name = "EM_ROLES_EMPLEADO",
 			joinColumns = {@JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado")},
 			inverseJoinColumns = {@JoinColumn(name = "idRol", referencedColumnName = "idRol")})
-	private List<Authority> authorities = new ArrayList<>();
+	private List<CtRoles> roles = new ArrayList<>();
 
 	public EmEmpleados(){}
 
@@ -281,6 +286,22 @@ public class EmEmpleados implements Serializable {
 		this.tarjeta = tarjeta;
 	}
 
+	public boolean isAccesoCPD() {
+		return accesoCPD;
+	}
+
+	public void setAccesoCPD(boolean accesoCPD) {
+		this.accesoCPD = accesoCPD;
+	}
+
+	public boolean isAccesoAlmacen() {
+		return accesoAlmacen;
+	}
+
+	public void setAccesoAlmacen(boolean accesoAlmacen) {
+		this.accesoAlmacen = accesoAlmacen;
+	}
+
 	public boolean isExcluidoNotificaciones() {
 		return excluidoNotificaciones;
 	}
@@ -341,12 +362,12 @@ public class EmEmpleados implements Serializable {
 		this.puesto = puesto;
 	}
 
-	public List<Authority> getAuthorities() {
-		return authorities;
+	public List<CtRoles> getRoles() {
+		return roles;
 	}
 
-	public void setAuthorities(List<Authority> authorities) {
-		this.authorities = authorities;
+	public void setRoles(List<CtRoles> roles) {
+		this.roles = roles;
 	}
 
 	@Override
@@ -381,7 +402,7 @@ public class EmEmpleados implements Serializable {
 				&& Objects.equals(manager, empleados.manager)
 				&& Objects.equals(oficina, empleados.oficina)
 				&& Objects.equals(puesto, empleados.puesto)
-				&& Objects.equals(authorities, empleados.authorities);
+				&& Objects.equals(roles, empleados.roles);
 	}
 
 	@Override
@@ -390,7 +411,7 @@ public class EmEmpleados implements Serializable {
 				idPuesto, horasSemanales, fechaAltaCia, fechaBajaCia, diasVacacionesPasado, vacacionesPasadoNoCaducan,
 				diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotal, cuentaBancaria, idOficina, tarjeta,
 				excluidoNotificaciones, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, manager, oficina,
-				puesto, authorities);
+				puesto, roles);
 	}
 
 	@Override
@@ -423,7 +444,7 @@ public class EmEmpleados implements Serializable {
 				", manager=" + manager +
 				", oficina=" + oficina +
 				", puesto=" + puesto +
-				", authorities=" + authorities +
+				", authorities=" + roles +
 				'}';
 	}
 }

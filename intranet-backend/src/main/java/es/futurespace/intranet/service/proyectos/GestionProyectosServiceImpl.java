@@ -1,18 +1,17 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,11 +21,12 @@ import org.springframework.stereotype.Service;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import java.math.BigInteger;
-import java.sql.Date;
-import java.sql.Timestamp;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
+
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
  *  Clase y Servicio que implementa las operaciones descritas en la clase GestionProyectosService.
@@ -34,230 +34,295 @@ import java.util.List;
  */
 @Service
 public class GestionProyectosServiceImpl implements GestionProyectosService {
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
 
+    private final EntityManager entityManager;
 
-    @Autowired
-    private EntityManager em;
+    private final ProyectoRepository proyectoRepository;
 
-    @Autowired
-    private ProyectoRepository proyectoRepository;
+    private final ClienteRepository clienteRepository;
 
-    @Autowired
-    private ClienteRepository clienteRepository;
+    private final UnidadEjecucionRepository unidadEjecucionRepository;
 
     @Autowired
-    private UnidadEjecucionRepository unidadEjecucionRepository;
-
+    public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
+                                       ClienteRepository clienteRepository,
+                                       UnidadEjecucionRepository unidadEjecucionRepository) {
+        this.entityManager = entityManager;
+        this.proyectoRepository = proyectoRepository;
+        this.clienteRepository = clienteRepository;
+        this.unidadEjecucionRepository = unidadEjecucionRepository;
+    }
 
     // Constantes Para las vista del panel de Gestion de Proyectos
     private static final int FILTRORESPONSABLETECNICO = 1;
-        private static final int FILTRORESPONSABLECOMERCIAL = 2;
+    private static final int FILTRORESPONSABLECOMERCIAL = 2;
     private static final int FILTROUNIDADEJECUCION = 3;
-    private static final int FILTRORESPONSABLETECNICOYCOMERCIAL = 5;
-    private static final int ROLTODOS = 4;
-    private static final int ROLADMIN = 6;
-    private static final int ROLPM_TAM = 7;
+
 
     // Logs
     private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
+    private static final Logger errorLog = FsLogManager.getErrorLog();
+
 
     /**
-     * Este metodo del servicio obtiene de la base de datos la lista de proyectos para el Pandel de gestion de proyectos. Utiliza Paginacion y es capaz de ordenar por cualquiera de los campos de forma ascendente o descentente.
-     * las querys a base de datos estan hecho a traver de querybuilder de forma dinamica y en funcion de la vista del Front y/o Roles/Puesto del Usuario.
+     * Este método es para obtener una pagina con un DTO que contiene los datos del proyecto y unos flags para indicar si
+     * tiene ofertas, equipo de trabajo o pedidos
+     * @param pageable                  - Parámetro del tipo Pageable para la paginación. Incluye numero de Pagina, Tamaño, Parámetro por el que se ordena y sentido del orden (Ascendente/Descendente)
+     * @param activos                   - Boleano que indica si son proyectos activos o no activos
+     * @param userTextFilter            - String que se utiliza para filtrar por Código, Nombre, Código Padre, Estado o Cliente. Input de busqueda.
+     * @param rolUsuario                - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
+     * @param unidadesEjecucionElegidas - Lista de ids de unidades de ejecución introducidos desde el Front para filtrar.
+     * @param idsCliente                - no sirve para nada hasta averiguar para que narices lo querían
+     * @return                          - Un objeto Page con los elementos a mostrar en la lista
+     * @throws IntranetException        - Si salta un error en los métodos privados
+     */
+    public Page<GestionProyectosDTO> getGestionProyectosDTO(Pageable pageable, boolean activos, String userTextFilter,
+                                                            int rolUsuario, List<Integer> unidadesEjecucionElegidas,
+                                                            List<Integer> idsCliente) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(pageable,
+                    activos, userTextFilter, rolUsuario, unidadesEjecucionElegidas);
+
+            return this.createGestionProyectosDTO(proyectos);
+        }catch (IntranetException e){
+            throw e;
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw new IntranetException(PROJECT_UNEXPECTED_ERROR_GETTING_LIST);
+        }
+
+    }
+    /**
+     * Este método del servicio obtiene de la base de datos la lista de proyectos para el Panel de gestión de proyectos.
+     * Utiliza Paginación y es capaz de ordenar por cualquiera de los campos de forma ascendente o descendente.
+     * las querys a base de datos están hecho a traver de querybuilder de forma dinámica y en función de la vista del
+     * Front y/o Roles/Puesto del Usuario.
      *
      * @param pageable                  - Parametro del tipo Pageable para la paginacion. Incluye numero de Pagina, Tamaño, Parametro por el que se ordena y sentido del orden (Ascendente/Descendente)
      * @param activos                   - Boleano que indica si son proyectos activos o no activos
      * @param userTextFilter            - String que se utiliza para filtrar por Código, Nombre, Código Padre, Estado o Cliente. Input de busqueda.
-     * @param rol                       - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
+     * @param rolUsuario                - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
      * @param unidadesEjecucionElegidas - Lista de ids de unidades de ejecucion introducidos desde el Front para filtrar.
      * @return Lista de Proyectos (Page = Paginacion)
      */
-    public Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rol,
-                                                                  List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente) throws IntranetException {
+    private Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rolUsuario,
+                                                                  List<Integer> unidadesEjecucionElegidas) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
-        List<PrProyectos> proyectos = new ArrayList<>();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        //Para controlar si la instrucción que se añade es la primer y saber si se tiene que añadir un AND a la query
+        boolean isTheFirstFilter = true;
 
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado == null || empleado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
+            log.error("[{}]- Unauthorized user trying to get project list", userLoggedIn);
+            throw new IntranetException(FORBIDDEN);
         }
+        log.info("[{}] - Getting project list", userLoggedIn);
         try {
 
             StringBuilder queryBuilder = new StringBuilder();
-            queryBuilder.append("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,c.nombre AS nombrecliente,p.idProyectoPadre," +
-                    "p.fechaGarantia,ep.idEstadosProyecto," +
-                    "ep.nombre AS nombreEstado,p.idCiaRT,p.idCiaRC")
-                    .append(" FROM PR_PROYECTOS p,CLT_CLIENTES c, CT_ESTADOS_PROYECTO ep")
-                    .append(" WHERE p.idCliente = c.idCliente")
-                    .append(" AND p.idEstadosProyecto = ep.idEstadosProyecto ");
 
+            queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
+                            "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
+                            "p.idEstadoProyecto=ep.idEstadoProyecto WHERE");
 
-            if (rol == FILTRORESPONSABLETECNICO) {
-                queryBuilder.append(" AND p.idCiaRT = ").append(empleado.getIdEmpleado());
-            } else if (rol == FILTRORESPONSABLECOMERCIAL) {
-                queryBuilder.append(" AND p.idCiaRC = ").append(empleado.getIdEmpleado());
-            } else if (rol == FILTRORESPONSABLETECNICOYCOMERCIAL) {
-                queryBuilder.append(" AND ( p.idCiaRC = ").append(empleado.getIdEmpleado())
-                        .append(" OR p.idCiaRT = ").append(empleado.getIdEmpleado() + ")");
-            } else if (rol == ROLTODOS) {
-                log.info("No se filtra por nada");
-            } else if (rol == FILTROUNIDADEJECUCION || rol == ROLADMIN) {
-                if (!unidadesEjecucionElegidas.isEmpty()) {
-                    validExecutionUnits(unidadesEjecucionElegidas, SecurityUtils.getCurrentUserLogin());
-                    queryBuilder.append(" AND p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
-                            .replace("[", "(").replace("]", ")"));
-                }
-            } else if (rol == ROLPM_TAM) {
-                if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
-                    if (idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.idCliente IN ").append("(SELECT idCliente FROM CLT_CLIENTES WHERE idCiaEmpleadoTAM =" + empleado.getIdEmpleado() + ")");
-                    } else {
-                        queryBuilder.append(" AND p.idCliente IN ").append(idsCliente.toString()
-                                .replace("[", "(").replace("]", ")"));
-                    }
-                } else if (empleado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto()) {
-                    queryBuilder.append(" AND idUnidadEjecucion IN (SELECT idUnidadEjecucion FROM CT_UNIDADES_EJECUCION WHERE idCiaPM =" + empleado.getIdCiaEmpleado() + ")");
-
-                    if (!idsCliente.isEmpty()) {
-                        queryBuilder.append(" AND p.idCliente IN ").append(idsCliente.toString()
-                                .replace("[", "(").replace("]", ")"));
-                    }
-                }
+            //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
+            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado);
+            queryBuilder.append(resultLimitByRole);
+            if (!resultLimitByRole.equals("")){
+                isTheFirstFilter=false;
             }
+            //////////////////////////////Fin de la limitación por roles y puestos//////////////////////////////////////
+
+
+            ////////////////////////////Inicio del filtrado por las opciones de front//////////////////////////////////
+            if (rolUsuario == FILTRORESPONSABLETECNICO) {
+                log.info("[{}] - Filter by projects where employee is RT", userLoggedIn);
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
+                }else {
+                    isTheFirstFilter = false;
+                }
+                queryBuilder.append(" p.idCiaRT = ").append(empleado.getIdEmpleado());
+            } else if (rolUsuario == FILTRORESPONSABLECOMERCIAL) {
+                log.info("[{}] - Filter by projects where employee is RC", userLoggedIn);
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
+                }else {
+                    isTheFirstFilter = false;
+                }
+                queryBuilder.append(" p.idCiaRC = ").append(empleado.getIdEmpleado());
+            }  else if (rolUsuario == FILTROUNIDADEJECUCION && !unidadesEjecucionElegidas.isEmpty()) {
+                log.info("[{}] - Filter by execution units", userLoggedIn);
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
+                }else {
+                    isTheFirstFilter = false;
+                }
+                validExecutionUnits(unidadesEjecucionElegidas, SecurityUtils.getCurrentUserLogin());
+                queryBuilder.append(" p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
+                        .replace("[", "(").replace("]", ")"));
+
+            }
+
+            //////////////////////////////Fin del filtrado por las opciones de front//////////////////////////////////
+
+            ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
             if (activos) {
-                queryBuilder.append(" AND (p.idEstadosProyecto=3 OR p.idEstadosProyecto=4 OR p.idEstadosProyecto=6)");
-                       // .append(" AND (((p.fechaGarantia IS NULL AND p.fechaFin >= CURDATE()) OR (p.fechaGarantia IS NOT NULL AND p.fechaGarantia >= CURDATE())))");
-            }
-
-            if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")) {
-                queryBuilder.append(" AND ( p.idProyecto LIKE CONCAT('%','").append(userTextFilter).append("','%')")
-                        .append(" OR LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
-                        .append(" OR LOWER(p.idProyectoPadre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
-                        .append(" OR LOWER(ep.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%'))")
-                        .append(" OR LOWER(c.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append("','%')))");
-
-            }
-
-
-
-            // sort by column
-            if (pageable.getSort() != null) {
-                String sort = "";
-                String orderBy = "";
-                Iterator<Sort.Order> i = pageable.getSort().iterator();
-                while (i.hasNext()) { // solo va a tener un resultado
-                    Sort.Order order = i.next();
-                    orderBy = order.getProperty();
-                    sort = order.getDirection().name();
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
+                }else {
+                    isTheFirstFilter = false;
                 }
-                if (orderBy != null && (!orderBy.equals(""))) {
-                    switch (orderBy) {
-                        case "proyecto.idProyecto":
-                            queryBuilder.append(" ORDER BY p.idProyecto");
-                            break;
+                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
+            }
+            ////////////////////////////////////Fin de filtrado por activos o no////////////////////////////////////////
 
-                        case "proyecto.nombre":
-                            queryBuilder.append(" ORDER BY p.nombre");
-                            break;
-
-                        case "proyecto.fechaInicio":
-                            queryBuilder.append(" ORDER BY p.fechaInicio");
-                            break;
-
-                        case "proyecto.fechaFin":
-                            queryBuilder.append(" ORDER BY p.fechaFin");
-                            break;
-
-                        case "proyecto.fechaGarantia":
-                            queryBuilder.append(" ORDER BY p.fechaGarantia");
-                            break;
-
-                        case "proyecto.proyectoPadre.idProyecto":
-                            queryBuilder.append(" ORDER BY p.idProyectoPadre");
-                            break;
-
-                        case "proyecto.cliente.nombre":
-                            queryBuilder.append(" ORDER BY c.nombre");
-                            break;
-
-                        case "proyecto.estadosProyecto.nombre":
-                            queryBuilder.append(" ORDER BY ep.nombre");
-                            break;
-
-                        default:
-                            queryBuilder.append(" ORDER BY p.idProyecto");
-                            break;
-                    }
-
-                    queryBuilder.append(" ").append(sort);
+            final String endOfString = "','%'))";
+            if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")
+            &&!userTextFilter.equals("")) {
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
                 }
+                queryBuilder.append(" (p.idProyecto LIKE (CONCAT('%','").append(userTextFilter).append(endOfString)
+                        .append(" OR LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append(endOfString)
+                        .append(" OR (p.idProyectoPadre) LIKE (CONCAT('%','").append(userTextFilter).append(endOfString)
+                        .append(" OR LOWER(ep.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append(endOfString)
+                        .append(" OR LOWER(cl.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append(endOfString)
+                        .append(")");
             }
 
-            Query query = em.createNativeQuery(queryBuilder.toString());
+
+
+            //////////////////////////////////Ordenación de la lista/////////////////////////////////
+            String sort = "";
+            String orderBy = "";
+            for (Sort.Order order : pageable.getSort()) { // solo va a tener un resultado
+                orderBy = order.getProperty();
+                sort = order.getDirection().name();
+            }
+            if (!orderBy.equals("")) {
+                switch (orderBy) {
+                    case "proyecto.nombre":
+                        queryBuilder.append(" ORDER BY p.nombre");
+                        break;
+
+                    case "proyecto.fechaInicio":
+                        queryBuilder.append(" ORDER BY p.fechaInicio");
+                        break;
+
+                    case "proyecto.fechaFin":
+                        queryBuilder.append(" ORDER BY p.fechaFin");
+                        break;
+
+                    case "proyecto.fechaGarantia":
+                        queryBuilder.append(" ORDER BY p.fechaGarantia");
+                        break;
+
+                    case "proyecto.proyectoPadre.idProyecto":
+                        queryBuilder.append(" ORDER BY p.idProyectoPadre");
+                        break;
+
+                    case "proyecto.cliente.nombre":
+                        queryBuilder.append(" ORDER BY cl.nombre");
+                        break;
+
+                    case "proyecto.estadosProyecto.nombre":
+                        queryBuilder.append(" ORDER BY ep.nombre");
+                        break;
+
+                    default:
+                        queryBuilder.append(" ORDER BY p.idProyecto");
+                        break;
+                }
+
+                queryBuilder.append(" ").append(sort);
+            }
+
+            //////////////////////////////////Fin de la ordenación de la lista/////////////////////////////////
+
+            Query query = entityManager.createNativeQuery(queryBuilder.toString(),PrProyectos.class);
             query.setFirstResult((pageable.getPageNumber()-1 ) * pageable.getPageSize());
             query.setMaxResults(pageable.getPageSize());
 
-            List<Object[]> data = query.getResultList();
+            List<?> data = query.getResultList();
 
-            if (!data.isEmpty()) {
+            for (Object object : data){
+                proyectosList.add((PrProyectos)object);
+            }
+
+            if (!proyectosList.isEmpty()) {
                 resultsNumber = getResultsNumber(queryBuilder.toString());
             }
 
-            for (Object[] fields : data) {
-                PrProyectos datosProyecto = new PrProyectos();
-                PrProyectos datosProyectoPadre = new PrProyectos();
-                CltClientes datosCliente = new CltClientes();
-                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
-                datosCliente.setNombre(fields[4].toString());
-                datosProyecto.setIdCliente(datosCliente.getIdCliente());
-                datosProyecto.setCliente(datosCliente);
-                if (fields[5] != null) {
-                    datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
-                }
-                datosProyecto.setFechaInicio((Date) fields[2]);
-                datosProyecto.setNombre(fields[1].toString());
-                if (fields[3] != null) {
-                    datosProyecto.setFechaFin((Date) fields[3]);
-                }
-                if (fields[6] != null) {
-                    datosProyecto.setFechaGarantia((Date) fields[6]);
-                }
-                CtEstadosProyecto estadosProyecto = new CtEstadosProyecto(Integer.valueOf(fields[7].toString()), fields[8].toString());
-                datosProyecto.setIdEstadoproyecto(Integer.valueOf(fields[7].toString()));
-                datosProyecto.setEstadoProyecto(estadosProyecto);
-                datosProyecto.setIdProyectoPadre(datosProyectoPadre);
-
-                EmEmpleados empleadoResponsableAux = new EmEmpleados();
-                if (fields[9] != null) {
-                    empleadoResponsableAux.setIdEmpleado(Integer.valueOf(fields[9].toString()));
-                }
-                datosProyecto.setResponsablePR(empleadoResponsableAux);
-                datosProyecto.setIdCiaRT(empleadoResponsableAux.getIdCiaEmpleado());
-                EmEmpleados empleadoComercialAux = new EmEmpleados();
-                if (fields[10] != null) {
-                    empleadoComercialAux.setIdEmpleado(Integer.valueOf(fields[10].toString()));
-                }
-                datosProyecto.setResponsableCM(empleadoComercialAux);
-                datosProyecto.setIdCiaRC(empleadoComercialAux.getIdCiaEmpleado());
-
-                proyectos.add(datosProyecto);
-            }
-
-
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
         }
 
-        return new PageImpl<>(proyectos, pageable, resultsNumber);
+        return new PageImpl<>(proyectosList, pageable, resultsNumber);
     }
 
-///////////////
+    /**
+     * Esté método es para generar una sección para filtrar en la búsqueda de la lista de proyectos y limitar los que
+     * se pueden ver en función de si el empleado tiene rol de Admin, de RT, RC o si es TAM/SDM de algun cliente
+     * @param empleado empleado que hace la consulta de los proyectos
+     * @return String con lo que hay que añadir a la query de la consulta
+     */
+    private String queryString2LimitByRolesAndPuesto(EmEmpleados empleado){
+        //Como se van a revisar los roles para limitar los proyectos que puede ver, esto es para comprobar cada vez que
+        //se miren los roles si ya tiene una limitación anterior y es necesario añadir un OR a la query
+        boolean hasOneOrMoreLimitationByRol = false;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        StringBuilder queryBuilder = new StringBuilder();
+
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+            log.info("[{}] - Employee has admin role and can see all projects", userLoggedIn);
+            return "";
+        }
+
+        if(empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
+            log.info("[{}] - Employee has RC role, he can see projects where he is RC", userLoggedIn);
+            queryBuilder.append(" (p.idCiaRC =").append(empleado.getIdCiaEmpleado());
+            hasOneOrMoreLimitationByRol = true;
+        }
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null){
+            log.info("[{}] - Employee has RT role, he can see projects where he is RT", userLoggedIn);
+            if (hasOneOrMoreLimitationByRol){
+                queryBuilder.append(" OR p.idCiaRT =").append(empleado.getIdCiaEmpleado());
+            }else {
+                queryBuilder.append(" (p.idCiaRT =").append(empleado.getIdCiaEmpleado());
+                hasOneOrMoreLimitationByRol = true;
+            }
+        }
+        if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto()){
+            log.info("[{}] - Employee is TAM, he can see projects where he is TAM of client", userLoggedIn);
+            if (hasOneOrMoreLimitationByRol){
+                queryBuilder.append(" OR cl.idCiaEmpleadoTamSdm =").append(empleado.getIdCiaEmpleado());
+            }else {
+                queryBuilder.append(" (cl.idCiaEmpleadoTamSdm =").append(empleado.getIdCiaEmpleado());
+                hasOneOrMoreLimitationByRol = true;
+            }
+        }
+        if (hasOneOrMoreLimitationByRol){
+            queryBuilder.append(")");
+        }
+
+        return queryBuilder.toString();
+    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     private long getResultsNumber(String queryAux) {
-        Query query = em.createNativeQuery("SELECT COUNT(*) FROM (" + queryAux + ") AS total;");
+        Query query = entityManager.createNativeQuery("SELECT COUNT(*) FROM (" + queryAux + ") AS total;");
         return ((BigInteger) query.getSingleResult()).longValue();
     }
 
@@ -272,14 +337,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         if (!resultList.isEmpty()) {
             for (Integer id : unidadesEjecucionElegidas) {
                 if (!resultList.contains(id)) {
-                    log.error(LOG_ERROR_RESPONSE + " One Ejecution Units Ids not valid. Throwing {}",
-                            userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                    log.error("[{}] - One execution unit Ids not valid", userLoggedIn);
                     throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT_PROYECTO);
                 }
             }
         } else {
-            log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid . Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            log.error("[{}] - Execution unit Ids not valid", userLoggedIn);
             throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT_PROYECTO);
         }
     }
@@ -296,15 +359,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         List<Integer> validClients = clienteRepository.getNumberValidClients(idsCliente);
 
-        if (validClients.isEmpty() || validClients == null) {
-            log.error(LOG_ERROR_RESPONSE + "Clients Ids not valid. Throwing {}",
-                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+        if (validClients == null || validClients.isEmpty()) {
+            log.error("[{}] - Clients Ids not valid", userLoggedIn);
             throw new IntranetException(ErroresEnum.INVALID_CLIENT_ID); // Si algun id de cliente no es valido lanzamos la excepcion
         } else {
             for (Integer id : idsCliente) {
                 if (validClients.contains(id)) {
-                    log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid. Throwing {}",
-                            userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                    log.error("[{}] - Execution unit Ids not valid", userLoggedIn);
                     throw new IntranetException(ErroresEnum.INVALID_EXECUTION_UNIT_PROYECTO);
                 }
             }
@@ -315,9 +376,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         if ((empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())) {
 
             List<Integer> clientesUsuario = clienteRepository.getNumberValidClientsfromTAM(idsCliente, empleado.getIdCiaEmpleado());
-            if (clientesUsuario.isEmpty() || clientesUsuario == null) {
-                log.error(LOG_ERROR_RESPONSE + "Ejecution Units Ids not valid. Throwing {}",
-                        userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            if (clientesUsuario == null || clientesUsuario.isEmpty()) {
+                log.error("[{}] - Client PM or TAM Ids not valid", userLoggedIn);
                 throw new IntranetException(ErroresEnum.INVALID_CLIENT_PM_TAM);
             }
 
@@ -331,12 +391,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @param listaProyectos - Lista de proyectos de la que se crea el DTO
      * @return listaGestionProyectosDTO - Lista de ya formada
      */
-    public List<GestionProyectosDTO>createGestionProyectosDTO(List<PrProyectos> listaProyectos, String trid){
+    public Page<GestionProyectosDTO>createGestionProyectosDTO(Page<PrProyectos> listaProyectos){
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
         for(PrProyectos proyecto : listaProyectos){
             listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto,checkEquipoTrabajo(proyecto),checkOferta(proyecto),checkPedido(proyecto)));
         }
-        return listaGestionProyectosDTO;
+        return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());
     }
 
     /**
@@ -348,7 +408,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private boolean checkEquipoTrabajo(PrProyectos proyecto){
         boolean tieneEquipoTrabajo = false;
         Integer resultado = proyectoRepository.checkWorkTeam(proyecto.getIdProyecto());
-        if(resultado>1){ // Si tiene algun empleado aparte del PL, se considera que tiene equipo de trabajo
+        if((proyecto.getIdCiaRT()!=null && resultado>1)||(proyecto.getIdCiaRT()==null && resultado>0)){ // Si tiene algun empleado aparte del PL, se considera que tiene equipo de trabajo
             tieneEquipoTrabajo=true;
         }
         return tieneEquipoTrabajo;

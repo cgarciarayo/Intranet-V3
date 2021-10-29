@@ -2,7 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.config.IntranetProperties;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
-import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadVentas;
+import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -45,7 +45,7 @@ public class AlarmaController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] {} - create probabilidadVentas", userLoggedIn, RequestMethod.POST);
+        log.info("[{}] {} - create probabilidadesVenta", userLoggedIn, RequestMethod.POST);
 
         try{
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front

@@ -33,7 +33,7 @@
       </template>
 
       <template v-slot:[`item.nombre`]="{ item }">
-        <v-tooltip max-width="600" top>
+        <v-tooltip max-width="50%" top>
           <template v-slot:activator="{ on, attrs }">
           <p v-bind="attrs" v-on="on">{{ item.nombre }}</p>
           </template>
@@ -45,21 +45,21 @@
       <template v-slot:[`item.actions`]="{ item }">
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
-            <v-icon color="primary" v-bind="attrs" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
+            <v-icon color="primary" v-bind="attrs" class="mr-2" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
           </template>
           <span>{{ $t('ttEdit') }}</span>
         </v-tooltip>
 
         <v-tooltip top>
           <template v-slot:activator="{ on, attrs }">
-            <v-icon color="error" v-bind="attrs" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
+            <v-icon color="error" v-bind="attrs" class="mr-2" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
           </template>
           <span>Eliminar</span>
         </v-tooltip>
       </template>
 
       <template v-slot:top>
-        <v-dialog v-model="dialogEdit" persistent max-width="600px">
+        <v-dialog v-model="dialogEdit" persistent max-width="45%">
           <v-form ref="form">
             <v-card tile>
               <v-card-title>
@@ -141,6 +141,7 @@
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
 import validations from '@/mixins/validations'
+import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   name: 'videos',
@@ -156,10 +157,10 @@ export default {
       },
       headers: [
         { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: true, align: 'center', width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', sortable: false, filterable: true, width: '30%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: false, filterable: true, width: '30%' },
         { text: this.$t('lCover'), value: 'portada', align: 'center', sortable: false, width: '5%' },
         { text: this.$t('lUrl'), value: 'url', sortable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, width: '10%' }
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
       ],
       rules: validations,
       search: '',
@@ -180,12 +181,9 @@ export default {
 
       comunicacionService.getVideos(originView)
         .then((response) => {
-          console.log(response)
           this.videos = response.data
         })
-        .catch((error) => {
-          console.log(error)
-        })
+
     },
     actionSelection (editedItem) {
       if (this.$refs.form.validate()) {
@@ -207,19 +205,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteVideo'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowOutsideClick: true
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
+          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteVideo(item)
         }
@@ -228,64 +215,37 @@ export default {
     },
     newVideo (editedItem) {
       comunicacionService.newVideo(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getVideos()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
         })
         .catch((error) => {
-          console.log(error)
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     updateVideo (editedItem) {
       comunicacionService.updateVideo(editedItem)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getVideos()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
         })
         .catch((error) => {
-          console.log(error)
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     deleteVideo (item) {
       const idVideo = item.idVideo
 
       comunicacionService.deleteVideo(idVideo)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getVideos()
-          this.$swal({
-            icon: 'success',
-            title: this.$t('tOkAlert'),
-            text: this.$t('lEditAlert')
-          })
+          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
         })
         .catch((error) => {
-          console.log(error)
-          this.$swal({
-            icon: 'error',
-            title: this.$t('tErrorAlert'),
-            text: this.$t('lErrorAlert')
-          })
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       this.$refs.form.reset()
     }

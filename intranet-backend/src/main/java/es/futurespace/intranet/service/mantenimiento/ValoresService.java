@@ -6,7 +6,12 @@ import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.List;
 
+/**
+ * Interfaz con los metodos para la gestion de operaciones relativas a Valores
+ */
 public interface ValoresService {
+
+
     List<CtValores> getAllValores() throws IntranetException;
 
 
@@ -26,6 +31,7 @@ public interface ValoresService {
 
 
     CtValores findValoresByIdValores (Integer idValores) throws IntranetException;
+
 
     CtValores findValoresByClaveAndTipo(String clave, Integer tipo) throws IntranetException;
 

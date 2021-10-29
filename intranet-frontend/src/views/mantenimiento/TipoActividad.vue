@@ -43,7 +43,7 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-              <v-dialog v-model="dialogSave" persistent max-width="500px">
+              <v-dialog v-model="dialogSave" persistent max-width="35%">
                 <v-form ref="form">
                   <v-card tile>
                     <v-card-title>
@@ -85,7 +85,7 @@
                   @click="editItem(item)"
                 > mdi-pencil</v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -115,6 +115,7 @@
 <script>
 import { tipoActividadService } from '@/services/mantenimiento/tipoActividades.service'
 import validations from '@/mixins/validations'
+import {mostrarSolicitudConfirmarOperacion, gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -166,20 +167,8 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.deleteItemConfirm()
         } else if (result.isDismissed) {
@@ -199,70 +188,58 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteActivity()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.sendActivity()
         this.close()
       }
     },
     getActivities (filterActive) {
-      console.log('Filtro Activo? sí o no')
       this.elements = []
-      if (filterActive) {
-        console.log('Filtro Activo')
-      } else {
-        console.log('Filtro NO Activo')
-      }
-      console.log(filterActive)
       tipoActividadService.retrieveActivities(filterActive)
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     deleteActivity () {
       tipoActividadService.deleteActivity(this.editedItem.idTipoActividad)
-        .then((response) => {
-          console.log(response)
+        .then(() => {
           this.getActivities(this.filterActive)
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     sendActivity () {
       if (this.editedItem.idTipoActividad === -1) {
         tipoActividadService.addActivity(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getActivities(this.filterActive)
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       } else {
         tipoActividadService.updateActivity(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getActivities(this.filterActive)
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       }
     },
@@ -277,20 +254,6 @@ export default {
     toggleFilterCheckbox () {
       this.getActivities(this.filterActive)
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     itemDialogTitle () {

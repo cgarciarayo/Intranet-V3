@@ -12,9 +12,12 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Date;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 @Service
 public class SectoresServiceImpl implements SectoresService{
@@ -22,14 +25,18 @@ public class SectoresServiceImpl implements SectoresService{
     private static final Logger log = FsLogManager.getLogger(SectoresServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    private final SectoresRepository sectoresRepository;
+
     @Autowired
-    private SectoresRepository sectoresRepository;
+    public SectoresServiceImpl(SectoresRepository sectoresRepository){
+        this.sectoresRepository = sectoresRepository;
+    }
 
     /**
-     * método que devuelve una lista con todos los sectores. El parametro booleano que define
+     * Método que devuelve una lista con todos los sectores. El parámetro booleano que define
      * si se devuelven todos los sectores o solo los activos
-     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
-     * @param filterActive parametro booleano que define si se devuelven todos
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param filterActive parámetro booleano que define si se devuelven t0dos
      *                     los sectores o solo los activos
      * @return la lista de sectores con status 200 (OK)
      */
@@ -40,16 +47,16 @@ public class SectoresServiceImpl implements SectoresService{
             List<CtSectores> ctSectoresList = sectoresCache.getAllSectores(filterActive);
             return ctSectoresList;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
     /**
-     * metodo que devuelve el sector que tenga como id el pasado como parámetro
-     * @param idSector id del sector a devovler
-     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * Método que devuelve el sector que tenga como id el pasado como parámetro
+     * @param idSector id del sector a devolver
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return el sector con el id pasado y status 200 (OK)
      * @throws IntranetException en caso de que el sector sea null
      */
@@ -67,16 +74,16 @@ public class SectoresServiceImpl implements SectoresService{
             }
             return ctSectores;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
     /**
-     * Metodo que crea un nuevo sector dado de alta en la base de datos
+     * Método que crea un nuevo sector dado de alta en la base de datos
      * @param ctSectores sector que se va a insertar en la base de datos
-     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return el sector insertadi con status 200 (OK)
      * @throws Exception si no se puede crear el sector (nombre nulo o ya existe)
      */
@@ -85,7 +92,7 @@ public class SectoresServiceImpl implements SectoresService{
         try {
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             String nombre = ctSectores.getNombre();
-            //validacion
+            //validación
             validateNameSector(nombre, userLoggedIn);
             validateNameSectorNotExists(sectoresCache, nombre, userLoggedIn);
             //añadimos el usuario creación al objeto
@@ -93,10 +100,15 @@ public class SectoresServiceImpl implements SectoresService{
             ctSectores = sectoresRepository.save(ctSectores);
             sectoresCache.reconfigure();
 
+            log.info(LOG_INFO + " - created sector with nombre:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    nombre);
+
             return ctSectores;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -129,10 +141,16 @@ public class SectoresServiceImpl implements SectoresService{
                     ctSectores.getNombre(),
                     ctSectores.getIdCiaUsuarioModi());
             sectoresCache.reconfigure();
+
+            log.info(LOG_INFO + " - updated sector with idSector:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    idSector);
+
             return ctSectores;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -146,7 +164,9 @@ public class SectoresServiceImpl implements SectoresService{
      */
     @Override
     public CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception {
+
         try {
+
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             CtSectores ctSectores = sectoresCache.getSectoresById(idSector);
             if (ctSectores == null) {
@@ -154,18 +174,26 @@ public class SectoresServiceImpl implements SectoresService{
                         userLoggedIn, idSector, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND);
             }
+
             validateIdSector(idSector, userLoggedIn);
             ctSectores.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             ctSectores.setFechaBaja(new Date(System.currentTimeMillis()));
+
             sectoresRepository.dischargeSector(
                     ctSectores.getIdSector(),
                     ctSectores.getFechaBaja(),
                     ctSectores.getIdCiaUsuarioBaja());
             sectoresCache.reconfigure();
+
+            log.info(LOG_INFO + " - deleted sector with idSector:{}",
+                    userLoggedIn,
+                    RequestMethod.POST,
+                    idSector);
+
             return ctSectores;
         } catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -208,7 +236,7 @@ public class SectoresServiceImpl implements SectoresService{
      * @param sectoresCache lista con todos los sectores en caché
      * @param nombre nombre del sector
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException
+     * @throws IntranetException SECTOR_ALREADY_EXISTS
      */
     private void validateNameSectorNotExists(SectoresOnStartupCache sectoresCache, String nombre, String userLoggedIn) throws IntranetException {
         CtSectores ctSectores = sectoresCache.getSectoresByName(nombre);

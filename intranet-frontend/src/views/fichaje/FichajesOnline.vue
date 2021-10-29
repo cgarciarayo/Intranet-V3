@@ -1,35 +1,56 @@
 <template>
+  <div>
+  <v-btn icon @click="toogleFichajeOnline">
+    <v-icon v-if = "estadoFichaje === 1" large color="red darken-2">mdi-history </v-icon>
+    <v-icon v-if = "estadoFichaje === 0" large color="green darken-2">mdi-history </v-icon>
+    <v-icon v-if = "estadoFichaje === 2" large color="orange darken-2">mdi-history </v-icon>
+  </v-btn>
+
   <v-dialog v-model="dialogFichajeOnline" persistent max-width="700px" hide-overlay>
       <v-card>
         <v-card-title>
-            <h2> {{ $t('tTimeRegistration') }} </h2>
+          <h2> {{ $t('tTimeRegistration') }} </h2>
+          <v-spacer></v-spacer>
+          <v-btn
+              class="button-close-dialog"
+              icon
+              small
+              plain
+              @click="closeFichajeSelection"
+          >
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
         </v-card-title>
 
-        <v-card-actions v-if = "estadoFichaje == 1"  >
+        <v-card-actions v-if = "estadoFichaje === 1"  >
           <v-flex text-center>
             <v-btn style="margin: 10px" color="secondary" @click="closeFichajeSelection">{{ $t('bCancel')}}</v-btn>
             <v-btn style="margin: 10px" color="success" @click="saveFichajeConexion">{{ $t('bConnect')}}</v-btn>
           </v-flex>
         </v-card-actions>
 
-        <v-card-actions v-if = "estadoFichaje == 0">
+        <v-card-actions v-if = "estadoFichaje === 0">
           <v-flex text-center>
-            <h2> {{ $t('lConnectionTime') }}: {{getFormato()}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{this.tiempoConexion}}</h2>
+            <h2> {{ $t('lConnectionTime') }}: {{this.horaConexionString}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{ this.tiempoConexionString }}</h2>
             <v-btn style="margin: 10px" color="warning" @click="saveFichajePause">{{ $t('bPause') }}</v-btn>
             <v-btn style="margin: 10px" color="error" @click="saveFichajeDesconexion">{{ $t('bDisconnect') }}</v-btn>
           </v-flex>
         </v-card-actions>
 
-        <v-card-actions v-if = "estadoFichaje == 2">
+        <v-card-actions v-if = "estadoFichaje === 2">
           <v-flex text-center>
-            <h2> {{ $t('lPauseTime') }}: {{getFormatoPausa()}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{this.tiempoPausa}}</h2>
+            <h2> {{ $t('lPauseTime') }}: {{this.horaPausaString}} <v-icon large color="blue darken-2">arrow_right_alt</v-icon>{{ this.tiempoPausaString }}</h2>
             <v-btn style="margin: 10px" color="success" @click="saveFichajeConexion">{{ $t('bConnect') }}</v-btn>
 
             <v-data-table v-if = !listaVacia
                 :headers="headers"
                 :items="intervalosPausa"
                 :footer-props="footerProps"
+                :no-data-text="$t('tNoDataAvailable')"
             >
+              <template v-slot:[`footer.page-text`]="props">
+                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+              </template>
             </v-data-table>
           </v-flex>
 
@@ -37,44 +58,32 @@
         </v-card-actions>
       </v-card>
   </v-dialog>
+  </div>
 </template>
 
 <script>
 
 import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
-import moment from 'moment';
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
-  props: {
-    dialogFichajeOnline: {
-      type: Boolean,
-      default: false
-    },
-    estadoFichaje:{
-      type: Number,
-      default: 0
-    },
-    horaFichaje:{
-      type: String,
-      default: null
-    },
-    horaPausa:{
-      type: String,
-      default: null
-    },
-  },
   data () {
     return {
+      dialogFichajeOnline:false,
+      estadoFichaje: 1,
       hora: new Date(),
       horaAux: new Date(),
-      tiempoConexion: new Date(),
+      horaConexion:null,
+      horaPausa:null,
+      tiempoConexionString: " ",
+      horaConexionString: " ",
       polling: null,
-      tiempo: new Date(),
-      tiempoAux: new Date(),
-      tiempoPausa: new Date(),
+      tiempoPausaString: " ",
+      horaPausaString: " ",
       intervalosPausa:[],
       intervalosPausaInicio: [],
       intervalosPausaFin:[],
+      currentDateTime: new Date(),
       listaVacia: false,
       par: false,
       headers: [
@@ -90,54 +99,95 @@ export default {
   methods: {
     pollData(){
       this.polling = setInterval(()=>{
-        this.getFormatoAux()
-        this.getFormatoAuxPausa()
+        if (this.dialogFichajeOnline===true){
+        this.getFormatTimeElapsedConnection()
+        this.getFormatTimeElapsedPause()
+        this.currentDateTime.setSeconds(this.currentDateTime.getSeconds()+1)
+        }
       },1000)
     },
-    getFormato(){
-      return moment(this.horaFichaje).format('HH:mm:ss a')
-    },
-    getFormatoPausa(){
-      return moment(this.horaPausa).format('HH:mm:ss a')
-    },
-    getFormatoAuxPausa(tiempoAux){{
-      tiempoAux = moment(new Date ()).format('MM/DD/YYYY HH:mm:ss a')
-      this.tiempoPausa = moment.utc(moment(tiempoAux,'MM/DD/YYYY HH:mm:ss a').diff(moment(this.horaPausa,'MM/DD/YYYY HH:mm:ss a'))).format('HH:mm:ss ')
+    getFormatTimeElapsedPause(){
+      let tiempoAux = new Date()
+      let diffDateTime = this.currentDateTime - this.horaPausa
+      tiempoAux.setTime(0)
+      tiempoAux.setHours(0)
+      tiempoAux.setMinutes(0)
+      tiempoAux.setSeconds(0)
+      tiempoAux.setMilliseconds(diffDateTime)
 
-    }},
-    getFormatoAux(tiempo){
-      tiempo = moment(new Date ()).format('MM/DD/YYYY HH:mm:ss a')
-        this.tiempoConexion = moment.utc(moment(tiempo,'MM/DD/YYYY HH:mm:ss a').diff(moment(this.horaFichaje,'MM/DD/YYYY HH:mm:ss a'))).format('HH:mm:ss ')
+      let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24))
+      daysElapsed = parseInt(daysElapsed)
+
+      if (daysElapsed >= 1){
+        this.tiempoPausaString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaPausaString = this.horaPausa.toLocaleDateString(this.$t('lDateStringFormat')) + " " +
+            this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else {
+        this.tiempoPausaString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaPausaString = this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }
+    },
+    getFormatTimeElapsedConnection(){
+      let tiempoAux = new Date()
+      let diffDateTime = this.currentDateTime - this.horaConexion
+      tiempoAux.setTime(0)
+      tiempoAux.setHours(0)
+      tiempoAux.setMinutes(0)
+      tiempoAux.setSeconds(0)
+      tiempoAux.setMilliseconds(diffDateTime)
+
+      let daysElapsed = Math.floor(diffDateTime / (1000 * 60 * 60 * 24))
+      daysElapsed = parseInt(daysElapsed)
+
+      if (daysElapsed >= 1){
+        this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaConexionString = this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat')) + " " +
+            this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }else {
+        this.tiempoConexionString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
+            tiempoAux.getSeconds() + "s"
+        this.horaConexionString = this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+      }
     },
     closeFichajeSelection () {
-      this.$emit('close')
+      this.refresh()
     },
-    closePause () {
-      this.$emit('closePausa')
-    },
+
     saveFichajeConexion(){
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
-          this.$emit('close')
+            this.refresh()
+            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInConnectOk'))
           })
-            .catch(() => {
+            .catch((error) => {
+              gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
     },
     saveFichajeDesconexion(){
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
-            this.$emit('close')
+            this.refresh()
+            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInDisconnectOk'))
           })
-          .catch(() => {
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     saveFichajePause(){
       fichajesOnlineService.newFichajePausa()
           .then(() => {
-            this.$emit('close')
+            this.refresh()
             this.getTiemposPausa()
+            gestionarAvisos('success', this.$t('tSignInCompleted'), this.$t('tSignInPauseOk'))
           })
-          .catch(() => {
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     getTiemposPausa(){
@@ -149,27 +199,100 @@ export default {
             this.intervalosPausaInicio= []
             this.intervalosPausaFin = []
             for(let data of response.data){
+              let date = new Date(data)
               if(!this.par){
-                this.intervalosPausaInicio.push(moment(data).format('HH:mm:ss a'))
+                this.intervalosPausaInicio.push(date.toLocaleTimeString(this.$t('lTimeStringFormat')))
                 this.par = true;
               }else{
-                this.intervalosPausaFin.push(moment(data).format('HH:mm:ss a'))
+                this.intervalosPausaFin.push(date.toLocaleTimeString(this.$t('lTimeStringFormat')))
                 this.par = false;
               }
             }
-            var longitud = this.intervalosPausaInicio.length
+            let longitud = this.intervalosPausaInicio.length
             this.intervalosPausa=[]
-            for(var i = 0; i< longitud; i ++){
+            for(let i = 0; i< longitud; i ++){
               this.intervalosPausa.push({fechaInicio: this.intervalosPausaInicio[i], fechaFin: this.intervalosPausaFin[i]})
             }
           })
-          .catch(() => {
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-    }
+    },
+    getEstadoFichaje(){
+      fichajesOnlineService.statusEmpleado()
+          .then((response) => {
+            if (response.data == null){
+              this.estadoFichaje = 1
+            }else{
+              this.estadoFichaje = response.data.acTipoFichaje.tipoFichaje
+              if (this.estadoFichaje>2){
+                this.estadoFichaje = 1
+              }
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getHoraFichaje(){
+      fichajesOnlineService.lastConnection()
+          .then((response) => {
+            if (response.data != null){
+              this.horaConexion = new Date(response.data)
+            }else{
+              this.horaConexion = null
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getHoraPausa(){
+      fichajesOnlineService.lastPausa()
+          .then((response) => {
+            if (response.data != null){
+              this.horaPausa = new Date(response.data)
+            }else{
+              this.horaPausa = null
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getDatabaseCurrentTimestamp(){
+      fichajesOnlineService.getDatabaseCurrentTimestamp()
+          .then((response) => {
+            this.currentDateTime = new Date(response.data)
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    refresh(){
+      this.dialogFichajeOnline = false
+      this.getEstadoFichaje()
+      this.getHoraFichaje()
+      this.getHoraPausa()
+      this.getDatabaseCurrentTimestamp()
+    },
+    toogleFichajeOnline () {
+      this.dialogFichajeOnline = !this.dialogFichajeOnline;
+      this.getDatabaseCurrentTimestamp()
+    },
   },
   mounted() {
     this.pollData()
     this.getTiemposPausa()
+    this.getEstadoFichaje()
+    this.getHoraFichaje()
+    this.getHoraPausa()
+    this.getDatabaseCurrentTimestamp()
   },
   beforeDestroy() {
     clearInterval(this.polling)

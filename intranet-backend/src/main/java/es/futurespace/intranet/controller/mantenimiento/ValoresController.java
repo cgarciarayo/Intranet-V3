@@ -1,9 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.cache.onstartup.ValoresOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -16,30 +14,37 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import javax.inject.Inject;
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.net.URI;
-import java.util.Date;
 import java.util.List;
 
-//Clase actualmente interna para su uso en las validaciones
+/**
+ * Controller para gestionar los Valores
+ */
 @Controller
 @RequestMapping("/api")
 public class ValoresController {
 
     Integer valoresTipo = 001;
-    @Inject
-    private ValoresRepository valoresRepository;
 
     private static final Logger log = LogManager.getLogger(ValoresController.class);
     private static final String ENTITY_NAME = "CtValores";
     private static final String URI_BASE = "/api/valores/";
 
+
+    private final ValoresService valoresService;
+
     @Autowired
-    ValoresService valoresService;
+    public ValoresController(ValoresService valoresService) {
+        this.valoresService = valoresService;
+    }
 
 
     /**
-     * @param valores
+     * POST /valores
+     * Método que crea un nuevo valor
+     * @param valores Parametro con toda la informacion necesaria para crear el valor
      * @return guarda un valor en base de datos
      */
     @PostMapping(value = "/valores",
@@ -47,7 +52,7 @@ public class ValoresController {
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) {
         HttpStatus httpStatus= HttpStatus.OK;
         try {
-            log.info("[{}] {} - create valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LOG_INFO + "create valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             CtValores valoresNew = new CtValores();
 
@@ -88,13 +93,16 @@ public class ValoresController {
             return new ResponseEntity<>(httpStatus);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
         }
     }
 
-        /**
+    /**
+     * GET  /compromiso : Devuelve todos los estados
+     * Metodo que devuelve los valores activos o totales en funcion del parametro de entrada
+     * @param filtroActivo Boolean indicativo de si se filtra por compromisos activos (true) o todos (false)
      * @return una lista con todas los valores de la tabla CM_VALORES
      */
         @GetMapping(value = "/valores",
@@ -102,7 +110,7 @@ public class ValoresController {
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
         public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
             try{
-                log.info("[{}] {} - getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+                log.info(LOG_INFO +"getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
                 /* Check current user */
                 String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -134,14 +142,17 @@ public class ValoresController {
                 return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
             }
             finally{
-                log.info("[{}] Response {}",
+                log.info(FINALLY_RESPONSE,
                         SecurityUtils.getCurrentUserLogin(),
                         HttpStatus.OK);
             }
     }
 
+
     /**
-     * @param idValores
+     * DELETE  /valores/:id
+     * Metodo que borra de manera logica el valor a partir de su id
+     * @param idValores id del valor a borrar de manera logica
      * @return un valor entero con la cantidad de filas actualizadas (0 es un no borrado, y 1 un borrado)
      */
     @DeleteMapping(value = "/valores/{idValores}",
@@ -150,7 +161,7 @@ public class ValoresController {
     public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) {
 
         try {
-            log.info("[{}] {} - discharge valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LOG_INFO + "discharge valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -160,7 +171,6 @@ public class ValoresController {
 
             /* Set params for Valores */
             CtValores valoresAux = valoresService.findValoresByIdValores(idValores);
-            valoresAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
 
             /* Updating Valores in the database */
             valoresService.bajaValores(valoresAux);
@@ -183,16 +193,25 @@ public class ValoresController {
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
     }
+
+    /**
+     * PUT  /valores
+     * Metodo que actualiza el valor pasado por parametro
+     * @param valores el valor a actualizar
+     * @return ResponseEntity con status 200 (OK) y body del valor actualizado
+     *         ResponseEntity con status 400 (Bad Request) si el valor no es valido
+     *         ResponseEntity con status 500 (Internal Server Error) si el valor no se pudo actualizar
+     */
     @PutMapping(value = "/valores",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores){
         try{
-            log.info("[{}] {} - update valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
+            log.info(LOG_INFO + "update valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
@@ -207,7 +226,7 @@ public class ValoresController {
             valoresNew.setValor(valores.getValor());
             valoresNew.setTipo(valores.getTipo());
             valoresNew.setClave(valores.getClave());
-            valoresNew.setIdCiaUsuarioModificacion(idCiaUsuarioModi);
+            valoresNew.setIdCiaUsuarioModi(idCiaUsuarioModi);
 
 
 
@@ -236,17 +255,26 @@ public class ValoresController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }
     }
 
+    /**
+     * GET  /valores/:id
+     * Metodo que devuelve un valor a partir del id
+     * @param idValores id  del valor
+     * @return ResponseEntity con status 200 (OK) y body con el valor
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
+     */
+
     @GetMapping(value = "/valores/{idValores}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) {
         try{
-            log.info("[{}] {} - get valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LOG_INFO + " get valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -276,7 +304,7 @@ public class ValoresController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
         finally{
-            log.info("[{}] Response {}",
+            log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
         }

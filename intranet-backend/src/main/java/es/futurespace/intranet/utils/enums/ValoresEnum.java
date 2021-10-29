@@ -13,7 +13,10 @@ public enum ValoresEnum {
     DIAS_VALIDACION_VALIDADOR (4, 1, "Dias de validacion para el validador", "ROLE_VALIDADOR", "4"),
     DIAS_AVISO_ANTES_FIN_PROYECTO(5, 3, "Días aviso antes de finalización proyecto", "ROLE_JEFE_PROYECTO", "3"),
     DIAS_AVISO_CICLO_ESTADO_PROPUESTA_30DIAS(6, 3, "Días finalización ciclo Propuesta con Oferta", "ROLE_RESP_COMERCIAL", "30"),
-    DIAS_AVISO_CICLO_ESTADO_PROPUESTA_60DIAS(7, 4, "Días finalización ciclo Propuesta sin Oferta", "ROLE_RESP_COMERCIAL", "60");
+    DIAS_AVISO_CICLO_ESTADO_PROPUESTA_60DIAS(7, 4, "Días finalización ciclo Propuesta sin Oferta", "ROLE_RESP_COMERCIAL", "60"),
+    UMBRAL_NOTIFICACION_CONEXION_PROLONGADA(11,5,"Umbral de notificación por permanecer en estado conectado","ROLE_USER","10"),
+    PERIODO_NOTIFICACION_CONEXION_PROLONGADA(12,6,"Periodo de notificación por permanecer en estado conectado","ROLE_USER","2"),
+    UMBRAL_CORTE_CONEXION(13,7,"Umbral de corte de fichaje","ROLE_USER","16");
 
 
 

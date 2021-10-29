@@ -37,6 +37,8 @@ import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
+import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
+import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 
 Vue.use(VueRouter)
 
@@ -180,19 +182,19 @@ const routes = [
       {
         path: '/intranet/vacaciones/validacionVacaciones',
         name: 'validacionVacaciones',
-        component: PaginaEnDesarrollo,
+        component: ValidacionVacaciones,
         meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
       },
       {
         path: '/intranet/vacaciones/validacionVacacionesManager',
         name: 'validacionVacacionesManager',
-        component: PaginaEnDesarrollo,
+        component: ValidacionVacaciones,
         meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
       },
       {
         path: '/intranet/vacaciones/validacionVacacionesRRHH',
         name: 'validacionVacacionesRRHH',
-        component: PaginaEnDesarrollo,
+        component: ValidacionVacaciones,
         meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
       },
       {
@@ -214,45 +216,51 @@ const routes = [
         meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
       },
       {
+        path: '/intranet/gestionProyectos/proyecto/',
+        name: 'proyectoNew',
+        component: Proyecto,
+        meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
+      },
+      {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
         name: 'consultasProyectosAdminRentabilidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRentabilidad,
         meta: { requiresAuth: true, title: i18n.t('tConsultAdminCostEffectiveness') }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosDirectorRentabilidad',
         name: 'consultasProyectosDirectorRentabilidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRentabilidad,
         meta: { requiresAuth: true, title:i18n.t('tConsultDirectorCostEffectiveness') }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableComercialRentabilidad',
         name: 'consultasProyectosResponsableComercialRentabilidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRentabilidad,
         meta: { requiresAuth: true, title:i18n.t('tConsultRcCostEffectiveness')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableTecnicoRentabilidad',
         name: 'consultasProyectosResponsableTecnicoRentabilidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRentabilidad,
         meta: { requiresAuth: true, title:i18n.t('tConsultRtCostEffectiveness')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosPmTamRentabilidad',
         name: 'consultasProyectosPmTamRentabilidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRentabilidad,
         meta: { requiresAuth: true, title:i18n.t('')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
         name: 'consultaRentabilidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRentabilidad,
         meta: { requiresAuth: true, title:i18n.t('tMonthlyIncomeDistribution')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosCalidad',
         name: 'consultasProyectosCalidad',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRentabilidad,
         meta: { requiresAuth: true, title: i18n.t('tQuality') }
       },
       {
@@ -343,7 +351,7 @@ const routes = [
         path: '/intranet/mantenimiento/empleadosDeManager',
         name: 'empleadosDeManager',
         component: EmpleadosManager,
-        meta: { requiresAuth: true, title: i18n.t('tManteniminetoEmpleadosManager') }
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosManager') }
       },
       {
         path: '/intranet/mantenimiento/tipoProyecto',
@@ -376,10 +384,10 @@ const routes = [
         meta: { requiresAuth: true, title: i18n.t('tMantenimientoValores') }
       },
       {
-        path: '/intranet/mantenimiento/probabilidadVentas',
-        name: 'probabilidadVentas',
+        path: '/intranet/mantenimiento/probabilidadesVenta',
+        name: 'probabilidadesVenta',
         component: ProbVentas,
-        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadVentas')}
+        meta: { requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadesVenta')}
       },
       {
         path: '/intranet/fichaje/fichajeOnline',
@@ -396,14 +404,20 @@ const routes = [
       {
         path: '/intranet/fichaje/horasTotales',
         name: 'horasTotales',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true , title: i18n.t('tConsultaHorasTotales')}
+        component: ConsultaHorasTotales,
+        meta: { requiresAuth: true , title: i18n.t('tConsultTotalHours')}
       },
       {
         path: '/intranet/fichaje/tarjetas',
         name: 'tarjetas',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: GestionTarjetas,
+        meta: { requiresAuth: true , title: i18n.t('tGestionTarjetas')}
+      },
+      {
+        path: '/intranet/fichaje/desgloseMensual',
+        name: 'desgloseMensual',
+        component: DesgloseMensual,
+        meta: { requiresAuth: true , title: i18n.t('tMonthlyBreakdown')}
       }
     ]
   }

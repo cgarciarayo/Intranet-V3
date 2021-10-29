@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
+import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
@@ -20,18 +21,24 @@ public interface EmpleadosService {
 
     List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto);
 
+    List<EmEmpleados> findEmpleadoByIdPuestoTamSdm ();
+
     EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn ) throws IntranetException;
 
     EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    List<EmEmpleados> getAllManager() throws IntranetException;
+    List<EmEmpleados> getAllManager(Boolean managersActive) throws IntranetException;
 
-    Map<Integer,List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
+    List<Integer> getCountEmployeesAssigned2Managers(List<Integer> empleados) throws IntranetException;
+
+    List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
+
+    List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
                                                                  List<Integer> idsCiaManagers);
 
-    ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response);
+    ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response) throws IntranetException;
 
     List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException;
 
@@ -44,7 +51,7 @@ public interface EmpleadosService {
     Integer getIdEmpleadoByTarjeta(String tarjeta);
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays) throws IntranetException;
+    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, Integer idCiaUsuarioModi) throws IntranetException;
 
 
 }

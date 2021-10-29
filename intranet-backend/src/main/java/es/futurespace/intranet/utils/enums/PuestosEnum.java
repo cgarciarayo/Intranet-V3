@@ -22,9 +22,11 @@ public enum PuestosEnum
     SPECIALIST(14, "Specialist", "XXX"),
     TAM(15, "Technical Account Manager (TAM)", "TAM"),
     ANALISTA_INTELIGENCIA(16, "Analista de Inteligencia", ""),
+    VICEPRESIDENTE(17, "Vicepresidente", ""),
     ANALISTA_DATOS(18, "Analista de Datos", ""),
-    ANALISTA_JUNIOR_DATOS(19, "Analista de Datos Junior", "");
-
+    ANALISTA_JUNIOR_DATOS(19, "Analista de Datos Junior", ""),
+    PRESIDENTE(20, "Presidente", ""),
+    SDM (21,"Service Delivery Manager(SDM)","SDM");
 
     private final int idPuesto;
     private final String descripcion;

@@ -19,6 +19,8 @@ import java.net.URI;
 import java.sql.Date;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 /**
  * Controller para gestionar las unidades de ejecucion
  */
@@ -29,15 +31,17 @@ public class UnidadesEjecucionController {
 
     private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionController.class);
 
-    private static final String RESPONSE = "[{}] Response {}";
+    private final UnidadesEjecucionService unidadesEjecucionService;
 
     @Autowired
-    private UnidadesEjecucionService unidadesEjecucionService;
+    public UnidadesEjecucionController (UnidadesEjecucionService unidadesEjecucionService){
+        this.unidadesEjecucionService = unidadesEjecucionService;
+    }
 
 
 	/**
 	 * POST  /unidadesEjecucion
-     * Metodo que crea una nueva undiad de ejecucion
+     * Método que crea una nueva undiad de ejecucion
 	 * @param unidadEjecucion Unidad de Ejecucion a crear
      * @return ResponseEntity con status 201 (Created) y body de la nueva unidad de ejecucion
      *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
@@ -49,7 +53,7 @@ public class UnidadesEjecucionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - create unidadEjecucion", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO + " create unidadEjecucion", userLoggedIn, RequestMethod.POST);
         try {
             unidadEjecucion.setIdCiaUsuarioAlta(idEmpleadoCia);
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion, userLoggedIn);
@@ -64,14 +68,14 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
 
     /**
      * PUT  /unidadesEjecucion
-     * Metodo que actualiza la unidad de ejecucion que se pasa por parametro
+     * Método que actualiza la unidad de ejecucion que se pasa por parametro
      * @param unidadEjecucion Unidad de Ejecucion a actualizar
      * @return ResponseEntity con status 200 (OK) y body de la unidad de ejecucion actualizada
      *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
@@ -82,7 +86,7 @@ public class UnidadesEjecucionController {
     public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion (@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - update unidadEjecucion", trid, RequestMethod.PUT);
+        log.info(LOG_INFO + " update unidadEjecucion", trid, RequestMethod.PUT);
         try{
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion, trid);
 
@@ -98,14 +102,14 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, trid, httpStatus);
+            log.info(FINALLY_RESPONSE, trid, httpStatus);
         }
     }
 
 
     /**
      * GET  api/unidadesEjecucion
-     * Metodo que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
+     * Método que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
      * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
      * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
      *         ResponseEntity con status 400 (Bad Request)
@@ -140,7 +144,7 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -157,7 +161,7 @@ public class UnidadesEjecucionController {
 	public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info("[{}] {} - baja unidadEjecucion id[{}]", userLoggedIn, RequestMethod.DELETE, id);
+        log.info(LOG_INFO + " baja unidadEjecucion id[{}]", userLoggedIn, RequestMethod.DELETE, id);
 	    try{
             CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -170,10 +174,19 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
+    /**
+     * GET  /unidadesEjecucion/activas/rangoFechas
+     * Método que devuelve las unidades de ejecución en un rango de fechas
+     * @param fechaInicio fecha de inicio del período seleccionado por el ususario
+     * @param fechaFin fecha de final del período seleccionado por el ususario
+     * @return  ResponseEntity con status 200 (OK) y body con unidades de ejecución del período
+     *          ResponseEntity con status 400 (Bad Request)
+     *          ResponseEntity con status 500 (Internal Server Error)
+     */
     @GetMapping(value = "/unidadesEjecucion/activas/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAllActiveExecutionUnitsOnDateRange(@RequestParam Date fechaInicio,
                                                                                            @RequestParam Date fechaFin)
@@ -186,7 +199,7 @@ public class UnidadesEjecucionController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get all active execution units on date range: {} - {}",
+        log.info(LOG_INFO + " get all active execution units on date range: {} - {}",
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
         try{
@@ -198,7 +211,7 @@ public class UnidadesEjecucionController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally{
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -216,21 +229,18 @@ public class UnidadesEjecucionController {
     public ResponseEntity<List<Integer>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] {} - GET getIdsUnidadesEjecucionByIdCiaEmpleado", userLoggedIn, RequestMethod.GET);
+        log.info(LOG_INFO + " GET getIdsUnidadesEjecucionByIdCiaEmpleado", userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<Integer> idsUnidadesEjecucion = unidadesEjecucionService.getIdUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
                 httpStatus = HttpStatus.OK;
 
                 return new ResponseEntity<>(idsUnidadesEjecucion, httpStatus);
-//        }catch(IntranetException e){
-//            httpStatus = HttpStatus.BAD_REQUEST;
-//            return new ResponseEntity<>(httpStatus);
         } catch(Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 

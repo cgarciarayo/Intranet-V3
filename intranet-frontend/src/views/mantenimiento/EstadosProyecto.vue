@@ -44,7 +44,7 @@
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="500px">
+            <v-dialog v-model="dialogSave" persistent max-width="35%">
                 <v-form ref="form">
                   <v-card tile>
                     <v-card-title>
@@ -66,6 +66,7 @@
                       <v-spacer></v-spacer>
                         <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
                         <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                      <v-spacer></v-spacer>
                     </v-card-actions>
                   </v-card>
                 </v-form>
@@ -87,7 +88,7 @@
                   mdi-pencil
                 </v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -119,6 +120,7 @@
 <script>
 import { estadosProyectoService } from '@/services/mantenimiento/estadosProyecto.service'
 import validations from '@/mixins/validations'
+import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -140,7 +142,7 @@ export default {
       editedIndex: -1,
       editedItem: {
         nombre: '',
-        idEstadosProyecto: -1,
+        idEstadoProyecto: -1,
         idCiaUsuarioAlta: ''
       },
       headers: [
@@ -148,7 +150,7 @@ export default {
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '30%' }
       ],
       defaultEstadosProyecto: {
-        idEstadosProyecto: -1,
+        idEstadoProyecto: -1,
         nombre: '',
         fechaAlta: 0,
         idCiaUsuarioAlta: '',
@@ -171,26 +173,16 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
+
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
+           if (result.isConfirmed) {
+              this.deleteItemConfirm()
+           } else if (result.isDismissed) {
+            this.closeDelete()
+          }
       })
+
     },
     close () {
       this.dialogSave = false
@@ -204,13 +196,11 @@ export default {
       this.clearValidations()
     },
     deleteItemConfirm () {
-      console.log(this.editedItem)
       this.deleteEstadosProyecto()
       this.closeDelete()
     },
     saveItemConfirm () {
       if (this.validate()) {
-        console.log(this.editedItem)
         this.sendEstadosProyecto()
         this.close()
       }
@@ -219,49 +209,44 @@ export default {
       estadosProyectoService.retrieveEstadosProyecto( this.filterActive )
         .then((response) => {
           this.elements = response.data
-          console.log(this.elements)
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+
         })
     },
     deleteEstadosProyecto () {
-      console.log(this.editedItem.idEstadosProyecto)
-      estadosProyectoService.deleteEstadosProyecto(this.editedItem.idEstadosProyecto)
-        .then((response) => {
-          console.log(response)
+      estadosProyectoService.deleteEstadosProyecto(this.editedItem.idEstadoProyecto)
+        .then(() => {
           this.getEstadosProyecto()
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
         })
         .catch((error) => {
-          console.log(error)
-          this.showErrorMessage()
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     sendEstadosProyecto () {
-      if (this.editedItem.idEstadosProyecto === -1) {
-        console.log('Nuevo EstadosProyecto')
+      if (this.editedItem.idEstadoProyecto === -1) {
         estadosProyectoService.addEstadosProyecto(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEstadosProyecto()
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       } else {
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
-          .then((response) => {
-            console.log(response)
+          .then(() => {
             this.getEstadosProyecto()
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
       }
     },
@@ -276,20 +261,7 @@ export default {
     toggleFilterCheckbox () {
       this.getEstadosProyecto()
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    }
+
   },
   computed: {
     itemDialogTitle () {
@@ -313,50 +285,6 @@ tbody tr:nth-of-type(odd) {
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th
 {
    font-size: 18px !important;
-}
-
-#swal2-title {
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 24px !important;
-  font-weight: 400;
-}
-
-#swal2-content{
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 14px !important;
-}
-
-.swal2-cancel{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-.swal2-confirm{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-button.swal2-confirm{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #dc3545;
-  border-color: #dc3545 !important;
-  margin: 0px 0px 0px 8px;
-}
-
-button.swal2-cancel{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #424242;
-  border-color: #424242 !important;
-}
-
-:focus {
-    outline: none;
 }
 
 </style>

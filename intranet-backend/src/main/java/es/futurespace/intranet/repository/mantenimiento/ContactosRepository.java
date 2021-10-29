@@ -1,7 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 
-import es.futurespace.intranet.entity.mantenimiento.CltClientes;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
@@ -30,7 +30,8 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 	@Modifying
 	@Transactional
 	@Query("DELETE FROM CtContactos ct WHERE (ct.idContacto=:idContacto and ct.cliente.idCliente=:idCliente)")
-	int removeContactoByIdAndCliente(@Param("idContacto") Integer idContacto,@Param("idCliente") Integer idCliente);
+	int removeContactoByIdAndCliente(@Param("idContacto") Integer idContacto,
+									 @Param("idCliente") Integer idCliente);
 
 	/**
 	 *  Query para eliminar definitvamente del historico todas las entradas de un contacto mediante su ID y el ID de cliente Asoacido
@@ -40,14 +41,14 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 	 */
 	@Modifying
 	@Transactional
-	@Query(nativeQuery = true, value = "DELETE FROM CT_CONTACTOS WHERE (idContacto = :idContacto AND idCliente = :idCliente)")
-	int removeContactoByIdAndClienteHistoric(@Param("idContacto") Integer idContacto,@Param("idCliente") long idCliente);
-
+	@Query( value = "DELETE FROM CT_CONTACTOS_H  WHERE idContacto = :idContacto AND idCliente = :idCliente",nativeQuery = true)
+	int removeContactoByIdAndClienteHistoric(@Param("idContacto") Integer idContacto,
+											 @Param("idCliente") long idCliente);
 
 	@Modifying
 	@Transactional
-	@Query(value = "UPDATE CtContactos ct SET ct.nombre = :nombre, ct.apellido1=:apellido1, " +
-			"ct.apellido2=:apellido2, ct.email=:email, ct.departamento=:departamento," +
+	@Query(value = "UPDATE CtContactos ct SET ct.nombre = :nombre, ct.primerApellido=:apellido1, " +
+			"ct.segundoApellido=:apellido2, ct.email=:email, ct.departamento=:departamento," +
 			" ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.cargo=:cargo, " +
 			"ct.direccion=:direccion, ct.localidad=:localidad, ct.provincia=:provincia, " +
 			"ct.pais=:pais, ct.codigoPostal=:codigoPostal, ct.cliente=:cliente," +
@@ -67,7 +68,7 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
 						@Param("provincia") CtProvincias provincia,
 						@Param("pais") CtPaises pais,
 						@Param("codigoPostal") String codigoPostal,
-						@Param("cliente") CltClientes cliente,
+						@Param("cliente") ClClientes cliente,
 						@Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
 						@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 

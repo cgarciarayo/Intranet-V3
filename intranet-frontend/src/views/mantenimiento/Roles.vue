@@ -10,7 +10,7 @@
             v-model="search"
             class="mr-6"
             append-icon="mdi-magnify"
-            :label="$t('lFilterCiaCode')"
+            :label="$t('lFilterEUCode')"
             single-line
             hide-details
           ></v-text-field>
@@ -28,14 +28,14 @@
           :headers="headers"
           :items="elements"
           :search="search"
-          :loading="this.elements.length === 0?true:false"
+          :loading="this.elements.length === 0"
           :loading-text="$t('lLoading')"
           sort-by="idCiaEmpleado"
           :footer-props="footerProps"
         >
 
-          <template v-slot:[`item.authorities`]="{ item }">
-            <span v-for="ctRoles in getAuthorities(item.authorities)" :key="ctRoles.name">
+          <template v-slot:[`item.roles`]="{ item }">
+            <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
               {{ ctRoles }}
               <br>
             </span>
@@ -55,7 +55,7 @@
                   mdi-pencil
                 </v-icon>
               </template>
-              <span>{{ $t('ttModify') }}</span>
+              <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
           </template>
 
@@ -66,13 +66,15 @@
         </v-data-table>
 
         <!-- Dialog de asignar los roles a uno o varios usuarios -->
-        <v-dialog v-model="dialogAssignRoles" persistent max-width="900px">
+        <v-dialog v-model="dialogAssignRoles"
+                  persistent
+                  max-width="55%">
 
           <v-card tile>
             <v-card-title>
               <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
             <v-card-text>
-              <v-container>
+
               <v-row justify="space-between">
                   <v-col
                     cols="12"
@@ -96,7 +98,7 @@
                       v-model="assignSearch"
                       class="mr-6"
                       append-icon="mdi-magnify"
-                      :label="$t('lFilterCiaCode')"
+                      :label="$t('lFilterEUCode')"
                       single-line
                       hide-details
                     ></v-text-field>
@@ -104,31 +106,36 @@
                   </v-col>
               </v-row>
               <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="12"
-                  >
+                <v-col
+                  cols="12"
+                  md="12"
+                >
                   <span v-if="this.selectedRole">
-                    <v-data-table
-                      :headers="assignHeaders"
-                      :items="assignElements"
-                      :search="assignSearch"
-                      :loading="this.assignElements.length === 0?true:false"
-                      :loading-text="$t('lLoading')"
-                      sort-by="idCiaEmpleado"
-                      show-select
-                      :single-select=false
-                      item-key="idCiaEmpleado"
-                      fixed-header
-                      height="400px"
-                      :hide-default-footer="true"
-                      v-model="selectedEmployees"
-                      disable-pagination
-                    ></v-data-table>
+                    <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
+                      <v-flex style="overflow: auto">
+                        <v-data-table
+                          :headers="assignHeaders"
+                          :items="assignElements"
+                          :search="assignSearch"
+                          :loading="this.assignElements.length === 0"
+                          :loading-text="$t('lLoading')"
+                          sort-by="idCiaEmpleado"
+                          show-select
+                          :single-select=false
+                          item-key="idCiaEmpleado"
+                          fixed-header
+                          height="50%"
+                          :hide-default-footer="true"
+                          v-model="selectedEmployees"
+                          disable-pagination
+                        >
+                        </v-data-table>
+                      </v-flex>
+                    </v-layout>
                   </span>
-                  </v-col>
+                 </v-col>
               </v-row>
-              </v-container>
+
             </v-card-text>
 
             <v-card-actions>
@@ -141,30 +148,36 @@
         </v-dialog>
 
         <!-- Dialog de editar los roles de un empleado-->
-        <v-dialog v-model="dialogEditRoles" persistent max-width="600px">
+        <v-dialog v-model="dialogEditRoles"
+                  persistent
+                  max-width="40%">
           <v-card tile>
             <v-card-title>
               <span class="headline">{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</span>
             </v-card-title>
-            <v-card-text>
-              <v-container>
-              <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="12"
-                  >
-                    <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
-                    <v-checkbox
-                      v-model="selectedCheckRoles"
-                      :label="rol.label"
-                      :value="rol.idRol"
-                      :key="rol.idRol"
-                    ></v-checkbox>
-                    </span>
-                  </v-col>
-              </v-row>
-              </v-container>
-            </v-card-text>
+              <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
+                <v-flex style="overflow: auto">
+
+                    <v-col
+                      cols="12"
+                      md="12"
+                    >
+                      <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
+
+                      <v-checkbox
+                        v-model="selectedCheckRoles"
+                        :label="rol.label"
+                        :value="rol.idRol"
+                        :key="rol.idRol"
+                      >
+
+                      </v-checkbox>
+
+                      </span>
+                    </v-col>
+
+                </v-flex>
+              </v-layout>
 
             <v-card-actions>
               <v-spacer></v-spacer>
@@ -182,6 +195,7 @@
 
 <script>
 import { rolesService } from '@/services/mantenimiento/roles.service'
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   data () {
@@ -215,13 +229,13 @@ export default {
         nombre: null,
       },
       headers: [
-        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lRoles'), value: 'authorities', align: 'start', sortable: false, filterable: false, width: '35%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '40%' },
+        { text: this.$t('lRoles'), value: 'roles', align: 'start', sortable: false, filterable: false, width: '35%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
       assignHeaders: [
-        { text: this.$t('lCiaCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
       ]
     }
@@ -235,10 +249,10 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.dialogEditRoles = true
       this.selectedCheckRoles = []
-      var authorities = item.authorities
-      for (let authority of authorities){
-        if(authority.idRol != 8){
-          this.selectedCheckRoles.push(authority.idRol)
+      let roles = item.roles
+      for (let ctRoles of roles){
+        if(ctRoles.idRol !== 8){
+          this.selectedCheckRoles.push(ctRoles.idRol)
         }
       }
     },
@@ -249,12 +263,14 @@ export default {
       }
       if(this.selectedRole && idCiasEmpleado.length > 0){
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
-          .then((response) => {
+          .then(() => {
             this.getRoles()
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            gestionarAvisos()
+            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
-            this.showErrorMessage()
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
         
         this.dialogAssignRoles = false
@@ -264,43 +280,45 @@ export default {
       }
     },
     saveChecksRoles () {
-      let authorities = []
-      for(let authority of this.editedItem.authorities){
-        authorities.push(authority.idRol)
+      let roles = []
+      for(let ctRoles of this.editedItem.roles){
+        roles.push(ctRoles.idRol)
       }
       let insertRoles = []
       for(let idRole of this.selectedCheckRoles){
-        if(!authorities.includes(idRole)){
+        if(!roles.includes(idRole)){
           insertRoles.push(idRole)
         }
       }
       let deleteRoles = []
-      for(let authority of authorities){
-        if(!this.selectedCheckRoles.includes(authority)) { 
-          deleteRoles.push(authority)
+      for(let ctRoles of roles){
+        if(!this.selectedCheckRoles.includes(ctRoles)) {
+          deleteRoles.push(ctRoles)
         }
       }
       if(insertRoles.length > 0 || deleteRoles.length > 0){
 
         rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
-            .then((response) => {
+            .then(() => {
 
               rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
-                .then((response) => {
-                  this.showSuccessMessage(this.$t('lEditAlert'))
+                .then(() => {
+                  gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
                   this.getRoles()
                 })
                 .catch((error) => {
-                  this.showErrorMessage()
+                  gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
                   this.getRoles()
                 })
 
             })
             .catch((error) => {
-              this.showErrorMessage()
+              gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             })
       }else{
-        this.showInfoMessage(this.$t('lNoChangesAlert'))
+        gestionarAvisos('info', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'))
       }
       this.dialogEditRoles = false
 
@@ -312,7 +330,8 @@ export default {
           this.elements = this.transformData(response.data)
         })
         .catch((error) => {
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
     },
     returnEmpleadosForSelected(){
@@ -322,16 +341,17 @@ export default {
           this.assignElements = this.transformData(response.data)
         })
         .catch((error) => {
-          this.showErrorMessage()
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         }) 
     },
-    getAuthorities(authorities){
+    getAuthorities(roles){
       let salida = [];
-      for (let authority of authorities) {
-        for (let i = 0; i < this.rolesEmpleados.length; i++) {
-          var rol = this.rolesEmpleados[i].idRol;
-          if(rol === authority.idRol){
-            salida.push(this.rolesEmpleados[i].label)
+      for (let ctRoles of roles) {
+        for (const item of this.rolesEmpleados) {
+          let rol = item.idRol;
+          if(rol === ctRoles.idRol){
+            salida.push(item.label)
           }
         }
       }
@@ -341,7 +361,7 @@ export default {
       let resultado = [] 
       for (let registro of data) {
         registro.nombre = registro.nombre + ' ' + registro.primerApellido + ' ' + registro.segundoApellido
-        registro.authorities = registro.authorities.filter(authority => authority.idRol != 8).sort(this.compare)       
+        registro.roles = registro.roles.filter(ctRoles => ctRoles.idRol !== 8).sort(this.compare)
         resultado.push(registro)
       }
       return resultado
@@ -355,27 +375,6 @@ export default {
       }
       return 0;
     },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-    },
-    showInfoMessage (message) {
-      this.$swal({
-        icon: 'info',
-        title: this.$t('tInfoAlert'),
-        text: message
-      })
-    }
   },
   computed: {
     pageTitle () {
@@ -384,3 +383,4 @@ export default {
   }
 }
 </script>
+

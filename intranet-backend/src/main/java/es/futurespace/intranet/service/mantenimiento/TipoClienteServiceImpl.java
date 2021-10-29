@@ -2,8 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
-import es.futurespace.intranet.entity.mantenimiento.CtTipoCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -16,7 +15,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -26,48 +26,61 @@ public class TipoClienteServiceImpl implements TipoClienteService{
     private static final Logger log = FsLogManager.getLogger(TipoClienteServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    @Autowired
-    private TipoClienteRepository tipoClienteRepository;
 
+    private final TipoClienteRepository tipoClienteRepository;
+
+    @Autowired
+    public TipoClienteServiceImpl (TipoClienteRepository tipoClienteRepository){
+        this.tipoClienteRepository = tipoClienteRepository;
+    }
+
+    /**
+     * Método que obtiene una lista con todos los tipos de cliente de la Base de Datos
+     * @return lista de tipos de cliente
+     */
     @Override
-    public List<CtTipoCliente> getAllTipoCliente() {
+    public List<CtTiposCliente> getAllTipoCliente() {
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
-            List<CtTipoCliente> tipoClientesList = tipoClienteCache.getAllTipoCliente();
+            List<CtTiposCliente> tipoClientesList = tipoClienteCache.getAllTipoCliente();
             log.debug("[{}] tipoClienteList.size = {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoClientesList.size());
             if(log.isTraceEnabled()){
-                tipoClientesList.forEach(e -> log.trace("[{}] {}",SecurityUtils.getCurrentUserLogin(), e));
+                tipoClientesList.forEach(e -> log.trace(LOG_DEBUG_IN,SecurityUtils.getCurrentUserLogin(), e));
             }
             return tipoClientesList;
 
         } catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
 
 
-
+    /**
+     * Método que obtiene un objeto con los datos del tipo de cliente
+     * @return objeto de CtTiposCliente del tipo de cliente con la id introducida
+     * @throws IntranetException en el caso de que no se encuentre la id del tipo de cliente
+     */
     @Override
-    public CtTipoCliente getTipoClienteById(Integer idTipoCli) throws IntranetException {
+    public CtTiposCliente getTipoClienteById(Integer idTipoCliente) throws IntranetException {
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
             /* Chech if valores is valid*/
-            CtTipoCliente tipoCliente = new CtTipoCliente();
-            tipoCliente.setIdTipoCli(idTipoCli);
+            CtTiposCliente tipoCliente = new CtTiposCliente();
+            tipoCliente.setIdTipoCliente(idTipoCliente);
             validateId(tipoCliente);
 
-            CtTipoCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteById(idTipoCli);
+            CtTiposCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteById(idTipoCliente);
 
             log.debug("[{}] tipoCliente = ", tipoClienteObtenido);
             if (tipoClienteObtenido == null) {
                 log.error("[{}] tipoCliente con id[{}] = null. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
-                        idTipoCli,
+                        idTipoCliente,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
             }
@@ -75,20 +88,27 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             return tipoClienteObtenido;
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
 
+    /**
+     * Método que crea un nuevo tipo de cliente
+     * @param tipoCliente es un objeto de tipo cliente que está formado por todos los parámeros
+     * nesarios para crear un nuevo tipoCliente.
+     * @return objeto con el tipoCliente que se ha creado
+     * @throws Exception si al falla crear el nuevo tipo de cliente
+     */
     @Override
-    public CtTipoCliente createTipoCliente(CtTipoCliente tipoCliente) throws Exception {
+    public CtTiposCliente createTipoCliente(CtTiposCliente tipoCliente) throws Exception {
         try {
             TipoClienteOnStartupCache tipoclienteCache = TipoClienteOnStartupCache.getInstance();
 
             validateName(tipoCliente);
             validateNotExistTipoCliente( tipoCliente, tipoclienteCache);
-            CtTipoCliente tipoClienteNew = new CtTipoCliente();
+            CtTiposCliente tipoClienteNew = new CtTiposCliente();
             tipoClienteNew.setNombre(tipoCliente.getNombre());
             tipoClienteNew.setIdCiaUsuarioAlta(tipoCliente.getIdCiaUsuarioAlta());
             tipoClienteRepository.save(tipoClienteNew);
@@ -96,16 +116,22 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             return tipoclienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         } catch (Exception e) {
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), e.getStackTrace() /*Utilities.printStackTrace(e)*/);
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getStackTrace() /*Utilities.printStackTrace(e)*/);
             throw e;
         }
     }
 
+    /**
+     * Método que modifica un tipo de cliente
+     * @param tipoCliente TipoCliente que se va a modificar
+     * @return objeto con el tipoCliente que se ha modificado
+     * @throws Exception en el caso de que falle la modificación
+     */
     @Override
-    public CtTipoCliente updateTipoCliente(CtTipoCliente tipoCliente) throws Exception {
+    public CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws Exception {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(), tipoCliente);
+            log.debug(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), tipoCliente);
 
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
@@ -114,48 +140,57 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             validateName(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
-            CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
-            tipoClienteAux.setNombre(tipoCliente.getNombre());
-            tipoClienteAux.setIdCiaUsuarioModificacion(tipoCliente.getIdCiaUsuarioModificacion());
-            //tipoClienteRepository.save(tipoClienteAux);
-            tipoClienteRepository.updateTiposCliente(tipoClienteAux.getIdTipoCli(),tipoClienteAux.getNombre(),tipoClienteAux.getIdCiaUsuarioModificacion());
+            tipoClienteRepository.updateTiposCliente(tipoCliente.getIdTipoCliente(),tipoCliente.getNombre(),tipoCliente.getidCiaUsuarioModi());
             tipoClienteCache.reconfigure();
-            Optional<CtTipoCliente> tipoClienteReturn = tipoClienteRepository.findById(tipoClienteAux.getIdTipoCli());
+            Optional<CtTiposCliente> tipoClienteReturn = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente());
 
-            log.debug("[{}] CtTipoCliente = {}",SecurityUtils.getCurrentUserLogin(), tipoCliente);
-            return tipoClienteReturn.orElseGet(CtTipoCliente::new);
+            log.debug("[{}] CtTiposCliente = {}",SecurityUtils.getCurrentUserLogin(), tipoCliente);
+            return tipoClienteReturn.orElseGet(CtTiposCliente::new);
 
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
 
+    /**
+     * Método que busca un tipo de cliente por el nombre
+     * @param nombre String con el nombre que queremos buscar
+     * @return objeto del tipo de cliente obtenido
+     * @throws IntranetException si no encuetra un tipo de cliente que coincida con el nombre introducido
+     */
     @Override
-    public CtTipoCliente getTipoClienteByName(String nombre) throws IntranetException {
+    public CtTiposCliente getTipoClienteByName(String nombre) throws IntranetException {
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
-            CtTipoCliente tipoClienteNew=new CtTipoCliente();
+            CtTiposCliente tipoClienteNew=new CtTiposCliente();
             tipoClienteNew.setNombre(nombre);
             validateName(tipoClienteNew);
-            CtTipoCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteByName(nombre);
+            CtTiposCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteByName(nombre);
             if (tipoClienteObtenido == null) {
                 throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
             }
             return tipoClienteObtenido;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
 
+    /**
+     * Método que da de baja un tipo de cliente y guarda la fecha en la base de datos
+     * @param tipoCliente Iinteger con el identificador único del tipocliente para buscarlo en la lista
+     * de la base de datos del tipo de cliente
+     * @return objeto con el tipoCLiente que se ha dado de baja
+     * @throws Exception si falla al dar de baja el tipo de cliente
+     */
     @Override
-    public CtTipoCliente bajaTipoCliente(CtTipoCliente tipoCliente) throws Exception {
+    public CtTiposCliente bajaTipoCliente(CtTiposCliente tipoCliente) throws Exception {
         try {
-            log.debug("[{}] {}", SecurityUtils.getCurrentUserLogin(), tipoCliente);
+            log.debug(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), tipoCliente);
 
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
 
@@ -163,45 +198,53 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             validateId(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
-            CtTipoCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
+            CtTiposCliente tipoClienteAux = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCliente());
             tipoClienteAux.setIdCiaUsuarioBaja(tipoCliente.getIdCiaUsuarioBaja());
-            tipoClienteAux.setFechaBaja(new Date(System.currentTimeMillis()));
             tipoClienteRepository.save(tipoClienteAux);
             tipoClienteCache.reconfigure();
 
-            return tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
+            return tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCliente());
         }
         catch (Exception e){
-            log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
     }
 
+    /**
+     * Método que devuelve los tipos de cliente que no estén dados de baja
+     * @return lista de tipos de cliente activos
+     */
     @Override
-    public List<CtTipoCliente> getTipoClienteFiltereActive() {
+    public List<CtTiposCliente> getTipoClienteFiltereActive() {
             try {
                 TipoClienteOnStartupCache tipoClienteOnStartupCache = TipoClienteOnStartupCache.getInstance();
-                List<CtTipoCliente> tipoClienteList = tipoClienteOnStartupCache.getAllTipoClienteFilterActive();
+                List<CtTiposCliente> tipoClienteList = tipoClienteOnStartupCache.getAllTipoClienteFilterActive();
 
                 log.debug("[{}] tipoClienteList.size = {}",
                         SecurityUtils.getCurrentUserLogin(),
                         tipoClienteList.size());
                 if (log.isTraceEnabled()) {
-                    tipoClienteList.forEach(e -> log.trace("[{}] {}", SecurityUtils.getCurrentUserLogin(), e));
+                    tipoClienteList.forEach(e -> log.trace(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
                 }
 
                 return tipoClienteList;
             }
             catch (Exception e){
-                log.error("[{}] {} : {}", SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error("[{}] - {}", SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+                log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
                 throw e;
             }
     }
 
-    private void validateName(CtTipoCliente tipoCliente) throws IntranetException{
+    /**
+     * Métidi que comprueba que el nombre del tipo de cliente no esté vacío ni tenga más de 50 caracteres
+     * @param tipoCliente objeto del tipo de cliente que se va a validar
+     * @throws IntranetException si el nombre del tipoCLiente está vacío o tiene más de 50 caracteres
+     */
+    private void validateName(CtTiposCliente tipoCliente) throws IntranetException{
         log.debug("[{}] Validando el nombre [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getNombre());
         if (tipoCliente.getNombre() == null) {
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
@@ -215,38 +258,56 @@ public class TipoClienteServiceImpl implements TipoClienteService{
         }
     }
 
-    private void validateId(CtTipoCliente tipoCliente) throws IntranetException {
-        log.debug("[{}] Validando id [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTipoCli());
-        if( tipoCliente.getIdTipoCli() == null){
+
+    /**
+     * Método que comprueba que la id del tipo de cliente no esté vacía
+     * @param tipoCliente objeto del tipo de cliente que se va a validar
+     * @throws IntranetException si la id del tipoCliente está vacía
+     */
+    private void validateId(CtTiposCliente tipoCliente) throws IntranetException {
+        log.debug("[{}] Validando id [{}]",SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTipoCliente());
+        if( tipoCliente.getIdTipoCliente() == null){
             log.error("[{}] TipoCliente no existe. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_TIPOCLIENTE);
         }
     }
 
-    private void validateNameExists(CtTipoCliente tipoCliente,TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
-        CtTipoCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
-        CtTipoCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
+    /**
+     * Método que comprueba que el nombre del tipoCliente está en la base de datos
+     * @param tipoCliente objeto con los datos de un tipo de cliente
+     * @param tipoClienteCache lista con todos los tipoCLiente en caché
+     * @throws IntranetException si el nombre del tipoCliente no existe
+     */
+    private void validateNameExists(CtTiposCliente tipoCliente,TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
+        CtTiposCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCliente());
+        CtTiposCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 == null && tiposClienteAux2 == null) {
             log.error("[{}] valores con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
-                    tipoCliente.getIdTipoCli(),
+                    tipoCliente.getIdTipoCliente(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_NOT_FOUND);
         }
     }
 
-    private void validateNotExistTipoCliente(CtTipoCliente tipoCliente, TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
-        CtTipoCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCli());
-        CtTipoCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
+    /**
+     * Método que comprueba que un tipoCLiente no está ya en la base de datos
+     * @param tipoCliente objeto con los datos de un tipo de cliente
+     * @param tipoClienteCache lista con todos los tipoCLiente en caché
+     * @throws IntranetException si el id del tipoCliente y el nombre ya existían
+     */
+    private void validateNotExistTipoCliente(CtTiposCliente tipoCliente, TipoClienteOnStartupCache tipoClienteCache) throws IntranetException {
+        CtTiposCliente tiposClienteAux1 = tipoClienteCache.getTipoClienteById(tipoCliente.getIdTipoCliente());
+        CtTiposCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 != null || tiposClienteAux2 != null) {
             log.error("[{}] valores con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
-                    tiposClienteAux2.getIdTipoCli(),
+                    tiposClienteAux2.getIdTipoCliente(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_ALREADY_EXIST);
         }

@@ -2,7 +2,7 @@ package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -919,7 +919,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
 //
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);
 //                datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
@@ -1049,7 +1049,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //            for (Object[] fields : data) {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);
@@ -1239,7 +1239,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
 //
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);
 //                datosProyectoPadre.setId(Integer.valueOf(fields[5].toString()));
@@ -1417,7 +1417,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 //            for (Object[] fields : data) {
 //                PrProyectos datosProyecto = new PrProyectos();
 //                PrProyectos datosProyectoPadre = new PrProyectos();
-//                CltClientes datosCliente = new CltClientes();
+//                ClClientes datosCliente = new ClClientes();
 //                datosProyecto.setId(Integer.valueOf(fields[0].toString()));
 //                datosCliente.setNombre(fields[4].toString());
 //                datosProyecto.setCliente(datosCliente);
@@ -1580,8 +1580,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         log.info("[{}]  - validarEjecucionRentabilidad", trid);
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        if(proyecto.getFechaAlta()!=null && ((proyecto.getEstadoProyecto().getIdEstadosProyecto()==6)||(proyecto.getEstadoProyecto().getIdEstadosProyecto()==4)) && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))){
-            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getResponsableComercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsableTecnico().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
+        if(proyecto.getFechaAlta()!=null && ((proyecto.getEstadoProyecto().getIdEstadoProyecto()==6)||(proyecto.getEstadoProyecto().getIdEstadoProyecto()==4)) && (!empleado.getRoles().contains(new CtRoles("ROLE_ADMIN")))){
+            if ((!empleado.getRoles().contains(new CtRoles("ROLE_ADMIN"))) && (!empleado.getRoles().contains(new CtRoles("ROLE_DIRECTOR"))) && (!proyecto.getResponsableComercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsableTecnico().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);
             }
@@ -1617,19 +1617,19 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      */
     public void validarEstadosRentabilidad(RtEstadosRentabilidad estadosRentabilidad, PrProyectos proyecto, String trid) throws IntranetException {
         log.info("[{}]  - validarEstadosRentabilidad", trid);
-        Integer estado = proyecto.getEstadoProyecto().getIdEstadosProyecto();
+        Integer estado = proyecto.getEstadoProyecto().getIdEstadoProyecto();
         BigDecimal valorOfertaBDD = rtEstadosRentabilidadRepository.getValorOferta(proyecto.getIdProyecto());
         BigDecimal rentabilidadInicialBDD = rtEstadosRentabilidadRepository.getRentabilidadInicialByIdProyecto(proyecto.getIdProyecto());
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        if(proyecto.getFechaAlta()!=null && proyecto.getEstadoProyecto().getIdEstadosProyecto()==3 && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))) {
+        if(proyecto.getFechaAlta()!=null && proyecto.getEstadoProyecto().getIdEstadoProyecto()==3 && (!empleado.getRoles().contains(new CtRoles("ROLE_ADMIN")))) {
             BigDecimal rentabilidadInicial = estadosRentabilidad.getRentabilidadInicial();
             if(estadosRentabilidad.getRentabilidadMinimaObjetivo().equals (rentabilidadInicial.intValue() - rentabilidadInicial.intValue()*0.25)){
                 log.error("[{}] El valor de la Rentabilidad Minima Objetivo no es valido en relación con el de Rentabilidad Inicial{}" , trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentMinimoObjetivoValidation);
             }
 
-            if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getResponsableComercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsableTecnico().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
+            if ((!empleado.getRoles().contains(new CtRoles("ROLE_ADMIN"))) && (!empleado.getRoles().contains(new CtRoles("ROLE_DIRECTOR"))) && (!proyecto.getResponsableComercial().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsableTecnico().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);
             }
@@ -1664,8 +1664,8 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
             }
         }
-        else if(estado!=3 && valorOfertaBDD != null && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))
-                && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))))){
+        else if(estado!=3 && valorOfertaBDD != null && (!empleado.getRoles().contains(new CtRoles("ROLE_ADMIN"))
+                && (!empleado.getRoles().contains(new CtRoles("ROLE_DIRECTOR"))))){
             // Si el proyecto no esta en estado PROPUESTA no se puede editar los datos de estados de rentabilidad
             if ((valorOfertaBDD.compareTo(estadosRentabilidad.getValorOferta()) != 0) || (rentabilidadInicialBDD.compareTo(estadosRentabilidad.getRentabilidadInicial()) != 0)) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA  {}", trid, IntranetException.class.getSimpleName());
@@ -1700,7 +1700,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
         log.info("[{}]  - validarOfertaRentabilidad", trid);
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        if(proyecto.getFechaAlta()!=null && (proyecto.getEstadoproyecto().getIdEstadosProyecto()==3) && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))) {
+        if(proyecto.getFechaAlta()!=null && (proyecto.getEstadoproyecto().getidEstadoProyecto()==3) && (!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN")))) {
             if ((!empleado.getAuthorities().contains(new Authority("ROLE_ADMIN"))) && (!empleado.getAuthorities().contains(new Authority("ROLE_DIRECTOR"))) && (!proyecto.getResponsableCM().getIdEmpleado().equals(empleado.getIdEmpleado())) && (!proyecto.getResponsablePR().getIdEmpleado().equals(empleado.getIdEmpleado()))) {
                 log.error("[{}] Los estados de Rentabilidad solo pueden ser editados por el responsable comercial del  proyecto o Administracion {}", trid, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.RentValidationNoAdminRcRt);

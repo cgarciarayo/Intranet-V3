@@ -10,7 +10,7 @@ public class IntranetGlobalDefinitions {
     /* OfertasResource */
 
     /* Entity */
-    public static final String OFERTASRESOURCE_ENTITY_NAME = "Ofertas";
+    public static final String OFERTASRESOURCE_ENTITY_NAME = "PrOfertas";
 
     /* Error Messages */
     public static final String OFERTASRESOURCE_ERROR_MESSAGE_REQUIRED_FIELD_MISSING_DEFAULT = "Rellena todos los campos obligatorios";

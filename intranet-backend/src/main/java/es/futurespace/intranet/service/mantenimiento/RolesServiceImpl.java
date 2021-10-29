@@ -6,7 +6,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.RolesRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -14,6 +14,8 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,21 +29,20 @@ public class RolesServiceImpl implements RolesService{
     private static final Logger log = FsLogManager.getLogger(RolesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private static final String TRACE_LOG_IDROL = "[{}] idRol {}";
-    private static final String TRACE_LOG_IDCIA = "[{}] idCia {}";
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
-
     private static final int FILTER_OPTION_RESP_TECNICO = 1;
     private static final int FILTER_OPTION_RESP_COMERCIAL = 2;
     private static final int FILTER_OPTION_EU = 3;
     private static final int FILTER_OPTION_ALL = 4;
 
-    @Autowired
-    private EmpleadosRepository empleadosRepository;
+    private final EmpleadosRepository empleadosRepository;
+
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
     @Autowired
-    private RolesRepository rolesRepository;
+    public RolesServiceImpl(RolesEmpleadoRepository rolesEmpleadoRepository, EmpleadosRepository empleadosRepository){
+        this.empleadosRepository = empleadosRepository;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
+    }
 
     /**
      * Metodo para recoger todos los empleados que no tengan un determinado rol, y para el caso de rol de usuario, que
@@ -94,7 +95,7 @@ public class RolesServiceImpl implements RolesService{
                 rolEmpleado.setIdCiaEmpleado(idCiaEmpleado);
                 rolEmpleado.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-                rolesEmpleadosReturn.add(rolesRepository.save(rolEmpleado));
+                rolesEmpleadosReturn.add(rolesEmpleadoRepository.save(rolEmpleado));
             }
 
             return rolesEmpleadosReturn;
@@ -128,7 +129,7 @@ public class RolesServiceImpl implements RolesService{
                 rolEmpleado.setIdRol(idRol);
                 rolEmpleado.setIdCiaEmpleado(idCiaEmpleado);
                 rolEmpleado.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                rolesEmpleadosReturn.add(rolesRepository.save(rolEmpleado));
+                rolesEmpleadosReturn.add(rolesEmpleadoRepository.save(rolEmpleado));
             }
 
             return rolesEmpleadosReturn;
@@ -156,11 +157,10 @@ public class RolesServiceImpl implements RolesService{
             validateIdRolesList(idRoles, userLoggedIn);
             validateRoleIsNotFoundInRoleList(idCiaEmpleado, idRoles, userLoggedIn);
             for(Integer idRol: idRoles){
-                List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+                List<EmRolesEmpleado> rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
                 EmRolesEmpleado rolEmpleado = rolesEmpleados.get(0);
-                rolEmpleado.setIdCiaUsuarioBorrado(SecurityUtils.getCurrentUserUidCia());
-                rolesRepository.save(rolEmpleado);
-                rolesRepository.deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+                rolesEmpleadoRepository.save(rolEmpleado);
+                rolesEmpleadoRepository.deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
             }
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -176,7 +176,7 @@ public class RolesServiceImpl implements RolesService{
      */
     @Override
     public List<Integer> getFilterOptionsByIdCia(Integer idCiaEmpleado) {
-        List<Integer> roles = rolesRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
+        List<Integer> roles = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
         List<Integer> filterOptions = new ArrayList<>();
 
         if(roles.contains(RolesEnum.ROLE_ADMIN.getIdRol()) || roles.contains(RolesEnum.ROLE_DIRECTOR.getIdRol())){
@@ -271,7 +271,7 @@ public class RolesServiceImpl implements RolesService{
     private void validateRoleAlreadyExists (Integer idRol, Integer idCiaEmpleado, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando idCiaEmpleado [{}]",userLoggedIn, idCiaEmpleado);
 
-        List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+        List<EmRolesEmpleado> rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
 
         if (null != rolesEmpleados && !rolesEmpleados.isEmpty()){
             log.error("[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
@@ -318,7 +318,7 @@ public class RolesServiceImpl implements RolesService{
     private void validateRoleIsFound (Integer idRol, Integer idCiaEmpleado, String userLoggedIn) throws IntranetException{
         log.debug("[{}] Validando idRol [{}]",userLoggedIn, idRol);
 
-        List<EmRolesEmpleado> rolesEmpleados = rolesRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
+        List<EmRolesEmpleado> rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
 
         if (null == rolesEmpleados || rolesEmpleados.size() != 1){
             log.error("[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,

@@ -1,20 +1,21 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const calendarioService = {
-    retrieveCalendario,
-    addDay,
-    addJornada,
-    addCaducidad,
-    updateJornada,
-    deleteDay,
+    getCalendarByOfficeAndYear,
+    getWorkdayHoursByIdOfficeAndYear,
+    getVacationDataByIdOfficeAndYear,
+    updateWorkdayTypesHours,
+    updateVacationData,
+    updateCalendar,
+    deleteCalendar,
+    updateWorkdayHoursAndVacationDays,
 }
 
-// executes the request to get all days
-function retrieveCalendario (idOficina) {
+function getCalendarByOfficeAndYear (idOficina, periodo) {
     return AXIOS({
         method: 'get',
         url: 'api/calendario',
-        params: { idOficina: idOficina },
+        params: { idOficina: idOficina, periodo: periodo },
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -22,60 +23,35 @@ function retrieveCalendario (idOficina) {
     })
 }
 
-// executes the request to add a new Day
-function addDay (dias) {
+function getWorkdayHoursByIdOfficeAndYear (idOficina, periodo) {
     return AXIOS({
-        method: 'post',
-        url: '/api/calendarioDia',
-        // params: {}
-        data: JSON.stringify( dias ),
+        method: 'get',
+        url: 'api/calendario/tipoJornada',
+        params: { idOficina: idOficina, periodo: periodo },
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
 
-// executes the request to add a new Jornada
-function addJornada (jornada) {
-    console.log(jornada)
+function getVacationDataByIdOfficeAndYear (idOficina, periodo) {
     return AXIOS({
-        method: 'post',
-        url: '/api/calendarioJornada',
-        // params: {}
-        data: JSON.stringify(jornada),
-            // JSON.stringify({ mesInicio: jornada.mesInicio, fechaFin: jornada.fechaFin,
-            // nombre: jornada.nombre, idOficina: jornada.idOficina, numeroHoras: jornada.numeroHoras }),
+        method: 'get',
+        url: 'api/calendario/datosVacaciones',
+        params: { idOficina: idOficina, periodo: periodo },
         headers: {
-            'Content-Type': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
 
-function addCaducidad ( fechaCaducidad ) {
-    console.log('fechaCaducidad',fechaCaducidad)
-    return AXIOS({
-        method: 'post',
-        url: '/api/calendarioCaducidad',
-        // params: {}
-        data: JSON.stringify( {descripcion: fechaCaducidad.descripcion, fechaCaducidad: fechaCaducidad.fecha, numVacaciones: fechaCaducidad.numVacaciones} ),
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
-// executes the request to add a new Day
-function updateJornada (calendario ) {
-    console.log(calendario)
+function updateWorkdayTypesHours (tiposJornadasList) {
     return AXIOS({
         method: 'put',
-        url: 'api/calendarioUpdate',
-        data: JSON.stringify(calendario ),
-        // data: JSON.stringify( { startDate: calendario.startDate, endDate: calendario.endDate, idCalendario: calendario.idCalendario,
-        //     nombre: calendario.nombre, idOficina: calendario.idOficina, numeroHoras: calendario.numeroHoras } ),
+        url: '/api/calendario/tipoJornada',
+        data: tiposJornadasList,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -83,13 +59,48 @@ function updateJornada (calendario ) {
     })
 }
 
-// executes the request to delete a Day
-function deleteDay (dias) {
-    console.log(dias)
+function updateWorkdayHoursAndVacationDays (tiposJornadasList, datosVacaciones) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/calendario/formulario',
+        data: {tiposJornadasList: tiposJornadasList, datosVacaciones: datosVacaciones},
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function updateVacationData (datosVacaciones) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/calendario/datosVacaciones',
+        data: datosVacaciones,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+
+function updateCalendar (calendarioList) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/calendario',
+        data: calendarioList,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function deleteCalendar (calendarioList) {
     return AXIOS({
         method: 'delete',
-        url: '/api/calendarioDelete',
-        data: JSON.stringify( dias ),
+        url: '/api/calendario',
+        data: calendarioList,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

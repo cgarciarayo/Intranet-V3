@@ -5,13 +5,17 @@ export const empleadosService = {
   getAllActiveEmployeesOnDateRange,
   getAllManagers,
   getEmployeesByIdPuesto,
+  getEmployeesByIdPuestoTamSdm,
   getEmployeesByIdRol,
   getUserLoggedIn,
   newEmployee,
   updateEmployee,
   exportEmpleadosManager,
+  getEmployeesByIdCia,
   getAllEmpleadosManagerById,
-  getAllEmpleadosManager,
+  getAllEmpleadosByManager,
+  getCountEmpleadoAssigned2Manager,
+  getEmpleadosCanBeAssigned2Manager,
 }
 
 // executes the request to get the logged in employee
@@ -54,11 +58,15 @@ function  getAllActiveEmployeesOnDateRange (startDate, endDate) {
     }
   })
 }
-
-function getAllManagers () {
+// executes the request to get all managers, if activeManagers is true, then only the non terminated managers are getted
+// if withRole is true, then only managers with manager role are getted
+function getAllManagers (activeManagers) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados/managers',
+    params:{
+      managersActive: activeManagers,
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -72,6 +80,28 @@ function getEmployeesByIdPuesto (idPuesto) {
     method: 'get',
     url: '/api/empleados/puesto',
     params: {idPuesto: idPuesto},
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get employee with indicated idCia
+function getEmployeesByIdCia (idCia) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/idCia',
+    params: {idCia: idCia},
+    headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeesByIdPuestoTamSdm () {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/puestoTamSdm',
     headers: {
       Authorization: sessionStorage.getItem('token')
     }
@@ -99,6 +129,8 @@ function newEmployee (empleado) {
     data: JSON.stringify({
       idCiaEmpleado: empleado.idCiaEmpleado,
       tarjeta: empleado.tarjeta,
+      accesoCPD: empleado.accesoCPD,
+      accesoAlmacen: empleado.accesoAlmacen,
       horasSemanales: empleado.horasSemanales,
       fechaAltaCia: empleado.fechaAltaCia,
       fechaBajaCia: empleado.fechaBajaCia,
@@ -129,6 +161,8 @@ function updateEmployee (empleado) {
     data: JSON.stringify({
       idCiaEmpleado: empleado.idCiaEmpleado,
       tarjeta: empleado.tarjeta,
+      accesoCPD: empleado.accesoCPD,
+      accesoAlmacen: empleado.accesoAlmacen,
       horasSemanales: empleado.horasSemanales,
       fechaAltaCia: empleado.fechaAltaCia,
       fechaBajaCia: empleado.fechaBajaCia,
@@ -177,13 +211,38 @@ function exportEmpleadosManager (idManager) {
     }
   })
 }
-
-function getAllEmpleadosManager (idManager) {
+// executes the request to get all the active employees assigned to all managers listed
+function getAllEmpleadosByManager (idManager) {
   return AXIOS({
     method: 'post',
     url: '/api/empleadosDeManager',
     data:JSON.stringify(idManager),
-    //params: {idManager : idManager},
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get the number of employees assigned to a manager
+function getCountEmpleadoAssigned2Manager(idCiaList) {
+  return AXIOS({
+    method: 'post',
+    url: '/api/empleados/countEmpleadosAssigned2Manager',
+    data: JSON.stringify(idCiaList),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+//executes a request to get the employees that a manager can assign
+function getEmpleadosCanBeAssigned2Manager(idCiaManager){
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/empleadosManagerCanAssign',
+    params: { idCiaManager : idCiaManager},
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

@@ -108,19 +108,19 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.proyecto.idProyectoPadre, r.valorOferta, r.rentabilidadMinimaObjetivo, r.rentabilidadInicial," +
             "r.rentabilidadActualFinal FROM RtEstadosRentabilidad r " +
             "WHERE ((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) " +
-            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) " +
+            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadoProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 4 OR r.proyecto.estadoproyecto.idEstadoProyecto = 6 OR r.proyecto.estadoproyecto.idEstadoProyecto = 7))) " +
             "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO')" +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 10) ")
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 10) ")
     Page<RtEstadosRentabilidad> findAllProyectosActivos(@Param("fechaIniPeriodo") Date fechaIni,
                                                         @Param("pageable") Pageable pageable);
 
     //
     @Query("SELECT p.idProyecto,p.nombre,p.fechaInicio,p.fechaFin,p.fechaGarantia,p.estadoproyecto,p.cliente,p.responsablePR.idCiaEmpleado," +
             "p.responsableCM.idCiaEmpleado, p.idProyectoPadre.idProyecto FROM PrProyectos p WHERE ((p.fechaGarantia >= :fechaIniPeriodo AND " +
-            "p.fechaGarantia IS NOT NULL) OR ((p.fechaFin>= :fechaIniPeriodo OR p.fechaFin IS NULL) AND (p.estadoproyecto.idEstadosProyecto = 3 " +
-            "OR p.estadoproyecto.idEstadosProyecto = 4 OR p.estadoproyecto.idEstadosProyecto = 6 OR p.estadoproyecto.idEstadosProyecto = 7))) AND ( p.estadoproyecto.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadoproyecto.idEstadosProyecto = 10) AND p.idProyecto NOT IN :idsProyectosFinal")
+            "p.fechaGarantia IS NOT NULL) OR ((p.fechaFin>= :fechaIniPeriodo OR p.fechaFin IS NULL) AND (p.estadoproyecto.idEstadoProyecto = 3 " +
+            "OR p.estadoproyecto.idEstadoProyecto = 4 OR p.estadoproyecto.idEstadoProyecto = 6 OR p.estadoproyecto.idEstadoProyecto = 7))) AND ( p.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadoproyecto.idEstadoProyecto = 10) AND p.idProyecto NOT IN :idsProyectosFinal")
     Page<PrProyectos> findAllProyectosActivosSinRentabilidad(@Param("fechaIniPeriodo") Date fechaIni,
                                                           @Param("pageable") Pageable pageable,
                                                           @Param("idsProyectosFinal") List<Integer> idsProyectosFinal);
@@ -145,17 +145,17 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "r.proyecto.responsableCM.idCiaEmpleado,r.proyecto.idProyectoPadre,r.valorOferta,r.rentabilidadMinimaObjetivo," +
             "r.rentabilidadInicial,r.rentabilidadActualFinal FROM RtEstadosRentabilidad r " +
             "WHERE (((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL)  " +
-            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7)))  " +
+            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadoProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 4 OR r.proyecto.estadoproyecto.idEstadoProyecto = 6 OR r.proyecto.estadoproyecto.idEstadoProyecto = 7)))  " +
             "AND (r.proyecto.fechaInicio IS NOT NULL ) AND (r.proyecto.responsablePR.idCiaEmpleado = :id " +
             "OR r.proyecto.responsableCM.idCiaEmpleado = :id) AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO'," +
-            "'CIERRE','PEDIDO')OR r.proyecto.estadoproyecto.idEstadosProyecto = 10))OR (r.proyecto.idProyectoPadre IN(SELECT r.proyecto.idProyecto " +
+            "'CIERRE','PEDIDO')OR r.proyecto.estadoproyecto.idEstadoProyecto = 10))OR (r.proyecto.idProyectoPadre IN(SELECT r.proyecto.idProyecto " +
             "FROM PrProyectos p WHERE (((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) " +
-            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7)))  " +
+            "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadoProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 4 OR r.proyecto.estadoproyecto.idEstadoProyecto = 6 OR r.proyecto.estadoproyecto.idEstadoProyecto = 7)))  " +
             "AND (r.proyecto.fechaInicio IS NOT NULL ) AND (r.proyecto.responsablePR.idCiaEmpleado = :id " +
             "OR r.proyecto.responsableCM.idCiaEmpleado = :id) AND ( r.proyecto.estadoproyecto.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.proyecto.estadoproyecto.idEstadosProyecto = 10))))  ")
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.proyecto.estadoproyecto.idEstadoProyecto = 10))))  ")
     Page<RtEstadosRentabilidad> findProyectosActivosResp(@Param("fechaIniPeriodo") Date fechaIni,
                                                          @Param("id") Integer id, Pageable pageable);
 
@@ -163,15 +163,15 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente," +
             "r.responsablePR.idCiaEmpleado, r.responsableCM.idCiaEmpleado, r.idProyectoPadre FROM PrProyectos r " +
             "WHERE (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL)  " +
-            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND (r.fechaInicio IS NOT NULL ) " +
+            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 6 OR r.estadoproyecto.idEstadoProyecto = 7))) AND (r.fechaInicio IS NOT NULL ) " +
             "AND (r.responsablePR.idCiaEmpleado = :id OR r.responsableCM.idCiaEmpleado = :id) AND ( r.estadoproyecto.nombre IN " +
-            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10)) OR (r.idProyectoPadre IN(  " +
+            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadoProyecto = 10)) OR (r.idProyectoPadre IN(  " +
             "SELECT r.idProyecto FROM PrProyectos pr WHERE (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL)  " +
-            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND (r.fechaInicio IS NOT NULL ) " +
+            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 6 OR r.estadoproyecto.idEstadoProyecto = 7))) AND (r.fechaInicio IS NOT NULL ) " +
             "AND (r.responsablePR.idCiaEmpleado = :id OR r.responsableCM.idCiaEmpleado = :id)  " +
-            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10))))  " +
+            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadoProyecto = 10))))  " +
             "AND r.idProyecto NOT IN :idsProyectosFinal")
     Page<PrProyectos> findProyectosActivosRespSinRentabilidad(@Param("fechaIniPeriodo") Date fechaIni, @Param("id") Integer id,
                                                            @Param("pageable") Pageable pageable,
@@ -181,9 +181,9 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     @Query(value = "SELECT r.idProyecto,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.idCiaEmpleado," +
             "r.responsableCM.idCiaEmpleado, r.proyectopadre FROM PrProyectos r WHERE (r.id IN (:idsProyectos)) " +
             "AND (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL) OR ((r.fechaFin>= :fechaIniPeriodo " +
-            "OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 " +
-            "OR r.estadoproyecto.idEstadosProyecto=7))) AND (r.fechaInicio IS NOT NULL ) AND (r.responsablePR.idCiaEmpleado=:id OR r.responsableCM.idCiaEmpleado=:id)" +
-            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10))  ")
+            "OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 OR r.estadoproyecto.idEstadoProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadoProyecto=7))) AND (r.fechaInicio IS NOT NULL ) AND (r.responsablePR.idCiaEmpleado=:id OR r.responsableCM.idCiaEmpleado=:id)" +
+            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadoProyecto = 10))  ")
     Page<PrProyectos> findProyectosActivosRespSinRent(@Param("idsProyectos") List<Integer> idsProyectos,
                                                           @Param("fechaIniPeriodo") Date fechaIni,
                                                           @Param("id") Long id, Pageable pageable);
@@ -221,10 +221,10 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) " +
             "AND ((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) " +
             "OR ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) " +
-            "AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 " +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) " +
+            "AND (r.proyecto.estadoproyecto.idEstadoProyecto = 3 OR r.proyecto.estadoproyecto.idEstadoProyecto = 4 OR r.proyecto.estadoproyecto.idEstadoProyecto = 6 " +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 7))) " +
             "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') " +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 10) ")
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 10) ")
     Page<RtEstadosRentabilidad> searchAllActivosFiltrado(@Param("query") String query,
                                                          @Param("fechaIniPeriodo") Date fechaIni, Pageable pageable);
 
@@ -235,9 +235,9 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) )) AND ((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL) " +
-            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND ( r.estadoproyecto.nombre IN " +
-            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10) ")
+            "OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 6 OR r.estadoproyecto.idEstadoProyecto = 7))) AND ( r.estadoproyecto.nombre IN " +
+            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadoProyecto = 10) ")
     Page<PrProyectos> searchAllActivosFiltradoSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                    @Param("query") String query,
                                                    @Param("fechaIniPeriodo") Date fechaIni, Pageable pageable);
@@ -256,12 +256,12 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.fechaInicio) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((r.proyecto.responsablePR.idCiaEmpleado = :id " +
             "OR r.proyecto.responsableCM.idCiaEmpleado=:id)) AND ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL " +
-            "OR r.proyecto.fechaGarantia >= :fechaIniPeriodo) AND (r.proyecto.estadoproyecto.idEstadosProyecto=3 OR r.proyecto.estadoproyecto.idEstadosProyecto=4" +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) OR (r.proyecto.idProyectoPadre in" +
+            "OR r.proyecto.fechaGarantia >= :fechaIniPeriodo) AND (r.proyecto.estadoproyecto.idEstadoProyecto=3 OR r.proyecto.estadoproyecto.idEstadoProyecto=4" +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 6 OR r.proyecto.estadoproyecto.idEstadoProyecto = 7))) OR (r.proyecto.idProyectoPadre in" +
             "(SELECT r.proyecto.idProyecto FROM PrProyectos p WHERE (r.proyecto.responsablePR.idCiaEmpleado = :id " +
             "OR r.proyecto.responsableCM.idCiaEmpleado=:id)) AND ((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL " +
-            "OR r.proyecto.fechaGarantia >= :fechaIniPeriodo) AND (r.proyecto.estadoproyecto.idEstadosProyecto=3 OR r.proyecto.estadoproyecto.idEstadosProyecto=4" +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto=6 OR r.proyecto.estadoproyecto.idEstadosProyecto=7)AND (r.proyecto.id LIKE CONCAT('%',:query,'%')" +
+            "OR r.proyecto.fechaGarantia >= :fechaIniPeriodo) AND (r.proyecto.estadoproyecto.idEstadoProyecto=3 OR r.proyecto.estadoproyecto.idEstadoProyecto=4" +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto=6 OR r.proyecto.estadoproyecto.idEstadoProyecto=7)AND (r.proyecto.id LIKE CONCAT('%',:query,'%')" +
             "OR LOWER(r.proyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.idProyectoPadre.idProyecto) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.proyecto.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
@@ -279,8 +279,8 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) ))AND ((r.responsablePR.idCiaEmpleado = :id " +
             "OR r.responsableCM.idCiaEmpleado = :id)) AND ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL " +
-            "OR r.fechaGarantia >= :fechaIniPeriodo) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 7))) ")
+            "OR r.fechaGarantia >= :fechaIniPeriodo) AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 OR r.estadoproyecto.idEstadoProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 7))) ")
     Page<PrProyectos> searchActivosPLSinRent(@Param("idsProyectos") List<Integer> idsProyectos,
                                           @Param("query") String query, @Param("fechaIniPeriodo") Date fechaIni,
                                           @Param("id") Long id, @Param("pageable") Pageable pageable);
@@ -296,10 +296,10 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.cliente.nombre) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND " +
             "(((r.proyecto.fechaGarantia >= :fechaIniPeriodo AND r.proyecto.fechaGarantia IS NOT NULL) OR " +
-            "((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadosProyecto = 3 " +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 4 OR r.proyecto.estadoproyecto.idEstadosProyecto = 6 OR r.proyecto.estadoproyecto.idEstadosProyecto = 7))) " +
+            "((r.proyecto.fechaFin>= :fechaIniPeriodo OR r.proyecto.fechaFin IS NULL) AND (r.proyecto.estadoproyecto.idEstadoProyecto = 3 " +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 4 OR r.proyecto.estadoproyecto.idEstadoProyecto = 6 OR r.proyecto.estadoproyecto.idEstadoProyecto = 7))) " +
             "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO')" +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 10)) AND r.proyecto.unidadEjecucion.id IN ( :id )")
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 10)) AND r.proyecto.unidadEjecucion.id IN ( :id )")
     Page<RtEstadosRentabilidad> searchAllActivosSeccion(@Param("query") String query,
                                                         @Param("fechaIniPeriodo") Date fechaIni,
                                                         @Param("id") List<Long> id, Pageable pageable);
@@ -312,8 +312,8 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND (((r.fechaGarantia >= :fechaIniPeriodo " +
             "AND r.fechaGarantia IS NOT NULL) OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND " +
-            "(r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) " +
-            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10))" +
+            "(r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 OR r.estadoproyecto.idEstadoProyecto = 6 OR r.estadoproyecto.idEstadoProyecto = 7))) " +
+            "AND ( r.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadoProyecto = 10))" +
             "AND r.unidadEjecucion.id IN ( :id )")
     Page<PrProyectos> searchAllActivosSeccionSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                   @Param("query") String query, @Param("fechaIniPeriodo") Date fechaIni,
@@ -435,9 +435,9 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.proyecto.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) ) AND (r.proyecto.responsablePR.idCiaEmpleado = :id " +
             "OR r.proyecto.responsableCM.idCiaEmpleado = :id OR r.proyecto.proyectopadre.id IN (SELECT pr FROM Proyecto pr " +
             "WHERE pr.responsablePR.idCiaEmpleado = :id OR pr.responsableCM.idCiaEmpleado = :id AND ( pr.estadoproyecto.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO','PERDIDA') OR pr.estadoproyecto.idEstadosProyecto = 351 ) ) " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO','PERDIDA') OR pr.estadoproyecto.idEstadoProyecto = 351 ) ) " +
             "AND ( r.proyecto.estadoproyecto.nombre IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO','PERDIDA') " +
-            "OR r.proyecto.estadoproyecto.idEstadosProyecto = 351 ))) OR (r.proyecto.proyectopadre.id in(SELECT r.proyecto.id " +
+            "OR r.proyecto.estadoproyecto.idEstadoProyecto = 351 ))) OR (r.proyecto.proyectopadre.id in(SELECT r.proyecto.id " +
             "FROM Proyecto p WHERE (r.proyecto.responsablePR.idCiaEmpleado = :id OR r.proyecto.responsableCM.idCiaEmpleado = :id) " +
             "AND (r.proyecto.id LIKE CONCAT('%',:query,'%') OR LOWER(r.proyecto.nombre) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.proyecto.proyectopadre.id) LIKE LOWER(CONCAT('%',:query,'%')) " +
@@ -560,9 +560,9 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     //No se usa el método que llama a esta query
     @Query("SELECT r.id,r.nombre,r.fechaInicio,r.fechaFin,r.fechaGarantia,r.estadoproyecto,r.cliente,r.responsablePR.idCiaEmpleado," +
             "r.responsableCM.idCiaEmpleado FROM PrProyectos r WHERE (r.id IN (:idsProyectos)) AND ((r.fechaGarantia >= :fechaIniPeriodo " +
-            "AND r.fechaGarantia IS NOT NULL) OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND ( r.estadoproyecto.nombre IN " +
-            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10) ")
+            "AND r.fechaGarantia IS NOT NULL) OR ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadoProyecto = 3 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 4 OR r.estadoproyecto.idEstadoProyecto = 6 OR r.estadoproyecto.idEstadoProyecto = 7))) AND ( r.estadoproyecto.nombre IN " +
+            "('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadoProyecto = 10) ")
     Page<PrProyectos> findAllProyectosActivosSinRent(@Param("idsProyectos") List<Long> idsProyectos,
                                                   @Param("fechaIniPeriodo") Date fechaIni,
                                                   @Param("pageable") Pageable pageable);
@@ -574,9 +574,9 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "(CONCAT('%',:query,'%')) OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) )) AND (((r.fechaGarantia >= :fechaIniPeriodo AND r.fechaGarantia IS NOT NULL) OR " +
-            "((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 6 OR r.estadoproyecto.idEstadosProyecto = 7))) AND ( r.estadoproyecto.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadosProyecto = 10)) AND r.unidadEjecucion.id IN ( :id )" +
+            "((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL) AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 6 OR r.estadoproyecto.idEstadoProyecto = 7))) AND ( r.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR r.estadoproyecto.idEstadoProyecto = 10)) AND r.unidadEjecucion.id IN ( :id )" +
             "AND r.id NOT IN :idsProyectosFinal")
     Page<PrProyectos> searchAllActivosSeccionSinRentabilidad(@Param("query") String query,
                                                           @Param("fechaIniPeriodo") Date fechaIni,
@@ -600,13 +600,13 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "OR LOWER(r.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) )) AND ((r.responsablePR.idCiaEmpleado = :id OR r.responsableCM.idCiaEmpleado = :id)) " +
             "AND ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL OR r.fechaGarantia >= :fechaIniPeriodo) " +
-            "AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 OR r.estadoproyecto.idEstadosProyecto = 6 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 7))) " +
+            "AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 OR r.estadoproyecto.idEstadoProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 7))) " +
             "OR (r.idProyectoPadre in(SELECT r.idProyecto FROM PrProyectos p WHERE (r.responsablePR.idCiaEmpleado = :id " +
             "OR r.responsableCM.idCiaEmpleado = :id)) AND ((r.fechaFin>= :fechaIniPeriodo OR r.fechaFin IS NULL " +
-            "OR r.fechaGarantia >= :fechaIniPeriodo) AND (r.estadoproyecto.idEstadosProyecto = 3 OR r.estadoproyecto.idEstadosProyecto = 4 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 6 " +
-            "OR r.estadoproyecto.idEstadosProyecto = 7) AND (r.idProyecto LIKE CONCAT('%',:query,'%') OR LOWER(r.nombre) LIKE LOWER" +
+            "OR r.fechaGarantia >= :fechaIniPeriodo) AND (r.estadoproyecto.idEstadoProyecto = 3 OR r.estadoproyecto.idEstadoProyecto = 4 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 6 " +
+            "OR r.estadoproyecto.idEstadoProyecto = 7) AND (r.idProyecto LIKE CONCAT('%',:query,'%') OR LOWER(r.nombre) LIKE LOWER" +
             "(CONCAT('%',:query,'%')) OR LOWER(r.idProyectoPadre.idProyecto) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(r.estadoproyecto.nombre) LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.cliente.nombre) " +
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(r.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%'))) ))" +
@@ -623,9 +623,9 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "LIKE LOWER(CONCAT('%',:query,'%')) OR LOWER(p.cliente.nombre) LIKE LOWER(CONCAT('%',:query,'%')) " +
             "OR LOWER(p.fechaInicio) LIKE LOWER(CONCAT('%',:query,'%')) )) AND ((p.fechaGarantia >= :fechaIniPeriodo " +
             "AND p.fechaGarantia IS NOT NULL) " +
-            "OR ((p.fechaFin>= :fechaIniPeriodo OR p.fechaFin IS NULL) AND (p.estadoproyecto.idEstadosProyecto = 3 OR p.estadoproyecto.idEstadosProyecto = 4 " +
-            "OR p.estadoproyecto.idEstadosProyecto = 6 OR p.estadoproyecto.idEstadosProyecto = 7))) AND ( p.estadoproyecto.nombre " +
-            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadoproyecto.idEstadosProyecto = 10) AND p.id NOT IN :idsProyectosFinal")
+            "OR ((p.fechaFin>= :fechaIniPeriodo OR p.fechaFin IS NULL) AND (p.estadoproyecto.idEstadoProyecto = 3 OR p.estadoproyecto.idEstadoProyecto = 4 " +
+            "OR p.estadoproyecto.idEstadoProyecto = 6 OR p.estadoproyecto.idEstadoProyecto = 7))) AND ( p.estadoproyecto.nombre " +
+            "IN ('PROPUESTA','ACUERDO','CIERRE','PEDIDO') OR p.estadoproyecto.idEstadoProyecto = 10) AND p.id NOT IN :idsProyectosFinal")
     Page<PrProyectos> searchAllActivosFiltradoSinRentabilidad(@Param("query") String query,
                                                            @Param("fechaIniPeriodo") Date fechaIni,
                                                            @Param("pageable") Pageable pageable,

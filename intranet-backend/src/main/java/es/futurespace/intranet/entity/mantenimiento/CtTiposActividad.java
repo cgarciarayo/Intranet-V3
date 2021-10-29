@@ -48,6 +48,8 @@ public class CtTiposActividad {
 	 */
 	public CtTiposActividad(){}
 
+
+
 	/**
 	 * Devuelve el idTipoActividad
 	 * @return  idTipoActividad el id del TipoActividad

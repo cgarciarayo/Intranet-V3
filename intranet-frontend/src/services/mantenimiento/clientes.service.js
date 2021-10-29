@@ -1,20 +1,28 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const clientesService = {
-    getAllClientes,
+    getClientsPageable,
     createCliente,
     updateCliente,
 }
 
-function getAllClientes () {
+function getClientsPageable ( userTextFilter,pageOptions) {
     return AXIOS({
         method: 'get',
         url: '/api/clientes',
+        params: {
+            page:pageOptions.page,
+            size:pageOptions.itemsPerPage,
+            sort:pageOptions.sorting,
+            userTextFilter:userTextFilter,
+        },
         headers: {
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
+
+
 function createCliente (cliente) {
     return AXIOS({
         method: 'post',
@@ -33,7 +41,7 @@ function createCliente (cliente) {
             fax: cliente.fax,
             web: cliente.web,
             exCliente: cliente.exCliente,
-            idCiaEmpleadoTAM: cliente.empleadoTAM !== null ?
+            idCiaEmpleadoTamSdm: cliente.empleadoTAM !== null ?
                 cliente.empleadoTAM.idCiaEmpleado : null,
             tipoCliente: cliente.tipoCliente,
             sector: cliente.sector,

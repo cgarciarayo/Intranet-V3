@@ -19,6 +19,7 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 
 import static org.mockito.ArgumentMatchers.any;
@@ -44,6 +45,9 @@ public class EstadosProyectoServiceImplTest {
     public void init(){
         MockitoAnnotations.initMocks(this);
         PowerMockito.mockStatic(EstadosProyectoOnStartupCache.class);
+        ReflectionTestUtils.setField(estadosProyectoService,
+                "estadosProyectoRepository",
+                estadosProyectoRepository);
     }
 
     //CREATE
@@ -121,7 +125,7 @@ public class EstadosProyectoServiceImplTest {
 
         CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
         estadosProyecto.setNombre(nombre);
-        estadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+        estadosProyecto.setIdEstadoProyecto(ID_ESTADOS_PROYECTO);
 
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
@@ -146,7 +150,7 @@ public class EstadosProyectoServiceImplTest {
     public void givenNullNameWhenUpdateEstadosProyectoThrowException(){
         //Given
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-        ctEstadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+        ctEstadosProyecto.setIdEstadoProyecto(ID_ESTADOS_PROYECTO);
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
         when(estadosProyectoOnStartupCache.getEstadosProyectoByName(any())).thenReturn(ctEstadosProyecto);
@@ -168,7 +172,7 @@ public class EstadosProyectoServiceImplTest {
     public void givenNonExistingEstadosProyectoWhenUpdateEstadosProyectoThrowException(){
         //Given
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-        ctEstadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+        ctEstadosProyecto.setIdEstadoProyecto(ID_ESTADOS_PROYECTO);
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
         when(estadosProyectoOnStartupCache.getEstadosProyectoByName(any())).thenReturn(null);
@@ -190,7 +194,7 @@ public class EstadosProyectoServiceImplTest {
     public void givenExistingEstadosProyectoWhenUpdateEstadosProyectoThenOk() throws Exception {
         //Given
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-        ctEstadosProyecto.setIdEstadosProyecto(1);
+        ctEstadosProyecto.setIdEstadoProyecto(1);
         ctEstadosProyecto.setNombre(NAME);
 
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
@@ -211,17 +215,17 @@ public class EstadosProyectoServiceImplTest {
     public void givenNonExistingEstadosProyectoWhenDeleteEstadosProyectoThenThrowException(){
         //Given
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-        ctEstadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+        ctEstadosProyecto.setIdEstadoProyecto(ID_ESTADOS_PROYECTO);
 
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
-        when(estadosProyectoOnStartupCache.getEstadosProyectoById(ctEstadosProyecto.getIdEstadosProyecto())).thenReturn(null);
+        when(estadosProyectoOnStartupCache.getEstadosProyectoById(ctEstadosProyecto.getIdEstadoProyecto())).thenReturn(null);
         when(EstadosProyectoOnStartupCache.getInstance()).thenReturn(estadosProyectoOnStartupCache);
 
         //When
         Exception exception = null;
         try{
-            CtEstadosProyecto deletedEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(ctEstadosProyecto.getIdEstadosProyecto(), ID_CIA_USER);
+            CtEstadosProyecto deletedEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(ctEstadosProyecto.getIdEstadoProyecto(), ID_CIA_USER);
         } catch (Exception e) {
             exception = e;
         }
@@ -240,7 +244,7 @@ public class EstadosProyectoServiceImplTest {
 
         CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
         estadosProyecto.setNombre(nombre);
-        estadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+        estadosProyecto.setIdEstadoProyecto(ID_ESTADOS_PROYECTO);
 
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
@@ -264,7 +268,7 @@ public class EstadosProyectoServiceImplTest {
     public void givenExistingEstadosProyectoWhenDeleteEstadosProyectoThenOk() throws Exception {
         //Given
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-        ctEstadosProyecto.setIdEstadosProyecto(ID_ESTADOS_PROYECTO);
+        ctEstadosProyecto.setIdEstadoProyecto(ID_ESTADOS_PROYECTO);
 
         EstadosProyectoOnStartupCache estadosProyectoOnStartupCache = Mockito.mock(EstadosProyectoOnStartupCache.class);
 
@@ -272,7 +276,7 @@ public class EstadosProyectoServiceImplTest {
         when(EstadosProyectoOnStartupCache.getInstance()).thenReturn(estadosProyectoOnStartupCache);
 
         //When
-        CtEstadosProyecto deletedEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(ctEstadosProyecto.getIdEstadosProyecto(), ID_CIA_USER);
+        CtEstadosProyecto deletedEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(ctEstadosProyecto.getIdEstadoProyecto(), ID_CIA_USER);
 
         //Then
         Assert.assertEquals(deletedEstadosProyecto, ctEstadosProyecto);

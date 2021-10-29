@@ -13,6 +13,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -26,11 +28,12 @@ public class CompromisosServiceImpl implements CompromisosService{
     private static final Logger log = FsLogManager.getLogger(CompromisosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private final CompromisoRepository compromisoRepository;
 
     @Autowired
-    private CompromisoRepository compromisoRepository;
+    public CompromisosServiceImpl(CompromisoRepository compromisoRepository) {
+        this.compromisoRepository = compromisoRepository;
+    }
 
     /**
      * Metodo que obtiene todos los compromisos existentes
@@ -176,7 +179,6 @@ public class CompromisosServiceImpl implements CompromisosService{
             log.debug("[{}] Dando de baja CtCompromisos con id[{}]", userLoggedIn, idCompromiso);
 
             deleteCompromiso.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            deleteCompromiso.setFechaBaja(new Date(System.currentTimeMillis()));
             deleteCompromiso = compromisoRepository.saveAndFlush(deleteCompromiso);
             compromisosCache.reconfigure();
             log.debug("[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn,

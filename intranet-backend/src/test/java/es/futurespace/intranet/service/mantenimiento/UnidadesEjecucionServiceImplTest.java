@@ -1,13 +1,13 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.entity.Authority;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
-import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.junit.Assert;
@@ -22,8 +22,14 @@ import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
-import java.util.*;
-import static org.mockito.Matchers.*;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+import static org.mockito.Matchers.any;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
@@ -41,17 +47,20 @@ public class UnidadesEjecucionServiceImplTest {
     public void init() {
         MockitoAnnotations.initMocks(this);
         PowerMockito.mockStatic(UnidadesEjecucionOnStartupCache.class);
+        ReflectionTestUtils.setField(unidadesEjecucionService,
+                "unidadEjecucionRepository",
+                unidadEjecucionRepository);
     }
 
     @Test
-    public void givenNullDescriptionWhenCreateUnidadEjecucionThrowException() throws IntranetException {
+    public void givenNullNameWhenCreateUnidadEjecucionThrowException() throws IntranetException {
         //given
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
         String trid = "id";
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(any())).thenReturn(null);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(any())).thenReturn(null);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         // when
@@ -72,10 +81,10 @@ public class UnidadesEjecucionServiceImplTest {
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         String trid = "id";
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(any())).thenReturn(null);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(any())).thenReturn(null);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         // when
@@ -96,10 +105,10 @@ public class UnidadesEjecucionServiceImplTest {
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         String trid = "id";
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(any())).thenReturn(unidadEjecucion);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(any())).thenReturn(unidadEjecucion);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         // when
@@ -122,12 +131,12 @@ public class UnidadesEjecucionServiceImplTest {
 
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         unidadEjecucion.setIdCiaDirector(1);
         String trid = "id";
 
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(any())).thenReturn(null);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(any())).thenReturn(null);
         when(unidadEjecucionRepository.save(unidadEjecucion)).thenReturn(unidadEjecucion);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
@@ -139,7 +148,7 @@ public class UnidadesEjecucionServiceImplTest {
     }
 
     @Test
-    public void givenNullDescriptionWhenEditUnidadEjecucionThrowException() throws IntranetException {
+    public void givenNullNameWhenEditUnidadEjecucionThrowException() throws IntranetException {
         //given
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
@@ -147,7 +156,7 @@ public class UnidadesEjecucionServiceImplTest {
         unidadEjecucion.setIdCiaDirector(1);
         String trid = "id";
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(any())).thenReturn(unidadEjecucion);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(any())).thenReturn(unidadEjecucion);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         // when
@@ -168,13 +177,13 @@ public class UnidadesEjecucionServiceImplTest {
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         unidadEjecucion.setIdUnidadEjecucion(1);
         unidadEjecucion.setIdCiaDirector(null);
         String trid = "id";
 
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(any())).thenReturn(unidadEjecucion);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(any())).thenReturn(unidadEjecucion);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         // when
@@ -197,7 +206,7 @@ public class UnidadesEjecucionServiceImplTest {
 
         String trid = "id";
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(any())).thenReturn(null);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(any())).thenReturn(null);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         // when
@@ -223,7 +232,7 @@ public class UnidadesEjecucionServiceImplTest {
         unidadEjecucion.setIdUnidadEjecucion(1);
         unidadEjecucion.setIdCiaDirector(1);
         unidadEjecucion.setIdCiaPM(1);
-        unidadEjecucion.setNombre("descripcion");
+        unidadEjecucion.setNombre("nombre");
         String trid = "id";
         empleado.setIdCiaEmpleado(1);
 
@@ -315,7 +324,7 @@ public class UnidadesEjecucionServiceImplTest {
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
         List<CtUnidadesEjecucion> unidadEjecucionList = new ArrayList<>();
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         String trid = "id";
 
         when(unidadEjecucionRepository.searchActives()).thenReturn(unidadEjecucionList);
@@ -335,7 +344,7 @@ public class UnidadesEjecucionServiceImplTest {
 
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         String trid = "id";
 
         when(unidadesEjecucionOnStartupCache.getAllUnidadEjecucion()).thenReturn(unidadEjecucionList);
@@ -358,9 +367,9 @@ public class UnidadesEjecucionServiceImplTest {
         PowerMockito.mock(AuthoritiesConstants.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        Authority authority = new Authority(AuthoritiesConstants.ADMIN);
+        CtRoles ctRoles = new CtRoles(AuthoritiesConstants.ADMIN);
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         String trid = "id";
 
         when(unidadesEjecucionOnStartupCache.getAllUnidadEjecucion()).thenReturn(unidadEjecucionList);
@@ -385,9 +394,9 @@ public class UnidadesEjecucionServiceImplTest {
         PowerMockito.mockStatic(UnidadesEjecucionOnStartupCache.class);
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        Authority authority = new Authority(AuthoritiesConstants.JEFE_PROYECTO);
+        CtRoles ctRoles = new CtRoles(AuthoritiesConstants.JEFE_PROYECTO);
 
-        unidadEjecucion.setNombre("una descripcion");
+        unidadEjecucion.setNombre("un nombre");
         String trid = "id";
 
         when(unidadesEjecucionOnStartupCache.getAllUnidadEjecucion()).thenReturn(unidadEjecucionList);
@@ -441,17 +450,17 @@ public class UnidadesEjecucionServiceImplTest {
     }
 
     @Test
-    public void findUnidadEjecucionByDescriptionOk() throws IntranetException {
+    public void findUnidadEjecucionByNameOk() throws IntranetException {
         //given
         CtUnidadesEjecucion unidadEjecucion = new CtUnidadesEjecucion();
 
         UnidadesEjecucionOnStartupCache unidadesEjecucionOnStartupCache = Mockito.mock(UnidadesEjecucionOnStartupCache.class);
 
-        unidadEjecucion.setNombre("descripcion");
+        unidadEjecucion.setNombre("nombre");
         String trid = "id";
 
 
-        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByDesc(unidadEjecucion.getNombre())).thenReturn(unidadEjecucion);
+        when(unidadesEjecucionOnStartupCache.getUnidadEjecucionByName(unidadEjecucion.getNombre())).thenReturn(unidadEjecucion);
         when(UnidadesEjecucionOnStartupCache.getInstance()).thenReturn(unidadesEjecucionOnStartupCache);
 
         //when

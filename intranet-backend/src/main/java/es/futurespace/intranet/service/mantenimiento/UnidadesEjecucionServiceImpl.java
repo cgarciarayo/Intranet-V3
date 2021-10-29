@@ -22,6 +22,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import static es.futurespace.intranet.utils.Constants.*;
+
+
 /**
  * Clase que implementa interfaz UnidadesEjecucionService para la gestion de operaciones relativas a Unidades de Ejecucion
  */
@@ -31,17 +34,19 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionServiceImpl.class);
 	private static final Logger errorLog = FsLogManager.getErrorLog();
 
-	private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-	private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 	private static final String LOG_DEBUG_IN = "[{}] {}";
 	private static final String LOG_DEBUG_OUT = "[{}] CtUnidadesEjecucion = {}";
 
 
-	@Autowired
-	private UnidadEjecucionRepository unidadEjecucionRepository;
+	private final UnidadEjecucionRepository unidadEjecucionRepository;
+
+	private final EmpleadosRepository empleadosRepository;
 
 	@Autowired
-	private EmpleadosRepository empleadosRepository;
+	UnidadesEjecucionServiceImpl (UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository){
+		this.unidadEjecucionRepository = unidadEjecucionRepository;
+		this.empleadosRepository = empleadosRepository;
+	}
 
 	/**
 	 * Metodo para dar de alta una nueva unidad de ejecucion
@@ -60,7 +65,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 			String nombre = unidadEjecucion.getNombre();
 			validateNombre(nombre, userLoggedIn);
 			log.debug("[{}] Buscando unidadEjecucion con nombre=[{}]", userLoggedIn, nombre);
-			if (unidadesEjecucionCache.getUnidadEjecucionByDesc(nombre) != null) {
+			if (unidadesEjecucionCache.getUnidadEjecucionByName(nombre) != null) {
 				log.error("[{}] unidad de ejecucion con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
 						userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion(), IntranetException.class.getSimpleName());
 				throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
@@ -151,22 +156,32 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 		}
 	}
 
-	// TODO: Terminar de ajustar método, logs y javadoc
+	/**
+	 * Metodo que obtiene las unidades de ejecución activas en un período de tiempo
+	 * @param userLoggedIn String con el usuario logado
+	 * @param fechaInicio Date con la fecha de inicio que selecciona el usuario
+	 * @param fechaFin Date con la fecha de final que selecciona el usuario
+	 * @param userUidCia Integer con la id del empleado en la compañía
+	 * @return listado de objetos CtUnidadesEjecucion con las unidades de ejecución activas en el período seleccionado
+	 */
 	public List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(java.sql.Date fechaInicio,
 																		   java.sql.Date fechaFin, Integer userUidCia,
 																		   String userLoggedIn){
-		List<CtUnidadesEjecucion> unidadesEjecucion;
-
 		try{
+			List<CtUnidadesEjecucion> unidadesEjecucion;
 
 			unidadesEjecucion = unidadEjecucionRepository.getAllActiveExecutionUnitsOnDateRange(fechaInicio, fechaFin);
+			log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, unidadesEjecucion.size());
+
+			return unidadesEjecucion;
 
 		} catch (Exception e){
-			log.error("",e);
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
 			throw e;
 		}
 
-		return unidadesEjecucion;
+
 	}
 
 	/**
@@ -286,7 +301,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 	public CtUnidadesEjecucion findUnidadEjecucionByName(String nombre, String userLoggedIn) throws IntranetException{
 		try {
 			UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
-			CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionCache.getUnidadEjecucionByDesc(nombre);
+			CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionCache.getUnidadEjecucionByName(nombre);
 			if (unidadEjecucion == null) {
 				throw new IntranetException(ErroresEnum.EU_NOT_FOUND_BY_NAME);
 			}

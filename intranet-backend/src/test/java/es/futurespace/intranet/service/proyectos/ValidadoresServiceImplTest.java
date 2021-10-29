@@ -1,15 +1,18 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.EquipoTrabajoId;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -17,15 +20,19 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
 import org.powermock.modules.junit4.PowerMockRunner;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 
 @RunWith(PowerMockRunner.class)
@@ -33,8 +40,9 @@ import static org.mockito.Mockito.when;
 @PrepareForTest({SecurityUtils.class, AuthoritiesConstants.class})
 public class ValidadoresServiceImplTest {
     private final static String USER_LOGGED_IN = "user";
-    private final static Integer ID_PROJECT = 3761;
-    private final static Integer ID_EMPLOYEE=1081;
+    private EmEmpleados empleadoTest;
+    private PrProyectos proyectoTest;
+    private PrValidadores validadorTest;
 
     @Mock
     private ProyectoRepository proyectoRepository;
@@ -45,426 +53,432 @@ public class ValidadoresServiceImplTest {
     @Mock
     private ValidadoresRepository validadoresRepository;
 
+    @Mock
+    private RolesEmpleadoRepository rolesEmpleadoRepository;
+
     @InjectMocks
     private ValidadoresServiceImpl validadoresService;
 
     @Before
     public void init(){
+        initTestEmployee();
+        initTestProject();
+        initTestValidador();
         MockitoAnnotations.initMocks(this);
+        PowerMockito.mockStatic(SecurityUtils.class);
+
+        ReflectionTestUtils.setField(validadoresService, "proyectoRepository", proyectoRepository);
+        ReflectionTestUtils.setField(validadoresService, "validadoresRepository", validadoresRepository);
+        ReflectionTestUtils.setField(validadoresService, "rolesEmpleadoRepository", rolesEmpleadoRepository);
+        ReflectionTestUtils.setField(validadoresService, "empleadosRepository", empleadosRepository);
     }
 
-    //setValidador
-    @Test
-    public void givenNullIdProyectoWhenSetValidadorThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        Integer idProyecto = null;
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(idProyecto);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
+    private void initTestEmployee(){
+        EmEmpleados empleadoManager = new EmEmpleados();
+        empleadoManager.setIdCiaEmpleado(9998);
+        empleadoManager.setNombre("Antonela");
+        empleadoManager.setPrimerApellido("Manivela");
+        empleadoManager.setSegundoApellido("Pomela");
+        empleadoManager.setEmail("notafakemail2@futrespace.test");
 
-        //When
+        empleadoTest = new EmEmpleados();
+        empleadoTest.setIdCiaEmpleado(9999);
+        empleadoTest.setNombre("Pablo Emilio");
+        empleadoTest.setPrimerApellido("Escobar");
+        empleadoTest.setSegundoApellido("Gaviria");
+        empleadoTest.setEmail("notafakemail@futrespace.test");
+        empleadoTest.setIdOficina(1);
+        empleadoTest.setManager(empleadoManager);
+
+        CtRoles roles = new CtRoles();
+        roles.setIdRol(RolesEnum.ROLE_VALIDADOR.getIdRol());
+
+        empleadoTest.setRoles(new ArrayList<>());
+        empleadoTest.getRoles().add(roles);
+    }
+
+    private void initTestProject(){
+
+        proyectoTest = new PrProyectos();
+    }
+    private void initTestValidador(){
+        EmEmpleados empleadoManager = new EmEmpleados();
+        empleadoManager.setIdCiaEmpleado(9998);
+        empleadoManager.setNombre("Antonela");
+        empleadoManager.setPrimerApellido("Manivela");
+        empleadoManager.setSegundoApellido("Pomela");
+        empleadoManager.setEmail("notafakemail2@futrespace.test");
+
+        validadorTest = new PrValidadores();
+        validadorTest.setIdCiaEmpleado(9997);
+        validadorTest.setIdProyecto(17999);
+        validadorTest.setIdValidador(1);
+        validadorTest.setFechaInicio(Date.valueOf(LocalDate.of(2020,1,1)));
+        validadorTest.setFechaFin(Date.valueOf(LocalDate.of(2022,1,1)));
+    }
+
+    @Test
+    public void givenIdProyectoWhenGetValidadoresByIdProyectoThenOk(){
+        // WHEN
         Exception exception = null;
-        try{
-            validadoresService.setValidador(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
+        List<PrValidadores> validadoresList = new ArrayList<>();
+        List<PrValidadores> result = null;
+        validadoresList.add(validadorTest);
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.findActiveValidadoresByIdProyecto(any())).thenReturn(validadoresList);
+
+            result = validadoresService.getValidadoresByIdProyecto(1,USER_LOGGED_IN);
+
+        } catch (Exception e) {
             exception = e;
+            e.printStackTrace();
         }
-        //Then
-        assert exception != null;
+
+        // THEN
+        Assert.assertNull(exception);
+        Assert.assertEquals(validadoresList, result);
+    }
+
+    @Test
+    public void givenInvalidIdProyectoWhenGetValidadoresByIdProyectoThenThrowIntranetException(){
+        // WHEN
+        Exception exception = null;
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(null);
+            validadoresService.getValidadoresByIdProyecto(1,USER_LOGGED_IN);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
     @Test
-    public void givenNullIdCiaEmpleadoWhenSetValidadorThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        Integer idCiaEmpleado=null;
-        empleado.setIdCiaEmpleado(idCiaEmpleado);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-
-        //When
+    public void givenAnyErrorWhenGetValidadoresByIdProyectoThenThrowAnyException(){
+        // WHEN
         Exception exception = null;
-        try{
-            validadoresService.setValidador(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.findActiveValidadoresByIdProyecto(any())).thenThrow(new NullPointerException());
+            validadoresService.getValidadoresByIdProyecto(1,USER_LOGGED_IN);
+
+        } catch (Exception e) {
             exception = e;
+            e.printStackTrace();
         }
-        //Then
-        assert exception != null;
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(NullPointerException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenListWhenSaveValidadoresForNewProjectThenOk(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.save(any())).thenReturn(null);
+            validadoresService.saveValidadoresForNewProject(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenEmptyListWhenSaveValidadoresForNewProjectThenOk(){
+        // WHEN
+        Exception exception = null;
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.save(any())).thenReturn(null);
+            validadoresService.saveValidadoresForNewProject(new ArrayList<>(),proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenInvalidIdProyectoWhenSaveValidadoresForNewProjectThenThrowIntranetException(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(null);
+            validadoresService.saveValidadoresForNewProject(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
     @Test
-    public void givenNullFechaInicioWhenSetValidadorThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=null;
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-
-        //When
+    public void givenAnyErrorWhenSaveValidadoresForNewProjectThenThrowAnyException(){
+        // WHEN
         Exception exception = null;
-        try{
-            validadoresService.setValidador(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.save(any())).thenThrow(new NullPointerException());
+            validadoresService.saveValidadoresForNewProject(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
             exception = e;
+            e.printStackTrace();
         }
-        //Then
-        assert exception != null;
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(NullPointerException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenListWhenUpdateValidadoresProyectoThenOk(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        new EmEmpleados();
+        EmEmpleados anotherEmployee;
+        anotherEmployee = new EmEmpleados();
+        anotherEmployee.setIdCiaEmpleado(9950);
+        anotherEmployee.setNombre("Isabel");
+        anotherEmployee.setPrimerApellido("Diaz");
+        anotherEmployee.setSegundoApellido("Ayuso");
+        anotherEmployee.setEmail("iayuso@futrespace.test");
+        anotherEmployee.setIdOficina(1);
+        empleadosList.add(anotherEmployee);
+
+
+        List<PrValidadores> validadoresList = new ArrayList<>();
+        validadoresList.add(validadorTest);
+        PrValidadores anotherValidador = new PrValidadores();
+        anotherValidador.setIdValidador(2);
+        anotherValidador.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
+        anotherValidador.setIdProyecto(proyectoTest.getIdProyecto());
+        validadoresList.add(anotherValidador);
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.findActiveValidadoresByIdProyecto(any())).thenReturn(validadoresList);
+            doNothing().when(validadoresRepository).dischargeValidadorByIdProyectoAndIdCia(proyectoTest.getIdProyecto(),
+                    empleadoTest.getIdCiaEmpleado());
+            when(validadoresRepository.save(any())).thenReturn(null);
+            validadoresService.updateValidadoresProyecto(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenInvalidIdProyectoWhenUpdateValidadoresProyectoThenThrowIntranetException(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(null);
+            validadoresService.updateValidadoresProyecto(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
     @Test
-    public void givenNullFechaFinWhenSetValidadorThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=null;
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-
-        //When
+    public void givenEmptyListWhenUpdateValidadoresProyectoThenOk(){
+        // WHEN
         Exception exception = null;
-        try{
-            validadoresService.setValidador(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.save(any())).thenReturn(null);
+            validadoresService.updateValidadoresProyecto(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
             exception = e;
+            e.printStackTrace();
         }
-        //Then
-        assert exception != null;
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenAnyErrorWhenUpdateValidadoresProyectoThenThrowAnyException(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        List<PrValidadores> validadoresList = new ArrayList<>();
+        validadoresList.add(validadorTest);
+
+        try {
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(validadoresRepository.findActiveValidadoresByIdProyecto(any())).thenReturn(validadoresList);
+            when(validadoresRepository.save(any())).thenThrow(new NullPointerException());
+            validadoresService.updateValidadoresProyecto(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(NullPointerException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenValidListWhenValidateValidadoresThenOk(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        EmEmpleados anotherEmployee = new EmEmpleados();
+        anotherEmployee.setIdCiaEmpleado(9950);
+        anotherEmployee.setNombre("Isabel");
+        anotherEmployee.setPrimerApellido("Diaz");
+        anotherEmployee.setSegundoApellido("Ayuso");
+        anotherEmployee.setEmail("iayuso@futrespace.test");
+        anotherEmployee.setIdOficina(1);
+        empleadosList.add(anotherEmployee);
+
+        try {
+            when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleadoTest);
+            when(rolesEmpleadoRepository.save(any())).thenReturn(null);
+            validadoresService.validateValidadores(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenNonExistingEmployeeWhenValidateValidadoresThenThrowIntranetException(){
+        // WHEN
+        Exception exception = null;
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+
+        try {
+            when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(null);
+            when(rolesEmpleadoRepository.save(any())).thenReturn(null);
+            validadoresService.validateValidadores(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
     @Test
-    public void givenInvalidIdProyectoWhenSetValidadorThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
-        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
-
-        //When
+    public void givenDischargedEmployeeWhenValidateValidadoresThenThrowIntranetException(){
+        // WHEN
         Exception exception = null;
-        try{
-            validadoresService.setValidador(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        EmEmpleados anotherEmployee = new EmEmpleados();
+        anotherEmployee.setIdCiaEmpleado(9950);
+        anotherEmployee.setNombre("Isabel");
+        anotherEmployee.setPrimerApellido("Diaz");
+        anotherEmployee.setSegundoApellido("Ayuso");
+        anotherEmployee.setEmail("iayuso@futrespace.test");
+        anotherEmployee.setIdOficina(1);
+        anotherEmployee.setIdPuesto(PuestosEnum.BECARIO.getIdPuesto());
+        anotherEmployee.setFechaBajaCia(Date.valueOf(LocalDate.of(2005,1,1)));
+        empleadosList.add(anotherEmployee);
+
+        try {
+            when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(anotherEmployee);
+            when(rolesEmpleadoRepository.save(any())).thenReturn(null);
+            validadoresService.validateValidadores(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
             exception = e;
+            e.printStackTrace();
         }
-        //Then
-        assert exception != null;
+
+        // THEN
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
     @Test
-    public void givenInvalidIdCiaEmpleadoWhenSetValidadorThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_EMPLOYEE);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
-
-        //When
+    public void givenEmployeeWithNotValidPuestoWhenValidateValidadoresThenThrowIntranetException(){
+        // WHEN
         Exception exception = null;
-        try{
-            validadoresService.setValidador(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
+        List<EmEmpleados> empleadosList = new ArrayList<>();
+        empleadosList.add(empleadoTest);
+        EmEmpleados anotherEmployee = new EmEmpleados();
+        anotherEmployee.setIdCiaEmpleado(9950);
+        anotherEmployee.setNombre("Isabel");
+        anotherEmployee.setPrimerApellido("Diaz");
+        anotherEmployee.setSegundoApellido("Ayuso");
+        anotherEmployee.setEmail("iayuso@futrespace.test");
+        anotherEmployee.setIdOficina(1);
+        anotherEmployee.setIdPuesto(PuestosEnum.BECARIO.getIdPuesto());
+        empleadosList.add(anotherEmployee);
+
+        try {
+            when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(anotherEmployee);
+            when(rolesEmpleadoRepository.save(any())).thenReturn(null);
+            validadoresService.validateValidadores(empleadosList,proyectoTest.getIdProyecto());
+
+        } catch (Exception e) {
             exception = e;
+            e.printStackTrace();
         }
-        //Then
-        assert exception != null;
+
+        // THEN
+        Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
-
-    //deleteValidadores
-    @Test
-    public void givenNullIdProyectoWhenDeleteValidadoresThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        Integer idProyecto = null;
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(idProyecto);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-
-        //When
-        Exception exception = null;
-        try{
-            validadoresService.deleteValidadores(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullIdCiaEmpleadoWhenDeleteValidadoresThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        Integer idCiaEmpleado=null;
-        empleado.setIdCiaEmpleado(idCiaEmpleado);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-
-        //When
-        Exception exception = null;
-        try{
-            validadoresService.deleteValidadores(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullFechaInicioWhenDeleteValidadoresThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=null;
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-
-        //When
-        Exception exception = null;
-        try{
-            validadoresService.deleteValidadores(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenNullFechaFinWhenDeleteValidadoresThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=null;
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-
-        //When
-        Exception exception = null;
-        try{
-            validadoresService.deleteValidadores(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenInvalidIdProyectoWhenDeleteValidadoresThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_PROJECT);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
-        when(empleadosRepository.findByIdCiaEmpleado(any())).thenReturn(empleado);
-
-        //When
-        Exception exception = null;
-        try{
-            validadoresService.deleteValidadores(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenInvalidIdCiaEmpleadoWhenDeleteValidadoresThrowsException(){
-        //Given
-        PrValidadores validador=new PrValidadores();
-        PrProyectos proyecto=new PrProyectos();
-        proyecto.setId(ID_EMPLOYEE);
-        EquipoTrabajoId equipoTrabajoId=new EquipoTrabajoId();
-        EmEmpleados empleado=new EmEmpleados();
-        empleado.setIdCiaEmpleado(ID_EMPLOYEE);
-        equipoTrabajoId.setEmpleado(empleado);
-        equipoTrabajoId.setProyecto(proyecto);
-        Date fechaInicio=Date.valueOf("2020-10-12");
-        Date fechafin=Date.valueOf("2020-11-12");
-        validador.setEpid(equipoTrabajoId);
-        validador.setFechaInicio(fechaInicio);
-        validador.setFechaFin(fechafin);
-        List<PrValidadores> validadores=new ArrayList<>();
-        validadores.add(validador);
-        when(proyectoRepository.findProyectoById(any())).thenReturn(proyecto);
-
-        //When
-        Exception exception = null;
-        try{
-            validadoresService.deleteValidadores(validadores, USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    //getValidadores
-    public void givenNullidProyectoWhenGetValidadorThrowsException(){
-
-        //When
-        Exception exception = null;
-        try{
-            validadoresService.getValidador(ID_PROJECT,USER_LOGGED_IN);
-        } catch (Exception e){
-            exception = e;
-        }
-        //Then
-        assert exception != null;
-        Assert.assertEquals(IntranetException.class, exception.getClass());
-    }
-
-    @Test
-    public void givenIdProyectoWhenGetValidadoresThenOk() throws IntranetException {
-        //Given
-        List<PrValidadores> validadoresGiven = new ArrayList<>();
-        List<Integer> proyectos=new ArrayList<>();
-        proyectos.add(ID_PROJECT);
-        when(proyectoRepository.findAllIdsProyecto()).thenReturn(proyectos);
-        //When
-        List<PrValidadores> validadoresFound = validadoresService.getValidador(ID_PROJECT,USER_LOGGED_IN);
-
-        //Then
-        Assert.assertEquals(validadoresGiven, validadoresFound);
-    }
-
-
 }

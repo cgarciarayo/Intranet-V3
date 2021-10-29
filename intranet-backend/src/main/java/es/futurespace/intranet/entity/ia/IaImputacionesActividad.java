@@ -1,6 +1,5 @@
 package es.futurespace.intranet.entity.ia;
 
-import es.futurespace.intranet.entity.estados_imputaciones.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;

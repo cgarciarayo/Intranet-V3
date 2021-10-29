@@ -50,8 +50,6 @@ En los tres casos (alta, modificación, y baja) se realiza una invocación al se
 | sendProjectType | Método que llama al servicio de alta o de edición de untipo de proyecto dependiendo de la opción seleccionada. Según el resultado del proceso, se mostrará un mensaje de operación correcta o de error . ||
 | validate | Método que valida el formulario ||
 | clearValidations | Método que elimina las validaciones del formulario ||
-| showErrorMessage | Método que muestra el mensaje de alerta de que ha habido un error en el proceso ||
-| showErrorMessage | Método que muestra el mensaje de alerta de que el proceso ha finalizado correctamente || |
 
 ## Computed
 | Computed Name | Description | Parameters |

@@ -24,12 +24,12 @@ function retrievePositions (filtroActivo) {
 function addPosition (position) {
   console.log(position)
   console.log(position.nombre)
-  console.log(position.abreviatura)
+  console.log(position.conRentabilidad)
   console.log(position.costeHora)
   return AXIOS({
     method: 'post',
     url: '/api/puestos',
-    data: JSON.stringify({ nombre: position.nombre, abreviatura: position.abreviatura, costeHora: position.costeHora }),
+    data: JSON.stringify({ nombre: position.nombre, conRentabilidad: position.conRentabilidad, costeHora: position.costeHora }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
