@@ -237,7 +237,7 @@ export default {
           align: 'start',
           sortable: true,
           filterable: true,
-          width: '8%'
+          width: '10%'
         },
         {
           text: this.$t('lStartDate'),
@@ -253,7 +253,7 @@ export default {
           align: 'start',
           sortable: true,
           filterable: true,
-          width: '9%'
+          width: '10%'
         },
         {
           text: this.$t('lWarrantyDate'),
@@ -261,7 +261,7 @@ export default {
           align: 'start',
           sortable: true,
           filterable: true,
-          width: '12%'
+          width: '10%'
         },
         {
           text: this.$t('lState'),
@@ -269,7 +269,7 @@ export default {
           align: 'start',
           sortable: false,
           filterable: true,
-          width: '8%'
+          width: '10%'
         },
         {
           text: this.$t('lClient'),
@@ -303,7 +303,14 @@ export default {
           filterable: false,
           width: '5%'
         },
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%'}
+        {
+          text: this.$t('lActions'),
+          value: 'actions',
+          align: 'center',
+          sortable: false,
+          filterable: false,
+          width: '5%'
+        }
       ],
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -346,17 +353,20 @@ export default {
       this.sorting()
       gestionProyectosService.retrieveProjects(this.filterActive, this.search, this.options, this.selectedFilterOption, this.unidadesEjecucionElegidas, this.idsCliente)
           .then((response) => {
-            this.elements = response.data
+            this.elements = response.data.content
             // Paginacion
-            this.options.totalItems = parseInt(response.headers["x-total-count"])
+            this.options.totalItems = response.data.totalElements
           })
           .catch((error) => {
-            if (this.selectedFilterOption == 2) {
+            if (this.selectedFilterOption === 2) {
               gestionarAvisos('warning', this.$t('tErrorAlert'),
                   this.$t('e1326'))
-            } else if (this.selectedFilterOption == 1) {
+            } else if (this.selectedFilterOption === 1) {
               gestionarAvisos('warning', this.$t('tErrorAlert'),
                   this.$t('e1327'))
+            }else {
+              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
             }
           })
 

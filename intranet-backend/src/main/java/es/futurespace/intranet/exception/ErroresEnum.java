@@ -99,37 +99,6 @@ public enum ErroresEnum {
     PROJECT_RC_IS_DISCHARGED("1346","Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
     PROJECT_VALIDATOR_HAS_NO_ROLE("1347","One validator assigned to this project has no validator role"),
     PROJECT_RT_HAS_NO_ROLE("1348","Employee assigned as RT to this project has no project leader role"),
-    PROJECT_RC_HAS_NO_ROLE("1349","Employee assigned as RC to this project has no RC role"),
-    PROJECT_VALIDATOR_LIST_IS_NULL("1350","Validators list is null, and can not be null"),
-    PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS("1351","Project has not any validators an no RT is assigned"),
-    PROJECT_RC_IS_NULL("1352","RC of project is null"),
-    PROJECT_RT_IS_NULL("1353","RT of project is null"),
-    PROJECT_WORKTEAM_IS_DISCHARGED("1358","One workteam assigned to this project has been discharged an can not be assigned as workteam"),
-    PROJECT_ALREADY_EXISTS("1359","Project already exists"),
-    INVALID_INITIAL_DATENOW("1360","Initial date cannot be earlier than the current date"),
-    INVALID_END_DATE("1361","End date cannot be earlier than the start date"),
-    INVALID_END_DATENOW("1362","End date cannot be earlier than the current date"),
-
-    InvalidExecutionUnitProyecto("1300","Código de unidad de ejecución no válido"),
-    NotOfferAssociatedInLostStatud("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
-    SendingMailError("1305","Se ha producido un error al enviar un correo"),
-    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
-    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
-    RentAvanceGrade("1308","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto." +
-            "La suma del Grado de Avance debe ser del 100%."),
-    RentTotalProyectoAndDistribucionIngresosValidation("1309","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. " +
-            "El TOTAL PROYECTO de la distribución de ingresos inicial siempre tiene que ser igual al valor de la oferta"),
-    RentMinimoObjetivoValidation("1310","El valor de la Rentabilidad Mínima Objetivo no es válido"),
-    RentMinimoObjetivoValorOfertaValidation("1311","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad mínima objetivo, el valor Oferta y la rentabilidad inicial son campos obligatorios."),
-    RentRInicialMayorRMinimaValidation("1312","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial debe ser mayor a la rentabilidad mínima objetivo."),
-    RentRInicialNoNegativeValidation("1313","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial no puede ser negativa."),
-    RentValorOfertaNoNegativeValidation("1314","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta no puede ser negativo."),
-    RentValorOfertaPadreValidation("1315","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto Padre no puede ser nulo"),
-    RentValorOfertaHijoValorOfertaPadreValidation("1316","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto hijo no puede superar el Valor oferta del padre"),
-    RenStatusProjectEstadosRentValidation("1317","Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA "),
-    RenEjecucionDataValidation("1318","Error al guardar los datos de Ejecución."),
-    projecChangeRTValidation("1348","No se puede guardar el proyecto con cambios de Responsable " +
-            "Técnico o Fecha Fin hasta que se validen las vacaciones de sus empleados"),
     PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349","Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
@@ -142,10 +111,32 @@ public enum ErroresEnum {
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354","Se ha encontrado un error durante el guardado del pedido"),
-    projecOfertaLoggedUserError("1355","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
-            " perteneciente al proyecto. Error Empleado logeado"),
-    projecOfertaGeneralError("1356","Se ha encontrado un error durante el guardado de las ofertas"),
-    projecValidadoresGeneralError("1357","Se ha encontrado un error durante Guardar o modificar los valdadores"),
+    PROJECT_WORKTEAM_IS_DISCHARGED("1358","One workteam assigned to this project has been discharged an can not be assigned as workteam"),
+    PROJECT_ALREADY_EXISTS("1359","Project already exists"),
+    INVALID_INITIAL_DATENOW("1360","Initial date cannot be earlier than the current date"),
+    INVALID_END_DATE("1361","End date cannot be earlier than the start date"),
+    INVALID_END_DATENOW("1362","End date cannot be earlier than the current date"),
+    PROJECT_RC_HAS_NO_ROLE("1363","Employee assigned as RC to this project has no RC role"),
+    PROJECT_VALIDATOR_LIST_IS_NULL("1364","Validators list is null, and can not be null"),
+    PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS("1365","Project has not any validators an no RT is assigned"),
+    PROJECT_RC_IS_NULL("1366","RC of project is null"),
+    PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367","Unexpected error when getting list"),
+
+    SendingMailError("1305","Se ha producido un error al enviar un correo"),
+    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
+    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
+    RentAvanceGrade("1308","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto." +
+            "La suma del Grado de Avance debe ser del 100%."),
+    RentMinimoObjetivoValidation("1310","El valor de la Rentabilidad Mínima Objetivo no es válido"),
+    RentMinimoObjetivoValorOfertaValidation("1311","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad mínima objetivo, el valor Oferta y la rentabilidad inicial son campos obligatorios."),
+    RentRInicialMayorRMinimaValidation("1312","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial debe ser mayor a la rentabilidad mínima objetivo."),
+    RentRInicialNoNegativeValidation("1313","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. La rentabilidad inicial no puede ser negativa."),
+    RentValorOfertaNoNegativeValidation("1314","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta no puede ser negativo."),
+    RentValorOfertaPadreValidation("1315","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto Padre no puede ser nulo"),
+    RentValorOfertaHijoValorOfertaPadreValidation("1316","Por favor, revise los campos obligatorios para guardar los cambios realizados en el proyecto. El Valor de la Oferta del Proyecto hijo no puede superar el Valor oferta del padre"),
+    RenStatusProjectEstadosRentValidation("1317","Los estados de Rentabilidad solo pueden ser editables en estado PROPUESTA "),
+    RenEjecucionDataValidation("1318","Error al guardar los datos de Ejecución."),
+
 
     //Modulo Solicitudes (1400 - 1499)
     ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401","Error al actualizar la cuenta del empleado"),

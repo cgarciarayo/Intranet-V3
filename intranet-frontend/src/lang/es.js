@@ -458,14 +458,14 @@ const messages = {
     e1346: 'El empleado asignado como RC ha sido dado de baja, por favor, elija otro empleado',
     e1347: 'Uno de los validadores no tiene el rol de validador, revise la lista de validadores antes de guardar',
     e1348: 'El empleado asignado como RT no tiene el rol de jefe de proyecto, por favor, elija otro empleado',
-    e1349: 'El empleado asignado como RC no tiene el rol de RC, por favor, elija otro empleado',
-    e1350: 'El objeto con la lista de validadores no puede ser null, debe ser una lista aunque esté vacía',
-    e1351: 'El proyecto no tiene responsable técnico y no hay ningún validador asignado. Un proyecto debe tener al menos o un responsable técnico o 1 validador',
-    e1352: 'El proyecto debe tener un responsable comercial',
     e1359: 'El proyecto ya existe',
     e1360:'La fecha de inicio no puede ser anterior a la fecha actual',
     e1361:'La fecha fin no puede ser anterior a la fecha de inicio',
     e1362:'La fecha fin no puede ser anterior a la fecha actual',
+    e1363: 'El empleado asignado como RC no tiene el rol de RC, por favor, elija otro empleado',
+    e1364: 'El objeto con la lista de validadores no puede ser null, debe ser una lista aunque esté vacía',
+    e1365: 'El proyecto no tiene responsable técnico y no hay ningún validador asignado. Un proyecto debe tener al menos o un responsable técnico o 1 validador',
+    e1366: 'El proyecto debe tener un responsable comercial',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',
