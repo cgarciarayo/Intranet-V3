@@ -20,8 +20,8 @@
         </template>
 
         <v-tabs-items v-model="tabs">
-          <v-form ref="form" >
-          <!--          Pestaña de Datos del Proyecto-->
+         <v-form ref="form" >
+          <!--Pestaña de Datos del Proyecto-->
           <v-tab-item>
 
             <v-card flat>
@@ -242,6 +242,7 @@
                           <v-date-picker
                               v-model="proyectoDTO.proyecto.fechaInicio"
                               class="mt-4"
+                              :min="empleadoAdmin === null? now:''"
                               :max ="proyectoDTO.proyecto.fechaFin"
                               locale="es-ES"
                               @input="fechaInicioDialog = false"
@@ -350,16 +351,7 @@
                   </v-row>
 
                 </v-container>
-                <!--                <v-card-actions>-->
-                <!--                  <v-btn color="secondary">-->
-                <!--                    {{ $t('bCancel') }}-->
-                <!--                  </v-btn>-->
-                <!--                  <v-spacer></v-spacer>-->
-                <!--                  <v-spacer></v-spacer>-->
-                <!--                  <v-btn color="primary">-->
-                <!--                    {{ $t('bSave') }}-->
-                <!--                  </v-btn>-->
-                <!--                </v-card-actions>-->
+
               </v-card-text>
             </v-card>
           </v-tab-item>
@@ -503,16 +495,6 @@
                   </v-row>
                 </v-container>
               </v-card-text>
-              <!--              <v-card-actions>-->
-              <!--                <v-btn color="secondary">-->
-              <!--                  {{ $t('bCancel') }}-->
-              <!--                </v-btn>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-btn color="primary">-->
-              <!--                  {{ $t('bSave') }}-->
-              <!--                </v-btn>-->
-              <!--              </v-card-actions>-->
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Equipo de Trabajo-->
@@ -611,16 +593,6 @@
                   </v-row>
                 </v-container>
               </v-card-text>
-              <!--              <v-card-actions>-->
-              <!--                <v-btn color="secondary">-->
-              <!--                  {{ $t('bCancel') }}-->
-              <!--                </v-btn>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-btn color="primary">-->
-              <!--                  {{ $t('bSave') }}-->
-              <!--                </v-btn>-->
-              <!--              </v-card-actions>-->
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Rentabilidad-->
@@ -844,16 +816,6 @@
                   </v-row>
                 </v-container>
               </v-card-text>
-              <!--              <v-card-actions>-->
-              <!--                <v-btn color="secondary">-->
-              <!--                  {{ $t('bCancel') }}-->
-              <!--                </v-btn>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-btn color="primary">-->
-              <!--                  {{ $t('bSave') }}-->
-              <!--                </v-btn>-->
-              <!--              </v-card-actions>-->
             </v-card>
           </v-tab-item>
           </v-form>
@@ -890,7 +852,6 @@ import validations from '@/mixins/validations'
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {tiposProyectosService} from "@/services/mantenimiento/tipoProyectos.service";
 import {tipoDesarrolloService} from "@/services/mantenimiento/tiposDesarrollo.service";
 import {rolesService} from "@/services/mantenimiento/roles.service";
@@ -914,6 +875,7 @@ export default {
     return {
       tabs: null,
       now: null,
+      empleadoAdmin: null,
       tabItems: [
         this.$t('tProyectData'),
         this.$t('tResponsible'),
@@ -1037,9 +999,6 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '10%'},
-        // {text: this.$t('lDedicationPercentage'), value: 'porcentajeDedicacion', align: 'left', sortable: false, width: '15%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       workTeamHeaders: [
@@ -1047,9 +1006,6 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '10%'},
-        // {text: this.$t('lDedicationPercentage'), value: 'dedicacion', align: 'left', sortable: false, width: '15%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       OrdersHeaders: [
@@ -1077,9 +1033,6 @@ export default {
       this.offerSelected = []
       this.selectedEmpleados = empleados
       this.offerSelected.idResponsableComercial = empleados
-      // for(let emp of empleados) {
-      // this.selectedIds.push(empleados.idCiaEmpleado)
-      // }
       this.dialogEmpleadoSelector = false
     },
 
@@ -1332,7 +1285,6 @@ export default {
     saveCreateProyect(){
       if (this.validate()) {
         this.save()
-      //  this.cancel()
         this.$router.push('/intranet/gestionProyectos/proyectos')
       }
     },
@@ -1343,6 +1295,18 @@ export default {
       if (this.$refs.form) {
         return this.$refs.form.reset()
       }
+    },
+    getAdminUser(){
+      proyectoService.getAdminUser().then((response) => {
+        this.empleadoAdmin=response.data
+        if(this.empleadoAdmin === ''){
+          this.empleadoAdmin = null
+        }
+      })
+          .catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
     },
 
     createProyectDefaultValue(){
@@ -1374,15 +1338,6 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
-    // computedDateFormattedInitial() {
-    //   return this.formatDate(this.proyectoDTO.fechaInicio)
-    // },
-    // computedDateFormattedFinal() {
-    //   return this.formatDate(this.proyectoDTO.fechaFin)
-    // },
-    // computedDateFormattedGarantee() {
-    //   return this.formatDate(this.proyectoDTO.fechaCaducidad)
-    // },
   },
   mounted() {
     if (this.$route.params.id !== undefined){
@@ -1391,6 +1346,7 @@ export default {
     else{
       this.createProyectDefaultValue()
     }
+    this.getAdminUser()
     this.getEU()
     this.getEstadosProyecto()
     this.getAllResponsablesComerciales()

@@ -30,6 +30,8 @@ public interface ProyectoService {
 
     List<EmEmpleados> getEmpleadosCanBeValidators();
 
+    EmEmpleados getAdminUser();
+
 //
 //    /**
 //     * //Lista los estados siguientes al estado actual del proyecto

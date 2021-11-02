@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
@@ -18,6 +19,7 @@ import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaEventoManager;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -92,6 +94,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private final MailSender mailSender;
 
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
+
     @Autowired
     public ProyectoServiceImpl (Environment env, EquiposTrabajoRepository equiposTrabajoRepository,
                                 EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
@@ -104,7 +108,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                                 RentabilidadService rentabilidadService, OfertasService ofertasService,
                                 PedidosProyectoService pedidosProyectoService,
                                 TiposGestorDocumentalService tiposGestorDocumentalService,
-                                @Qualifier("smtpMailSender") MailSender mailSender){
+                                @Qualifier("smtpMailSender") MailSender mailSender, RolesEmpleadoRepository rolesEmpleadoRepository){
         this.env = env;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
@@ -123,6 +127,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         this.pedidosProyectoService = pedidosProyectoService;
         this.tiposGestorDocumentalService = tiposGestorDocumentalService;
         this.mailSender = mailSender;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
 
     }
 
@@ -134,7 +139,6 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @param idProyecto id del proyecto
      * @param usserLogged usuario que esta realizando la operación
      * @return el objeto ProyectosDTO generado
-     * @throws IntranetException
      */
     public ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException{
         if (idProyecto==null){
@@ -175,12 +179,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] createProyecto", userLoggedIn);
 
         try {
-            validateProject(proyectosDTO);
-            if (proyectosDTO == null) {
-                throw new IntranetException(PROJECT_DTO_IS_NULL);
-            }
-            //Datos del proyecto
 
+            //Datos del proyecto
+            validateProject(proyectosDTO);
             if(proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")){
                 proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
                 proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
@@ -194,7 +195,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
             //Validar responsables y validadores
+            this.validateResponsableComercial(proyectosDTO.getProyecto());
             if (proyectosDTO.getValidadores()!=null){
+                this.validateResponsableTecnico(proyectosDTO.getProyecto(),proyectosDTO.getValidadores());
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
 
             }else {
@@ -238,14 +241,10 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] updateProyecto", userLoggedIn);
         try {
             validateProject(proyectosDTO);
-            if (proyectosDTO == null) {
-                throw new IntranetException(PROJECT_DTO_IS_NULL);
-            }
             if (idProyecto == null) {
                 throw new IntranetException(PROJECT_ID_IS_NULL);
             }
-
-            //Datos del proyecto
+           //Datos del proyecto
            if(proyectosDTO.getProyecto().getTipoGestorDocumental().getDescripcion().equals("Drive")){
                 proyectosDTO.getProyecto().setIdTipoGestorDocumental(1);
                 proyectosDTO.getProyecto().getTipoGestorDocumental().setId(1);
@@ -306,6 +305,31 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw e;
         }
     }
+    /**
+     * Método para saber si el usuario tiene el rol de ADMIN
+     * @return un empleado
+     */
+    public EmEmpleados getAdminUser(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            //Guarda el usuario si es ADMIN o DIRECTOR
+            List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            if(rolesUser.contains(ROLE_ADMIN.getIdRol())) {
+                return empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+
+            }else{
+                return null;
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
@@ -315,7 +339,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         log.info("[{}] - Started validation of RT for project with code {}",userLoggedIn, proyecto.getIdProyecto());
         EmEmpleados responsableTecnico = null;
         java.sql.Date currentDate = Date.valueOf(LocalDate.now());
-        if (proyecto.getResponsableTecnico()!=null){
+        if (proyecto.getIdCiaRT()!=null){
             responsableTecnico = empleadosRepository.findByIdCiaEmpleado(
                     proyecto.getIdCiaRT());
             if (responsableTecnico.getRoles().stream().filter(
@@ -346,7 +370,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         EmEmpleados responsableComercial;
         java.sql.Date currentDate = Date.valueOf(LocalDate.now());
 
-        if (proyecto.getResponsableComercial()!=null){
+        if (proyecto.getIdCiaRC()!=null){
             responsableComercial = empleadosRepository.findByIdCiaEmpleado(
                     proyecto.getIdCiaRC());
             if (responsableComercial.getRoles().stream().filter(
@@ -368,8 +392,6 @@ public class ProyectoServiceImpl implements ProyectoService {
     private void validateProject (ProyectosDTO proyectosDTO) throws IntranetException{
 
         Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
-        Integer idCiaRT = proyectosDTO.getProyecto().getIdCiaRT();
-        Integer idCiaRC = proyectosDTO.getProyecto().getIdCiaRC();
         String nombre = proyectosDTO.getProyecto().getNombre();
         Date fechaInicio = proyectosDTO.getProyecto().getFechaInicio();
         Date fechaFin = proyectosDTO.getProyecto().getFechaFin();
@@ -394,11 +416,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
             }
         }
-        if (idCiaRC == null) {
-            log.error("[{}] El  RC no puede ser null. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.PROJECT_RC_IS_NULL);
-        }
+
         if(proyectosDTO.getProyecto().getIdCliente()==null){
             log.error("[{}] idClient null. Throwing {}",
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
@@ -453,18 +471,11 @@ public class ProyectoServiceImpl implements ProyectoService {
                 throw new IntranetException(ErroresEnum.INVALID_END_DATE);
             }
         }
-        if(fechaInicio != null && idProyecto == null && fechaFin != null){
-           /* if (fechaInicio.getTime() < now.getTime()) {
-                log.error("[{}] La fecha de inicio no puede ser anterior a la fecha actual. Lanzando {}",
-                        SecurityUtils.getCurrentUserLogin(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_INITIAL_DATENOW);
-            }*/
-            if (fechaInicio.after(fechaFin)) {
-                log.error("[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}",
+        if((fechaInicio != null && idProyecto == null && fechaFin != null) && fechaInicio.after(fechaFin) ){
+            log.error("[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_INITIAL_DATE);
-            }
+             throw new IntranetException(ErroresEnum.INVALID_INITIAL_DATE);
+
 
         }
         if(fechaGarantia != null && fechaFin != null && fechaGarantia.before(fechaFin)){

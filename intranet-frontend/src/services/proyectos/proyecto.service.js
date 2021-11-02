@@ -5,6 +5,7 @@ export const proyectoService = {
     saveNewProject,
     updateProject,
     getEmpleadosCanBeValidators,
+    getAdminUser,
 }
 
 function retrieveProjectInfo (idProyecto) {
@@ -46,6 +47,17 @@ function getEmpleadosCanBeValidators () {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/validadores',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getAdminUser () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/adminUser',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
