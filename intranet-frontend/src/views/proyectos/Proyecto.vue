@@ -1083,13 +1083,13 @@ export default {
       this.dialogEmpleadoSelector = false
     },
 
-   saveProyectoSelector(ProyectoPadre){
+    saveProyectoSelector(ProyectoPadre){
       this.dialogProyectoSelector = false
-     ProyectoPadre != null ?
+      ProyectoPadre != null ?
           this.selectProyectoPadre = ProyectoPadre :
           this.selectProyectoPadre = null
 
-     this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].proyecto.idProyecto
+      this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].proyecto.idProyecto
     },
 
     getProjectInfo() {
@@ -1098,6 +1098,7 @@ export default {
           .then((response) => {
             this.proyectoDTO = response.data
             this.workTeam = this.proyectoDTO.equiposTrabajo
+            this.workTeamSelected = this.workTeam
             this.offers = this.proyectoDTO.numOfertas
             this.validatorsSelected = this.proyectoDTO.validadores
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
@@ -1271,14 +1272,11 @@ export default {
 
     },
     saveWorkTeam() {
-      for (let emp of this.workTeamSelected) {
-        this.workTeam.push(emp)
-        this.proyectoDTO.equiposTrabajo.push(emp)
-      }
+      this.workTeam = this.workTeamSelected
+      this.proyectoDTO.equiposTrabajo = this.workTeam
 
       this.workTeamDialog = false
       this.workTeamSearch = ''
-      this.workTeamSelected = []
     },
     cancelWorkTeam() {
       this.workTeamDialog = false

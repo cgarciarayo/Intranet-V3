@@ -124,8 +124,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                         break;
                     }
                 }
-                if(!encontrado) equiposTrabajoRepository.delete(equiposTrabajoRepository
-                        .findByIdCiaEmpleadoAndIdProyecto(idCiaEmpleadoViejo, proyecto.getIdProyecto()));
+                if(!encontrado) equiposTrabajoRepository.deleteByIdCiaEmpleadoAndIdProyecto(idCiaEmpleadoViejo, proyecto.getIdProyecto());
             }
 
             return correos;
