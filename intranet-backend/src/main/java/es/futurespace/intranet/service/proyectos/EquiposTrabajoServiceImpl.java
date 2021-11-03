@@ -175,7 +175,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
         equipoTrabajo.setDedicacion(0);
 
-        //equiposTrabajoRepository.saveAndFlush(equipoTrabajo);
         equiposTrabajoRepository.save(equipoTrabajo);
 
         String textoSubject = String.format(MailConstants.PROYECTO_IMPUTADO_SUBJECT,proyecto.getIdProyecto(),proyecto.getNombre());
@@ -210,6 +209,16 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
 
         if(!empleadosList.isEmpty()) {
+            // Comprobar que el RT está en el equipo de trabajo
+            if(!empleadosList.contains(proyectoRepository.getResponsableTecnico(idProyecto))){
+                log.info("[{}] - The RT does not appear in the workteam of the project {}",
+                        userLogged, idProyecto);
+
+                log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                        idProyecto);
+                throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
+            }
+            // Validar empleados
             for (EmEmpleados empleado : empleadosList) {
                 validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
                 empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
