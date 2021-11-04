@@ -230,6 +230,33 @@ public class ProyectosController {
         }
 
     }
+    /**
+     * Método para saber si el usuario tiene el rol de ADMIN
+     * @return un empleado
+     * */
+    @GetMapping(value = "/proyecto/adminUser",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmEmpleados> getAdminUser() throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Admin User", userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(proyectoService.getAdminUser(), HttpStatus.OK);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
 
 
 

@@ -429,6 +429,7 @@ const messages = {
     e1000: 'Fechas incorrectas',
     e1004: 'Nombre nulo',
     e1006: 'Longitud máxima superada',
+    e1012: 'Error enviando un email de notificación',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
@@ -460,6 +461,7 @@ const messages = {
     e1346: 'El empleado asignado como RC ha sido dado de baja, por favor, elija otro empleado',
     e1347: 'Uno de los validadores no tiene el rol de validador, revise la lista de validadores antes de guardar',
     e1348: 'El empleado asignado como RT no tiene el rol de jefe de proyecto, por favor, elija otro empleado',
+    e1358: 'El responsable técnico debe aparecer en el equipo de trabajo del proyecto',
     e1359: 'El proyecto ya existe',
     e1360:'La fecha de inicio no puede ser anterior a la fecha actual',
     e1361:'La fecha fin no puede ser anterior a la fecha de inicio',

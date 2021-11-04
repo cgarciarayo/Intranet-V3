@@ -27,6 +27,7 @@ public enum ErroresEnum {
     EMAIL_ALREADY_EXISTS("1009","email already exists"),
     INVALID_NAME("1010","invalid name"),
     NULL_ID("1011","Id is null"),
+    ERROR_SENDING_NOTIFICATION_EMAIL("1012","Error sending a notification email"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
@@ -119,7 +120,7 @@ public enum ErroresEnum {
     INVALID_END_DATENOW("1362","End date cannot be earlier than the current date"),
     PROJECT_RC_HAS_NO_ROLE("1363","Employee assigned as RC to this project has no RC role"),
     PROJECT_VALIDATOR_LIST_IS_NULL("1364","Validators list is null, and can not be null"),
-    PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS("1365","Project has not any validators an no RT is assigned"),
+    PROJECT_RT_IS_NULL("1365","Project RT can not be null"),
     PROJECT_RC_IS_NULL("1366","RC of project is null"),
     PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367","Unexpected error when getting list"),
 

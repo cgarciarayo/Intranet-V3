@@ -409,6 +409,7 @@ const messages = {
     e1000: 'Incorrect dates',
     e1004: 'Null name',
     e1006: 'Maximum length exceeded',
+    e1012: 'Error sending a notification email',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
@@ -438,6 +439,7 @@ const messages = {
     e1346: 'Employee assigned as RC to this project has been discharged an can not be assigned as RC',
     e1347: 'One validator assigned to this project has no validator role. Check list of validators before saving',
     e1348: 'Employee assigned as RT to this project has no project leader role',
+    e1358: 'The technical manager must appear in the work team of the project',
     e1359: 'Project already exists',
     e1360:'Initial date cannot be earlier than the current date',
     e1361:'End date cannot be earlier than the start date',

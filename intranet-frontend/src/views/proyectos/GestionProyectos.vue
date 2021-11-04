@@ -60,6 +60,7 @@
             :server-items-length="options.totalItems"
             no-results-text='No hay resultados para la busqueda'
         >
+
           <!--  Formatos de fechas       -->
           <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
             <span v-if="item.proyecto.fechaInicio != null">{{

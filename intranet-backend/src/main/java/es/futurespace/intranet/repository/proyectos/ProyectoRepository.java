@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.proyectos;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -118,6 +119,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
 
     @Query(value = "SELECT ep.idEstadoProyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
     Integer getIdEstadoProyecto(@Param("idEstadoProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT e FROM EmEmpleados e JOIN PrProyectos p ON e.idCiaEmpleado = p.idCiaRT WHERE p.idProyecto = :idProyecto")
+    EmEmpleados getResponsableTecnico(@Param("idProyecto") Integer idProyecto);
 
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

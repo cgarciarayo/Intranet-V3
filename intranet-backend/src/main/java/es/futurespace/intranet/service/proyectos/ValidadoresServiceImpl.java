@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -12,11 +13,14 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.time.LocalDate;
@@ -25,6 +29,7 @@ import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.definitions.MailConstants.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -46,14 +51,18 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 
 	private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
+	private final MailSender mailSender;
+
 	@Autowired
 	public ValidadoresServiceImpl(ValidadoresRepository validadoresRepository, ProyectoRepository proyectoRepository,
 								  EmpleadosRepository empleadosRepository,
-								  RolesEmpleadoRepository rolesEmpleadoRepository) {
+								  RolesEmpleadoRepository rolesEmpleadoRepository,
+								  @Qualifier("smtpMailSender") MailSender mailSender) {
 		this.validadoresRepository = validadoresRepository;
 		this.proyectoRepository = proyectoRepository;
 		this.empleadosRepository = empleadosRepository;
 		this.rolesEmpleadoRepository = rolesEmpleadoRepository;
+		this.mailSender = mailSender;
 	}
 
 
@@ -113,6 +122,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 				validador.setIdCiaUsuarioAlta(userLoggedIdCia);
 				validador.setFechaInicio(currentDate);
 				validadoresRepository.save(validador);
+				this.sendNotificationAssignedAsValidator(empleado,idProyecto);
 				log.info("[{}] - Register employee with code {} as validator for project with code {}",userLogged,
 						empleado.getIdCiaEmpleado(), idProyecto);
 			}
@@ -144,9 +154,8 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 			throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
 		}
 		if (empleadosList.isEmpty()){
-			log.info("[{}] - List of validators to save for project {} is empty, any validator will be register",
+			log.info("[{}] - List of validators to save for project {} is empty, all validator will be removed",
 					userLogged,idProyecto);
-			return;
 		}
 		//Se obtienen los validadores actualmente asignados a este proyecto
 		List<PrValidadores> validadoresAssigned2Project = validadoresRepository.findActiveValidadoresByIdProyecto(
@@ -172,6 +181,7 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 				validador.setIdCiaUsuarioAlta(userLoggedIdCia);
 				validador.setFechaInicio(currentDate);
 				validadoresRepository.save(validador);
+				this.sendNotificationAssignedAsValidator(empleado,idProyecto);
 				log.info("[{}] - Register employee with code {} as validator for project with code {}",userLogged,
 						empleado.getIdCiaEmpleado(), idProyecto);
 			}
@@ -244,7 +254,9 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 				log.info("[{}] - Employee with code {} has no validator role an can not be validator for project {}",
 						userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
 				empleadoHasNoValidPuesto = true;
-			}else {
+			}else if (empleadoAValidar.getRoles().stream().filter(
+					rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
+					&& puestosAcceptedToBeValidator.contains(empleadoAValidar.getIdPuesto())) {
 				//Si el empleado tiene un puesto valido, pero no tiene el rol de validador, se le asigna rol de validador
 				log.info("[{}] - Setting role validator to employee with code {}",userLogged,
 						empleadoAValidar.getIdCiaEmpleado());
@@ -271,6 +283,28 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 			throw new IntranetException(PROJECT_VALIDATOR_HAS_NO_ROLE);
 		}else {
 			log.info("[{}] - Validation of validators for project {} has been passed correctly", userLogged, idProyecto);
+		}
+	}
+
+	private void sendNotificationAssignedAsValidator(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto)
+			throws IntranetException{
+		PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+		String userLogged = SecurityUtils.getCurrentUserLogin();
+		String subject = String.format(EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_SUBJECT, idProyecto);
+		String body = String.format(EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_BODY, idProyecto,
+				proyecto.getNombre());
+		try {
+			log.info("[{}] - Sending notification email, employee {} assigned as validator for project {}",userLogged,
+					empleado.getIdCiaEmpleado(),idProyecto);
+			mailSender.send(empleado.getEmail(), "",
+					subject, body);
+
+		} catch (MessagingException messagingException) {
+			log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+			log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+					messagingException.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+			throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
 		}
 	}
 

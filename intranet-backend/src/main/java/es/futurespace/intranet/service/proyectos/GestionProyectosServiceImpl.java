@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
+import javax.validation.constraints.NotNull;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,6 +58,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final int FILTRORESPONSABLETECNICO = 1;
     private static final int FILTRORESPONSABLECOMERCIAL = 2;
     private static final int FILTROUNIDADEJECUCION = 3;
+    private static final int FILTROTODOS = 4;
 
 
     // Logs
@@ -76,7 +78,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return                          - Un objeto Page con los elementos a mostrar en la lista
      * @throws IntranetException        - Si salta un error en los métodos privados
      */
-    public Page<GestionProyectosDTO> getGestionProyectosDTO(Pageable pageable, boolean activos, String userTextFilter,
+    public Page<GestionProyectosDTO> getGestionProyectosDTO(@NotNull Pageable pageable, @NotNull boolean activos,
+                                                            String userTextFilter,
                                                             int rolUsuario, List<Integer> unidadesEjecucionElegidas,
                                                             List<Integer> idsCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -107,7 +110,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @param unidadesEjecucionElegidas - Lista de ids de unidades de ejecucion introducidos desde el Front para filtrar.
      * @return Lista de Proyectos (Page = Paginacion)
      */
-    private Page<PrProyectos> getProyectosPageableGestionProyectos(Pageable pageable, boolean activos, String userTextFilter, int rolUsuario,
+    private Page<PrProyectos> getProyectosPageableGestionProyectos(@NotNull Pageable pageable, @NotNull boolean activos,
+                                                                   String userTextFilter, int rolUsuario,
                                                                   List<Integer> unidadesEjecucionElegidas) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectosList = new ArrayList<>();
@@ -139,37 +143,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             }
             //////////////////////////////Fin de la limitación por roles y puestos//////////////////////////////////////
 
-
             ////////////////////////////Inicio del filtrado por las opciones de front//////////////////////////////////
-            if (rolUsuario == FILTRORESPONSABLETECNICO) {
-                log.info("[{}] - Filter by projects where employee is RT", userLoggedIn);
-                if (!isTheFirstFilter){
-                    queryBuilder.append(" AND");
-                }else {
-                    isTheFirstFilter = false;
-                }
-                queryBuilder.append(" p.idCiaRT = ").append(empleado.getIdEmpleado());
-            } else if (rolUsuario == FILTRORESPONSABLECOMERCIAL) {
-                log.info("[{}] - Filter by projects where employee is RC", userLoggedIn);
-                if (!isTheFirstFilter){
-                    queryBuilder.append(" AND");
-                }else {
-                    isTheFirstFilter = false;
-                }
-                queryBuilder.append(" p.idCiaRC = ").append(empleado.getIdEmpleado());
-            }  else if (rolUsuario == FILTROUNIDADEJECUCION && !unidadesEjecucionElegidas.isEmpty()) {
-                log.info("[{}] - Filter by execution units", userLoggedIn);
-                if (!isTheFirstFilter){
-                    queryBuilder.append(" AND");
-                }else {
-                    isTheFirstFilter = false;
-                }
-                validExecutionUnits(unidadesEjecucionElegidas, SecurityUtils.getCurrentUserLogin());
-                queryBuilder.append(" p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
-                        .replace("[", "(").replace("]", ")"));
-
+            if (rolUsuario != FILTROTODOS){
+                this.addFilterCommands(queryBuilder,rolUsuario,unidadesEjecucionElegidas,isTheFirstFilter);
+                isTheFirstFilter=false;
             }
-
             //////////////////////////////Fin del filtrado por las opciones de front//////////////////////////////////
 
             ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
@@ -200,49 +178,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
 
             //////////////////////////////////Ordenación de la lista/////////////////////////////////
-            String sort = "";
-            String orderBy = "";
-            for (Sort.Order order : pageable.getSort()) { // solo va a tener un resultado
-                orderBy = order.getProperty();
-                sort = order.getDirection().name();
-            }
-            if (!orderBy.equals("")) {
-                switch (orderBy) {
-                    case "proyecto.nombre":
-                        queryBuilder.append(" ORDER BY p.nombre");
-                        break;
-
-                    case "proyecto.fechaInicio":
-                        queryBuilder.append(" ORDER BY p.fechaInicio");
-                        break;
-
-                    case "proyecto.fechaFin":
-                        queryBuilder.append(" ORDER BY p.fechaFin");
-                        break;
-
-                    case "proyecto.fechaGarantia":
-                        queryBuilder.append(" ORDER BY p.fechaGarantia");
-                        break;
-
-                    case "proyecto.proyectoPadre.idProyecto":
-                        queryBuilder.append(" ORDER BY p.idProyectoPadre");
-                        break;
-
-                    case "proyecto.cliente.nombre":
-                        queryBuilder.append(" ORDER BY cl.nombre");
-                        break;
-
-                    case "proyecto.estadosProyecto.nombre":
-                        queryBuilder.append(" ORDER BY ep.nombre");
-                        break;
-
-                    default:
-                        queryBuilder.append(" ORDER BY p.idProyecto");
-                        break;
-                }
-
-                queryBuilder.append(" ").append(sort);
-            }
+            this.addSortCommands(queryBuilder, pageable);
 
             //////////////////////////////////Fin de la ordenación de la lista/////////////////////////////////
 
@@ -275,7 +211,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @param empleado empleado que hace la consulta de los proyectos
      * @return String con lo que hay que añadir a la query de la consulta
      */
-    private String queryString2LimitByRolesAndPuesto(EmEmpleados empleado){
+    private String queryString2LimitByRolesAndPuesto(@NotNull EmEmpleados empleado){
         //Como se van a revisar los roles para limitar los proyectos que puede ver, esto es para comprobar cada vez que
         //se miren los roles si ya tiene una limitación anterior y es necesario añadir un OR a la query
         boolean hasOneOrMoreLimitationByRol = false;
@@ -320,7 +256,106 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         return queryBuilder.toString();
     }
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////Filtrar por las opciones de front/////////////////////////////////////////
+
+    /**
+     * Método para añadir las instrucciones necesarias para filtrar los resultados por los parámetros seleccionados
+     * @param queryBuilder StringBuilder a editar
+     * @param opcionSelecciona Numero indicando la opcion de filtrado seleccionada
+     * @param unidadesEjecucionElegidas Unidades de ejecución seleccionadas si corresponde
+     * @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade para saber si hay que
+     *                         añadir una sentencia AND
+     * @throws IntranetException si hay un fallo al validar las unidades de ejecución
+     */
+    private void addFilterCommands(@NotNull StringBuilder queryBuilder,@NotNull int opcionSelecciona,
+                                   List<Integer> unidadesEjecucionElegidas, @NotNull boolean isTheFirstFilter)
+            throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        try {
+            if (opcionSelecciona == FILTRORESPONSABLETECNICO) {
+                log.info("[{}] - Filter by projects where employee is RT", userLoggedIn);
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
+                }
+                queryBuilder.append(" p.idCiaRT = ").append(empleado.getIdEmpleado());
+            } else if (opcionSelecciona == FILTRORESPONSABLECOMERCIAL) {
+                log.info("[{}] - Filter by projects where employee is RC", userLoggedIn);
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
+                }
+                queryBuilder.append(" p.idCiaRC = ").append(empleado.getIdEmpleado());
+            }  else if (opcionSelecciona == FILTROUNIDADEJECUCION && !unidadesEjecucionElegidas.isEmpty()) {
+                log.info("[{}] - Filter by execution units", userLoggedIn);
+                if (!isTheFirstFilter){
+                    queryBuilder.append(" AND");
+                }
+                validExecutionUnits(unidadesEjecucionElegidas, SecurityUtils.getCurrentUserLogin());
+                queryBuilder.append(" p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
+                        .replace("[", "(").replace("]", ")"));
+
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
+
+    /////////////////////////////////////////Ordenar la lista///////////////////////////////////////////////////////
+
+    /**
+     * Método para añadir a la instrucción los comandos necesarios para ordenar la lista
+     * @param queryBuilder el objeto query builder que hay que modificar
+     * @param pageable un objeto Pageable con los datos de como hay que ordenar
+     */
+    private void addSortCommands(@NotNull StringBuilder queryBuilder, @NotNull Pageable pageable){
+        String sort = "";
+        String orderBy = "";
+        for (Sort.Order order : pageable.getSort()) { // solo va a tener un resultado
+            orderBy = order.getProperty();
+            sort = order.getDirection().name();
+        }
+        if (!orderBy.equals("")) {
+            switch (orderBy) {
+                case "proyecto.nombre":
+                    queryBuilder.append(" ORDER BY p.nombre");
+                    break;
+
+                case "proyecto.fechaInicio":
+                    queryBuilder.append(" ORDER BY p.fechaInicio");
+                    break;
+
+                case "proyecto.fechaFin":
+                    queryBuilder.append(" ORDER BY p.fechaFin");
+                    break;
+
+                case "proyecto.fechaGarantia":
+                    queryBuilder.append(" ORDER BY p.fechaGarantia");
+                    break;
+
+                case "proyecto.proyectoPadre.idProyecto":
+                    queryBuilder.append(" ORDER BY p.idProyectoPadre");
+                    break;
+
+                case "proyecto.cliente.nombre":
+                    queryBuilder.append(" ORDER BY cl.nombre");
+                    break;
+
+                case "proyecto.estadosProyecto.nombre":
+                    queryBuilder.append(" ORDER BY ep.nombre");
+                    break;
+
+                default:
+                    queryBuilder.append(" ORDER BY p.idProyecto");
+                    break;
+            }
+
+            queryBuilder.append(" ").append(sort);
+        }
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     private long getResultsNumber(String queryAux) {
         Query query = entityManager.createNativeQuery("SELECT COUNT(*) FROM (" + queryAux + ") AS total;");
         return ((BigInteger) query.getSingleResult()).longValue();
