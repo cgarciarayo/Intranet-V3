@@ -19,7 +19,6 @@ import es.futurespace.intranet.repository.rentabilidad.RtEjecucionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaEventoManager;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
-import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -44,7 +43,6 @@ import java.util.*;
 public class ProyectoServiceImpl implements ProyectoService {
 
     // Constant class
-    private static final EmEmpleados empleado = SecurityUtils.getCurrentUser();
     private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final Integer PEDIDO= 6;
@@ -197,7 +195,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             //Validar responsables y validadores
             this.validateResponsableComercial(proyectosDTO.getProyecto());
             if (proyectosDTO.getValidadores()!=null){
-                this.validateResponsableTecnico(proyectosDTO.getProyecto(),proyectosDTO.getValidadores());
+                this.validateResponsableTecnico(proyectosDTO.getProyecto());
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
 
             }else {
@@ -258,7 +256,7 @@ public class ProyectoServiceImpl implements ProyectoService {
            //Validar responsables y validadores
            this.validateResponsableComercial(proyectosDTO.getProyecto());
            if (proyectosDTO.getValidadores()!=null){
-               this.validateResponsableTecnico(proyectosDTO.getProyecto(),proyectosDTO.getValidadores());
+               this.validateResponsableTecnico(proyectosDTO.getProyecto());
                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
            }else {
                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
@@ -333,12 +331,18 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
-    private void validateResponsableTecnico(@NotNull PrProyectos proyecto, @NotNull List<EmEmpleados> validadores)
+    /**
+     * Método para validar al empleado elegido como responsable técnico, debe tener rol de PL y no estar dado de baja
+     * @param proyecto el objeto del proyecto al que se va a asignar el empleado, con el idCiaRT del nuevo RT asignado
+     * @throws IntranetException si no cumple con alguna de las validaciones
+     */
+    private void validateResponsableTecnico(@NotNull PrProyectos proyecto)
             throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - Started validation of RT for project with code {}",userLoggedIn, proyecto.getIdProyecto());
-        EmEmpleados responsableTecnico = null;
+        EmEmpleados responsableTecnico;
         java.sql.Date currentDate = Date.valueOf(LocalDate.now());
+
         if (proyecto.getIdCiaRT()!=null){
             responsableTecnico = empleadosRepository.findByIdCiaEmpleado(
                     proyecto.getIdCiaRT());
@@ -353,17 +357,17 @@ public class ProyectoServiceImpl implements ProyectoService {
                         userLoggedIn, responsableTecnico.getIdCiaEmpleado(), proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_RT_IS_DISCHARGED);
             }
+        }else {
+            log.error("[{}] - RT can not be null",userLoggedIn);
+            throw new IntranetException(PROJECT_RT_IS_NULL);
         }
-
-
-        if (responsableTecnico == null && validadores.isEmpty()){
-            log.error("[{}] - Project with code {} has not RT and no validators are assigned. A project must " +
-                    "have at least one of the 2", userLoggedIn, proyecto.getIdProyecto());
-            throw new IntranetException(PROJECT_RT_IS_NULL_AND_NOT_HAS_VALIDATORS);
-        }
-
     }
 
+    /**
+     * Método para validar al empleado elegido como responsable comercial, debe tener rol de RC y no estar dado de baja
+     * @param proyecto el objeto del proyecto al que se va a asignar el empleado, con el idCiaRC del nuevo RT asignado
+     * @throws IntranetException si no cumple con alguna de las validaciones
+     */
     private void validateResponsableComercial(@NotNull PrProyectos proyecto) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - Started validation of RC for project with code {}",userLoggedIn, proyecto.getIdProyecto());
@@ -389,6 +393,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             throw new IntranetException(PROJECT_RC_IS_NULL);
         }
     }
+
     private void validateProject (ProyectosDTO proyectosDTO) throws IntranetException{
 
         Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();

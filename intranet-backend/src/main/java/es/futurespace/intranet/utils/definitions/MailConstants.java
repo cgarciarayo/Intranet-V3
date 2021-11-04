@@ -105,7 +105,7 @@ public class MailConstants {
     public static final String UPDATE_ERROR_NEW_YEAR_VACATION_DATA_BODY = "Ha ocurrido un error al actualizar los contadores de vacaciones de todos los empleados para este año.<br>" +
             "Por favor, póngase en contacto con administración para solucionar el problema.<br>";
 
-    /*Módulo de fichajes*/
+    /////////////////////////////////////////////////Módulo de fichajes///////////////////////////////////////////////
     public static final String OVERTIME_OFFICE_NOTIFICATION_SUBJECT = "[AVISO] Fichajes - Periodo de fichaje prolongado";
     public static final String OVERTIME_OFFICE_NOTIFICATION_BODY = "El tiempo que ha pasado desde el último " +
             "fichaje de entrada a la oficina se ha prolongado mas de %s horas. Si no se detecta un fichaje de salida " +
@@ -139,4 +139,10 @@ public class MailConstants {
             " el límite de %s horas que puede permanecer con un fichaje online y no se ha detectado" +
             " ningún fichaje de salida antes de la fecha y hora limite %s. Debido a esto se le ha cerrado su fichaje" +
             " automáticamente.<br/>";
+
+    ////////////////////////////////////////////////Módulo de validadores///////////////////////////////////////////////
+    public static final String EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_SUBJECT = "Has sido asignado como validador " +
+            "del proyecto %s";
+    public static final String EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_BODY = "Has sido asignado como validador del " +
+            "proyecto con código %s y nombre '%s'. Ya puedes validar imputaciones a este proyecto.<br/>";
 }

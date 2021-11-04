@@ -427,6 +427,7 @@ const messages = {
     e1000: 'Fechas incorrectas',
     e1004: 'Nombre nulo',
     e1006: 'Longitud máxima superada',
+    e1012: 'Error enviando un email de notificación',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones

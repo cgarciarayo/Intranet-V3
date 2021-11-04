@@ -529,6 +529,7 @@
                                   color="error"
                                   v-bind="attrs"
                                   v-on="on"
+                                  :disabled="item.idCiaEmpleado === proyectoDTO.proyecto.idCiaRT"
                                   @click="deleteWorkTeam(item)">
                                 mdi-delete
                               </v-icon>
@@ -1186,10 +1187,15 @@ export default {
       if (this.proyectoDTO.equiposTrabajo===null){
         this.proyectoDTO.equiposTrabajo = []
       }
-      this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
-          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
-      this.workTeam.push(this.responsablesTecnicos.find(empleado =>
-          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+      if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
+        indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
+            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+        if (indexRT===-1){
+          this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+        }
+      }
+
       this.getAllValidators()
     },
 
@@ -1228,6 +1234,15 @@ export default {
       this.workTeam = this.workTeamSelected
       this.proyectoDTO.equiposTrabajo = this.workTeam
 
+      if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
+        let indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
+            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+        if (indexRT===-1){
+          this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+        }
+      }
+
       this.workTeamDialog = false
       this.workTeamSearch = ''
     },
@@ -1261,6 +1276,7 @@ export default {
       if(this.$route.params.id !== undefined){
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
+              this.$router.push('/intranet/gestionProyectos/proyectos')
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -1269,6 +1285,7 @@ export default {
       }else {
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() =>{
+              this.$router.push('/intranet/gestionProyectos/proyectos')
               gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
             }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -1285,7 +1302,6 @@ export default {
     saveCreateProyect(){
       if (this.validate()) {
         this.save()
-        this.$router.push('/intranet/gestionProyectos/proyectos')
       }
     },
     validate() {
