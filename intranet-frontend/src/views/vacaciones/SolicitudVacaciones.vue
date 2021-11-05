@@ -1,8 +1,17 @@
 <template>
+
   <div>
+
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
+
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
+
     <div class="ma-5" >
       <v-container fluid>
         <v-row>
@@ -138,22 +147,28 @@
                     {{ $t('lExpiration') }}
                     <span style="border:solid #546E7A; padding-left:19px; margin-left:5px" ></span>
                   </v-col>
+
+                </v-row>
+                <v-row>
+                  <v-col class= "text-center pa-3 e red--text" >
+                    Se pueden solicitar vacaciones a pasado con un límite de 10 días laborales desde la fecha actual
+                  </v-col>
                 </v-row>
               </v-card-subtitle>
               <v-card-text>
                 <v-row>
                   <v-col class="ma-5 mt-0">
-                      <Calendar
-                          :data-source="dataSourceCalendar"
-                          :language="$i18n.locale"
-                          :min-date="new Date(new Date().getFullYear(),0,1)"
-                          :max-date="new Date(new Date().getFullYear(),11,31)"
-                          :disabled-week-days="[0,6]"
-                          render-style="custom"
-                          :custom-day-renderer="customDayRenderer"
-                          @click-day="clickDay"
-                      >
-                      </Calendar>
+                    <Calendar
+                        :data-source="dataSourceCalendar"
+                        :language="$i18n.locale"
+                        :min-date="new Date(new Date().getFullYear(),0,1)"
+                        :max-date="new Date(new Date().getFullYear(),11,31)"
+                        :disabled-week-days="[0,6]"
+                        render-style="custom"
+                        :custom-day-renderer="customDayRenderer"
+                        @click-day="clickDay"
+                    >
+                    </Calendar>
                   </v-col>
                 </v-row>
                 <v-row>
@@ -246,14 +261,19 @@
       </v-container>
 
     </div>
+
   </div>
+
+
 </template>
+
+
 
 <script>
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
-
+import LoadSpinner from "@/components/LoadSpinner";
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
@@ -278,10 +298,14 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   components: {
-    Calendar
+    Calendar,
+    LoadSpinner,
   },
   data () {
     return {
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
       isCalendarLoaded: false,
       isVacationRequestListLoaded: false,
       vacationRequestsList: [],
@@ -491,15 +515,18 @@ export default {
     },
     saveVacationRequests(){
       if(this.selectedDatesList.length === 0) return
-
+      this.dialogLoadSpinner = true
+      this.message = 'Procesando solicitud de vacaciones'
       vacacionesService.saveVacationRequests(this.selectedDatesList)
           .then(() => {
+
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
             this.selectedDatesList = []
             this.fetchVacationRequests()
             this.fetchUserVacationData()
             this.fetchVacationCalendar()
             this.isCalendarLoaded = false
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -509,15 +536,19 @@ export default {
             this.fetchUserVacationData()
             this.fetchVacationCalendar()
             this.isCalendarLoaded = false
+            this.dialogLoadSpinner = false
           })
     },
     cancelVacationRequest(idSolicitudVacaciones){
+      this.dialogLoadSpinner = true
+      this.message = 'Procesando cancelación de vacaciones'
       vacacionesService.cancelVacationRequest(idSolicitudVacaciones)
           .then(() => {
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
             this.fetchVacationRequests()
             this.fetchUserVacationData()
             this.fetchVacationCalendar()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -525,6 +556,7 @@ export default {
             this.fetchVacationRequests()
             this.fetchUserVacationData()
             this.fetchVacationCalendar()
+            this.dialogLoadSpinner = false
           })
     },
     cancelVacationRequestDialog (item) {
@@ -545,18 +577,18 @@ export default {
 
       this.dataSourceCalendar = this.dataSourceCalendar
           .concat( this.vacationRequestsList.map(vacationRequest => {
-                return {
-                  startDate: new Date(vacationRequest.fechaInicio),
-                  endDate: new Date(vacationRequest.fechaFin),
-                  name: vacationRequest.estadoVacaciones.estado
-                }})
+            return {
+              startDate: new Date(vacationRequest.fechaInicio),
+              endDate: new Date(vacationRequest.fechaFin),
+              name: vacationRequest.estadoVacaciones.estado
+            }})
           )
           .concat( this.calendarItemsList.map(calendarItem => {
-                return {
-                  startDate: new Date(calendarItem.key),
-                  endDate: new Date(calendarItem.key),
-                  name: calendarItem.value
-                }})
+            return {
+              startDate: new Date(calendarItem.key),
+              endDate: new Date(calendarItem.key),
+              name: calendarItem.value
+            }})
           )
 
       this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
