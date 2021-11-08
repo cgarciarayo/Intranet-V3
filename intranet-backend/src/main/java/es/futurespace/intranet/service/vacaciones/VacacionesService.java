@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.lang.NonNull;
@@ -17,7 +18,7 @@ public interface VacacionesService {
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
     List<VcSolicitudesVacaciones> getUserVacationRequests(Integer idCiaEmpleado) throws IntranetException;
     //Metodo que devuelve las todas solicitudes de vacaciones activas en un rango de fechas
-    List<VcSolicitudesVacaciones> getActiveVacationRequestByIdOfficeBetweenDates(Integer idOffice, Date fechaInicio, Date fechaFin);
+    //List<VcSolicitudesVacaciones> getActiveVacationRequestByIdOfficeBetweenDates(Integer idOffice, Date fechaInicio, Date fechaFin);
     // Metodo que devuelve los validadores pendientes correspondientes a la solicitud dada por su id
     List<EmEmpleados> getPendingValidatorsOfVacationRequest(Integer idSolicitudVacaciones);
     //Metodo que cancela una solicitud de vacaciones dada por su idPeticionesVacaciones

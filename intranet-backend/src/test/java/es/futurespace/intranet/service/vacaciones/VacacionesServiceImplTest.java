@@ -6,10 +6,11 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVaca
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.CalendarioServiceImpl;
+import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -58,13 +59,16 @@ public class VacacionesServiceImplTest {
     private SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
 
     @Mock
+    private CalendarioRepository calendarioRepository;
+
+    @Mock
     private EquiposTrabajoService equiposTrabajoService;
 
     @Mock
     private EmpleadosServiceImpl empleadosService;
 
     @Mock
-    private CalendarioServiceImpl calendarioService;
+    private VacacionesAuxServiceImpl vacacionesAuxService;
 
     @InjectMocks
     private VacacionesServiceImpl vacacionesService;
@@ -91,7 +95,7 @@ public class VacacionesServiceImplTest {
         ReflectionTestUtils.setField(vacacionesService, "env", env);
         ReflectionTestUtils.setField(vacacionesService, "empleadosService", empleadosService);
         ReflectionTestUtils.setField(vacacionesService, "equiposTrabajoService", equiposTrabajoService);
-        ReflectionTestUtils.setField(vacacionesService, "calendarioService", calendarioService);
+        ReflectionTestUtils.setField(vacacionesService, "vacacionesAuxService", vacacionesAuxService);
         ReflectionTestUtils.setField(vacacionesService, "solicitudesVacacionesRepository", solicitudesVacacionesRepository);
         ReflectionTestUtils.setField(vacacionesService, "solicitudesVacacionesProyectoRepository", solicitudesVacacionesProyectoRepository);
 
@@ -202,9 +206,9 @@ public class VacacionesServiceImplTest {
         try {
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
             result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
@@ -272,9 +276,9 @@ public class VacacionesServiceImplTest {
         try {
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
             result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
@@ -341,9 +345,9 @@ public class VacacionesServiceImplTest {
         try {
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
             result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
@@ -434,9 +438,9 @@ public class VacacionesServiceImplTest {
 
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
             result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
@@ -530,9 +534,9 @@ public class VacacionesServiceImplTest {
         try {
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
             result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
@@ -593,9 +597,9 @@ public class VacacionesServiceImplTest {
         try {
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
             result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
@@ -653,9 +657,9 @@ public class VacacionesServiceImplTest {
         try {
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
             result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
@@ -700,10 +704,10 @@ public class VacacionesServiceImplTest {
 
         try {
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(dates);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(dates);
 
             vacacionesService.saveUserVacationRequests(dates, empleadoTest.getIdCiaEmpleado());
 
@@ -729,11 +733,11 @@ public class VacacionesServiceImplTest {
 
         try {
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(diaCalendario);
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(diaCalendario);
 
             vacacionesService.saveUserVacationRequests(dates, empleadoTest.getIdCiaEmpleado());
 
@@ -772,11 +776,11 @@ public class VacacionesServiceImplTest {
 
         try {
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesList);
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
 
             vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
@@ -806,11 +810,11 @@ public class VacacionesServiceImplTest {
 
         try {
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(empleadoTest);
-            when(calendarioService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
+            when(vacacionesAuxService.getVacationDataByIdOfficeAndYear(any(), any())).thenReturn(calendarioVacaciones);
             when(equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(any(),any())).thenReturn(new ArrayList<>());
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
-            when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
+            when(vacacionesAuxService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
+            when(vacacionesAuxService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
 
             vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
@@ -856,6 +860,7 @@ public class VacacionesServiceImplTest {
             when(solicitudesVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(solicitudesList);
             when(solicitudesVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
+            calendarioRepository.findFestiveDateBetweenDates(solicitudA.getFechaInicio(),solicitudA.getFechaFin());
 
             vacacionesService.cancelVacationRequest(69, empleadoTest.getIdCiaEmpleado());
 

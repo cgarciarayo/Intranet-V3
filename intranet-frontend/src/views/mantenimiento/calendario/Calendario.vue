@@ -494,24 +494,54 @@ export default {
       }
     },
     validateSaveCalendar(){
-      if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
-          || !this.$refs.form.validate()) return
+     if( this.selectedTypeOfDay.currentValue.nombre === "Día Festivo" ||this.selectedTypeOfDay.currentValue.nombre === "Día Future") {
+       mostrarSolicitudConfirmarOperacion('warning', this.$t('tSaveItem'),
+           this.$t('lAlertSaveCalendarItem').toString().replace('%1', this.selectedTypeOfDay.currentValue.nombre),
+           this.$t('bCancel').toUpperCase(), this.$t('bAccept').toUpperCase()).then((result) => {
+         if (result.isConfirmed) {
+           if (!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
+               || !this.$refs.form.validate()) return
 
-      if(this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
-          || this.horasJornadaNormal.defaultValue === null){
-        gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
-        return
-      }
+           if (this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
+               || this.horasJornadaNormal.defaultValue === null) {
+             gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
+             return
+           }
+           if (this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre) {
+             this.saveVacationData({
+               periodoAplicacion: this.selectedYear,
+               fechaCaducidad: this.fechaCaducidad.currentValue,
+             })
+           } else {
+             this.saveCalendar(this.selectedCalendarItemsList)
+           }
+         } else if (result.isDismissed) {
+           this.closeDelete()
+         }
+       })
+     }
+     else{
+       if(!this.$refs.formDaySelector.validate() || this.selectedCalendarItemsList.length === 0
+           || !this.$refs.form.validate()) return
 
-      if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
-        this.saveVacationData({
-          periodoAplicacion: this.selectedYear,
-          fechaCaducidad: this.fechaCaducidad.currentValue,
-        })
-      }
-      else{
-        this.saveCalendar(this.selectedCalendarItemsList)
-      }
+       if(this.horasJornadaReducida.defaultValue == null || this.horasJornadaIntensiva.defaultValue === null
+           || this.horasJornadaNormal.defaultValue === null){
+         gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lSaveWorkdayBeforeUpdatingCalendar'))
+         return
+       }
+
+       if(this.selectedTypeOfDay.currentValue.idNombre === this.typesOfDay.fechaCaducidad.idNombre){
+         this.saveVacationData({
+           periodoAplicacion: this.selectedYear,
+           fechaCaducidad: this.fechaCaducidad.currentValue,
+         })
+       }
+       else{
+         this.saveCalendar(this.selectedCalendarItemsList)
+       }
+     }
+
+
     },
     validateSaveForm() {
       let tiposJornadasList = null

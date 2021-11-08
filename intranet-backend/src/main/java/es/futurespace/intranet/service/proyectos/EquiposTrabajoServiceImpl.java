@@ -284,7 +284,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
             validateDates(fechaInicio,fechaInicio,userLoggedIn);
 
-            return equiposTrabajoRepository.findProjectsByIdEmpleadoAndDate(idCiaEmpleado, fechaInicio);
+            return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
         }
         catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

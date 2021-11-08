@@ -48,10 +48,8 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     @Query("SELECT vc FROM VcSolicitudesVacaciones vc " +
             "WHERE vc.idEstadoVacaciones IN (10, 11, 12, 16) " +
             "AND vc.empleado.idOficina = :idOficina AND (" +
-            ":fechaInicio BETWEEN vc.fechaInicio AND vc.fechaFin OR" +
-            ":fechaFin BETWEEN vc.fechaInicio AND vc.fechaFin)")
+            ":fecha BETWEEN vc.fechaInicio AND vc.fechaFin)")
     List<VcSolicitudesVacaciones> findActiveVacationRequestByIdOfficeBetweenDates(@Param("idOficina") Integer idOficina,
-                                                                                  @Param("fechaInicio") java.sql.Date fechaInicio,
-                                                                                  @Param("fechaFin") java.sql.Date fechaFin);
+                                                                                  @Param("fecha") java.sql.Date fecha);
 }
 

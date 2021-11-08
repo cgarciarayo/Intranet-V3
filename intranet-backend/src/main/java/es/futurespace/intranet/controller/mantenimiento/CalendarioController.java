@@ -7,7 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVaca
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.CalendarioService;
+import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.HeaderUtil;
 
 import org.apache.logging.log4j.LogManager;

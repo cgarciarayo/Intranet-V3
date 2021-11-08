@@ -10,12 +10,13 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
+import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.enums.RolesEnum;
@@ -26,6 +27,7 @@ import es.futurespace.intranet.utils.mail.MailSender;
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -69,21 +71,24 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final Environment env;
     private final EmpleadosService empleadosService;
     private final EquiposTrabajoService equiposTrabajoService;
-    private final CalendarioService calendarioService;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
+    private final VacacionesAuxService vacacionesAuxService;
+    private final CalendarioRepository calendarioRepository;
 
     public VacacionesServiceImpl(@Qualifier("smtpMailSender") MailSender mailSender, Environment env,
                                  EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService,
-                                 CalendarioService calendarioService, SolicitudesVacacionesRepository solicitudesVacacionesRepository,
-                                 SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository) {
+                                 SolicitudesVacacionesRepository solicitudesVacacionesRepository,
+                                 SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
+                                 @Lazy VacacionesAuxService vacacionesAuxService, CalendarioRepository calendarioRepository) {
         this.mailSender = mailSender;
         this.env = env;
         this.empleadosService = empleadosService;
         this.equiposTrabajoService = equiposTrabajoService;
-        this.calendarioService = calendarioService;
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
         this.solicitudesVacacionesProyectoRepository = solicitudesVacacionesProyectoRepository;
+        this.vacacionesAuxService = vacacionesAuxService;
+        this.calendarioRepository = calendarioRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -136,7 +141,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param fechaFin fecha fin del rango
      * @return List<VcSolicitudesVacaciones> lista on las solicitudes activas dentro del rango
      */
-    @Override
+    /*@Override
     public List<VcSolicitudesVacaciones> getActiveVacationRequestByIdOfficeBetweenDates(Integer idOffice, Date fechaInicio, Date fechaFin){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] Getting active vacation request between {} and {} corresponding to the office with id {}"
@@ -149,7 +154,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-    }
+    }*/
 
     /**
      * Guarda todas las solicitudes de vacaciones de la lista vacationRequestList en BD del empleado dado por su idCia y
@@ -176,7 +181,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userLoggedIn, idCiaEmpleado, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
-            CaCalendariosVacaciones calendariosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(
+            CaCalendariosVacaciones calendariosVacaciones = vacacionesAuxService.getVacationDataByIdOfficeAndYear(
                     empleadoSolicitante.getIdOficina(), diasSolicitados.get(0).toLocalDate().getYear());
             if(calendariosVacaciones == null){
                 log.error("[{}] Vacation calendar for year {} not found. Throwing {}",
@@ -262,14 +267,22 @@ public class VacacionesServiceImpl implements VacacionesService {
                 cancelledVacationRequest = response.get();
                 validateCancelVacationRequest(cancelledVacationRequest, userUidCia);
             }
+
+            CaCalendarios diasFestivos = calendarioRepository.findFestiveDateBetweenDates(response.get().getFechaInicio(), response.get().getFechaFin());
+
             /* Choosing proper description */
             String descripcionCancelacion;
-            if(userUidCia == ID_CIA_FUTURE_SPACE){
+            if(userUidCia == ID_CIA_FUTURE_SPACE && diasFestivos == null){
                 descripcionCancelacion = "Cancelada por FUTURE SPACE";
             }
-            else if (cancelledVacationRequest.getIdCiaEmpleado().equals(userUidCia)){
+            else if (cancelledVacationRequest.getIdCiaEmpleado().equals(userUidCia) && diasFestivos == null){
                 descripcionCancelacion = "Cancelada por el usuario";
+
             }
+            else if(diasFestivos != null){
+                descripcionCancelacion = "Cancelada por establecerse el/los día/s "+ diasFestivos.getFechaCalendario() + " como no laborables. Por favor, vuelva a solicitarlas";
+            }
+
             else{
                 EmEmpleados empleadoCancelador = empleadosService.findEmpleadoByIdCia(userUidCia);
                 descripcionCancelacion = "Cancelada por " + empleadoCancelador.getNombre() + " " + empleadoCancelador.getPrimerApellido() + " " + empleadoCancelador.getSegundoApellido();
@@ -404,7 +417,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             /* Enviar correo de RECORDATORIO*/
             if (tipoOperacion.equals(MAIL_OPTION_REMINDER)) {
 
-                boolean urgente = 1 >= calendarioService.getWorkdaysBetweenDates(
+                boolean urgente = 1 >= vacacionesAuxService.getWorkdaysBetweenDates(
                         Date.valueOf(LocalDate.now()),
                         solicitudVacaciones.getFechaInicio(),
                         solicitudVacaciones.getEmpleado().getIdOficina()).size();
@@ -559,11 +572,24 @@ public class VacacionesServiceImpl implements VacacionesService {
             mailSender.send(emailManager,"", asunto , cuerpo);
         }
 
+        CaCalendarios diasFestivos = calendarioRepository.findFestiveDateBetweenDates(solicitudVacaciones.getFechaInicio(),solicitudVacaciones.getFechaFin());
+
         // Por ultimo enviamos mail informativo al empleado
         asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_SUBJECT, nombreCompletoEmpleado);
-        cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_BODY,
-                fechaInicioFormated, fechaFinFormated) +
-                MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+
+        if(diasFestivos != null){ //Si en el periodo de la solicitud hay un día festivo establecido
+
+            LocalDate diaFestivo = diasFestivos.getFechaCalendario().toLocalDate();
+            String diasFestivosFormated = diaFestivo.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+
+            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_HOLIDAYS_BODY,
+                    fechaInicioFormated, fechaFinFormated, diasFestivosFormated) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+        }else {
+            cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_BODY,
+                    fechaInicioFormated, fechaFinFormated) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+        }
         mailSender.send(emailEmpleado, "", asunto, cuerpo);
 
     }
@@ -633,6 +659,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 }
             }
         }
+
 
         // Por ultimo enviamos mail al empleado solicitante
         asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_EMPLOYEE_SUBJECT, nombreCompletoEmpleado);
@@ -818,13 +845,22 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws IntranetException: INVALID_VACATION_STATE
      */
     private void validateCancelVacationRequest(VcSolicitudesVacaciones solicitudVacaciones, Integer userUidCia) throws IntranetException {
-        String userLoggedIn = userUidCia == ID_CIA_FUTURE_SPACE?
+       String userLoggedIn = userUidCia == ID_CIA_FUTURE_SPACE?
                 empleadosService.findEmpleadoByIdCia(ID_CIA_FUTURE_SPACE).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
-        CtEstadosVacaciones estado = solicitudVacaciones.getEstadoVacaciones();
-        boolean isAdmin = empleadosService.findEmpleadoByIdCia(userUidCia).getRoles().contains(new CtRoles(RolesEnum.ROLE_ADMIN.getNombre()));
-        boolean isFuture = userUidCia == ID_CIA_FUTURE_SPACE;
+       CtEstadosVacaciones estado = solicitudVacaciones.getEstadoVacaciones();
+       List<CtRoles> roles =empleadosService.findEmpleadoByIdCia(userUidCia).getRoles();
 
+       boolean isAdmin = false;
+       boolean isFuture = userUidCia == ID_CIA_FUTURE_SPACE;
+
+       for(CtRoles r : roles){
+           if (r.getNombre().equals(AuthoritiesConstants.ADMIN)) {
+               isAdmin = true;
+               break;
+           }
+
+       }
         if(!estado.getEstado().equals("Pendiente") && !estado.getEstado().equals("Validada") && !isAdmin){
             log.error("[{}] Cancel vacation request is valid only on pending and validated request: Current state [{}]. Throwing {}",
                     userLoggedIn, estado.getDescripcion(), IntranetException.class.getSimpleName());
@@ -859,14 +895,14 @@ public class VacacionesServiceImpl implements VacacionesService {
         List<VcSolicitudesVacaciones> solicitudesExistentes = solicitudesVacacionesRepository.findByIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
 
         for(Date fechaSolicitada : diasSolicitados){
-            List<Date> diasJornada = calendarioService.getWorkdaysBetweenDates(fechaSolicitada,Date.valueOf(fechaActual),empleadoSolicitante.getIdOficina());
+            List<Date> diasJornada = vacacionesAuxService.getWorkdaysBetweenDates(fechaSolicitada,Date.valueOf(fechaActual),empleadoSolicitante.getIdOficina());
             if(diasJornada.size() > 10){
                 log.error("[{}] Date requested must be at most 10 days before current date: dateRequested {}; currentDate {}. Throwing {}",
                         userLoggedIn, fechaSolicitada.toLocalDate(), fechaActual, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_DATES);
             }
 
-            CaCalendarios calendarItem = calendarioService.getCalendarByDate(fechaSolicitada, empleadoSolicitante.getIdOficina());
+            CaCalendarios calendarItem = vacacionesAuxService.getCalendarByDate(fechaSolicitada, empleadoSolicitante.getIdOficina());
             if(calendarItem != null && calendarItem.getIdTipoDia() != null){
                 log.error("[{}] Date requested must be workdays only: dateRequested {}. Throwing {}",
                         userLoggedIn, fechaSolicitada.toLocalDate(), IntranetException.class.getSimpleName());
