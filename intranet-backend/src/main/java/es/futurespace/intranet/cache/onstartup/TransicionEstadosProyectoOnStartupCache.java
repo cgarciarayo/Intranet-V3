@@ -86,17 +86,19 @@ public class TransicionEstadosProyectoOnStartupCache implements ObserverInterfac
         return map;
     }
 
+   @Deprecated
     public CtTransicionEstadosProyecto getCtTransicionEstadosProyectoById(Integer id) {
         synchronized (lock) {
             return ctTransicionEstadosHashMapById.get(id);
         }
     }
+    @Deprecated
     public List<CtTransicionEstadosProyecto> getAllCtTransicionEstadosProyecto(){
         synchronized (lock) {
             return ctTransicionEstadosProyectoList;
         }
     }
-
+    @Deprecated
     public List<Integer> getAllCtTransicionEstadosProyectoEstadoSiguienteById(Integer idEstadoActual){
         synchronized (lock) {
             List<CtTransicionEstadosProyecto> estadosProyectos = getCtTransicionEstadosProyectoList();

@@ -154,23 +154,24 @@ public class ProyectosController {
     }
 
 
-    /**
-     * API EndPoint para obtener la lista de proyectos completa y con Paginacion.
-     *
-     * @param pageable                  - Parametro del tipo Pageable para la paginacion. Incluye numero de Pagina, Tamaño, Parametro por el que se ordena y sentido del orden (Ascendente/Descendente)
-     * @param activos                   - Boleano que indica si son proyectos activos o no activos
-     * @param userTextFilter            - String que se utiliza para filtrar por Código, Nombre, Código Padre, Estado o Cliente. Input de busqueda.
-     * @param rol                       - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
-     * @param unidadesEjecucionElegidas - Lista de ids de unidades de ejecucion introducidos desde el Front para filtrar.
-     */
-    @PostMapping(value = "/gestionProyectos/getProyectosPageable",
+
+    @GetMapping(value = "/gestionProyectos/getProyectosPageable",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos( Pageable pageable,
-                                                                                          @RequestParam("activos") boolean activos,
-                                                                                          @RequestParam(value = "userTextFilter", required = false) String userTextFilter,
-                                                                                          @RequestParam("rol") int rol,
-                                                                                          @RequestBody List<Integer> unidadesEjecucionElegidas,
-                                                                                          @RequestParam(value = "clientesElegidos", required = false) List<Integer> idsCliente) throws IntranetException {
+    public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
+            Pageable pageable,
+            @RequestParam("activos") boolean activos,
+            @RequestParam("filterOption") int filterOption,
+            @RequestParam(value = "unidadesEjecucion", required = false) List<Integer> unidadesEjecucionElegidas,
+            @RequestParam(value = "searchByCode",required = false) String searchByCode,
+            @RequestParam(value = "searchByName",required = false) String searchByName,
+            @RequestParam(value = "filterStartDateStart",required = false) String filterStartDateStart,
+            @RequestParam(value = "filterStartDateEnd",required = false) String filterStartDateEnd,
+            @RequestParam(value = "filterEndDateStart",required = false) String filterEndDateStart,
+            @RequestParam(value = "filterEndDateEnd",required = false) String filterEndDateEnd,
+            @RequestParam(value = "estados",required = false) List<Integer> estados,
+            @RequestParam(value = "clientesSelectedIds", required = false) List<Integer> idsCliente)
+            throws IntranetException {
+
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
@@ -183,9 +184,10 @@ public class ProyectosController {
         try {
 
             Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(pageable,
-                    activos, userTextFilter, rol, unidadesEjecucionElegidas, idsCliente);
+                    activos, filterOption, searchByCode, searchByName, filterStartDateStart, filterStartDateEnd,
+                    filterEndDateStart, filterEndDateEnd, estados, unidadesEjecucionElegidas, idsCliente);
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, url); // Generamos las cabeceras necesarias para la paginacion
-            return new ResponseEntity<>(listaGestionProyectosDTO, headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
+            return new ResponseEntity<>(listaGestionProyectosDTO,headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
         }catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;

@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+
 /**
  * Rest controller for managing CtEstadosProyecto.
  */
@@ -51,6 +53,35 @@ public class EstadosProyectoController {
         }
         List<CtEstadosProyecto> resultList = estadosProyectoService.getAllEstadosProyecto(userLoggedIn, filterActive);
         return resultList;
+    }
+
+    /**
+     * GET /estadosProyectoForActiveOrAllProjects: Método que devuelve una lista con los estados de proyecto que
+     * corresponden a un proyecto activo o a cualquier proyecto
+     * @param filterActive booleano para indicar si se quieren solo los estados para proyectos activos (true) o los
+     *                     estados para todos los proyectos (false).
+     * @return la lista de estadosProyecto
+     * @throws IntranetException si el usuario loggeado es null
+     */
+    @GetMapping(value = "/estadosProyectoForActiveOrAllProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtEstadosProyecto>> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        HttpStatus httpStatus = HttpStatus.OK;
+        try{
+            List<CtEstadosProyecto> resultList;
+            resultList = estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(userLoggedIn, filterActive);
+            return new ResponseEntity<>(resultList,httpStatus);
+        }catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
     }
 
 

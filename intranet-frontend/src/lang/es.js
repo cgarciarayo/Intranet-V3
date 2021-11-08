@@ -114,6 +114,7 @@ const messages = {
     lFilerValores: 'Para filtrar escriba la Descripción o el Tipo',
     lFinalMonth: 'Mes de Finalización',
     lFooterOf: 'de',
+    lFrom: 'desde',
     lHolidayDays: 'Dias Vacaciones',
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
     lHours: 'Horas',
@@ -232,6 +233,7 @@ const messages = {
     lTemplatePlaceholder: 'Plantilla del Email...',
     lTimeBeforeCurrent: 'Tiempo seleccionado no puede ser antes que el actual',
     lTimeStringFormat:'es-ES',
+    lTo: 'hasta',
     lTotalTime: 'Tiempo total',
     lType:'Tipo',
     lTypeOfDay: 'Tipo de Día',
@@ -398,6 +400,7 @@ const messages = {
     ttExcelExport: 'Exportar a Excel',
     ttModify: 'Modificar',
     ttModifyEmployee: 'Modificar empleado',
+    ttSearch:'Buscar',
 
     // ====== BUTTONS ======
     bAccept: 'Aceptar',
@@ -468,6 +471,8 @@ const messages = {
     e1364: 'El objeto con la lista de validadores no puede ser null, debe ser una lista aunque esté vacía',
     e1365: 'El proyecto no tiene responsable técnico y no hay ningún validador asignado. Un proyecto debe tener al menos o un responsable técnico o 1 validador',
     e1366: 'El proyecto debe tener un responsable comercial',
+    e1367: 'Error inesperado al obtener la lista',
+    e1368: 'Error al leer las fechas de los filtros',
 
     // ====== Módulo Solicitudes (1400 - 1499) ======
     e1401:'Error al actualizar la cuenta del empleado',

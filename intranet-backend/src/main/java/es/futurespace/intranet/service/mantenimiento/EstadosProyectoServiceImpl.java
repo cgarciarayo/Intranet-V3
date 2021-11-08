@@ -14,7 +14,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -44,6 +46,34 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
             List<CtEstadosProyecto> ctEstadosProyectoList = estadosProyectoCache.getAllEstadosProyecto(filterActive);
             return ctEstadosProyectoList;
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método que devuelve una lista con los estados de proyecto que corresponden a un proyecto activo o a cualquier
+     * proyecto
+     * @param userLoggedIn usuario que está realizando la operación
+     * @param filterActive booleano para indicar si se quieren solo los estados para proyectos activos (true) o los
+     *                     estados para todos los proyectos (false).
+     * @return la lista de estadosProyecto
+     */
+    @Override
+    public List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive){
+        List<CtEstadosProyecto> estadosProyectoList = new ArrayList<>();
+        try{
+            estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(PROPUESTA.getIdEstadoProyecto()));
+            estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(PEDIDO.getIdEstadoProyecto()));
+            estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(ACUERDO.getIdEstadoProyecto()));
+            if (!filterActive){
+                estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(FINALIZADO.getIdEstadoProyecto()));
+                estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(CIERRE.getIdEstadoProyecto()));
+                estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(PERDIDA.getIdEstadoProyecto()));
+            }
+            return estadosProyectoList;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

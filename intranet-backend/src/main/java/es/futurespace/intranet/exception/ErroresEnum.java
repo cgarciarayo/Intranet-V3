@@ -122,6 +122,7 @@ public enum ErroresEnum {
     PROJECT_RT_IS_NULL("1365","Project RT can not be null"),
     PROJECT_RC_IS_NULL("1366","RC of project is null"),
     PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367","Unexpected error when getting list"),
+    ERROR_PARSING_DATES_OF_FILTERS("1368","Error parsing dates of filters from string to java.sql.Date"),
 
     SendingMailError("1305","Se ha producido un error al enviar un correo"),
     RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
