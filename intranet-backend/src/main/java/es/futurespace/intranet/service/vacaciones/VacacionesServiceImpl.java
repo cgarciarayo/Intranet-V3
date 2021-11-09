@@ -19,7 +19,6 @@ import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
-import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -133,28 +132,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             throw e;
         }
     }
-
-    /**
-     * Devuelve las solicitudes de vacaciones activas (PENDIENTES o VALIDADAS) dentro del rango de fechas especificado
-     * @param idOffice id de oficina correspondiente a los empleados asociados a las solicitudes de vacaciones
-     * @param fechaInicio fecha de inicio del rango
-     * @param fechaFin fecha fin del rango
-     * @return List<VcSolicitudesVacaciones> lista on las solicitudes activas dentro del rango
-     */
-    /*@Override
-    public List<VcSolicitudesVacaciones> getActiveVacationRequestByIdOfficeBetweenDates(Integer idOffice, Date fechaInicio, Date fechaFin){
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Getting active vacation request between {} and {} corresponding to the office with id {}"
-                , userLoggedIn, fechaInicio, fechaFin, idOffice);
-        try {
-            return solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(idOffice, fechaInicio,fechaFin);
-        }
-        catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }*/
 
     /**
      * Guarda todas las solicitudes de vacaciones de la lista vacationRequestList en BD del empleado dado por su idCia y

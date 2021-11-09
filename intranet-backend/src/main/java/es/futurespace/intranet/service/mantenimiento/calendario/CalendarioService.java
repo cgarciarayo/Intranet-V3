@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.mantenimiento.calendario;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.lang.NonNull;
 

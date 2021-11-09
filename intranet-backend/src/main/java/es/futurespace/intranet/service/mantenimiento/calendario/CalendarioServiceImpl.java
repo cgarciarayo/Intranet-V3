@@ -15,7 +15,6 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.vacaciones.VacacionesAuxService;
-import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -369,13 +368,14 @@ public class CalendarioServiceImpl implements CalendarioService{
                 }
 
                 resultList.add(calendarioAux);
+
+                //Comprobamos si hay alguna solicitud de vacaciones en algún día festivo
                 List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(calendarioAux.getTipoJornada().getIdOficina(),calendarioAux.getFechaCalendario());
                 for (VcSolicitudesVacaciones objetSolicitud : solicitudesVacaciones) {
                     if (calendarioAux.getIdTipoDia() != null &&
                        (calendarioAux.getFechaCalendario().getTime() >= objetSolicitud.getFechaInicio().getTime() &&
                         calendarioAux.getFechaCalendario().getTime() <= objetSolicitud.getFechaFin().getTime())) {
 
-                        log.info("Prueba");
                         vacacionesAuxService.cancelHolidaysWhenSavingSpecialDays(objetSolicitud.getIdSolicitudVacaciones(), SecurityUtils.getCurrentUserUidCia());
                     }
                 }
