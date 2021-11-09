@@ -1,5 +1,12 @@
 <template>
   <div>
+
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
+
     <div class="mt-5 pl-5" v-if="this.pageTitle">
       <h1>{{this.pageTitle}}</h1>
     </div>
@@ -263,6 +270,7 @@ import validations from '@/mixins/validations'
 import Calendar from 'v-year-calendar';
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from '@/mixins/gestionAvisos.js'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
+import LoadSpinner from "@/components/LoadSpinner";
 
 const JORNADA_INTENSIVA = "Jornada Intensiva"
 const JORNADA_REDUCIDA = "Jornada Reducida"
@@ -273,10 +281,14 @@ const FECHA_CADUCIDAD = "Fecha Caducidad"
 
 export default {
   components: {
-    Calendar
+    Calendar,
+    LoadSpinner,
   },
   data () {
     return {
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
       calendarKey: 0,
       selectedOffice: null,
       selectedTypeOfDay: {
@@ -668,7 +680,6 @@ export default {
 
               this.$refs.formVacationsDays.resetValidation();
             }
-
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
@@ -677,10 +688,13 @@ export default {
           })
     },
     saveCalendar(calendarItemsList){
+      this.dialogLoadSpinner = true
+      this.message = 'Procesando cambios en el calendario'
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.dialogLoadSpinner = false
             gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
           })
           .catch((error) => {
