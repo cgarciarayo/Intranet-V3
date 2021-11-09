@@ -45,6 +45,11 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
 			"WHERE ue.idCiaDirector = :idCiaDirector")
 	List<Integer> findIdUnidadEjecucionByIdCiaDirector(@Param("idCiaDirector")Integer idCiaDirector);
 
+	//Devuelve una lista con los id de las unidades de ejecución asignadas al PM que le pasemos
+	@Query(value = "SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +
+			"WHERE ue.idCiaPM = :idCiaPM")
+	List<Integer> findIdUnidadEjecucionByIdCiaPM(@Param("idCiaPM")Integer idCiaPM);
+
 	//Devuelve una lista con las unidades de ejecución que estén incluidas en la lista que le pasemos
 	@Query(value="SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue WHERE ue.idUnidadEjecucion IN(:unidadesEjecucionElegidas)")
 	List<Integer> getUnidadesEjecucionValidas(@Param("unidadesEjecucionElegidas") List<Integer> unidadesEjecucionElegidas);

@@ -174,6 +174,7 @@ public class ProyectosController {
 
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
         if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
@@ -201,7 +202,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 

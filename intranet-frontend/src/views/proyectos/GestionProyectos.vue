@@ -15,6 +15,7 @@
                           :label="$t('lFilterOptions')"
                           :disabled="filterOptions === undefined || filterOptions.length === 0"
                           hide-details="auto"
+                          @change="getProjects"
           ></v-autocomplete>
           <v-checkbox
               v-model="filterActive"
@@ -97,9 +98,9 @@
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="filterStartDateStartFormatted" readonly clearable
+                    <v-text-field :value="filterStartDateStartFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[3].text  + ' ' + $t('lFrom') "
-                                  v-bind="attrs" v-on="on">
+                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateStart=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>
@@ -129,9 +130,9 @@
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="filterStartDateEndFormatted" readonly clearable
+                    <v-text-field :value="filterStartDateEndFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[3].text  + ' ' + $t('lTo') "
-                                  v-bind="attrs" v-on="on">
+                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateEnd=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>
@@ -163,9 +164,9 @@
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="filterEndDateStartFormatted" readonly clearable
+                    <v-text-field :value="filterEndDateStartFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[4].text  + ' ' + $t('lFrom') "
-                                  v-bind="attrs" v-on="on">
+                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateStart=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>
@@ -195,9 +196,9 @@
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field v-model="filterEndDateEndFormatted" readonly clearable
+                    <v-text-field :value="filterEndDateEndFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[4].text  + ' ' + $t('lTo') "
-                                  v-bind="attrs" v-on="on">
+                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateEnd=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>

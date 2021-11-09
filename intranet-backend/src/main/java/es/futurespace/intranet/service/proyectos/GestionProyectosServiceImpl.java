@@ -170,8 +170,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             ////////////////////////////Inicio del filtrado por las opciones de front//////////////////////////////////
             if (filterOption != FILTROTODOS){
-                this.addFilterCommandsComboboxOptions(queryBuilder,filterOption,unidadesEjecucionElegidas,isTheFirstFilter);
-                isTheFirstFilter=false;
+                isTheFirstFilter = this.addFilterCommandsComboboxOptions(queryBuilder,filterOption,
+                        unidadesEjecucionElegidas,isTheFirstFilter);
             }
             //////////////////////////////Fin del filtrado por las opciones de front//////////////////////////////////
 
@@ -185,7 +185,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 }
                 queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
             }
-            ////////////////////////////////////Fin de filtrado por activos o no////////////////////////////////////////
+            ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
 
             ////////////////////////////////////Filtro por código de proyecto////////////////////////////////////////
             isTheFirstFilter = this.addFilterByProjectCode(queryBuilder,searchByCode,isTheFirstFilter);
@@ -196,27 +196,21 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             //////////////////////////////Filtro por fecha de inicio del proyecto/////////////////////////////////////
             isTheFirstFilter = this.addFilterByFechaInicio(queryBuilder,filterStartDateStart,filterStartDateEnd,
                     isTheFirstFilter);
-//            final String endOfString = "','%'))";
-//            if (userTextFilter != null && !userTextFilter.equals("undefined") && !userTextFilter.equals("null")
-//            &&!userTextFilter.equals("")) {
-//                if (!isTheFirstFilter){
-//                    queryBuilder.append(" AND");
-//                }
-//                queryBuilder.append(" (p.idProyecto LIKE (CONCAT('%','").append(userTextFilter).append(endOfString)
-//                        .append(" OR LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append(endOfString)
-//                        .append(" OR (p.idProyectoPadre) LIKE (CONCAT('%','").append(userTextFilter).append(endOfString)
-//                        .append(" OR LOWER(ep.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append(endOfString)
-//                        .append(" OR LOWER(cl.nombre) LIKE LOWER(CONCAT('%','").append(userTextFilter).append(endOfString)
-//                        .append(")");
-//            }
 
+            //////////////////////////////////Filtro por fecha fin del proyecto//////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByFechaFin(queryBuilder,filterEndDateStart,filterEndDateEnd,
+                    isTheFirstFilter);
 
+            //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByEstadoProyecto(queryBuilder,estados,isTheFirstFilter);
 
-            //////////////////////////////////Ordenación de la lista/////////////////////////////////
+            //////////////////////////////////////Filtro por cliente del proyecto//////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByClientes(queryBuilder,idsCliente,isTheFirstFilter);
+
+            ///////////////////////////////////////////Ordenar la lista//////////////////////////////////////////////
             this.addSortCommands(queryBuilder, pageable);
 
-            //////////////////////////////////Fin de la ordenación de la lista/////////////////////////////////
-
+            /////////////////////////////////////////Ejecutar la consulta//////////////////////////////////////////////
             Query query = entityManager.createNativeQuery(queryBuilder.toString(),PrProyectos.class);
             query.setFirstResult((pageable.getPageNumber() ) * pageable.getPageSize());
             query.setMaxResults(pageable.getPageSize());
@@ -237,7 +231,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             throw e;
         }
 
-        return new PageImpl(proyectosList,pageable,resultsNumber);
+        return new PageImpl<>(proyectosList,pageable,resultsNumber);
     }
 
     /**
@@ -260,7 +254,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         if(empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null) {
             log.info("[{}] - Employee has RC role, he can see projects where he is RC", userLoggedIn);
             queryBuilder.append(" WHERE (p.idCiaRC =").append(empleado.getIdCiaEmpleado());
             hasOneOrMoreLimitationByRol = true;
@@ -275,8 +269,23 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 hasOneOrMoreLimitationByRol = true;
             }
         }
-        if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto()){
-            log.info("[{}] - Employee is TAM, he can see projects where he is TAM of client", userLoggedIn);
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null){
+            log.info("[{}] - Employee has Director role, he can see projects where he is Director of the execution " +
+                    "unit", userLoggedIn);
+            List<Integer> unidadesEjecucionList = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(
+                    empleado.getIdCiaEmpleado());
+            String unidadesEjecucion = unidadesEjecucionList.toString().replace("[", "(")
+                    .replace("]", ")");
+            if (hasOneOrMoreLimitationByRol){
+                queryBuilder.append(" OR p.idUnidadEjecucion IN ").append(unidadesEjecucion);
+            }else {
+                queryBuilder.append(" WHERE (p.idUnidadEjecucion IN ").append(unidadesEjecucion);
+                hasOneOrMoreLimitationByRol = true;
+            }
+        }
+        if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto()){
+            log.info("[{}] - Employee is TAM or SDM, he can see projects where he is TAM or SDM of client", userLoggedIn);
             if (hasOneOrMoreLimitationByRol){
                 queryBuilder.append(" OR cl.idCiaEmpleadoTamSdm =").append(empleado.getIdCiaEmpleado());
             }else {
@@ -284,9 +293,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 hasOneOrMoreLimitationByRol = true;
             }
         }
-        if (hasOneOrMoreLimitationByRol){
-            queryBuilder.append(")");
-        }
+
+        queryBuilder.append(")");
+
 
         return queryBuilder.toString();
     }
@@ -307,10 +316,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         if (codeFilter==null || codeFilter.equals("") || codeFilter.equals("undefined")){
             return isTheFirstFilter;
         }
-        if (!isTheFirstFilter){
-            queryBuilder.append(" AND");
-        }else {
+        if (isTheFirstFilter){
             queryBuilder.append(" WHERE");
+        }else {
+            queryBuilder.append(" AND");
         }
         queryBuilder.append(" (p.idProyecto LIKE (CONCAT('%','").append(codeFilter).append("','%')))");
 
@@ -332,10 +341,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         if (nameFilter==null || nameFilter.equals("") || nameFilter.equals("undefined")){
             return isTheFirstFilter;
         }
-        if (!isTheFirstFilter){
-            queryBuilder.append(" AND");
-        }else {
+        if (isTheFirstFilter){
             queryBuilder.append(" WHERE");
+        }else {
+            queryBuilder.append(" AND");
         }
         queryBuilder.append(" (LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(nameFilter).append("','%')))");
 
@@ -343,19 +352,21 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     }
     ////////////////////////////////////Filtrar por fecha de inicio del proyecto////////////////////////////////////////
+    /**
+     * Método para añadir las instrucciones necesarias para filtrar por la fecha de inicio del proyecto
+     * @param queryBuilder el objeto StringBuilder al que hay que añadir las instrucciones
+     * @param fechaInicioConsulta la consulta va a ser tal que fechaInicioConsulta <= fechaInicio <= fechaFinConsulta
+     * @param fechaFinConsulta el otro parámetro para completar la consulta
+     * @param isTheFirstFilter un booleano para saber si este es el primer filtro que se añade, de ello depende que haya
+     *                         que añadir al principio un WHERE o un AND
+     * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
+     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * @throws IntranetException si ha habido algún error al intentar convertir las fechas a objetos tipo Date
+     */
     private boolean addFilterByFechaInicio(
             @NotNull StringBuilder queryBuilder, String fechaInicioConsulta, String fechaFinConsulta,
             @NotNull boolean isTheFirstFilter) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if ((fechaInicioConsulta==null || fechaInicioConsulta.equals("") || fechaInicioConsulta.equals("undefined"))&&
-                (fechaFinConsulta==null || fechaFinConsulta.equals("") || fechaFinConsulta.equals("undefined"))){
-            return isTheFirstFilter;
-        }
-//        if (!isTheFirstFilter){
-//            queryBuilder.append(" AND");
-//        }else {
-//            queryBuilder.append(" WHERE");
-//        }
         Date dateInicioConsulta = null;
         Date dateFinConsulta = null;
         try{
@@ -373,7 +384,80 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             throw new IntranetException(ERROR_PARSING_DATES_OF_FILTERS);
         }
 
-        return isTheFirstFilter;
+        if (dateInicioConsulta==null && dateFinConsulta==null){
+            return isTheFirstFilter;
+        }
+
+        if (isTheFirstFilter){
+            queryBuilder.append(" WHERE");
+        }else {
+            queryBuilder.append(" AND");
+        }
+
+        if (dateInicioConsulta==null){
+            queryBuilder.append("(p.fechaInicio <= '").append(dateFinConsulta).append("')");
+        }else if (dateFinConsulta==null){
+            queryBuilder.append("(p.fechaInicio >= '").append(dateInicioConsulta).append("')");
+        }else {
+            queryBuilder.append("(p.fechaInicio >= '").append(dateInicioConsulta).append("' AND p.fechaInicio <= '")
+                    .append(dateFinConsulta).append("')");
+        }
+
+        return false;
+    }
+    ///////////////////////////////////////Filtrar por fecha fin del proyecto////////////////////////////////////////
+    /**
+     * Método para añadir las instrucciones necesarias para filtrar por la fecha fin del proyecto
+     * @param queryBuilder el objeto StringBuilder al que hay que añadir las instrucciones
+     * @param fechaInicioConsulta la consulta va a ser tal que fechaInicioConsulta <= fechaFin <= fechaFinConsulta
+     * @param fechaFinConsulta el otro parámetro para completar la consulta
+     * @param isTheFirstFilter un booleano para saber si este es el primer filtro que se añade, de ello depende que haya
+     *                         que añadir al principio un WHERE o un AND
+     * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
+     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * @throws IntranetException si ha habido algún error al intentar convertir las fechas a objetos tipo Date
+     */
+    private boolean addFilterByFechaFin(
+            @NotNull StringBuilder queryBuilder, String fechaInicioConsulta, String fechaFinConsulta,
+            @NotNull boolean isTheFirstFilter) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Date dateInicioConsulta = null;
+        Date dateFinConsulta = null;
+        try{
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            if (fechaInicioConsulta!=null && !fechaInicioConsulta.equals("")){
+                dateInicioConsulta = Date.valueOf(LocalDate.parse(fechaInicioConsulta,formatter));
+            }
+            if (fechaFinConsulta!=null && !fechaFinConsulta.equals("")){
+                dateFinConsulta = Date.valueOf(LocalDate.parse(fechaFinConsulta,formatter));
+            }
+
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw new IntranetException(ERROR_PARSING_DATES_OF_FILTERS);
+        }
+
+        if (dateInicioConsulta==null && dateFinConsulta==null){
+            return isTheFirstFilter;
+        }
+
+        if (isTheFirstFilter){
+            queryBuilder.append(" WHERE");
+        }else {
+            queryBuilder.append(" AND");
+        }
+
+        if (dateInicioConsulta==null){
+            queryBuilder.append("(p.fechaFin <= '").append(dateFinConsulta).append("')");
+        }else if (dateFinConsulta==null){
+            queryBuilder.append("(p.fechaFin >= '").append(dateInicioConsulta).append("')");
+        }else {
+            queryBuilder.append("(p.fechaFin >= '").append(dateInicioConsulta).append("' AND p.fechaFin <= '")
+                    .append(dateFinConsulta).append("')");
+        }
+
+        return false;
     }
     ////////////////////////////////////////Filtrar por las opciones de front/////////////////////////////////////////
 
@@ -385,9 +469,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @param unidadesEjecucionElegidas Unidades de ejecución seleccionadas si corresponde
      * @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade para saber si hay que
      *                         añadir una sentencia AND
+     * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
+     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      * @throws IntranetException si hay un fallo al validar las unidades de ejecución
      */
-    private void addFilterCommandsComboboxOptions(@NotNull StringBuilder queryBuilder, @NotNull int opcionSelecciona,
+    private boolean addFilterCommandsComboboxOptions(@NotNull StringBuilder queryBuilder, @NotNull int opcionSelecciona,
                                                   List<Integer> unidadesEjecucionElegidas, @NotNull boolean isTheFirstFilter)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -395,32 +481,91 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         try {
             if (opcionSelecciona == FILTRORESPONSABLETECNICO) {
                 log.info("[{}] - Filter by projects where employee is RT", userLoggedIn);
-                if (!isTheFirstFilter){
+                if (isTheFirstFilter){
+                    queryBuilder.append(" WHERE");
+                }else {
                     queryBuilder.append(" AND");
                 }
-                queryBuilder.append(" p.idCiaRT = ").append(empleado.getIdEmpleado());
+                queryBuilder.append(" p.idCiaRT = ").append(empleado.getIdCiaEmpleado());
+                return false;
             } else if (opcionSelecciona == FILTRORESPONSABLECOMERCIAL) {
                 log.info("[{}] - Filter by projects where employee is RC", userLoggedIn);
-                if (!isTheFirstFilter){
+                if (isTheFirstFilter){
+                    queryBuilder.append(" WHERE");
+                }else {
                     queryBuilder.append(" AND");
                 }
-                queryBuilder.append(" p.idCiaRC = ").append(empleado.getIdEmpleado());
+                queryBuilder.append(" p.idCiaRC = ").append(empleado.getIdCiaEmpleado());
+                return false;
             }  else if (opcionSelecciona == FILTROUNIDADEJECUCION && !unidadesEjecucionElegidas.isEmpty()) {
                 log.info("[{}] - Filter by execution units", userLoggedIn);
-                if (!isTheFirstFilter){
+                if (isTheFirstFilter){
+                    queryBuilder.append(" WHERE");
+                }else {
                     queryBuilder.append(" AND");
                 }
                 validExecutionUnits(unidadesEjecucionElegidas, SecurityUtils.getCurrentUserLogin());
                 queryBuilder.append(" p.idUnidadEjecucion IN ").append(unidadesEjecucionElegidas.toString()
                         .replace("[", "(").replace("]", ")"));
-
+                return false;
             }
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
+        return isTheFirstFilter;
+    }
+    ////////////////////////////////////////Filtrar por estado de proyecto//////////////////////////////////////////////
+    /**
+     * Método para añadir las instrucciones correspondientes para filtrar por el estado seleccionado
+     * @param queryBuilder StringBuilder a editar
+     * @param estados lista con los ids de los estados por los que hay que filtrar
+     * @param isTheFirstFilter @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade
+     *                         para saber si hay que añadir una sentencia AND
+     * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
+     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     */
+    private boolean addFilterByEstadoProyecto(@NotNull StringBuilder queryBuilder, List<Integer> estados,
+                                           @NotNull boolean isTheFirstFilter){
+        if (estados == null || estados.isEmpty()){
+            return isTheFirstFilter;
+        }
+        if (isTheFirstFilter){
+            queryBuilder.append(" WHERE");
+        }else {
+            queryBuilder.append(" AND");
+        }
+        queryBuilder.append(" p.idEstadoProyecto IN ").append(estados.toString()
+                .replace("[", "(").replace("]", ")"));
 
+        return false;
+    }
+
+    ////////////////////////////////////////Filtrar por clientes del proyecto//////////////////////////////////////////////
+    /**
+     * Método para añadir las instrucciones correspondientes para filtrar por los clientes seleccionados
+     * @param queryBuilder StringBuilder a editar
+     * @param clientes lista con los ids de los clientes por los que hay que filtrar
+     * @param isTheFirstFilter @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade
+     *                         para saber si hay que añadir una sentencia AND
+     * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
+     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     */
+    private boolean addFilterByClientes(@NotNull StringBuilder queryBuilder, List<Integer> clientes,
+                                              @NotNull boolean isTheFirstFilter){
+        if (clientes == null || clientes.isEmpty()){
+            return isTheFirstFilter;
+        }
+        if (isTheFirstFilter){
+            queryBuilder.append(" WHERE");
+        }else {
+            queryBuilder.append(" AND");
+        }
+        queryBuilder.append(" p.idCliente IN ").append(clientes.toString()
+                .replace("[", "(").replace("]", ")"));
+
+        return false;
     }
 
     /////////////////////////////////////////Ordenar la lista///////////////////////////////////////////////////////
