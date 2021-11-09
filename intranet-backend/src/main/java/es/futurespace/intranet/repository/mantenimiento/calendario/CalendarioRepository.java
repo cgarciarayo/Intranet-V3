@@ -29,4 +29,8 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
                                @Param("idTipoDia") Integer idTipoDia,
                                @Param("idTipoJornada") Integer idTipoJornada,
                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    @Query("SELECT ca FROM CaCalendarios ca WHERE ca.idTipoDia IS NOT NULL AND (ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin)")
+    CaCalendarios findFestiveDateBetweenDates (@Param("fechaInicio") java.sql.Date fechaInicio,
+                                               @Param("fechaFin") java.sql.Date fechaFin);
 }

@@ -76,7 +76,7 @@ public class MailConstants {
 
     public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_SUBJECT = "Cancelacion Vacaciones - Empleado: %s";
     public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_BODY = "Has cancelado correctamente la solicitud de vacaciones para el periodo %s - %s.<br>";
-
+    public static final String CANCEL_VACATION_REQUEST_HOLIDAYS_BODY = "Se ha cancelado la solicitud de vacaciones para el periodo %s - %s por establecerse el/los días %s como no laborables. Por favor, vuelva a solicitarlas <br>";
 
     public static final String REMINDER_VACATION_REQUEST_MANAGER_SUBJECT = "Recordatorio Validación Vacaciones Manager - Empleado: %s";
     public static final String REMINDER_VACATION_REQUEST_MANAGER_BODY = "Las solicitud de vacaciones del empleado %s para el periodo %s - %s. Requieren de su validación <br>";

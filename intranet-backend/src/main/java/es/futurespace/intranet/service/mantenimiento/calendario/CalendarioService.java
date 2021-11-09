@@ -1,4 +1,4 @@
-package es.futurespace.intranet.service.mantenimiento;
+package es.futurespace.intranet.service.mantenimiento.calendario;
 
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVaca
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.lang.NonNull;
 
+import javax.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 
@@ -26,7 +27,7 @@ public interface CalendarioService {
     // Guarda o actualiza los datos de vacaciones que se le pasa como parámetro
     CaCalendariosVacaciones saveOrUpdateVacationData(@NonNull CaCalendariosVacaciones datosVacacaiones) throws IntranetException;
     // Guarda o actualiza los dias del calendario según la lista de entrada
-    List<CaCalendarios> saveOrUpdateCalendar(@NonNull List<CaCalendarios> calendariosList) throws IntranetException;
+    List<CaCalendarios> saveOrUpdateCalendar(@NonNull List<CaCalendarios> calendariosList) throws IntranetException, MessagingException;
     // Elimina los eventos de los dias del calendario según la lista de entrada
     List<CaCalendarios> deleteCalendar(@NonNull List<CaCalendarios> calendariosList) throws IntranetException;
     // Devuelve la fecha de caducidad de dias de vacaciones que esta activa ahora

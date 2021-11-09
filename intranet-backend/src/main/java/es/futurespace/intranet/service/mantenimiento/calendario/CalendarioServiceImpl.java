@@ -1,23 +1,28 @@
-package es.futurespace.intranet.service.mantenimiento;
+package es.futurespace.intranet.service.mantenimiento.calendario;
 
 import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CtTiposDia;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.vacaciones.VacacionesAuxService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
+import javax.mail.MessagingException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.Date;
@@ -46,14 +51,23 @@ public class CalendarioServiceImpl implements CalendarioService{
     private final CalendarioRepository calendarioRepository;
     private final TiposJornadasRepository tiposJornadasRepository;
     private final CalendarioVacacionesRepository calendarioVacacionesRepository;
+    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
+    private final VacacionesAuxService vacacionesAuxService;
+
+
 
     @Autowired
     public CalendarioServiceImpl(CalendarioRepository calendarioRepository,
                                  TiposJornadasRepository tiposJornadasRepository,
-                                 CalendarioVacacionesRepository vacacionesDatosGeneralesRepository) {
+                                 CalendarioVacacionesRepository vacacionesDatosGeneralesRepository,
+                                 SolicitudesVacacionesRepository solicitudesVacacionesRepository,
+                                 @Lazy VacacionesAuxService vacacionesAuxService) {
         this.calendarioRepository = calendarioRepository;
         this.tiposJornadasRepository = tiposJornadasRepository;
         this.calendarioVacacionesRepository = vacacionesDatosGeneralesRepository;
+        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
+        this.vacacionesAuxService = vacacionesAuxService;
+
     }
 
 
@@ -284,7 +298,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @return List<CaCalendarios> lista con los objetos de calendario guardados
      */
     @Override
-    public List<CaCalendarios> saveOrUpdateCalendar(List<CaCalendarios> calendariosList) throws IntranetException {
+    public List<CaCalendarios> saveOrUpdateCalendar(List<CaCalendarios> calendariosList) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -352,10 +366,23 @@ public class CalendarioServiceImpl implements CalendarioService{
                             calendarioAux.getIdCiaUsuarioModi());
 
                 }
+
                 resultList.add(calendarioAux);
+
+                //Comprobamos si hay alguna solicitud de vacaciones en algún día festivo
+                List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(calendarioAux.getTipoJornada().getIdOficina(),calendarioAux.getFechaCalendario());
+                for (VcSolicitudesVacaciones objetSolicitud : solicitudesVacaciones) {
+                    if (calendarioAux.getIdTipoDia() != null &&
+                       (calendarioAux.getFechaCalendario().getTime() >= objetSolicitud.getFechaInicio().getTime() &&
+                        calendarioAux.getFechaCalendario().getTime() <= objetSolicitud.getFechaFin().getTime())) {
+
+                        vacacionesAuxService.cancelHolidaysWhenSavingSpecialDays(objetSolicitud.getIdSolicitudVacaciones(), SecurityUtils.getCurrentUserUidCia());
+                    }
+                }
             }
             calendarioCache.reconfigure();
             return resultList;
+
         }
         catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
