@@ -18,14 +18,14 @@
         </v-card-title>
         <v-data-table
             :headers="headers"
-            :items="validacionPL"
+            :items="validacionPL.value"
             :search="search"
             :loading="this.validacionPL.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="fechaAlta"
             :footer-props="footerProps"
         >
-          TODO comentar esta linea Personalización de columna de acciones con los botones de edición y baja
+<!--          TODO comentar esta linea Personalización de columna de acciones con los botones de edición y baja-->
           <template v-slot:[`item.empleado.nombre`]="{item}">
             {{ item.empleado.nombre}} {{ item.empleado.primerApellido}} {{ item.empleado.segundoApellido}}
           </template>
@@ -34,20 +34,6 @@
             {{ new Date(item.fechaInicio).toLocaleDateString()}}
             -
             {{ new Date(item.fechaFin).toLocaleDateString()}}
-          </template>
-          <template v-slot:[`item.estadoVacaciones.estado`]="{item}">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-chip class="ma-2"
-                        color="primary"
-                        v-bind="attrs"
-                        v-on="on"
-                >
-                  {{item.estadoVacaciones.estado}}
-                </v-chip>
-              </template>
-              <span>{{item.estadoVacaciones.descripcion}}</span>
-            </v-tooltip>
           </template>
           <template v-slot:[`item.actions`]="{ item }">
             <v-tooltip top>
