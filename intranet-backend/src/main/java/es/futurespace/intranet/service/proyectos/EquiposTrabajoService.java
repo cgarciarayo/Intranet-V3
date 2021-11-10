@@ -11,13 +11,13 @@ import java.util.List;
 
 public interface EquiposTrabajoService {
 
-    List<Mail> saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException;
+    void saveEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException;
 
-    List<Mail> updateEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException;
+    void updateEquipoTrabajo(List<EmEmpleados> empleadosList, Integer idProyecto) throws IntranetException;
 
     List<PrEquiposTrabajo> findByIds(List<Integer> idsProyectos, String currentUserLogin) throws IntranetException;
 
     List<PrProyectos> getAllProjectsAssignedEmployeeSinceDate(Integer idCiaEmpleado, Date date) throws IntranetException;
 
-    void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException;
+    void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException;
 }
