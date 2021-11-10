@@ -3,6 +3,8 @@ import { AXIOS } from '@/plugins/axios'
 export const vacacionesService = {
     saveVacationRequests,
     cancelVacationRequest,
+    acceptRequest,
+    rejectRequest,
     getVacationRequest,
     getVacationCalendar,
     getValidateByPL,
@@ -22,6 +24,26 @@ function saveVacationRequests (fechasSeleccionadas) {
     })
 }
 function cancelVacationRequest(idSolicitudVacationes){
+    return AXIOS({
+        method: 'put',
+        url: '/api/vacaciones/solicitud/' + idSolicitudVacationes,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function acceptRequest(idSolicitudVacationes){
+    return AXIOS({
+        method: 'put',
+        url: '/api/vacaciones/solicitud/' + idSolicitudVacationes,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function rejectRequest(idSolicitudVacationes){
     return AXIOS({
         method: 'put',
         url: '/api/vacaciones/solicitud/' + idSolicitudVacationes,
@@ -54,7 +76,7 @@ function getVacationCalendar (year) {
     })
 }
 
-// *********************** VLAIDACION **************************
+// *********************** VALIDACION **************************
 function getValidateByPL () {
   return AXIOS({
       method: 'get',

@@ -47,6 +47,33 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
                 "SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp " +
                 "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones )")
     List<PrProyectos> getProjectsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+    @Query( "SELECT vcp FROM VcSolicitudesVacacionesProyecto AS vcp " +
+            "WHERE vcp.idProyecto IN(" +
+                "SELECT p.idProyecto FROM PrProyectos as p " +
+                "JOIN EmEmpleados as e " +
+                "ON e.idCiaEmpleado = p.idCiaRT " +
+                "WHERE e.idCiaEmpleado = :idCiaEmpleado)" +
+            "AND vcp.estadoVacaciones.idEstadoVacaciones = 10")
+    List<VcSolicitudesVacacionesProyecto> getProjects2ValidateByIdPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query( "SELECT vcp FROM VcSolicitudesVacacionesProyecto AS vcp " +
+            "WHERE vcp.idProyecto IN(" +
+                "SELECT p.idProyecto FROM PrProyectos as p " +
+                "JOIN EmEmpleados as e " +
+                "ON e.idCiaEmpleado = p.idCiaRT " +
+                "WHERE e.idCiaEmpleado = :idCiaEmpleado)" +
+            "AND vcp.estadoVacaciones.idEstadoVacaciones = 10" +
+            "AND vcp.idProyecto = :idProyecto")
+    List<VcSolicitudesVacacionesProyecto> getProjects2ValidateByIdPLAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado
+                                                                                , @Param("idProyecto") Integer idProyecto);
+
+    @Query( "SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto AS vcp " +
+            "WHERE vcp.idProyecto IN(" +
+                "SELECT p.idProyecto FROM PrProyectos as p " +
+                "JOIN EmEmpleados as e " +
+                "ON e.idCiaEmpleado = p.idCiaRT " +
+                "WHERE e.idCiaEmpleado = :idCiaEmpleado) " +
+            "GROUP BY vcp.idProyecto ")
+    List<Integer> getIdProject2ValidateByIdPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }
-
-

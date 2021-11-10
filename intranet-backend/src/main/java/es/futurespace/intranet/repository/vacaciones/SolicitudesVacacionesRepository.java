@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.vacaciones;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -33,11 +35,19 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
 
 
     //VALIDACION
-    @Query(value = "SELECT vc from VcSolicitudesVacaciones vc WHERE vc.idEstadoVacaciones = 10 " +
-            "AND vc.idCiaEmpleado IN (SELECT eq.empleado.idEmpleado FROM PrEquiposTrabajo eq " +
-            "WHERE eq.proyecto.idProyecto IN (SELECT pr.idProyecto FROM PrProyectos pr WHERE pr.idCiaRT = :idCiaPL)) " +
-            "ORDER BY vc.fechaAlta desc, vc.fechaInicio")
-    List<VcSolicitudesVacaciones> findSolicitudesPorPL(@Param("idCiaPL")Integer idCiaPL);
+    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones AS vc " +
+            "WHERE vc.idSolicitudVacaciones IN( " +
+                "SELECT vcp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto AS vcp " +
+                "WHERE vcp.idProyecto IN( " +
+                    "SELECT p.idProyecto FROM PrProyectos as p " +
+                    "JOIN EmEmpleados as e " +
+                    "ON e.idCiaEmpleado = p.idCiaRT " +
+                    "WHERE e.idCiaEmpleado = :idCiaEmpleado " +
+                ") " +
+                "AND vcp.idProyecto = :idProyecto " +
+                "AND vcp.idEstadoVacaciones = 10)")
+    List<VcSolicitudesVacaciones> findSolicitudesPorPL(@Param("idCiaEmpleado")Integer idCiaEmpleado,
+                                                       @Param("idProyecto")Integer idProyecto);
 
 
     @Query(value = "SELECT vc from VcSolicitudesVacaciones vc WHERE vc.idEstadoVacaciones IN (10,11,12,16,18) " +
@@ -81,5 +91,9 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "WHERE vc.idEstadoVacaciones = 16 " +
             "AND vc.fechaFin < :fechaLimite")
     List<VcSolicitudesVacaciones> findValidatedVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);
+
+    @Query("SELECT vc FROM VcSolicitudesVacaciones vc " +
+            "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
+    VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 }
 

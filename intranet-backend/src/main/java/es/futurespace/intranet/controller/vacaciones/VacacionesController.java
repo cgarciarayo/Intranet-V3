@@ -1,8 +1,10 @@
 package es.futurespace.intranet.controller.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -32,7 +34,8 @@ import java.util.List;
 public class VacacionesController {
     private static final Logger log = FsLogManager.getLogger(VacacionesController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String ENTITY_NAME = "VC_SOLICITUDES_VACACIONES";
+    private static final String ENTITY_NAME_SOLICITUDES = "VC_SOLICITUDES_VACACIONES";
+    private static final String ENTITY_NAME_VALIDACIONES = "VC_VALIDACIONES";
     private static final String URI_BASE = "/vacaciones/";
 
     private static final String NOMBRE_DIA_FUTURE = "Dia Future";
@@ -68,10 +71,7 @@ public class VacacionesController {
         try{
             log.info("[{}] {} - Get vacation calendar", userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUser(userLogin);
 
             List<CaCalendarios> calendario = calendarioService.getCalendarByIdOfficeAndYear(userIdOffice, year);
             CaCalendariosVacaciones datosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice, year);
@@ -92,7 +92,7 @@ public class VacacionesController {
             }
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
                     .body(result);
         }
 
@@ -133,10 +133,8 @@ public class VacacionesController {
         try{
             log.info("[{}] {} - Get vacation Requests", userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUser(userLogin);
+
             List<SolicitudesVacacionesDTO> result = new ArrayList<>();
             SolicitudesVacacionesDTO dto;
 
@@ -150,7 +148,7 @@ public class VacacionesController {
             }
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
                     .body(result);
         }
         catch (IntranetException e){
@@ -190,16 +188,13 @@ public class VacacionesController {
             log.info("[{}] {} - Create vacation requests",
                     userLogin, RequestMethod.POST);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUser(userLogin);
 
             List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(diasSolicitados, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            ENTITY_NAME_SOLICITUDES,
                             String.valueOf(result.size())))
                     .body(result);
         }
@@ -242,16 +237,13 @@ public class VacacionesController {
                     RequestMethod.PUT,
                     idSolicitudVacaciones);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUser(userLogin);
 
             VcSolicitudesVacaciones deletedVacationRequest = vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + deletedVacationRequest.getIdSolicitudVacaciones()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            ENTITY_NAME_SOLICITUDES,
                             String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones())))
                     .body(null);
         }
@@ -273,4 +265,62 @@ public class VacacionesController {
         }
     }
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////    VALIDACIÓN    /////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * GET  /vacaciones/validacion
+     * Devuelve las vacaciones a validar donde el empleado es RT
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcSolicitudesVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/validacionVacaciones",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Pair<PrProyectos,List<VcSolicitudesVacaciones>>>> getVacationValidationRT( ){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        try{
+            log.info("[{}] {} - Get vacation validation", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<Pair<PrProyectos,List<VcSolicitudesVacaciones>>> result = vacacionesService.getVacations2ValidateByRT(userUidCia);
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////  CHECKS  //////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    private void checkCurrentUser(String userLogin) throws IntranetException {
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+    }
 }

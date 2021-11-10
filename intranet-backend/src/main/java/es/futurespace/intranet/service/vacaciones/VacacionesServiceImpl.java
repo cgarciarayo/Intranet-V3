@@ -9,6 +9,8 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -64,22 +66,28 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final MailSender mailSender;
     private final Environment env;
     private final EmpleadosService empleadosService;
+    private final EmpleadosRepository empleadosRepository;
     private final EquiposTrabajoService equiposTrabajoService;
     private final CalendarioService calendarioService;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
+    private final ProyectoRepository proyectoRepository;
 
     public VacacionesServiceImpl(@Qualifier("smtpMailSender") MailSender mailSender, Environment env,
-                                 EmpleadosService empleadosService, EquiposTrabajoService equiposTrabajoService,
-                                 CalendarioService calendarioService, SolicitudesVacacionesRepository solicitudesVacacionesRepository,
-                                 SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository) {
+                                 EmpleadosService empleadosService, EmpleadosRepository empleadosRepository,
+                                 EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
+                                 SolicitudesVacacionesRepository solicitudesVacacionesRepository,
+                                 SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
+                                 ProyectoRepository proyectoRepository) {
         this.mailSender = mailSender;
         this.env = env;
         this.empleadosService = empleadosService;
+        this.empleadosRepository = empleadosRepository;
         this.equiposTrabajoService = equiposTrabajoService;
         this.calendarioService = calendarioService;
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
         this.solicitudesVacacionesProyectoRepository = solicitudesVacacionesProyectoRepository;
+        this.proyectoRepository = proyectoRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -707,6 +715,26 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         return result;
     }
+
+    //////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    public List<Pair<PrProyectos,List<VcSolicitudesVacaciones>>> getVacations2ValidateByRT(Integer userUidCia){
+        List<Pair<PrProyectos,List<VcSolicitudesVacaciones>>> result = new ArrayList<>();
+        List<Integer> idProyectosList = solicitudesVacacionesProyectoRepository.getIdProject2ValidateByIdPL(userUidCia);
+
+        List<VcSolicitudesVacaciones> vcpList = new ArrayList<>();
+
+        for(Integer idProyecto : idProyectosList){
+            result.add(new Pair<>(proyectoRepository.findProyectoById(idProyecto),
+                    solicitudesVacacionesRepository.findSolicitudesPorPL(userUidCia, idProyecto))
+            );
+        }
+
+
+        return result;
+    }
+
+    //////////////////////////////////////////////// Checks y Calculates \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
      * Dada la fecha de fin de la solicitud, devuelve el estado en el que dicha solicitud debe guardarse

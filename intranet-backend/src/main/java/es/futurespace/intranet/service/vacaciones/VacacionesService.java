@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
+import javafx.util.Pair;
 import org.springframework.lang.NonNull;
 
 import javax.mail.MessagingException;
@@ -26,5 +28,6 @@ public interface VacacionesService {
     ////////////////////////////////////////////////// Validacion \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Metodo que cambia el estado de una solicitud a disfrutada
     void enjoyVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException;
-
+    //Método que devuelve una lista con los empleados y sus solicitudes sin validar por el RT
+    List<Pair<PrProyectos,List<VcSolicitudesVacaciones>>> getVacations2ValidateByRT(Integer userUidCia);
 }
