@@ -69,7 +69,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
-            validateEquiposTrabajo(empleadosList, idProyecto);
             log.info("[{}] - Saving list of employees assigned as workteam in project {}",userLogged, idProyecto);
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
@@ -80,8 +79,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             }
             return correos;
 
-        } catch (IntranetException e){
-            throw e;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
@@ -100,7 +97,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try{
-            validateEquiposTrabajo(empleadosNuevos, idProyecto);
             log.info("[{}] - Updating list of employees assigned as workteam in project {}",userLogged, idProyecto);
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
@@ -128,8 +124,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             }
 
             return correos;
-        } catch (IntranetException e){
-            throw e;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
@@ -191,7 +185,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param idProyecto proyecto al que se van a asignar los empleados
      * @throws IntranetException si no se cumple alguna de las validaciones
      */
-    private void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException{
+    public void validateEquiposTrabajo(List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException{
         String userLogged = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoAValidar;
         Date currentDate = Date.valueOf(LocalDate.now());
@@ -209,17 +203,12 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
 
         if(!empleadosList.isEmpty()) {
-            // Comprobar que el RT está en el equipo de trabajo
-            if(!empleadosList.contains(proyectoRepository.getResponsableTecnico(idProyecto))){
-                log.info("[{}] - The RT does not appear in the workteam of the project {}",
-                        userLogged, idProyecto);
-
-                log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
-                        idProyecto);
-                throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
-            }
             // Validar empleados
+            boolean encontrado = false;
             for (EmEmpleados empleado : empleadosList) {
+                // Comprobar que el RT está en el equipo de trabajo
+                if(!encontrado) encontrado = empleado.getIdCiaEmpleado().equals(proyectoRepository.getResponsableTecnico(idProyecto).getIdCiaEmpleado());
+
                 validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
                 empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
@@ -231,6 +220,14 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                             idProyecto);
                     throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
                 }
+            }
+            if(!encontrado){
+                log.info("[{}] - The RT does not appear in the workteam of the project {}",
+                        userLogged, idProyecto);
+
+                log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                        idProyecto);
+                throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
             }
         }
     }

@@ -197,6 +197,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (proyectosDTO.getValidadores()!=null){
                 this.validateResponsableTecnico(proyectosDTO.getProyecto());
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
+                equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
 
             }else {
                 log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
@@ -212,12 +213,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyectoCreado.getIdProyecto());
 
             //Guardad equipo de trabajo
-            if (proyectosDTO.getEquiposTrabajo()!=null){
-                equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectoCreado.getIdProyecto());
-            }else {
-                log.info("[{}] - Employees list is null for new project with code {}", userLoggedIn,
-                        proyectoCreado.getIdProyecto());
-            }
+            equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectoCreado.getIdProyecto());
+
 
             proyectosDTO.setValidadores(new ArrayList<>());
             proyectosDTO.setPedidos(new ArrayList<>());
@@ -258,6 +255,7 @@ public class ProyectoServiceImpl implements ProyectoService {
            if (proyectosDTO.getValidadores()!=null){
                this.validateResponsableTecnico(proyectosDTO.getProyecto());
                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
+               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
            }else {
                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
