@@ -34,14 +34,44 @@
           </v-btn>
         </v-card-title>
         <v-card-title>
-          <v-text-field v-if="selectedFilterOption === 3"
-                        v-model="unidadesEjecucionElegidas"
+          <v-text-field :value="unidadesEjecucionSelectedIds"
+                        type="text" clearable
                         append-icon="mdi-magnify"
                         :label="$t('lRoleFilterByEU')"
-                        single-line
-                        hide-details
-                        @click="assignEUFromList()"
+                        @click="dialogEUSelector=true"
+                        @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
           ></v-text-field>
+          <UnidadesEjecucionSelector
+            :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
+            :unidadesSelected.sync="unidadesEjecucionSelected"
+            :singleSelection="false"
+            @cancel="dialogEUSelector=false"
+            @save="saveEUSelector"
+          >
+          </UnidadesEjecucionSelector>
+
+          <v-spacer></v-spacer>
+          <v-spacer></v-spacer>
+        </v-card-title>
+
+        <v-card-title>
+          <v-text-field :value="rtsSelectedIds"
+                        type="text" clearable
+                        append-icon="mdi-magnify"
+                        :label="$t('lFilterByRt')"
+                        @click="dialogRTsSelector=true"
+                        @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
+          >
+          </v-text-field>
+          <empleado-selector
+              :dialogEmpleadoSelector.sync="dialogRTsSelector"
+              :empleadoSelected.sync="rtsSelected"
+              :page-title="this.$t('tSelectRT')"
+              :singleSelection="false"
+              @cancel="dialogRTsSelector = false;"
+              @save="saveRTsSelector"
+          >
+          </empleado-selector>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
         </v-card-title>
@@ -49,7 +79,7 @@
         <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
         <v-data-table
             :headers="headers"
-            :items="elements"
+            :items="projectsItems"
             :loading-text="$t('lLoading')"
             :no-data-text="$t('tNoDataAvailable')"
             :footer-props="footerProps"
@@ -342,62 +372,6 @@
             {{ props.pageStart }}-{{ props.pageStop }} {{ $t('lFooterOf') }} {{ props.itemsLength }}
           </template>
         </v-data-table>
-        <!-- Dialog de recuperación de Unidades de Ejecucion deseadas -->
-        <v-dialog v-model="dialogEUSelector" persistent max-width="900px">
-          <v-card tile>
-            <v-card-title>
-              <span class="headline">{{ $t('tAssignEU') }}</span></v-card-title>
-            <v-card-text>
-              <v-container>
-                <v-row justify="space-between">
-                  <v-col
-                      cols="12"
-                      md="6"
-                  >
-                    <v-text-field
-                        v-model="assignEUSearch"
-                        class="mr-6"
-                        append-icon="mdi-magnify"
-                        :label="$t('lFilterEUCode')"
-                        single-line
-                        hide-details
-                    ></v-text-field>
-                  </v-col>
-                </v-row>
-                <v-row justify="space-between">
-                  <v-col
-                      cols="12"
-                      md="12"
-                  >
-                    <v-data-table
-                        :headers="assignHeaders"
-                        :items="elementsEU"
-                        :search="assignEUSearch"
-                        :loading="this.elementsEU.length === 0"
-                        :loading-text="$t('lLoading')"
-                        sort-by="idUnidadEjecucion"
-                        show-select
-                        :single-select=false
-                        item-key="idUnidadEjecucion"
-                        fixed-header
-                        height="400px"
-                        :hide-default-footer="true"
-                        v-model="selectedEU"
-                        disable-pagination
-                    ></v-data-table>
-                  </v-col>
-                </v-row>
-              </v-container>
-            </v-card-text>
-
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn color="secondary" @click="dialogEUSelector = false;">{{ $t('bCancel') }}</v-btn>
-              <v-btn color="primary" @click="assignIdEU()">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
       </v-card>
     </div>
   </div>
@@ -405,16 +379,19 @@
 
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {unidadesEjecucionService} from '@/services/mantenimiento/unidadEjecucion.service'
 import {rolesService} from '@/services/mantenimiento/roles.service'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import ClientsSelector from "@/components/ClientsSelector";
+import empleadoSelector from "@/components/EmpleadoSelector";
+import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 
 export default {
   name: 'gestionProyectos',
   components:{
+    UnidadesEjecucionSelector,
     ClientsSelector,
+    empleadoSelector,
   },
   data() {
     return {
@@ -426,25 +403,23 @@ export default {
         sortDesc: [true],
         sorting: 'proyecto.idProyecto' + ',' + 'asc'
       },
-      sortBy: 'proyecto.idProyecto',
-      sortDesc: false,
-      elements: [],
+      projectsItems: [],
       filterActive: true,
       filterOptions: [],
       selectedFilterOption: 4,
-      dialogEUSelector: false,
-      selectedRole: '',
-      search: '',
-      elementsEU: [],
-      selectedEU: [],
-      unidadesEjecucionElegidas: [],
-      idsCliente: [],
-      assignEUSearch: '',
       editedItem: {
         proyecto: {
           idProyecto: -1
         }
       },
+      //Para el modal de seleccionar unidades de ejecución
+      dialogEUSelector:false,
+      unidadesEjecucionSelected: [],
+      unidadesEjecucionSelectedIds:[],
+      //Para el modal de seleccionar RTs
+      rtsSelected:[],
+      rtsSelectedIds:[],
+      dialogRTsSelector:false,
       //Para saber si se está esperando a recibir la lista de proyectos del servidor
       waitingForProjects: false,
       //Variables para los filtros de búsqueda
@@ -465,10 +440,6 @@ export default {
       dialogListaClientes: false,
       searchVariableByCode: '',
       searchVariableByName: '',
-      text: this.$t('views.titulo-columna'),
-      value: "variableColumna",
-      align: "left",
-      width: '15%',
       headers: [
         {
           text: this.$t('lCode'),
@@ -571,17 +542,6 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20]
       },
-      assignHeaders: [
-        {
-          text: this.$t('lCode'),
-          value: 'idUnidadEjecucion',
-          align: 'start',
-          sortable: true,
-          filterable: true,
-          width: '14%'
-        },
-        {text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '86%'},
-      ],
       defaultProject: {
         idProyecto: -1
       }
@@ -592,26 +552,26 @@ export default {
       this.$router.push('/intranet/gestionProyectos/proyecto/');
     },
     editItem(item) {
-      this.editedIndex = this.elements.indexOf(item)
+      this.editedIndex = this.projectsItems.indexOf(item)
       this.editedItem = Object.assign({}, item)
       let idProyectoEdit = this.editedItem.proyecto.idProyecto.toString();
       this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit);
       console.log(this.$router.currentRoute.fullPath)
     },
     getProjects() {
-      this.elements = []
+      this.projectsItems = []
       this.sorting()
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page-1
       if (!this.waitingForProjects){
         this.waitingForProjects=true
-        gestionProyectosService.retrieveProjects(this.filterActive, this.search, optionsAux, this.selectedFilterOption,
-            this.unidadesEjecucionElegidas, this.searchVariableByCode, this.searchVariableByName,
+        gestionProyectosService.retrieveProjects(this.filterActive,optionsAux, this.selectedFilterOption,
+            this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,
             this.filterStartDateStart, this.filterStartDateEnd, this.filterEndDateStart, this.filterEndDateEnd,
             this.estadosSelected, this.clientesSelectedFilter)
             .then((response) => {
               this.waitingForProjects=false
-              this.elements = response.data.content
+              this.projectsItems = response.data.content
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
             })
@@ -651,56 +611,7 @@ export default {
       }
       return filterOptions
     },
-    getEU() {
-      this.elements = []
-      unidadesEjecucionService.getEU(false)
-          .then((response) => {
-            this.elementsEU = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-    },
-    getListEUByEmployee() {
-      this.elements = []
-      unidadesEjecucionService.getListEUByEmployee()
-          .then((response) => {
-            this.unidadesEjecucionElegidas = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-    },
-    assignIdEU() {
-      this.dialogEUSelector = false;
-      for (let executionUnit of this.selectedEU) {
-        this.unidadesEjecucionElegidas.push(executionUnit.idUnidadEjecucion)
-      }
-      this.getProjects()
-    },
-    assignEUFromList() {
-      this.dialogEUSelector = true
-      this.selectedEU = []
-      this.unidadesEjecucionElegidas = []
-      let arrayEUIds;
-      if (typeof this.unidadesEjecucionElegidas === 'string') {
-        arrayEUIds = this.unidadesEjecucionElegidas.split(',').map(Number);
-      } else {
-        arrayEUIds = this.unidadesEjecucionElegidas
-      }
-      for (let idEU of arrayEUIds) {
-        if (!Number.isNaN(idEU) && Number.isInteger(idEU)) {
 
-          let result = this.elementsEU.find((elementEU) => {
-            return elementEU.idUnidadEjecucion === idEU
-          })
-          if (result !== undefined) {
-            this.selectedEU.push(result)
-          }
-        }
-      }
-
-    },
     getEstadosProyecto() {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {
@@ -720,12 +631,26 @@ export default {
       }
 
     },
+    saveRTsSelector(empleados){
+      this.rtsSelectedIds = []
+      this.rtsSelected = empleados
+      for(let emp of empleados) {
+        this.rtsSelectedIds.push(emp.idCiaEmpleado)
+      }
+      this.dialogRTsSelector = false
+    },
+    saveEUSelector(unidades){
+      this.unidadesEjecucionSelectedIds = []
+      this.unidadesEjecucionSelected = unidades
+      for(let eu of unidades) {
+        this.unidadesEjecucionSelectedIds.push(eu.idUnidadEjecucion)
+      }
+      this.dialogEUSelector = false
+      this.getProjects()
+    },
     toggleFilterCheckbox() {
       this.getProjects()
       this.getEstadosProyecto()
-    },
-    validate() {
-      return this.$refs.form.validate()
     },
 
     clickSearchButton(){
@@ -762,9 +687,7 @@ export default {
     },
   },
   mounted() {
-    this.getEU()
     this.getFilterOptions()
-    this.getListEUByEmployee()
     this.getEstadosProyecto()
     this.getProjects()
   }

@@ -5,7 +5,7 @@ export const gestionProyectosService = {
 }
 
 // executes the request to get all contacts
-function retrieveProjects (filterActive, search, pagination, filterOption, unidadesEjecucion,
+function retrieveProjects (filterActive, pagination, filterOption, unidadesEjecucion,
                            searchByCode, searchByName, filterStartDateStart, filterStartDateEnd,
                            filterEndDateStart, filterEndDateEnd, estados, clientesSelectedIds) {
     return AXIOS({

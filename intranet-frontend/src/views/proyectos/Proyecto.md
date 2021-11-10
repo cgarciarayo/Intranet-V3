@@ -1,6 +1,6 @@
-# Fichaje
+# Proyecto
 
-Modal para dar de alta y editar un proyecto
+Vista para dar de alta y editar un proyecto
 
 ## Basic use
 

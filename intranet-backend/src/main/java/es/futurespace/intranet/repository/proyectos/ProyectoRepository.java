@@ -144,7 +144,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto =:idProyecto")
-    List<Integer> checkOffers(@Param("idProyecto") Integer idProyecto);
+    Integer checkOffers(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto")
     Integer checkDelivery(@Param("idProyecto") Integer idProyecto);

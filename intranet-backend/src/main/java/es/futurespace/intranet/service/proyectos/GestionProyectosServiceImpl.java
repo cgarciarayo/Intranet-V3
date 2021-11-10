@@ -147,10 +147,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if (empleado == null || empleado.getIdCiaEmpleado() == null) {
-            log.error("[{}]- Unauthorized user trying to get project list", userLoggedIn);
-            throw new IntranetException(FORBIDDEN);
-        }
+
         log.info("[{}] - Getting project list", userLoggedIn);
         try {
 
@@ -722,7 +719,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private boolean checkOferta(PrProyectos proyecto){
         boolean tieneOferta = false;
         Integer idP=proyecto.getIdProyecto();
-        Integer resultado = proyectoRepository.checkOffers(idP).get(0);
+        Integer resultado = proyectoRepository.checkOffers(idP);
         if(resultado>0){
             tieneOferta=true;
         }
