@@ -39,6 +39,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
@@ -732,6 +734,45 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
         return result;
+    }
+    /**
+     * Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager
+     * @return List<VcSolicitudesVacaciones> lista de solicitudes de vacaciones pendientes de validar por PL y Manager
+     */
+    @Override
+    public  List<VcSolicitudesVacaciones> getSolicitudesVacacionesPendienteValidarPLManager(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+
+            return solicitudesVacacionesRepository.getSolicitudesVacacionesPendienteValidarPLManager();
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+
+    }
+
+    /**
+     * Método que devuelve una lista de solicitudes de vacaciones según el estado de la solicitud
+     * @param idEstadoVacaciones id del estado actual de la solicitud
+     * @return List<VcSolicitudesVacaciones> lista de solicitudes de vacaciones según el estado de la solicitud
+     */
+    @Override
+    public List<VcSolicitudesVacaciones> findByIdEstadoVacaciones(Integer idEstadoVacaciones){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try {
+
+            return solicitudesVacacionesRepository.findByIdEstadoVacaciones(idEstadoVacaciones);
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
     }
 
     //////////////////////////////////////////////// Checks y Calculates \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

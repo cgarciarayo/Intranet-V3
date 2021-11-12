@@ -38,6 +38,7 @@ import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
+import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
 
 Vue.use(VueRouter)
 
@@ -193,8 +194,8 @@ const routes = [
       {
         path: '/intranet/vacaciones/validacionVacacionesRRHH',
         name: 'validacionVacacionesRRHH',
-        component: ValidacionVacaciones,
-        meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
+        component: ValidacionVacacionesRRHH,
+        meta: { requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')  }
       },
       {
         path: '/intranet/solicitudes/modificacionCuentaBancaria',

@@ -9,7 +9,8 @@ export const vacacionesService = {
     getVacationCalendar,
     getValidateByPL,
     getValidateByManager,
-    getValidateByRRHH,
+    getSolicitudesVacacionesPendienteValidarPLManager,
+    getSolicitudVacacionesByIdEstadoVacaciones,
 
 }
 function saveVacationRequests (fechasSeleccionadas) {
@@ -99,13 +100,25 @@ function getValidateByManager () {
   })
 }
 
-function getValidateByRRHH () {
+function getSolicitudesVacacionesPendienteValidarPLManager () {
   return AXIOS({
       method: 'get',
-      url: '/api/vacaciones/validacionVacacionesRRHH',
+      url: '/api/vacaciones/validacionVacacionesPLManager',
       headers: {
           'Content-Type': 'application/json',
           Authorization: sessionStorage.getItem('token')
       }
   })
+}
+
+function getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/idEstadoVacaciones',
+        params:{idEstadoVacaciones:idEstadoVacaciones},
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }

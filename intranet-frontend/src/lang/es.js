@@ -305,6 +305,7 @@ const messages = {
     tGestionTarjetas: 'Gestión de Tarjetas',
     tHolidays: 'Vacaciones',
     tHolidaysValidation: 'Validación de Vacaciones',
+    tHolidaysValidationRRHH: 'Validación de Vacaciones RRHH',
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tListRequests: 'Listado solicitudes',

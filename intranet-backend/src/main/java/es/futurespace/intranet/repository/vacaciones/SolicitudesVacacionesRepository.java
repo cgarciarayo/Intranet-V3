@@ -93,7 +93,11 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     List<VcSolicitudesVacaciones> findValidatedVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);
 
     @Query("SELECT vc FROM VcSolicitudesVacaciones vc " +
-            "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
-    VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+            "WHERE vc.idEstadoVacaciones = :idEstadoVacaciones")
+    List<VcSolicitudesVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones") Integer idEstadoVacaciones);
+
+    @Query(value = "SELECT vc from VcSolicitudesVacaciones vc WHERE vc.idEstadoVacaciones IN (10,11) " +
+            "ORDER BY vc.fechaAlta desc, vc.fechaInicio")
+    List<VcSolicitudesVacaciones> getSolicitudesVacacionesPendienteValidarPLManager();
 }
 

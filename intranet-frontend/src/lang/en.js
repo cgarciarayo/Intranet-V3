@@ -287,6 +287,7 @@ const messages = {
     tGestionTarjetas: 'Card Management',
     tHolidays: 'Holidays',
     tHolidaysValidation: 'Holidays Validation',
+    tHolidaysValidationRRHH: 'Holidays Validation RRHH',
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tListRequests: 'List of requests',
