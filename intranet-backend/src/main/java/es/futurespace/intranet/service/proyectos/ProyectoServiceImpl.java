@@ -28,7 +28,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
+import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
@@ -171,6 +174,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectosDTO;
     }
 
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
+    @Override
     public ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -230,6 +236,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     }
 
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
     @Override
     public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -275,7 +283,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
            //Equipos de trabajo
            equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
-
 
            return proyectosDTO;
         } catch (Exception e) {

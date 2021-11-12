@@ -7,71 +7,75 @@
       <v-card tile elevation="4">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
-          <v-autocomplete v-if="filterOptions !== undefined && filterOptions.length !== 0"
-                          :items="filterOptions"
-                          item-value="value"
-                          v-model.number="selectedFilterOption"
-                          :item-text="item => item.label"
-                          :label="$t('lFilterOptions')"
-                          :disabled="filterOptions === undefined || filterOptions.length === 0"
-                          hide-details="auto"
-                          @change="getProjects"
-          ></v-autocomplete>
-          <v-checkbox
-              v-model="filterActive"
-              hide-details
-              :label="$t('lSeeActive')"
-              @change="toggleFilterCheckbox"
-          ></v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-          <v-btn
-              right
-              hide-details
-              color="primary"
-              @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn>
-        </v-card-title>
-        <v-card-title>
-          <v-text-field :value="unidadesEjecucionSelectedIds"
-                        type="text" clearable
-                        append-icon="mdi-magnify"
-                        :label="$t('lRoleFilterByEU')"
-                        @click="dialogEUSelector=true"
-                        @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
-          ></v-text-field>
-          <UnidadesEjecucionSelector
-            :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
-            :unidadesSelected.sync="unidadesEjecucionSelected"
-            :singleSelection="false"
-            @cancel="dialogEUSelector=false"
-            @save="saveEUSelector"
-          >
-          </UnidadesEjecucionSelector>
+<!--          Filtro por unidades de ejecución-->
+              <v-text-field :value="unidadesEjecucionSelectedIds"
+                            type="text" clearable
+                            append-icon="mdi-magnify"
+                            :label="$t('lRoleFilterByEU')"
+                            @click="dialogEUSelector=true"
+                            style="max-width: 25%; margin-right: 20px"
+                            @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
+              ></v-text-field>
+              <UnidadesEjecucionSelector
+                  :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
+                  :unidadesSelected.sync="unidadesEjecucionSelected"
+                  :singleSelection="false"
+                  @cancel="dialogEUSelector=false"
+                  @save="saveEUSelector"
+              >
+              </UnidadesEjecucionSelector>
+<!--          Filtro por responsables técnico-->
+              <v-text-field v-if="rtFilterActive"
+                            :value="rtsSelectedIds"
+                            type="text" clearable
+                            append-icon="mdi-magnify"
+                            :label="$t('lFilterByRt')"
+                            style="max-width: 25%; margin-right: 20px"
+                            @click="dialogRTsSelector=true"
+                            @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
+              >
+              </v-text-field>
+              <empleado-selector
+                  :dialogEmpleadoSelector.sync="dialogRTsSelector"
+                  :empleadoSelected.sync="rtsSelected"
+                  :empleadosList.sync="rtsList"
+                  :page-title="this.$t('tSelectRT')"
+                  :singleSelection="false"
+                  @cancel="dialogRTsSelector = false;"
+                  @save="saveRTsSelector"
+              >
+              </empleado-selector>
+<!--          Filtros por responsables comerciales-->
+              <v-text-field v-if="rcFilterActive"
+                            :value="rcsSelectedIds"
+                            type="text" clearable
+                            append-icon="mdi-magnify"
+                            :label="$t('lFilterByRc')"
+                            style="max-width: 25%; margin-right: 20px"
+                            @click="dialogRCsSelector=true"
+                            @click:clear="rcsSelected=[]; rcsSelectedIds=[]"
+              >
+              </v-text-field>
+              <empleado-selector
+                  :dialogEmpleadoSelector.sync="dialogRCsSelector"
+                  :empleadoSelected.sync="rcsSelected"
+                  :empleadosList.sync="rcsList"
+                  :page-title="this.$t('tSelectRC')"
+                  :singleSelection="false"
+                  @cancel="dialogRCsSelector = false;"
+                  @save="saveRCsSelector"
+              >
+              </empleado-selector>
 
           <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
+            <v-btn
+                hide-details
+                color="primary"
+                @click="addItem()"
+            >{{ $t('bAdd') }}
+            </v-btn>
         </v-card-title>
-
         <v-card-title>
-          <v-text-field :value="rtsSelectedIds"
-                        type="text" clearable
-                        append-icon="mdi-magnify"
-                        :label="$t('lFilterByRt')"
-                        @click="dialogRTsSelector=true"
-                        @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
-          >
-          </v-text-field>
-          <empleado-selector
-              :dialogEmpleadoSelector.sync="dialogRTsSelector"
-              :empleadoSelected.sync="rtsSelected"
-              :page-title="this.$t('tSelectRT')"
-              :singleSelection="false"
-              @cancel="dialogRTsSelector = false;"
-              @save="saveRTsSelector"
-          >
-          </empleado-selector>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
         </v-card-title>
@@ -251,7 +255,14 @@
               <td :width="headers[5].width">
                 <v-spacer></v-spacer>
               </td>
+<!--              Filtro por estado de proyecto-->
               <td :width="headers[6].width" style="white-space: nowrap; overflow: hidden;">
+                <v-checkbox
+                    v-model="filterActive"
+                    hide-details
+                    :label="$t('lSeeActives2')"
+                    @change="toggleFilterCheckbox"
+                ></v-checkbox>
                 <v-autocomplete v-model="estadosSelected" type="text" clearable
                                 :items="estadosProyecto"
                                 multiple
@@ -275,10 +286,12 @@
                     <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
                   </template>
                 </v-text-field>
-                <clientsSelector
+                <ClientesSelectorWithFrontPagination
                     :dialogListaClientes.sync="dialogListaClientes"
                     :clientSelected.sync="clientesSelectedModal"
+                    :clientesList.sync="clientesAll"
                     :singleSelect="false"
+                    :only-clients-of-active-projects="filterActive"
                     @cancel="dialogListaClientes = false"
                     @save="saveClienteSelector"
                     class="elevation-2"
@@ -298,20 +311,13 @@
               </td>
               <!-- Columna de acciones con un boton para buscar -->
               <td :width="headers[11].width" style="text-align: center">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-icon
-                          color="primary"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                          @click="clickSearchButton"
-                      >
-                        mdi-magnify
-                      </v-icon>
-                    </template>
-                    <span>{{ $t('ttSearch') }}</span>
-                  </v-tooltip>
+                <v-btn
+                    hide-details
+                    color="primary"
+                    @click="clickSearchButton"
+                >{{ $t('bSearch') }}
+                </v-btn>
+
               </td>
             </tr>
           </template>
@@ -382,15 +388,17 @@ import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.ser
 import {rolesService} from '@/services/mantenimiento/roles.service'
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
-import ClientsSelector from "@/components/ClientsSelector";
 import empleadoSelector from "@/components/EmpleadoSelector";
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
+import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
+import {clientesService} from "@/services/mantenimiento/clientes.service";
+import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 export default {
   name: 'gestionProyectos',
   components:{
     UnidadesEjecucionSelector,
-    ClientsSelector,
+    ClientesSelectorWithFrontPagination,
     empleadoSelector,
   },
   data() {
@@ -406,7 +414,6 @@ export default {
       projectsItems: [],
       filterActive: true,
       filterOptions: [],
-      selectedFilterOption: 4,
       editedItem: {
         proyecto: {
           idProyecto: -1
@@ -417,9 +424,22 @@ export default {
       unidadesEjecucionSelected: [],
       unidadesEjecucionSelectedIds:[],
       //Para el modal de seleccionar RTs
+      rtFilterActive:false,
       rtsSelected:[],
       rtsSelectedIds:[],
+      rtsList:[],
       dialogRTsSelector:false,
+      //Para el modal de filtrar por RC
+      rcFilterActive:false,
+      rcsSelected:[],
+      rcsSelectedIds:[],
+      rcsList:[],
+      dialogRCsSelector:false,
+      //Para el modal de filtro por clientes
+      clientesAll:[],
+      clientesSelectedModal:[],
+      clientesSelectedFilter:[],
+      dialogListaClientes: false,
       //Para saber si se está esperando a recibir la lista de proyectos del servidor
       waitingForProjects: false,
       //Variables para los filtros de búsqueda
@@ -434,10 +454,6 @@ export default {
       calendarEndDateEndActive:false,
       estadosProyecto: [],
       estadosSelected:[],
-      clientesAll:[],
-      clientesSelectedModal:[],
-      clientesSelectedFilter:[],
-      dialogListaClientes: false,
       searchVariableByCode: '',
       searchVariableByName: '',
       headers: [
@@ -565,10 +581,10 @@ export default {
       optionsAux.page = optionsAux.page-1
       if (!this.waitingForProjects){
         this.waitingForProjects=true
-        gestionProyectosService.retrieveProjects(this.filterActive,optionsAux, this.selectedFilterOption,
+        gestionProyectosService.retrieveProjects(this.filterActive,optionsAux,
             this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,
             this.filterStartDateStart, this.filterStartDateEnd, this.filterEndDateStart, this.filterEndDateEnd,
-            this.estadosSelected, this.clientesSelectedFilter)
+            this.estadosSelected, this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds)
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
@@ -577,39 +593,10 @@ export default {
             })
             .catch((error) => {
               this.waitingForProjects=false
-              if (this.selectedFilterOption === 2) {
-                gestionarAvisos('warning', this.$t('tErrorAlert'),
-                    this.$t('e1326'))
-              } else if (this.selectedFilterOption === 1) {
-                gestionarAvisos('warning', this.$t('tErrorAlert'),
-                    this.$t('e1327'))
-              }else {
                 gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-              }
             })
       }
-    },
-    getFilterOptions() {
-      rolesService.getFilterOptionsForRoles()
-          .then((response) => {
-            this.filterOptions = this.transformFilterOptions(response.data);
-
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-    transformFilterOptions(data) {
-      let filterOptions = []
-      for (let record of data) {
-        var option = {}
-        option.label = this.$t('lRoleFilter' + record)
-        option.value = record
-        filterOptions.push(option)
-      }
-      return filterOptions
     },
 
     getEstadosProyecto() {
@@ -619,6 +606,49 @@ export default {
           })
           .catch((error) => {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getClientes() {
+      this.clientesAll = []
+        clientesService.getClientesLimitedFromProjectsByUser(this.filterActive)
+            .then((response) => {
+              this.clientesAll = response.data
+            })
+            .catch((error) => {
+                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            })
+    },
+    getResponsablesTecnicos() {
+      this.rtsList = []
+      empleadosService.getRtsFromProjectsByUser(this.filterActive)
+          .then((response) => {
+            this.rtsList = response.data
+            if (this.rtsList.length<=1){
+              this.rtFilterActive=false
+            }else {
+              this.rtFilterActive=true
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getResponsablesComerciales() {
+      this.rcsList = []
+      empleadosService.getRcsFromProjectsByUser(this.filterActive)
+          .then((response) => {
+            this.rcsList = response.data
+            if (this.rcsList.length<=1){
+              this.rcFilterActive=false
+            }else {
+              this.rcFilterActive=true
+            }
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
@@ -638,6 +668,16 @@ export default {
         this.rtsSelectedIds.push(emp.idCiaEmpleado)
       }
       this.dialogRTsSelector = false
+      this.getProjects()
+    },
+    saveRCsSelector(empleados){
+      this.rcsSelectedIds = []
+      this.rcsSelected = empleados
+      for(let emp of empleados) {
+        this.rcsSelectedIds.push(emp.idCiaEmpleado)
+      }
+      this.dialogRCsSelector = false
+      this.getProjects()
     },
     saveEUSelector(unidades){
       this.unidadesEjecucionSelectedIds = []
@@ -651,10 +691,14 @@ export default {
     toggleFilterCheckbox() {
       this.getProjects()
       this.getEstadosProyecto()
+      this.getClientes()
+      this.getResponsablesTecnicos()
+      this.getResponsablesComerciales()
     },
 
     clickSearchButton(){
       this.getProjects()
+      this.getClientes()
     },
     parseDate (date) {
       if (date==null || date ==='') return null
@@ -687,9 +731,11 @@ export default {
     },
   },
   mounted() {
-    this.getFilterOptions()
     this.getEstadosProyecto()
     this.getProjects()
+    this.getClientes()
+    this.getResponsablesTecnicos()
+    this.getResponsablesComerciales()
   }
 }
 </script>

@@ -1,7 +1,9 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -22,6 +24,8 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.thymeleaf.preprocessor.PreProcessor;
+
 import java.util.*;
 
 
@@ -154,13 +158,29 @@ public class ProyectosController {
     }
 
 
-
+    /**
+     * Método para obtener una lista de proyectos con la que rellenar una página de la tabla de front. La lista está
+     * contenida en un Page con los datos de la pagina y ordenación
+     * @param pageable objeto con los datos sobre la configuración de la paginación (nº de pagina, si se ordena por
+     *                 código o nombre de mayor a menor...)
+     * @param activos booleano que indica si se quieren solo los proyectos activos o todos
+     * @param unidadesEjecucionElegidas unidades de ejecucion por las que filtrar
+     * @param searchByCode campo de texto para filtrar por código de proyecto
+     * @param searchByName campo de texto para filtrar por nombre de proyecto
+     * @param filterStartDateStart string con una fecha para filtrar por fecha de inicio desde esta fecha
+     * @param filterStartDateEnd string con una fecha para filtrar por fecha de inicio hasta esta fecha
+     * @param filterEndDateStart string con una fecha para filtrar por fecha fin desde esta fecha
+     * @param filterEndDateEnd string con una fecha para filtrar por fecha fin hasta esta fecha
+     * @param estados lista de Integers con los ids de estados de proyecto por los que se quiere filtrar
+     * @param idsCliente lista de ids de cliente por los que se quiere filtrar
+     * @return un objeto page con la lista de proyectos
+     * @throws IntranetException si el usuario no tiene autorización o si falla alguna operación
+     */
     @GetMapping(value = "/gestionProyectos/getProyectosPageable",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
             Pageable pageable,
             @RequestParam("activos") boolean activos,
-            @RequestParam("filterOption") int filterOption,
             @RequestParam(value = "unidadesEjecucion", required = false) List<Integer> unidadesEjecucionElegidas,
             @RequestParam(value = "searchByCode",required = false) String searchByCode,
             @RequestParam(value = "searchByName",required = false) String searchByName,
@@ -169,7 +189,9 @@ public class ProyectosController {
             @RequestParam(value = "filterEndDateStart",required = false) String filterEndDateStart,
             @RequestParam(value = "filterEndDateEnd",required = false) String filterEndDateEnd,
             @RequestParam(value = "estados",required = false) List<Integer> estados,
-            @RequestParam(value = "clientesSelectedIds", required = false) List<Integer> idsCliente)
+            @RequestParam(value = "clientesSelectedIds", required = false) List<Integer> idsCliente,
+            @RequestParam(value = "rtsSelectedIds", required = false) List<Integer> idsRts,
+            @RequestParam(value = "rcsSelectedIds", required = false) List<Integer> idsRcs)
             throws IntranetException {
 
         // Comprobamos el usuario en sesion
@@ -185,8 +207,8 @@ public class ProyectosController {
         try {
 
             Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(pageable,
-                    activos, filterOption, searchByCode, searchByName, filterStartDateStart, filterStartDateEnd,
-                    filterEndDateStart, filterEndDateEnd, estados, unidadesEjecucionElegidas, idsCliente);
+                    activos, searchByCode, searchByName, filterStartDateStart, filterStartDateEnd,
+                    filterEndDateStart, filterEndDateEnd, estados, unidadesEjecucionElegidas, idsCliente,idsRts,idsRcs);
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, url); // Generamos las cabeceras necesarias para la paginacion
             return new ResponseEntity<>(listaGestionProyectosDTO,headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
@@ -198,6 +220,29 @@ public class ProyectosController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    @GetMapping(value = "/proyecto/getAllActiveProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrProyectos>> getAllActiveProjects() throws IntranetException{
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        log.info("[{}] - Getting all active projects",userLogged);
+        try {
+            return new ResponseEntity<>(gestionProyectosService.getAllActiveProjects(), HttpStatus.OK);
+
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);

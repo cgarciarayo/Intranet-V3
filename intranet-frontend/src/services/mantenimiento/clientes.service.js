@@ -4,6 +4,8 @@ export const clientesService = {
     getClientsPageable,
     createCliente,
     updateCliente,
+    getClientesLimited,
+    getClientesLimitedFromProjectsByUser,
 }
 
 function getClientsPageable ( userTextFilter,pageOptions) {
@@ -22,6 +24,30 @@ function getClientsPageable ( userTextFilter,pageOptions) {
     })
 }
 
+//Get all clients in a ClienteLimitedDTO with id, name, cif and country
+function getClientesLimited() {
+    return AXIOS({
+        method: 'get',
+        url: '/api/clientesLimited',
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+//Get clients from project where user participates
+function getClientesLimitedFromProjectsByUser(fromActiveProjects) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/clientesLimitedFromProjectsByUser',
+        params:{
+            fromActiveProjects:fromActiveProjects,
+        },
+        headers: {
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
 
 function createCliente (cliente) {
     return AXIOS({

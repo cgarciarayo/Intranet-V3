@@ -1,6 +1,8 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -74,7 +76,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * tiene ofertas, equipo de trabajo o pedidos
      * @param pageable                  - Parámetro del tipo Pageable para la paginación. Incluye numero de Pagina, Tamaño, Parámetro por el que se ordena y sentido del orden (Ascendente/Descendente)
      * @param activos                   - Boleano que indica si son proyectos activos o no activos
-     * @param filterOption              - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
      * @param searchByCode              - String con el código de proyecto que se quiere buscar
      * @param searchByName              - String con el nombre del proyecto que se quiere buscar
      * @param estados                   - Estados que deben tener los proyectos por los que se quiere filtrar
@@ -91,15 +92,16 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     public Page<GestionProyectosDTO> getGestionProyectosDTO(
             @NotNull Pageable pageable, @NotNull boolean activos,
-            @NotNull Integer filterOption, String searchByCode, String searchByName, String filterStartDateStart,
+            String searchByCode, String searchByName, String filterStartDateStart,
             String filterStartDateEnd, String filterEndDateStart, String filterEndDateEnd,
-            List<Integer> estados, List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente)
+            List<Integer> estados, List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente,
+            List<Integer> idsRts, List<Integer> idsRCs)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try{
-            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(pageable, activos, filterOption,
+            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(pageable, activos,
                     searchByCode, searchByName, filterStartDateStart, filterStartDateEnd, filterEndDateStart,
-                    filterEndDateEnd, estados, unidadesEjecucionElegidas, idsCliente);
+                    filterEndDateEnd, estados, unidadesEjecucionElegidas, idsCliente,idsRts,idsRCs);
 
             return this.createGestionProyectosDTO(proyectos);
         }catch (IntranetException e){
@@ -119,7 +121,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      *
      * @param pageable                  - Parametro del tipo Pageable para la paginacion. Incluye numero de Pagina, Tamaño, Parametro por el que se ordena y sentido del orden (Ascendente/Descendente)
      * @param activos                   - Boleano que indica si son proyectos activos o no activos
-     * @param filterOption              - Vista / Role  que se utiliza en el Front (RT,RC,Director, PM o TAM)
      * @param searchByCode              - String con el código de proyecto que se quiere buscar
      * @param searchByName              - String con el nombre del proyecto que se quiere buscar
      * @param estados                   - Estados que deben tener los proyectos por los que se quiere filtrar
@@ -134,9 +135,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     private Page<PrProyectos> getProyectosPageableGestionProyectos(
             @NotNull Pageable pageable, @NotNull boolean activos,
-            @NotNull Integer filterOption, String searchByCode, String searchByName, String filterStartDateStart,
+            String searchByCode, String searchByName, String filterStartDateStart,
             String filterStartDateEnd, String filterEndDateStart, String filterEndDateEnd,
-            List<Integer> estados, List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente
+            List<Integer> estados, List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente,
+            List<Integer> idsRts, List<Integer> idsRCs
     ) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectosList = new ArrayList<>();
@@ -166,10 +168,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             //////////////////////////////Fin de la limitación por roles y puestos//////////////////////////////////////
 
             ////////////////////////////Inicio del filtrado por las opciones de front//////////////////////////////////
-            if (filterOption != FILTROTODOS){
-                isTheFirstFilter = this.addFilterCommandsComboboxOptions(queryBuilder,filterOption,
-                        unidadesEjecucionElegidas,isTheFirstFilter);
-            }
+//            if (filterOption != FILTROTODOS){
+//                isTheFirstFilter = this.addFilterCommandsComboboxOptions(queryBuilder,filterOption,
+//                        unidadesEjecucionElegidas,isTheFirstFilter);
+//            }
             //////////////////////////////Fin del filtrado por las opciones de front//////////////////////////////////
 
             ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
@@ -740,5 +742,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         return tienePedido;
     }
 
-
+    /**
+     * Método para obtener todos los proyectos activos
+     * @return lista con los proyectos activos
+     */
+    public List<PrProyectos> getAllActiveProjects(){
+        return proyectoRepository.getAllActiveProjects();
+    }
 }

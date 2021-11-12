@@ -53,5 +53,7 @@ public interface EmpleadosService {
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, Integer idCiaUsuarioModi) throws IntranetException;
 
+    List<EmEmpleados> getRtsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 
+    List<EmEmpleados> getRcsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }

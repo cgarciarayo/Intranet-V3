@@ -166,6 +166,9 @@ export default {
       else {
         this.afterSelectionUnidad = this.selectedUnidad = this.unidadesSelected
       }
+    },
+    unidadesEjecucionList: function (){
+      this.unidadesEjecucion = this.unidadesEjecucionList
     }
   },
   mounted () {

@@ -33,10 +33,8 @@
             show-select
             class="elevation-1"
             :search="search"
-            :options.sync="options"
-            :server-items-length="options.totalItems"
             :footer-props="footerProps"
-            item-key="proyecto.idProyecto"
+            item-key="idProyecto"
             return-object
         >
           <!-- footer de la tabla-->
@@ -66,7 +64,7 @@
 </template>
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-const originView = 'selectorproyectos'
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
   name:'proyectoSelector',
@@ -85,15 +83,7 @@ export default {
   },
   data () {
     return {
-      options: {
-        page:1,
-        itemsPerPage:10,
-        totalItems:0,
-        sortBy:['proyecto.idProyecto'],
-        sortDesc:[false],
-        sorting: 'proyecto.idProyecto' + ',' + 'asc'
-      },
-      elements: [{}],
+      elements: [],
       proyectos: [{}],
       selectedProyecto: [],
       defaultProyecto: [{}],
@@ -101,40 +91,31 @@ export default {
 
       search: '',
       filterActive: true,
-      selectedFilterOption: 4,
-      unidadesEjecucionElegidas: [],
-      idsCliente: [],
 
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'  },
-        { text: this.$t('lName'), value: 'proyecto.nombre', align: 'start', sortable: true, filterable: true, width: '12%' },
-       // { text: this.$t('lCodeFather'), value: 'proyecto.proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
-        { text: this.$t('lStartDate'), value: 'proyecto.fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lEndDate'), value: 'proyecto.fechaFin', align: 'start', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lState'), value: 'proyecto.estadoProyecto.nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'  },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '12%' },
+       // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lState'), value: 'estadoProyecto.nombre', align: 'start', sortable: true, filterable: true, width: '20%' },
       ],
     }
   },
   methods: {
     retrieveProyectos (){
       this.elements = []
-      this.sorting()
-      gestionProyectosService.retrieveProjects(this.filterActive,this.search,this.options,this.selectedFilterOption,this.unidadesEjecucionElegidas,this.idsCliente)
-          .then((response) => {
+      gestionProyectosService.getAllActiveProjects().then((response) => {
             this.elements = response.data
             // Paginacion
-            this.options.totalItems=parseInt(response.headers["x-total-count"])
-            // console.log("datos")
-            // console.log(this.elements)
-            // console.log(this.options.totalItems)
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -147,21 +128,6 @@ export default {
       // this.selectedProyecto = this.emptySelection
     },
 
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    sorting() {
-      if (this.options.sortBy.length === 1 && this.options.sortDesc.length === 1) {
-        this.options.sorting = this.options.sortBy[0] + ',' + (this.options.sortDesc[0] ? 'desc' : 'asc')
-      }
-      else {
-        this.options.sorting = 'proyecto.id' + ',' + 'asc'
-      }
-    },
   },
 
 
@@ -174,24 +140,9 @@ export default {
     proyectoSelected: function(){
       this.selectedProyecto = this.proyectoSelected
     },
-    options: {
-      handler () {
-        this.retrieveProyectos()
-      },
-      deep: true,
-    },
-    search:{
-      handler () {
-        this.retrieveProyectos()
-      }
-    },
-    selectedFilterOption:{
-      handler () {
-        this.retrieveProyectos()
-      }
-    }
   },
   mounted () {
+    this.selectedProyecto = this.proyectoSelected
     this.retrieveProyectos()
   }
 }

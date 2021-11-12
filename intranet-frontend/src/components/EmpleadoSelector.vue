@@ -164,6 +164,9 @@ export default {
       else {
         this.afterSelectionEmpleado = this.selectedEmpleado = this.empleadoSelected
       }
+    },
+    empleadosList: function (){
+      this.empleados = this.empleadosList
     }
   },
   mounted () {

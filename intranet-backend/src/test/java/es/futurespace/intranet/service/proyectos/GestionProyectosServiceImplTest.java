@@ -55,6 +55,8 @@ public class GestionProyectosServiceImplTest {
     private List<Integer> unidadesEjecucionElegidas;
     private List<Integer> idsCliente;
     private List<Integer> unidadesEjecucionValidas;
+    private List<Integer> idsRts;
+    private List<Integer> idsRcs;
     private EmEmpleados empleadoLoggeado;
 
     //Mocks
@@ -106,12 +108,12 @@ public class GestionProyectosServiceImplTest {
         filterEndDateEnd = "";
 
         estados = new ArrayList<>();
-
         unidadesEjecucionElegidas = new ArrayList<>();
-
         idsCliente = new ArrayList<>();
-
         unidadesEjecucionValidas = new ArrayList<>();
+        idsRts = new ArrayList<>();
+        idsRcs = new ArrayList<>();
+
         int i;
         for (i = 0; i<50;i++){
             unidadesEjecucionValidas.add(i);
@@ -148,9 +150,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -184,9 +186,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -220,9 +222,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -256,9 +258,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -292,9 +294,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -328,9 +330,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -364,9 +366,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -401,9 +403,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -438,9 +440,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -474,9 +476,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -510,9 +512,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
@@ -547,9 +549,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,filterOption,searchByCode,searchByName,
+            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
                     filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente);
+                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
 
         } catch (Exception e) {
             exception = e;
