@@ -15,19 +15,19 @@ public interface VacacionesService {
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Metodo que almacena las solicitudes de vacaciones
-    List<VcPeriodosVacaciones> saveUserVacationRequests(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException;
+    List<VcPeriodosVacaciones> saveUserVacationPeriods(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException;
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
-    List<VcPeriodosVacaciones> getUserVacationRequests(Integer idCiaEmpleado) throws IntranetException;
+    List<VcPeriodosVacaciones> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;
     // Metodo que devuelve los validadores pendientes correspondientes a la solicitud dada por su id
-    List<EmEmpleados> getPendingValidatorsOfVacationRequest(Integer idSolicitudVacaciones);
+    List<EmEmpleados> getPendingValidatorsOfVacationPeriod(Integer idSolicitudVacaciones);
     //Metodo que cancela una solicitud de vacaciones dada por su idPeticionesVacaciones
-    VcPeriodosVacaciones cancelVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException;
+    VcPeriodosVacaciones cancelVacationPeriod(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException;
     //Gestor de envio de correos de vacaciones, envia correos de vacaciones para las operaicones de guardado, cancelacion, recordatorio y validacion
-    void vacationRequestMailSender(VcPeriodosVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException;
+    void vacationPeriodMailSender(VcPeriodosVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException;
 
     ////////////////////////////////////////////////// Validacion \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Metodo que cambia el estado de una solicitud a disfrutada
-    void enjoyVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException;
+    void enjoyVacationPeriod(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException;
     //Método que devuelve una lista con los empleados y sus solicitudes sin validar por el RT
     List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> getVacations2ValidateByRT(Integer userUidCia);
     //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager

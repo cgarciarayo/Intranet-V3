@@ -94,7 +94,7 @@ class VacacionesCron {
                 log.info("[{}] Sending vacation validation reminder mails to corresponding validators (RRHH, Manager or PL)",  USER_LOGGED);
 
                 for (VcPeriodosVacaciones pendingVacationRequest : pendingVacationRequestList) {
-                    vacacionesService.vacationRequestMailSender(pendingVacationRequest, "reminder", USER_UIDCIA);
+                    vacacionesService.vacationPeriodMailSender(pendingVacationRequest, "reminder", USER_UIDCIA);
                 }
             }
         }
@@ -202,7 +202,7 @@ class VacacionesCron {
                                 dischargedEmployee.getIdEmpleado());
 
                         for(VcPeriodosVacaciones vacationRequest : vacationRequestList){
-                            vacacionesService.cancelVacationRequest(vacationRequest.getIdSolicitudVacaciones(), USER_UIDCIA);
+                            vacacionesService.cancelVacationPeriod(vacationRequest.getIdSolicitudVacaciones(), USER_UIDCIA);
                         }
                     }
                 }
@@ -235,7 +235,7 @@ class VacacionesCron {
                                 validatedVacationRequest.getIdSolicitudVacaciones(),
                                 EstadoVacacionesEnum.DISFRUTADA);
 
-                        vacacionesService.enjoyVacationRequest(validatedVacationRequest.getIdSolicitudVacaciones(), USER_UIDCIA);
+                        vacacionesService.enjoyVacationPeriod(validatedVacationRequest.getIdSolicitudVacaciones(), USER_UIDCIA);
                 }
             }
         }

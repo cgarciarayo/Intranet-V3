@@ -139,11 +139,11 @@ public class VacacionesController {
             List<SolicitudesVacacionesDTO> result = new ArrayList<>();
             SolicitudesVacacionesDTO dto;
 
-            List<VcPeriodosVacaciones> vacationRequestList = vacacionesService.getUserVacationRequests(userUidCia);
+            List<VcPeriodosVacaciones> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
             for(VcPeriodosVacaciones vacationRequest : vacationRequestList){
                 dto = new SolicitudesVacacionesDTO();
                 dto.setSolicitudVacaciones(vacationRequest);
-                dto.setValidadoresRestantes(vacacionesService.getPendingValidatorsOfVacationRequest(vacationRequest.getIdSolicitudVacaciones()));
+                dto.setValidadoresRestantes(vacacionesService.getPendingValidatorsOfVacationPeriod(vacationRequest.getIdSolicitudVacaciones()));
 
                 result.add(dto);
             }
@@ -191,7 +191,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationRequests(diasSolicitados, userUidCia);
+            List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -240,7 +240,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            VcPeriodosVacaciones deletedVacationRequest = vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
+            VcPeriodosVacaciones deletedVacationRequest = vacacionesService.cancelVacationPeriod(idSolicitudVacaciones, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + deletedVacationRequest.getIdSolicitudVacaciones()))
                     .headers(HeaderUtil.createEntityCreationAlert(

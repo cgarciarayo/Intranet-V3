@@ -5,9 +5,11 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioServiceImpl;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosServiceImpl;
@@ -45,6 +47,7 @@ public class VacacionesServiceImplTest {
 
     private static final Integer IDCIA_USUARIO_TEST = 0;
 
+
     @Mock
     Environment env;
     @Mock
@@ -56,6 +59,9 @@ public class VacacionesServiceImplTest {
 
     @Mock
     private PeriodosVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
+
+    @Mock
+    private SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
     @Mock
     private EquiposTrabajoService equiposTrabajoService;
@@ -185,12 +191,10 @@ public class VacacionesServiceImplTest {
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones());
+
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(0)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(2)));
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(0);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         solicitudesList.add(solicitudA);
@@ -207,7 +211,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            result = vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -244,21 +248,15 @@ public class VacacionesServiceImplTest {
         fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(1).get(2)));
 
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones());
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(1).get(2)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(1).get(4)));
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(0);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudB = new VcPeriodosVacaciones();
-        solicitudB.setIdEstadoVacaciones(EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones());
         solicitudB.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudB.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(0)));
         solicitudB.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(2)));
-        solicitudB.setDiasPasadoConsumidos(2);
-        solicitudB.setDiasPresenteConsumidos(1);
         solicitudB.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -277,7 +275,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            result = vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -313,21 +311,18 @@ public class VacacionesServiceImplTest {
         fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(2).get(3)));
 
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones());
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(0)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(2)));
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(0);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudB = new VcPeriodosVacaciones();
-        solicitudB.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
+        //solicitudB.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudB.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudB.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(3)));
         solicitudB.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(4)));
-        solicitudB.setDiasPasadoConsumidos(2);
-        solicitudB.setDiasPresenteConsumidos(0);
+        //solicitudB.setDiasPasadoConsumidos(2);
+        //solicitudB.setDiasPresenteConsumidos(0);
         solicitudB.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -346,7 +341,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            result = vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -383,39 +378,27 @@ public class VacacionesServiceImplTest {
         fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(5).get(4)));
 
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(3).get(0)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(3).get(0)));
-        solicitudA.setDiasPasadoConsumidos(0);
-        solicitudA.setDiasPresenteConsumidos(1);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudB = new VcPeriodosVacaciones();
-        solicitudB.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudB.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudB.setFechaInicio(Date.valueOf(semanasDiasMap.get(3).get(3)));
         solicitudB.setFechaFin(Date.valueOf(semanasDiasMap.get(3).get(4)));
-        solicitudB.setDiasPasadoConsumidos(0);
-        solicitudB.setDiasPresenteConsumidos(2);
         solicitudB.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudC = new VcPeriodosVacaciones();
-        solicitudC.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudC.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudC.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(0)));
         solicitudC.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(1)));
-        solicitudC.setDiasPasadoConsumidos(0);
-        solicitudC.setDiasPresenteConsumidos(2);
         solicitudC.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudD = new VcPeriodosVacaciones();
-        solicitudD.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudD.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudD.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(4)));
         solicitudD.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(4)));
-        solicitudD.setDiasPasadoConsumidos(0);
-        solicitudD.setDiasPresenteConsumidos(1);
         solicitudD.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -439,7 +422,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            result = vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -482,39 +465,27 @@ public class VacacionesServiceImplTest {
         fechasSolicitud.add(Date.valueOf(semanasDiasMap.get(3).get(4)));
 
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH.getIdEstadoVacaciones());
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(0)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(2)));
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(0);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudB = new VcPeriodosVacaciones();
-        solicitudB.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudB.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudB.setFechaInicio(Date.valueOf(semanasDiasMap.get(2).get(3)));
         solicitudB.setFechaFin(Date.valueOf(semanasDiasMap.get(2).get(4)));
-        solicitudB.setDiasPasadoConsumidos(2);
-        solicitudB.setDiasPresenteConsumidos(0);
         solicitudB.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudC = new VcPeriodosVacaciones();
-        solicitudC.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudC.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudC.setFechaInicio(Date.valueOf(semanasDiasMap.get(3).get(0)));
         solicitudC.setFechaFin(Date.valueOf(semanasDiasMap.get(3).get(2)));
-        solicitudC.setDiasPasadoConsumidos(0);
-        solicitudC.setDiasPresenteConsumidos(3);
         solicitudC.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         VcPeriodosVacaciones solicitudD = new VcPeriodosVacaciones();
-        solicitudD.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudD.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudD.setFechaInicio(Date.valueOf(semanasDiasMap.get(3).get(4)));
         solicitudD.setFechaFin(Date.valueOf(semanasDiasMap.get(3).get(4)));
-        solicitudD.setDiasPasadoConsumidos(0);
-        solicitudD.setDiasPresenteConsumidos(1);
         solicitudD.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -535,7 +506,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            result = vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -574,12 +545,9 @@ public class VacacionesServiceImplTest {
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(4).get(0)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(4).get(3)));
-        solicitudA.setDiasPasadoConsumidos(2);
-        solicitudA.setDiasPresenteConsumidos(2);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         solicitudesList.add(solicitudA);
@@ -598,7 +566,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            result = vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -634,12 +602,9 @@ public class VacacionesServiceImplTest {
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(4).get(0)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(4).get(3)));
-        solicitudA.setDiasPasadoConsumidos(4);
-        solicitudA.setDiasPresenteConsumidos(0);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         solicitudesList.add(solicitudA);
@@ -658,7 +623,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
 
-            result = vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            result = vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -679,7 +644,7 @@ public class VacacionesServiceImplTest {
 
         try {
             when(empleadosService.findEmpleadoByIdCia(any())).thenReturn(null);
-            vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -705,7 +670,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findByIdCiaEmpleado(any())).thenReturn(new ArrayList<>());
             when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(dates);
 
-            vacacionesService.saveUserVacationRequests(dates, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.saveUserVacationPeriods(dates, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -735,7 +700,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(diaCalendario);
 
-            vacacionesService.saveUserVacationRequests(dates, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.saveUserVacationPeriods(dates, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -757,12 +722,9 @@ public class VacacionesServiceImplTest {
 
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
         VcPeriodosVacaciones solicitudA = new VcPeriodosVacaciones();
-        solicitudA.setIdEstadoVacaciones(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones());
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(4).get(0)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(4).get(3)));
-        solicitudA.setDiasPasadoConsumidos(4);
-        solicitudA.setDiasPresenteConsumidos(0);
         solicitudA.setIdCiaUsuarioAlta(IDCIA_USUARIO_TEST);
 
         solicitudesList.add(solicitudA);
@@ -778,7 +740,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
 
-            vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -812,7 +774,7 @@ public class VacacionesServiceImplTest {
             when(calendarioService.getWorkdaysBetweenDates(any(),any(),any())).thenReturn(new ArrayList<>());
             when(calendarioService.getCalendarByDate(any(),any())).thenReturn(new CaCalendarios());
 
-            vacacionesService.saveUserVacationRequests(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.saveUserVacationPeriods(fechasSolicitud, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -825,7 +787,7 @@ public class VacacionesServiceImplTest {
     }
 
     @Test
-    public void givenValidIdWhenCancelVacationRequestThenOK() {
+    public void givenValidIdWhencancelVacationPeriodThenOK() {
 
         // GIVEN
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -838,10 +800,6 @@ public class VacacionesServiceImplTest {
         solicitudA.setIdSolicitudVacaciones(69);
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(2)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(5)));
-        solicitudA.setEstadoVacaciones(estado);
-        solicitudA.setIdEstadoVacaciones(estado.getIdEstadoVacaciones());
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(1);
         solicitudA.setEmpleado(empleadoTest);
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 
@@ -857,7 +815,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(69, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.cancelVacationPeriod(69, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -869,7 +827,7 @@ public class VacacionesServiceImplTest {
     }
 
     @Test
-    public void givenInvalidIdWhenCancelVacationRequestThenThrowIntranetException() {
+    public void givenInvalidIdWhenCancelVacationPeriodThenThrowIntranetException() {
 
         // GIVEN
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -882,10 +840,10 @@ public class VacacionesServiceImplTest {
         solicitudA.setIdSolicitudVacaciones(69);
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(2)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(5)));
-        solicitudA.setEstadoVacaciones(estado);
-        solicitudA.setIdEstadoVacaciones(estado.getIdEstadoVacaciones());
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(1);
+        //solicitudA.setEstadoVacaciones(estado);
+        //solicitudA.setIdEstadoVacaciones(estado.getIdEstadoVacaciones());
+        //solicitudA.setDiasPasadoConsumidos(3);
+        //solicitudA.setDiasPresenteConsumidos(1);
         solicitudA.setEmpleado(empleadoTest);
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 
@@ -901,7 +859,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(70, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.cancelVacationPeriod(70, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -914,7 +872,7 @@ public class VacacionesServiceImplTest {
     }
 
     @Test
-    public void givenIdNullWhenCancelVacationRequestThenThrowIntranetException() {
+    public void givenIdNullWhencancelVacationPeriodThenThrowIntranetException() {
 
         // GIVEN
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -927,10 +885,6 @@ public class VacacionesServiceImplTest {
         solicitudA.setIdSolicitudVacaciones(69);
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(2)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(5)));
-        solicitudA.setEstadoVacaciones(estado);
-        solicitudA.setIdEstadoVacaciones(estado.getIdEstadoVacaciones());
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(1);
         solicitudA.setEmpleado(empleadoTest);
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 
@@ -946,7 +900,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(null, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.cancelVacationPeriod(null, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -959,7 +913,7 @@ public class VacacionesServiceImplTest {
     }
 
     @Test
-    public void givenInvalidStatus1WhenCancelVacationRequestThenThrowIntranetException() {
+    public void givenInvalidStatus1WhencancelVacationPeriodThenThrowIntranetException() {
 
         // GIVEN
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -972,10 +926,6 @@ public class VacacionesServiceImplTest {
         solicitudA.setIdSolicitudVacaciones(69);
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(2)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(5)));
-        solicitudA.setEstadoVacaciones(estado);
-        solicitudA.setIdEstadoVacaciones(estado.getIdEstadoVacaciones());
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(1);
         solicitudA.setEmpleado(empleadoTest);
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 
@@ -991,7 +941,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(69, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.cancelVacationPeriod(69, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -1003,7 +953,7 @@ public class VacacionesServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
     @Test
-    public void givenInvalidStatus2WhenCancelVacationRequestThenThrowIntranetException() {
+    public void givenInvalidStatus2WhencancelVacationPeriodThenThrowIntranetException() {
 
         // GIVEN
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -1016,10 +966,6 @@ public class VacacionesServiceImplTest {
         solicitudA.setIdSolicitudVacaciones(69);
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(2)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(5)));
-        solicitudA.setEstadoVacaciones(estado);
-        solicitudA.setIdEstadoVacaciones(estado.getIdEstadoVacaciones());
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(1);
         solicitudA.setEmpleado(empleadoTest);
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 
@@ -1035,7 +981,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(empleadoTest.getIdCiaEmpleado());
 
-            vacacionesService.cancelVacationRequest(69, empleadoTest.getIdCiaEmpleado());
+            vacacionesService.cancelVacationPeriod(69, empleadoTest.getIdCiaEmpleado());
 
         } catch (Exception e) {
             exception = e;
@@ -1047,7 +993,7 @@ public class VacacionesServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
     @Test
-    public void givenInvalidUserWhenCancelVacationRequestThenThrowIntranetException() {
+    public void givenInvalidUserWhencancelVacationPeriodThenThrowIntranetException() {
 
         // GIVEN
         List<VcPeriodosVacaciones> solicitudesList = new ArrayList<>();
@@ -1060,10 +1006,6 @@ public class VacacionesServiceImplTest {
         solicitudA.setIdSolicitudVacaciones(69);
         solicitudA.setFechaInicio(Date.valueOf(semanasDiasMap.get(5).get(2)));
         solicitudA.setFechaFin(Date.valueOf(semanasDiasMap.get(5).get(5)));
-        solicitudA.setEstadoVacaciones(estado);
-        solicitudA.setIdEstadoVacaciones(estado.getIdEstadoVacaciones());
-        solicitudA.setDiasPasadoConsumidos(3);
-        solicitudA.setDiasPresenteConsumidos(1);
         solicitudA.setEmpleado(empleadoTest);
         solicitudA.setIdCiaEmpleado(empleadoTest.getIdCiaEmpleado());
 
@@ -1079,7 +1021,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findById(69)).thenReturn(Optional.of(solicitudA));
             when(SecurityUtils.getCurrentUserUidCia()).thenReturn(8888);
 
-            vacacionesService.cancelVacationRequest(69, 8888);
+            vacacionesService.cancelVacationPeriod(69, 8888);
 
         } catch (Exception e) {
             exception = e;

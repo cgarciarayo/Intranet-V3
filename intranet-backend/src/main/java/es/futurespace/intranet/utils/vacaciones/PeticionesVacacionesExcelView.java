@@ -1,5 +1,7 @@
 package es.futurespace.intranet.utils.vacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.*;
@@ -21,11 +23,16 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
 
     @Inject
     private ProyectoRepository proyectoRepo;
+    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
     private static final Logger log = LogManager.getLogger(PeticionesVacacionesExcelView.class);
     private float[] arrayTotalColumnas;
 
     private static final String TOTAL = "Total";
+
+    public PeticionesVacacionesExcelView(SolicitudesVacacionesRepository solicitudesVacacionesRepository) {
+        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
+    }
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapa, Workbook workbook,
@@ -155,23 +162,26 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                         /* itero sobre las fechas de la peticion, ya que solo tiene f inicio y fin, y no del dia en si */
                         for (LocalDate diaVacac = p.getFechaInicio().toLocalDate(); diaVacac.isBefore(p.getFechaFin().toLocalDate().plusDays(1)); diaVacac = diaVacac.plusDays(1)) {
                             /* si es el mismo dia lo introduzco en el array */
+                            VcSolicitudesVacaciones vcSolicitudesVacaciones;
+                            vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(p.getIdSolicitudVacaciones());
+
                             if (diaVacac.equals(dia)) {
 
                                 boolean check = false;
                                 if(!arrayAux.get(cont).equals("")){
-                                    if (!idsRechazadoOCancelado.contains(p.getIdEstadoVacaciones())){
-                                        arrayAux.add(cont, p.getEstadoVacaciones().getEstado());
+                                    if (!idsRechazadoOCancelado.contains(vcSolicitudesVacaciones.getIdEstadoVacaciones())){
+                                        arrayAux.add(cont, vcSolicitudesVacaciones.getEstadoVacaciones().getEstado());
                                         check = true;
                                     }
                                 } else{
-                                    arrayAux.add(cont, p.getEstadoVacaciones().getEstado());
+                                    arrayAux.add(cont, vcSolicitudesVacaciones.getEstadoVacaciones().getEstado());
                                     check = true;
                                 }
 
                                 if (check){
                                     /* Estilo para las filas de IH */
                                     CellStyle styleCeldas = workbook.createCellStyle();
-                                    String estado = p.getEstadoVacaciones().getEstado();
+                                    String estado = vcSolicitudesVacaciones.getEstadoVacaciones().getEstado();
 
                                     if (estado.equals("V")) {
                                         styleCeldas.setFillForegroundColor(IndexedColors.LIME.getIndex());

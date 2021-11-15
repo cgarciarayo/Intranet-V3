@@ -29,7 +29,7 @@ public interface PeriodosVacacionesProyectoRepository extends JpaRepository<VcPe
     @Modifying
     @Query(value = "UPDATE VcPeriodosVacacionesProyecto vc SET vc.idEstadoVacaciones = :idEstadoVacaciones " +
             "WHERE vc.idPeriodoVacaciones = :idPeriodoVacaciones")
-    void updateStateByIdVacationRequest(@Param("idPeriodoVacaciones") Integer idPeriodoVacaciones,
+    void updateStateByIdVacationPeriod(@Param("idPeriodoVacaciones") Integer idPeriodoVacaciones,
                                         @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
     @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e " +

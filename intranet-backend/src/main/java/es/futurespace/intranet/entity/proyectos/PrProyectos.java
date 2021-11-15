@@ -327,28 +327,37 @@ public class PrProyectos {
 
     public void setTipoGestorDocumental(TiposGestorDocumental tipoGestorDocumental){this.tipoGestorDocumental=tipoGestorDocumental;}
 
-
-
     @Override
     public String toString() {
-        return "Proyecto{" +
+        return "PrProyectos{" +
                 "idProyecto=" + idProyecto +
                 ", nombre='" + nombre + '\'' +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
-                ", fechaGarantía=" + fechaGarantia +
+                ", fechaGarantia=" + fechaGarantia +
                 ", lugar='" + lugar + '\'' +
                 ", observaciones='" + observaciones + '\'' +
+                ", idTipoProyecto=" + idTipoProyecto +
+                ", idProyectoPadre=" + idProyectoPadre +
+                ", idCliente=" + idCliente +
+                ", idUnidadEjecucion=" + idUnidadEjecucion +
+                ", idCiaRT=" + idCiaRT +
+                ", idCiaRC=" + idCiaRC +
+                ", idEstadoProyecto=" + idEstadoProyecto +
+                ", idTipoDesarrollo=" + idTipoDesarrollo +
+                ", idTipoGestorDocumental=" + idTipoGestorDocumental +
                 ", tipoproyecto=" + tipoproyecto +
                 ", unidadEjecucion=" + unidadEjecucion +
-                ", proyectopadre=" + idProyectoPadre +
+                ", proyectoPadre=" + proyectoPadre +
                 ", cliente=" + cliente +
-                ", empresponsable=" + responsableTecnico +
-                ", empcomercial=" + responsableComercial +
-                ", estadopro=" + estadoproyecto +
+                ", responsableTecnico=" + responsableTecnico +
+                ", responsableComercial=" + responsableComercial +
+                ", estadoproyecto=" + estadoproyecto +
                 ", tipodesarrollo=" + tipodesarrollo +
-                ", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
-                ", usumodi='" + idCiaUsuarioModi + '\'' +
+                ", fechaAlta=" + fechaAlta +
+                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
+                ", fechaModi=" + fechaModi +
+                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 ", tipoGestorDocumental=" + tipoGestorDocumental +
                 '}';
     }

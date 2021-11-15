@@ -52,17 +52,15 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
             "ORDER BY vc.fechaAlta desc, vc.fechaInicio")
     List<VcPeriodosVacaciones> findSolicitudesPorRRHH();
 
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE VcPeriodosVacaciones vc SET " +
-            "vc.descripcion = :descripcion, " +
-            "vc.idEstadoVacaciones = :idEstadoVacaciones, " +
-            "vc.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones")
-    void updateEstadoVacaciones(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones,
-                                @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
-                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
-                                @Param("descripcion") String descripcion);
+//    @Modifying
+//    @Transactional
+//    @Query(value = "UPDATE VcPeriodosVacaciones vc SET " +
+//            "vc.idCiaUsuarioModi = :idCiaUsuarioModi " +
+//            "WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones")
+//    void updateEstadoVacaciones(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones,
+//                                @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
+//                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
+//                                @Param("descripcion") String descripcion);
 
     @Query("SELECT vc FROM VcPeriodosVacaciones vc JOIN VcSolicitudesVacaciones sv " +
             "WHERE sv.idEstadoVacaciones IN (10,11,12,19) " +
