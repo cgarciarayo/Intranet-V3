@@ -6,7 +6,8 @@ export const unidadesEjecucionService = {
   addEU,
   updateEU,
   deleteEU,
-  getListEUByEmployee
+  getListEUByEmployee,
+  getListEUFromProjectsByCurrentUser,
 }
 
 // executes the request to get all execution units filtered by active
@@ -87,6 +88,20 @@ function getListEUByEmployee () {
   return AXIOS({
     method: 'get',
     url: '/api/unidadesEjecucionPorEmpleado',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getListEUFromProjectsByCurrentUser (fromActiveProjects) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/unidadesEjecucionFromProjectsByCurrentUser',
+    params:{
+      fromActiveProjects: fromActiveProjects,
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

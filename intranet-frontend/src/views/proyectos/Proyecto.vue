@@ -966,13 +966,6 @@ export default {
       selectedEmpleados: [],
       dialogEmpleadoSelector: false,
 
-      editedItem: {
-        idProyecto: -1
-      },
-      defaultProject: {
-        idProyecto: -1
-      },
-
       //Headers de las tablas
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%'},
@@ -1043,7 +1036,7 @@ export default {
           this.selectProyectoPadre = ProyectoPadre :
           this.selectProyectoPadre = null
 
-      this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].proyecto.idProyecto
+      this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].idProyecto
     },
 
     getProjectInfo() {

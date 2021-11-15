@@ -123,6 +123,12 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query(value = "SELECT e FROM EmEmpleados e JOIN PrProyectos p ON e.idCiaEmpleado = p.idCiaRT WHERE p.idProyecto = :idProyecto")
     EmEmpleados getResponsableTecnico(@Param("idProyecto") Integer idProyecto);
 
+    /**
+     * Método para obtener todos los proyectos activos
+     * @return lista con los proyectos activos
+     */
+    @Query("SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    List<PrProyectos> getAllActiveProjects();
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -144,7 +150,7 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto =:idProyecto")
-    List<Integer> checkOffers(@Param("idProyecto") Integer idProyecto);
+    Integer checkOffers(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto")
     Integer checkDelivery(@Param("idProyecto") Integer idProyecto);

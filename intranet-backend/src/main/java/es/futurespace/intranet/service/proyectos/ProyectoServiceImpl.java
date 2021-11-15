@@ -28,7 +28,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
+import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
@@ -171,6 +174,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         return proyectosDTO;
     }
 
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
+    @Override
     public ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -197,6 +203,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             if (proyectosDTO.getValidadores()!=null){
                 this.validateResponsableTecnico(proyectosDTO.getProyecto());
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
+                equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
 
             }else {
                 log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
@@ -212,12 +219,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                     proyectoCreado.getIdProyecto());
 
             //Guardad equipo de trabajo
-            if (proyectosDTO.getEquiposTrabajo()!=null){
-                equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectoCreado.getIdProyecto());
-            }else {
-                log.info("[{}] - Employees list is null for new project with code {}", userLoggedIn,
-                        proyectoCreado.getIdProyecto());
-            }
+            equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectoCreado.getIdProyecto());
+
 
             proyectosDTO.setValidadores(new ArrayList<>());
             proyectosDTO.setPedidos(new ArrayList<>());
@@ -233,6 +236,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     }
 
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
+            isolation = Isolation.SERIALIZABLE)
     @Override
     public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -258,6 +263,7 @@ public class ProyectoServiceImpl implements ProyectoService {
            if (proyectosDTO.getValidadores()!=null){
                this.validateResponsableTecnico(proyectosDTO.getProyecto());
                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
+               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
            }else {
                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
@@ -277,7 +283,6 @@ public class ProyectoServiceImpl implements ProyectoService {
 
            //Equipos de trabajo
            equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
-
 
            return proyectosDTO;
         } catch (Exception e) {

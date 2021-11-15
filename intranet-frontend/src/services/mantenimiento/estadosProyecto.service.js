@@ -4,7 +4,8 @@ export const estadosProyectoService = {
   retrieveEstadosProyecto,
   addEstadosProyecto,
   deleteEstadosProyecto,
-  updateEstadosProyecto
+  updateEstadosProyecto,
+  getEstadosProyectoForActiveOrAllProjects
 }
 
 // executes the request to get all Proyect states
@@ -12,6 +13,18 @@ function retrieveEstadosProyecto ( filterActive ) {
   return AXIOS({
     method: 'get',
     url: '/api/estadosProyecto',
+    params: { filterActive: filterActive },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEstadosProyectoForActiveOrAllProjects ( filterActive ) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/estadosProyectoForActiveOrAllProjects',
     params: { filterActive: filterActive },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',

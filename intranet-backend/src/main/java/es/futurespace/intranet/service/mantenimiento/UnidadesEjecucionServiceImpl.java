@@ -10,6 +10,7 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 /**
@@ -474,6 +476,55 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 		if(id <= 0){
 			log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
 			throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
+		}
+	}
+
+	/**
+	 * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+	 * obtiene las unidades de ejecución de esos proyectos
+	 * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre todos
+	 * @return una lista con las unidades de ejecución encontradas
+	 * @throws IntranetException si el usuario no tiene los roles necesarios
+	 */
+	public List<CtUnidadesEjecucion> getEUFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+		String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+		EmEmpleados empleado = SecurityUtils.getCurrentUser();
+		if (empleado.getRoles().stream().filter(
+				rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+				&& empleado.getRoles().stream().filter(
+				rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+				&&empleado.getRoles().stream().filter(
+				rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
+				&&empleado.getRoles().stream().filter(
+				rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+				&& (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())){
+			throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+		}
+		try {
+			if (empleado.getRoles().stream().filter(
+					rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+				log.info("[{}] - Employee has admin role and can see all projects and RCs", userLoggedIn);
+				if (fromActiveProjects){
+					log.info("[{}] - Getting RCs from active projects",userLoggedIn);
+					return unidadEjecucionRepository.getAllEUFromActiveProjects();
+				}else {
+					log.info("[{}] - Getting RCs from all projects",userLoggedIn);
+					return unidadEjecucionRepository.getAllEUFromAllProjects();
+				}
+			}
+
+			if (fromActiveProjects){
+				log.info("[{}] - Getting RCs from active projects for this user",userLoggedIn);
+				return unidadEjecucionRepository.getAllEUFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
+			}else {
+				log.info("[{}] - Getting RCs from all projects for this user",userLoggedIn);
+				return unidadEjecucionRepository.getAllEUFromAllProjectsByUser(empleado.getIdCiaEmpleado());
+			}
+
+		} catch (Exception e) {
+			log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+			errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+			throw e;
 		}
 	}
 }

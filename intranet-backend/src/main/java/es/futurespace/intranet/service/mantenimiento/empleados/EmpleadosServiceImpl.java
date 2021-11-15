@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
-import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -12,6 +11,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -28,6 +28,7 @@ import java.time.LocalDate;
 import java.util.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 @Service
@@ -922,5 +923,104 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             return -1;
         else
             return empleadoPorTarjeta.get(0).getIdCiaEmpleado();
+    }
+
+    ///////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los rts de esos proyectos
+     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre todos
+     * @return una lista con los rts encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    public List<EmEmpleados> getRtsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+                && empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+        }
+        try {
+            if (empleado.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+                log.info("[{}] - Employee has admin role and can see all projects and RTs", userLoggedIn);
+                if (fromActiveProjects){
+                    log.info("[{}] - Getting RTs from active projects",userLoggedIn);
+                    return empleadosRepository.getAllRtsFromActiveProjects();
+                }else {
+                    log.info("[{}] - Getting RTs from all projects",userLoggedIn);
+                    return empleadosRepository.getAllRtsFromAllProjects();
+                }
+            }
+
+            if (fromActiveProjects){
+                log.info("[{}] - Getting RTs from active projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRtsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
+            }else {
+                log.info("[{}] - Getting RTs from all projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRtsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los rcs de esos proyectos
+     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre todos
+     * @return una lista con los rcs encontrados
+     * @throws IntranetException si el usuario no tiene los roles necesarios
+     */
+    public List<EmEmpleados> getRcsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+                && empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+        }
+        try {
+            if (empleado.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+                log.info("[{}] - Employee has admin role and can see all projects and RCs", userLoggedIn);
+                if (fromActiveProjects){
+                    log.info("[{}] - Getting RCs from active projects",userLoggedIn);
+                    return empleadosRepository.getAllRcsFromActiveProjects();
+                }else {
+                    log.info("[{}] - Getting RCs from all projects",userLoggedIn);
+                    return empleadosRepository.getAllRcsFromAllProjects();
+                }
+            }
+
+            if (fromActiveProjects){
+                log.info("[{}] - Getting RCs from active projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRcsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
+            }else {
+                log.info("[{}] - Getting RCs from all projects for this user",userLoggedIn);
+                return empleadosRepository.getAllRcsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 }

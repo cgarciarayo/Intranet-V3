@@ -36,7 +36,7 @@
               :options.sync="pageOptions"
               :server-items-length="pageOptions.totalItems"
               :loading="loading"
-              :single-select="true"
+              :single-select="singleSelect"
               :loading-text="$t('lLoading')"
               :no-reults="this.clientes.length===0"
               :no-data-text="this.$t('tNoDataAvailable')"
@@ -81,6 +81,7 @@ export default {
       default: false
     },
     clientSelected: null,
+    singleSelect:true,
 
   },
   data () {
@@ -134,7 +135,11 @@ export default {
       this.selectedClient = this.beforeSelectedCliente
     },
     save(){
-      this.$emit('save', this.selectedClient[0])
+      if (this.singleSelect){
+        this.$emit('save', this.selectedClient[0])
+      }else {
+        this.$emit('save', this.selectedClient)
+      }
       this.beforeSelectedCliente = this.selectedClient
     }
   },

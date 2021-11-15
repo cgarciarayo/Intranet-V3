@@ -46,4 +46,6 @@ public interface UnidadesEjecucionService {
                                                                      String userLoggedIn);
 
     List<Integer> getIdUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
+
+    List<CtUnidadesEjecucion> getEUFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }
