@@ -68,9 +68,6 @@ public class GestionProyectosServiceImplTest {
     @Mock
     private EntityManager entityManager;
 
-    @Mock
-    private ClienteRepository clienteRepository;
-
     @InjectMocks
     private GestionProyectosServiceImpl gestionProyectosService;
 
@@ -84,7 +81,6 @@ public class GestionProyectosServiceImplTest {
         ReflectionTestUtils.setField(gestionProyectosService, "proyectoRepository", proyectoRepository);
         ReflectionTestUtils.setField(gestionProyectosService, "unidadEjecucionRepository", unidadEjecucionRepository);
         ReflectionTestUtils.setField(gestionProyectosService, "entityManager", entityManager);
-        ReflectionTestUtils.setField(gestionProyectosService, "clienteRepository", clienteRepository);
         this.initTestObjects();
         when(SecurityUtils.getCurrentUserLogin()).thenReturn(this.getClass().getSimpleName());
         when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);

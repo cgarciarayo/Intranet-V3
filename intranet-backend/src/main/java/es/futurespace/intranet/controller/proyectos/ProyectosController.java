@@ -1,9 +1,7 @@
 package es.futurespace.intranet.controller.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -24,7 +22,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-import org.thymeleaf.preprocessor.PreProcessor;
 
 import java.util.*;
 
@@ -167,10 +164,10 @@ public class ProyectosController {
      * @param unidadesEjecucionElegidas unidades de ejecucion por las que filtrar
      * @param searchByCode campo de texto para filtrar por código de proyecto
      * @param searchByName campo de texto para filtrar por nombre de proyecto
-     * @param filterStartDateStart string con una fecha para filtrar por fecha de inicio desde esta fecha
-     * @param filterStartDateEnd string con una fecha para filtrar por fecha de inicio hasta esta fecha
-     * @param filterEndDateStart string con una fecha para filtrar por fecha fin desde esta fecha
-     * @param filterEndDateEnd string con una fecha para filtrar por fecha fin hasta esta fecha
+     * @param filterStartDateDesde string con una fecha para filtrar por fecha de inicio desde esta fecha
+     * @param filterStartDateHasta string con una fecha para filtrar por fecha de inicio hasta esta fecha
+     * @param filterEndDateDesde string con una fecha para filtrar por fecha fin desde esta fecha
+     * @param filterEndDateHasta string con una fecha para filtrar por fecha fin hasta esta fecha
      * @param estados lista de Integers con los ids de estados de proyecto por los que se quiere filtrar
      * @param idsCliente lista de ids de cliente por los que se quiere filtrar
      * @return un objeto page con la lista de proyectos
@@ -184,10 +181,10 @@ public class ProyectosController {
             @RequestParam(value = "unidadesEjecucion", required = false) List<Integer> unidadesEjecucionElegidas,
             @RequestParam(value = "searchByCode",required = false) String searchByCode,
             @RequestParam(value = "searchByName",required = false) String searchByName,
-            @RequestParam(value = "filterStartDateStart",required = false) String filterStartDateStart,
-            @RequestParam(value = "filterStartDateEnd",required = false) String filterStartDateEnd,
-            @RequestParam(value = "filterEndDateStart",required = false) String filterEndDateStart,
-            @RequestParam(value = "filterEndDateEnd",required = false) String filterEndDateEnd,
+            @RequestParam(value = "filterStartDateDesde",required = false) String filterStartDateDesde,
+            @RequestParam(value = "filterStartDateHasta",required = false) String filterStartDateHasta,
+            @RequestParam(value = "filterEndDateDesde",required = false) String filterEndDateDesde,
+            @RequestParam(value = "filterEndDateHasta",required = false) String filterEndDateHasta,
             @RequestParam(value = "estados",required = false) List<Integer> estados,
             @RequestParam(value = "clientesSelectedIds", required = false) List<Integer> idsCliente,
             @RequestParam(value = "rtsSelectedIds", required = false) List<Integer> idsRts,
@@ -207,8 +204,8 @@ public class ProyectosController {
         try {
 
             Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(pageable,
-                    activos, searchByCode, searchByName, filterStartDateStart, filterStartDateEnd,
-                    filterEndDateStart, filterEndDateEnd, estados, unidadesEjecucionElegidas, idsCliente,idsRts,idsRcs);
+                    activos, searchByCode, searchByName, filterStartDateDesde, filterStartDateHasta,
+                    filterEndDateDesde, filterEndDateHasta, estados, unidadesEjecucionElegidas, idsCliente,idsRts,idsRcs);
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, url); // Generamos las cabeceras necesarias para la paginacion
             return new ResponseEntity<>(listaGestionProyectosDTO,headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 

@@ -25,6 +25,8 @@
         </v-card-title>
         <!-- Tabla -->
         <v-container>
+          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
+            <v-flex style="overflow: auto">
           <v-data-table
               v-model="selectedClient"
               :headers="headers"
@@ -45,6 +47,8 @@
               {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
             </template>
           </v-data-table>
+            </v-flex>
+          </v-layout>
         </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>

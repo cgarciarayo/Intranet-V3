@@ -19,6 +19,7 @@
               <UnidadesEjecucionSelector
                   :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                   :unidadesSelected.sync="unidadesEjecucionSelected"
+                  :unidades-ejecucion-list.sync="unidadesEjecucionList"
                   :singleSelection="false"
                   @cancel="dialogEUSelector=false"
                   @save="saveEUSelector"
@@ -66,6 +67,13 @@
                   @save="saveRCsSelector"
               >
               </empleado-selector>
+              <v-checkbox
+                  v-model="filterActive"
+                  style="margin-bottom: 15px"
+                  hide-details
+                  :label="$t('lSeeActives2')"
+                  @change="toggleFilterCheckbox"
+              ></v-checkbox>
 
           <v-spacer></v-spacer>
             <v-btn
@@ -128,13 +136,13 @@
                     ref="menuStartDateStart"
                     :close-on-content-click="false"
                     transition="scale-transition"
-                    :return-value.sync="filterStartDateStart"
+                    :return-value.sync="filterStartDateDesde"
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterStartDateStartFormatted" readonly clearable
+                    <v-text-field :value="filterStartDateDesdeFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[3].text  + ' ' + $t('lFrom') "
-                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateStart=''">
+                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateDesde=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>
@@ -142,15 +150,15 @@
                   </template>
                   <v-date-picker
                       v-if="calendarStartDateStartActive"
-                      v-model="filterStartDateStart"
-                      :max="filterStartDateEnd"
+                      v-model="filterStartDateDesde"
+                      :max="filterStartDateHasta"
                       no-title
                       width="300"
                       locale="es-ES"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarStartDateStartActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuStartDateStart.save(filterStartDateStart)">{{ $t('bSave') }}</v-btn>
+                    <v-btn text color="primary" @click="$refs.menuStartDateStart.save(filterStartDateDesde)">{{ $t('bSave') }}</v-btn>
                   </v-date-picker>
                 </v-menu>
 
@@ -159,14 +167,14 @@
                     v-model="calendarStartDateEndActive"
                     ref="menuStartDateEnd"
                     :close-on-content-click="false"
-                    :return-value.sync="filterStartDateEnd"
+                    :return-value.sync="filterStartDateHasta"
                     transition="scale-transition"
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterStartDateEndFormatted" readonly clearable
+                    <v-text-field :value="filterStartDateHastaFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[3].text  + ' ' + $t('lTo') "
-                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateEnd=''">
+                                  v-bind="attrs" v-on="on" @click:clear="filterStartDateHasta=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>
@@ -174,14 +182,15 @@
                   </template>
                   <v-date-picker
                       v-if="calendarStartDateEndActive"
-                      v-model="filterStartDateEnd"
-                      :min="filterStartDateStart"
+                      v-model="filterStartDateHasta"
+                      :min="filterStartDateDesde"
                       width="300"
+                      no-title
                       locale="es-ES"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarStartDateEndActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuStartDateEnd.save(filterStartDateEnd)">{{ $t('bSave') }}</v-btn>
+                    <v-btn text color="primary" @click="$refs.menuStartDateEnd.save(filterStartDateHasta)">{{ $t('bSave') }}</v-btn>
                   </v-date-picker>
                 </v-menu>
 
@@ -193,14 +202,14 @@
                     v-model="calendarEndDateStartActive"
                     ref="menuEndDateStart"
                     :close-on-content-click="false"
-                    :return-value.sync="filterEndDateStart"
+                    :return-value.sync="filterEndDateDesde"
                     transition="scale-transition"
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterEndDateStartFormatted" readonly clearable
+                    <v-text-field :value="filterEndDateDesdeFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[4].text  + ' ' + $t('lFrom') "
-                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateStart=''">
+                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateDesde=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>
@@ -208,15 +217,15 @@
                   </template>
                   <v-date-picker
                       v-if="calendarEndDateStartActive"
-                      v-model="filterEndDateStart"
-                      :max="filterEndDateEnd"
+                      v-model="filterEndDateDesde"
+                      :max="filterEndDateHasta"
                       no-title
                       width="300"
                       locale="es-ES"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarEndDateStartActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuEndDateStart.save(filterEndDateStart)">{{ $t('bSave') }}</v-btn>
+                    <v-btn text color="primary" @click="$refs.menuEndDateStart.save(filterEndDateDesde)">{{ $t('bSave') }}</v-btn>
                   </v-date-picker>
                 </v-menu>
 
@@ -225,14 +234,14 @@
                     v-model="calendarEndDateEndActive"
                     ref="menuEndDateEnd"
                     :close-on-content-click="false"
-                    :return-value.sync="filterEndDateEnd"
+                    :return-value.sync="filterEndDateHasta"
                     transition="scale-transition"
                     offset-y
                 >
                   <template v-slot:activator="{ on, attrs }">
-                    <v-text-field :value="filterEndDateEndFormatted" readonly clearable
+                    <v-text-field :value="filterEndDateHastaFormatted" readonly clearable
                                   :hint="'Filtrar por '+headers[4].text  + ' ' + $t('lTo') "
-                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateEnd=''">
+                                  v-bind="attrs" v-on="on" @click:clear="filterEndDateHasta=''">
                       <template v-slot:label>
                         <v-icon style="vertical-align: middle">mdi-calendar</v-icon>
                       </template>
@@ -240,14 +249,15 @@
                   </template>
                   <v-date-picker
                       v-if="calendarEndDateEndActive"
-                      v-model="filterEndDateEnd"
-                      :min="filterEndDateStart"
+                      v-model="filterEndDateHasta"
+                      :min="filterEndDateDesde"
+                      no-title
                       width="300"
                       locale="es-ES"
                   >
                     <v-spacer></v-spacer>
                     <v-btn text color="primary" @click="calendarEndDateEndActive = false">{{ $t('bCancel') }}</v-btn>
-                    <v-btn text color="primary" @click="$refs.menuEndDateEnd.save(filterEndDateEnd)">{{ $t('bSave') }}</v-btn>
+                    <v-btn text color="primary" @click="$refs.menuEndDateEnd.save(filterEndDateHasta)">{{ $t('bSave') }}</v-btn>
                   </v-date-picker>
                 </v-menu>
               </td>
@@ -257,12 +267,6 @@
               </td>
 <!--              Filtro por estado de proyecto-->
               <td :width="headers[6].width" style="white-space: nowrap; overflow: hidden;">
-                <v-checkbox
-                    v-model="filterActive"
-                    hide-details
-                    :label="$t('lSeeActives2')"
-                    @change="toggleFilterCheckbox"
-                ></v-checkbox>
                 <v-autocomplete v-model="estadosSelected" type="text" clearable
                                 :items="estadosProyecto"
                                 multiple
@@ -279,8 +283,9 @@
                     v-model="clientesSelectedFilter"
                     @click="dialogListaClientes=true"
                     readonly
-
+                    clearable
                     :hint="'Filtrar por '+headers[7].text"
+                    @click:clear="clientesSelectedFilter=[];clientesSelectedModal=[]"
                 >
                   <template v-slot:label>
                     <v-icon style="vertical-align: middle">mdi-magnify</v-icon>
@@ -385,14 +390,14 @@
 
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {rolesService} from '@/services/mantenimiento/roles.service'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import empleadoSelector from "@/components/EmpleadoSelector";
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination";
 import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 
 export default {
   name: 'gestionProyectos',
@@ -423,6 +428,7 @@ export default {
       dialogEUSelector:false,
       unidadesEjecucionSelected: [],
       unidadesEjecucionSelectedIds:[],
+      unidadesEjecucionList:[],
       //Para el modal de seleccionar RTs
       rtFilterActive:false,
       rtsSelected:[],
@@ -444,10 +450,10 @@ export default {
       waitingForProjects: false,
       //Variables para los filtros de búsqueda
       filterMultiStatus: true,
-      filterStartDateStart:'',
-      filterStartDateEnd:'',
-      filterEndDateStart:'',
-      filterEndDateEnd:'',
+      filterStartDateDesde:'',
+      filterStartDateHasta:'',
+      filterEndDateDesde:'',
+      filterEndDateHasta:'',
       calendarStartDateStartActive:false,
       calendarStartDateEndActive:false,
       calendarEndDateStartActive:false,
@@ -583,7 +589,7 @@ export default {
         this.waitingForProjects=true
         gestionProyectosService.retrieveProjects(this.filterActive,optionsAux,
             this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,
-            this.filterStartDateStart, this.filterStartDateEnd, this.filterEndDateStart, this.filterEndDateEnd,
+            this.filterStartDateDesde, this.filterStartDateHasta, this.filterEndDateDesde, this.filterEndDateHasta,
             this.estadosSelected, this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds)
             .then((response) => {
               this.waitingForProjects=false
@@ -625,11 +631,7 @@ export default {
       empleadosService.getRtsFromProjectsByUser(this.filterActive)
           .then((response) => {
             this.rtsList = response.data
-            if (this.rtsList.length<=1){
-              this.rtFilterActive=false
-            }else {
-              this.rtFilterActive=true
-            }
+            this.rtFilterActive = this.rtsList.length > 1;
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('lErrorAlert'),
@@ -641,11 +643,18 @@ export default {
       empleadosService.getRcsFromProjectsByUser(this.filterActive)
           .then((response) => {
             this.rcsList = response.data
-            if (this.rcsList.length<=1){
-              this.rcFilterActive=false
-            }else {
-              this.rcFilterActive=true
-            }
+            this.rcFilterActive = this.rcsList.length > 1;
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getUnidadesEjecucion() {
+      this.rcsList = []
+      unidadesEjecucionService.getListEUFromProjectsByCurrentUser(this.filterActive)
+          .then((response) => {
+            this.unidadesEjecucionList = response.data
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('lErrorAlert'),
@@ -694,6 +703,7 @@ export default {
       this.getClientes()
       this.getResponsablesTecnicos()
       this.getResponsablesComerciales()
+      this.getUnidadesEjecucion()
     },
 
     clickSearchButton(){
@@ -717,17 +727,17 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
-    filterStartDateStartFormatted(){
-      return this.parseDate(this.filterStartDateStart)
+    filterStartDateDesdeFormatted(){
+      return this.parseDate(this.filterStartDateDesde)
     },
-    filterStartDateEndFormatted(){
-      return this.parseDate(this.filterStartDateEnd)
+    filterStartDateHastaFormatted(){
+      return this.parseDate(this.filterStartDateHasta)
     },
-    filterEndDateStartFormatted(){
-      return this.parseDate(this.filterEndDateStart)
+    filterEndDateDesdeFormatted(){
+      return this.parseDate(this.filterEndDateDesde)
     },
-    filterEndDateEndFormatted(){
-      return this.parseDate(this.filterEndDateEnd)
+    filterEndDateHastaFormatted(){
+      return this.parseDate(this.filterEndDateHasta)
     },
   },
   mounted() {
@@ -736,6 +746,7 @@ export default {
     this.getClientes()
     this.getResponsablesTecnicos()
     this.getResponsablesComerciales()
+    this.getUnidadesEjecucion()
   }
 }
 </script>

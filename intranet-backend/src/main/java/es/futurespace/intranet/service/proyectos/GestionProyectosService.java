@@ -17,8 +17,8 @@ import java.util.List;
 public interface GestionProyectosService {
     Page<GestionProyectosDTO> getGestionProyectosDTO(
             @NotNull Pageable pageable, @NotNull boolean activos,
-            String searchByCode, String searchByName, String filterStartDateStart,
-            String filterStartDateEnd, String filterEndDateStart, String filterEndDateEnd,
+            String searchByCode, String searchByName, String filterStartDateDesde,
+            String filterStartDateHasta, String filterEndDateDesde, String filterEndDateHasta,
             List<Integer> estados, List<Integer> unidadesEjecucionElegidas, List<Integer> idsCliente,
             List<Integer> idsRts, List<Integer> idsRCs)
             throws IntranetException;

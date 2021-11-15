@@ -24,10 +24,10 @@ tabla que si se rellenan permite filtrar por los datos de las columnas
 | dialogRTsSelector | Para mostrar u ocultar el modal de selección de responsables técnicos | Boolean | true/false | false
 | waitingForProjects | Se pone a true cuando se lanza el get a back para recibir la lista, se utiliza para saber si se está esperando a recibir la lista y asi evitar tener varias llamadas esperando respuesta de forma simultanea | Boolean | true/false | false
 | filterMultiStatus | Está en un v-if que controla si se muestra o no la fila con los filtros de búsqueda | Boolean | true/false | true
-| filterStartDateStart | Para filtrar por fecha de inicio desde la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
-| filterStartDateEnd | Para filtrar por fecha de inicio hasta la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
-| filterEndDateStart | Para filtrar por fecha fin desde la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
-| filterEndDateEnd | Para filtrar por fecha fin hasta la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
+| filterStartDateDesde | Para filtrar por fecha de inicio desde la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
+| filterStartDateHasta | Para filtrar por fecha de inicio hasta la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
+| filterEndDateDesde | Para filtrar por fecha fin desde la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
+| filterEndDateHasta | Para filtrar por fecha fin hasta la fecha indicada | String | Fecha en formato DD/mm/YYYY| ""
 | calendarStartDateStartActive | Para mostrar u ocultar el datepicker | Boolean | true/false | false
 | calendarStartDateEndActive | Para mostrar u ocultar el datepicker | Boolean | true/false | false
 | calendarEndDateStartActive | Para mostrar u ocultar el datepicker | Boolean | true/false | false
@@ -41,6 +41,16 @@ tabla que si se rellenan permite filtrar por los datos de las columnas
 | searchVariableByCode | Para el text-field de filtrar por código de proyecto | String | Números | ""
 | searchVariableByName | PAra el text-field de filtrar por nombre de proyecto | String | String | ""
 | headers | Los headers para la tabla de listado de proyectos | Diccionario | headers | Configuración necesaria
+| rtFilterActive | Para controlar si se muestra el filtro por RT | Booleano | true/false | false
+| rtsSelected | Para almacenar e indicar al modal los objetos de los empleados seleccionados | Array | EmEmpleados | []
+| rtsSelectedIds | Para almacenar los ids de los empleados seleccionados | Array | Integers | []
+| rtsList | Contiene la lista de los empleados que son RTs que se quieren mostrar en el modal de selección | Array | EmEmpleados | []
+| dialogRTsSelector | Para controlar si se muestra o no el modal de selección de RTs | Booleano | true/false | false
+| rcFilterActive | Para controlar si se muestra el filtro por RC | Booleano | true/false | false
+| rcsSelected | Para almacenar e indicar al modal los objetos de los empleados seleccionados | Array | EmEmpleados | []
+| rcsSelectedIds | Para almacenar los ids de los empleados seleccionados | Array | Integers | []
+| rcsList | Contiene la lista de los empleados que son RCs que se quieren mostrar en el modal de selección | Array | EmEmpleados | []
+| dialogRCsSelector | Para controlar si se muestra o no el modal de selección de RCs | Booleano | true/false | false
 ## Methods
 
 | Method Name | Description | Parameters |
@@ -55,9 +65,12 @@ tabla que si se rellenan permite filtrar por los datos de las columnas
 | saveRTsSelector | Cuando se confirma la selección en el modal de selección de RTs, se guardan los RTs en las 2 variables que hay en esta vista | Lista con los empleados seleccionados
 | saveEUSelector | Cuando se confirma la selección en el modal de selección de unidades de ejecución, se guardan las unidades seleccionadas en las 2 variables que hay en esta vista | Lista con las unidades seleccionadas
 | toggleFilterCheckbox | Se llama cuando se cambia el estado del checkbox de activos, vuelve a obtener los proyectos y los estados de proyecto | vacío
-
-
-
+| getClientes | Se llama al entrar en la ventana y al cambiar el valor del checkbox de "Ver activos". Obtiene los clientes de los proyectos que puedes ver para poder filtrar por ellos | vacío
+| getResponsablesTecnicos | Se llama al entrar en la ventana y al cambiar el valor del checkbox de "Ver activos". Obtiene los RTs de los proyectos que puedes ver para poder filtrar por ellos | vacío
+| getResponsablesComerciales | Se llama al entrar en la ventana y al cambiar el valor del checkbox de "Ver activos". Obtiene los RCs de los proyectos que puedes ver para poder filtrar por ellos | vacío
+| saveClienteSelector | Se llama cuando se pulsa el botón de guardar en el modal de seleccionar clientes. Recibe la selección realizada y guarda los cambios en las variables de correspondientes | Array de elementos seleccionados 
+| saveRTsSelector | Se llama cuando se pulsa el botón de guardar en el modal de seleccionar RTs. Recibe la selección realizada y guarda los cambios en las variables de correspondientes | Array de elementos seleccionados
+| saveRCsSelector | Se llama cuando se pulsa el botón de guardar en el modal de seleccionar RCs. Recibe la selección realizada y guarda los cambios en las variables de correspondientes | Array de elementos seleccionados
 
 ## Computed
 | Computed Name | Description | Parameters |
