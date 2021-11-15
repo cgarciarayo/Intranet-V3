@@ -17,9 +17,9 @@ import java.util.List;
 @Transactional
 public interface PeriodosVacacionesProyectoRepository extends JpaRepository<VcPeriodosVacacionesProyecto, Integer> {
 
-    @Query(value = "select vp.solicitudVacaciones from VcPeriodosVacacionesProyecto vp " +
-            "where vp.solicitudVacaciones.fechaInicio >= :fechaInicio and  vp.solicitudVacaciones.fechaFin <= :fechaFin " +
-            "and  vp.idProyecto in (:idsProyectos) and vp.solicitudVacaciones.idEstadoVacaciones in (:idsEstados)")
+    @Query(value = "select vp.periodoVacaciones from VcPeriodosVacacionesProyecto vp " +
+            "where vp.periodoVacaciones.fechaInicio >= :fechaInicio and  vp.periodoVacaciones.fechaFin <= :fechaFin " +
+            "and  vp.idProyecto in (:idsProyectos) and vp.idEstadoVacaciones in (:idsEstados)")
     List<VcPeriodosVacaciones> getVacationByProjectID(@Param("fechaInicio") Date fechaInicio,
                                                       @Param("fechaFin") Date fechaFin,
                                                       @Param("idsProyectos") List<Integer> idsProyectos,
@@ -28,8 +28,8 @@ public interface PeriodosVacacionesProyectoRepository extends JpaRepository<VcPe
     @Transactional
     @Modifying
     @Query(value = "UPDATE VcPeriodosVacacionesProyecto vc SET vc.idEstadoVacaciones = :idEstadoVacaciones " +
-            "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
-    void updateStateByIdVacationRequest(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            "WHERE vc.idPeriodoVacaciones = :idPeriodoVacaciones")
+    void updateStateByIdVacationRequest(@Param("idPeriodoVacaciones") Integer idPeriodoVacaciones,
                                         @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
     @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e " +
@@ -37,16 +37,16 @@ public interface PeriodosVacacionesProyectoRepository extends JpaRepository<VcPe
                 "SELECT p.idCiaRT FROM PrProyectos p " +
                 "WHERE p.idProyecto IN (" +
                     "SELECT vcp.idProyecto FROM VcPeriodosVacacionesProyecto vcp " +
-                    "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones " +
-                    "AND vcp.solicitudVacaciones.estadoVacaciones.idEstadoVacaciones = 10) " +
+                    "WHERE vcp.idPeriodoVacaciones = :idPeriodoVacaciones " +
+                    "AND vcp.estadoVacaciones.idEstadoVacaciones = 10) " +
                 "GROUP BY (p.idCiaRT))")
-    List<EmEmpleados> getPLsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+    List<EmEmpleados> getPLsByVacationId(@Param("idPeriodoVacaciones") Integer idPeriodoVacaciones);
 
     @Query("SELECT p FROM PrProyectos p " +
             "WHERE p.idProyecto IN (" +
                 "SELECT vcp.idProyecto FROM VcPeriodosVacacionesProyecto vcp " +
-                "WHERE vcp.idSolicitudVacaciones = :idSolicitudVacaciones )")
-    List<PrProyectos> getProjectsByVacationId(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+                "WHERE vcp.idPeriodoVacaciones = :idPeriodoVacaciones )")
+    List<PrProyectos> getProjectsByVacationId(@Param("idPeriodoVacaciones") Integer idPeriodoVacaciones);
 
     @Query( "SELECT vcp FROM VcPeriodosVacacionesProyecto AS vcp " +
             "WHERE vcp.idProyecto IN(" +
