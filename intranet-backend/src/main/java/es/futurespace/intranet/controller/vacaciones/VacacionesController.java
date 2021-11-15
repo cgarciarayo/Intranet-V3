@@ -1,11 +1,10 @@
 package es.futurespace.intranet.controller.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -26,7 +25,6 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 /**
@@ -141,8 +139,8 @@ public class VacacionesController {
             List<SolicitudesVacacionesDTO> result = new ArrayList<>();
             SolicitudesVacacionesDTO dto;
 
-            List<VcSolicitudesVacaciones> vacationRequestList = vacacionesService.getUserVacationRequests(userUidCia);
-            for(VcSolicitudesVacaciones vacationRequest : vacationRequestList){
+            List<VcPeriodosVacaciones> vacationRequestList = vacacionesService.getUserVacationRequests(userUidCia);
+            for(VcPeriodosVacaciones vacationRequest : vacationRequestList){
                 dto = new SolicitudesVacacionesDTO();
                 dto.setSolicitudVacaciones(vacationRequest);
                 dto.setValidadoresRestantes(vacacionesService.getPendingValidatorsOfVacationRequest(vacationRequest.getIdSolicitudVacaciones()));
@@ -182,7 +180,7 @@ public class VacacionesController {
      */
     @PostMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcSolicitudesVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados) {
+    public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados) {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -193,7 +191,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(diasSolicitados, userUidCia);
+            List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationRequests(diasSolicitados, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -230,7 +228,7 @@ public class VacacionesController {
      */
     @PutMapping(value = "/vacaciones/solicitud/{idSolicitudVacaciones}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<VcSolicitudesVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones){
+    public ResponseEntity<VcPeriodosVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -242,7 +240,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            VcSolicitudesVacaciones deletedVacationRequest = vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
+            VcPeriodosVacaciones deletedVacationRequest = vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + deletedVacationRequest.getIdSolicitudVacaciones()))
                     .headers(HeaderUtil.createEntityCreationAlert(
@@ -275,13 +273,13 @@ public class VacacionesController {
      * GET  /vacaciones/validacion
      * Devuelve las vacaciones a validar donde el empleado es RT
      * @return
-     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcSolicitudesVacaciones>,
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/vacaciones/validacionVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<PrProyectos,List<VcSolicitudesVacaciones>>>> getVacationValidationRT( ){
+    public ResponseEntity<List<Pair<PrProyectos,List<VcPeriodosVacaciones>>>> getVacationValidationRT( ){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -291,7 +289,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<PrProyectos,List<VcSolicitudesVacaciones>>> result = vacacionesService.getVacations2ValidateByRT(userUidCia);
+            List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> result = vacacionesService.getVacations2ValidateByRT(userUidCia);
 
 
             return ResponseEntity.ok()
@@ -320,13 +318,13 @@ public class VacacionesController {
      * GET  /vacaciones/validacionVacacionesPLManager
      * Devuelve las vacaciones a validar por el PL y el Manager
      * @return
-     *  - ResponseEntity con status 201 (Created) y body List<VcSolicitudesVacaciones>,
+     *  - ResponseEntity con status 201 (Created) y body List<VcPeriodosVacaciones>,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/vacaciones/validacionVacacionesPLManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudesVacacionesPendienteValidarPLManager( ){
+    public ResponseEntity<List<VcPeriodosVacaciones>> getSolicitudesVacacionesPendienteValidarPLManager( ){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -335,7 +333,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<VcSolicitudesVacaciones> result = vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager();
+            List<VcPeriodosVacaciones> result = vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager();
 
 
             return ResponseEntity.ok()
@@ -366,14 +364,14 @@ public class VacacionesController {
      * Devuelve las vacaciones segun el estado de la solicitud
      * @param idEstadoVacaciones id del estado actual de la solicitud
      * @return
-     *       *  - ResponseEntity con status 201 (Created) y body List<VcSolicitudesVacaciones>,
+     *       *  - ResponseEntity con status 201 (Created) y body List<VcPeriodosVacaciones>,
      *      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      *      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/vacaciones/idEstadoVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<List<VcSolicitudesVacaciones>> getSolicitudVacacionesByIdEstadoSolicitud(@RequestParam Integer idEstadoVacaciones){
+    public ResponseEntity<List<VcPeriodosVacaciones>> getSolicitudVacacionesByIdEstadoSolicitud(@RequestParam Integer idEstadoVacaciones){
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -381,7 +379,7 @@ public class VacacionesController {
         log.info(LOG_INFO + "vacation request with vacation status id:{}", userLoggedIn, RequestMethod.GET, idEstadoVacaciones);
 
         try{
-            List<VcSolicitudesVacaciones> solicitudesVacaciones = vacacionesService.findByIdEstadoVacaciones(idEstadoVacaciones);
+            List<VcPeriodosVacaciones> solicitudesVacaciones = vacacionesService.findByIdEstadoVacaciones(idEstadoVacaciones);
             return new ResponseEntity<>(solicitudesVacaciones, httpStatus);
 
         } catch (Exception e){

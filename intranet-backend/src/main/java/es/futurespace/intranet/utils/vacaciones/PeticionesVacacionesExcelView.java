@@ -1,5 +1,5 @@
 package es.futurespace.intranet.utils.vacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.*;
@@ -40,7 +40,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         Date fechaInicio =  (Date)mapa.get("fechaInicio");
         Date fechaFin = (Date) mapa.get("fechaFin");
 
-        List<VcSolicitudesVacaciones> listaPeticiones = (List<VcSolicitudesVacaciones>) mapa.get("valores");
+        List<VcPeriodosVacaciones> listaPeticiones = (List<VcPeriodosVacaciones>) mapa.get("valores");
 
         List<EmEmpleados> empleados= new ArrayList<>();
         if(mapa.containsKey("empleados")){
@@ -91,7 +91,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         arrayTotalColumnas = new float[totalDias + 7];
     }
 
-    private void setExcelRows(Sheet excelSheet, Date fechaInicio, Date fechaFin, List<VcSolicitudesVacaciones> peticiones, Workbook workbook, List<EmEmpleados> empleados) {
+    private void setExcelRows(Sheet excelSheet, Date fechaInicio, Date fechaFin, List<VcPeriodosVacaciones> peticiones, Workbook workbook, List<EmEmpleados> empleados) {
 
         ////// Esta lista se utiliza para evitar que se pisen los colores //////
         List<Long> idsRechazadoOCancelado = new ArrayList<>();
@@ -100,14 +100,14 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         idsRechazadoOCancelado.add(15L);
         idsRechazadoOCancelado.add(17L);
 
-        Map<EmEmpleados, List<VcSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
+        Map<EmEmpleados, List<VcPeriodosVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
         PrProyectos proyecto0 = proyectoRepo.getProyecto0();
 
         if (!peticiones.isEmpty()) {
             LocalDate fInicioLocalD = fechaInicio.toLocalDate();
             LocalDate fFinLocalD = fechaFin.toLocalDate();
 
-            for (VcSolicitudesVacaciones peti : peticiones) {
+            for (VcPeriodosVacaciones peti : peticiones) {
                 EmEmpleados idEmpleadoAux = peti.getEmpleado();
                 if(mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)){
                     mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
@@ -127,7 +127,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             int columna = 7;
             int fila = 0;
 
-            for (Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
+            for (Map.Entry<EmEmpleados, List<VcPeriodosVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
                 float sumaTotalFila = 0;
                 Row excelRow = excelSheet.createRow(fila + 1);
                 fila++;
@@ -151,7 +151,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                         excelRow.getCell(columna).setCellStyle(styleFinde);
                     }
 
-                    for (VcSolicitudesVacaciones p : empleado.getValue()) {
+                    for (VcPeriodosVacaciones p : empleado.getValue()) {
                         /* itero sobre las fechas de la peticion, ya que solo tiene f inicio y fin, y no del dia en si */
                         for (LocalDate diaVacac = p.getFechaInicio().toLocalDate(); diaVacac.isBefore(p.getFechaFin().toLocalDate().plusDays(1)); diaVacac = diaVacac.plusDays(1)) {
                             /* si es el mismo dia lo introduzco en el array */
