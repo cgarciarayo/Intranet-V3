@@ -81,7 +81,10 @@ export default {
       default: false
     },
     clientSelected: null,
-    singleSelect:true,
+    singleSelect:{
+      type: Boolean,
+      default: true,
+    }
 
   },
   data () {
