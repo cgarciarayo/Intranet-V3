@@ -24,6 +24,8 @@ import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
+import javax.persistence.EntityManager;
+import javax.persistence.EntityManagerFactory;
 
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
@@ -35,6 +37,7 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.MessagingException;
+import javax.persistence.Persistence;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -716,11 +719,11 @@ public class VacacionesServiceImpl implements VacacionesService {
             VcPeriodosVacaciones periodosVacaciones = new VcPeriodosVacaciones();
             VcSolicitudesVacaciones solicitudVacaciones = new VcSolicitudesVacaciones();
 
-
             periodosVacaciones.setFechaInicio(fechasList.get(0));
             periodosVacaciones.setFechaFin(fechasList.get(fechasList.size()-1));
             periodosVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
             periodosVacaciones.setIdCiaUsuarioAlta(userUidCia);
+            periodosVacaciones.setFechaAlta(new Date(System.currentTimeMillis()));
 
             solicitudVacaciones.setIdEstadoVacaciones(
                     calculateVacationPeriodState(periodosVacaciones.getFechaFin(), !proyectosEmpleadoList.isEmpty())
@@ -730,8 +733,14 @@ public class VacacionesServiceImpl implements VacacionesService {
             solicitudVacaciones.setIdCiaUsuarioAlta(userUidCia);
             solicitudVacaciones.setDiasPresenteConsumidos(diasPresenteEmpleado - contadoresPresentePasado.get().getKey());
             solicitudVacaciones.setDiasPasadoConsumidos(diasPasadoEmpleado - contadoresPresentePasado.get().getValue());
+            solicitudVacaciones.setFechaAlta(new Date(System.currentTimeMillis()));
 
-            solicitudesVacacionesRepository.save(solicitudVacaciones);
+            //Guardo la solicitud en base de datos para que se genere su ID y después lo recupero
+            VcSolicitudesVacaciones solicitudVacacionesAux = solicitudesVacacionesRepository.save(solicitudVacaciones);
+            solicitudesVacacionesRepository.flush();
+            int idSolicitud = solicitudVacacionesAux.getIdSolicitudVacaciones();
+
+            periodosVacaciones.setIdSolicitudVacaciones(idSolicitud);
 
             result.add(periodosVacaciones);
 
