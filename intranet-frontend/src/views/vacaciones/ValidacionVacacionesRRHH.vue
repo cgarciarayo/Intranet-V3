@@ -43,16 +43,16 @@
                 :footer-props="footerProps"
             >
 
-              <template v-slot:[`item.empleado.nombre`]="{item}">
-                {{ item.empleado.nombre}} {{ item.empleado.primerApellido}} {{ item.empleado.segundoApellido}}
+              <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
+                {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
               </template>
 
-              <template v-slot:[`item.fechaInicio`]="{item}">
-                {{ new Date(item.fechaInicio).toLocaleDateString()}}
+              <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
+                {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
                 -
-                {{ new Date(item.fechaFin).toLocaleDateString()}}
+                {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
               </template>
-              <template v-slot:[`item.estadoVacaciones.estado`]="{item}">
+              <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                 <v-tooltip top>
                   <template v-slot:activator="{ on, attrs }">
                     <v-chip class="ma-2"
@@ -60,10 +60,10 @@
                             v-bind="attrs"
                             v-on="on"
                     >
-                      {{item.estadoVacaciones.estado}}
+                      {{item.solicitudesVacaciones.estadoVacaciones.estado}}
                     </v-chip>
                   </template>
-                  <span>{{item.estadoVacaciones.descripcion}}</span>
+                  <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
                 </v-tooltip>
               </template>
 
@@ -137,16 +137,16 @@
                   :footer-props="footerProps"
               >
 
-                <template v-slot:[`item.empleado.nombre`]="{item}">
-                  {{ item.empleado.nombre}} {{ item.empleado.primerApellido}} {{ item.empleado.segundoApellido}}
+                <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
+                  {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
                 </template>
 
-                <template v-slot:[`item.fechaInicio`]="{item}">
-                  {{ new Date(item.fechaInicio).toLocaleDateString()}}
+                <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
+                  {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
                   -
-                  {{ new Date(item.fechaFin).toLocaleDateString()}}
+                  {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
                 </template>
-                <template v-slot:[`item.estadoVacaciones.estado`]="{item}">
+                <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-chip class="ma-2"
@@ -154,10 +154,10 @@
                               v-bind="attrs"
                               v-on="on"
                       >
-                        {{item.estadoVacaciones.estado}}
+                        {{item.solicitudesVacaciones.estadoVacaciones.estado}}
                       </v-chip>
                     </template>
-                    <span>{{item.estadoVacaciones.descripcion}}</span>
+                    <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
                   </v-tooltip>
                 </template>
                 <template v-slot:[`item.actions`]="{ item }">
@@ -230,16 +230,16 @@
                   :footer-props="footerProps"
               >
 
-                <template v-slot:[`item.empleado.nombre`]="{item}">
-                  {{ item.empleado.nombre}} {{ item.empleado.primerApellido}} {{ item.empleado.segundoApellido}}
+                <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
+                  {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
                 </template>
 
-                <template v-slot:[`item.fechaInicio`]="{item}">
-                  {{ new Date(item.fechaInicio).toLocaleDateString()}}
+                <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
+                  {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
                   -
-                  {{ new Date(item.fechaFin).toLocaleDateString()}}
+                  {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
                 </template>
-                <template v-slot:[`item.estadoVacaciones.estado`]="{item}">
+                <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-chip class="ma-2"
@@ -247,10 +247,10 @@
                               v-bind="attrs"
                               v-on="on"
                       >
-                        {{item.estadoVacaciones.estado}}
+                        {{item.solicitudesVacaciones.estadoVacaciones.estado}}
                       </v-chip>
                     </template>
-                    <span>{{item.estadoVacaciones.descripcion}}</span>
+                    <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
                   </v-tooltip>
                 </template>
                 <template v-slot:[`item.actions`]="{ item }">
@@ -304,16 +304,16 @@
                   :footer-props="footerProps"
               >
 
-                <template v-slot:[`item.empleado.nombre`]="{item}">
-                  {{ item.empleado.nombre}} {{ item.empleado.primerApellido}} {{ item.empleado.segundoApellido}}
+                <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
+                  {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
                 </template>
 
-                <template v-slot:[`item.fechaInicio`]="{item}">
-                  {{ new Date(item.fechaInicio).toLocaleDateString()}}
+                <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
+                  {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
                   -
-                  {{ new Date(item.fechaFin).toLocaleDateString()}}
+                  {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
                 </template>
-                <template v-slot:[`item.estadoVacaciones.estado`]="{item}">
+                <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-chip class="ma-2"
@@ -321,10 +321,10 @@
                               v-bind="attrs"
                               v-on="on"
                       >
-                        {{item.estadoVacaciones.estado}}
+                        {{item.solicitudesVacaciones.estadoVacaciones.estado}}
                       </v-chip>
                     </template>
-                    <span>{{item.estadoVacaciones.descripcion}}</span>
+                    <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
                   </v-tooltip>
                 </template>
                 <template v-slot:[`item.actions`]="{ item }">
@@ -388,10 +388,10 @@ export default {
       'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
     },
     headers: [
-      { text: this.$t('lCode'), value: 'empleado.idCiaEmpleado', align: 'left'},
-      { text: this.$t('lEmployeeCompleteName'), value: 'empleado.nombre'},
-      { text: this.$t('lPeriod'), value: 'fechaInicio'},
-      { text: this.$t('lState'), value: 'estadoVacaciones.estado', width: '30%', align: 'center' },
+      { text: this.$t('lCode'), value: 'solicitudesVacaciones.empleado.idCiaEmpleado', align: 'left'},
+      { text: this.$t('lEmployeeCompleteName'), value: 'solicitudesVacaciones.empleado.nombre'},
+      { text: this.$t('lPeriod'), value: 'periodosVacaciones.fechaInicio'},
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '30%', align: 'center' },
       { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' }
 
     ],
