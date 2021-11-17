@@ -76,4 +76,7 @@ public interface PeriodosVacacionesProyectoRepository extends JpaRepository<VcPe
                 "WHERE e.idCiaEmpleado = :idCiaEmpleado) " +
             "GROUP BY vcp.idProyecto ")
     List<Integer> getIdProject2ValidateByIdPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    //@Query()
+    //void updateStateByIdSolicitudVacacionesAndIdProject(Integer idSolicitudVacaciones, Integer idProyecto, Integer estado);
 }

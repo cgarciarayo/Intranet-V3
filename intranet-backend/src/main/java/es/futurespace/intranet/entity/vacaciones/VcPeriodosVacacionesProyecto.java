@@ -7,7 +7,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 @Entity
-@Table(name="VC_SOLICITUDES_VACACIONES_PROYECTO")
+@Table(name="VC_PERIODOS_VACACIONES_PROYECTO")
 public class VcPeriodosVacacionesProyecto implements Serializable {
 
     @Id
@@ -15,7 +15,7 @@ public class VcPeriodosVacacionesProyecto implements Serializable {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idPeriodoVacacionesProyecto;
 
-    @Column(name= "idPeriododVacaciones")
+    @Column(name= "idPeriodoVacaciones")
     private Integer idPeriodoVacaciones;
 
     @ManyToOne

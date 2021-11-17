@@ -845,6 +845,18 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
+    @Override
+    public VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado) {
+        // TODO asegurar que cuando se ejecuta este método, el usuario es RT
+        if(aceptado){
+            //periodosVacacionesProyectoRepository.updateStateByIdSolicitudVacacionesAndIdProject(idSolicitudVacaciones, idProyecto, 11); // 11=pendienteValidaciónManager
+        }
+        else{
+            //periodosVacacionesProyectoRepository.updateStateByIdSolicitudVacacionesAndIdProject(idSolicitudVacaciones, idProyecto, 13); // 13=rechazadaProjectLeader
+        }
+        return null;
+    }
+
     //////////////////////////////////////////////// Checks y Calculates \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
