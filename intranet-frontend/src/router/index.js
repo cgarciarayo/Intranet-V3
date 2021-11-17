@@ -39,6 +39,7 @@ import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
+import ConsultaVacacionesAdmin from "@/views/vacaciones/ConsultaVacacionesAdmin";
 
 Vue.use(VueRouter)
 
@@ -158,7 +159,7 @@ const routes = [
       {
         path: '/intranet/vacaciones/consulta/consultaVacacionesAdmin',
         name: 'consultaVacacionesAdmin',
-        component: PaginaEnDesarrollo,
+        component: ConsultaVacacionesAdmin,
         meta: { requiresAuth: true }
       },
       {
