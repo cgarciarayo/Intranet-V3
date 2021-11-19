@@ -6,7 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import javax.transaction.Transactional;
 import java.util.List;
 
 public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicitudesVacaciones, Integer> {
@@ -15,6 +14,13 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "WHERE(sv.idSolicitudVacaciones = :idSolicitudVacaciones)")
     VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones")Integer idSolicitudVacaciones);
 
-};
+    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
+            "WHERE(sv.idEstadoVacaciones = :idEstadoVacaciones)")
+    List<VcSolicitudesVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones")Integer idEstadoVacaciones);
+
+    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
+            "WHERE(sv.idCiaEmpleado = :idCiaEmpleado)")
+    VcSolicitudesVacaciones findByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
 
 
+}

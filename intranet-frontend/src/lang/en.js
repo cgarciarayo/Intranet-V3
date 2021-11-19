@@ -351,6 +351,7 @@ const messages = {
     tRegisterEmployee: 'Register Employee',
     tReject: 'Reject',
     tResponsible:"RESPONSIBLES",
+    tReview: "Review",
     tTimeRegistration: 'Time Registration',
     tSelectClient:'Select Client',
     tSelectEmployee:'Select Employee',

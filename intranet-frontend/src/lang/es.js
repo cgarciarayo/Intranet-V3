@@ -369,6 +369,7 @@ const messages = {
     tRegisterEmployee: 'Alta Empleado',
     tReject: 'Rechazar',
     tResponsible:"RESPONSABLES",
+    tReview: "Revisar",
     tTimeRegistration: 'Registro Horario',
     tSelectClient:'Seleccionar Cliente',
     tSelectEmployee:'Seleccionar Empleado',

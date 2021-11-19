@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.vacaciones;
 
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -14,6 +15,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
@@ -24,8 +26,6 @@ import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
-import javax.persistence.EntityManager;
-import javax.persistence.EntityManagerFactory;
 
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
@@ -76,6 +76,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final CalendarioService calendarioService;
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
     private final PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository;
+    private final SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final ProyectoRepository proyectoRepository;
 
@@ -84,6 +85,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
                                  PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository,
+                                 SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository) {
         this.mailSender = mailSender;
         this.env = env;
@@ -93,6 +95,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.calendarioService = calendarioService;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
         this.periodosVacacionesProyectoRepository = periodosVacacionesProyectoRepository;
+        this.solicitudesVacacionesProyectoRepository = solicitudesVacacionesProyectoRepository;
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
         this.proyectoRepository = proyectoRepository;
     }
@@ -774,11 +777,31 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return List<VcPeriodosVacaciones> lista de solicitudes de vacaciones pendientes de validar por PL y Manager
      */
     @Override
-    public  List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarPLManager(){
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
+    public  List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarPLManager(){
 
-            return periodosVacacionesRepository.getSolicitudesVacacionesPendienteValidarPLManager();
+        String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
+        List<ValidacionesVacacionesDTO> result = new ArrayList<>();
+
+        try {
+                List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.getSolicitudesVacacionesPendienteValidarPLManager();
+
+                for(VcPeriodosVacaciones per : periodosVacaciones){
+
+                    ValidacionesVacacionesDTO validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
+                    VcSolicitudesVacaciones solicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(per.getIdSolicitudVacaciones());
+                    validacionesVacacionesDTO.setSolicitudesVacaciones(solicitudesVacaciones);
+                    List<VcPeriodosVacaciones> periodosPorSolicitud = new ArrayList<>();
+
+                    if(solicitudesVacaciones.getIdSolicitudVacaciones().equals(per.getIdSolicitudVacaciones())){
+                       VcPeriodosVacaciones periodo =  periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudesVacaciones.getIdSolicitudVacaciones());
+                       periodosPorSolicitud.add(periodo);
+                       validacionesVacacionesDTO.setPeriodosVacaciones(periodosPorSolicitud);
+
+                    }
+                    result.add(validacionesVacacionesDTO);
+                }
+
+            return result;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -795,18 +818,47 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return List<VcPeriodosVacaciones> lista de solicitudes de vacaciones según el estado de la solicitud
      */
     @Override
-    public List<VcPeriodosVacaciones> findByIdEstadoVacaciones(Integer idEstadoVacaciones){
+    public List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        List<ValidacionesVacacionesDTO> result = new ArrayList<>();
         try {
+            List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdEstadoVacaciones(idEstadoVacaciones);
 
-            return periodosVacacionesRepository.findByIdEstadoVacaciones(idEstadoVacaciones);
+            for(VcPeriodosVacaciones per : periodosVacaciones){
+
+                ValidacionesVacacionesDTO validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
+                VcSolicitudesVacaciones solicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(per.getIdSolicitudVacaciones());
+                validacionesVacacionesDTO.setSolicitudesVacaciones(solicitudesVacaciones);
+                List<VcPeriodosVacaciones> periodosPorSolicitud = new ArrayList<>();
+
+                if(solicitudesVacaciones.getIdSolicitudVacaciones().equals(per.getIdSolicitudVacaciones())){
+                    VcPeriodosVacaciones periodo =  periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudesVacaciones.getIdSolicitudVacaciones());
+                    periodosPorSolicitud.add(periodo);
+                    validacionesVacacionesDTO.setPeriodosVacaciones(periodosPorSolicitud);
+
+                }
+                result.add(validacionesVacacionesDTO);
+            }
+            return result;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
-        }
+       }
 
+    }
+
+    @Override
+    public VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado) {
+        // TODO asegurar que cuando se ejecuta este método, el usuario es RT
+        if(aceptado){
+            //periodosVacacionesProyectoRepository.updateStateByIdSolicitudVacacionesAndIdProject(idSolicitudVacaciones, idProyecto, 11); // 11=pendienteValidaciónManager
+        }
+        else{
+            //periodosVacacionesProyectoRepository.updateStateByIdSolicitudVacacionesAndIdProject(idSolicitudVacaciones, idProyecto, 13); // 13=rechazadaProjectLeader
+        }
+        return null;
     }
 
     //////////////////////////////////////////////// Checks y Calculates \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

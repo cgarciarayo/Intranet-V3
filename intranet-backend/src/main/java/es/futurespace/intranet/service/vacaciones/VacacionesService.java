@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.vacaciones;
 
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import javafx.util.Pair;
 import org.springframework.lang.NonNull;
@@ -31,8 +33,9 @@ public interface VacacionesService {
     //Método que devuelve una lista con los empleados y sus solicitudes sin validar por el RT
     List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> getVacations2ValidateByRT(Integer userUidCia);
     //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager
-    List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarPLManager();
+    List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarPLManager();
     //Método que devuelve una lista de solicitudes de vacaciones según el estado de la solicitud
-    List<VcPeriodosVacaciones> findByIdEstadoVacaciones(Integer idEstadoVacaciones);
-
+    List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones);
+    //Método que cambia el estado de una petición de vacaciones
+    VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado);
 }
