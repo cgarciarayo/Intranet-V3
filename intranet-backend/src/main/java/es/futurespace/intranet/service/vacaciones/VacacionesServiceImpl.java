@@ -15,6 +15,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
@@ -75,6 +76,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final CalendarioService calendarioService;
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
     private final PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository;
+    private final SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final ProyectoRepository proyectoRepository;
 
@@ -83,6 +85,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
                                  PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository,
+                                 SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository) {
         this.mailSender = mailSender;
         this.env = env;
@@ -92,6 +95,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.calendarioService = calendarioService;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
         this.periodosVacacionesProyectoRepository = periodosVacacionesProyectoRepository;
+        this.solicitudesVacacionesProyectoRepository = solicitudesVacacionesProyectoRepository;
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
         this.proyectoRepository = proyectoRepository;
     }

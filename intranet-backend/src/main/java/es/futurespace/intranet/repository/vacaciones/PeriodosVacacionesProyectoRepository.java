@@ -13,6 +13,7 @@ import javax.transaction.Transactional;
 import java.sql.Date;
 import java.util.List;
 
+@Deprecated
 @Repository
 @Transactional
 public interface PeriodosVacacionesProyectoRepository extends JpaRepository<VcPeriodosVacacionesProyecto, Integer> {

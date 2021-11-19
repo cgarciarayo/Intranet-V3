@@ -6,6 +6,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Objects;
 
+@Deprecated
 @Entity
 @Table(name="VC_PERIODOS_VACACIONES_PROYECTO")
 public class VcPeriodosVacacionesProyecto implements Serializable {
