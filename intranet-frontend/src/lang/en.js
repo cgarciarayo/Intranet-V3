@@ -105,6 +105,8 @@ const messages = {
     lHolidayExpiration: 'limit date of holiday application',
     lHolidaysValidationAccept: 'Do you agree to validate the holiday period?',
     lHolidaysValidationReject: 'Do you agree to reject the holiday period?',
+    lOkAlertVacationValidate: 'An email will be sent notifying the employee of the validation',
+    lOkAlertVacationReject: 'An email will be sent notifying the rejection of the request to the employee',
     lHours: 'Hours',
     lPauseHours: 'Start Pause',
     lHoursPerWeek: 'Hours Per Week',
@@ -365,6 +367,8 @@ const messages = {
     tVideos: 'Vídeos',
     tWeeklyActivityReport: 'Weekly Activity Report',
     tVacationRequest: 'Vacation Request',
+    tOkAlertVacationValidate: 'Validated vacation period',
+    tOkAlertVacationReject: 'Rejected vacation period',
     // ====== TOOLTIPS ======
     ttCancelRequest: 'Cancel request',
     ttCopyBankAccountNumber: 'Copy Bank Account Number',

@@ -116,6 +116,8 @@ const messages = {
     lHolidayExpiration: 'fecha límite de solicitud vacaciones',
     lHolidaysValidationAccept: '¿Está de acuerdo en validar el periodo de vacaciones?',
     lHolidaysValidationReject: '¿Está de acuerdo en rechazar el periodo de vacaciones?',
+    lOkAlertVacationValidate: 'Se enviará un correo notificando la validación al empleado',
+    lOkAlertVacationReject: 'Se enviará un correo notificando el rechazo de la solicitud al empleado',
     lHours: 'Horas',
     lHoursPerWeek: 'Núm. Horas Semanales',
     lInconsistentVacationDays: 'Tienes inconsistencias en los dias de vacaciones, contacte con administracion antes de realizar cualquier operacion',
@@ -385,6 +387,8 @@ const messages = {
     tWeeklyActivityReport: 'Imputación Actividad Semanal',
     tWorkTeam: 'Equipo de Trabajo',
     tVacationRequest: 'Solicitud Vacaciones',
+    tOkAlertVacationValidate: 'Periodo de vacaciones validado',
+    tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
     // ====== TOOLTIPS ======
     ttCancelRequest: 'Cancelar solicitud',
     ttCopyBankAccountNumber: 'Copiar Núm. Cuenta Bancaria',
