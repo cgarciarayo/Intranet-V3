@@ -34,8 +34,14 @@ public interface VacacionesService {
     List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> getVacations2ValidateByRT(Integer userUidCia);
     //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager
     List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarPLManager();
+    //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por RRHH
+    List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarRRHH();
     //Método que devuelve una lista de solicitudes de vacaciones según el estado de la solicitud
     List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones);
     //Método que cambia el estado de una petición de vacaciones
     VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado);
+
+    ValidacionesVacacionesDTO updateValidationDTOByRRHH ( ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException;
+
+
 }
