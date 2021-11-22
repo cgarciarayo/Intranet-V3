@@ -17,8 +17,8 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep where ep.fechaBaja is NULL ")
     List<CtEstadosProyecto> getAllNotFbaja();
 
-    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto =: idEstadoProyecto")
-    CtEstadosProyecto getEstadoProyectoById(@Param("idEstadosPryecto") Integer idEstadoProyecto);
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto = :idEstadoProyecto")
+    CtEstadosProyecto getEstadoProyectoById(@Param("idEstadoProyecto") Integer idEstadoProyecto);
 
     @Modifying
     @Transactional

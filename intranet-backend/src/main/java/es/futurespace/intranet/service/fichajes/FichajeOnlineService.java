@@ -31,9 +31,9 @@ public interface FichajeOnlineService {
 
     ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response);
 
-    List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException;
+    List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(java.sql.Date fechaInicio, java.sql.Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException;
 
-    ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, HttpServletResponse response, String userLogged);
+    ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged);
 
     List<AcFichajesErroneos> getAllFichajesErroneosByFechas(Date fechaInicio, Date fechaFin, String userLogin) throws IntranetException;
 

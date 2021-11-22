@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
+import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -272,6 +273,17 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           " (SELECT DISTINCT p.idUnidadEjecucion FROM PrProyectos p WHERE p.idProyecto = :idProyecto))" )
   List<EmEmpleados> getPMProyecto (@Param("idProyecto") Integer idProyecto);
 
+  /**
+   * Esta query busca aquellos empleados activos que ocupen un puésto dentro de la lista
+   * (5,6,8,9,12,13,14,15,16,17,20,21) o que tengan el rol de validador (9).
+   * @return una lista con los empleados, que según los criterios actuales, pueden ser validadores de un proyecto
+   */
+  @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM " +
+          "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
+          "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado))and (e.fechaBajaCia is NULL or e.fechaBajaCia " +
+          ">= current_date) ORDER BY e.idCiaEmpleado ")
+  List<EmEmpleados> findEmpleadosCanBeValidators();
+
   ///////////////////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   @Query(value = "SELECT e FROM EmEmpleados e WHERE e.tarjeta = :tarjeta AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >=current_date)")
   List<EmEmpleados> findEmpleadoByTarjeta(@Param("tarjeta") String tarjeta);
@@ -280,4 +292,77 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e FROM EmEmpleados e WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE AND e.tarjeta IS NOT NULL)")
   List<EmEmpleados> getAllActiveEmployeesWithCard();
 
+  //////////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
+
+  //Devuelve una lista con todos los responsables técnicos de los proyectos que hay activos
+  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p WHERE " +
+          "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
+  List<EmEmpleados> getAllRtsFromActiveProjects();
+
+  //Devuelve una lista con todos los responsables técnicos de todos los proyectos
+  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p)")
+  List<EmEmpleados> getAllRtsFromAllProjects();
+
+  //Devuelve una lista con todos los responsables comerciales de los proyectos que hay activos
+  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p WHERE " +
+          "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
+  List<EmEmpleados> getAllRcsFromActiveProjects();
+
+  //Devuelve una lista con todos los responsables comerciales de todos los proyectos
+  @Query("SELECT e FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p)")
+  List<EmEmpleados> getAllRcsFromAllProjects();
+
+  /**
+   * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
+   * RTs de esos proyectos
+   * @param idCiaEmpleado el código del empleado en cuestión
+   * @return una lista de RTs
+   */
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
+          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+          "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
+          "AND (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+  List<EmEmpleados> getAllRtsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  /**
+   * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+   * obtiene los RTs de esos proyectos
+   * @param idCiaEmpleado el código del empleado en cuestión
+   * @return una lista de RTs
+   */
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p " +
+          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+          "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+  List<EmEmpleados> getAllRtsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  /**
+   * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
+   * RCs de esos proyectos
+   * @param idCiaEmpleado el código del empleado en cuestión
+   * @return una lista de RCs
+   */
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
+          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+          "WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)" +
+          "AND (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+  List<EmEmpleados> getAllRcsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  /**
+   * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+   * obtiene los RCs de esos proyectos
+   * @param idCiaEmpleado el código del empleado en cuestión
+   * @return una lista de RCs
+   */
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p " +
+          "INNER JOIN ClClientes as cl on p.idCliente=cl.idCliente " +
+          "INNER JOIN CtUnidadesEjecucion as ue on p.idUnidadEjecucion=ue.idUnidadEjecucion " +
+          "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
+          " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+  List<EmEmpleados> getAllRcsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

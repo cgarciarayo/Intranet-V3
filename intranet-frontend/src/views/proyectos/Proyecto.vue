@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 ml-5">
-      <h1>{{ this.pageTitle }} - {{ editedItem.id }}</h1>
+      <h1>{{ this.$route.params.id? this.pageTitle + " " + proyectoDTO.proyecto.idProyecto: "Nuevo Proyecto"}}</h1>
     </div>
     <template>
       <v-card>
@@ -20,58 +20,91 @@
         </template>
 
         <v-tabs-items v-model="tabs">
-          <!--          Pestaña de Datos del Proyecto-->
+         <v-form ref="form" >
+          <!--Pestaña de Datos del Proyecto-->
           <v-tab-item>
+
             <v-card flat>
               <v-card-text>
                 <v-container>
                   <v-row>
-                    <!--id Proyecto-->
-                    <v-col
-                        cols="12"
-                        md="2"
-                    >
-                      <v-text-field
-                          v-model="element.proyecto.idProyecto"
-                          :rules="[rules.required, rules.noNegativeValue]"
-                          :label="$t('lCode')"
-                          type="number"
-                          append-icon="mdi-numeric"
-                          readonly
-                          min="0"
-                      ></v-text-field>
-                    </v-col>
                     <!--nombre-->
                     <v-col
                         cols="12"
-                        md="4"
+                        md="5"
+                        v-if="this.$route.params.id === undefined"
                     >
+
                       <v-text-field
-                          v-model="element.proyecto.nombre"
-                          :rules="[rules.required,rules.notEmptyText]"
+                          v-model="proyectoDTO.proyecto.nombre"
+                          :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
                           :label="$t('lName')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
+                          :disabled="this.$route.params.id !== undefined"
+                      ></v-text-field>
+                    </v-col>
+
+                    <v-col
+                        cols="12"
+                        md="4"
+                        v-else
+                    >
+                      <v-text-field
+                          v-model="proyectoDTO.proyecto.nombre"
+                          :rules="[rules.val.required,rules.notEmptyText, rules.maxLength125]"
+                          :label="$t('lName')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-account-outline"
+                          :disabled="this.$route.params.id !== undefined"
                       ></v-text-field>
                     </v-col>
                     <!--cliente-->
                     <v-col
                         cols="12"
-                        md="3"
+                        md="5"
+                        v-if="this.$route.params.id === undefined"
                     >
                       <v-text-field
-                          :value="element.proyecto.cliente.nombre"
+                          :value="proyectoDTO.proyecto.cliente.nombre"
+                          :rules="[rules.val.required]"
                           :label="$t('lClient')"
+                          :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-magnify"
-                          @click="clientDialog=true"
-                          :rules="[rules.required]"
+                          @click="dialogListaClientes=true"
                           readonly
                       >
                       </v-text-field>
-                      <cliente-selector
-                          :dialog-lista-clientes.sync="clientDialog"
-                          :client-selected.sync="cliente"
-                          @cancel="clientDialog = false"
+                      <clientsSelector
+                          :dialogListaClientes.sync="dialogListaClientes"
+                          :clientSelected.sync="cliente"
+                          :singleSelection="true"
+                          @cancel="dialogListaClientes = false"
+                          @save="saveClienteSelector"
+                          class="elevation-2"
+                      />
+                    </v-col>
+
+                    <v-col
+                        cols="12"
+                        md="3"
+                        v-else
+                    >
+                      <v-text-field
+                          :value="proyectoDTO.proyecto.cliente.nombre"
+                          :rules="[rules.val.required]"
+                          :label="$t('lClient')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-magnify"
+                          @click="dialogListaClientes=true"
+                          readonly
+                      >
+                      </v-text-field>
+                      <clientsSelector
+                          :dialogListaClientes.sync="dialogListaClientes"
+                          :clientSelected.sync="cliente"
+                          :singleSelection="true"
+                          @cancel="dialogListaClientes = false"
                           @save="saveClienteSelector"
                           class="elevation-2"
                       />
@@ -80,69 +113,75 @@
                     <v-col
                         cols="12"
                         md="3"
+                        v-show="disableEstadoProyecto"
                     >
                       <v-autocomplete
-                          v-model="element.proyecto.estadoProyecto"
+                          v-model="proyectoDTO.proyecto.idEstadoProyecto"
                           :items="estadosProyecto"
                           :item-text="item => item.nombre"
                           item-value="idEstadoProyecto"
                           append-icon="mdi-history"
                           :label="$t('lState')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
+
+                      >
+                      </v-autocomplete>
+                    </v-col>
+                    <!--Lugar-->
+                    <v-col
+                        cols="12"
+                        md="2"
+                    >
+                      <v-autocomplete
+                          v-model="proyectoDTO.proyecto.lugar"
+                          :items="lugar"
+                          append-icon="mdi-map"
+                          :label="$t('lPlace')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
                   </v-row>
                   <v-row>
-                    <!--Lugar-->
-                    <v-col cols="auto">
-                      <v-autocomplete
-                          v-model="element.proyecto.lugar"
-                          :items="lugar"
-                          append-icon="mdi-map"
-                          :label="$t('lPlace')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
-                      >
-                      </v-autocomplete>
-                    </v-col>
+
                     <!--tipo proyecto-->
                     <v-col>
                       <v-autocomplete
-                          v-model="element.proyecto.tipoProyecto"
+                          v-model="proyectoDTO.proyecto.idTipoProyecto"
                           :items="tiposProyecto"
                           :item-text="item => item.nombre"
                           item-value="idTipoProyecto"
                           :label="$t('lProyectType')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
                     <!--tipo desarrollo-->
                     <v-col>
                       <v-autocomplete
-                          v-model="element.proyecto.tiposDesarrollo"
+                          v-model="proyectoDTO.proyecto.idTipoDesarrollo"
                           :items="tiposDesarrollo"
                           :item-text="item=> item.nombre"
                           item-value="idTipoDesarrollo"
                           :label="$t('DevelopmentType')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
                     <!--unidad de ejecuciçon-->
                     <v-col>
                       <v-autocomplete
-                          v-model="element.proyecto.unidadEjecucion"
+                          v-model="proyectoDTO.proyecto.idUnidadEjecucion"
                           :items="unidadesEjecucion"
                           :item-text="item => item.nombre"
                           item-value="idUnidadEjecucion"
                           :label="$t('lEU')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
@@ -154,12 +193,23 @@
                         md="3"
                     >
                       <v-text-field
-                          v-model="element.proyecto.idProyectoPadre"
-                          :rules="[rules.required,rules.notEmptyText]"
+                          :value="proyectoDTO.proyecto.idProyectoPadre"
                           :label="$t('lDadProyect')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
+                          @click="dialogProyectoSelector = true"
+                          readonly
                       ></v-text-field>
+                      <proyecto-selector
+                          :dialog-proyecto-selector.sync="dialogProyectoSelector"
+                          :proyecto-selected.sync="selectedProyecto"
+                          @cancel="dialogProyectoSelector=false"
+                          @save="saveProyectoSelector"
+                          class="elevation-2"
+                          :singleSelection="true"
+
+                      />
+
                     </v-col>
                     <!--fecha inicio-->
                     <v-col
@@ -177,10 +227,12 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
-                              v-model="element.proyecto.fechaInicio"
+                              v-model="proyectoDTO.proyecto.fechaInicio"
                               :label="$t('lInitialDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :rules="[rules.val.required]"
                               readonly
                               v-bind="attrs"
                               v-on="on"
@@ -188,26 +240,13 @@
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="element.fechaInicio"
+                              v-model="proyectoDTO.proyecto.fechaInicio"
                               class="mt-4"
-                              locale='es'
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="fechaInicioDialog = false"
-                            >
-                              Cancel
-                            </v-btn>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="$refs.fechaInicio.save(element.fechaInicio)"
-                            >
-                              OK
-                            </v-btn>
-                          </v-date-picker>
+                              :min="empleadoAdmin === null? now:''"
+                              :max ="proyectoDTO.proyecto.fechaFin"
+                              locale="es-ES"
+                              @input="fechaInicioDialog = false"
+                          ></v-date-picker>
                         </v-row>
                       </v-menu>
                     </v-col>
@@ -224,37 +263,26 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
-                              v-model="element.proyecto.fechaFin"
+                              v-model="proyectoDTO.proyecto.fechaFin"
                               :label="$t('lEndDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
+                              :placeholder="$t('lRequiredPlaceholder')"
                               readonly
+                              :rules="[rules.val.required]"
                               v-bind="attrs"
                               v-on="on"
+
                           ></v-text-field>
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="element.fechaFin"
+                              v-model="proyectoDTO.proyecto.fechaFin"
                               class="mt-4"
-                              locale='es'
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="fechaFinDialog = false"
-                            >
-                              Cancel
-                            </v-btn>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="$refs.fechaFin.save(element.fechaFin)"
-                            >
-                              OK
-                            </v-btn>
-                          </v-date-picker>
+                              locale="es-ES"
+                              :min="proyectoDTO.proyecto.fechaInicio === null? now:proyectoDTO.proyecto.fechaInicio"
+                              @input="fechaFinDialog = false"
+                          ></v-date-picker>
                         </v-row>
                       </v-menu>
                     </v-col>
@@ -271,78 +299,59 @@
                       >
                         <template v-slot:activator="{ on, attrs }">
                           <v-text-field
-                              v-model="element.proyecto.fechaGarantia"
+                              v-model="proyectoDTO.proyecto.fechaGarantia"
                               :label="$t('lWarrantyDate')"
                               persistent-hint
                               prepend-icon="mdi-calendar"
                               readonly
                               v-bind="attrs"
                               v-on="on"
+                              :rules="proyectoDTO.proyecto.idEstadoProyecto === 351 ?  [rules.val.required]:[]"
                           ></v-text-field>
                         </template>
                         <v-row justify="center">
                           <v-date-picker
-                              v-model="element.fechaCaducidad"
-                              locale='es'
+                              v-model="proyectoDTO.proyecto.fechaGarantia"
+                              locale="es-ES"
                               class="mt-4"
-                          >
-                            <v-spacer></v-spacer>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="fechaGarantiaDialog = false"
-                            >
-                              Cancel
-                            </v-btn>
-                            <v-btn
-                                text
-                                color="primary"
-                                @click="$refs.fechaGarantia.save(element.fechaCaducidad)"
-                            >
-                              OK
-                            </v-btn>
-                          </v-date-picker>
+                              :min="proyectoDTO.proyecto.fechaFin"
+                              @input="fechaGarantiaDialog = false"
+                          ></v-date-picker>
                         </v-row>
                       </v-menu>
                     </v-col>
                   </v-row>
                   <v-row>
                     <!--documentación-->
-                    <v-col cols="12" md="5">
+                    <v-col cols="12" md="3">
                       <v-autocomplete
-                          v-model="element.proyecto.tipoGestorDocumental"
-                          :items="element.tiposGestorDocumental"
+                          v-model="proyectoDTO.proyecto.tipoGestorDocumental.descripcion"
+                          :items="tiposGestionDocumental"
                           :item-text="item => item.descripcion"
-                          item-value="id"
+                          item-value="idTipoGestorDocumental"
                           :label="$t('lProyectDocumentation')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                       >
                       </v-autocomplete>
                     </v-col>
-                  </v-row>
-                  <v-row>
                     <!--observaciones-->
-                    <v-col>
+                    <v-col
+                        cols="12"
+                        md="9"
+                    >
                       <v-textarea
-                          v-model="element.proyecto.observaciones"
+                          v-model="proyectoDTO.proyecto.observaciones"
                           :label="$t('lDescription')"
-                          :counter="600"
+                          :counter="300"
+                          :rules="[rules.maxLength300]"
                           rows="1"
                       ></v-textarea>
                     </v-col>
                   </v-row>
+
                 </v-container>
-                <!--                <v-card-actions>-->
-                <!--                  <v-btn color="secondary">-->
-                <!--                    {{ $t('bCancel') }}-->
-                <!--                  </v-btn>-->
-                <!--                  <v-spacer></v-spacer>-->
-                <!--                  <v-spacer></v-spacer>-->
-                <!--                  <v-btn color="primary">-->
-                <!--                    {{ $t('bSave') }}-->
-                <!--                  </v-btn>-->
-                <!--                </v-card-actions>-->
+
               </v-card-text>
             </v-card>
           </v-tab-item>
@@ -358,13 +367,15 @@
                         md="6"
                     >
                       <v-autocomplete
-                          v-model="element.proyecto.responsableComercial"
+                          v-model="proyectoDTO.proyecto.idCiaRC"
                           :items="responsablesComerciales"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
                           item-value="idCiaEmpleado"
+                          clearable
                           :label="$t('lRoleFilter2')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
+
                       >
                       </v-autocomplete>
                     </v-col>
@@ -374,13 +385,14 @@
                         md="6"
                     >
                       <v-autocomplete
-                          v-model="element.proyecto.responsableTecnico"
+                          v-model="proyectoDTO.proyecto.idCiaRT"
                           :items="responsablesTecnicos"
                           :item-text="item => item.idCiaEmpleado+' - '+item.nombre+' '+item.primerApellido+' '+item.segundoApellido"
-                          return-object
+                          item-value="idCiaEmpleado"
+                          clearable
                           :label="$t('lRoleFilter1')"
                           :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.required]"
+                          :rules="[rules.val.required]"
                           @change="selectRT"
                       >
                       </v-autocomplete>
@@ -390,7 +402,6 @@
                   <!--Validadores-->
                   <v-row>
                     <h2>{{ $t('tValidators') }}</h2>
-                    <v-spacer></v-spacer>
                     <v-spacer></v-spacer>
                     <v-btn
                         right
@@ -402,13 +413,14 @@
                   </v-row>
                   <!--Tabla Validadores-->
                   <v-row>
-                    <v-col cols="12" md="12">
                       <v-data-table
                           :headers="validatorsHeaders"
-                          :items="validators"
+                          :items="this.proyectoDTO.validadores"
                           :footer-props="footerProps"
                           sort-by="idCiaEmpleado"
                           class="elevation-1"
+                          :no-data-text="$t('tNoValidatorsAssigned')"
+                          style="width: 100%; margin-top: 15px"
                       >
                         <template v-slot:[`item.actions`]="{ item }">
                           <v-tooltip top>
@@ -464,7 +476,7 @@
                                 <v-spacer></v-spacer>
                                 <v-btn
                                     color="secondary"
-                                    @click="cancelValidatros"
+                                    @click="cancelValidators"
                                 >
                                   {{ $t('bCancel') }}
                                 </v-btn>
@@ -480,20 +492,9 @@
                           </v-dialog>
                         </template>
                       </v-data-table>
-                    </v-col>
                   </v-row>
                 </v-container>
               </v-card-text>
-              <!--              <v-card-actions>-->
-              <!--                <v-btn color="secondary">-->
-              <!--                  {{ $t('bCancel') }}-->
-              <!--                </v-btn>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-btn color="primary">-->
-              <!--                  {{ $t('bSave') }}-->
-              <!--                </v-btn>-->
-              <!--              </v-card-actions>-->
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Equipo de Trabajo-->
@@ -528,6 +529,7 @@
                                   color="error"
                                   v-bind="attrs"
                                   v-on="on"
+                                  :disabled="item.idCiaEmpleado === proyectoDTO.proyecto.idCiaRT"
                                   @click="deleteWorkTeam(item)">
                                 mdi-delete
                               </v-icon>
@@ -592,23 +594,13 @@
                   </v-row>
                 </v-container>
               </v-card-text>
-              <!--              <v-card-actions>-->
-              <!--                <v-btn color="secondary">-->
-              <!--                  {{ $t('bCancel') }}-->
-              <!--                </v-btn>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-btn color="primary">-->
-              <!--                  {{ $t('bSave') }}-->
-              <!--                </v-btn>-->
-              <!--              </v-card-actions>-->
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Rentabilidad-->
           <v-tab-item>
             <rentabilidad
                 :tab-item-rentabilidad="true"
-                :estado-proyecto="element"
+                :estado-proyecto="proyectoDTO"
             />
           </v-tab-item>
           <!--          Pestaña de Documentación-->
@@ -751,7 +743,7 @@
                                   </v-btn>
                                   <v-spacer></v-spacer>
                                   <v-spacer></v-spacer>
-                                  <v-btn color="primary" @click="saveOffer(validatorsSelected)">
+                                  <v-btn color="primary" @click="saveOffer()">
                                     {{ $t('bSave') }}
                                   </v-btn>
                                 </v-card-actions>
@@ -825,20 +817,14 @@
                   </v-row>
                 </v-container>
               </v-card-text>
-              <!--              <v-card-actions>-->
-              <!--                <v-btn color="secondary">-->
-              <!--                  {{ $t('bCancel') }}-->
-              <!--                </v-btn>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-spacer></v-spacer>-->
-              <!--                <v-btn color="primary">-->
-              <!--                  {{ $t('bSave') }}-->
-              <!--                </v-btn>-->
-              <!--              </v-card-actions>-->
             </v-card>
           </v-tab-item>
+          </v-form>
         </v-tabs-items>
         <v-card-actions>
+
+          <v-col cols="5" md="2">
+          </v-col>
           <v-btn
               color="secondary"
               @click="cancel"
@@ -849,10 +835,12 @@
           <v-spacer></v-spacer>
           <v-btn
               color="primary"
-              @click="save"
+              @click="saveCreateProyect"
           >
             {{ $t('bSave') }}
           </v-btn>
+          <v-col cols="5" md="2">
+          </v-col>
         </v-card-actions>
       </v-card>
     </template>
@@ -860,19 +848,20 @@
 </template>
 
 <script>
-import {ProyectoService} from '@/services/proyectos/proyecto.service'
+import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {tiposProyectosService} from "@/services/mantenimiento/tipoProyectos.service";
 import {tipoDesarrolloService} from "@/services/mantenimiento/tiposDesarrollo.service";
 import {rolesService} from "@/services/mantenimiento/roles.service";
 import {estadosOfertaService} from "@/services/mantenimiento/estadosOferta.service";
-import clienteSelector from "@/components/ClientsSelector"
 import rentabilidad from "@/components/Proyectos/Rentabilidad";
 import EmpleadoSelector from "@/components/EmpleadoSelector";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import ClientsSelector from "@/components/ClientsSelector";
+import proyectoSelector from "@/components/ProyectoSelector";
 
 const originView = 'Proyecto'
 export default {
@@ -880,11 +869,14 @@ export default {
   components: {
     EmpleadoSelector,
     rentabilidad,
-    clienteSelector,
+    ClientsSelector,
+    proyectoSelector,
   },
   data() {
     return {
       tabs: null,
+      now: null,
+      empleadoAdmin: null,
       tabItems: [
         this.$t('tProyectData'),
         this.$t('tResponsible'),
@@ -892,19 +884,56 @@ export default {
         this.$t('tProyectCostEffectiveness'),
         this.$t('tProyectDocumentation'),
       ],
-      rules: validations,
-      idProyectoEditable: false,
-      element: [],
+      rules:{
+        val: validations,
+        maxLength125: value => {
+          return (!value || (value) && (value.trim().length <= 125)) || this.$t('lMaxLengthDefault')
+        },
+
+        maxLength300: value => {
+          return (!value || (value) && (value.trim().length <= 300)) || this.$t('lMaxLengthDefault')
+        },
+      } ,
+
+      proyectoDTO: {
+        equiposTrabajo: [],
+        ofertas: null,
+        pedidos: null,
+        validadores: [],
+        proyecto: {
+          idProyecto: null,
+          nombre: null,
+          fechaInicio: null,
+          fechaFin: null,
+          lugar: null,
+          idProyectoPadre: 0,
+          idTipoGestorDocumental: null,
+          fechaGarantia: null,
+          tipoGestorDocumental:{
+            id: null,
+            descripcion : null
+             },
+          observaciones: null,
+          cliente: {
+            nombre: null,
+          },
+          idCiaRC: null,
+          idCiaRT: null,
+        },
+
+      },
 
       //Variables de DATOS DEL PROYECTO
-      nameEditable: false,
-      clientDialog: false,
-      // clientes: [],
+      dialogListaClientes: false,
+      disableEstadoProyecto: true,
+      dialogProyectoSelector: false,
+      selectedProyecto: null,
       cliente: [],
       estadosProyecto: [],
       lugar: ['Oficina', 'Cliente'],
       tiposDesarrollo: [],
       tiposProyecto: [],
+      tiposGestionDocumental: ['Drive','Otro' ],
       unidadesEjecucion: [],
       fechaFinDialog: false,
       fechaInicioDialog: false,
@@ -916,8 +945,8 @@ export default {
       validatorDialog: false,
       allValidators: [],
       validatorsSelected: [],
-      validators: [],
       validatorSearch: '',
+      lastRTidCiaBeforeChange: null,
 
       //Variables de EQUIPO DE TRABAJO
       workTeamDialog: false,
@@ -936,13 +965,6 @@ export default {
       selectedIds: [],
       selectedEmpleados: [],
       dialogEmpleadoSelector: false,
-
-      editedItem: {
-        idProyecto: -1
-      },
-      defaultProject: {
-        idProyecto: -1
-      },
 
       //Headers de las tablas
       offersHeader: [
@@ -971,9 +993,6 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '10%'},
-        // {text: this.$t('lDedicationPercentage'), value: 'porcentajeDedicacion', align: 'left', sortable: false, width: '15%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       workTeamHeaders: [
@@ -981,9 +1000,6 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%'},
-        // {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '10%'},
-        // {text: this.$t('lDedicationPercentage'), value: 'dedicacion', align: 'left', sortable: false, width: '15%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       OrdersHeaders: [
@@ -998,37 +1014,47 @@ export default {
     }
   },
   methods: {
-    saveClienteSelector(clientes) {
-      this.cliente.splice(0, 1)
-      this.cliente.push(clientes)
-      this.element.proyecto.cliente = clientes
-      this.clientDialog = false
+    saveClienteSelector(cliente) {
+      this.dialogListaClientes = false
+      cliente != null ?
+          this.proyectoDTO.proyecto.cliente = cliente :
+          this.proyectoDTO.proyecto.cliente = null
+
+    this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
     },
     saveEmpleadoSelector(empleados) {
       debugger
       this.offerSelected = []
       this.selectedEmpleados = empleados
       this.offerSelected.idResponsableComercial = empleados
-      // for(let emp of empleados) {
-      // this.selectedIds.push(empleados.idCiaEmpleado)
-      // }
       this.dialogEmpleadoSelector = false
     },
 
+    saveProyectoSelector(ProyectoPadre){
+      this.dialogProyectoSelector = false
+      ProyectoPadre != null ?
+          this.selectProyectoPadre = ProyectoPadre :
+          this.selectProyectoPadre = null
+
+      this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].idProyecto
+    },
+
     getProjectInfo() {
-      this.element = []
-      ProyectoService.retrieveProjectInfo(this.$route.params.id)
+      this.proyectoDTO = []
+      proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-            this.element = response.data
-            this.cliente.push(this.element.proyecto.cliente)
-            this.workTeam = this.element.equipo
-            this.offers = this.element.numOfertas
-            debugger
-            console.log(this.element)
+            this.proyectoDTO = response.data
+            this.workTeam = this.proyectoDTO.equiposTrabajo
+            this.workTeamSelected = this.workTeam
+            this.offers = this.proyectoDTO.numOfertas
+            this.validatorsSelected = this.proyectoDTO.validadores
+            this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
+
           })
           .catch((error) => {
             console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
@@ -1039,8 +1065,8 @@ export default {
             this.estadosProyecto = response.data
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     getEU() {
@@ -1051,41 +1077,34 @@ export default {
             this.unidadesEjecucion = response.data
           })
           .catch((error) => {
-            console.log(error)
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    getResponsableComercial() {
+    getAllResponsablesComerciales() {
       let idRolResponsableComercial = 7
       empleadosService.getEmployeesByIdRol(idRolResponsableComercial)
           .then((response) => {
             this.responsablesComerciales = response.data
           })
           .catch((error) => {
-            console.log(error)
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
-    getResponsableTecnico() {
+    getAllResponsablesTecnicos() {
       let idRolResponsableTecnico = 5
       empleadosService.getEmployeesByIdRol(idRolResponsableTecnico)
           .then((response) => {
             this.responsablesTecnicos = response.data
           })
           .catch((error) => {
-            console.log(error)
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    // retrieveClientes() {
-    //   this.clientes = []
-    //   clientesService.getAllClientes()
-    //       .then((response) => {
-    //         this.clientes = response.data
-    //       })
-    //       .catch((error) => {
-    //         console.log(error)
-    //         this.showErrorMessage()
-    //       })
-    // },
+
     getProjectTypes() {
       this.tiposProyecto = []
       let filterActive = true;
@@ -1094,8 +1113,8 @@ export default {
             this.tiposProyecto = response.data
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     getAllTiposDesarrollo() {
@@ -1105,19 +1124,26 @@ export default {
             this.tiposDesarrollo = response.data
           })
           .catch((error) => {
-            console.log(error)
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+
     getAllValidators() {
       this.allValidators = []
-      rolesService.retrieveRolesExcept(8)
-          .then((response) => {
-            this.allValidators = response.data
-          })
-          .catch((error) => {
-            this.showErrorMessage()
-          })
+      proyectoService.getEmpleadosCanBeValidators().then((response) => {
+        this.allValidators = response.data
+
+        let indexRT = this.allValidators.findIndex(empleado => empleado.idCiaEmpleado ===
+            this.proyectoDTO.proyecto.idCiaRT)
+        if (indexRT!==-1){
+          this.allValidators.splice(indexRT,1)
+        }
+
+      }).catch((error) => {
+        gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
     },
 
     getOffers() {
@@ -1126,41 +1152,60 @@ export default {
           .then((response) => {
             this.allOffers = response.data
             // var currentDate = new Date().getTime()
-            // if(this.element.fechaFin < currentDate) {
+            // if(this.proyectoDTO.fechaFin < currentDate) {
             this.allOffers.splice(1, 1)
             this.allOffers.splice(2, 3)
             // }
           })
-          .catch(() => {
-            this.showErrorMessage()
+          .catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
 
-    showErrorMessage() {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
+    selectRT() {
+      let indexRT = this.proyectoDTO.validadores.findIndex(empleado =>
+          empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+      if (indexRT!==-1){
+        this.proyectoDTO.validadores.splice(indexRT,1)
+      }
+      if (this.lastRTidCiaBeforeChange!==null && this.proyectoDTO.equiposTrabajo!==null){
+        indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
+            empleado.idCiaEmpleado === this.lastRTidCiaBeforeChange)
+        if (indexRT!==-1){
+          this.proyectoDTO.equiposTrabajo.splice(indexRT,1)
+        }
+      }
+      this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
+      if (this.proyectoDTO.equiposTrabajo===null){
+        this.proyectoDTO.equiposTrabajo = []
+      }
+      if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
+        indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
+            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+        if (indexRT===-1){
+          this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+        }
+      }
+
+      this.getAllValidators()
     },
 
-    selectRT() {
-      this.workTeam.push(this.element.proyecto.responsableTecnico)
-    },
     saveValidators() {
-      this.validators = this.validatorsSelected
+      this.proyectoDTO.validadores = this.validatorsSelected
       this.validatorDialog = false
       this.validatorSearch = ''
     },
-    cancelValidatros() {
+    cancelValidators() {
       this.validatorDialog = false
       this.validatorSearch = ''
-      this.validatorsSelected = this.validators
+      this.validatorsSelected = this.proyectoDTO.validadores
     },
     deleteValidator(item) {
-      let index = this.validators.indexOf(item)
-      this.validators.splice(index, 1)
-      this.validatorsSelected = this.validators
+      let index = this.proyectoDTO.validadores.indexOf(item)
+      this.proyectoDTO.validadores.splice(index, 1)
+      this.validatorsSelected = this.proyectoDTO.validadores
     },
 
     getAllWorkTeam() {
@@ -1170,7 +1215,8 @@ export default {
             this.allWorkTeam = response.data
           })
           .catch((error) => {
-            this.showErrorMessage()
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
     getWorkTeamProyecto() {
@@ -1178,12 +1224,18 @@ export default {
 
     },
     saveWorkTeam() {
-      debugger
       this.workTeam = this.workTeamSelected
-      console.log(this.workTeam)
-      // for(let emp in this.workTeam){
-      //   if emp.
-      // }
+      this.proyectoDTO.equiposTrabajo = this.workTeam
+
+      if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
+        let indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
+            empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
+        if (indexRT===-1){
+          this.proyectoDTO.equiposTrabajo.push(this.responsablesTecnicos.find(empleado =>
+              empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT))
+        }
+      }
+
       this.workTeamDialog = false
       this.workTeamSearch = ''
     },
@@ -1214,39 +1266,106 @@ export default {
     },
 
     save() {
-      debugger
-      console.log(this.element.proyecto.responsableComercial)
-      console.log(this.element.proyecto.responsableTecnico)
+      if(this.$route.params.id !== undefined){
+        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
+            .then(() =>{
+              this.$router.push('/intranet/gestionProyectos/proyectos')
+              gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            }).catch((error) => {
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+      }else {
+        proyectoService.saveNewProject(this.proyectoDTO)
+            .then(() =>{
+              this.$router.push('/intranet/gestionProyectos/proyectos')
+              gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+            }).catch((error) => {
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+      }
+
     },
     cancel() {
       this.$router.push('/intranet/gestionProyectos/proyectos')
+      this.clearValidations()
     },
+
+    saveCreateProyect(){
+      if (this.validate()) {
+        this.save()
+      }
+    },
+    validate() {
+      return this.$refs.form.validate()
+    },
+    clearValidations() {
+      if (this.$refs.form) {
+        return this.$refs.form.reset()
+      }
+    },
+    getAdminUser(){
+      proyectoService.getAdminUser().then((response) => {
+        this.empleadoAdmin=response.data
+        if(this.empleadoAdmin === ''){
+          this.empleadoAdmin = null
+        }
+      })
+          .catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+    createProyectDefaultValue(){
+      if(this.$route.params.id === undefined){
+        this.disableEstadoProyecto = false
+        this.proyectoDTO.proyecto.idEstadoProyecto = 3
+
+      }
+    },
+    dateNow(){
+        this.now = new Date();
+        this.month = '' + (this.now.getMonth() + 1);
+        this.day = '' + this.now.getDate();
+        this.year = this.now.getFullYear();
+
+        if (this.month.length < 2) {
+          this.month = '0' + this.month;
+        }
+        if (this.day.length < 2) {
+          this.day = '0' + this.day;
+        }
+        this.now=[this.year, this.month, this.day].join('-')
+
+    },
+
+
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title
     },
-    // computedDateFormattedInitial() {
-    //   return this.formatDate(this.element.fechaInicio)
-    // },
-    // computedDateFormattedFinal() {
-    //   return this.formatDate(this.element.fechaFin)
-    // },
-    // computedDateFormattedGarantee() {
-    //   return this.formatDate(this.element.fechaCaducidad)
-    // },
   },
-  created() {
-    this.getProjectInfo(this.$route.params.id)
+  mounted() {
+    if (this.$route.params.id !== undefined){
+      this.getProjectInfo(this.$route.params.id)
+    }
+    else{
+      this.createProyectDefaultValue()
+    }
+    this.getAdminUser()
     this.getEU()
     this.getEstadosProyecto()
-    this.getResponsableComercial()
-    this.getResponsableTecnico()
+    this.getAllResponsablesComerciales()
+    this.getAllResponsablesTecnicos()
     this.getProjectTypes()
     this.getAllTiposDesarrollo()
     this.getAllValidators()
     this.getAllWorkTeam()
     this.getOffers()
+    this.dateNow()
   }
 }
 </script>

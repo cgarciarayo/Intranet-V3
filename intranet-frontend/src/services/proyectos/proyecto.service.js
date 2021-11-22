@@ -1,18 +1,65 @@
 import { AXIOS } from '@/plugins/axios'
 
-export const ProyectoService = {
-    retrieveProjectInfo
+export const proyectoService = {
+    retrieveProjectInfo,
+    saveNewProject,
+    updateProject,
+    getEmpleadosCanBeValidators,
+    getAdminUser,
 }
 
 function retrieveProjectInfo (idProyecto) {
     return AXIOS({
         method: 'get',
-        url: '/api/proyecto/getPanelProyectoDTO',
-        params: {idProyecto:idProyecto},
+        url: '/api/proyecto/' + idProyecto,
         headers: {
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, POST, OPTIONS, PUT, PATCH, DELETE',
             'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function saveNewProject (panelProyectoDTO) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/proyecto',
+        data: panelProyectoDTO,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function updateProject (idProyecto, panelProyectoDTO) {
+    return AXIOS({
+        method: 'put',
+        url: '/api/proyecto/' + idProyecto,
+        data: panelProyectoDTO,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEmpleadosCanBeValidators () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/validadores',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getAdminUser () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/adminUser',
+        headers: {
+            'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })

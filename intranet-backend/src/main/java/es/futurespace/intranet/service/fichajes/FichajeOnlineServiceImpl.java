@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesMesesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
@@ -10,6 +9,7 @@ import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
 import es.futurespace.intranet.excel.ConsultaHorasTotalesExcelView;
+import es.futurespace.intranet.excel.DesgloseMensualExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesErroneosRepository;
@@ -19,6 +19,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private static final Logger log = FsLogManager.getLogger(FichajeOnlineServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    private static final String PATRON_FECHA        = "LLL-yyyy";
+    private static final String FICHAJES_LITERAL    = "fichajes";
+    private static final String CONTENIDO_LITERAL   = "contenido";
+    private static final String CONTENT_DISPOSITION = "Content-Disposition";
+
     private final AcFichajesRepository acFichajesRepository;
     private final AcFichajesErroneosRepository acFichajesErroneosRepository;
 
@@ -55,17 +61,21 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private final ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView;
 
+    private final DesgloseMensualExcelView desgloseMensualExcelView;
+
     private final EmpleadosService empleadosService;
 
     @Autowired
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
-                                    ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView, EmpleadosService empleadosService){
+                                    ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
+                                    DesgloseMensualExcelView desgloseMensualExcelView, EmpleadosService empleadosService){
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository= acHorasTotalesRepository;
         this.consultaFichajesExcelView = consultaFichajesExcelView;
         this.consultaHorasTotalesExcelView = consultaHorasTotalesExcelView;
+        this.desgloseMensualExcelView = desgloseMensualExcelView;
         this.empleadosService = empleadosService;
     }
 
@@ -83,7 +93,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-        acFichajes.setTarjeta(empleado.getTarjeta());
         acFichajes.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
 
         if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes())) {
@@ -142,7 +151,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
 
     /**
-     * Método para obtener la ultima conexion del empleado
+     * Método para obtener la ultima conexión del empleado
      * @param empleado empleado del que se quieren obtener los datos
      * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
      */
@@ -159,7 +168,9 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 String user = empleado.getEmail();
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
+                return null;
             }
+
             return lastFichaje;
 
         }catch (Exception e){
@@ -191,6 +202,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 user = user.substring(0,empleado.getEmail().indexOf('@'));
                 log.info("[{}] - No previous online check out, first connection",user);
                 return null;
+            }
+            if (lastFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()){
+                AcFichajes fichajeConexionAfterDesconexion = acFichajesRepository.getFirstFichajeOfPeriod(
+                        empleado.getIdCiaEmpleado(),idProcedencia);
+                if (fichajeConexionAfterDesconexion != null){
+                    lastFichaje = fichajeConexionAfterDesconexion;
+                }
             }
             return lastFichaje.getHoraFichaje();
         }catch (Exception e){
@@ -284,7 +302,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 result.put(id, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id));
             }
         }else{
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
 
             for(EmEmpleados e : empleadosList){
                 log.info("[{}] Poniendo fichajes de id {}", userLogin, e.getIdCiaEmpleado());
@@ -307,7 +325,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     @Override
     @Transactional
     public List<AcFichajesErroneos> getAllFichajesErroneosByFechas(Date fechaInicio, Date fechaFin, String userLogin) throws IntranetException{
-        List<AcFichajesErroneos> list = new ArrayList<>();
+        List<AcFichajesErroneos> list;
         validateDatesParameters(fechaInicio, fechaFin);
         list = acFichajesErroneosRepository.getFichajesErroneosByFechas(fechaInicio, fechaFin);
 
@@ -315,24 +333,42 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     @Override
-    public List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin,
+    public List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(java.sql.Date fechaInicio, java.sql.Date fechaFin,
                                                                                      List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException {
         List <AcFichajesHorasTotalesDTO> result = new ArrayList<>();
+
+        if(idList.isEmpty()){
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
+            for(EmEmpleados e : empleadosList){
+                idList.add(e.getIdCiaEmpleado());
+            }
+        }
 
         validateList (idList);
         validateDatesParameters(fechaInicio, fechaFin);
 
-        if(desglose){
+        if(Boolean.TRUE.equals(desglose)){
             for(Integer idCiaEmpleado : idList){
                 log.info("[{}] Poniendo Horas Totales de id {}", userLogin, idCiaEmpleado);
-                List<AcFichajesHorasTotales> tiemposDia = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
-                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(tiemposDia), calculateTiempoMes(tiemposDia), tiemposDia));
+                List<AcFichajesHorasTotales> acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
+                EmEmpleados e = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+
+                List<Pair<AcFichajesHorasTotales, Integer>> tiemposDia = new ArrayList<>();
+                for(AcFichajesHorasTotales dia : acFichajesHorasTotalesList){
+                    // TODO traer el idTipoImputacionActividad y setearlo en el objeto AcFichajesHorasTotalesDiasDTO
+                    // hasta que se implemente correctamente la imputacion de actividad, se genera un n aleatorio para pruebas
+                    tiemposDia.add(new Pair<>(dia, (int) (Math.random() * 10)));
+                }
+                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), calculateTiempoMes(fechaInicio, fechaFin, idCiaEmpleado),
+                        tiemposDia, fechaInicio, fechaFin, e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido()));
             }
         } else {
             for(Integer idCiaEmpleado : idList){
                 log.info("[{}] Poniendo Horas Totales de id {}", userLogin, idCiaEmpleado);
                 List<AcFichajesHorasTotales> tiemposDia = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
-                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(tiemposDia), calculateTiempoMes(tiemposDia), null));
+                EmEmpleados e = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(tiemposDia), calculateTiempoMes(fechaInicio, fechaFin, idCiaEmpleado),
+                        null, fechaInicio, fechaFin, e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido()));
             }
         }
 
@@ -347,59 +383,65 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         return result;
     }
 
-    private List<AcFichajesHorasTotalesMesesDTO> calculateTiempoMes(List<AcFichajesHorasTotales> tiemposDia){
-        List<AcFichajesHorasTotalesMesesDTO> result = new ArrayList<>();
-        if(!tiemposDia.isEmpty()){
-            LocalDate diaInicio = LocalDate.MIN;
-            Integer tiempoMes = 0;
-
-            for(AcFichajesHorasTotales dia : tiemposDia){
-                Date dateActual = dia.getFechaJornada();
-                LocalDate diaActual = dateActual.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-                if((diaActual.getMonthValue() == diaInicio.getMonthValue()) && (diaActual.getYear()==diaInicio.getYear())){
-                    tiempoMes += dia.getTiempoTotal();
-                }
-                else {
-                    if(diaInicio.equals(LocalDate.MIN)){
-                        diaInicio = dateActual.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-                        tiempoMes += dia.getTiempoTotal();
-                    }
-                    else{
-                        result.add(new AcFichajesHorasTotalesMesesDTO(diaInicio.format(DateTimeFormatter.ofPattern("LLL - yyyy")).toUpperCase(), tiempoMes));
-                        tiempoMes = dia.getTiempoTotal();
-                        diaInicio = dateActual.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-                    }
-                }
+    private List<Pair<String, Integer>> calculateTiempoMes(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idCiaEmpleado){
+        List<Pair<String, Integer>> result = new ArrayList<>();
+        LocalDate diaInicio = fechaInicio.toLocalDate();
+        LocalDate diaFin = fechaFin.toLocalDate();
+        do {
+            if (diaInicio.getMonthValue() == diaFin.getMonthValue() && diaInicio.getYear() == diaFin.getYear()) {
+                result.add(getPar(diaInicio, diaFin, idCiaEmpleado));
+                diaInicio = diaFin;
+            } else {
+                LocalDate finMesAux = diaInicio.plusMonths(1).minusDays(diaInicio.getDayOfMonth() - 1L);
+                result.add(getPar(diaInicio, finMesAux, idCiaEmpleado));
+                diaInicio = finMesAux;
             }
-            result.add(new AcFichajesHorasTotalesMesesDTO(diaInicio.format(DateTimeFormatter.ofPattern("LLL - yyyy")).toUpperCase(), tiempoMes));
+        } while (diaInicio.isBefore(diaFin));
 
-        }
         return result;
     }
 
-    @Override
-    public ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, HttpServletResponse response, String userLogged){
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
+    private Pair<String, Integer> getPar(LocalDate diaInicio, LocalDate diaFin, Integer idCiaEmpleado){
+        List<AcFichajesHorasTotales> tiemposDia = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(
+                java.util.Date.from(diaInicio.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()),
+                java.util.Date.from(diaFin.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()),
+                idCiaEmpleado
+        );
+        return new Pair<>(diaInicio.format(DateTimeFormatter.ofPattern(PATRON_FECHA)).toUpperCase(), calculateTiempoTotal(tiemposDia));
+    }
 
+    @Override
+    public ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged){
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<Integer> auxIdList = new ArrayList<>();
+
         if(idList.isEmpty()){
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
             for(EmEmpleados e : empleadosList){
                 auxIdList.add(e.getIdCiaEmpleado());
             }
             idList = auxIdList;
         }
-
         try {
-            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, idList, true, userLogged);
-            mapaAuxiliar.put("contenido", listaHorasTotales);
+            List<AcFichajesHorasTotalesDTO> listaHorasTotales = getAllHorasTotalesByFechasAndId((java.sql.Date) fechaInicio,(java.sql.Date) fechaFin, idList, desglose, userLogged);
 
+            for (AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO : listaHorasTotales){
+                acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
+                acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
+                EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
+                acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+            }
+            mapaAuxiliar.put(CONTENIDO_LITERAL, listaHorasTotales);
         } catch (IntranetException e) {
             e.printStackTrace();
         }
-
-        response.setHeader("Content-Disposition", "attachment; filename=\"consultaHorasTotales.xlsx\"");
-        return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
+        if(Boolean.TRUE.equals(desglose)){
+            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales.xlsx\"");
+            return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
+        } else {
+            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensual.xlsx\"");
+            return new ModelAndView(desgloseMensualExcelView, mapaAuxiliar);
+        }
     }
 
     /**
@@ -414,13 +456,13 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public ModelAndView getConsultaExcel(Map<Integer, List<AcFichajes>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response){
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         if(fichajesPorEmpleado.isEmpty()){
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, "fichajes");
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
 
-            mapaAuxiliar.put("contenido", empleadosList);
+            mapaAuxiliar.put(CONTENIDO_LITERAL, empleadosList);
         }else{
-            mapaAuxiliar.put("contenido", fichajesPorEmpleado);
+            mapaAuxiliar.put(CONTENIDO_LITERAL, fichajesPorEmpleado);
         }
-        response.setHeader("Content-Disposition", "attachment; filename=\"fichajesPorEmpleado.xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"fichajesPorEmpleado.xlsx\"");
         return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
     }
 

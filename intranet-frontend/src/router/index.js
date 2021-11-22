@@ -38,6 +38,7 @@ import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
+import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
 import ConsultaVacacionesAdmin from "@/views/vacaciones/ConsultaVacacionesAdmin";
 
@@ -213,6 +214,12 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/proyecto/:id',
         name: 'proyecto',
+        component: Proyecto,
+        meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
+      },
+      {
+        path: '/intranet/gestionProyectos/proyecto/',
+        name: 'proyectoNew',
         component: Proyecto,
         meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
       },
@@ -407,8 +414,13 @@ const routes = [
         name: 'tarjetas',
         component: GestionTarjetas,
         meta: { requiresAuth: true , title: i18n.t('tGestionTarjetas')}
+      },
+      {
+        path: '/intranet/fichaje/desgloseMensual',
+        name: 'desgloseMensual',
+        component: DesgloseMensual,
+        meta: { requiresAuth: true , title: i18n.t('tMonthlyBreakdown')}
       }
-
     ]
   }
 ]

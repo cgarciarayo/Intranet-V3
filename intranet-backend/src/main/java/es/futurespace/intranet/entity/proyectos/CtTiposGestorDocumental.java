@@ -8,7 +8,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name="CT_TIPOS_GESTOR_DOCUMENTAL")
-public class TiposGestorDocumental {
+public class CtTiposGestorDocumental {
     @Id
     @Column(name="IdTipoGestorDocumental")
     private Integer id;
@@ -16,12 +16,12 @@ public class TiposGestorDocumental {
     @Column(name="descripcion", nullable = false)
     private String descripcion;
 
-    public TiposGestorDocumental(Integer id, String descripcion) {
+    public CtTiposGestorDocumental(Integer id, String descripcion) {
         this.id = id;
         this.descripcion = descripcion;
     }
 
-    public TiposGestorDocumental() {
+    public CtTiposGestorDocumental() {
     }
 
     public Integer getId() {
@@ -44,7 +44,7 @@ public class TiposGestorDocumental {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        TiposGestorDocumental that = (TiposGestorDocumental) o;
+        CtTiposGestorDocumental that = (CtTiposGestorDocumental) o;
         return Objects.equals(id, that.id) &&
                 Objects.equals(descripcion, that.descripcion);
     }

@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -36,8 +37,24 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @param idTipoFichaje el id del tipo de fichaje
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
-    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
+            "AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
     AcFichajes getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
+
+    /**
+     * Método para obtener el primer fichaje de conexión después de un fichaje de desconexión o desconexión forzosa.
+     * La idea del método es obtener el primer fichaje de conexión sin tener en cuenta las pausas y reconexiones
+     * realizadas a lo largo de la jornada.
+     * @param idCiaEmpleado código del empleado del que se quiere saber el fichaje
+     * @param idProcedencia procedencia de los fichajes que se quieren consultar
+     * @return el primer fichaje tipo conexión realizado después de una desconexión o null si no hay ningún fichaje
+     * de conexión después del último de conexión
+     */
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
+            "AND horaFichaje > (SELECT ac.horaFichaje FROM AC_FICHAJES ac WHERE ac.idCiaEmpleado = :idCiaEmpleado AND " +
+            "(ac.tipoFichaje = 1 OR ac.tipoFichaje=3) ORDER BY horaFichaje DESC LIMIT 1) ORDER BY horaFichaje LIMIT 1",
+            nativeQuery = true)
+    AcFichajes getFirstFichajeOfPeriod(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
     /**
      * Query para obtener los fichajes de un empleado y de un tipo de procedencia para el dia actual
@@ -64,4 +81,17 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
     @Query("SELECT DISTINCT ac.idCiaEmpleado FROM AcFichajes ac WHERE ac.horaFichaje >= :fecha")
     List<Integer> getDisctinctIdsEmpleadosCia(@Param("fecha") Date fecha);
 
+    /**
+     * Query para obtener el registro del ultimo fichaje
+     * @return el objeto AcFichajes del ultimo registro
+     */
+    @Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
+    AcFichajes getLastFichajeNotOnline();
+
+    /**
+     * Método para obtener la fecha y hora actual de la base de datos
+     * @return devuelve el current timestamp en un objeto Date
+     */
+    @Query(value = "SELECT CURRENT_TIMESTAMP",nativeQuery = true)
+    Date getCurrentTimestamp();
 }

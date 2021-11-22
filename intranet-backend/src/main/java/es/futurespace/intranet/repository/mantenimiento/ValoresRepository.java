@@ -18,6 +18,9 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
     @Query("SELECT ct from CtValores ct where ct.idValor = :idValores")
     CtValores findCtValoresById(Integer idValores);
 
+    @Query("SELECT ct.valor from CtValores ct where ct.idValor = :idValores")
+    int findCtValoresValueById(Integer idValores);
+
     @Query("SELECT value.valor from CtValores value where value.tipo = ?001 AND value.clave like :key")
     String getDaysValidationByClave(@Param("key") String key);
 

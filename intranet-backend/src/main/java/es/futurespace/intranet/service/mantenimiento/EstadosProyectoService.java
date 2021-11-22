@@ -21,4 +21,6 @@ public interface EstadosProyectoService {
     //Da de baja un puesto
     CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto, String userLoggedIn) throws Exception;
 
+    List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive);
+
 }
