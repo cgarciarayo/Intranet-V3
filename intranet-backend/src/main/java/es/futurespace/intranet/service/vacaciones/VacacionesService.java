@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
@@ -12,6 +13,7 @@ import org.springframework.lang.NonNull;
 import javax.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
+import java.util.Map;
 
 public interface VacacionesService {
 
@@ -38,4 +40,6 @@ public interface VacacionesService {
     List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones);
     //Método que cambia el estado de una petición de vacaciones
     VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado);
+
+    List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
 }

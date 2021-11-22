@@ -92,6 +92,14 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
             "  sv.idEstadoVacaciones = :idEstadoVacaciones", nativeQuery = true)
     List<VcPeriodosVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
+    /**
+     * Query para obtener los periodos dado un determinado id de solicitud
+     * @param idSolicitudVacaciones el id de la solicitud en cuestión
+     * @return la lista de periodos
+     */
+    @Query(value = "SELECT vc from VcPeriodosVacaciones as vc WHERE vc.idSolicitudVacaciones=:idSolicitudVacaciones")
+    List<VcPeriodosVacaciones> findByIdSolicitud(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
 
 }
 

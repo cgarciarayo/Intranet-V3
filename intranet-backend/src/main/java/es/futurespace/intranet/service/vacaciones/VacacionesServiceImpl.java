@@ -1,14 +1,12 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.entity.vacaciones.*;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -44,6 +42,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
@@ -810,6 +810,76 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
 
 
+    }
+
+    /**
+     * Método que busca las solicitudes pendientes de validar del manager que está logueado. Si el empleado en cuestión
+     * no es un manager devuelve una excepción
+     * @return lista de validaciones pendientes agrupadas por empleado
+     */
+    @Override
+    public List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager()
+            throws IntranetException{
+
+        String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        List<ValidacionesVacacionesGroupByEmpleadoDTO> validacionesAgrupadasPorEmpleado = new ArrayList<>();
+
+        log.info("[{}] - Manager getting vacations pending of validation from him", userLoggedIn);
+
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
+        && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+
+        try {
+            ValidacionesVacacionesGroupByEmpleadoDTO vacacionesPorEmpleadoDTOAux;
+            //Se obtienen las solicitudes y se van agrupando por empleado
+            List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.
+                    findSolicitudPendienteDeValidarPorManagerByIdCiaManager(empleadoLogged.getIdCiaEmpleado());
+            if (solicitudesVacaciones.isEmpty()){
+                log.info("[{}] - Manager has not vacations pending of validation", userLoggedIn);
+                return new ArrayList<>();
+            }
+            List<VcPeriodosVacaciones> periodosVacaciones;
+            List<VcSolicitudesVacacionesProyecto> solicitudesVacacionesProyectos;
+            ValidacionesVacacionesDTO validacionesVacacionesDTO;
+
+            for(VcSolicitudesVacaciones solicitud : solicitudesVacaciones){
+
+                validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
+                periodosVacaciones = periodosVacacionesRepository.findByIdSolicitud(solicitud.getIdSolicitudVacaciones());
+                solicitudesVacacionesProyectos = solicitudesVacacionesProyectoRepository.findByIdSolicitud(
+                        solicitud.getIdSolicitudVacaciones());
+                validacionesVacacionesDTO.setSolicitudesVacaciones(solicitud);
+                validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacaciones);
+                validacionesVacacionesDTO.setSolicitudesVacacionesProyectos(solicitudesVacacionesProyectos);
+
+                //Se busca si el empleado ya está añadido al al DTO y si no es asi, se añade.
+                vacacionesPorEmpleadoDTOAux = validacionesAgrupadasPorEmpleado.stream().filter(
+                        dto -> dto.getEmpleado().getIdCiaEmpleado().equals(solicitud.getIdCiaEmpleado()))
+                        .findAny().orElse(null);
+                if(vacacionesPorEmpleadoDTOAux==null){
+                    vacacionesPorEmpleadoDTOAux = new ValidacionesVacacionesGroupByEmpleadoDTO();
+                    vacacionesPorEmpleadoDTOAux.setEmpleado(solicitud.getEmpleado());
+                    vacacionesPorEmpleadoDTOAux.setValidacionesVacacionesDTOList(new ArrayList<>());
+                    validacionesAgrupadasPorEmpleado.add(vacacionesPorEmpleadoDTOAux);
+                }
+                //Se añade la solicitud en la lista asociada al empleado correspondiente
+                vacacionesPorEmpleadoDTOAux.getValidacionesVacacionesDTOList().add(validacionesVacacionesDTO);
+            }
+            log.info("[{}] - Manager vacations pending of validation obtained successfully",userLoggedIn);
+
+            return validacionesAgrupadasPorEmpleado;
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     /**
