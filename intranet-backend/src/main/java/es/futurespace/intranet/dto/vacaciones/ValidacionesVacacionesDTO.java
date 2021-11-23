@@ -11,6 +11,13 @@ public class ValidacionesVacacionesDTO {
     private List<VcPeriodosVacaciones> periodosVacaciones;
     private VcSolicitudesVacaciones solicitudesVacaciones;
 
+    public ValidacionesVacacionesDTO() { }
+
+    public ValidacionesVacacionesDTO(VcSolicitudesVacaciones solicitudesVacaciones, List<VcPeriodosVacaciones> periodosVacaciones) {
+        this.solicitudesVacaciones = solicitudesVacaciones;
+        this.periodosVacaciones = periodosVacaciones;
+    }
+
 
     public List<VcPeriodosVacaciones> getPeriodosVacaciones() {
         return periodosVacaciones;

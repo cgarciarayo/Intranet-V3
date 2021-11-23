@@ -43,5 +43,5 @@ public interface VacacionesService {
 
     ValidacionesVacacionesDTO updateValidationDTOByRRHH ( ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException;
 
-
+    List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado);
 }

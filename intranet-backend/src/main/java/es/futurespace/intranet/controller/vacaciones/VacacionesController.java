@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -529,6 +530,64 @@ public class VacacionesController {
 
     }
 
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////    CONSULTA    /////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * GET  /vacaciones/consulta/consultaVacacionesAdmin
+     * Devuelve las solicitudes de los empleados para que sean consultadas por un administrador
+     * @param idEmpleadosList lista con los empleados de los que se desea obtener información
+     * @param idRTsList lista con los managers (RTs) de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado valor del estado a consultar de la consulta
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/consultaVacacionesAdmin",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Pair<EmEmpleados, ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadosList,
+                                                                          @RequestParam List<Integer> idRTsList,
+                                                                          @RequestParam java.sql.Date fechaInicio,
+                                                                          @RequestParam java.sql.Date fechaFin,
+                                                                          @RequestParam String estado){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        try{
+            log.info("[{}] {} - Get vacation request query admin", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> result = vacacionesService.getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////  CHECKS  //////////////////////////////////////////////////////////

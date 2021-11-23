@@ -12,7 +12,7 @@ export const vacacionesService = {
     getSolicitudVacacionesByIdEstadoVacaciones,
     acceptValidationVacaction,
     rejectValidationVacation,
-
+    getVacationRequestQueryAdmin,
 
 }
 function saveVacationRequests (fechasSeleccionadas) {
@@ -139,3 +139,22 @@ function rejectValidationVacation(idSolicitudVacaciones, validacionesVacacionesD
     })
 }
 
+// *********************** CONSULTA **************************
+function getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/consultaVacacionesAdmin',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            idRTsList: idRTsList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado,
+        },
+
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}

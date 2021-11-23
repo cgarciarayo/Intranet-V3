@@ -171,8 +171,32 @@
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
-
         </v-card-title>
+        <!-- data table con meses de cada empleado-->
+
+        <v-text-field
+            v-model="search"
+            v-if="employeesSelected"
+            :loading="loading"
+            :loading-text="$t('lLoading')"
+            class="mr-6"
+            append-icon="mdi-magnify"
+            :label="$t('lFilterCiaCode')"
+            single-line
+            hide-details
+        ></v-text-field>
+        <v-data-table
+            v-if="employeesSelected"
+            :headers=headersFinal
+            :items=listaFinal
+            :search="search"
+            sort-by=key
+        >
+        </v-data-table>
+        <!-- footer de la tabla-->
+        <template v-slot:[`footer.page-text`]="props">
+          {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+        </template>
       </v-card>
     </v-form>
   </div>
@@ -184,6 +208,7 @@ import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -211,7 +236,6 @@ export default {
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
-      empleadoSeleccionado: null,
       selectedIds: [],
 
       // Variables para el selector de RTs
@@ -219,6 +243,15 @@ export default {
       rtsSelected: [],
       rtsSelectedIds: [],
       rtsList: [],
+
+      // Array que guarda la información con los empleados y sus vacaciones
+      empleadosVacaciones: null,
+
+      // String para filtro de búsqueda
+      search: '',
+
+      // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
+      employeesSelected: false,
 
       // Reglas de validación
       rules: {
@@ -353,13 +386,23 @@ export default {
           })
     },
 
-    openDialogManager(managers){
+    openDialogManager(){
       this.getResponsablesTecnicos()
       this.dialogRTsSelector=true
     },
 
     searchVacations(){
       console.log("search")
+      if(this.$refs.form.validate()) {
+        this.loading = true
+        vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-01', this.selectEstado)
+            .then((response) => {
+              this.empleadosVacaciones = [];
+              this.empleadosVacaciones = response.data
+              this.employeesSelected = true
+              this.loading = false
+            })
+      }
     },
 
     confirmExport(){
@@ -379,10 +422,103 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
+    headersFinal() {
+      let header = []
+      let p = {
+        text: 'Código',
+        value: 'idCiaEmpleado',
+        width: '150',
+        align: 'left',
+      }
+      header.push(p)
+      let n = {
+        text: 'Nombre completo',
+        value: 'nombreCompleto',
+        width: '220',
+        align: 'left',
+      }
+      header.push(n)
+      this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
+        let o = {
+          text: x.key,
+          value: x.key,
+          width: '145',
+          align: 'center',
+        }
+        header.push(o)
+      })
+
+      return header;
+    },
+    listaFinal() {
+      let lista = []
+      let i = 0;
+      console.log('empleadosFichajesMap: ' + this.empleadosFichajesMap)
+
+      this.empleadosFichajesMap.forEach(function (emp){
+        console.log('emp: ' + emp.nombreCompleto)
+        let ob = {
+          idCiaEmpleado: emp.idCiaEmpleado,
+          nombreCompleto: emp.nombreCompleto
+        };
+
+        emp.tiempoMes.forEach(function (x){
+          let t;
+          let h = Math.floor(x.value / 3600)
+          let m = Math.floor(x.value % 3600 / 60)
+          if(h===0 && m === 0){
+            t = '--'
+          } else {
+            if(h<10)
+              h = "0" + h;
+            if(m<10)
+              m = "0" + m;
+            t = h + ':' + m
+          }
+          ob[x.key] = t;
+        })
+        lista.push(ob);
+        i++;
+      })
+
+      return lista;
+    },
   }
 }
 </script>
 
 <style scoped>
-
+/*Animation of loading excel*/
+@-moz-keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@-webkit-keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@-o-keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
 </style>

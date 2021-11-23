@@ -11,6 +11,7 @@ import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
@@ -27,6 +28,7 @@ import es.futurespace.intranet.utils.mail.MailSender;
 
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.lang.NonNull;
@@ -68,6 +70,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final MailSender mailSender;
     private final Environment env;
     private final EmpleadosService empleadosService;
+    private final EmpleadosRepository empleadosRepository;
     private final EquiposTrabajoService equiposTrabajoService;
     private final CalendarioService calendarioService;
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
@@ -76,7 +79,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final ProyectoRepository proyectoRepository;
 
     public VacacionesServiceImpl(@Qualifier("smtpMailSender") MailSender mailSender, Environment env,
-                                 EmpleadosService empleadosService,
+                                 EmpleadosService empleadosService, EmpleadosRepository empleadosRepository,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
                                  PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository,
@@ -84,6 +87,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.mailSender = mailSender;
         this.env = env;
         this.empleadosService = empleadosService;
+        this.empleadosRepository = empleadosRepository;
         this.equiposTrabajoService = equiposTrabajoService;
         this.calendarioService = calendarioService;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
@@ -942,6 +946,77 @@ public class VacacionesServiceImpl implements VacacionesService {
             //periodosVacacionesProyectoRepository.updateStateByIdSolicitudVacacionesAndIdProject(idSolicitudVacaciones, idProyecto, 13); // 13=rechazadaProjectLeader
         }
         return null;
+    }
+
+    //////////////////////////////////////////////// Consultas \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    @Override
+    public List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado) {
+        // TODO asegurar que cuando se ejecuta este método, el usuario es Admin
+
+        List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> result = new ArrayList<>();
+        List<EmEmpleados> empleadosList;
+        if(estado.isEmpty()){
+            // Si hay filtro de managers
+            if(!idRTsList.isEmpty()){
+                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
+                return getAllByIdsCiaEmpleado(idEmpleadosList,fechaInicio, fechaFin);
+            }
+
+            // No hay filtro de empleados
+            if(idEmpleadosList.isEmpty()){
+                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+            }
+            return getAllByIdsCiaEmpleado(idEmpleadosList,fechaInicio, fechaFin);
+        }
+        else {
+            // Si hay filtro de managers
+            if(!idRTsList.isEmpty()){
+                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
+                return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin, estado);
+            }
+
+            // No hay filtro de empleados
+            if(idEmpleadosList.isEmpty()){
+                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+            }
+            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin,estado);
+        }
+    }
+
+
+    private List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> getAllByIdsCiaEmpleado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin) {
+        List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> result = new ArrayList<>();
+        for(Integer idCiaEmpleado : idEmpleadosList){
+            List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList = solicitudesVacacionesRepository.findByIdCiaEmpleadoAndFechasPeriodo(idCiaEmpleado, fechaInicio, fechaFin);
+            for(VcSolicitudesVacaciones vcSolicitudesVacaciones : vcSolicitudesVacacionesList){
+                result.add(new Pair<>(empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado), new ValidacionesVacacionesDTO(
+                        vcSolicitudesVacaciones,
+                        periodosVacacionesRepository.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(
+                                idCiaEmpleado,
+                                fechaInicio,
+                                fechaFin,
+                                vcSolicitudesVacaciones.getIdSolicitudVacaciones()))));
+            }
+        }
+        return result;
+    }
+
+    private List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> getAllByIdsCiaEmpleadoAndEstado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) {
+        List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> result = new ArrayList<>();
+        for(Integer idCiaEmpleado : idEmpleadosList){
+            List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList = solicitudesVacacionesRepository.findByIdCiaEmpleadoAndFechasPeriodoAndEstado(idCiaEmpleado, fechaInicio, fechaFin, estado);
+            for(VcSolicitudesVacaciones vcSolicitudesVacaciones : vcSolicitudesVacacionesList){
+                result.add(new Pair<>(empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado), new ValidacionesVacacionesDTO(
+                        vcSolicitudesVacaciones,
+                        periodosVacacionesRepository.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(
+                                idCiaEmpleado,
+                                fechaInicio,
+                                fechaFin,
+                                vcSolicitudesVacaciones.getIdSolicitudVacaciones()))));
+            }
+        }
+        return result;
     }
 
     //////////////////////////////////////////////// Checks y Calculates \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

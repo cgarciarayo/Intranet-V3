@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -35,5 +36,24 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                        @Param("idEstadoVacaciones") Integer idEstadoVacaciones, @Param("descripcion") String descripcion,
                        @Param("diasPasadoConsumidos") Integer diasPasadoConsumidos, @Param("diasPresenteConsumidos") Integer diasPresenteConsumidos);
 
-
+    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
+                    "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
+                    "sv.idSolicitudVacaciones IN (" +
+                        "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv " +
+                        "WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin" +
+                    ")")
+    List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodo(@Param("idCiaEmpleado")Integer idCiaEmpleado,
+                                                                @Param("fechaInicio")java.sql.Date fechaInicio,
+                                                                @Param("fechaFin")java.sql.Date fechaFin);
+    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
+            "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
+            "sv.estadoVacaciones.estado = :estado AND " +
+            "sv.idSolicitudVacaciones IN (" +
+            "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv " +
+            "WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin" +
+            ")")
+    List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodoAndEstado(@Param("idCiaEmpleado")Integer idCiaEmpleado,
+                                                                               @Param("fechaInicio")java.sql.Date fechaInicio,
+                                                                               @Param("fechaFin")java.sql.Date fechaFin,
+                                                                               @Param("estado")String estado);
 }

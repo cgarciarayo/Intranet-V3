@@ -365,4 +365,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
           " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
   List<EmEmpleados> getAllRcsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados as e " +
+                  "WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+  List<Integer> getAllIdCiaEmpleadoActive();
 }
