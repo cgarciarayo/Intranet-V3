@@ -69,8 +69,8 @@
                             v-bind="attrs"
                             v-on="on"
                             @click="cancelVacationRequestDialog(item)"
-                            :disabled="item.estadoVacaciones.estado !== 'Pendiente' &&
-                                        item.estadoVacaciones.estado !== 'Validada'"
+                            :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Pendiente' &&
+                                        item.solicitudesVacaciones.estadoVacaciones.estado !== 'Validada'"
                         >
                           mdi-delete
                         </v-icon>
@@ -80,29 +80,29 @@
                   </template>
 
                   <!-- template para mostrar FechaInicio con formato DD/MM/AAAA-->
-                  <template v-slot:[`item.fechaInicio`]="{item}">
-                    {{ new Date(item.fechaInicio).toLocaleDateString()}}
+                  <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
+                    {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
                   </template>
 
                   <!-- template para mostrar FechaFin con formato DD/MM/AAAA-->
-                  <template v-slot:[`item.fechaFin`]="{item}">
-                    {{ new Date(item.fechaFin).toLocaleDateString()}}
+                  <template v-slot:[`item.periodosVacaciones.fechaFin`]="{item}">
+                    {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
                   </template>
 
                   <!-- template para mostrar Estado con formato de chip coloreado segun el estado-->
-                  <template v-slot:[`item.estadoVacaciones`]="{item}">
+                  <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
                     <v-tooltip top>
                       <template v-slot:activator="{ on, attrs }">
                         <v-chip class="ma-2"
-                                :color="statusColorRenderer(item.estadoVacaciones)"
+                                :color="statusColorRenderer(item.solicitudesVacaciones.estadoVacaciones)"
                                 v-bind="attrs"
                                 v-on="on"
                         >
-                          {{item.estadoVacaciones.estado}}
+                          {{item.solicitudesVacaciones.estadoVacaciones.estado}}
                         </v-chip>
                       </template>
                       <span>
-                        {{item.estadoVacaciones.descripcion}}
+                        {{item.solicitudesVacaciones.estadoVacaciones.descripcion}}
                         <br>
                         {{item.validadoresRestantesString}}
                       </span>
@@ -387,10 +387,10 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lStartDate'), value: 'fechaInicio'},
-        { text: this.$t('lEndDate'), value: 'fechaFin'},
-        { text: this.$t('lDescription'), value: 'descripcion'},
-        { text: this.$t('lState'), value: 'estadoVacaciones', sortable: false, width: '30%' },
+        { text: this.$t('lStartDate'), value: 'periodosVacaciones.fechaInicio'},
+        { text: this.$t('lEndDate'), value: 'periodosVacaciones.fechaFin'},
+        { text: this.$t('lDescription'), value: 'solicitudesVacaciones.estadoVacaciones.descripcion'},
+        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', sortable: false, width: '30%' },
         { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
 
       ],
@@ -580,7 +580,7 @@ export default {
             return {
               startDate: new Date(vacationRequest.fechaInicio),
               endDate: new Date(vacationRequest.fechaFin),
-              name: vacationRequest.estadoVacaciones.estado
+              name: vacationRequest.solicitudesVacaciones.estadoVacaciones.estado
             }})
           )
           .concat( this.calendarItemsList.map(calendarItem => {
@@ -599,15 +599,7 @@ export default {
     fetchVacationRequests () {
       vacacionesService.getVacationRequest()
           .then((response) => {
-            this.vacationRequestsList = response.data.map(item => {
-              let vacationRequest
-              let validatorNames = item.validadoresRestantes.map(validador => {
-                return validador['nombre'] + ' ' + validador['primerApellido'] + ' ' + validador['segundoApellido']
-              })
-              vacationRequest = item.solicitudVacaciones
-              vacationRequest.validadoresRestantesString = validatorNames.length === 0? "" : validatorNames.join('; ')
-              return vacationRequest
-            })
+            this.vacationRequestsList = response.data
 
             this.isVacationRequestListLoaded = true
           })

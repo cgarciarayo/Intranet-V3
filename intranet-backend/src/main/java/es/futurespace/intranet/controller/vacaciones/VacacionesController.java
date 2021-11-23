@@ -129,7 +129,7 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudesVacacionesDTO>> getVacationRequests() {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests() {
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -142,18 +142,12 @@ public class VacacionesController {
             List<SolicitudesVacacionesDTO> result = new ArrayList<>();
             SolicitudesVacacionesDTO dto;
 
-            List<VcPeriodosVacaciones> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
-            for(VcPeriodosVacaciones vacationRequest : vacationRequestList){
-                dto = new SolicitudesVacacionesDTO();
-                dto.setSolicitudVacaciones(vacationRequest);
-                dto.setValidadoresRestantes(vacacionesService.getPendingValidatorsOfVacationPeriod(vacationRequest.getIdSolicitudVacaciones()));
+            List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
 
-                result.add(dto);
-            }
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
-                    .body(result);
+                    .body(vacationRequestList);
         }
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;

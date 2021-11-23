@@ -19,7 +19,7 @@ public interface VacacionesService {
     //Metodo que almacena las solicitudes de vacaciones
     List<VcPeriodosVacaciones> saveUserVacationPeriods(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException;
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
-    List<VcPeriodosVacaciones> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;
+    List<ValidacionesVacacionesDTO> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;
     // Metodo que devuelve los validadores pendientes correspondientes a la solicitud dada por su id
     List<EmEmpleados> getPendingValidatorsOfVacationPeriod(Integer idSolicitudVacaciones);
     //Metodo que cancela una solicitud de vacaciones dada por su idPeticionesVacaciones

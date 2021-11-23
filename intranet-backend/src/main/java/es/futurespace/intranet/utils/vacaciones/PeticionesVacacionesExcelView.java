@@ -8,6 +8,7 @@ import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import javax.inject.Inject;
@@ -25,13 +26,16 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
     private ProyectoRepository proyectoRepo;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
 
+    private final EmpleadosService empleadosService;
+
     private static final Logger log = LogManager.getLogger(PeticionesVacacionesExcelView.class);
     private float[] arrayTotalColumnas;
 
     private static final String TOTAL = "Total";
 
-    public PeticionesVacacionesExcelView(SolicitudesVacacionesRepository solicitudesVacacionesRepository) {
+    public PeticionesVacacionesExcelView(SolicitudesVacacionesRepository solicitudesVacacionesRepository, EmpleadosService empleadosService) {
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
+        this.empleadosService = empleadosService;
     }
 
     @Override
@@ -115,7 +119,8 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             LocalDate fFinLocalD = fechaFin.toLocalDate();
 
             for (VcPeriodosVacaciones peti : peticiones) {
-                EmEmpleados idEmpleadoAux = peti.getEmpleado();
+                int idCiaEmpleado = peti.getIdCiaEmpleado();
+                EmEmpleados idEmpleadoAux = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
                 if(mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)){
                     mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
                 }else{
