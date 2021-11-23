@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.entity.proyectos.Ofertas;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -30,12 +30,12 @@ public class OfertasController {
      */
     @GetMapping(value = "/ofertaProyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Ofertas>> getOfertaOfId(@PathVariable Integer idProyecto) {
+    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             log.info("[{}] {} - ofertas del proyecto [{}]", userLoggedIn, RequestMethod.GET, idProyecto);
-            List<Ofertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
+            List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
         } catch (Exception e){
@@ -77,12 +77,12 @@ public class OfertasController {
      */
     @GetMapping(value = "/getOfertasByIdProyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Ofertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto){
+    public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try{
             log.info("[{}] {} - getOfertasByIdProyecto del proyecto: [{}]", userLoggedIn, RequestMethod.GET, idProyecto);
-            List<Ofertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
+            List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
         } catch (Exception e){

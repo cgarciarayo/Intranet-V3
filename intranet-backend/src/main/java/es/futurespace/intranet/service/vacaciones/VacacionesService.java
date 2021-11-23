@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
@@ -13,7 +14,6 @@ import org.springframework.lang.NonNull;
 import javax.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
-import java.util.Map;
 
 public interface VacacionesService {
 
@@ -21,7 +21,7 @@ public interface VacacionesService {
     //Metodo que almacena las solicitudes de vacaciones
     List<VcPeriodosVacaciones> saveUserVacationPeriods(@NonNull List<Date> diasSolicitados, Integer idCiaEmpleado) throws IntranetException, MessagingException;
     //Metodo que devuelve las todas solicitudes de vacaciones del empleado seleccionado por su idCia
-    List<VcPeriodosVacaciones> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;
+    List<ValidacionesVacacionesDTO> getUserVacationPeriods(Integer idCiaEmpleado) throws IntranetException;
     // Metodo que devuelve los validadores pendientes correspondientes a la solicitud dada por su id
     List<EmEmpleados> getPendingValidatorsOfVacationPeriod(Integer idSolicitudVacaciones);
     //Metodo que cancela una solicitud de vacaciones dada por su idPeticionesVacaciones
@@ -36,10 +36,15 @@ public interface VacacionesService {
     List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> getVacations2ValidateByRT(Integer userUidCia);
     //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager
     List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarPLManager();
+    //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por RRHH
+    List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarRRHH();
     //Método que devuelve una lista de solicitudes de vacaciones según el estado de la solicitud
     List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones);
     //Método que cambia el estado de una petición de vacaciones
     VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado);
 
+    ValidacionesVacacionesDTO updateValidationDTOByRRHH ( ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException;
+
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
+
 }

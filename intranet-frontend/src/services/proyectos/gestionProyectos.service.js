@@ -2,22 +2,47 @@ import { AXIOS } from '@/plugins/axios'
 
 export const gestionProyectosService = {
     retrieveProjects,
+    getAllActiveProjects,
 }
 
 // executes the request to get all contacts
-function retrieveProjects (filterActive,search,pagination,rol,unidadesEjecucionElegidas,idsCliente) {
+function retrieveProjects (filterActive, pagination,unidadesEjecucion,
+                           searchByCode, searchByName, filterStartDateDesde, filterStartDateHasta,
+                           filterEndDateDesde, filterEndDateHasta, estados, clientesSelectedIds,
+                           rtsSelectedIds,rcsSelectedIds) {
     return AXIOS({
-        method: 'post',
+        method: 'get',
         url: '/api/gestionProyectos/getProyectosPageable',
-        params: {page:pagination.page,
-                 size:pagination.itemsPerPage,
-                 sort:pagination.sorting,
-                 activos: filterActive,
-                 userTextFilter:search,
-                 rol:rol,
-                idsCliente:idsCliente
+        params: {
+            page:pagination.page,
+            size:pagination.itemsPerPage,
+            sort:pagination.sorting,
+            activos: filterActive,
+            unidadesEjecucion: unidadesEjecucion.toString(),
+            searchByCode: searchByCode,
+            searchByName: searchByName,
+            filterStartDateDesde: filterStartDateDesde,
+            filterStartDateHasta: filterStartDateHasta,
+            filterEndDateDesde: filterEndDateDesde,
+            filterEndDateHasta: filterEndDateHasta,
+            estados: estados.toString(),
+            clientesSelectedIds: clientesSelectedIds.toString(),
+            rtsSelectedIds: rtsSelectedIds.toString(),
+            rcsSelectedIds: rcsSelectedIds.toString(),
         },
-        data: JSON.stringify(unidadesEjecucionElegidas),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+
+// Get all active projects
+function getAllActiveProjects(){
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getAllActiveProjects',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

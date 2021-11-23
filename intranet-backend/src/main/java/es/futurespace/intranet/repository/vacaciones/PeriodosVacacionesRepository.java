@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.vacaciones;
 
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -14,21 +15,23 @@ import java.util.List;
 @Transactional
 public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVacaciones, Integer> {
 
-    @Query(value = "SELECT em FROM VcPeriodosVacaciones em " +
-            "WHERE(em.idCiaEmpleado = :idCiaEmpleado)")
-    List<VcPeriodosVacaciones> findByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
+    @Query(value = "SELECT em.idPeriodoVacaciones, em.idSolicitudVacaciones, em.idCiaEmpleado, em.fechaInicio, em.fechaFin, em.fechaAlta," +
+            "em.idCiaUsuarioAlta, em.fechaModi, em.idCiaUsuarioModi, sv.descripcion, sv.idEstadoVacaciones FROM" +
+            " VC_PERIODOS_VACACIONES em INNER JOIN VC_SOLICITUDES_VACACIONES sv ON em.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
+            "WHERE(em.idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
+    List<VcPeriodosVacaciones> findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = "SELECT pa from VcPeriodosVacaciones pa JOIN VcSolicitudesVacaciones sv WHERE " +
             "pa.fechaInicio >= :fInicio AND pa.fechaFin <= :fFin " +
             "AND pa.idCiaEmpleado IN (:idsCiaEmpleado)" +
             "AND sv.idEstadoVacaciones IN (:idsEstados) " +
-            "ORDER BY pa.empleado.idCiaEmpleado, pa.fechaInicio")
+            "ORDER BY pa.idCiaEmpleado, pa.fechaInicio")
     List<VcPeriodosVacaciones> findPeticionesByDateAndByEmployees(@Param("idsCiaEmpleado")List<Integer> idsCiaEmpleado, @Param("fInicio") java.sql.Date fInicio, @Param("fFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
     @Query(value = "SELECT pa from VcPeriodosVacaciones pa JOIN VcSolicitudesVacaciones sv WHERE " +
             "pa.fechaInicio >= :fechaInicio AND pa.fechaFin <= :fechaFin " +
             "AND sv.idEstadoVacaciones IN (:idsEstados) " +
-            "ORDER BY pa.empleado.idCiaEmpleado, pa.fechaInicio")
+            "ORDER BY pa.idCiaEmpleado, pa.fechaInicio")
     List<VcPeriodosVacaciones> findAllPeticionesOfAllEmployeesByDate(@Param("fechaInicio") java.sql.Date fInicio, @Param("fechaFin") java.sql.Date fFin, @Param("idsEstados")List<Long> idsEstados);
 
 
@@ -81,12 +84,17 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
             "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
    VcPeriodosVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
+    @Query("SELECT vc FROM VcPeriodosVacaciones vc  " +
+            "WHERE vc.idPeriodoVacaciones = :idPeriodoVacaciones")
+    VcPeriodosVacaciones findByIdPeriodoVacaciones(@Param("idPeriodoVacaciones") Integer idPeriodoVacaciones);
+
     @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
             "  sv.idEstadoVacaciones IN (10,11)", nativeQuery = true)
     List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarPLManager();
 
-    @Query(value = "SELECT vc from VcPeriodosVacaciones vc")
-    List<VcPeriodosVacaciones> getAllPeriodVacation();
+    @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
+            "  sv.idEstadoVacaciones IN (12,19)", nativeQuery = true)
+    List<VcPeriodosVacaciones> getSolicitudesVacacionesPendienteValidarRRHH();
 
     @Query(value = "SELECT vc.*,sv.* from VC_PERIODOS_VACACIONES vc INNER JOIN VC_SOLICITUDES_VACACIONES sv ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones  WHERE  " +
             "  sv.idEstadoVacaciones = :idEstadoVacaciones", nativeQuery = true)

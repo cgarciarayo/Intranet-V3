@@ -7,8 +7,8 @@
       transition="dialog-bottom-transition">
     <div>
       <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitle>
-          <h1>{{this.pageTitle}}</h1>
+        <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
+          <h1>{{this.pageTitleFinal}}</h1>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
@@ -25,6 +25,8 @@
         </v-card-title>
         <!-- Tabla -->
         <v-container>
+          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
+            <v-flex style="overflow: auto">
           <v-data-table
               v-model="selectedEmpleado"
               :headers="headers"
@@ -36,12 +38,15 @@
               :footer-props="footerProps"
               item-key="idCiaEmpleado"
               return-object
+              :options="optionsTable"
           >
             <!-- footer de la tabla-->
             <template v-slot:[`footer.page-text`]="props">
               {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
             </template>
           </v-data-table>
+            </v-flex>
+          </v-layout>
         </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>
@@ -65,6 +70,7 @@
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
+import {gestionarErrores} from "@/mixins/gestionAvisos";
 const originView = 'selectorEmpleados'
 
 export default {
@@ -76,12 +82,19 @@ export default {
     },
     empleadoSelected: null,
 
+    pageTitle:{
+      type: String,
+      default: null
+    },
+    empleadosList:{
+      type: Array,
+      default: null
+    },
     // Multi-selection enable
     singleSelection: {
       type: Boolean,
       default: false
     },
-
   },
   data () {
     return {
@@ -90,6 +103,10 @@ export default {
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+      },
+      optionsTable: {
+        sortBy: ['idCiaEmpleado'],
+        sortDesc: [false],
       },
       selectedEmpleado: [{}],
       defaultEmpleado: [{}],
@@ -110,10 +127,9 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
-            console.log(error)
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-
-
     },
     cancel(){
       this.$emit('cancel')
@@ -129,7 +145,6 @@ export default {
         realSelectedEmpleado = realSelectedEmpleado.filter((empleado) => {
           return typeof empleado['idCiaEmpleado'] !== 'undefined'
         })
-        console.log(realSelectedEmpleado)
         this.$emit('save', realSelectedEmpleado)
         this.afterSelectionEmpleado = this.selectedEmpleado
       }
@@ -137,8 +152,12 @@ export default {
     }
   },
   computed: {
-    pageTitle () {
-      return this.$t('tSelectEmployee')
+    pageTitleFinal () {
+      if (this.pageTitle == null){
+        return this.$t('tSelectEmployee')
+      }else {
+        return this.pageTitle
+      }
     },
   },
   watch: {
@@ -149,10 +168,17 @@ export default {
       else {
         this.afterSelectionEmpleado = this.selectedEmpleado = this.empleadoSelected
       }
+    },
+    empleadosList: function (){
+      this.empleados = this.empleadosList
     }
   },
   mounted () {
-    this.retrieveEmpleados()
+    if (this.empleadosList==null){
+      this.retrieveEmpleados()
+    }else {
+      this.empleados = this.empleadosList
+    }
   }
 }
 </script>

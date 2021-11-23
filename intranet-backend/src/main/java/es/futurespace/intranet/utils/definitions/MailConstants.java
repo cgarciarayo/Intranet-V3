@@ -96,7 +96,7 @@ public class MailConstants {
 
     public static final String UPDATE_ERROR_NEXT_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Vacaciones - Fallo al cargar dias de vacaciones futuras";
     public static final String UPDATE_ERROR_NEXT_YEAR_VACATION_DATA_BODY = "Ha ocurrido un error durante la carga de los dias de vacaciones futuras a todos los empleados.<br>" +
-            "Por favor, póngase en contacto con administración para solucionar el problema.<br>";;
+            "Por favor, póngase en contacto con administración para solucionar el problema.<br>";
 
     public static final String UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_SUBJECT = "[AVISO] Vacaciones - Actualización contadores de vacaciones correcta";
     public static final String UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_BODY = "Se han actualizado correctamente los contadores de dias de vacaciones de todos los empleados para este año.<br>";
@@ -105,5 +105,50 @@ public class MailConstants {
     public static final String UPDATE_ERROR_NEW_YEAR_VACATION_DATA_BODY = "Ha ocurrido un error al actualizar los contadores de vacaciones de todos los empleados para este año.<br>" +
             "Por favor, póngase en contacto con administración para solucionar el problema.<br>";
 
+    /////////////////////////////////////////////////Módulo de fichajes///////////////////////////////////////////////
+    public static final String OVERTIME_OFFICE_NOTIFICATION_SUBJECT = "[AVISO] Fichajes - Periodo de fichaje prolongado";
+    public static final String OVERTIME_OFFICE_NOTIFICATION_BODY = "El tiempo que ha pasado desde el último " +
+            "fichaje de entrada a la oficina se ha prolongado mas de %s horas. Si no se detecta un fichaje de salida " +
+            "antes de la fecha y hora %s, se cerrará su fichaje automáticamente.<br/>";
+    public static final String OVERTIME_ONLINE_NOTIFICATION_SUBJECT = "[AVISO] Fichajes - Tiempo de conexión prolongado";
+    public static final String OVERTIME_ONLINE_NOTIFICATION_BODY = "El tiempo que ha pasado desde el último " +
+            "fichaje de conexión online se ha prolongado mas de %s horas. Si no se detecta un fichaje de desconexión " +
+            "antes de la fecha y hora %s, se cerrará su fichaje automáticamente.<br/>";
 
+    public static final String OVERTIME_OFFICE_NOTIFICATION_RESEND_SUBJECT = "[AVISO] Fichajes - Periodo de fichaje prolongado";
+    public static final String OVERTIME_OFFICE_NOTIFICATION_RESEND_BODY = "El tiempo que ha pasado desde el último " +
+            "fichaje de entrada a la oficina se ha prolongado mas de %s horas. Si no se detecta un fichaje de salida " +
+            "antes de la fecha y hora %s, se cerrará su fichaje automáticamente.<br/>";
+    public static final String OVERTIME_ONLINE_NOTIFICATION_RESEND_SUBJECT = "[AVISO] Fichajes - Recordatorio tiempo de conexión prolongado";
+    public static final String OVERTIME_ONLINE_NOTIFICATION_RESEND_BODY = "El tiempo que ha pasado desde el último " +
+            "fichaje de conexión online se ha prolongado mas de %s horas. Si no se detecta un fichaje de desconexión " +
+            "antes de la fecha y hora %s, se cerrará su fichaje automáticamente.<br/>";
+
+    public static final String CUT_OF_OFFICE_NOTIFICATION_SUBJECT = "[AVISO] Fichajes - Periodo de fichaje superado";
+    public static final String CUT_OF_OFFICE_NOTIFICATION_BODY = "Ha superado el límite de %s horas que puede " +
+            "permanecer con un fichaje de entrada en la oficina y no se ha detectado ningún fichaje de salida antes de" +
+            " la fecha y hora limite %s. Debido a esto se ha cerrado su fichaje automáticamente.<br/>";
+    public static final String CUT_OF_ONLINE_NOTIFICATION_SUBJECT = "[AVISO] Fichajes - Tiempo de conexión superado";
+    public static final String CUT_OF_ONLINE_NOTIFICATION_BODY = "Ha superado el límite de %s horas que puede " +
+            "permanecer con un fichaje online y no se ha detectado ningún fichaje de salida antes de" +
+            " la fecha y hora limite %s. Debido a esto se ha cerrado su fichaje automáticamente.<br/>";
+
+    public static final String CUT_OF_ONLINE_NOTIFICATION_TO_MANAGER_SUBJECT = "[AVISO] Fichajes - El empleado %s ha " +
+            "superado el tiempo de conexión";
+    public static final String CUT_OF_ONLINE_NOTIFICATION_TO_MANAGER_BODY = "El empleado %s con código %s ha superado" +
+            " el límite de %s horas que puede permanecer con un fichaje online y no se ha detectado" +
+            " ningún fichaje de salida antes de la fecha y hora limite %s. Debido a esto se le ha cerrado su fichaje" +
+            " automáticamente.<br/>";
+
+    ////////////////////////////////////////////////Módulo de validadores///////////////////////////////////////////////
+    public static final String EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_SUBJECT = "Has sido asignado como validador " +
+            "del proyecto %s";
+    public static final String EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_BODY = "Has sido asignado como validador del " +
+            "proyecto con código %s y nombre '%s'. Ya puedes validar imputaciones a este proyecto.<br/>";
+
+    /////////////////////////////////////Módulo de Proyectos - Equipo de trabajo////////////////////////////////////////
+    public static final String EMPLOYEE_ASSIGNED_AS_WORKTEAM_OF_PROJECT_SUBJECT = "Has sido asignado como miembro del " +
+            "equipo de trabajo del proyecto %s";
+    public static final String EMPLOYEE_ASSIGNED_AS_WORKTEAM_OF_PROJECT_BODY = "Has sido asignado como miembro del equipo" +
+            "de trabajo del proyecto con código %s y nombre '%s'. Ya puedes validar imputaciones a este proyecto.<br/>";
 }

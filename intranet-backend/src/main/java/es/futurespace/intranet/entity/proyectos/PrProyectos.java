@@ -2,7 +2,6 @@ package es.futurespace.intranet.entity.proyectos;
 
 
 import es.futurespace.intranet.entity.mantenimiento.*;
-import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.sql.Date;
@@ -15,12 +14,10 @@ public class PrProyectos {
 
     @Id
     @Column(name = "idProyecto", nullable = false)
-    @Type(type = "integer")
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Integer idProyecto;
 
     @Column(name = "nombre", length = 125, nullable = false)
-    @Type(type = "string")
     private String nombre;
 
     @Column(name = "fechaInicio")
@@ -33,86 +30,83 @@ public class PrProyectos {
     private Date fechaGarantia;
 
     @Column(name = "lugar", length = 30)
-    @Type(type = "string")
     private String lugar;
 
     @Column(name = "observaciones", length = 300)
-    @Type(type = "string")
     private String observaciones;
 
-    @Column(name="idTipoProyecto", length = 4,insertable = false,updatable = false)
-    @Type(type="integer")
+    @Column(name="idTipoProyecto")
     private Integer idTipoProyecto;
 
-    @Column(name= "idProyectoPadre", length=11,insertable = false,updatable = false)
-    @Type(type="integer")
+    @ManyToOne
+    @JoinColumn(name="idTipoProyecto",
+            referencedColumnName = "idTipoProyecto",insertable = false,updatable = false)
+    private CtTiposProyecto tipoProyecto;
+
+    @Column(name= "idProyectoPadre")
     private Integer idProyectoPadre;
 
-    @Column(name="idCliente", length = 4, insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idCliente;
-
-    @Column(name="idUnidadEjecucion", length = 4, insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idUnidadEjecucion;
-
-    @Column(name="idCiaRT", length = 4,insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idCiaRT;
-
-    @Column(name="idCiaRC", length = 4,insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idCiaRC;
-
-    @Column(name="idEstadoProyecto", length = 4,insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idEstadoProyecto;
-
-    @Column(name="idTipoDesarrollo", length = 4,insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idTipoDesarrollo;
-
-
-    @Column(name="idTipoGestorDocumental", length = 4,insertable = false,updatable = false)
-    @Type(type = "integer")
-    private Integer idTipoGestorDocumental;
-
-    // Foreign Keys
     @ManyToOne
-    @JoinColumn(name="idTipoProyecto",referencedColumnName = "idTipoProyecto")
-    private CtTiposProyecto tipoproyecto;
-
-    @ManyToOne
-    @JoinColumn(name = "idUnidadEjecucion", referencedColumnName = "idUnidadEjecucion")
-    private CtUnidadesEjecucion unidadEjecucion;
-
-    @ManyToOne
-    @JoinColumn(name="idProyectoPadre", referencedColumnName = "idProyecto")
+    @JoinColumn(name="idProyectoPadre",
+            referencedColumnName = "idProyecto",insertable = false,updatable = false)
     private PrProyectos proyectoPadre;
 
+    @Column(name="idCliente")
+    private Integer idCliente;
+
     @ManyToOne
-    @JoinColumn(name="idCliente", nullable = false, referencedColumnName = "idCliente")
+    @JoinColumn(name="idCliente",
+            referencedColumnName = "idCliente",insertable = false,updatable = false)
     private ClClientes cliente;
 
+    @Column(name="idUnidadEjecucion")
+    private Integer idUnidadEjecucion;
+
     @ManyToOne
-    @JoinColumn(name="idCiaRT", referencedColumnName = "idCiaEmpleado")
+    @JoinColumn(name = "idUnidadEjecucion",
+            referencedColumnName = "idUnidadEjecucion",insertable = false,updatable = false)
+    private CtUnidadesEjecucion unidadEjecucion;
+
+    @Column(name="idCiaRT")
+    private Integer idCiaRT;
+
+    @ManyToOne
+    @JoinColumn(name="idCiaRT",
+            referencedColumnName = "idCiaEmpleado",insertable = false,updatable = false)
     private EmEmpleados responsableTecnico;
 
+    @Column(name="idCiaRC")
+    private Integer idCiaRC;
+
     @ManyToOne
-    @JoinColumn(name="idCiaRC", referencedColumnName = "idCiaEmpleado")
+    @JoinColumn(name="idCiaRC",
+            referencedColumnName = "idCiaEmpleado",insertable = false,updatable = false)
     private EmEmpleados responsableComercial;
 
-    @ManyToOne
-    @JoinColumn(name="idEstadoProyecto", referencedColumnName = "idEstadoProyecto", nullable = false)
-    private CtEstadosProyecto estadoproyecto;
+    @Column(name="idEstadoProyecto")
+    private Integer idEstadoProyecto;
 
     @ManyToOne
-    @JoinColumn(name="idTipoDesarrollo",referencedColumnName = "idTipoDesarrollo")
-    private CtTiposDesarrollo tipodesarrollo; //en el frontend es tipoDesarrollo
+    @JoinColumn(name="idEstadoProyecto",
+            referencedColumnName = "idEstadoProyecto",insertable = false,updatable = false)
+    private CtEstadosProyecto estadoProyecto;
 
+    @Column(name="idTipoDesarrollo")
+    private Integer idTipoDesarrollo;
 
+    @ManyToOne
+    @JoinColumn(name="idTipoDesarrollo",
+            referencedColumnName = "idTipoDesarrollo",insertable = false,updatable = false)
+    private CtTiposDesarrollo tipoDesarrollo;
 
-    // Auditoria
+    @Column(name="idTipoGestorDocumental")
+    private Integer idTipoGestorDocumental;
+
+    @ManyToOne
+    @JoinColumn(name="idTipoGestorDocumental",
+            referencedColumnName = "idTipoGestorDocumental",insertable = false,updatable = false)
+    private CtTiposGestorDocumental tipoGestorDocumental;
+
     @Column(name = "fechaAlta")
     private java.util.Date fechaAlta;
 
@@ -124,18 +118,6 @@ public class PrProyectos {
 
     @Column(name = "idCiaUsuarioModi", length = 30)
     private Integer idCiaUsuarioModi;
-
-
-    //ATRIBUTOS ESPECÍFICOS DE UNA OPORTUNIDAD
-
-    @ManyToOne
-    @JoinColumn(name="idTipoGestorDocumental", referencedColumnName = "idTipoGestorDocumental")
-    private TiposGestorDocumental tipoGestorDocumental;
-
-
-    /*
-     * Metodos
-     */
 
     public PrProyectos(){
     }
@@ -162,7 +144,7 @@ public class PrProyectos {
         return idProyecto;
     }
 
-    public void setId(Integer idProyecto) {
+    public void setIdProyecto(Integer idProyecto) {
         this.idProyecto = idProyecto;
     }
 
@@ -174,10 +156,20 @@ public class PrProyectos {
         this.nombre = nombre;
     }
 
-    public Date getFechaInicio() { return fechaInicio; }
+    public Date getFechaInicio() {
+        return fechaInicio;
+    }
 
     public void setFechaInicio(Date fechaInicio) {
         this.fechaInicio = fechaInicio;
+    }
+
+    public Date getFechaFin() {
+        return fechaFin;
+    }
+
+    public void setFechaFin(Date fechaFin) {
+        this.fechaFin = fechaFin;
     }
 
     public Date getFechaGarantia() {
@@ -188,10 +180,6 @@ public class PrProyectos {
         this.fechaGarantia = fechaGarantia;
     }
 
-    public Date getFechaFin() { return fechaFin; }
-
-    public void setFechaFin(Date fechaFin) { this.fechaFin = fechaFin; }
-
     public String getLugar() {
         return lugar;
     }
@@ -200,30 +188,44 @@ public class PrProyectos {
         this.lugar = lugar;
     }
 
-    public String getObservaciones() { return observaciones; }
-
-    public void setObservaciones(String observaciones) { this.observaciones = observaciones; }
-
-    public Integer getIdTipoproyecto() { return idTipoProyecto; }
-
-    public void setIdTipoProyecto(Integer tipoProyecto){this.idTipoProyecto=tipoProyecto;}
-
-    public Integer getIdUnidadEjecucion() {
-        return idUnidadEjecucion;
+    public String getObservaciones() {
+        return observaciones;
     }
 
-    public void setIdUnidadEjecucion(Integer idUnidadEjecucion) {
-        this.idUnidadEjecucion = idUnidadEjecucion;
+    public void setObservaciones(String observaciones) {
+        this.observaciones = observaciones;
     }
 
-    public Integer getIdProyectoPadre() { return idProyectoPadre; }
+    public Integer getIdTipoProyecto() {
+        return idTipoProyecto;
+    }
 
-    public void setTipoproyecto(Integer idTipoProyecto) { this.idTipoProyecto = idTipoProyecto; }
+    public void setIdTipoProyecto(Integer idTipoProyecto) {
+        this.idTipoProyecto = idTipoProyecto;
+    }
 
-    public void setProyectopadre(Integer idProyectoPadre) { this.idProyectoPadre = idProyectoPadre; }
+    public CtTiposProyecto getTipoProyecto() {
+        return tipoProyecto;
+    }
 
-    public void setUnidadEjecucion(Integer unidadEjecucion) {
-        this.idUnidadEjecucion = unidadEjecucion;
+    public void setTipoProyecto(CtTiposProyecto tipoProyecto) {
+        this.tipoProyecto = tipoProyecto;
+    }
+
+    public Integer getIdProyectoPadre() {
+        return idProyectoPadre;
+    }
+
+    public void setIdProyectoPadre(Integer idProyectoPadre) {
+        this.idProyectoPadre = idProyectoPadre;
+    }
+
+    public PrProyectos getProyectoPadre() {
+        return proyectoPadre;
+    }
+
+    public void setProyectoPadre(PrProyectos proyectoPadre) {
+        this.proyectoPadre = proyectoPadre;
     }
 
     public Integer getIdCliente() {
@@ -234,35 +236,116 @@ public class PrProyectos {
         this.idCliente = idCliente;
     }
 
-    public Integer getIdCiaRT() { return idCiaRT; }
-
-    public void setIdCiaRT(Integer responsablePR){this.idCiaRT =responsablePR;}
-
-    public Integer getIdCiaRC() { return idCiaRC; }
-
-    public void setIdCiaRC(Integer responsableCM){this.idCiaRC =responsableCM;}
-
-    public void setResponsableTecnico(Integer responsablePR) {
-        this.idCiaRT = responsablePR;
+    public ClClientes getCliente() {
+        return cliente;
     }
 
-    public void setResponsableComercial(Integer responsableCM) { this.idCiaRC = responsableCM; }
+    public void setCliente(ClClientes cliente) {
+        this.cliente = cliente;
+    }
 
-    public Integer getIdEstadoproyecto() {
+    public Integer getIdUnidadEjecucion() {
+        return idUnidadEjecucion;
+    }
+
+    public void setIdUnidadEjecucion(Integer idUnidadEjecucion) {
+        this.idUnidadEjecucion = idUnidadEjecucion;
+    }
+
+    public CtUnidadesEjecucion getUnidadEjecucion() {
+        return unidadEjecucion;
+    }
+
+    public void setUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) {
+        this.unidadEjecucion = unidadEjecucion;
+    }
+
+    public Integer getIdCiaRT() {
+        return idCiaRT;
+    }
+
+    public void setIdCiaRT(Integer idCiaRT) {
+        this.idCiaRT = idCiaRT;
+    }
+
+    public EmEmpleados getResponsableTecnico() {
+        return responsableTecnico;
+    }
+
+    public void setResponsableTecnico(EmEmpleados responsableTecnico) {
+        this.responsableTecnico = responsableTecnico;
+    }
+
+    public Integer getIdCiaRC() {
+        return idCiaRC;
+    }
+
+    public void setIdCiaRC(Integer idCiaRC) {
+        this.idCiaRC = idCiaRC;
+    }
+
+    public EmEmpleados getResponsableComercial() {
+        return responsableComercial;
+    }
+
+    public void setResponsableComercial(EmEmpleados responsableComercial) {
+        this.responsableComercial = responsableComercial;
+    }
+
+    public Integer getIdEstadoProyecto() {
         return idEstadoProyecto;
     }
 
-    public void setIdEstadoproyecto(Integer estadoproyecto) {
-        this.idEstadoProyecto = estadoproyecto;
+    public void setIdEstadoProyecto(Integer idEstadoProyecto) {
+        this.idEstadoProyecto = idEstadoProyecto;
     }
 
-    public Integer getIdTiposDesarrollo() { return idTipoDesarrollo; }
+    public CtEstadosProyecto getEstadoProyecto() {
+        return estadoProyecto;
+    }
 
-    public void setIdTipoDesarrollo(Integer tipoDesarrollo) { this.idTipoDesarrollo = tipoDesarrollo; }
+    public void setEstadoProyecto(CtEstadosProyecto estadoProyecto) {
+        this.estadoProyecto = estadoProyecto;
+    }
 
-    // Datos auditoria
-    public java.util.Date  getFechaAlta() {
+    public Integer getIdTipoDesarrollo() {
+        return idTipoDesarrollo;
+    }
+
+    public void setIdTipoDesarrollo(Integer idTipoDesarrollo) {
+        this.idTipoDesarrollo = idTipoDesarrollo;
+    }
+
+    public CtTiposDesarrollo getTipoDesarrollo() {
+        return tipoDesarrollo;
+    }
+
+    public void setTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) {
+        this.tipoDesarrollo = tipoDesarrollo;
+    }
+
+    public Integer getIdTipoGestorDocumental() {
+        return idTipoGestorDocumental;
+    }
+
+    public void setIdTipoGestorDocumental(Integer idTipoGestorDocumental) {
+        this.idTipoGestorDocumental = idTipoGestorDocumental;
+    }
+
+    public CtTiposGestorDocumental getTipoGestorDocumental() {
+        return tipoGestorDocumental;
+    }
+
+    public void setTipoGestorDocumental(CtTiposGestorDocumental tipoGestorDocumental) {
+        this.tipoGestorDocumental = tipoGestorDocumental;
+    }
+
+    public java.util.Date getFechaAlta() {
         return fechaAlta;
+    }
+
+    public void setFechaAlta(java.util.Date fechaAlta) {
+        this.fechaAlta = fechaAlta;
     }
 
     public Integer getIdCiaUsuarioAlta() {
@@ -277,6 +360,10 @@ public class PrProyectos {
         return fechaModi;
     }
 
+    public void setFechaModi(java.util.Date fechaModi) {
+        this.fechaModi = fechaModi;
+    }
+
     public Integer getIdCiaUsuarioModi() {
         return idCiaUsuarioModi;
     }
@@ -285,79 +372,26 @@ public class PrProyectos {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-
-    //FK
-    public CtTiposProyecto getTipoProyecto(){return this.tipoproyecto;}
-
-    public void setTipoproyecto(CtTiposProyecto tipoProyecto){this.tipoproyecto=tipoProyecto;}
-
-    public CtUnidadesEjecucion getUnidadEjecucion() { return unidadEjecucion; }
-
-    public void setUnidadesEjecucion(CtUnidadesEjecucion unidadEjecucion){this.unidadEjecucion=unidadEjecucion;}
-
-    public PrProyectos getProyectoPadre(){return this.proyectoPadre;}
-
-    public void setIdProyectoPadre(PrProyectos proyectoPadre){this.proyectoPadre=proyectoPadre;}
-
-    public ClClientes getCliente() { return cliente; }
-
-    public void setCliente(ClClientes cliente){this.cliente=cliente;}
-
-    public EmEmpleados getResponsableTecnico(){return this.responsableTecnico;}
-
-    public void setResponsablePR(EmEmpleados responsablePR){this.responsableTecnico =responsablePR;}
-
-    public EmEmpleados getResponsableComercial(){return this.responsableComercial;}
-
-    public void setResponsableCM(EmEmpleados responsableCM){this.responsableComercial =responsableCM;}
-
-    public CtEstadosProyecto getEstadoProyecto(){return this.estadoproyecto;}
-
-    public void setEstadoProyecto(CtEstadosProyecto estadoproyecto){this.estadoproyecto=estadoproyecto;}
-
-    public CtTiposDesarrollo getTiposDesarrollo(){return this.tipodesarrollo;}
-
-    public void setTiposDesarrollo(CtTiposDesarrollo tipoDesarrollo){this.tipodesarrollo=tipoDesarrollo;}
-
-    public Integer getIdTipoGestorDocumental() { return idTipoGestorDocumental; }
-
-    public void setIdTipoGestorDocumental(Integer idTipoGestorDocumental) { this.idTipoGestorDocumental = idTipoGestorDocumental;}
-
-    public TiposGestorDocumental getTipoGestorDocumental(){return this.tipoGestorDocumental;}
-
-    public void setTipoGestorDocumental(TiposGestorDocumental tipoGestorDocumental){this.tipoGestorDocumental=tipoGestorDocumental;}
-
     @Override
     public String toString() {
-        return "PrProyectos{" +
+        return "Proyecto{" +
                 "idProyecto=" + idProyecto +
                 ", nombre='" + nombre + '\'' +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
-                ", fechaGarantia=" + fechaGarantia +
+                ", fechaGarantía=" + fechaGarantia +
                 ", lugar='" + lugar + '\'' +
                 ", observaciones='" + observaciones + '\'' +
-                ", idTipoProyecto=" + idTipoProyecto +
-                ", idProyectoPadre=" + idProyectoPadre +
-                ", idCliente=" + idCliente +
-                ", idUnidadEjecucion=" + idUnidadEjecucion +
-                ", idCiaRT=" + idCiaRT +
-                ", idCiaRC=" + idCiaRC +
-                ", idEstadoProyecto=" + idEstadoProyecto +
-                ", idTipoDesarrollo=" + idTipoDesarrollo +
-                ", idTipoGestorDocumental=" + idTipoGestorDocumental +
-                ", tipoproyecto=" + tipoproyecto +
+                ", tipoproyecto=" + tipoProyecto +
                 ", unidadEjecucion=" + unidadEjecucion +
-                ", proyectoPadre=" + proyectoPadre +
+                ", proyectopadre=" + idProyectoPadre +
                 ", cliente=" + cliente +
-                ", responsableTecnico=" + responsableTecnico +
-                ", responsableComercial=" + responsableComercial +
-                ", estadoproyecto=" + estadoproyecto +
-                ", tipodesarrollo=" + tipodesarrollo +
-                ", fechaAlta=" + fechaAlta +
-                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", fechaModi=" + fechaModi +
-                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
+                ", empresponsable=" + responsableTecnico +
+                ", empcomercial=" + responsableComercial +
+                ", estadopro=" + estadoProyecto +
+                ", tipodesarrollo=" + tipoDesarrollo +
+                ", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
+                ", usumodi='" + idCiaUsuarioModi + '\'' +
                 ", tipoGestorDocumental=" + tipoGestorDocumental +
                 '}';
     }
@@ -365,35 +399,31 @@ public class PrProyectos {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PrProyectos)) return false;
-        PrProyectos proyecto = (PrProyectos) o;
-        return getIdCiaUsuarioAlta() == proyecto.getIdCiaUsuarioAlta() &&
-                getIdCiaUsuarioModi() == proyecto.getIdCiaUsuarioModi() &&
-                Objects.equals(getIdProyecto(), proyecto.getIdProyecto()) &&
-                Objects.equals(getNombre(), proyecto.getNombre()) &&
-                Objects.equals(getFechaInicio(), proyecto.getFechaInicio()) &&
-                Objects.equals(getFechaFin(), proyecto.getFechaFin()) &&
-                Objects.equals(getFechaGarantia(), proyecto.getFechaGarantia()) &&
-                Objects.equals(getLugar(), proyecto.getLugar()) &&
-                Objects.equals(getObservaciones(), proyecto.getObservaciones()) &&
-                Objects.equals(getIdTipoproyecto(), proyecto.getIdTipoproyecto()) &&
-                Objects.equals(getUnidadEjecucion(), proyecto.getUnidadEjecucion()) &&
-                Objects.equals(getIdProyectoPadre(), proyecto.getIdProyectoPadre()) &&
-                Objects.equals(getCliente(), proyecto.getCliente()) &&
-                Objects.equals(getResponsableTecnico(), proyecto.getResponsableTecnico()) &&
-                Objects.equals(getResponsableComercial(), proyecto.getResponsableComercial()) &&
-                Objects.equals(getIdEstadoproyecto(), proyecto.getIdEstadoproyecto()) &&
-                Objects.equals(getIdTiposDesarrollo(), proyecto.getIdTiposDesarrollo()) &&
-                Objects.equals(getFechaAlta(), proyecto.getFechaAlta()) &&
-                Objects.equals(getFechaModi(), proyecto.getFechaModi()) &&
-                Objects.equals(getTipoGestorDocumental(), proyecto.getTipoGestorDocumental());
+        if (o == null || getClass() != o.getClass()) return false;
+        PrProyectos that = (PrProyectos) o;
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre)
+                && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin)
+                && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(lugar, that.lugar)
+                && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto)
+                && Objects.equals(tipoProyecto, that.tipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre)
+                && Objects.equals(proyectoPadre, that.proyectoPadre) && Objects.equals(idCliente, that.idCliente)
+                && Objects.equals(cliente, that.cliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion)
+                && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT)
+                && Objects.equals(responsableTecnico, that.responsableTecnico) && Objects.equals(idCiaRC, that.idCiaRC)
+                && Objects.equals(responsableComercial, that.responsableComercial) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto)
+                && Objects.equals(estadoProyecto, that.estadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo)
+                && Objects.equals(tipoDesarrollo, that.tipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental)
+                && Objects.equals(tipoGestorDocumental, that.tipoGestorDocumental) && Objects.equals(fechaAlta, that.fechaAlta)
+                && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi)
+                && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdProyecto(), getNombre(), getFechaInicio(), getFechaFin(), getFechaGarantia(),
-                getLugar(), getObservaciones(), getIdTipoproyecto(), getIdUnidadEjecucion(), getIdProyectoPadre(), getIdCliente(),
-                getIdCiaRT(), getIdCiaRC(), getIdEstadoproyecto(), getIdTiposDesarrollo(), getFechaAlta(),
-                getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(),getTipoGestorDocumental());
+        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, lugar, observaciones,
+                idTipoProyecto, tipoProyecto, idProyectoPadre, proyectoPadre, idCliente, cliente, idUnidadEjecucion,
+                unidadEjecucion, idCiaRT, responsableTecnico, idCiaRC, responsableComercial, idEstadoProyecto,
+                estadoProyecto, idTipoDesarrollo, tipoDesarrollo, idTipoGestorDocumental, tipoGestorDocumental,
+                fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 }

@@ -1,10 +1,12 @@
 package es.futurespace.intranet.repository.proyectos;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
@@ -16,13 +18,36 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> , PagingAndSortingRepository<PrProyectos, Integer> {
+public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
+
+    ////////////////Obtener lista de proyectos //////////////////////
+    @Query(value = "SELECT * FROM PR_PROYECTOS as pr INNER JOIN CL_CLIENTES as cl on pr.idCliente=cl.idCliente " +
+            "INNER JOIN CT_ESTADOS_PROYECTO as ep on pr.idEstadoProyecto=ep.idEstadoProyecto WHERE :query",nativeQuery = true)
+    Page<PrProyectos> findProyectosPageable(Pageable pageable, String query);
+
+    ////////////////////////////////////////////////////////////////
 
     @Query(value="SELECT p FROM PrProyectos p WHERE p.nombre=:nombre")
     PrProyectos findProyectoByNombre(@Param("nombre") String nombre);
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
     PrProyectos findProyectoById(@Param("idProyecto") Integer idProyecto);
+
+    @Modifying
+    @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
+            "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar,"+ "p.idTipoProyecto=:idTipoProyecto," +
+            "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," +"p.idProyectoPadre=:idProyectoPadre," +
+            "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," +"p.fechaGarantia=:fechaGarantia," +
+            "p.idTipoGestorDocumental=:idTipoGestorDocumental," +"p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT,"+
+            "p.idCiaRC=:idCiaRC"+ " WHERE p.idProyecto = :idProyecto")
+    void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
+                       @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto,@Param("lugar") String lugar,
+                       @Param("idTipoProyecto") Integer idTipoProyecto,  @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
+                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion,@Param("idProyectoPadre") Integer idProyectoPadre,
+                       @Param("fechaInicio") java.util.Date fechaInicio,@Param("fechaFin") java.util.Date fechaFin,
+                       @Param("fechaGarantia") java.util.Date fechaGarantia,@Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
+                       @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
+                       @Param("idCiaRC") Integer idCiaRC);
 
     @Query(value = "select count(p) " +
             "from PrProyectos p " +
@@ -92,9 +117,18 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = 0")
     PrProyectos getProyecto0();
 
-    @Query(value = "SELECT ep.estadoproyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
-    Integer getidEstadoProyecto(@Param("idEstadoProyecto") Integer idProyecto);
+    @Query(value = "SELECT ep.idEstadoProyecto FROM PrProyectos ep WHERE ep.idProyecto =: idProyecto")
+    Integer getIdEstadoProyecto(@Param("idEstadoProyecto") Integer idProyecto);
 
+    @Query(value = "SELECT e FROM EmEmpleados e JOIN PrProyectos p ON e.idCiaEmpleado = p.idCiaRT WHERE p.idProyecto = :idProyecto")
+    EmEmpleados getResponsableTecnico(@Param("idProyecto") Integer idProyecto);
+
+    /**
+     * Método para obtener todos los proyectos activos
+     * @return lista con los proyectos activos
+     */
+    @Query("SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    List<PrProyectos> getAllActiveProjects();
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -115,10 +149,10 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer> 
     @Query(value="SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value="SELECT COUNT(o) FROM Ofertas o WHERE o.idProyecto.idProyecto =:idProyecto")
-    List<Integer> checkOffers(@Param("idProyecto") Integer idProyecto);
+    @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto =:idProyecto")
+    Integer checkOffers(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value="SELECT COUNT(p) FROM PrPedido p WHERE p.idProyecto =:idProyecto")
+    @Query(value="SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto")
     Integer checkDelivery(@Param("idProyecto") Integer idProyecto);
 
     //@Query(value="SELECT p.idCliente FROM PrProyectos P WHERE p.idCliente IN(:idsCliente)" +

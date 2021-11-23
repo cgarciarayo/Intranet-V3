@@ -24,7 +24,7 @@ function getAllHorasTotalesByIdList (listaIds, fechaInicio, fechaFin, desglose) 
     })
 }
 
-function exportHorasTotalesEmpleados(listaIds, fechaInicio, fechaFin){
+function exportHorasTotalesEmpleados(listaIds, fechaInicio, fechaFin, desglose){
     return AXIOS({
         method: 'post',
         url: '/api/fichajes/horasTotales/exportarInforme',
@@ -32,6 +32,7 @@ function exportHorasTotalesEmpleados(listaIds, fechaInicio, fechaFin){
             listaIds: listaIds,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
+            desglose: desglose
         },
         //data: JSON.stringify(mapaEmpleados),
         responseType: 'blob',

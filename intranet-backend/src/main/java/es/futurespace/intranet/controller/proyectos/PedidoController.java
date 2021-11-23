@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.proyectos;
 
-import es.futurespace.intranet.entity.proyectos.PrPedido;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -38,15 +38,15 @@ public class PedidoController {
     @GetMapping(value = "/get/{idPedido}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
-    public ResponseEntity<PrPedido> getPedido(@NotNull @PathVariable Integer idPedido) {
+    public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPedido", userLoggedIn, RequestMethod.GET);
-        PrPedido prPedido;
+        PrPedidos prPedidos;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try{
-            prPedido = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
+            prPedidos = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
             httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(prPedido,HttpStatus.OK);
+            return new ResponseEntity<>(prPedidos,HttpStatus.OK);
         } catch(Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
@@ -64,10 +64,10 @@ public class PedidoController {
     @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = "/getAll",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrPedido>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) {
+    public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getAllPedidos", userLoggedIn, RequestMethod.GET);
-        List<PrPedido> prPedidos;
+        List<PrPedidos> prPedidos;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try{
             prPedidos = pedidosProyectoService.getAllPedidos(idProyecto, userLoggedIn);

@@ -74,7 +74,7 @@
                         right
                         hide-details
                         color="primary"
-                        @click="confirmarAceptacion(item)"
+                        @click="confirmarValidate(item)"
                     ><v-icon
                         color="white"
                         class="mr-2"
@@ -93,7 +93,7 @@
                         right
                         hide-details
                         color="error"
-                        @click="confirmarRechazo(item)"
+                        @click="rechazarVacaciones(item)"
                     ><v-icon
                         color="white"
                         class="mr-2"
@@ -167,7 +167,7 @@
                           right
                           hide-details
                           color="primary"
-                          @click="confirmarAceptacion(item)"
+                          @click="confirmarValidate(item)"
                       ><v-icon
                           color="white"
                           class="mr-2"
@@ -186,7 +186,7 @@
                           right
                           hide-details
                           color="error"
-                          @click="confirmarRechazo(item)"
+                          @click="rechazarVacaciones(item)"
                       ><v-icon
                           color="white"
                           class="mr-2"
@@ -260,7 +260,7 @@
                           right
                           hide-details
                           color="error"
-                          @click="confirmarRechazo(item)"
+                          @click="rechazarVacaciones(item)"
                       ><v-icon
                           color="white"
                           class="mr-2"
@@ -334,7 +334,7 @@
                           right
                           hide-details
                           color="error"
-                          @click="confirmarRechazo(item)"
+                          @click="rechazarVacaciones(item)"
                       ><v-icon
                           color="white"
                           class="mr-2"
@@ -353,6 +353,49 @@
 
           </v-tabs-items>
 
+<!--          Modal para rechazar solicitudes de vacaciones-->
+          <v-dialog v-model="dialogRechazarVacaciones" persistent max-width="50%">
+            <v-form ref="form">
+              <v-card tile>
+                <v-card-title>
+                  <span class="headline ml-2 mt-2">{{ 'Rechazar Vacaciones' }}</span>
+                </v-card-title>
+                <v-card-text>
+                  <v-container>
+                    <v-row>
+                      <v-col cols="12">
+                        <v-textarea
+                            v-model="editedItem.descripcion"
+                            :rules="[rules.val.required,rules.maxLength300]"
+                        >
+                          <template v-slot:label>
+                            <div>
+                              Motivo del Rechazo
+                            </div>
+                          </template>
+                        </v-textarea>
+                      </v-col>
+                    </v-row>
+                    <v-row>
+                      <v-col class= "text-center pa-3 e red--text" >
+                        *Este campo no puede estar vacío
+                      </v-col>
+                    </v-row>
+
+                  </v-container>
+                </v-card-text>
+                <v-card-actions>
+
+                  <v-spacer></v-spacer>
+                  <v-btn color="secondary" @click="dialogRechazarVacaciones = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn color="primary" @click="confirmarRechazo(editedItem)">{{ $t('bSave') }}</v-btn>
+                  <v-spacer></v-spacer>
+
+                </v-card-actions>
+
+              </v-card>
+            </v-form>
+          </v-dialog>
       </v-card>
       </v-card>
     </div>
@@ -362,10 +405,12 @@
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import {
+  gestionarAvisos,
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion,
   mostrarSolicitudConfirmarOperacionButtonStyle
 } from "@/mixins/gestionAvisos";
+import validations from "@/mixins/validations";
 
 export default {
   name: 'ValidacionVacacionesRRHH',
@@ -374,15 +419,30 @@ export default {
   },
  data () {
   return {
-    validacionRRHH: [],
-    disfrutadas:[],
-    validadas: [],
-    validacionPLandManager: [],
-    i: 0,
+    validacionRRHH:{
+      periodosVacaciones:{},
+      solicitudesVacaciones:[],
+    },
+    disfrutadas:{
+      periodosVacaciones:[],
+      solicitudesVacaciones:[],
+    },
+    validadas: {
+      periodosVacaciones:[],
+      solicitudesVacaciones:[],
+    },
+    validacionPLandManager: {
+      periodosVacaciones:[],
+      solicitudesVacaciones: {},
+    },
+    editedItem:{},
     tab: null,
     search: '',
     language: "es",
     loading: false,
+    dialogRechazarVacaciones: false,
+    descripcion: '',
+
     footerProps: {
       'items-per-page-text': this.$t('lRowsPerPage'),
       'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -396,6 +456,14 @@ export default {
 
     ],
     showCalendar: false,
+    rules: {
+      val: validations,
+
+      maxLength300: value => {
+        return (!value || (value) && (value.trim().length <= 300)) || this.$t('lMaxLengthDefault')
+      },
+
+    },
   }
 },
 
@@ -404,8 +472,7 @@ methods: {
   getValidateByRRHH () {
     this.validacionRRHH = []
     this.loading =true
-    let idEstadoVacaciones = 12
-    vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
+    vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH()
         .then((response) => {
           this.validacionRRHH = response.data
           this.loading=false
@@ -438,7 +505,7 @@ methods: {
     this.loading =true
     vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
         .then((response) => {
-          this.disfrutadas = response.data
+          this.validadas = response.data
           this.loading =false
         })
         .catch((error) => {
@@ -461,53 +528,80 @@ methods: {
         })
   },
 
-
-  confirmarAceptacion(item){
+  confirmarValidate(item){
     mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
         this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
       if (result.isConfirmed) {
-        this.aceptarSolicitud(item)
+        vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones,item ).then(() =>{
+          this.getSolicitudesVacacionesPendienteValidarPLManager();
+          this.getVacacionesValdiadas();
+          this.getVacacionesDisfrutadas();
+          this.getValidateByRRHH();
+          gestionarAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'))
+        }).catch((error) => {
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+
       }
     })
+
   },
-  aceptarSolicitud(item){
-    console.log("aceptar")
-    vacacionesService.acceptRequest(item.idSolicitud)
+  rechazarVacaciones(item){
+    this.editedItem = Object.assign({}, item)
+    this.dialogRechazarVacaciones = true
   },
 
   confirmarRechazo(item){
-    mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationReject'),
-        this.$t('bCancel').toUpperCase(),this.$t('bConfirm').toUpperCase()).then((result) => {
-      if (result.isConfirmed) {
-        this.rechazarSolicitud(item)
-      }
-    })
-  },
-  rechazarSolicitud(item){
-    console.log("rechazar")
-    vacacionesService.rejectRequest(item.idSolicitud)
+    if(this.validate()) {
+      item.solicitudesVacaciones.idEstadoVacaciones = 15;
+      item.solicitudesVacaciones.descripcion = item.descripcion;
+      this.dialogRechazarVacaciones = false
+      mostrarSolicitudConfirmarOperacion('question', this.$t('tHolidaysValidation'), this.$t('lHolidaysValidationReject'),
+          this.$t('bCancel').toUpperCase(), this.$t('bConfirm').toUpperCase()).then((result) => {
+        if (result.isConfirmed) {
+          vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item).then(() => {
+            this.getSolicitudesVacacionesPendienteValidarPLManager();
+            this.getVacacionesValdiadas();
+            this.getVacacionesDisfrutadas();
+            this.getValidateByRRHH();
+            gestionarAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'))
+          }).catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+        }
+      })
+      this.clearValidations();
+    }
+
   },
 
-  showSuccessMessage (message) {
-    this.$swal({
-      icon: 'success',
-      title: this.$t('tOkAlert'),
-      text: message
-    })
+  validate() {
+    return this.$refs.form.validate()
   },
+  clearValidations() {
+    if (this.$refs.form) {
+      return this.$refs.form.reset()
+    }
+  },
+
+
 },
 computed: {
   pageTitle: function () {
     return this.$route.meta.title
   }
 },
+
 created () {
   this.getValidateByRRHH()
   this.getVacacionesDisfrutadas()
   this.getVacacionesValdiadas()
   this.getSolicitudesVacacionesPendienteValidarPLManager()
- }
+
+}
 }
 
 </script>

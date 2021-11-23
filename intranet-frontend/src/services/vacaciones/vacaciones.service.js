@@ -3,15 +3,16 @@ import { AXIOS } from '@/plugins/axios'
 export const vacacionesService = {
     saveVacationRequests,
     cancelVacationRequest,
-    reviewRequest,
-    acceptRequest,
-    rejectRequest,
     getVacationRequest,
     getVacationCalendar,
     getValidateByPL,
     getValidateByManager,
     getSolicitudesVacacionesPendienteValidarPLManager,
+    getSolicitudesVacacionesPendienteValidarRRHH,
     getSolicitudVacacionesByIdEstadoVacaciones,
+    acceptValidationVacaction,
+    rejectValidationVacation,
+
 
 }
 function saveVacationRequests (fechasSeleccionadas) {
@@ -35,46 +36,7 @@ function cancelVacationRequest(idSolicitudVacationes){
         }
     })
 }
-function reviewRequest(idSolicitudVacationes){
-    return AXIOS({
-        method: 'put',
-        url: '/api/vacaciones/revisarSolicitud/' + idSolicitudVacationes,
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-function acceptRequest(idSolicitudVacaciones, idProyecto){
-    return AXIOS({
-        method: 'put',
-        url: '/api/vacaciones/cambiarEstadoSolicitud/',
-        params: {
-            idSolicitudVacaciones: idSolicitudVacaciones,
-            idProyecto: idProyecto,
-            aceptado: true,
-        },
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-function rejectRequest(idSolicitudVacationes){
-    return AXIOS({
-        method: 'put',
-        url: '/api/vacaciones/cambiarEstadoSolicitud/',
-        params: {
-            idSolicitudVacationes: idSolicitudVacationes,
-            idProyecto: idProyecto,
-            aceptado: false,
-        },
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
+
 function getVacationRequest () {
     return AXIOS({
         method: 'get',
@@ -131,7 +93,16 @@ function getSolicitudesVacacionesPendienteValidarPLManager () {
       }
   })
 }
-
+function getSolicitudesVacacionesPendienteValidarRRHH () {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/validacionVacacionesRRHH',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
 function getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones) {
     return AXIOS({
         method: 'get',
@@ -143,3 +114,28 @@ function getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones) {
         }
     })
 }
+
+function acceptValidationVacaction(idSolicitudVacaciones, validacionesVacacionesDTO){
+    return AXIOS({
+        method: 'put',
+        url: '/api/vacaciones/' + idSolicitudVacaciones,
+        data: validacionesVacacionesDTO,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function rejectValidationVacation(idSolicitudVacaciones, validacionesVacacionesDTO){
+    return AXIOS({
+        method: 'put',
+        url: '/api/vacaciones/' + idSolicitudVacaciones,
+        data: validacionesVacacionesDTO,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+

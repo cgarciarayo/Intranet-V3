@@ -1,7 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrPedido;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
 
 import java.util.List;
 
@@ -26,15 +26,15 @@ public interface PedidosProyectoService {
     void deletePedido(int idPedido, String userLoggedIn) throws Exception;
 
     // Generalización de guardar un pedido
-    void saveAndFlush(PrPedido prPedidoGuardado) throws Exception;
+    void saveAndFlush(PrPedidos prPedidosGuardado) throws Exception;
 
     // Método para comprobar que el usuario logeado tiene autorización para subir pedidos
     boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto);
 
     // Método que devuelve el pedido para un proyecto
-    PrPedido getPedido(Integer id, String userLoggedIn);
+    PrPedidos getPedido(Integer id, String userLoggedIn);
 
     // Devuelve todos los pedidos de un proyecto
-    List<PrPedido> getAllPedidos(Integer idProyecto, String userLoggedIn);
+    List<PrPedidos> getAllPedidos(Integer idProyecto, String userLoggedIn);
 
 }
