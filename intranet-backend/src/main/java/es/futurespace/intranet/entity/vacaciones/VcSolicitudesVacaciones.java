@@ -30,11 +30,6 @@ public class VcSolicitudesVacaciones implements Serializable {
     @Column(name= "idCiaEmpleado")
     private Integer idCiaEmpleado;
 
-    @ManyToOne
-    @JoinColumn(name = "idCiaEmpleado",
-            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-    private EmEmpleados empleado;
-
     @Type(type = "string")
     @Column(name = "descripcion", length = 300)
     private String descripcion;
@@ -92,14 +87,6 @@ public class VcSolicitudesVacaciones implements Serializable {
 
     public void setIdCiaEmpleado(Integer idCiaEmpleado) {
         this.idCiaEmpleado = idCiaEmpleado;
-    }
-
-    public EmEmpleados getEmpleado() {
-        return empleado;
-    }
-
-    public void setEmpleado(EmEmpleados empleado) {
-        this.empleado = empleado;
     }
 
     public String getDescripcion() {
@@ -163,12 +150,12 @@ public class VcSolicitudesVacaciones implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacaciones that = (VcSolicitudesVacaciones) o;
-        return Objects.equals(idSolicitudVacaciones, that.idSolicitudVacaciones) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(empleado, that.empleado) && Objects.equals(descripcion, that.descripcion) && Objects.equals(diasPasadoConsumidos, that.diasPasadoConsumidos) && Objects.equals(diasPresenteConsumidos, that.diasPresenteConsumidos) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+        return Objects.equals(idSolicitudVacaciones, that.idSolicitudVacaciones) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(descripcion, that.descripcion) && Objects.equals(diasPasadoConsumidos, that.diasPasadoConsumidos) && Objects.equals(diasPresenteConsumidos, that.diasPresenteConsumidos) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudVacaciones, idEstadoVacaciones, estadoVacaciones, idCiaEmpleado, empleado, descripcion, diasPasadoConsumidos, diasPresenteConsumidos, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+        return Objects.hash(idSolicitudVacaciones, idEstadoVacaciones, estadoVacaciones, idCiaEmpleado, descripcion, diasPasadoConsumidos, diasPresenteConsumidos, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 
     @Override
@@ -178,7 +165,6 @@ public class VcSolicitudesVacaciones implements Serializable {
                 ", idEstadoVacaciones=" + idEstadoVacaciones +
                 ", estadoVacaciones=" + estadoVacaciones +
                 ", idCiaEmpleado=" + idCiaEmpleado +
-                ", empleado=" + empleado +
                 ", descripcion='" + descripcion + '\'' +
                 ", diasPasadoConsumidos=" + diasPasadoConsumidos +
                 ", diasPresenteConsumidos=" + diasPresenteConsumidos +

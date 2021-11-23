@@ -563,7 +563,7 @@ export default {
       mostrarSolicitudConfirmarOperacion('question',this.$t('tCancelRequest'),this.$t('lCancelRequest'),
           this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
-          this.cancelVacationRequest(item.idSolicitudVacaciones)
+          this.cancelVacationRequest(item.solicitudesVacaciones.idSolicitudVacaciones)
         } else if (result.isDismissed) {
           this.closeDelete()
         }
@@ -578,8 +578,8 @@ export default {
       this.dataSourceCalendar = this.dataSourceCalendar
           .concat( this.vacationRequestsList.map(vacationRequest => {
             return {
-              startDate: new Date(vacationRequest.fechaInicio),
-              endDate: new Date(vacationRequest.fechaFin),
+              startDate: new Date(vacationRequest.periodosVacaciones[0].fechaInicio),
+              endDate: new Date(vacationRequest.periodosVacaciones[0].fechaFin),
               name: vacationRequest.solicitudesVacaciones.estadoVacaciones.estado
             }})
           )
