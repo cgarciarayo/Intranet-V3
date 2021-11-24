@@ -41,16 +41,20 @@
                 :no-data-text="this.$t('tNoDataAvailable')"
                 sort-by="fechaAlta"
                 :footer-props="footerProps"
+                :expanded.sync="expanded"
+                show-expand
+                item-key="solicitudesVacaciones.idSolicitudVacaciones"
             >
 
               <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
                 {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
               </template>
-
+              <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+                {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
+              </template>
               <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
-                {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
-                -
-                {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
+                {{ item.periodosVacaciones.length}}
+
               </template>
               <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                 <v-tooltip top>
@@ -107,6 +111,23 @@
                     <span>{{ $t('tReject') }}</span>
                 </v-tooltip>
               </template>
+              <template v-slot:item.solicitudesVacaciones.idSolicitudVacaciones="slotData">
+                <div @click="clickColumn(slotData)">{{ slotData.item.solicitudesVacaciones.idSolicitudVacaciones }}</div>
+              </template>
+              <template v-slot:expanded-item="{ item }">
+                <td :colspan="headers.length">
+                  <div class="row">
+                    <div class="col">
+                      <h3>Periodos de Vacaciones</h3>
+                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                        {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                      </div>
+                    </div>
+
+                  </div>
+                </td>
+
+              </template>
             </v-data-table>
             </v-tab-item>
             <v-tab-item>
@@ -125,6 +146,7 @@
                 <v-spacer></v-spacer>
                 <v-spacer></v-spacer>
               </v-card-title>
+
               <v-data-table
                   :headers="headers"
                   :items="validacionPLandManager"
@@ -135,17 +157,24 @@
                   :no-data-text="this.$t('tNoDataAvailable')"
                   sort-by="fechaAlta"
                   :footer-props="footerProps"
+                  :expanded.sync="expanded"
+                  show-expand
+                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
+
               >
 
                 <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
                   {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
                 </template>
 
-                <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
-                  {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
-                  -
-                  {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
+                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+                  {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
                 </template>
+
+                <template v-slot:[`item.periodosVacaciones.fechaInicio`] = "{item}">
+                      {{ item.periodosVacaciones.length}}
+                </template>
+
                 <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
@@ -199,6 +228,24 @@
                     </template>
                     <span>{{ $t('tReject') }}</span>
                   </v-tooltip>
+
+                </template>
+                <template v-slot:item.solicitudesVacaciones.idSolicitudVacaciones="slotData">
+                  <div @click="clickColumn(slotData)">{{ slotData.item.solicitudesVacaciones.idSolicitudVacaciones }}</div>
+                </template>
+                <template v-slot:expanded-item="{ item }">
+                  <td :colspan="headers.length">
+                  <div class="row">
+                    <div class="col">
+                      <h3>Periodos de Vacaciones</h3>
+                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                        {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                      </div>
+                    </div>
+
+                   </div>
+                  </td>
+
                 </template>
               </v-data-table>
             </v-tab-item>
@@ -232,6 +279,10 @@
 
                 <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
                   {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
+                </template>
+
+                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+                  {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
                 </template>
 
                 <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
@@ -306,6 +357,10 @@
 
                 <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
                   {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
+                </template>
+
+                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+                  {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
                 </template>
 
                 <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
@@ -404,6 +459,7 @@
 <script>
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
+import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import {
   gestionarAvisos,
   gestionarErrores,
@@ -421,21 +477,34 @@ export default {
   return {
     validacionRRHH:{
       periodosVacaciones:{},
-      solicitudesVacaciones:[],
+      solicitudesVacaciones:{
+
+      },
+      empleado:[],
     },
     disfrutadas:{
       periodosVacaciones:[],
-      solicitudesVacaciones:[],
+      solicitudesVacaciones:{
+
+      },
+      empleado:[],
     },
     validadas: {
       periodosVacaciones:[],
-      solicitudesVacaciones:[],
+      solicitudesVacaciones:{
+
+      },
+      empleado:[],
     },
     validacionPLandManager: {
       periodosVacaciones:[],
-      solicitudesVacaciones: {},
+      solicitudesVacaciones: {
+      },
+      empleado:[],
     },
+
     editedItem:{},
+    expanded: [],
     tab: null,
     search: '',
     language: "es",
@@ -448,12 +517,13 @@ export default {
       'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
     },
     headers: [
-      { text: this.$t('lCode'), value: 'solicitudesVacaciones.empleado.idCiaEmpleado', align: 'left'},
-      { text: this.$t('lEmployeeCompleteName'), value: 'solicitudesVacaciones.empleado.nombre'},
-      { text: this.$t('lPeriod'), value: 'periodosVacaciones.fechaInicio'},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '30%', align: 'center' },
-      { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' }
-
+      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left'},
+      { text: this.$t('lEmployeeCompleteName'), value: 'empleado.nombre',align: 'left'},
+      { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'center'},
+      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.fechaInicio',align: 'center', width: '15%'},
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%', align: 'center' },
+      { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' },
+      { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false }
     ],
     showCalendar: false,
     rules: {
@@ -469,6 +539,7 @@ export default {
 
 methods: {
 
+
   getValidateByRRHH () {
     this.validacionRRHH = []
     this.loading =true
@@ -481,7 +552,15 @@ methods: {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
-
+    empleadosService.getEmployeesByIdCia(this.validacionRRHH.solicitudesVacaciones.idCiaEmpleado)
+        .then((response) => {
+          this.validacionRRHH.empleado = response.data
+          this.loading=false
+        })
+        .catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
   },
 
   getVacacionesDisfrutadas(){
@@ -492,6 +571,15 @@ methods: {
         .then((response) => {
           this.disfrutadas = response.data
           this.loading =false
+        })
+        .catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+    empleadosService.getEmployeesByIdCia(this.disfrutadas.solicitudesVacaciones.idCiaEmpleado)
+        .then((response) => {
+          this.disfrutadas.empleado = response.data
+          this.loading=false
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -512,6 +600,16 @@ methods: {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
+    empleadosService.getEmployeesByIdCia(this.validadas.solicitudesVacaciones.idCiaEmpleado)
+        .then((response) => {
+          this.validadas.empleado = response.data
+          this.loading=false
+        })
+        .catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+
   },
 
   getSolicitudesVacacionesPendienteValidarPLManager(){
@@ -521,6 +619,15 @@ methods: {
         .then((response) => {
           this.validacionPLandManager = response.data
           this.loading =false
+        })
+        .catch((error) => {
+          gestionarErrores(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+    empleadosService.getEmployeesByIdCia(this.validacionPLandManager.solicitudesVacaciones.idCiaEmpleado)
+        .then((response) => {
+          this.validacionPLandManager.empleado = response.data
+          this.loading=false
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -586,6 +693,16 @@ methods: {
       return this.$refs.form.reset()
     }
   },
+
+  clickColumn(slotData) {
+    const indexRow = slotData.index;
+    const indexExpanded = this.expanded.findIndex(i => i === slotData.item);
+    if (indexExpanded > -1) {
+      this.expanded.splice(indexExpanded, 1)
+    } else {
+      this.expanded.push(slotData.item);
+    }
+  }
 
 
 },

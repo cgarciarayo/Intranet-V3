@@ -882,22 +882,33 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return List<VcPeriodosVacaciones> lista de solicitudes de vacaciones según el estado de la solicitud
      */
     private List<ValidacionesVacacionesDTO> getValidacionesVacacionesDTOS(List<ValidacionesVacacionesDTO> result, List<VcPeriodosVacaciones> periodosVacaciones) {
-        for(VcPeriodosVacaciones per : periodosVacaciones){
 
-            ValidacionesVacacionesDTO validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
-            VcSolicitudesVacaciones solicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(per.getIdSolicitudVacaciones());
-            validacionesVacacionesDTO.setSolicitudesVacaciones(solicitudesVacaciones);
-            List<VcPeriodosVacaciones> periodosPorSolicitud = new ArrayList<>();
 
-            if(solicitudesVacaciones.getIdSolicitudVacaciones().equals(per.getIdSolicitudVacaciones())){
-                VcPeriodosVacaciones periodo =  periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudesVacaciones.getIdSolicitudVacaciones());
-                periodosPorSolicitud.add(periodo);
-                validacionesVacacionesDTO.setPeriodosVacaciones(periodosPorSolicitud);
+        List<Integer> idSolicitudes = new ArrayList<>();
 
+
+        for (VcPeriodosVacaciones per : periodosVacaciones) {
+
+            if (!idSolicitudes.contains(per.getIdSolicitudVacaciones())) {
+                ValidacionesVacacionesDTO validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
+                VcSolicitudesVacaciones solicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(per.getIdSolicitudVacaciones());
+
+
+                validacionesVacacionesDTO.setSolicitudesVacaciones(solicitudesVacaciones);
+
+                if (solicitudesVacaciones.getIdSolicitudVacaciones().equals(per.getIdSolicitudVacaciones())) {
+
+                    List<VcPeriodosVacaciones> periodosPorSolicitud = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudesVacaciones.getIdSolicitudVacaciones());
+                    validacionesVacacionesDTO.setPeriodosVacaciones(periodosPorSolicitud);
+                }
+
+                result.add(validacionesVacacionesDTO);
             }
-            result.add(validacionesVacacionesDTO);
+          idSolicitudes.add(per.getIdSolicitudVacaciones());
         }
+
         return result;
+
     }
 
     @Override
