@@ -12,6 +12,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
@@ -25,6 +26,7 @@ import es.futurespace.intranet.utils.mail.MailSender;
 
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
 import org.springframework.lang.NonNull;
@@ -72,14 +74,17 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final CalendarioService calendarioService;
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
     private final PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository;
+    private final SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final ProyectoRepository proyectoRepository;
 
+    @Autowired
     public VacacionesServiceImpl(@Qualifier("smtpMailSender") MailSender mailSender, Environment env,
                                  EmpleadosService empleadosService,
                                  EquiposTrabajoService equiposTrabajoService, CalendarioService calendarioService,
                                  PeriodosVacacionesRepository periodosVacacionesRepository,
                                  PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository,
+                                 SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository) {
         this.mailSender = mailSender;
         this.env = env;
@@ -89,6 +94,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.periodosVacacionesRepository = periodosVacacionesRepository;
         this.periodosVacacionesProyectoRepository = periodosVacacionesProyectoRepository;
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
+        this.solicitudesVacacionesProyectoRepository = solicitudesVacacionesProyectoRepository;
         this.proyectoRepository = proyectoRepository;
     }
 

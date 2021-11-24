@@ -251,6 +251,8 @@ const messages = {
     lInvalidCIF: 'CIF introducido incorrecto',
     lInvalidContactNumber: 'Numero de contacto incorrecto',
     lVacationDaysExplanation: 'Dias de vacaciones consumidos este año con respecto a la suma de todos los dias de vacaciones de los que dispone el empleado',
+    lVacationRefuseTextAreaMessage: 'Indique el motivo para rechazar la solicitud...',
+    lVacationRefuseTextAreaMessageCanNotBeEmpty:'Debe indicar un motivo para rechazar la solicitud',
     lValidSigning: 'El fichaje se realizó correctamente',
     lValue: 'Valor',
     lVersion:'Version',

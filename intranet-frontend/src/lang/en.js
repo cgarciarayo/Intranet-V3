@@ -238,6 +238,8 @@ const messages = {
     lInvalidCIF: 'Invalid CIF',
     lInvalidContactNumber: 'Invalid contact number',
     lVacationDaysExplanation: 'Vacation days consumed this year apropos of the sum of all the vacation days availible for the employee',
+    lVacationRefuseTextAreaMessage: 'Indicate the reason for rejecting the request...',
+    lVacationRefuseTextAreaMessageCanNotBeEmpty:'You must provide a reason for rejecting the request',
     lValidSigning: 'The signing was successful',
     lValue: 'Value',
     lVersion:'Version',

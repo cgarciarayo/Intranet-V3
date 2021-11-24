@@ -69,3 +69,38 @@ export const mostrarSolicitudConfirmarOperacionButtonStyle = (icon, title, text,
     allowOutsideClick: false
   })
 };
+
+export const mostrarSolicitudConfirmarOperacionConTextArea = (icon, title, text, inputPlaceholder,validationText,cancelButtonText,
+                                                              confirmButtonText)=>{
+  return Swal.fire({
+    title: title,
+    text: text,
+    input:'textarea',
+    inputPlaceholder: inputPlaceholder,
+    inputAttributes: {
+      autocapitalize: 'off',
+      maxlength: 300,
+    },
+    icon: icon,
+    showCancelButton: true,
+    cancelButtonText: cancelButtonText,
+    confirmButtonText: confirmButtonText,
+    customClass: {
+      confirmButton: "swal-button-accept",
+      cancelButton: "swal-button-cancel",
+      input:"v-application",
+      validationMessage:"v-application",
+    },
+    buttonsStyling: true,
+    reverseButtons: true,
+    focusCancel: false,
+    focusConfirm: false,
+    allowEscapeKey: false,
+    allowOutsideClick: false,
+    inputValidator: (value) => {
+      if (!value) {
+        return validationText
+      }
+    }
+  })
+};

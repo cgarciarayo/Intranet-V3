@@ -6,7 +6,7 @@
     <div class="ma-5" >
 
       <!-- Card de las tabs donde aparecen los proyectos y sus solicitudes de vacaciones -->
-      <v-card v-if="vistaSolicitudes" tile elevation="4">
+      <v-card tile elevation="4">
         <v-card-title>
           <v-text-field
               v-model="search"
@@ -19,64 +19,84 @@
         </v-card-title>
             <v-card elevation="0">
               <v-card-title>{{'Validaciones a revisar'}}</v-card-title>
-              <v-list disabled>
+              <v-list>
                 <v-list-item-group
-                    v-model="vistaSolicitudes"
                     color="primary"
                 >
                   <v-list-item
                       v-for="(item,index) in validacionManager"
                       :key="index"
                   >
-                    <v-list-item-content>
+                    <v-list-item-content v-if="searchFunction(item)">
                       <v-list-item-title v-text="item.empleado.idCiaEmpleado + ' - ' +
                       item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido">
                         </v-list-item-title>
                       <v-data-table
                           :headers="headers"
                           :items="item.validacionesVacacionesDTOList"
-                          :search="search"
                           :loading="loadingData"
                           :loading-text="$t('lLoading')"
                           sort-by="fechaAlta"
                           :footer-props="footerProps"
                       >
-                        <!--          Personalización de columna de acciones con los botones de edición y baja-->
                         <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
                             {{getFechaConFormato(item.solicitudesVacaciones.fechaAlta)}}
                         </template>
 
                         <template v-slot:[`item.periodosVacaciones`]="{item}" >
                           <v-list-item v-for="(periodo,indexPeriodo) in item.periodosVacaciones"
-                                       :key="indexPeriodo" style="padding: 0 0 0 0;">
-                            <v-list-item-content>
-                              <span >
+                                       :key="indexPeriodo"
+                                       style="padding: 0 0 0 0; min-height: min-content; height: min-content">
+                            <v-list-item-content style="padding: 4px 0;">
+                              <span>
                                 {{periodo.fechaInicio}} - {{ periodo.fechaFin}}
                               </span>
                             </v-list-item-content>
                           </v-list-item>
 
                         </template>
-                        <template v-slot:[`item.actions`]="{ }">
+                        <template v-slot:[`item.actions`]="{item}">
                           <v-tooltip top>
                             <template v-slot:activator="{ on, attrs }">
                               <v-btn
                                   right
                                   hide-details
                                   color="primary"
-                                  @click="revisarSolicitud()"
+                                  @click="confirmarAceptacion(item)"
+                                  style="margin-right: 6px"
                               ><v-icon
                                   color="white"
                                   class="mr-2"
                                   v-bind="attrs"
                                   v-on="on"
                               >
-                                mdi-pencil
-                              </v-icon>{{ $t('tReview') }}
+                                mdi-check
+                              </v-icon>{{ $t('tValidate') }}
                               </v-btn>
                             </template>
+                            <span>{{ $t('tValidate') }}</span>
+                          </v-tooltip>
+                          <v-tooltip top>
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-btn
+                                  right
+                                  hide-details
+                                  color="error"
+                                  @click="confirmarRechazo(item)"
+                              ><v-icon
+                                  color="white"
+                                  class="mr-2"
+                                  v-bind="attrs"
+                                  v-on="on"
+                              >
+                                mdi-block-helper
+                              </v-icon>{{ $t('tReject') }}
+                              </v-btn>
+                            </template>
+                            <span>{{ $t('tReject') }}</span>
                           </v-tooltip>
                         </template>
+
                       </v-data-table>
                     </v-list-item-content>
                   </v-list-item>
@@ -93,16 +113,10 @@
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {
+  gestionarAvisos,
   gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-  mostrarSolicitudConfirmarOperacionButtonStyle
+  mostrarSolicitudConfirmarOperacion, mostrarSolicitudConfirmarOperacionConTextArea,
 } from "@/mixins/gestionAvisos";
-
-/* Constantes de calendario */
-const DIA_CADUCIDAD = "Caducidad"
-const DIA_FUTURE = "Dia Future"
-const DIA_FESTIVO = "Dia Festivo"
-const DIA_SELECCIONADO = "Seleccionado"
 
 /* Constantes comunes */
 const PRESENT = "Presnte"
@@ -192,6 +206,7 @@ export default {
         },
       },
       footerProps: {
+        'page-text': "{0}-{1} " + this.$t('lFooterOf') + " {2}",
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
@@ -214,7 +229,6 @@ export default {
         .then((response) => {
           this.validacionManager = response.data
           this.loadingData = false
-          console.log(this.validacionManager[0])
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -222,72 +236,22 @@ export default {
         })
     },
 
-    selProyecto(pr){
-      this.prSeleccionado = pr.key
-      let index = this.validacionManager.findIndex(item =>
-          item.key.idProyecto === this.prSeleccionado.idProyecto)
-
-      for(let elem of this.validacionManager[index].value){
-        let dataSourceItem = {
-          startDate: new Date(elem.fechaInicio),
-          endDate: new Date(elem.fechaFin),
-          name: ESTADO_PENDIENTE
-        }
-        this.dataSourceCalendar.push(dataSourceItem)
-      }
-    },
-
-    /**
-     * Mét0do que se ejecuta al pulsar el botón de revisar solicitud
-     * Carga las solicitudes correspondientes al proyecto que está seleccionado
-     */
-    revisarSolicitud(){
-      this.loadVacationCalendar()
-      let index = this.validacionManager.findIndex(item =>
-          item.key.idProyecto === this.prSeleccionado.idProyecto)
-
-      for(let elem of this.validacionManager[index].value) {
-        let dataSourceItem = {
-          startDate: new Date(elem.fechaInicio),
-          endDate: new Date(elem.fechaFin),
-          name: ESTADO_PENDIENTE
-        }
-        this.dataSourceCalendar.push(dataSourceItem)
-      }
-      this.vistaSolicitudes = false
-      this.vistaCalendario = true
-    },
-
     confirmarAceptacion(item){
-      mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-          this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
-          'swal-button-cancel','swal-button-accept-primary').then((result) => {
+      mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
+          this.$t('bCancel').toUpperCase(), this.$t('bAccept').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
-          this.aceptarSolicitud(item)
+          this.validateSolicitud(item)
         }
       })
     },
-    aceptarSolicitud(item, prSeleccionado){
-      console.log("aceptar " + item.idSolicitudVacaciones + " prSeleccionado: " + prSeleccionado.idProyecto)
-      //vacacionesService.acceptRequest(item.idSolicitud)
-    },
+
     confirmarRechazo(item){
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationReject'),
+      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationReject'),
+          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel').toUpperCase(),this.$t('bConfirm').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
-          this.rechazarSolicitud(item)
+          this.rejectSolicitud(item)
         }
-      })
-    },
-    rechazarSolicitud(item, prSeleccionado){
-      console.log("aceptar " + item.idSolicitudVacaciones + " prSeleccionado: " + prSeleccionado.idProyecto)
-      //vacacionesService.rejectRequest(item.idSolicitud)
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
       })
     },
     getFechaConFormato(date){
@@ -299,6 +263,35 @@ export default {
       return dateObject.toLocaleDateString(this.$t('lDateStringFormat').toString())
     },
 
+    searchFunction(item){
+      let field2Filter = item.empleado.idCiaEmpleado + ' - ' +
+      item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
+
+      return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
+    },
+
+    validateSolicitud(item){
+      vacacionesService.responseValidationRequestFormManager(
+          item.solicitudesVacaciones.idSolicitudVacaciones,true,'')
+          .then(() => {
+            // this.validacionManager.splice(this.validacionManager.indexOf(item),1)
+            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            // this.getValidations()
+          }).catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    rejectSolicitud(item,comment){
+      vacacionesService.responseValidationRequestFormManager(
+          item.solicitudesVacaciones.idSolicitudVacaciones,false,comment)
+          .then(() => {
+            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+          }).catch((error) => {
+        gestionarErrores(error,'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+    },
   },
   computed: {
     pageTitle: function () {
@@ -307,8 +300,6 @@ export default {
   },
   mounted () {
       this.getValidations()
-      // this.getValidateByManager()
-      // this.getValidateByRRHH()
   },
 }
 </script>

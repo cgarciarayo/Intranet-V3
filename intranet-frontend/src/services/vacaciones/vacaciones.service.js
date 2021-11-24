@@ -12,7 +12,7 @@ export const vacacionesService = {
     getSolicitudVacacionesByIdEstadoVacaciones,
     acceptValidationVacaction,
     rejectValidationVacation,
-
+    responseValidationRequestFormManager,
 
 }
 function saveVacationRequests (fechasSeleccionadas) {
@@ -132,6 +132,22 @@ function rejectValidationVacation(idSolicitudVacaciones, validacionesVacacionesD
         method: 'put',
         url: '/api/vacaciones/' + idSolicitudVacaciones,
         data: validacionesVacacionesDTO,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function responseValidationRequestFormManager(idSolicitud, isValidated, comment){
+    return AXIOS({
+        method: 'put',
+        url: '/api/vacaciones/validacionVacacionesManager',
+        data: {
+            idSolicitud: idSolicitud,
+            isValidada: isValidated,
+            comentario: comment,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
