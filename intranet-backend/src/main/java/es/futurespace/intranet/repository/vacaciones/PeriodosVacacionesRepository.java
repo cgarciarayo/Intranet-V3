@@ -109,12 +109,5 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
                                                                             @Param("fechaInicio")java.sql.Date fechaInicio,
                                                                             @Param("fechaFin")java.sql.Date fechaFin,
                                                                             @Param("idSolicitudVacaciones")Integer idSolicitudVacaciones);
-    /**
-     * Query para obtener los periodos dado un determinado id de solicitud
-     * @param idSolicitudVacaciones el id de la solicitud en cuestión
-     * @return la lista de periodos
-     */
-    @Query(value = "SELECT vc from VcPeriodosVacaciones as vc WHERE vc.idSolicitudVacaciones=:idSolicitudVacaciones")
-    List<VcPeriodosVacaciones> findByIdSolicitud(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 }
 

@@ -88,7 +88,7 @@ export const mostrarSolicitudConfirmarOperacionConTextArea = (icon, title, text,
     customClass: {
       confirmButton: "swal-button-accept",
       cancelButton: "swal-button-cancel",
-      input:"v-application",
+      input:"swal-text-area",
       validationMessage:"v-application",
     },
     buttonsStyling: true,

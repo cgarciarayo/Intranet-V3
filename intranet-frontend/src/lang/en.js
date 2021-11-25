@@ -97,7 +97,7 @@ const messages = {
     lFilter: 'Filter by name',
     lFilterByRc: 'Filter by comercial manager',
     lFilterByRt: 'Filter by technical manager',
-    lFilterCiaCode: 'Filter by Cia Code or Name',
+    lFilterCiaCode: 'Filter by Code or Name',
     lFilterClients: 'Filter by Code, Name, CIF or Country',
     lFilterEUCode: 'Filter by EU Code or Name',
     lFilterHour: 'Filter by Hour',

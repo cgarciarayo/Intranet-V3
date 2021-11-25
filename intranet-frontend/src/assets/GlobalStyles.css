@@ -253,6 +253,14 @@ status*/
     box-shadow: none !important;
 }
 
+.swal-text-area{
+    font-family: Montserrat-Medium,sans-serif;
+    font-size: 15px;
+}
+.swal-text-area:focus{
+    box-shadow: none !important;
+}
+
 /*Style for close button (blade) of FichajeOnline dialog*/
 .button-close-dialog{
 

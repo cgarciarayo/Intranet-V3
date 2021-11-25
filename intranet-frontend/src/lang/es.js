@@ -108,7 +108,7 @@ const messages = {
     lFilter: 'Para filtrar escriba el nombre',
     lFilterByRc: 'Filtrar por responsable comercial',
     lFilterByRt: 'Filtrar por responsable técnico',
-    lFilterCiaCode: 'Para filtrar escriba el Código Cia o Nombre',
+    lFilterCiaCode: 'Para filtrar escriba el Código o Nombre',
     lFilterClients: 'Para filtrar escriba el Codigo, Nombre, CIF o Pais',
     lFilterEUCode: 'Para filtrar escriba el Código o Nombre',
     lFilterHour: 'Para filtrar escriba hora',

@@ -30,19 +30,24 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.MessagingException;
+import javax.validation.constraints.NotNull;
 import java.sql.Date;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.definitions.MailConstants.*;
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
@@ -894,7 +899,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             for(VcSolicitudesVacaciones solicitud : solicitudesVacaciones){
 
                 validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
-                periodosVacaciones = periodosVacacionesRepository.findByIdSolicitud(solicitud.getIdSolicitudVacaciones());
+                periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitud.getIdSolicitudVacaciones());
                 validacionesVacacionesDTO.setSolicitudesVacaciones(solicitud);
                 validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacaciones);
 
@@ -973,6 +978,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                         empleadoLogged.getIdCiaEmpleado());
                 log.info("[{}] - Manager rejects holidays request with id {}",userLoggedIn, idSolicitud);
             }
+            this.sendNotificationWithManagerResponse2ValidationRequest(solicitudVacaciones.getEmpleado(),
+                    idSolicitud,isValidates,comentario);
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -1351,4 +1358,61 @@ public class VacacionesServiceImpl implements VacacionesService {
         return error;
     }
 
+    ////////////////////////////////////////////////// Correos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     * Método para enviar correos de notificación a los empleados cuando el manager responde a la solicitud de vacaciones
+     * @param empleado el empleado al que hay que enviarle el correo
+     * @param idSolicitud el id de la solicitud a la que ha respondido el manager
+     * @param isValidated true si se ha validado o false si se ha rechazado
+     * @param comment el comentario del manager en caso de que haya rechazado la solicitud
+     * @throws IntranetException si hay un fallo al enviar el correo
+     */
+    private void sendNotificationWithManagerResponse2ValidationRequest(@NotNull EmEmpleados empleado,
+                                                                       @NotNull Integer idSolicitud,
+                                                                       boolean isValidated,
+                                                                       String comment)
+            throws IntranetException{
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Generating notification email with manager response to holiday request {}, to employee {} ",
+                userLogged, idSolicitud, empleado.getIdCiaEmpleado());
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT);
+        String subject;
+        String body;
+        String nombreManager = empleado.getManager().getNombre() + " " + empleado.getManager().getPrimerApellido() +" "
+                + empleado.getManager().getSegundoApellido();
+        List<VcPeriodosVacaciones> periodosVacacionesList = periodosVacacionesRepository.findByIdSolicitudVacaciones(
+                idSolicitud);
+
+        StringBuilder periodosString = new StringBuilder();
+        periodosString.append("[");
+        for (VcPeriodosVacaciones periodo : periodosVacacionesList){
+            periodosString.append(" ").append(periodo.getFechaInicio().toLocalDate().format(formatter)).append(" - ")
+            .append(periodo.getFechaFin().toLocalDate().format(formatter)).append(",");
+        }
+        periodosString.append("]");
+
+        if (isValidated){
+            subject = String.format(VACATION_REQUEST_VALIDATED_BY_MANAGER_SUBJECT, idSolicitud);
+            body = String.format(VACATION_REQUEST_VALIDATED_BY_MANAGER_BODY, nombreManager,
+                    idSolicitud,periodosString);
+        }else {
+            subject = String.format(VACATION_REQUEST_REJECTED_BY_MANAGER_SUBJECT, idSolicitud);
+            body = String.format(VACATION_REQUEST_REJECTED_BY_MANAGER_BODY, nombreManager,
+                    idSolicitud,periodosString,comment);
+        }
+        try {
+            log.info("[{}] - Sending notification email with manager response to holiday request {}, to employee {} ",
+                    userLogged, idSolicitud, empleado.getIdCiaEmpleado());
+            mailSender.send("jmguerrero@futurespace.es", "",
+                    subject, body);
+
+        } catch (MessagingException messagingException) {
+            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+                    messagingException.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+        }
+    }
 }
