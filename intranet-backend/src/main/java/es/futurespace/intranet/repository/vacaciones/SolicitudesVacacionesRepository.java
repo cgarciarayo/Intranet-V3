@@ -56,4 +56,28 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                                                                @Param("fechaInicio")java.sql.Date fechaInicio,
                                                                                @Param("fechaFin")java.sql.Date fechaFin,
                                                                                @Param("estado")String estado);
+    /**
+     * Query para obtener, dado el idCia de un empleado (lo suyo es que sea un empleado con rol de manager), todas las
+     * validaciones que tiene pendientes por validar como manager
+     * @param idCiaManager el idCia del empleado en cuestíón (con rol de manager)
+     * @return una lista con las solicitudes pendientes de validar por este empelado
+     */
+    @Query(value = "SELECT vc FROM VcSolicitudesVacaciones as vc WHERE vc.idEstadoVacaciones = 11 AND " +
+            "vc.empleado.idCiaManager = :idCiaManager")
+    List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorManagerByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
+
+    /**
+     * Query para modificar el estado y descripción de una solicitud de vacaciones
+     * @param idSolicitudVacaciones el id de la solicitud a actualizar
+     * @param idEstadoVacaciones el nuevo estado que tiene que tener
+     * @param descripcion la nueva descripción
+     */
+    @Modifying
+    @Query("UPDATE VcSolicitudesVacaciones sv SET sv.idEstadoVacaciones = :idEstadoVacaciones, " +
+            "sv.descripcion= :descripcion, sv.idCiaUsuarioModi = :idCiaUsuario" +
+            " WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones")
+    void updateVacationStateAndDescription(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
+                                           @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
+                                           @Param("descripcion") String descripcion,
+                                           @Param("idCiaUsuario") Integer idCiaUsuario);
 }

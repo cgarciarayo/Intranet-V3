@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.vacaciones;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -72,4 +73,12 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
             "WHERE e.idCiaEmpleado = :idCiaEmpleado) " +
             "GROUP BY vcp.idProyecto ")
     List<Integer> getIdProject2ValidateByIdPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Query para obtener los proyectos relacionados con una solicitud dado un determinado id de solicitud
+     * @param idSolicitudVacaciones el id de la solicitud en cuestión
+     * @return la lista de periodos
+     */
+    @Query(value = "SELECT vc from VcSolicitudesVacacionesProyecto as vc WHERE vc.idSolicitudVacaciones=:idSolicitudVacaciones")
+    List<VcSolicitudesVacacionesProyecto> findByIdSolicitud(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 }

@@ -71,7 +71,6 @@ export default {
     getMenu () {
       menuService.navBar()
           .then((response) => {
-            console.log(response)
             this.menu = response.data
           })
           .catch(() => {

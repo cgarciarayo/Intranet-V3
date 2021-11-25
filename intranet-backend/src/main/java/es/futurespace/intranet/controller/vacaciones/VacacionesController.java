@@ -1,7 +1,10 @@
 package es.futurespace.intranet.controller.vacaciones;
 
+import es.futurespace.intranet.dto.vacaciones.RespuestaValidacionSolicitudesDTO;
 import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -441,6 +444,94 @@ public class VacacionesController {
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /vacaciones/validacionVacacionesManager
+     * Devuelve las vacaciones a validar por el Manager que tiene la sesión iniciada
+     * @return
+     *  - ResponseEntity con status 200 (Ok) y body List<ValidacionesVacacionesDTO>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/validacionVacacionesManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager( ){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get manager vacations pending of validation", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<ValidacionesVacacionesGroupByEmpleadoDTO> result =
+                    vacacionesService.getSolicitudesVacacionesPendienteValidarByManager();
+
+            return ResponseEntity.ok()
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * PUT  /vacaciones/validacionVacacionesManager
+     * Devuelve las vacaciones a validar por el Manager que tiene la sesión iniciada
+     * @return
+     *  - ResponseEntity con status 200 (Ok) y body List<ValidacionesVacacionesDTO>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PutMapping(value = "/vacaciones/validacionVacacionesManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> putRespuestaSolicitudesVacacionesPendienteValidarManager(
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Put manager response to validation", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+            vacacionesService.checkResponseValidationSolicitudByManager(respuestaValidacionSolicitudesDTO.getIdSolicitud(),
+                    respuestaValidacionSolicitudesDTO.getIsValidada(), respuestaValidacionSolicitudesDTO.getComentario());
+
+            return ResponseEntity.ok()
+                    .body("Ok");
         }
 
         catch (IntranetException e){
