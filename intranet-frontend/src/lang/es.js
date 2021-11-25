@@ -253,6 +253,7 @@ const messages = {
     lVacationDaysExplanation: 'Dias de vacaciones consumidos este año con respecto a la suma de todos los dias de vacaciones de los que dispone el empleado',
     lVacationRefuseTextAreaMessage: 'Indique el motivo para rechazar la solicitud...',
     lVacationRefuseTextAreaMessageCanNotBeEmpty:'Debe indicar un motivo para rechazar la solicitud',
+    lValidation2Review: 'Validaciones a revisar',
     lValidSigning: 'El fichaje se realizó correctamente',
     lValue: 'Valor',
     lVersion:'Version',
@@ -321,6 +322,7 @@ const messages = {
     tGestionTarjetas: 'Gestión de Tarjetas',
     tHolidays: 'Vacaciones',
     tHolidaysValidation: 'Validación de Vacaciones',
+    tHolidaysReject: 'Rechazo de Vacaciones',
     tHolidaysValidationManager: 'Validación de Vacaciones por el Manager',
     tHolidaysValidationRRHH: 'Validación de Vacaciones RRHH',
     tInfoAlert: 'Info',
@@ -447,6 +449,7 @@ const messages = {
     bRequest: 'Solicitar',
     bConnect: 'Conexión',
     bDisconnect: 'Desconexión',
+    bReject: 'Rechazar',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
@@ -462,6 +465,10 @@ const messages = {
     e1204: 'Hay alun campo nulo en la solicitud',
     e1205: 'El estado de la solicitud es invalido para esta operacion',
     e1206: 'Todos los dias de vacaciones solicitados deben ser jornada laboral',
+    e1207: 'La solicitud de vacaciones no se ha encontrado',
+    e1208: 'No apareces como manager del empleado, no puedes validar la solicitud',
+    e1209: 'La solicitud no está pendiente de validar por el manager, recarga la pagina para actualizar el estado de las solicitudes',
+    e1210: 'Es necesario poner un comentario indicando la razón por la que se rechazan las vacaciones',
 
     // Errores front de vacaciones (no validaciones)
     e1249: 'No quedan dias disponibles',

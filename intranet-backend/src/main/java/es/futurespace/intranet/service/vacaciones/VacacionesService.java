@@ -47,4 +47,6 @@ public interface VacacionesService {
 
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
 
+    void checkResponseValidationSolicitudByManager(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
+
 }

@@ -527,8 +527,8 @@ public class VacacionesController {
             log.info("[{}] {} - Put manager response to validation", userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
-
-            log.debug(respuestaValidacionSolicitudesDTO);
+            vacacionesService.checkResponseValidationSolicitudByManager(respuestaValidacionSolicitudesDTO.getIdSolicitud(),
+                    respuestaValidacionSolicitudesDTO.getIsValidada(), respuestaValidacionSolicitudesDTO.getComentario());
 
             return ResponseEntity.ok()
                     .body("Ok");

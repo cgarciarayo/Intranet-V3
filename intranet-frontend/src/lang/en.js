@@ -240,6 +240,7 @@ const messages = {
     lVacationDaysExplanation: 'Vacation days consumed this year apropos of the sum of all the vacation days availible for the employee',
     lVacationRefuseTextAreaMessage: 'Indicate the reason for rejecting the request...',
     lVacationRefuseTextAreaMessageCanNotBeEmpty:'You must provide a reason for rejecting the request',
+    lValidation2Review: 'Validations to review',
     lValidSigning: 'The signing was successful',
     lValue: 'Value',
     lVersion:'Version',
@@ -303,6 +304,7 @@ const messages = {
     tGestionTarjetas: 'Card Management',
     tHolidays: 'Holidays',
     tHolidaysValidation: 'Holidays Validation',
+    tHolidaysReject: 'Holidays reject',
     tHolidaysValidationManager: 'Vacation Validation by Manager',
     tHolidaysValidationRRHH: 'Holidays Validation RRHH',
     tInfoAlert: 'Info',
@@ -425,6 +427,7 @@ const messages = {
     bRequest: 'Request',
     bConnect: 'Connect',
     bDisconnect: 'Disconnect',
+    bReject: 'Reject',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
@@ -440,6 +443,10 @@ const messages = {
     e1204: 'There is a null field in the vacation request that cannot be null',
     e1205: 'The vacation state is invalid for this operation',
     e1206: 'All the vacation days requested must be workdays',
+    e1207: 'Holiday request not found',
+    e1208: 'You do not appear as manager of the employee who has made the request, you cannot validate it',
+    e1209: 'The request is not pending validation by the manager, reload the page to update the status of the requests',
+    e1210: 'It is necessary to put a comment indicating the reason for refusing the holiday',
 
     // Errores front de vacaciones (no validaciones)
     e1249: 'There aren`t available vacation days',

@@ -42,6 +42,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
@@ -561,7 +562,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             mailSender.send(emailManager,"", asunto , cuerpo);
         }
         // Si la solicitud a cancelar esta PENDIENTE de VALIDACION RRHH o esta VALIDADA
-        if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_RRHH.getIdEstadoVacaciones()) ||
+        if(estadoSolicitud.getIdEstadoVacaciones().equals(PENDIENTE_RRHH.getIdEstadoVacaciones()) ||
                 estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.VALIDADA.getIdEstadoVacaciones())){
 
             asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_SUBJECT, nombreCompletoIdCiaEmpleado);
@@ -873,13 +874,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         log.info("[{}] - Manager getting vacations pending of validation from him", userLoggedIn);
 
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
-        && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
-            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
+        this.checkManagerPermissions();
 
         try {
             ValidacionesVacacionesGroupByEmpleadoDTO vacacionesPorEmpleadoDTOAux;
@@ -891,18 +886,14 @@ public class VacacionesServiceImpl implements VacacionesService {
                 return new ArrayList<>();
             }
             List<VcPeriodosVacaciones> periodosVacaciones;
-            List<VcSolicitudesVacacionesProyecto> solicitudesVacacionesProyectos;
             ValidacionesVacacionesDTO validacionesVacacionesDTO;
 
             for(VcSolicitudesVacaciones solicitud : solicitudesVacaciones){
 
                 validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
                 periodosVacaciones = periodosVacacionesRepository.findByIdSolicitud(solicitud.getIdSolicitudVacaciones());
-                solicitudesVacacionesProyectos = solicitudesVacacionesProyectoRepository.findByIdSolicitud(
-                        solicitud.getIdSolicitudVacaciones());
                 validacionesVacacionesDTO.setSolicitudesVacaciones(solicitud);
                 validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacaciones);
-                validacionesVacacionesDTO.setSolicitudesVacacionesProyectos(solicitudesVacacionesProyectos);
 
                 //Se busca si el empleado ya está añadido al al DTO y si no es asi, se añade.
                 vacacionesPorEmpleadoDTOAux = validacionesAgrupadasPorEmpleado.stream().filter(
@@ -925,6 +916,80 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
+        }
+    }
+
+    @Transactional(rollbackFor = Exception.class, isolation = Isolation.SERIALIZABLE)
+    @Override
+    public void checkResponseValidationSolicitudByManager(
+            Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+
+        log.info("[{}] - Processing response from manager to a holiday validation request", userLoggedIn);
+
+        //Se comprueba que se tienen los roles necesarios
+        this.checkManagerPermissions();
+
+        VcSolicitudesVacaciones solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(
+                idSolicitud);
+
+        //Se comprueba que existe la solicitud
+        if (solicitudVacaciones == null){
+            log.error("[{}] - Holiday request with id {} not found ",userLoggedIn,idSolicitud);
+            throw new IntranetException(SOLICITUD_NOT_FOUND);
+        }
+        //Se comprueba en caso de que el empleado no sea admin, si es el manager del empleado
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+                &&!solicitudVacaciones.getEmpleado().getIdCiaManager().equals(empleadoLogged.getIdCiaEmpleado())){
+            log.error("[{}] - Manager logged is not equals to manager of the employee that does the holiday request with id {}",
+                    userLoggedIn, idSolicitud);
+            throw new IntranetException(USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE);
+        }
+        //Se comprueba que la solicitud realmente esté pendiente de validar por el manager
+        if (!solicitudVacaciones.getIdEstadoVacaciones().equals(PENDIENTE_MANAGER.getIdEstadoVacaciones())){
+            log.error("[{}] - Holidays request {} state is not pending of validation by manager",userLoggedIn,
+                    idSolicitud);
+            throw new IntranetException(REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_MANAGER);
+        }
+        try {
+            if (isValidates){
+                solicitudesVacacionesRepository.updateVacationStateAndDescription(
+                        idSolicitud,PENDIENTE_RRHH.getIdEstadoVacaciones(),null,
+                        empleadoLogged.getIdCiaEmpleado());
+                log.info("[{}] - Manager validates holidays request with id {}",userLoggedIn, idSolicitud);
+            }else {
+                if (comentario==null || comentario.isEmpty() || comentario.equals("null")){
+                    log.info("[{}] - Description for request {} is null when reject request",userLoggedIn,
+                            idSolicitud);
+                    throw new IntranetException(DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST);
+                }
+                solicitudesVacacionesRepository.updateVacationStateAndDescription(
+                        idSolicitud,RECHAZADA_MANAGER.getIdEstadoVacaciones(),comentario,
+                        empleadoLogged.getIdCiaEmpleado());
+                log.info("[{}] - Manager rejects holidays request with id {}",userLoggedIn, idSolicitud);
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de manager o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkManagerPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
 

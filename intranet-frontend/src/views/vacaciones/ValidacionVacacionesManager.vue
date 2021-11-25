@@ -18,7 +18,7 @@
           ></v-text-field>
         </v-card-title>
             <v-card elevation="0">
-              <v-card-title>{{'Validaciones a revisar'}}</v-card-title>
+              <v-card-title>{{$t('lValidation2Review')}}</v-card-title>
               <v-list>
                 <v-list-item-group
                     color="primary"
@@ -246,11 +246,11 @@ export default {
     },
 
     confirmarRechazo(item){
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationReject'),
+      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bConfirm').toUpperCase()).then((result) => {
+          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
-          this.rejectSolicitud(item)
+          this.rejectSolicitud(item,result.value)
         }
       })
     },
@@ -274,9 +274,8 @@ export default {
       vacacionesService.responseValidationRequestFormManager(
           item.solicitudesVacaciones.idSolicitudVacaciones,true,'')
           .then(() => {
-            // this.validacionManager.splice(this.validacionManager.indexOf(item),1)
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
-            // this.getValidations()
+            this.getValidations()
           }).catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
@@ -287,6 +286,7 @@ export default {
           item.solicitudesVacaciones.idSolicitudVacaciones,false,comment)
           .then(() => {
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            this.getValidations()
           }).catch((error) => {
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
