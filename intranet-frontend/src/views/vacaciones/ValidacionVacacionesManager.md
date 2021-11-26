@@ -23,24 +23,12 @@ el manager que abre la ventana. Si un administrador la abre pero no es manager d
 |`confirmarAceptacion`| Método que es llamado cuando se pulsa el botón de validar. Muestra la ventana de aviso y si se confirma la operación llama a `validateSolicitud`| El objeto completo con la solicitud
 |`confirmarRechazo`| Método que es llamado cuando se pulsa el botón de rechazar. Muestra la ventana de aviso y si se confirma se llama al método `rejectSolicitud`| El objeto completo con la solicitud
 |`getFechaConFormato`| Método para obtener un string con una fecha en el formato utilizado en front a partir de una fecha dada| String o objeto date
+|`searchFunction`| Método para implementar la funcionalidad de búsqueda en las listas. Si se le pasa el objeto don el empleado y sus solicitudes, comprueba el nombre del empleado y devuelve true o false para indicar si se debe o no mostrar al empleado| Diccionario con el empleado y sus solicitudes 
+|`validateSolicitud`| Método para enviar la respuesta a back y validar las vacaciones| El objeto con la solicitud de vacaciones
+|`rejectSolicitud`| Método para enviar la respuesta a back y rechazar las vacaciones| El objeto con la solicitud de vacaciones
 
 
 ## Computed
 | Computed Name | Description | Parameters |
 | ----------:| :------------| ---------:| 
-
-
-## Mounted
-
-| Computed Name | Description | Parameters |
-| ----------:| :------------| ---------:|
-
-## BeforeDestroy
-
-| Computed Name | Description | Parameters |
-| ----------:| :------------| ---------:|
-
-## Events
-
-| Event Name | Description | Parameters |
-| ----------:| :------------| ---------:| 
+|`pageTitle`| Genera el título para la pagina| vacío

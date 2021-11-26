@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -10,6 +11,7 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioServiceImpl;
@@ -20,7 +22,6 @@ import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.*;
@@ -39,8 +40,10 @@ import java.sql.Date;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})
@@ -60,7 +63,10 @@ public class VacacionesServiceImplTest {
     private PeriodosVacacionesRepository periodosVacacionesRepository;
 
     @Mock
-    private PeriodosVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
+    private PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository;
+
+    @Mock
+    private SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
 
     @Mock
     private SolicitudesVacacionesRepository solicitudesVacacionesRepository;
@@ -85,6 +91,9 @@ public class VacacionesServiceImplTest {
 
     private final CaCalendariosVacaciones calendarioVacaciones = new CaCalendariosVacaciones();
     private EmEmpleados empleadoTest;
+    private EmEmpleados managerTest;
+    private List<VcSolicitudesVacaciones> solicitudesVacacionesList;
+    private List<VcPeriodosVacaciones> periodosVacacionesList;
     @Before
     public void init() {
         MockitoAnnotations.initMocks(this);
@@ -92,6 +101,7 @@ public class VacacionesServiceImplTest {
 
         initTestCalendar();
         initTestEmployee();
+        initSolicitudesYPeriodos();
 
         PowerMockito.stub(PowerMockito.method(LocalDate.class,"now")).toReturn(semanasDiasMap.get(2).get(2));
 
@@ -101,7 +111,11 @@ public class VacacionesServiceImplTest {
         ReflectionTestUtils.setField(vacacionesService, "equiposTrabajoService", equiposTrabajoService);
         ReflectionTestUtils.setField(vacacionesService, "calendarioService", calendarioService);
         ReflectionTestUtils.setField(vacacionesService, "periodosVacacionesRepository", periodosVacacionesRepository);
-        ReflectionTestUtils.setField(vacacionesService, "solicitudesVacacionesProyectoRepository", solicitudesVacacionesProyectoRepository);
+        ReflectionTestUtils.setField(vacacionesService, "periodosVacacionesProyectoRepository", periodosVacacionesProyectoRepository);
+        ReflectionTestUtils.setField(vacacionesService, "solicitudesVacacionesProyectoRepository",
+                solicitudesVacacionesProyectoRepository);
+        ReflectionTestUtils.setField(vacacionesService, "solicitudesVacacionesRepository",
+                solicitudesVacacionesRepository);
 
         try {
             PowerMockito.doNothing().when(mailSender).send(any(), (String) any(),any(),any());
@@ -122,6 +136,7 @@ public class VacacionesServiceImplTest {
 
         empleadoTest = new EmEmpleados();
         empleadoTest.setIdCiaEmpleado(9999);
+        empleadoTest.setIdCiaManager(9998);
         empleadoTest.setNombre("Pablo Emilio");
         empleadoTest.setPrimerApellido("Escobar");
         empleadoTest.setSegundoApellido("Gaviria");
@@ -133,6 +148,64 @@ public class VacacionesServiceImplTest {
         empleadoTest.setDiasVacacionesTotal(17);
         empleadoTest.setVacacionesPasadoNoCaducan(false);
         empleadoTest.setManager(empleadoManager);
+
+        managerTest = new EmEmpleados();
+        managerTest.setIdCiaEmpleado(9998);
+        managerTest.setNombre("Pablo Emilio");
+        managerTest.setPrimerApellido("Escobar");
+        managerTest.setSegundoApellido("Gaviria");
+        managerTest.setEmail("notafakemail@futrespace.test");
+        managerTest.setIdOficina(1);
+        managerTest.setDiasVacacionesFuturo(22);
+        managerTest.setDiasVacacionesPresente(12);
+        managerTest.setDiasVacacionesPasado(5);
+        managerTest.setDiasVacacionesTotal(17);
+        managerTest.setVacacionesPasadoNoCaducan(false);
+        managerTest.setManager(empleadoManager);
+        CtRoles rolManager = new CtRoles();
+        rolManager.setIdRol(ROLE_MANAGER.getIdRol());
+        managerTest.setRoles(new ArrayList<>());
+        managerTest.getRoles().add(rolManager);
+    }
+    private void initSolicitudesYPeriodos(){
+        VcSolicitudesVacaciones solicitudesVacaciones = new VcSolicitudesVacaciones();
+        solicitudesVacaciones.setIdSolicitudVacaciones(9999);
+        solicitudesVacaciones.setIdCiaEmpleado(9999);
+        solicitudesVacaciones.setIdEstadoVacaciones(11);
+        solicitudesVacaciones.setDiasPasadoConsumidos(0);
+        solicitudesVacaciones.setDiasPresenteConsumidos(4);
+        solicitudesVacaciones.setEmpleado(empleadoTest);
+
+        solicitudesVacacionesList= new ArrayList<>();
+        solicitudesVacacionesList.add(solicitudesVacaciones);
+
+        solicitudesVacaciones = new VcSolicitudesVacaciones();
+        solicitudesVacaciones.setIdSolicitudVacaciones(9999);
+        solicitudesVacaciones.setIdCiaEmpleado(9999);
+        solicitudesVacaciones.setIdEstadoVacaciones(11);
+        solicitudesVacaciones.setDiasPasadoConsumidos(0);
+        solicitudesVacaciones.setDiasPresenteConsumidos(4);
+
+        solicitudesVacacionesList.add(solicitudesVacaciones);
+
+        VcPeriodosVacaciones periodosVacaciones = new VcPeriodosVacaciones();
+        periodosVacaciones.setIdPeriodoVacaciones(9999);
+        periodosVacaciones.setIdSolicitudVacaciones(9999);
+        periodosVacaciones.setIdCiaEmpleado(9999);
+        periodosVacaciones.setFechaInicio(Date.valueOf(LocalDate.of(2021,2,3)));
+        periodosVacaciones.setFechaFin(Date.valueOf(LocalDate.of(2021,2,5)));
+
+        periodosVacacionesList = new ArrayList<>();
+        periodosVacacionesList.add(periodosVacaciones);
+
+        periodosVacaciones = new VcPeriodosVacaciones();
+        periodosVacaciones.setIdPeriodoVacaciones(9999);
+        periodosVacaciones.setIdSolicitudVacaciones(9999);
+        periodosVacaciones.setIdCiaEmpleado(9999);
+        periodosVacaciones.setFechaInicio(Date.valueOf(LocalDate.of(2021,2,3)));
+        periodosVacaciones.setFechaFin(Date.valueOf(LocalDate.of(2021,2,5)));
+
+        periodosVacacionesList.add(periodosVacaciones);
     }
 
     /** MAPA FINAL DEL CALENDARIO DE PRUEBAS
@@ -1030,6 +1103,226 @@ public class VacacionesServiceImplTest {
             e.printStackTrace();
         }
 
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenValidUserWhenGetSolicitudesVacacionesPendienteValidarByManagerThenOk(){
+        when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+        when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+        when(solicitudesVacacionesRepository.findSolicitudPendienteDeValidarPorManagerByIdCiaManager(anyInt()))
+                .thenReturn(solicitudesVacacionesList);
+        when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+
+        Exception exception = null;
+        try {
+            vacacionesService.getSolicitudesVacacionesPendienteValidarByManager();
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenValidUserWithNoValidationsWhenGetSolicitudesVacacionesPendienteValidarByManagerThenOk(){
+        when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+        when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+        when(solicitudesVacacionesRepository.findSolicitudPendienteDeValidarPorManagerByIdCiaManager(anyInt()))
+                .thenReturn(new ArrayList<>());
+        when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+
+        Exception exception = null;
+        try {
+            vacacionesService.getSolicitudesVacacionesPendienteValidarByManager();
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenInValidUserWhenGetSolicitudesVacacionesPendienteValidarByManagerThenThrowIntranetException(){
+        when(SecurityUtils.getCurrentUser()).thenReturn(empleadoTest);
+        when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+        when(solicitudesVacacionesRepository.findSolicitudPendienteDeValidarPorManagerByIdCiaManager(anyInt()))
+                .thenReturn(solicitudesVacacionesList);
+        when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+
+        Exception exception = null;
+        try {
+            vacacionesService.getSolicitudesVacacionesPendienteValidarByManager();
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenValidatedWhenCheckResponseValidationSolicitudByManagerThenOk(){
+
+        Exception exception = null;
+        try {
+            when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+            when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+            when(solicitudesVacacionesRepository.findByIdSolicitudVacaciones(anyInt()))
+                    .thenReturn(solicitudesVacacionesList.get(0));
+            when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+            doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
+                    anyString(),anyInt());
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
+
+            vacacionesService.checkResponseValidationSolicitudByManager(1,true,"Hola");
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+    @Test
+    public void givenRejectedWhenCheckResponseValidationSolicitudByManagerThenOk(){
+
+        Exception exception = null;
+        try {
+            when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+            when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+            when(solicitudesVacacionesRepository.findByIdSolicitudVacaciones(anyInt()))
+                    .thenReturn(solicitudesVacacionesList.get(0));
+            when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+            doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
+                    anyString(),anyInt());
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
+
+            vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenNullSolicitudWhenCheckResponseValidationSolicitudByManagerThenThrowIntranetException(){
+
+        Exception exception = null;
+        try {
+            when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+            when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+            when(solicitudesVacacionesRepository.findByIdSolicitudVacaciones(anyInt()))
+                    .thenReturn(null);
+            when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+            doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
+                    anyString(),anyInt());
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
+
+            vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenNotEmployeeManagerWhenCheckResponseValidationSolicitudByManagerThenThrowIntranetException(){
+
+        Exception exception = null;
+        Integer idCiaManager = managerTest.getIdCiaEmpleado();
+        managerTest.setIdCiaEmpleado(idCiaManager-100);
+        try {
+            when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+            when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+            when(solicitudesVacacionesRepository.findByIdSolicitudVacaciones(anyInt()))
+                    .thenReturn(solicitudesVacacionesList.get(0));
+            when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+            doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
+                    anyString(),anyInt());
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
+
+            vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        managerTest.setIdCiaEmpleado(idCiaManager);
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenNotPendingOfManagerValidationWhenCheckResponseValidationSolicitudByManagerThenThrowIntranetException(){
+
+        Exception exception = null;
+        VcSolicitudesVacaciones solicitudesVacaciones = new VcSolicitudesVacaciones();
+        solicitudesVacaciones.setIdSolicitudVacaciones(9999);
+        solicitudesVacaciones.setIdCiaEmpleado(9999);
+        solicitudesVacaciones.setIdEstadoVacaciones(12);
+        solicitudesVacaciones.setDiasPasadoConsumidos(0);
+        solicitudesVacaciones.setDiasPresenteConsumidos(4);
+        solicitudesVacaciones.setEmpleado(empleadoTest);
+        try {
+            when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+            when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+            when(solicitudesVacacionesRepository.findByIdSolicitudVacaciones(anyInt()))
+                    .thenReturn(solicitudesVacaciones);
+            when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+            doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
+                    anyString(),anyInt());
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
+
+            vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
+        // THEN
+        Assert.assertNotNull(exception);
+        Assert.assertEquals(IntranetException.class, exception.getClass());
+    }
+
+    @Test
+    public void givenCommentNullWhenRejectValidationWhenCheckResponseValidationSolicitudByManagerThenThrowIntranetException(){
+
+        Exception exception = null;
+        try {
+            when(SecurityUtils.getCurrentUser()).thenReturn(managerTest);
+            when(SecurityUtils.getCurrentUserLogin()).thenReturn("Pruebas");
+            when(solicitudesVacacionesRepository.findByIdSolicitudVacaciones(anyInt()))
+                    .thenReturn(solicitudesVacacionesList.get(0));
+            when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
+            doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
+                    anyString(),anyInt());
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
+
+            vacacionesService.checkResponseValidationSolicitudByManager(1,false,null);
+        }catch (Exception e){
+            exception = e;
+            e.printStackTrace();
+        }
         // THEN
         Assert.assertNotNull(exception);
         Assert.assertEquals(IntranetException.class, exception.getClass());

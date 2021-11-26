@@ -4,7 +4,7 @@
       <h1>{{this.pageTitle}}</h1>
     </div>
     <div class="ma-5" >
-      <v-card elevation="4">
+      <v-card elevation="4" tile>
         <v-card-title>
           <v-text-field
               v-model="search"
@@ -19,11 +19,8 @@
 
         <v-card-title>{{$t('lValidation2Review')}}</v-card-title>
 
-        <v-list flat>
-          <v-list-item-group
-              v-for="(item,index) in validacionManager"
-              :key="index"
-          >
+        <v-list v-for="(item,index) in validacionManager"
+                :key="index">
             <v-list-item
                 v-if="searchFunction(item)"
             >
@@ -36,23 +33,13 @@
                     :items="item.validacionesVacacionesDTOList"
                     sort-by="fechaAlta"
                     :footer-props="footerProps"
+                    show-expand
+                    @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
                 >
                   <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
                       {{getFechaConFormato(item.solicitudesVacaciones.fechaAlta)}}
                   </template>
 
-                  <template v-slot:[`item.periodosVacaciones`]="{item}" >
-                    <v-list-item v-for="(periodo,indexPeriodo) in item.periodosVacaciones"
-                                 :key="indexPeriodo"
-                                 style="padding: 0 0 0 0; min-height: min-content; height: min-content">
-                      <v-list-item-content style="padding: 4px 0;">
-                        <span>
-                          {{periodo.fechaInicio}} - {{ periodo.fechaFin}}
-                        </span>
-                      </v-list-item-content>
-                    </v-list-item>
-
-                  </template>
                   <template v-slot:[`item.actions`]="{item}">
                     <v-tooltip top>
                       <template v-slot:activator="{ on, attrs }">
@@ -95,10 +82,28 @@
                     </v-tooltip>
                   </template>
 
+                  <template v-slot:expanded-item="{ item }">
+                    <td :colspan="headers.length">
+                      <div class="row">
+                        <div class="col m1">
+                          <h3>{{ $t('lVacationPeriods') }}</h3>
+                          <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                            {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                          </div>
+                        </div>
+                        <div class="col m1">
+                          <h3>{{ $t('lVacationTotalDays') }}</h3>
+                          <div>{{item.solicitudesVacaciones.diasPresenteConsumidos+item.solicitudesVacaciones.diasPasadoConsumidos}}</div>
+                        </div>
+                        <div class="col m1"></div>
+                        <div class="col m1"></div>
+                        <div class="col m1"></div>
+                      </div>
+                    </td>
+                  </template>
                 </v-data-table>
               </v-list-item-content>
             </v-list-item>
-          </v-list-item-group>
         </v-list>
       </v-card>
     </div>
@@ -130,8 +135,9 @@ export default {
       headers: [
         { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
         { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
-        { text: this.$t('lPeriod'), value: 'periodosVacaciones', align: 'left',sortable: false, filterable: false},
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width:'350px'}
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width:'350px'},
+        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
 
       ],
     }

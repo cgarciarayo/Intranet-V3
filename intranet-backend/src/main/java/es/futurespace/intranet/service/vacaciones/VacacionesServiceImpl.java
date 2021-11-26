@@ -35,7 +35,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -983,6 +982,11 @@ public class VacacionesServiceImpl implements VacacionesService {
                             idSolicitud);
                     throw new IntranetException(DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST);
                 }
+                //Hay que devolver los dias consumidos, los dias que se indican a la función son los dias que se restan
+                //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
+                empleadosService.updateVacationDaysEmployee(solicitudVacaciones.getIdCiaEmpleado(),
+                        -solicitudVacaciones.getDiasPasadoConsumidos(),-solicitudVacaciones.getDiasPresenteConsumidos(),
+                        empleadoLogged.getIdEmpleado());
                 solicitudesVacacionesRepository.updateVacationStateAndDescription(
                         idSolicitud,RECHAZADA_MANAGER.getIdEstadoVacaciones(),comentario,
                         empleadoLogged.getIdCiaEmpleado());
@@ -1421,7 +1425,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         try {
             log.info("[{}] - Sending notification email with manager response to holiday request {}, to employee {} ",
                     userLogged, idSolicitud, empleado.getIdCiaEmpleado());
-            mailSender.send("jmguerrero@futurespace.es", "",
+            mailSender.send(empleado.getEmail(), "",
                     subject, body);
 
         } catch (MessagingException messagingException) {
