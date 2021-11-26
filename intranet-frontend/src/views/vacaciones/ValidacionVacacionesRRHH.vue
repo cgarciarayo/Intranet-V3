@@ -31,6 +31,7 @@
               <v-spacer></v-spacer>
               <v-spacer></v-spacer>
             </v-card-title>
+
             <v-data-table
                 :headers="headers"
                 :items="validacionRRHH"
@@ -41,7 +42,6 @@
                 :no-data-text="this.$t('tNoDataAvailable')"
                 sort-by="fechaAlta"
                 :footer-props="footerProps"
-                :expanded.sync="expanded"
                 show-expand
                 item-key="solicitudesVacaciones.idSolicitudVacaciones"
             >
@@ -49,13 +49,15 @@
               <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
                 {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
               </template>
+
               <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
                 {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
               </template>
-              <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
-                {{ item.periodosVacaciones.length}}
 
+              <template v-slot:[`item.periodosVacaciones`]="{item}">
+                {{ item.periodosVacaciones.length}}
               </template>
+
               <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                 <v-tooltip top>
                   <template v-slot:activator="{ on, attrs }">
@@ -97,7 +99,7 @@
                         right
                         hide-details
                         color="error"
-                        @click="rechazarVacaciones(item)"
+                        @click="confirmarRechazo(item)"
                     ><v-icon
                         color="white"
                         class="mr-2"
@@ -111,23 +113,27 @@
                     <span>{{ $t('tReject') }}</span>
                 </v-tooltip>
               </template>
-              <template v-slot:item.solicitudesVacaciones.idSolicitudVacaciones="slotData">
-                <div @click="clickColumn(slotData)">{{ slotData.item.solicitudesVacaciones.idSolicitudVacaciones }}</div>
-              </template>
+
               <template v-slot:expanded-item="{ item }">
                 <td :colspan="headers.length">
                   <div class="row">
-                    <div class="col">
+                    <div class="col m1" >
                       <h3>Periodos de Vacaciones</h3>
                       <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
                         {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
                       </div>
                     </div>
-
+                      <div class="col m1">
+                        <h3>Días totales</h3>
+                       <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
+                      </div>
+                    <div class="col m1"></div>
+                    <div class="col m1"></div>
+                    <div class="col m1"></div>
                   </div>
                 </td>
-
               </template>
+
             </v-data-table>
             </v-tab-item>
             <v-tab-item>
@@ -157,12 +163,9 @@
                   :no-data-text="this.$t('tNoDataAvailable')"
                   sort-by="fechaAlta"
                   :footer-props="footerProps"
-                  :expanded.sync="expanded"
                   show-expand
                   item-key="solicitudesVacaciones.idSolicitudVacaciones"
-
               >
-
                 <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
                   {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
                 </template>
@@ -171,7 +174,7 @@
                   {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
                 </template>
 
-                <template v-slot:[`item.periodosVacaciones.fechaInicio`] = "{item}">
+                <template v-slot:[`item.periodosVacaciones`] = "{item}">
                       {{ item.periodosVacaciones.length}}
                 </template>
 
@@ -189,6 +192,7 @@
                     <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
                   </v-tooltip>
                 </template>
+
                 <template v-slot:[`item.actions`]="{ item }">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
@@ -215,7 +219,7 @@
                           right
                           hide-details
                           color="error"
-                          @click="rechazarVacaciones(item)"
+                          @click="confirmarRechazo(item)"
                       ><v-icon
                           color="white"
                           class="mr-2"
@@ -228,11 +232,8 @@
                     </template>
                     <span>{{ $t('tReject') }}</span>
                   </v-tooltip>
+                </template>
 
-                </template>
-                <template v-slot:item.solicitudesVacaciones.idSolicitudVacaciones="slotData">
-                  <div @click="clickColumn(slotData)">{{ slotData.item.solicitudesVacaciones.idSolicitudVacaciones }}</div>
-                </template>
                 <template v-slot:expanded-item="{ item }">
                   <td :colspan="headers.length">
                   <div class="row">
@@ -242,11 +243,17 @@
                         {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
                       </div>
                     </div>
-
+                    <div class="col m1">
+                      <h3>Días totales</h3>
+                      <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
+                    </div>
+                    <div class="col m1"></div>
+                    <div class="col m1"></div>
+                    <div class="col m1"></div>
                    </div>
                   </td>
-
                 </template>
+
               </v-data-table>
             </v-tab-item>
             <v-tab-item>
@@ -265,6 +272,7 @@
                 <v-spacer></v-spacer>
                 <v-spacer></v-spacer>
               </v-card-title>
+
               <v-data-table
                   :headers="headers"
                   :items="validadas"
@@ -275,6 +283,8 @@
                   :no-data-text="this.$t('tNoDataAvailable')"
                   sort-by="fechaAlta"
                   :footer-props="footerProps"
+                  show-expand
+                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
               >
 
                 <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
@@ -285,11 +295,10 @@
                   {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
                 </template>
 
-                <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
-                  {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
-                  -
-                  {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
+                <template v-slot:[`item.periodosVacaciones`]="{item}">
+                  {{ item.periodosVacaciones.length}}
                 </template>
+
                 <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
@@ -304,6 +313,7 @@
                     <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
                   </v-tooltip>
                 </template>
+
                 <template v-slot:[`item.actions`]="{ item }">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
@@ -311,7 +321,7 @@
                           right
                           hide-details
                           color="error"
-                          @click="rechazarVacaciones(item)"
+                          @click="confirmarRechazo(item)"
                       ><v-icon
                           color="white"
                           class="mr-2"
@@ -325,6 +335,27 @@
                     <span>{{ $t('tReject') }}</span>
                   </v-tooltip>
                 </template>
+
+                <template v-slot:expanded-item="{ item }">
+                  <td :colspan="headers.length">
+                    <div class="row">
+                      <div class="col">
+                        <h3>Periodos de Vacaciones</h3>
+                        <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                          {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                        </div>
+                      </div>
+                      <div class="col m1">
+                        <h3>Días totales</h3>
+                        <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
+                      </div>
+                      <div class="col m1"></div>
+                      <div class="col m1"></div>
+                      <div class="col m1"></div>
+                    </div>
+                  </td>
+                </template>
+
               </v-data-table>
             </v-tab-item>
             <v-tab-item>
@@ -353,6 +384,8 @@
                   :no-data-text="this.$t('tNoDataAvailable')"
                   sort-by="fechaAlta"
                   :footer-props="footerProps"
+                  show-expand
+                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
               >
 
                 <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
@@ -363,11 +396,10 @@
                   {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
                 </template>
 
-                <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
-                  {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
-                  -
-                  {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
+                <template v-slot:[`item.periodosVacaciones`]="{item}">
+                  {{ item.periodosVacaciones.length}}
                 </template>
+
                 <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
                   <v-tooltip top>
                     <template v-slot:activator="{ on, attrs }">
@@ -389,7 +421,7 @@
                           right
                           hide-details
                           color="error"
-                          @click="rechazarVacaciones(item)"
+                          @click="confirmarRechazo(item)"
                       ><v-icon
                           color="white"
                           class="mr-2"
@@ -403,54 +435,30 @@
                     <span>{{ $t('tReject') }}</span>
                   </v-tooltip>
                 </template>
+
+                <template v-slot:expanded-item="{ item }">
+                  <td :colspan="headers.length">
+                    <div class="row">
+                      <div class="col">
+                        <h3>Periodos de Vacaciones</h3>
+                        <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                          {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                        </div>
+                      </div>
+                      <div class="col m1">
+                        <h3>Días totales</h3>
+                        <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
+                      </div>
+                      <div class="col m1"></div>
+                      <div class="col m1"></div>
+                      <div class="col m1"></div>
+                    </div>
+                  </td>
+                </template>
               </v-data-table>
             </v-tab-item>
-
           </v-tabs-items>
 
-<!--          Modal para rechazar solicitudes de vacaciones-->
-          <v-dialog v-model="dialogRechazarVacaciones" persistent max-width="50%">
-            <v-form ref="form">
-              <v-card tile>
-                <v-card-title>
-                  <span class="headline ml-2 mt-2">{{ 'Rechazar Vacaciones' }}</span>
-                </v-card-title>
-                <v-card-text>
-                  <v-container>
-                    <v-row>
-                      <v-col cols="12">
-                        <v-textarea
-                            v-model="editedItem.descripcion"
-                            :rules="[rules.val.required,rules.maxLength300]"
-                        >
-                          <template v-slot:label>
-                            <div>
-                              Motivo del Rechazo
-                            </div>
-                          </template>
-                        </v-textarea>
-                      </v-col>
-                    </v-row>
-                    <v-row>
-                      <v-col class= "text-center pa-3 e red--text" >
-                        *Este campo no puede estar vacío
-                      </v-col>
-                    </v-row>
-
-                  </v-container>
-                </v-card-text>
-                <v-card-actions>
-
-                  <v-spacer></v-spacer>
-                  <v-btn color="secondary" @click="dialogRechazarVacaciones = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="confirmarRechazo(editedItem)">{{ $t('bSave') }}</v-btn>
-                  <v-spacer></v-spacer>
-
-                </v-card-actions>
-
-              </v-card>
-            </v-form>
-          </v-dialog>
       </v-card>
       </v-card>
     </div>
@@ -459,12 +467,10 @@
 <script>
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
-import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import {
   gestionarAvisos,
   gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-  mostrarSolicitudConfirmarOperacionButtonStyle
+  mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
 } from "@/mixins/gestionAvisos";
 import validations from "@/mixins/validations";
 
@@ -477,34 +483,23 @@ export default {
   return {
     validacionRRHH:{
       periodosVacaciones:{},
-      solicitudesVacaciones:{
-
-      },
-      empleado:[],
+      solicitudesVacaciones:{},
     },
     disfrutadas:{
       periodosVacaciones:[],
-      solicitudesVacaciones:{
+      solicitudesVacaciones:{},
 
-      },
-      empleado:[],
     },
     validadas: {
       periodosVacaciones:[],
-      solicitudesVacaciones:{
-
-      },
-      empleado:[],
+      solicitudesVacaciones:{},
     },
     validacionPLandManager: {
       periodosVacaciones:[],
-      solicitudesVacaciones: {
-      },
-      empleado:[],
+      solicitudesVacaciones: {},
     },
 
     editedItem:{},
-    expanded: [],
     tab: null,
     search: '',
     language: "es",
@@ -518,14 +513,14 @@ export default {
     },
     headers: [
       { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left'},
-      { text: this.$t('lEmployeeCompleteName'), value: 'empleado.nombre',align: 'left'},
+      { text: this.$t('lEmployeeCompleteName'), value: 'solicitudesVacaciones.empleado.nombre',align: 'left'},
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'center'},
-      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.fechaInicio',align: 'center', width: '15%'},
+      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'center', width: '15%'},
       { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%', align: 'center' },
       { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' },
       { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false }
     ],
-    showCalendar: false,
+
     rules: {
       val: validations,
 
@@ -552,15 +547,7 @@ methods: {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
-    empleadosService.getEmployeesByIdCia(this.validacionRRHH.solicitudesVacaciones.idCiaEmpleado)
-        .then((response) => {
-          this.validacionRRHH.empleado = response.data
-          this.loading=false
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
+
   },
 
   getVacacionesDisfrutadas(){
@@ -571,15 +558,6 @@ methods: {
         .then((response) => {
           this.disfrutadas = response.data
           this.loading =false
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-    empleadosService.getEmployeesByIdCia(this.disfrutadas.solicitudesVacaciones.idCiaEmpleado)
-        .then((response) => {
-          this.disfrutadas.empleado = response.data
-          this.loading=false
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -600,16 +578,6 @@ methods: {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
-    empleadosService.getEmployeesByIdCia(this.validadas.solicitudesVacaciones.idCiaEmpleado)
-        .then((response) => {
-          this.validadas.empleado = response.data
-          this.loading=false
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-
   },
 
   getSolicitudesVacacionesPendienteValidarPLManager(){
@@ -619,15 +587,6 @@ methods: {
         .then((response) => {
           this.validacionPLandManager = response.data
           this.loading =false
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-    empleadosService.getEmployeesByIdCia(this.validacionPLandManager.solicitudesVacaciones.idCiaEmpleado)
-        .then((response) => {
-          this.validacionPLandManager.empleado = response.data
-          this.loading=false
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -650,24 +609,19 @@ methods: {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
-
       }
     })
 
   },
-  rechazarVacaciones(item){
-    this.editedItem = Object.assign({}, item)
-    this.dialogRechazarVacaciones = true
-  },
 
   confirmarRechazo(item){
-    if(this.validate()) {
       item.solicitudesVacaciones.idEstadoVacaciones = 15;
-      item.solicitudesVacaciones.descripcion = item.descripcion;
-      this.dialogRechazarVacaciones = false
-      mostrarSolicitudConfirmarOperacion('question', this.$t('tHolidaysValidation'), this.$t('lHolidaysValidationReject'),
-          this.$t('bCancel').toUpperCase(), this.$t('bConfirm').toUpperCase()).then((result) => {
+
+      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
+          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
+          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
+          item.solicitudesVacaciones.descripcion = result.value;
           vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item).then(() => {
             this.getSolicitudesVacacionesPendienteValidarPLManager();
             this.getVacacionesValdiadas();
@@ -680,30 +634,18 @@ methods: {
           })
         }
       })
-      this.clearValidations();
-    }
 
   },
 
-  validate() {
+ /* validate() {
     return this.$refs.form.validate()
   },
+
   clearValidations() {
     if (this.$refs.form) {
       return this.$refs.form.reset()
     }
-  },
-
-  clickColumn(slotData) {
-    const indexRow = slotData.index;
-    const indexExpanded = this.expanded.findIndex(i => i === slotData.item);
-    if (indexExpanded > -1) {
-      this.expanded.splice(indexExpanded, 1)
-    } else {
-      this.expanded.push(slotData.item);
-    }
-  }
-
+  },*/
 
 },
 computed: {
@@ -718,7 +660,7 @@ created () {
   this.getVacacionesValdiadas()
   this.getSolicitudesVacacionesPendienteValidarPLManager()
 
-}
+  }
 }
 
 </script>
