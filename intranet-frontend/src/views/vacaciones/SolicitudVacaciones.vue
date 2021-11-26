@@ -58,6 +58,9 @@
                     :footer-props="footerProps"
                     :no-reults="vacationRequestsList.length===0"
                     :no-data-text="$t('tNoDataAvailable')"
+                    :expanded.sync="expanded"
+                    show-expand
+                    item-key="solicitudesVacaciones.idSolicitudVacaciones"
                 >
                   <!-- Personalización de columna de acciones con el boton de baja-->
                   <template v-slot:[`item.actions`]="{ item }">
@@ -79,14 +82,14 @@
                     </v-tooltip>
                   </template>
 
-                  <!-- template para mostrar FechaInicio con formato DD/MM/AAAA-->
-                  <template v-slot:[`item.periodosVacaciones.fechaInicio`]="{item}">
-                    {{ new Date(item.periodosVacaciones[0].fechaInicio).toLocaleDateString()}}
+                  <!-- template para mostrar fechaAlta con formato DD/MM/AAAA-->
+                  <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+                    {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
                   </template>
 
-                  <!-- template para mostrar FechaFin con formato DD/MM/AAAA-->
-                  <template v-slot:[`item.periodosVacaciones.fechaFin`]="{item}">
-                    {{ new Date(item.periodosVacaciones[0].fechaFin).toLocaleDateString()}}
+                  <!-- template para mostrar el número de períodos que contiene la solicitud-->
+                  <template v-slot:[`item.periodosVacaciones`] = "{item}">
+                    {{ item.periodosVacaciones.length}}
                   </template>
 
                   <!-- template para mostrar Estado con formato de chip coloreado segun el estado-->
@@ -107,6 +110,26 @@
                         {{item.validadoresRestantesString}}
                       </span>
                     </v-tooltip>
+                  </template>
+
+                  <template v-slot:expanded-item="{ item }">
+                    <td :colspan="headers.length">
+                      <div class="row">
+                        <div class="col">
+                          <h3>Periodos de Vacaciones</h3>
+                          <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                            {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                          </div>
+                        </div>
+                        <div class="col m1">
+                          <h3>Días totales</h3>
+                          <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
+                        </div>
+                        <div class="col m1"></div>
+                        <div class="col m1"></div>
+                      </div>
+                    </td>
+
                   </template>
 
                   <!-- footer de la tabla-->
@@ -387,11 +410,12 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lStartDate'), value: 'periodosVacaciones.fechaInicio'},
-        { text: this.$t('lEndDate'), value: 'periodosVacaciones.fechaFin'},
-        { text: this.$t('lDescription'), value: 'solicitudesVacaciones.estadoVacaciones.descripcion'},
-        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', sortable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta', width: '20%'},
+        { text: this.$t('lDescription'), value: 'solicitudesVacaciones.descripcion', width: '25%'},
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'center', width: '15%'},
+        { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', sortable: false, width: '20%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' },
+        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false }
 
       ],
     }

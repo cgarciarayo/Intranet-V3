@@ -80,4 +80,17 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                            @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                            @Param("descripcion") String descripcion,
                                            @Param("idCiaUsuario") Integer idCiaUsuario);
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE VcSolicitudesVacaciones vc SET " +
+            "vc.idEstadoVacaciones = :idEstadoVacaciones, " +
+            "vc.idCiaUsuarioModi = :idCiaUsuarioModi, " +
+            "vc.descripcion = :descripcion " +
+            "WHERE vc.idSolicitudVacaciones = :idSolicitudesVacaciones")
+    void updateEstadoVacaciones(@Param("idSolicitudesVacaciones") Integer idSolicitudesVacaciones,
+                                @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
+                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
+                                @Param("descripcion") String descripcion);
+
+
 }

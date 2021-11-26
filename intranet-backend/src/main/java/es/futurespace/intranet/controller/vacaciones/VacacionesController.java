@@ -243,7 +243,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            VcPeriodosVacaciones deletedVacationRequest = vacacionesService.cancelVacationPeriod(idSolicitudVacaciones, userUidCia);
+            VcSolicitudesVacaciones deletedVacationRequest = vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + deletedVacationRequest.getIdSolicitudVacaciones()))
                     .headers(HeaderUtil.createEntityCreationAlert(

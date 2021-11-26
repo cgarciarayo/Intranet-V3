@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import javafx.util.Pair;
 import org.springframework.lang.NonNull;
@@ -27,9 +28,9 @@ public interface VacacionesService {
     // Metodo que devuelve los validadores pendientes correspondientes a la solicitud dada por su id
     List<EmEmpleados> getPendingValidatorsOfVacationPeriod(Integer idSolicitudVacaciones);
     //Metodo que cancela una solicitud de vacaciones dada por su idPeticionesVacaciones
-    VcPeriodosVacaciones cancelVacationPeriod(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException;
+    VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException;
     //Gestor de envio de correos de vacaciones, envia correos de vacaciones para las operaicones de guardado, cancelacion, recordatorio y validacion
-    void vacationPeriodMailSender(VcPeriodosVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException;
+    void vacationPeriodMailSender(VcSolicitudesVacaciones solicitudVacaciones, String tipoOperacion, Integer userUidCia) throws IntranetException, MessagingException;
 
     ////////////////////////////////////////////////// Validacion \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Metodo que cambia el estado de una solicitud a disfrutada
