@@ -176,3 +176,23 @@ function getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, f
         }
     })
 }
+
+function exportConsultaAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/vacaciones/consultaVacacionesAdmin/exportarInforme',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            idRTsList: idRTsList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado,
+        },
+
+        responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
