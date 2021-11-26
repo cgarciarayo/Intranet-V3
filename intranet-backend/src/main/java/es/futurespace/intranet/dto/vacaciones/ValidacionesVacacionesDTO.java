@@ -3,6 +3,7 @@ package es.futurespace.intranet.dto.vacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -10,6 +11,8 @@ public class ValidacionesVacacionesDTO {
 
     private List<VcPeriodosVacaciones> periodosVacaciones;
     private VcSolicitudesVacaciones solicitudesVacaciones;
+    private Date fechaInicio;
+    private Date fechaFin;
 
     public ValidacionesVacacionesDTO() { }
 
@@ -35,17 +38,33 @@ public class ValidacionesVacacionesDTO {
         this.solicitudesVacaciones = solicitudesVacaciones;
     }
 
+    public Date getFechaInicio() {
+        return fechaInicio;
+    }
+
+    public void setFechaInicio(Date fechaInicio) {
+        this.fechaInicio = fechaInicio;
+    }
+
+    public Date getFechaFin() {
+        return fechaFin;
+    }
+
+    public void setFechaFin(Date fechaFin) {
+        this.fechaFin = fechaFin;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ValidacionesVacacionesDTO that = (ValidacionesVacacionesDTO) o;
-        return Objects.equals(periodosVacaciones, that.periodosVacaciones) && Objects.equals(solicitudesVacaciones, that.solicitudesVacaciones);
+        return Objects.equals(periodosVacaciones, that.periodosVacaciones) && Objects.equals(solicitudesVacaciones, that.solicitudesVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(periodosVacaciones, solicitudesVacaciones);
+        return Objects.hash(periodosVacaciones, solicitudesVacaciones, fechaInicio, fechaFin);
     }
 
     @Override
@@ -53,6 +72,8 @@ public class ValidacionesVacacionesDTO {
         return "ValidacionesVacacionesDTO{" +
                 "periodosVacaciones=" + periodosVacaciones +
                 ", solicitudesVacaciones=" + solicitudesVacaciones +
+                ", fechaInicio=" + fechaInicio +
+                ", fechaFin=" + fechaFin +
                 '}';
     }
 }

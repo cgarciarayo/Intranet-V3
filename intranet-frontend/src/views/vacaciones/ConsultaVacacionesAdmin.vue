@@ -1,5 +1,10 @@
 <template>
   <div>
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
@@ -161,7 +166,7 @@
               <v-btn
                   class="px-3 ma-3"
                   right
-                  :loading="loadingExcel"
+                  :loading="dialogLoadSpinner"
                   @click="confirmExport"
                   v-bind="attrs"
                   v-on="on"
@@ -192,6 +197,27 @@
             :search="search"
             sort-by=key
         >
+          <template v-slot:body="{ items }">
+            <tr v-for="item in items" :key="item.idCiaEmpleado">
+              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
+                <div v-if="header.value==='idCiaEmpleado'">
+                  {{ item.idCiaEmpleado }}
+                </div>
+                <div v-else-if="header.value==='nombreCompleto'">
+                  {{ item.nombreCompleto }}
+                </div>
+                <div v-else-if="header.value==='total'">
+                  {{ item.total }}
+                </div>
+                <div v-else-if="header.value==='manager'">
+                  {{ item.manager }}
+                </div>
+                <div v-else :class="item[header.value].color">
+                  {{ item[header.value].value }}
+                </div>
+              </td>
+            </tr>
+          </template>
         </v-data-table>
         <!-- footer de la tabla-->
         <template v-slot:[`footer.page-text`]="props">
@@ -205,6 +231,7 @@
 
 <script>
 import empleadoSelector from "@/components/EmpleadoSelector";
+import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
@@ -221,7 +248,8 @@ export default {
   name: "ConsultaVacacionesAdmin",
 
   components: {
-    empleadoSelector
+    empleadoSelector,
+    LoadSpinner,
   },
   data() {
     return {
@@ -252,6 +280,9 @@ export default {
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
+
+      // Lista para la tabla
+      listaEmpleadosVacaciones: null,
 
       // Reglas de validación
       rules: {
@@ -285,19 +316,19 @@ export default {
           id: 13,
           descripcion: "Rechazada por Pl",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#FB0101'
         },
         rechazadaManager:{
           id: 14,
           descripcion: "Rechazada por Manager",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#FB0101'
         },
         rechazadaRRHH:{
           id: 15,
           descripcion: "Rechazada por RRHH",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#FB0101'
         },
         validada:{
           id: 16,
@@ -336,8 +367,13 @@ export default {
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
 
+      // Modal para la carga de datos
+      loading: false,
+
       // Modal de la carga del excel
-      loadingExcel: false,
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
     }
   },
   methods: {
@@ -392,10 +428,9 @@ export default {
     },
 
     searchVacations(){
-      console.log("search")
       if(this.$refs.form.validate()) {
         this.loading = true
-        vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-01', this.selectEstado)
+        vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
@@ -410,11 +445,31 @@ export default {
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
-            this.exportHorasTotales()
+            this.exportConsulta()
           }
         })
       }else{
-        this.exportHorasTotales()
+        this.exportConsulta()
+      }
+    },
+    exportConsulta(){
+      if(this.$refs.form.validate()) {
+        this.dialogLoadSpinner = true
+        this.message = 'Procesando excel'
+        vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+            .then((response) => {
+              this.dialogLoadSpinner = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'VacacionesConsultaAdmin.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+        })
       }
     },
   },
@@ -431,94 +486,117 @@ export default {
         align: 'left',
       }
       header.push(p)
-      let n = {
+      let q = {
         text: 'Nombre completo',
         value: 'nombreCompleto',
         width: '220',
+        align: 'left'
+      }
+      header.push(q)
+      let r = {
+        text: 'Manager',
+        value: 'manager',
+        width: '220',
         align: 'left',
       }
-      header.push(n)
-      this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
+      header.push(r)
+      let s = {
+        text: 'Total',
+        value: 'total',
+        width: '60',
+        align: 'center',
+      }
+      header.push(s)
+      // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
+      let inicio = new Date(this.fechaInicio + '-01')
+      let fin = new Date(this.fechaFin + '-31')
+      while(fin.getTime() > inicio.getTime()){
         let o = {
-          text: x.key,
-          value: x.key,
-          width: '145',
+          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          width: '90',
           align: 'center',
         }
         header.push(o)
-      })
+        inicio.setDate(inicio.getDate() + 1);
+      }
 
       return header;
     },
-    listaFinal() {
+    listaFinal(){
       let lista = []
-      let i = 0;
-      console.log('empleadosFichajesMap: ' + this.empleadosFichajesMap)
+      let fInicio = new Date(this.fechaInicio + '-01')
+      let fFin = new Date(this.fechaFin + '-31')
+      this.empleadosVacaciones.forEach(function (emp){
+        if(emp.value.length !== 0){
+          let ob = {
+            idCiaEmpleado: emp.key.idCiaEmpleado,
+            nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
+            manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
+          };
 
-      this.empleadosFichajesMap.forEach(function (emp){
-        console.log('emp: ' + emp.nombreCompleto)
-        let ob = {
-          idCiaEmpleado: emp.idCiaEmpleado,
-          nombreCompleto: emp.nombreCompleto
-        };
-
-        emp.tiempoMes.forEach(function (x){
-          let t;
-          let h = Math.floor(x.value / 3600)
-          let m = Math.floor(x.value % 3600 / 60)
-          if(h===0 && m === 0){
-            t = '--'
-          } else {
-            if(h<10)
-              h = "0" + h;
-            if(m<10)
-              m = "0" + m;
-            t = h + ':' + m
+          let fechaPuntero = new Date(fInicio)
+          while(fFin.getTime() > fechaPuntero.getTime()){
+            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+              value: 0,
+              color: "Ninguno",
+            };
+            fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
-          ob[x.key] = t;
-        })
-        lista.push(ob);
-        i++;
+          let contadorTotal = 0;
+          emp.value.forEach(function (validacionVacacionesDTO) {
+
+            validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
+              let fechaPuntero2 = new Date(per.fechaInicio)
+              let finPer = new Date(per.fechaFin)
+              while(finPer.getTime() >= fechaPuntero2.getTime()){
+
+                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                  value: 1,
+                  color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
+                };
+                fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
+              }
+            })
+          })
+
+          Object.values(ob).forEach(function (elemento){
+            if(elemento.value === 1) contadorTotal = contadorTotal +1
+          })
+          // poner el total de 1s por persona
+          ob["total"] = contadorTotal
+          lista.push(ob)
+        }
       })
 
       return lista;
-    },
+    }
   }
 }
 </script>
 
 <style scoped>
-/*Animation of loading excel*/
-@-moz-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.Pendiente {
+  background-color: #F4D03F;
 }
-@-webkit-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+
+.Cancelada {
+  background-color: #E3DAF7;
 }
-@-o-keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+
+.Validada {
+  background-color: #2ECC71;
 }
-@keyframes loader {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+
+.Rechazada {
+  background-color: #FB0101;
 }
+
+.Disfrutada {
+  background-color: #2ECC71;
+}
+.Ninguno {
+  background-color: white;
+}
+
 </style>

@@ -14,6 +14,7 @@ export const vacacionesService = {
     rejectValidationVacation,
     getVacationRequestQueryAdmin,
     responseValidationRequestFormManager,
+    exportConsultaAdmin,
 
 }
 function saveVacationRequests (fechasSeleccionadas) {

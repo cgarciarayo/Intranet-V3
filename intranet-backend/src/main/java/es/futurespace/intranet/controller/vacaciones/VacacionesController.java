@@ -26,7 +26,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.sql.Date;
 import java.util.ArrayList;
@@ -640,7 +642,7 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/consultaVacacionesAdmin",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<EmEmpleados, ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadosList,
+    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadosList,
                                                                           @RequestParam List<Integer> idRTsList,
                                                                           @RequestParam java.sql.Date fechaInicio,
                                                                           @RequestParam java.sql.Date fechaFin,
@@ -654,7 +656,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<EmEmpleados, ValidacionesVacacionesDTO>> result = vacacionesService.getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
+            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
 
 
             return ResponseEntity.ok()
@@ -678,6 +680,30 @@ public class VacacionesController {
         finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las solicitudes de vacaciones por empleados
+     * @param idEmpleadosList listado de ids Empleado de los que se quiere hacer la consulta
+     * @param idRTsList listado de ids Manager
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/vacaciones/consultaVacacionesAdmin/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaHorasTotalesExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                     @RequestParam List<Integer> idRTsList,
+                                                     @RequestParam java.sql.Date fechaInicio,
+                                                     @RequestParam java.sql.Date fechaFin,
+                                                     @RequestParam String estado,
+                                                     HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        return vacacionesService.getConsultaAdminExcel(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado, response, userLogged);
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
