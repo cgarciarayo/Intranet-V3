@@ -832,15 +832,17 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         return result;
     }
+
     /**
-     * Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager
-     * @return List<VcPeriodosVacaciones> lista de solicitudes de vacaciones pendientes de validar por PL y Manager
+     * Método que devuelve una lista de DTOs con el objeto solicitudes de vacaciones pendientes de validar por el PL y el Manager
+     * y sus respectivos periodos de vacaciones
+     * @return List<ValidacionesVacacionesDTO> lista de DTOs con el objeto solicitudes de vacaciones pendientes de
+     * validar por el PL y el Manager y sus respectivos periodos de vacaciones
      */
     @Override
     public  List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarPLManager(){
 
         String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
-        List<ValidacionesVacacionesDTO> result = new ArrayList<>();
 
         try {
                 List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.getSolicitudesVacacionesPendienteValidarPLManager();
@@ -854,9 +856,12 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
 
     }
+
     /**
-     * Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager
-     * @return List<VcPeriodosVacaciones> lista de solicitudes de vacaciones pendientes de validar por PL y Manager
+     * Método que devuelve una lista de DTOs con el objeto solicitudes de vacaciones pendientes de validar por RRHH
+     * y sus respectivos periodos de vacaciones
+     * @return List<ValidacionesVacacionesDTO> lista de DTOs con el objeto solicitudes de vacaciones pendientes de
+     * validar por RRHH y sus respectivos periodos de vacaciones
      */
     @Override
     public  List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarRRHH(){
@@ -1018,14 +1023,16 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Método que devuelve una lista de solicitudes de vacaciones según el estado de la solicitud
+     * Método que devuelve una lista de DTOs con el objeto solicitudes de vacaciones según el estado de la solicitud
+     * y sus respectivos periodos de vacaciones
      * @param idEstadoVacaciones id del estado actual de la solicitud
-     * @return List<VcPeriodosVacaciones> lista de solicitudes de vacaciones según el estado de la solicitud
+     * @return List<VcPeriodosVacaciones> lista de DTOs con el objeto solicitudes de vacaciones según el estado de la solicitud
+     * y sus respectivos periodos de vacaciones
      */
     @Override
     public List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<ValidacionesVacacionesDTO> result = new ArrayList<>();
+
         try {
             List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdEstadoVacaciones(idEstadoVacaciones);
 
@@ -1038,9 +1045,13 @@ public class VacacionesServiceImpl implements VacacionesService {
        }
 
     }
+
+
     /**
      * Método privado para rellenar una lista de ValidacionesVacacionesDTO según el estado de la solicitud
-     * @return List<VcPeriodosVacaciones> lista de solicitudes de vacaciones según el estado de la solicitud
+     * @param periodosVacaciones lista de periodos segun el estado de la solicitud
+     * @return List<ValidacionesVacacionesDTO> lista de DTOs con el objeto solicitudes de vacaciones según el
+     * estado de la solicitud y sus respectivos periodos de vacaciones
      */
     private List<ValidacionesVacacionesDTO> getValidacionesVacacionesDTOS(List<VcPeriodosVacaciones> periodosVacaciones) {
 
@@ -1072,11 +1083,18 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
+    /**
+     * Método para Validar/Rechazar una solicitud de vacaciones por RRHH
+     * @param validacionesVacacionesDTO DTO con la solicitud de vacaciones y su respectivos periodos
+     * @return validacionesVacacionesDTO DTO con la solicitud de vacaciones y su respectivos periodos
+     * @throws IntranetException Si no se pudo realizar la operación
+     */
     @Override
     public ValidacionesVacacionesDTO updateValidationDTOByRRHH (ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateValidation", userLoggedIn);
         try {
+            //Solicitud Validada por RRHH
             if(validacionesVacacionesDTO.getSolicitudesVacaciones().getIdEstadoVacaciones().equals(10) ||
                validacionesVacacionesDTO.getSolicitudesVacaciones().getIdEstadoVacaciones().equals(11) ||
                validacionesVacacionesDTO.getSolicitudesVacaciones().getIdEstadoVacaciones().equals(12) ){
@@ -1084,24 +1102,39 @@ public class VacacionesServiceImpl implements VacacionesService {
                 validacionesVacacionesDTO.getSolicitudesVacaciones().setIdEstadoVacaciones(16);
                 validacionesVacacionesDTO.getSolicitudesVacaciones().getEstadoVacaciones().setIdEstadoVacaciones(16);
                 validacionesVacacionesDTO.getSolicitudesVacaciones().setDescripcion(EstadoVacacionesEnum.VALIDADA.getDescripcion());
+
+                log.info("[{}] - RRHH validate holidays request with id {}",userLoggedIn,
+                        validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
             }
+            //Solicitud Rechazada por RRHH
             if(validacionesVacacionesDTO.getSolicitudesVacaciones().getIdEstadoVacaciones().equals(15)){
                 validacionesVacacionesDTO.getSolicitudesVacaciones().getEstadoVacaciones().setIdEstadoVacaciones(15);
 
+                empleadosService.updateVacationDaysEmployee(
+                        validacionesVacacionesDTO.getSolicitudesVacaciones().getIdCiaEmpleado(),
+                        - Optional.ofNullable(validacionesVacacionesDTO.getSolicitudesVacaciones().getDiasPasadoConsumidos()).orElse(0),
+                        - Optional.ofNullable(validacionesVacacionesDTO.getSolicitudesVacaciones().getDiasPresenteConsumidos()).orElse(0),
+                        validacionesVacacionesDTO.getSolicitudesVacaciones().getIdCiaEmpleado());
+
+                log.info("[{}] - RRHH rejects holidays request with id {}",userLoggedIn,
+                        validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
             }
+
             if(validacionesVacacionesDTO.getSolicitudesVacaciones().getIdEstadoVacaciones().equals(19)){
                 validacionesVacacionesDTO.getSolicitudesVacaciones().getEstadoVacaciones().setIdEstadoVacaciones(18);
                 validacionesVacacionesDTO.getSolicitudesVacaciones().setDescripcion(EstadoVacacionesEnum.DISFRUTADA.getDescripcion());
-            }
 
+                log.info("[{}] - RRHH validate holidays request in the past with id {}",userLoggedIn,
+                        validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
+            }
 
             solicitudesVacacionesRepository.updateVacationRequest(validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones(),
                     validacionesVacacionesDTO.getSolicitudesVacaciones().getIdCiaEmpleado(),validacionesVacacionesDTO.getSolicitudesVacaciones().getIdEstadoVacaciones(),
                     validacionesVacacionesDTO.getSolicitudesVacaciones().getDescripcion(),validacionesVacacionesDTO.getSolicitudesVacaciones().getDiasPasadoConsumidos(),
                     validacionesVacacionesDTO.getSolicitudesVacaciones().getDiasPresenteConsumidos());
 
-
             return validacionesVacacionesDTO;
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

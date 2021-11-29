@@ -499,12 +499,9 @@ export default {
       solicitudesVacaciones: {},
     },
 
-    editedItem:{},
     tab: null,
     search: '',
-    language: "es",
     loading: false,
-    dialogRechazarVacaciones: false,
     descripcion: '',
 
     footerProps: {
@@ -521,19 +518,11 @@ export default {
       { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false }
     ],
 
-    rules: {
-      val: validations,
-
-      maxLength300: value => {
-        return (!value || (value) && (value.trim().length <= 300)) || this.$t('lMaxLengthDefault')
-      },
-
-    },
+    rules: {val: validations,},
   }
 },
 
 methods: {
-
 
   getValidateByRRHH () {
     this.validacionRRHH = []
@@ -637,15 +626,6 @@ methods: {
 
   },
 
- /* validate() {
-    return this.$refs.form.validate()
-  },
-
-  clearValidations() {
-    if (this.$refs.form) {
-      return this.$refs.form.reset()
-    }
-  },*/
 
 },
 computed: {
