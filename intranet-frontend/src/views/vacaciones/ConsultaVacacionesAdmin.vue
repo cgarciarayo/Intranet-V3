@@ -98,10 +98,12 @@
               <v-text-field
                   :value="selectedIds.join(', ')"
                   :label="$t('tSelectEmployee')"
-                  type="text"
+                  :disabled="empDisabled"
+                  type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
                   @click="openDialogEmpleados()"
+                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -123,8 +125,9 @@
                   type="text" clearable
                   append-icon="mdi-magnify"
                   :label="$t('tSelectManagers')"
+                  :disabled="manDisabled"
                   @click="openDialogManager()"
-                  @click:clear="rtsSelected=[]; rtsSelectedIds=[]"
+                  @click:clear="rtsSelected=[]; rtsSelectedIds=[]; empDisabled=false"
               >
               </v-text-field>
               <empleado-selector
@@ -133,6 +136,7 @@
                   :empleadosList.sync="rtsList"
                   :page-title="this.$t('tSelectManagers')"
                   :singleSelection="false"
+                  :disabled="!selectedIds"
                   @cancel="dialogRTsSelector = false;"
                   @save="saveRTsSelector"
               >
@@ -177,8 +181,35 @@
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
         </v-card-title>
-        <!-- data table con meses de cada empleado-->
-
+        <v-card-subtitle v-if="employeesSelected">
+          <!-- Leyendas de tipos de estado de solicitudes -->
+          <v-row>
+            <v-col class="text-center">
+              {{  $t('lPending') }}
+              <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  $t('lCancelled') }}
+              <span style="background-color:#E3DAF7; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lValidated') }}
+              <span style="background-color:#2ECC71;  padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lRejected') }}
+              <span style="background-color:#FB0101; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lEnjoyed') }}
+              <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px" ></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lEnjoyedPending') }}
+              <span style="border:solid #000000; padding-left:19px; margin-left:5px" ></span>
+            </v-col>
+          </v-row>
+        </v-card-subtitle>
         <v-text-field
             v-model="search"
             v-if="employeesSelected"
@@ -233,7 +264,7 @@
 import empleadoSelector from "@/components/EmpleadoSelector";
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 
@@ -265,12 +296,14 @@ export default {
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedIds: [],
+      empDisabled: false,
 
       // Variables para el selector de RTs
       dialogRTsSelector: false,
       rtsSelected: [],
       rtsSelectedIds: [],
       rtsList: [],
+      manDisabled: false,
 
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
@@ -389,6 +422,7 @@ export default {
         this.selectedIds.push(emp.idCiaEmpleado)
       }
       this.dialogEmpleadoSelector = false
+      this.manDisabled = empleados.length !== 0;
     },
 
     openDialogEmpleados(){
@@ -407,6 +441,7 @@ export default {
         this.rtsSelectedIds.push(mng.idCiaEmpleado)
       }
       this.dialogRTsSelector = false
+      this.empDisabled = managers.length !== 0;
     },
 
     getResponsablesTecnicos() {
@@ -430,11 +465,16 @@ export default {
     searchVacations(){
       if(this.$refs.form.validate()) {
         this.loading = true
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
-              this.employeesSelected = true
+              if(this.empleadosVacaciones.length === 0){
+                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+              } else {
+                this.employeesSelected = true
+              }
               this.loading = false
             })
       }
@@ -456,6 +496,7 @@ export default {
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
         vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.dialogLoadSpinner = false
@@ -594,9 +635,6 @@ export default {
 
 .Disfrutada {
   background-color: #2ECC71;
-}
-.Ninguno {
-  background-color: white;
 }
 
 </style>

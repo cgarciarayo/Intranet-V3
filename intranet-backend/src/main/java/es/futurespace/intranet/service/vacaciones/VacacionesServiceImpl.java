@@ -1023,6 +1023,20 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
+     * Método para comprobar si el empleado tiene rol de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
      * Método que devuelve una lista de DTOs con el objeto solicitudes de vacaciones según el estado de la solicitud
      * y sus respectivos periodos de vacaciones
      * @param idEstadoVacaciones id del estado actual de la solicitud
@@ -1156,8 +1170,13 @@ public class VacacionesServiceImpl implements VacacionesService {
     //////////////////////////////////////////////// Consultas \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     @Override
-    public List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado) {
-        // TODO asegurar que cuando se ejecuta este método, el usuario es Admin
+    public List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList,
+                                                                                                 List<Integer> idRTsList,
+                                                                                                 Date fechaInicio,
+                                                                                                 Date fechaFin,
+                                                                                                 String estado) throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios
+        this.checkAdminPermissions();
 
         if(estado.isEmpty()){
             if(!idRTsList.isEmpty()){
@@ -1182,7 +1201,10 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
-    public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado, HttpServletResponse response, String userLogged) {
+    public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio,
+                                              Date fechaFin, String estado, HttpServletResponse response, String userLogged)
+                                                throws IntranetException{
+        this.checkAdminPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryAdmin(idEmpleadosList,
                                                                                                         idRTsList,
@@ -1217,7 +1239,10 @@ public class VacacionesServiceImpl implements VacacionesService {
         return result;
     }
 
-    private Pair<EmEmpleados, List<ValidacionesVacacionesDTO>> createPairEmpleadoListValidaciones(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado, List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList) {
+    private Pair<EmEmpleados, List<ValidacionesVacacionesDTO>> createPairEmpleadoListValidaciones(Date fechaInicio,
+                                                                                                  Date fechaFin,
+                                                                                                  Integer idCiaEmpleado,
+                                                                                                  List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList) {
         List<ValidacionesVacacionesDTO> validacionesVacacionesDTOList = new ArrayList<>();
         for(VcSolicitudesVacaciones vcSolicitudesVacaciones : vcSolicitudesVacacionesList){
             validacionesVacacionesDTOList.add(new ValidacionesVacacionesDTO(
@@ -1226,7 +1251,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                             idCiaEmpleado,
                             fechaInicio,
                             fechaFin,
-                            vcSolicitudesVacaciones.getIdSolicitudVacaciones())));
+                            vcSolicitudesVacaciones.getIdSolicitudVacaciones()),
+                    fechaInicio,
+                    fechaFin));
         }
         return new Pair<>(empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado), validacionesVacacionesDTOList);
     }

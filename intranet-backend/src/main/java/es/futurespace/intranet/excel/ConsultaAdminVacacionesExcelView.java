@@ -1,17 +1,20 @@
 package es.futurespace.intranet.excel;
 
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
-import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import javafx.util.Pair;
 import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.ss.usermodel.CellStyle;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -21,10 +24,12 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        String [] cTotal = {"Codigo Empleado", "Nombre y apellidos", "Manager", "Total"};
-
+        String [] cFechas = {"Fecha inicio consulta", "Fecha fin consulta"};
+        String [] cEmpleado = {"Codigo Empleado", "Nombre", "Apellidos", "Manager", "Total"};
+        String noHolidays = "No existen peticiones de vacaciones para los días seleccionados";
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        Sheet sheet = workbook.createSheet("Consulta de vacaciones");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
@@ -33,31 +38,133 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsView {
 
         List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>) mapAuxiliar.get("contenido");
 
-        // en la listaSolicitudes tengo lo mismo que en front
-        for(Pair<EmEmpleados, List<ValidacionesVacacionesDTO>> par : listaSolicitudes){
-            Sheet sheet = workbook.createSheet("Empleado - " + par.getKey().getIdCiaEmpleado());
+        if(listaSolicitudes.isEmpty()){
+            Row headerRow = sheet.createRow(0);
+            Cell cell = headerRow.createCell(0);
+            cell.setCellValue(noHolidays);
+        } else {
             int iRow = 0;
-            // Fila para cabecera
+            int iHeader = 0;
+            // Filas de la cabecera
             Row headerRow = sheet.createRow(iRow);
+            // Fecha inicio
+            Cell cellFi = headerRow.createCell(iHeader);
+            cellFi.setCellValue(cFechas[0]);
+            cellFi.setCellStyle(headerCellStyle);
+            headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaInicio().toString());
 
-            // Código empleado
-            Cell cellId = headerRow.createCell(0);
-            cellId.setCellValue(cTotal[0]);
-            cellId.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(par.getKey().getIdCiaEmpleado());
-
-            // Nombre y apellidos
+            // Fecha fin
             iRow++;
             headerRow = sheet.createRow(iRow);
 
-            Cell cellN = headerRow.createCell(0);
-            cellN.setCellValue(cTotal[1]);
+            Cell cellFf = headerRow.createCell(iHeader);
+            cellFf.setCellValue(cFechas[1]);
+            cellFf.setCellStyle(headerCellStyle);
+            headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaFin().toString());
+
+            iRow++;
+            headerRow = sheet.createRow(iRow);
+            // Código empleado
+            Cell cellId = headerRow.createCell(iHeader);
+            cellId.setCellValue(cEmpleado[0]);
+            cellId.setCellStyle(headerCellStyle);
+            iHeader++;
+
+            // Nombre
+            Cell cellN = headerRow.createCell(iHeader);
+            cellN.setCellValue(cEmpleado[1]);
             cellN.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(par.getKey().getNombre() + " " + par.getKey().getPrimerApellido() + " " + par.getKey().getSegundoApellido());
+            iHeader++;
+
+            // Apellidos
+            Cell cellA = headerRow.createCell(iHeader);
+            cellA.setCellValue(cEmpleado[2]);
+            cellA.setCellStyle(headerCellStyle);
+            iHeader++;
+
+            // Manager
+            Cell cellMan = headerRow.createCell(iHeader);
+            cellMan.setCellValue(cEmpleado[3]);
+            cellMan.setCellStyle(headerCellStyle);
+            iHeader++;
+
+            // Total
+            Cell cellT = headerRow.createCell(iHeader);
+            cellT.setCellValue(cEmpleado[4]);
+            cellT.setCellStyle(headerCellStyle);
 
 
+            for(Pair<EmEmpleados, List<ValidacionesVacacionesDTO>> par : listaSolicitudes){
+                iHeader = 5;
+                Date dateFechaPuntero = par.getValue().get(0).getFechaInicio();
+                Date dateFechaFin = par.getValue().get(0).getFechaFin();
+                LocalDate ldFechaPuntero = dateFechaPuntero.toLocalDate();
+                LocalDate ldFechaFin = dateFechaFin.toLocalDate();
+
+                iRow++;
+                Row empleadoRow = sheet.createRow(iRow);
+                empleadoRow.createCell(0).setCellValue(par.getKey().getIdCiaEmpleado());
+                empleadoRow.createCell(1).setCellValue(par.getKey().getNombre());
+                empleadoRow.createCell(2).setCellValue(par.getKey().getPrimerApellido() + " " + par.getKey().getSegundoApellido());
+                empleadoRow.createCell(3).setCellValue(par.getKey().getManager().getNombre() + " " + par.getKey().getManager().getPrimerApellido() + " " + par.getKey().getManager().getSegundoApellido());
+                //columna 4 reservada para el total que se inserta al final
+
+                // recorrer dia por dia desde fecha inicio hasta fecha fin
+                // evaluar cada dia si hay peticion o no como en front
+                // poner de cabecera la fecha y dentro 1 o 0 con el color correspondiente
+                int iCelda = 5;
+                int conTotal = 0;
+                while(ldFechaPuntero.isBefore(ldFechaFin)){
+
+                    // Cabecera con la fecha
+                    Cell cellF = headerRow.createCell(iHeader);
+                    cellF.setCellValue(formatter.format(java.sql.Date.valueOf(ldFechaPuntero.toString())));
+                    cellF.setCellStyle(headerCellStyle);
+                    Cell empleadoCell = empleadoRow.createCell(iCelda);
+                    empleadoCell.setCellValue("0");
+                    iHeader++;
+
+                    iCelda++;
+                    // Celdas con 1 ó 0
+                    for(ValidacionesVacacionesDTO dto : par.getValue()){
+                        for(VcPeriodosVacaciones per : dto.getPeriodosVacaciones()){
+                            if((ldFechaPuntero.isAfter(per.getFechaInicio().toLocalDate()) ||
+                                    ldFechaPuntero.isEqual(per.getFechaInicio().toLocalDate())) &&
+                                (ldFechaPuntero.isBefore(per.getFechaFin().toLocalDate()) ||
+                                    ldFechaPuntero.isEqual(per.getFechaFin().toLocalDate()))){
+                                empleadoCell.setCellValue("1");
+                                empleadoCell.setCellStyle(getBackgroundStyle(dto.getSolicitudesVacaciones(), workbook));
+                            }
+                        }
+                    }
+                    if(empleadoCell.getStringCellValue().equals("1")) conTotal += 1;
+                    ldFechaPuntero = ldFechaPuntero.plusDays(1);
+                }
+                // Total
+                empleadoRow.createCell(4).setCellValue(conTotal);
+            }
         }
-
+    }
+    private CellStyle getBackgroundStyle(VcSolicitudesVacaciones solicitud, Workbook workbook) {
+        Font imputFont;
+        CellStyle backgroundStyle = workbook.createCellStyle();
+        imputFont = workbook.createFont();
+        switch(solicitud.getEstadoVacaciones().getEstado()){
+            case "Pendiente": imputFont.setColor(IndexedColors.YELLOW.getIndex());
+                break;
+            case "Rechazada": imputFont.setColor(IndexedColors.RED.getIndex());
+                break;
+            case "Validada":
+            case "Disfrutada":
+                imputFont.setColor(IndexedColors.GREEN.getIndex());
+                break;
+            case "Cancelada": imputFont.setColor(IndexedColors.LAVENDER.getIndex());
+                break;
+            default: imputFont.setColor(IndexedColors.BLACK.getIndex());
+                break;
+        }
+        backgroundStyle.setFont(imputFont);
+        return backgroundStyle;
     }
 }
 

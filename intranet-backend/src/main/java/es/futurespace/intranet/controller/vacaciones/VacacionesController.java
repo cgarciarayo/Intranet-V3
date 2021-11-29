@@ -34,6 +34,7 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 /**
@@ -649,7 +650,6 @@ public class VacacionesController {
                                                                           @RequestParam String estado){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         try{
             log.info("[{}] {} - Get vacation request query admin", userLogin, RequestMethod.GET);
@@ -702,8 +702,15 @@ public class VacacionesController {
                                                      HttpServletResponse response){
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-
-        return vacacionesService.getConsultaAdminExcel(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado, response, userLogged);
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return vacacionesService.getConsultaAdminExcel(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
