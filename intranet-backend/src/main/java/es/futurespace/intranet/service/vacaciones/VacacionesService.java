@@ -46,7 +46,7 @@ public interface VacacionesService {
     //Método que cambia el estado de una petición de vacaciones
     VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado);
 
-    ValidacionesVacacionesDTO updateValidationDTOByRRHH ( ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException;
+    ValidacionesVacacionesDTO updateValidationDTOByRRHH ( ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException, MessagingException;
 
     List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 

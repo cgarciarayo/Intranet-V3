@@ -116,6 +116,10 @@ public class MailConstants {
     public static final String VACATION_REQUEST_REJECTED_BY_MANAGER_BODY = "Tu manager %s ha rechazado tu solicitud de " +
             "vacaciones con código %s para los periodos %s. Argumenta el siguiente motivo: <br/><br/>  <i>%s</i> <br/><br/>";
 
+    public static final String VACATION_REQUEST_VALIDATED_BY_RRHH_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+            "validada por RRHH";
+    public static final String  VACATION_REQUEST_VALIDATED_BY_RRHH_BODY ="Vacaciones validadas por RRHH correspondientes a los periodos %s, disfrute de sus vacaciones. <br>";
+
     /////////////////////////////////////////////////Módulo de fichajes///////////////////////////////////////////////
     public static final String OVERTIME_OFFICE_NOTIFICATION_SUBJECT = "[AVISO] Fichajes - Periodo de fichaje prolongado";
     public static final String OVERTIME_OFFICE_NOTIFICATION_BODY = "El tiempo que ha pasado desde el último " +
