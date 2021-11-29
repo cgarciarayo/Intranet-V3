@@ -53,29 +53,29 @@ public class MailConstants {
 
 
     public static final String SAVE_VACATION_REQUEST_MANAGER_SUBJECT = "Solicitud Vacaciones Manager - Empleado: %s";
-    public static final String SAVE_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha solicitado vacaciones para el periodo %s - %s.<br>";
+    public static final String SAVE_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha solicitado vacaciones para los periodos %s.<br>";
 
     public static final String SAVE_VACATION_REQUEST_PL_SUBJECT = "Solicitud Vacaciones - Empleado: %s";
-    public static final String SAVE_VACATION_REQUEST_PL_BODY = "El empleado %s asignado al proyecto %s ha solicitado vacaciones para el periodo %s - %s.<br>";
+    public static final String SAVE_VACATION_REQUEST_PL_BODY = "El empleado %s asignado al proyecto %s ha solicitado vacaciones para los periodos %s.<br>";
 
     public static final String SAVE_VACATION_REQUEST_RRHH_SUBJECT = "Solicitud Vacaciones RRHH - Empleado: %s";
-    public static final String SAVE_VACATION_REQUEST_RRHH_BODY = "El empleado %s ha solicitado vacaciones para el periodo %s - %s.<br>";
+    public static final String SAVE_VACATION_REQUEST_RRHH_BODY = "El empleado %s ha solicitado vacaciones para los periodos %s.<br>";
 
     public static final String SAVE_VACATION_REQUEST_EMPLOYEE_SUBJECT = "Solicitud Vacaciones - Empleado: %s";
-    public static final String SAVE_VACATION_REQUEST_EMPLOYEE_BODY = "Has realizado correctamente una solicitud de vacaciones para el periodo %s - %s. " +
+    public static final String SAVE_VACATION_REQUEST_EMPLOYEE_BODY = "Has realizado correctamente una solicitud de vacaciones para los periodos %s. " +
             "La solicitud esta pendiente de validacion.<br>";
 
     public static final String CANCEL_VACATION_REQUEST_MANAGER_SUBJECT = "Cancelacion Vacaciones Manager - Empleado: %s";
-    public static final String CANCEL_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha cancelado sus vacaciones para el periodo %s - %s.<br>";
+    public static final String CANCEL_VACATION_REQUEST_MANAGER_BODY = "El empleado %s ha cancelado sus vacaciones para los periodos %s.<br>";
 
     public static final String CANCEL_VACATION_REQUEST_PL_SUBJECT = "Cancelacion Vacaciones - Empleado: %s";
-    public static final String CANCEL_VACATION_REQUEST_PL_BODY = "El empleado %s asignado al proyecto %s ha cancelado sus vacaciones para el periodo %s - %s.<br>";
+    public static final String CANCEL_VACATION_REQUEST_PL_BODY = "El empleado %s asignado al proyecto %s ha cancelado sus vacaciones para los periodos %s.<br>";
 
     public static final String CANCEL_VACATION_REQUEST_RRHH_SUBJECT = "Cancelacion Vacaciones RRHH - Empleado: %s";
-    public static final String CANCEL_VACATION_REQUEST_RRHH_BODY = "El empleado %s ha cancelado sus vacaciones para el periodo %s - %s.<br>";
+    public static final String CANCEL_VACATION_REQUEST_RRHH_BODY = "El empleado %s ha cancelado sus vacaciones para los periodos periodo %s.<br>";
 
     public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_SUBJECT = "Cancelacion Vacaciones - Empleado: %s";
-    public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_BODY = "Has cancelado correctamente la solicitud de vacaciones para el periodo %s - %s.<br>";
+    public static final String CANCEL_VACATION_REQUEST_EMPLOYEE_BODY = "Has cancelado correctamente la solicitud de vacaciones para los periodos %s.<br>";
 
 
     public static final String REMINDER_VACATION_REQUEST_MANAGER_SUBJECT = "Recordatorio Validación Vacaciones Manager - Empleado: %s";

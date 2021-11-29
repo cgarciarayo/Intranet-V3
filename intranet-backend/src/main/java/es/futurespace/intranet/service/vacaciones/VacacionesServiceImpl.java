@@ -406,7 +406,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         solicitudVacaciones.getIdCiaEmpleado(),
                         new Date(System.currentTimeMillis()));
 
-                sendMailSaveVacationPeriod(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
+                sendMailSaveVacationRequest(solicitudVacaciones, empleadoSolicitante, proyectosEmpleadoList);
             }
 
             /* Enviar correo de CANCELACION de solicitud */
@@ -540,18 +540,31 @@ public class VacacionesServiceImpl implements VacacionesService {
         VcSolicitudesVacaciones vcSolicitudesVacaciones;
         vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
         List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(vcSolicitudesVacaciones.getIdSolicitudVacaciones());
-        VcPeriodosVacaciones primerPeriodo = periodosVacaciones.get(0);
-        VcPeriodosVacaciones ultimoPerido = periodosVacaciones.get(periodosVacaciones.size() -1);
+
+        List<String> periodos = new ArrayList<>();
+        String periodo;
+
+        for( VcPeriodosVacaciones per: periodosVacaciones){
+
+            LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
+            LocalDate fechaFin = per.getFechaFin().toLocalDate();
+
+            String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+            String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+
+            if(fechaInicio.equals(fechaFin)){
+                periodo = fechaInicioFormated;
+            }else{
+                periodo = fechaInicioFormated + " - " + fechaFinFormated;
+            }
+            periodos.add(periodo);
+        }
 
         CtEstadosVacaciones estadoSolicitud = vcSolicitudesVacaciones.getEstadoVacaciones();
-        LocalDate fechaInicio = primerPeriodo.getFechaInicio().toLocalDate();
-        LocalDate fechaFin = ultimoPerido.getFechaFin().toLocalDate();
 
         String emailManager = empleado.getManager().getEmail();
         String emailPL;
         String emailEmpleado = empleado.getEmail();
-        String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-        String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
 
         String asunto;
         String cuerpo;
@@ -568,7 +581,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_SUBJECT, nombreCompletoEmpleado);
                 cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_PL_BODY,
-                        nombreCompletoEmpleado, proyectoIdNombre, fechaInicioFormated, fechaFinFormated) +
+                        nombreCompletoEmpleado, proyectoIdNombre, periodos) +
                         MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
 
                 mailSender.send(emailPL, "", asunto, cuerpo);
@@ -578,7 +591,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         if(estadoSolicitud.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.PENDIENTE_MANAGER.getIdEstadoVacaciones())){
             asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
             cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
-                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    nombreCompletoEmpleado, periodos) +
                     MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
             mailSender.send(emailManager,"", asunto , cuerpo);
         }
@@ -588,13 +601,13 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_SUBJECT, nombreCompletoIdCiaEmpleado);
             cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_RRHH_BODY,
-                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    nombreCompletoEmpleado, periodos) +
                     MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
             mailSender.send(env.getProperty(ENV_MAIL_RRHH), "", asunto , cuerpo);
 
             asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
             cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_MANAGER_BODY,
-                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    nombreCompletoEmpleado, periodos) +
                     MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
             mailSender.send(emailManager,"", asunto , cuerpo);
         }
@@ -602,7 +615,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         // Por ultimo enviamos mail informativo al empleado
         asunto = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_SUBJECT, nombreCompletoEmpleado);
         cuerpo = String.format(MailConstants.CANCEL_VACATION_REQUEST_EMPLOYEE_BODY,
-                fechaInicioFormated, fechaFinFormated) +
+                periodos) +
                 MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
         mailSender.send(emailEmpleado, "", asunto, cuerpo);
 
@@ -615,21 +628,36 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param proyectosEmpleadoList proyectos en los que se encuentra el empleado
      * @throws MessagingException Si falla el envio de correso
      */
-    private void sendMailSaveVacationPeriod(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado, List<PrProyectos> proyectosEmpleadoList) throws MessagingException {
+    private void sendMailSaveVacationRequest(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado, List<PrProyectos> proyectosEmpleadoList) throws MessagingException {
         List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
         VcPeriodosVacaciones primerPeriodo = periodosVacaciones.get(0);
-        VcPeriodosVacaciones ultimoPerido = periodosVacaciones.get(periodosVacaciones.size() -1);
+
+        List<String> periodos = new ArrayList<>();
+        String periodo;
+
+        for( VcPeriodosVacaciones per: periodosVacaciones){
+
+            LocalDate fechaInicio = per.getFechaInicio().toLocalDate();
+            LocalDate fechaFin = per.getFechaFin().toLocalDate();
+
+            String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+            String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+
+            if(fechaInicio.equals(fechaFin)){
+                periodo = fechaInicioFormated;
+            }else{
+                periodo = fechaInicioFormated + " - " + fechaFinFormated;
+            }
+            periodos.add(periodo);
+        }
 
 
         LocalDate fechaInicio = primerPeriodo.getFechaInicio().toLocalDate();
-        LocalDate fechaFin = ultimoPerido.getFechaFin().toLocalDate();
         int diasEntreInicioActual = (int) DAYS.between(LocalDate.now(), fechaInicio);
 
         String emailManager = empleado.getManager().getEmail();
         String emailPL;
         String emailEmpleado = empleado.getEmail();
-        String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-        String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
 
         String asunto;
         String cuerpo;
@@ -643,14 +671,14 @@ public class VacacionesServiceImpl implements VacacionesService {
             // Correito a RRHH para que valide
             asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_RRHH_SUBJECT, nombreCompletoIdCiaEmpleado);
             cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_RRHH_BODY,
-                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    nombreCompletoEmpleado, periodos) +
                     MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL;
             mailSender.send(env.getProperty(ENV_MAIL_RRHH),"", asunto , cuerpo);
 
             // Correito informativo al manager para que sepa lo que ha hecho el empleado
             asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
             cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
-                    nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                    nombreCompletoEmpleado, periodos) +
                     MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
             mailSender.send(emailManager,"", asunto , cuerpo);
         }
@@ -659,7 +687,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_SUBJECT, nombreCompletoEmpleado);
                 cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_MANAGER_BODY,
-                        nombreCompletoEmpleado, fechaInicioFormated, fechaFinFormated) +
+                        nombreCompletoEmpleado, periodos) +
                         MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL;
                 mailSender.send(emailManager,"", asunto , cuerpo);
             }
@@ -671,7 +699,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                     asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_SUBJECT, nombreCompletoEmpleado);
                     cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_PL_BODY,
-                            nombreCompletoEmpleado, proyectoIdNombre, fechaInicioFormated, fechaFinFormated) +
+                            nombreCompletoEmpleado, proyectoIdNombre, periodos) +
                             MailConstants.NOT_INFORMATIVE_VACATION_REQUEST_MAIL;
 
                     mailSender.send(emailPL, "", asunto, cuerpo);
@@ -682,7 +710,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         // Por ultimo enviamos mail al empleado solicitante
         asunto = String.format(MailConstants.SAVE_VACATION_REQUEST_EMPLOYEE_SUBJECT, nombreCompletoEmpleado);
         cuerpo = String.format(MailConstants.SAVE_VACATION_REQUEST_EMPLOYEE_BODY,
-                fechaInicioFormated, fechaFinFormated) +
+                periodos) +
                 MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
 
         mailSender.send(emailEmpleado, "", asunto, cuerpo);
