@@ -1,5 +1,12 @@
 <template>
   <div>
+
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
+
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
@@ -467,17 +474,19 @@
 <script>
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
+import LoadSpinner from "@/components/LoadSpinner"
 import {
   gestionarAvisos,
   gestionarErrores,
   mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
 } from "@/mixins/gestionAvisos";
+
 import validations from "@/mixins/validations";
 
 export default {
   name: 'ValidacionVacacionesRRHH',
   components: {
-
+    LoadSpinner
   },
  data () {
   return {
@@ -503,6 +512,9 @@ export default {
     search: '',
     loading: false,
     descripcion: '',
+    dialogLoadSpinner: false,
+    message: null,
+    progressColor: 'blue',
 
     footerProps: {
       'items-per-page-text': this.$t('lRowsPerPage'),
@@ -588,12 +600,15 @@ methods: {
         this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
         'swal-button-cancel','swal-button-accept-primary').then((result) => {
       if (result.isConfirmed) {
+        this.dialogLoadSpinner = true
+        this.message = 'Procesando validación de vacaciones'
         vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones,item ).then(() =>{
           this.getSolicitudesVacacionesPendienteValidarPLManager();
           this.getVacacionesValdiadas();
           this.getVacacionesDisfrutadas();
           this.getValidateByRRHH();
           gestionarAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'))
+          this.dialogLoadSpinner = false
         }).catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
@@ -611,12 +626,15 @@ methods: {
           this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           item.solicitudesVacaciones.descripcion = result.value;
+          this.dialogLoadSpinner = true
+          this.message = 'Procesando rechazo de vacaciones'
           vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item).then(() => {
             this.getSolicitudesVacacionesPendienteValidarPLManager();
             this.getVacacionesValdiadas();
             this.getVacacionesDisfrutadas();
             this.getValidateByRRHH();
             gestionarAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'))
+            this.dialogLoadSpinner = false
           }).catch((error) => {
             gestionarErrores(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
