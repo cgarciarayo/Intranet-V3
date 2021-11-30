@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.vacaciones;
 
-import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -45,7 +44,6 @@ import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -148,7 +146,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     public List<ValidacionesVacacionesDTO> getUserVacationPeriods(Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<ValidacionesVacacionesDTO> result = new ArrayList<>();
 
         log.info("[{}] Getting vacation request of employee with idCia: {}"
                 , userLoggedIn, idCiaEmpleado);
@@ -434,14 +431,15 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             /* Enviar correo de VALIDACION*/
             if (tipoOperacion.equals(MAIL_OPTION_VALIDATION)) {
-                // TODO v: Implementar al realizar validaciones
                 //Correo de validación de solicitud
                 if(solicitudVacaciones.getIdEstadoVacaciones().equals(16) || solicitudVacaciones.getIdEstadoVacaciones().equals(18)){
-                    sendMailValidateVacationPeriodRRHH(solicitudVacaciones,empleadoSolicitante);
+                    proyectosEmpleadoList = periodosVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
+                    sendMailValidateOrRejectVacationPeriodRRHH(solicitudVacaciones,empleadoSolicitante,proyectosEmpleadoList, true);
                 }
                 //Correo de rechazo de solicitud
                 if(solicitudVacaciones.getIdEstadoVacaciones().equals(15)){
-
+                    proyectosEmpleadoList = periodosVacacionesProyectoRepository.getProjectsByVacationId(solicitudVacaciones.getIdSolicitudVacaciones());
+                    sendMailValidateOrRejectVacationPeriodRRHH(solicitudVacaciones,empleadoSolicitante,proyectosEmpleadoList, false);
                 }
             }
         }
@@ -856,8 +854,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     public List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> getVacations2ValidateByRT(Integer userUidCia){
         List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> result = new ArrayList<>();
         List<Integer> idProyectosList = periodosVacacionesProyectoRepository.getIdProject2ValidateByIdPL(userUidCia);
-
-        List<VcPeriodosVacaciones> vcpList = new ArrayList<>();
 
         for(Integer idProyecto : idProyectosList){
             result.add(new Pair<>(proyectoRepository.findProyectoById(idProyecto),
@@ -1486,12 +1482,14 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     ////////////////////////////////////////////////// Correos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     /**
-     * Envia correos correspondientes de solicitud de vacaciones
-     * @param solicitudVacaciones solicitud de vacaciones creada
+     * Envia correos correspondientes validacion/rechazo de solicitud de vacaciones
+     * @param solicitudVacaciones solicitud de vacaciones a validar o rechazar
      * @param empleado empleado que ha solicitado las vacaciones
-     * @throws MessagingException Si falla el envio de correso
+     * @param proyectosEmpleadoList proyectos en los que se encuentra el empleado
+     * @param validacion boolean para saber si se envía un correo de validar o de rechazar
+     * @throws MessagingException Si falla el envio de correos
      */
-    private void sendMailValidateVacationPeriodRRHH(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado) throws MessagingException {
+    private void sendMailValidateOrRejectVacationPeriodRRHH(VcSolicitudesVacaciones solicitudVacaciones, EmEmpleados empleado,List<PrProyectos> proyectosEmpleadoList, Boolean validacion ) throws MessagingException {
 
         List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudVacaciones.getIdSolicitudVacaciones());
 
@@ -1515,18 +1513,56 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
 
         String emailEmpleado = empleado.getEmail();
-
+        String emailManager = empleado.getManager().getEmail();
+        String emailPL;
         String asunto;
         String cuerpo;
         String nombreCompletoEmpleado = empleado.getNombre() + " " + empleado.getPrimerApellido() + " " + empleado.getSegundoApellido();
+        String proyectoIdNombre;
 
-        // Enviamos mail al empleado solicitante
-        asunto = String.format(MailConstants.VACATION_REQUEST_VALIDATED_BY_RRHH_SUBJECT, nombreCompletoEmpleado);
-        cuerpo = String.format(MailConstants.VACATION_REQUEST_VALIDATED_BY_RRHH_BODY, periodos) +
-                MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+        //Si se valida una solicitud de vacaciones
+        if(Boolean.TRUE.equals(validacion)){
+            // Enviamos mail al empleado solicitante
+            asunto = String.format(MailConstants.VACATION_REQUEST_VALIDATED_BY_RRHH_SUBJECT, nombreCompletoEmpleado);
+            cuerpo = String.format(MailConstants.VACATION_REQUEST_VALIDATED_BY_RRHH_BODY, periodos) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
 
-        mailSender.send(emailEmpleado, "", asunto, cuerpo);
+            mailSender.send(emailEmpleado, "", asunto, cuerpo);
+        }
+        //Si se rechaza una solicitud de vacaciones
+        else{
+
+            // Se envía correo al PL del empleado
+            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+
+                proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
+                emailPL = proyectoAux.getResponsableTecnico().getEmail();
+
+                asunto = String.format(MailConstants.VACATION_REQUEST_REJECTED_BY_RRHH_PL_SUBJECT, nombreCompletoEmpleado);
+                cuerpo = String.format(MailConstants.VACATION_REQUEST_REJECTED_BY_RRHH_PL_BODY,
+                        nombreCompletoEmpleado, proyectoIdNombre, periodos,solicitudVacaciones.getDescripcion()) +
+                        MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+
+                mailSender.send(emailPL, "", asunto, cuerpo);
+            }
+
+            // Se envía correo al manager del empleado
+            asunto = String.format(MailConstants.VACATION_REQUEST_REJECTED_BY_RRHH_MANAGER_SUBJECT, nombreCompletoEmpleado);
+            cuerpo = String.format(MailConstants.VACATION_REQUEST_REJECTED_BY_RRHH_MANAGER_BODY,
+                    nombreCompletoEmpleado, periodos, solicitudVacaciones.getDescripcion()) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+            mailSender.send(emailManager,"", asunto , cuerpo);
+
+            // Enviamos mail al empleado solicitante
+            asunto = String.format(MailConstants.VACATION_REQUEST_REJECTED_BY_RRHH_SUBJECT, nombreCompletoEmpleado);
+            cuerpo = String.format(MailConstants.VACATION_REQUEST_REJECTED_BY_RRHH_BODY, periodos,solicitudVacaciones.getDescripcion()) +
+                    MailConstants.INFORMATIVE_VACATION_REQUEST_MAIL;
+
+            mailSender.send(emailEmpleado, "", asunto, cuerpo);
+        }
+
     }
+
     /**
      * Método para enviar correos de notificación a los empleados cuando el manager responde a la solicitud de vacaciones
      * @param empleado el empleado al que hay que enviarle el correo

@@ -120,6 +120,18 @@ public class MailConstants {
             "validada por RRHH";
     public static final String  VACATION_REQUEST_VALIDATED_BY_RRHH_BODY ="Vacaciones validadas por RRHH correspondientes a los periodos %s, disfrute de sus vacaciones. <br>";
 
+    public static final String VACATION_REQUEST_REJECTED_BY_RRHH_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+            "rechazadas por RRHH";
+    public static final String  VACATION_REQUEST_REJECTED_BY_RRHH_BODY ="Vacaciones rechazadas por RRHH correspondientes a los periodos %s. Argumenta el siguiente motivo:  <br/><br/>  <i>%s</i> <br/><br/>";
+
+    public static final String VACATION_REQUEST_REJECTED_BY_RRHH_PL_SUBJECT="[AVISO] Rechazo Vacaciones - Empleado %s ";
+    public static final String VACATION_REQUEST_REJECTED_BY_RRHH_PL_BODY="Las vacaciones solicitadas por el empleado <strong> %s </strong> asignado al proyecto %s, " +
+            "correspondientes a los periodos %s, han sido rechazadas por RRHH. Argumenta el siguiente motivo:  <br/><br/>  <i>%s</i> <br/><br/>";
+
+    public static final String VACATION_REQUEST_REJECTED_BY_RRHH_MANAGER_SUBJECT="Rechazo Vacaciones Manager - Empleado %s ";
+    public static final String VACATION_REQUEST_REJECTED_BY_RRHH_MANAGER_BODY="Las vacaciones solicitadas por el empleado <strong> %s </strong>" +
+            "correspondientes a los periodos %s, han sido rechazadas por RRHH. Argumenta el siguiente motivo:  <br/><br/>  <i>%s</i> <br/><br/>";
+
     /////////////////////////////////////////////////Módulo de fichajes///////////////////////////////////////////////
     public static final String OVERTIME_OFFICE_NOTIFICATION_SUBJECT = "[AVISO] Fichajes - Periodo de fichaje prolongado";
     public static final String OVERTIME_OFFICE_NOTIFICATION_BODY = "El tiempo que ha pasado desde el último " +

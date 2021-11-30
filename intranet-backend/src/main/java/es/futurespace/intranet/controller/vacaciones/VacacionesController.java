@@ -1,11 +1,9 @@
 package es.futurespace.intranet.controller.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.RespuestaValidacionSolicitudesDTO;
-import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -34,7 +32,6 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 /**
@@ -145,9 +142,6 @@ public class VacacionesController {
             log.info("[{}] {} - Get vacation Requests", userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
-
-            List<SolicitudesVacacionesDTO> result = new ArrayList<>();
-            SolicitudesVacacionesDTO dto;
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
 
@@ -393,7 +387,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
-            log.info("[{}] {} - Get vacation validation", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Get vacation validation ", userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
 
@@ -588,10 +582,11 @@ public class VacacionesController {
     }
 
     /**
-     * PUT  :
-     * Metodo que se utiliza para guardar la información del panel de edicion de proyectos de la intranet
-     * @param validacionesVacacionesDTO contiene la información del proyecto indicada en el formulario
-     * @return responseEntity
+     * PUT /vacaciones/{idSolicitudVacaciones}
+     * @param idSolicitudVacaciones id de la solicitud de vacaciones
+     * @param validacionesVacacionesDTO contiene la solicitud con sus respectivos periodos de vacaciones
+     * @return devuelve la solicitud de vacaciones actualizada
+     * @throws IntranetException si hay un error en el proceso
      */
     @PutMapping(value = "/vacaciones/{idSolicitudVacaciones}",
             produces = MediaType.APPLICATION_JSON_VALUE)
