@@ -399,6 +399,7 @@ const messages = {
     tVideos: 'Vídeos',
     tWeeklyActivityReport: 'Weekly Activity Report',
     tVacationRequest: 'Vacation Request',
+    tConsultDirectorVacations:'Consult Director Vacations',
     tOkAlertVacationValidate: 'Validated vacation period',
     tOkAlertVacationReject: 'Rejected vacation period',
     // ====== TOOLTIPS ======

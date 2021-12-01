@@ -617,24 +617,24 @@ export default {
 </script>
 
 <style scoped>
-.Pendiente {
-  background-color: #F4D03F;
-}
+  .Pendiente {
+    background-color: #F4D03F;
+  }
 
-.Cancelada {
-  background-color: #E3DAF7;
-}
+  .Cancelada {
+    background-color: #E3DAF7;
+  }
 
-.Validada {
-  background-color: #2ECC71;
-}
+  .Validada {
+    background-color: #2ECC71;
+  }
 
-.Rechazada {
-  background-color: #FB0101;
-}
+  .Rechazada {
+    background-color: #FB0101;
+  }
 
-.Disfrutada {
-  background-color: #2ECC71;
-}
+  .Disfrutada {
+    background-color: #2ECC71;
+  }
 
-</style>
+  </style>

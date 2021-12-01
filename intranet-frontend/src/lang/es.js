@@ -421,6 +421,7 @@ const messages = {
     tWeeklyActivityReport: 'Imputación Actividad Semanal',
     tWorkTeam: 'Equipo de Trabajo',
     tVacationRequest: 'Solicitud Vacaciones',
+    tConsultDirectorVacations:'Consulta Vacaciones Director',
     tOkAlertVacationValidate: 'Periodo de vacaciones validado',
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
     // ====== TOOLTIPS ======

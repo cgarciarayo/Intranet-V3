@@ -42,6 +42,7 @@ import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
 import ConsultaVacacionesAdmin from "@/views/vacaciones/ConsultaVacacionesAdmin";
+import ConsultaVacacionesDirector from "@/views/vacaciones/ConsultaVacacionesDirector";
 
 Vue.use(VueRouter)
 
@@ -167,8 +168,8 @@ const routes = [
       {
         path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
         name: 'consultaVacacionesDirector',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaVacacionesDirector,
+        meta: { requiresAuth: true ,title: i18n.t('tConsultDirectorVacations')}
       },
       {
         path: '/intranet/vacaciones/consulta/consultasVacacionesManager',

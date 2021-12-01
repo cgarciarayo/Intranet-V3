@@ -1069,6 +1069,21 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
+     * Método para comprobar si el empleado tiene rol de director o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkDirectorPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+    /**
      * Método que devuelve una lista de DTOs con el objeto solicitudes de vacaciones según el estado de la solicitud
      * y sus respectivos periodos de vacaciones
      * @param idEstadoVacaciones id del estado actual de la solicitud
@@ -1242,6 +1257,28 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     @Override
+    public List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
+                                                                                                 Date fechaInicio,
+                                                                                                 Date fechaFin,
+                                                                                                 String estado) throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios
+        this.checkDirectorPermissions();
+
+        if(estado.isEmpty()){
+            if(idEmpleadosList.isEmpty()){
+                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+            }
+            return getAllByIdsCiaEmpleado(idEmpleadosList,fechaInicio, fechaFin);
+        }
+        else {
+            if(idEmpleadosList.isEmpty()){
+                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+            }
+            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin,estado);
+        }
+    }
+
+    @Override
     public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio,
                                               Date fechaFin, String estado, HttpServletResponse response, String userLogged)
                                                 throws IntranetException{
@@ -1255,6 +1292,23 @@ public class VacacionesServiceImpl implements VacacionesService {
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
 
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaAdmin.xlsx\"");
+        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+
+    }
+
+    @Override
+    public ModelAndView getConsultaDirectorExcel(List<Integer> idEmpleadosList, Date fechaInicio,
+                                              Date fechaFin, String estado, HttpServletResponse response, String userLogged)
+            throws IntranetException{
+        this.checkAdminPermissions();
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryDirector(idEmpleadosList,
+                fechaInicio,
+                fechaFin,
+                estado);
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaDirector.xlsx\"");
         return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
 
     }
