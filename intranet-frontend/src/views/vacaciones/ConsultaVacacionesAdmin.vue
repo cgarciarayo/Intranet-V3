@@ -121,24 +121,24 @@
                 cols="6"
                 md="2">
               <v-text-field
-                  :value="rtsSelectedIds"
+                  :value="managerSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
                   :label="$t('tSelectManagers')"
                   :disabled="manDisabled"
                   @click="openDialogManager()"
-                  @click:clear="rtsSelected=[]; rtsSelectedIds=[]; empDisabled=false"
+                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
               >
               </v-text-field>
               <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogRTsSelector"
-                  :empleadoSelected.sync="rtsSelected"
-                  :empleadosList.sync="rtsList"
+                  :dialogEmpleadoSelector.sync="dialogManagerSelector"
+                  :empleadoSelected.sync="managerSelected"
+                  :empleadosList.sync="managerList"
                   :page-title="this.$t('tSelectManagers')"
                   :singleSelection="false"
                   :disabled="!selectedIds"
-                  @cancel="dialogRTsSelector = false;"
-                  @save="saveRTsSelector"
+                  @cancel="dialogManagerSelector = false;"
+                  @save="saveManagerSelector"
               >
               </empleado-selector>
             </v-col>
@@ -298,11 +298,11 @@ export default {
       selectedIds: [],
       empDisabled: false,
 
-      // Variables para el selector de RTs
-      dialogRTsSelector: false,
-      rtsSelected: [],
-      rtsSelectedIds: [],
-      rtsList: [],
+      // Variables para el selector de Manager
+      dialogManagerSelector: false,
+      managerSelected: [],
+      managerSelectedIds: [],
+      managerList: [],
       manDisabled: false,
 
       // Array que guarda la información con los empleados y sus vacaciones
@@ -434,22 +434,21 @@ export default {
      * Mete la lista en una variable y sus ids en otra
      * @param managers los empleados seleccionados
      */
-    saveRTsSelector(managers){
-      this.rtsSelectedIds = []
-      this.rtsSelected = managers
+    saveManagerSelector(managers){
+      this.managerSelectedIds = []
+      this.managerSelected = managers
       for(let mng of managers) {
-        this.rtsSelectedIds.push(mng.idCiaEmpleado)
+        this.managerSelectedIds.push(mng.idCiaEmpleado)
       }
-      this.dialogRTsSelector = false
+      this.dialogManagerSelector = false
       this.empDisabled = managers.length !== 0;
     },
 
     getResponsablesTecnicos() {
-      this.rtsList = []
-      empleadosService.getRtsFromProjectsByUser(true)
+      this.managerList = []
+      empleadosService.getAllManagers(true)
           .then((response) => {
-            this.rtsList = response.data
-            this.rtFilterActive = this.rtsList.length > 1;
+            this.managerList = response.data
           })
           .catch((error) => {
             gestionarErrores(error, 'error', this.$t('lErrorAlert'),
@@ -459,14 +458,14 @@ export default {
 
     openDialogManager(){
       this.getResponsablesTecnicos()
-      this.dialogRTsSelector=true
+      this.dialogManagerSelector=true
     },
 
     searchVacations(){
       if(this.$refs.form.validate()) {
         this.loading = true
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.getVacationRequestQueryAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
@@ -497,7 +496,7 @@ export default {
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.rtsSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.exportConsultaAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));

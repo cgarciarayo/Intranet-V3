@@ -8,7 +8,7 @@ import javafx.util.Pair;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.view.document.AbstractXlsView;
+import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -19,17 +19,23 @@ import java.util.List;
 import java.util.Map;
 
 @Component
-public class ConsultaAdminVacacionesExcelView extends AbstractXlsView {
+public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
+
+    private int iRow;
+    private int iHeader;
+    private Sheet sheet;
+    private Row headerRow;
+    private String [] cFechas;
+    private String [] cEmpleado;
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        String [] cFechas = {"Fecha inicio consulta", "Fecha fin consulta"};
-        String [] cEmpleado = {"Codigo Empleado", "Nombre", "Apellidos", "Manager", "Total"};
+        cFechas = new String[]{"Fecha inicio consulta", "Fecha fin consulta"};
+        cEmpleado = new String[]{"Codigo Empleado", "Nombre", "Apellidos", "Manager", "Total"};
         String noHolidays = "No existen peticiones de vacaciones para los días seleccionados";
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-        Sheet sheet = workbook.createSheet("Consulta de vacaciones");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
@@ -39,60 +45,12 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsView {
         List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>) mapAuxiliar.get("contenido");
 
         if(listaSolicitudes.isEmpty()){
-            Row headerRow = sheet.createRow(0);
+            headerRow = sheet.createRow(0);
             Cell cell = headerRow.createCell(0);
             cell.setCellValue(noHolidays);
         } else {
-            int iRow = 0;
-            int iHeader = 0;
-            // Filas de la cabecera
-            Row headerRow = sheet.createRow(iRow);
-            // Fecha inicio
-            Cell cellFi = headerRow.createCell(iHeader);
-            cellFi.setCellValue(cFechas[0]);
-            cellFi.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaInicio().toString());
-
-            // Fecha fin
-            iRow++;
-            headerRow = sheet.createRow(iRow);
-
-            Cell cellFf = headerRow.createCell(iHeader);
-            cellFf.setCellValue(cFechas[1]);
-            cellFf.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaFin().toString());
-
-            iRow++;
-            headerRow = sheet.createRow(iRow);
-            // Código empleado
-            Cell cellId = headerRow.createCell(iHeader);
-            cellId.setCellValue(cEmpleado[0]);
-            cellId.setCellStyle(headerCellStyle);
-            iHeader++;
-
-            // Nombre
-            Cell cellN = headerRow.createCell(iHeader);
-            cellN.setCellValue(cEmpleado[1]);
-            cellN.setCellStyle(headerCellStyle);
-            iHeader++;
-
-            // Apellidos
-            Cell cellA = headerRow.createCell(iHeader);
-            cellA.setCellValue(cEmpleado[2]);
-            cellA.setCellStyle(headerCellStyle);
-            iHeader++;
-
-            // Manager
-            Cell cellMan = headerRow.createCell(iHeader);
-            cellMan.setCellValue(cEmpleado[3]);
-            cellMan.setCellStyle(headerCellStyle);
-            iHeader++;
-
-            // Total
-            Cell cellT = headerRow.createCell(iHeader);
-            cellT.setCellValue(cEmpleado[4]);
-            cellT.setCellStyle(headerCellStyle);
-
+            sheet = workbook.createSheet("Consulta de vacaciones");
+            crearCabeceras(sheet, headerCellStyle, listaSolicitudes);
 
             for(Pair<EmEmpleados, List<ValidacionesVacacionesDTO>> par : listaSolicitudes){
                 iHeader = 5;
@@ -107,14 +65,10 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsView {
                 empleadoRow.createCell(1).setCellValue(par.getKey().getNombre());
                 empleadoRow.createCell(2).setCellValue(par.getKey().getPrimerApellido() + " " + par.getKey().getSegundoApellido());
                 empleadoRow.createCell(3).setCellValue(par.getKey().getManager().getNombre() + " " + par.getKey().getManager().getPrimerApellido() + " " + par.getKey().getManager().getSegundoApellido());
-                //columna 4 reservada para el total que se inserta al final
 
-                // recorrer dia por dia desde fecha inicio hasta fecha fin
-                // evaluar cada dia si hay peticion o no como en front
-                // poner de cabecera la fecha y dentro 1 o 0 con el color correspondiente
                 int iCelda = 5;
                 int conTotal = 0;
-                while(ldFechaPuntero.isBefore(ldFechaFin)){
+                while(ldFechaPuntero.isBefore(ldFechaFin)) {
 
                     // Cabecera con la fecha
                     Cell cellF = headerRow.createCell(iHeader);
@@ -145,20 +99,82 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsView {
             }
         }
     }
+
+    private void crearCabeceras(Sheet sheet, CellStyle headerCellStyle, List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> listaSolicitudes){
+        iRow = 0;
+        iHeader = 0;
+        // Filas de la cabecera
+        headerRow = sheet.createRow(iRow);
+        // Fecha inicio
+        Cell cellFi = headerRow.createCell(iHeader);
+        cellFi.setCellValue(cFechas[0]);
+        cellFi.setCellStyle(headerCellStyle);
+        headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaInicio().toString());
+
+        // Fecha fin
+        iRow++;
+        headerRow = sheet.createRow(iRow);
+
+        Cell cellFf = headerRow.createCell(iHeader);
+        cellFf.setCellValue(cFechas[1]);
+        cellFf.setCellStyle(headerCellStyle);
+        headerRow.createCell(1).setCellValue(listaSolicitudes.get(0).getValue().get(0).getFechaFin().toString());
+
+        iRow++;
+        headerRow = sheet.createRow(iRow);
+        // Código empleado
+        Cell cellId = headerRow.createCell(iHeader);
+        cellId.setCellValue(cEmpleado[0]);
+        cellId.setCellStyle(headerCellStyle);
+        iHeader++;
+
+        // Nombre
+        Cell cellN = headerRow.createCell(iHeader);
+        cellN.setCellValue(cEmpleado[1]);
+        cellN.setCellStyle(headerCellStyle);
+        iHeader++;
+
+        // Apellidos
+        Cell cellA = headerRow.createCell(iHeader);
+        cellA.setCellValue(cEmpleado[2]);
+        cellA.setCellStyle(headerCellStyle);
+        iHeader++;
+
+        // Manager
+        Cell cellMan = headerRow.createCell(iHeader);
+        cellMan.setCellValue(cEmpleado[3]);
+        cellMan.setCellStyle(headerCellStyle);
+        iHeader++;
+
+        // Total
+        Cell cellT = headerRow.createCell(iHeader);
+        cellT.setCellValue(cEmpleado[4]);
+        cellT.setCellStyle(headerCellStyle);
+    }
+
     private CellStyle getBackgroundStyle(VcSolicitudesVacaciones solicitud, Workbook workbook) {
         Font imputFont;
         CellStyle backgroundStyle = workbook.createCellStyle();
         imputFont = workbook.createFont();
+
         switch(solicitud.getEstadoVacaciones().getEstado()){
-            case "Pendiente": imputFont.setColor(IndexedColors.YELLOW.getIndex());
+            case "Pendiente": imputFont.setColor(IndexedColors.BLACK.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
+                backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
-            case "Rechazada": imputFont.setColor(IndexedColors.RED.getIndex());
+            case "Rechazada": imputFont.setColor(IndexedColors.BLACK.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
+                backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
             case "Validada":
             case "Disfrutada":
-                imputFont.setColor(IndexedColors.GREEN.getIndex());
+                imputFont.setColor(IndexedColors.BLACK.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.GREEN.getIndex());
+                backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
-            case "Cancelada": imputFont.setColor(IndexedColors.LAVENDER.getIndex());
+            case "Cancelada": imputFont.setColor(IndexedColors.BLACK.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.LAVENDER.getIndex());
+                backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND));
                 break;
             default: imputFont.setColor(IndexedColors.BLACK.getIndex());
                 break;
