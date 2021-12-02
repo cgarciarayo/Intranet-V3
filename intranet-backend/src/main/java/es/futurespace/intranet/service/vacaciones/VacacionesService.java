@@ -36,7 +36,7 @@ public interface VacacionesService {
     //Metodo que cambia el estado de una solicitud a disfrutada
     void enjoyVacationPeriod(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException;
     //Método que devuelve una lista con los empleados y sus solicitudes sin validar por el RT
-    List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> getVacations2ValidateByRT(Integer userUidCia);
+    List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarPL(Integer userUidCia);
     //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por el PL y el Manager
     List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarPLManager();
     //Método que devuelve una lista de solicitudes de vacaciones pendientes de validar por RRHH

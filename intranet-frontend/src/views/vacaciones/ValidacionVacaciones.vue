@@ -4,9 +4,7 @@
       <h1>{{this.pageTitle}}</h1>
     </div>
     <div class="ma-5" >
-
-      <!-- Card de las tabs donde aparecen los proyectos y sus solicitudes de vacaciones -->
-      <v-card v-if="vistaSolicitudes" tile elevation="4">
+      <v-card v-show="vistaSolicitudes" tile elevation="4">
         <v-card-title>
           <v-text-field
               v-model="search"
@@ -16,71 +14,93 @@
               single-line
               hide-details
           ></v-text-field>
+          <v-spacer></v-spacer>
+          <v-spacer></v-spacer>
         </v-card-title>
-            <v-card elevation="0">
-              <v-card-title>{{'Validaciones a revisar'}}</v-card-title>
-              <v-list disabled>
-                <v-list-item-group
-                    v-model="vistaSolicitudes"
-                    color="primary"
-                >
-                  <v-list-item
-                      v-for="(item, i) in validacionPL"
-                      :key="i"
-                  >
-                    <v-list-item-content>
-                      <v-list-item-title v-text="item.key.idProyecto">{{ item.key.nombre}} </v-list-item-title>
-                      <v-data-table
-                          :headers="headers"
-                          :items="item.value"
-                          :search="search"
-                          :loading="loadingData"
-                          :loading-text="$t('lLoading')"
-                          sort-by="fechaAlta"
-                          :footer-props="footerProps"
+
+        <v-list v-for="(item,index) in validacion"
+                :key="index">
+          <v-list-item
+              v-if="searchFunction(item)"
+          >
+            <v-list-item-content>
+              <v-list-item-title v-text="item.empleado.idCiaEmpleado + ' - ' +
+                item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido">
+              </v-list-item-title>
+              <v-data-table
+                  :headers="headers"
+                  :items="item.validacionesVacacionesDTOList"
+                  sort-by="fechaAlta"
+                  :footer-props="footerProps"
+                  show-expand
+                  @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
+              >
+                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
+                  {{getFechaConFormato(item.solicitudesVacaciones.fechaAlta)}}
+                </template>
+
+                <template v-slot:[`item.actions`]="{item}">
+                  <v-tooltip top>
+                    <template v-slot:activator="{ on, attrs }">
+                      <v-btn
+                          right
+                          hide-details
+                          color="primary"
+                          @click="reviewValidate(item)"
+                          style="margin-right: 6px"
+                      ><v-icon
+                          color="white"
+                          class="mr-2"
+                          v-bind="attrs"
+                          v-on="on"
                       >
-                        <!--          Personalización de columna de acciones con los botones de edición y baja-->
-                        <template v-slot:[`item.empleado.nombre`]="{item}">
-                          {{ item.empleado.nombre}} {{ item.empleado.primerApellido}} {{ item.empleado.segundoApellido}}
-                        </template>
+                        mdi-pencil
+                      </v-icon>{{ $t('tReview') }}
+                      </v-btn>
+                    </template>
+                    <span>{{ $t('tReview') }}</span>
+                  </v-tooltip>
+                </template>
 
-                        <template v-slot:[`item.fechaInicio`]="{item}">
-                          {{ new Date(item.fechaInicio).toLocaleDateString()}}
-                          -
-                          {{ new Date(item.fechaFin).toLocaleDateString()}}
-                        </template>
-                        <template v-slot:[`item.actions`]="{ }">
-                          <v-tooltip top>
-                            <template v-slot:activator="{ on, attrs }">
-                              <v-btn
-                                  right
-                                  hide-details
-                                  color="primary"
-                                  @click="revisarSolicitud()"
-                              ><v-icon
-                                  color="white"
-                                  class="mr-2"
-                                  v-bind="attrs"
-                                  v-on="on"
-                              >
-                                mdi-pencil
-                              </v-icon>{{ $t('tReview') }}
-                              </v-btn>
-                            </template>
-                          </v-tooltip>
-                        </template>
-                      </v-data-table>
-                    </v-list-item-content>
-                  </v-list-item>
-                </v-list-item-group>
-              </v-list>
-            </v-card>
+                <template v-slot:expanded-item="{ item }">
+                  <td :colspan="headers.length">
+                    <div class="row">
+                      <div class="col m1">
+                        <h3>{{ $t('lVacationPeriods') }}</h3>
+                        <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                          {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                        </div>
+                      </div>
+                      <div class="col m1">
+                        <h3>{{ $t('lVacationTotalDays') }}</h3>
+                        <div>{{item.solicitudesVacaciones.diasPresenteConsumidos+item.solicitudesVacaciones.diasPasadoConsumidos}}</div>
+                      </div>
+                      <div class="col m1"></div>
+                      <div class="col m1"></div>
+                      <div class="col m1"></div>
+                    </div>
+                  </td>
+                </template>
+              </v-data-table>
+            </v-list-item-content>
+          </v-list-item>
+        </v-list>
       </v-card>
-
-      <!-- Card de calendario para solicitar los días de vacaciones -->
       <v-card v-show="vistaCalendario" tile>
 
         <v-card-text>
+          <v-row>
+            <v-data-table
+                :headers="headersSolape"
+                :items="conflictoList"
+                :footer-props="footerProps"
+            >
+              <template v-slot:[`item.conflicto`]="{item}">
+                {{getSolape(item.conflicto)}}
+              </template>
+
+            </v-data-table>
+          </v-row>
           <v-row>
             <v-col class="ma-5 mt-0">
               <Calendar
@@ -96,7 +116,42 @@
             </v-col>
           </v-row>
           <v-row>
-            <v-col class="col-12 text-right">
+            <template>
+              <v-item-group mandatory>
+                <v-container>
+                  <v-row>
+                    <v-col
+                        v-for="n in 3"
+                        :key="n"
+                        cols="12"
+                        md="4"
+                    >
+                      <v-item v-slot="{ active, toggle }">
+                        <v-card
+                            :color="active ? 'primary' : ''"
+                            class="d-flex align-center"
+                            dark
+                            height="200"
+                            @click="toggle"
+                        >
+                          <v-scroll-y-transition>
+                            <div
+                                v-if="active"
+                                class="text-h2 flex-grow-1 text-center"
+                            >
+                              Active
+                            </div>
+                          </v-scroll-y-transition>
+                        </v-card>
+                      </v-item>
+                    </v-col>
+                  </v-row>
+                </v-container>
+              </v-item-group>
+            </template>
+          </v-row>
+          <v-row>
+            <v-col class="col-12 text-left">
               <v-btn
                   class="ma-5"
                   color="secondary"
@@ -104,11 +159,19 @@
               >
                 {{ $t('bCancel') }}
               </v-btn>
+            </v-col>
+            <v-col class="col-12 text-right">
+              <v-btn
+                  class="ma-5"
+                  color="secondary"
+              >
+                {{ $t('bReject') }}
+              </v-btn>
               <v-btn
                   class="ma-5"
                   color="primary"
               >
-                {{ $t('bSave') }}
+                {{ $t('bValidate') }}
               </v-btn>
             </v-col>
           </v-row>
@@ -151,9 +214,7 @@ export default {
   },
   data () {
     return {
-      validacionPL: [],
-      validacionManager: [],
-      validacionRRHH: [],
+      validacion: [],
       search: '',
       language: "es",
       prSeleccionado: null,
@@ -163,6 +224,7 @@ export default {
       // Calendario
       dataSourceCalendar: [],
       calendarItemsList: [],
+      conflictoList: [],
 
       estadosVacaciones:{
         pendientePL:{
@@ -231,68 +293,75 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCode'), value: 'empleado.idCiaEmpleado', align: 'left'},
-        { text: this.$t('lEmployeeCompleteName'), value: 'empleado.nombre'},
-        { text: this.$t('lPeriod'), value: 'fechaInicio'},
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' }
-
+        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
+        { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width:'350px'},
+        { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
       ],
-      loadingData: false,
+
+      headersSolape: [
+        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left'},
+        { text: 'Solape', value: 'conflicto', align: 'center'},
+      ],
+
+      loading: false,
       showCalendar: false,
     }
   },
   methods: {
-    getValidateByPL () {
-      this.validacionPL = []
-      this.loadingData = true
+    getValidate () {
+      this.validacion = []
+      this.loading =true
       vacacionesService.getValidateByPL()
-        .then((response) => {
-          this.validacionPL = response.data
-          this.prSeleccionado = this.validacionPL[0].key
-          this.loadingData = false
-          console.log("Validacion por el project leader: " + this.validacionPL)
-        })
-        .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-    },
-
-    selProyecto(pr){
-      this.prSeleccionado = pr.key
-      let index = this.validacionPL.findIndex(item =>
-          item.key.idProyecto === this.prSeleccionado.idProyecto)
-
-      for(let elem of this.validacionPL[index].value){
-        let dataSourceItem = {
-          startDate: new Date(elem.fechaInicio),
-          endDate: new Date(elem.fechaFin),
-          name: ESTADO_PENDIENTE
-        }
-        this.dataSourceCalendar.push(dataSourceItem)
-      }
+          .then((response) => {
+            this.validacion = response.data
+            this.loading=false
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
     },
 
     /**
      * Mét0do que se ejecuta al pulsar el botón de revisar solicitud
      * Carga las solicitudes correspondientes al proyecto que está seleccionado
      */
-    revisarSolicitud(){
+    reviewValidate(item){
+      console.log("Conflictos: "+item.validacionesVacacionesConflictoDTOList)
       this.loadVacationCalendar()
-      let index = this.validacionPL.findIndex(item =>
-          item.key.idProyecto === this.prSeleccionado.idProyecto)
 
-      for(let elem of this.validacionPL[index].value) {
+      for(let periodo of item.periodosVacaciones) {
         let dataSourceItem = {
-          startDate: new Date(elem.fechaInicio),
-          endDate: new Date(elem.fechaFin),
+          startDate: new Date(periodo.fechaInicio),
+          endDate: new Date(periodo.fechaFin),
           name: ESTADO_PENDIENTE
         }
         this.dataSourceCalendar.push(dataSourceItem)
       }
+      this.conflictoList = item.validacionesVacacionesConflictoDTOList
       this.vistaSolicitudes = false
       this.vistaCalendario = true
     },
+
+    getFechaConFormato(date){
+      if(date === null){
+        return null
+      }
+      let dateObject = new Date(date)
+
+      return dateObject.toLocaleDateString(this.$t('lDateStringFormat').toString())
+    },
+
+    searchFunction(item){
+      let field2Filter = item.empleado.idCiaEmpleado + ' - ' +
+          item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
+
+      return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
+    },
+
+    /////////////////////// VISTA CALENDARIO ////////////////////////////////////
 
     confirmarAceptacion(item){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
@@ -430,6 +499,16 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    getSolape(value){
+      if(value === 1) {
+        console.log("Si")
+        return 'Si'
+      }
+      else {
+        console.log('No')
+        return 'No'
+      }
+    },
   },
   computed: {
     pageTitle: function () {
@@ -437,9 +516,7 @@ export default {
     }
   },
   mounted () {
-      this.getValidateByPL()
-      // this.getValidateByManager()
-      // this.getValidateByRRHH()
+      this.getValidate()
   },
   created (){
     this.fetchVacationCalendar()

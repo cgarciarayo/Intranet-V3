@@ -1,7 +1,9 @@
 package es.futurespace.intranet.dto.vacaciones;
 
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import javafx.util.Pair;
 
 import java.sql.Date;
 import java.util.List;
@@ -11,6 +13,7 @@ public class ValidacionesVacacionesDTO {
 
     private List<VcPeriodosVacaciones> periodosVacaciones;
     private VcSolicitudesVacaciones solicitudesVacaciones;
+    private List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList;
     private Date fechaInicio;
     private Date fechaFin;
 
@@ -60,6 +63,10 @@ public class ValidacionesVacacionesDTO {
     public void setFechaFin(Date fechaFin) {
         this.fechaFin = fechaFin;
     }
+
+    public List<ValidacionesVacacionesConflictoDTO> getValidacionesVacacionesConflictoDTOList() { return validacionesVacacionesConflictoDTOList; }
+
+    public void setValidacionesVacacionesConflictoDTOList(List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList) { this.validacionesVacacionesConflictoDTOList = validacionesVacacionesConflictoDTOList; }
 
     @Override
     public boolean equals(Object o) {

@@ -143,9 +143,6 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
                                                                    @Param("idsUnidadesEjecucion")List<Integer> idsUnidadesEjecucion);
 //////////////////////////////////////////////////GESTION DE PROYECTOS\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-
-
-
     @Query(value="SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
@@ -161,6 +158,15 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     //List<Integer> getAllIdCiaClientFromPM(@Param("idsCliente") List<Integer> idsCliente,
     //                                      @Param("idCiaPM") Integer idCiaPM);
 
+    ///////////////////////////////// Vacaciones ////////////////////////////////////
+
+    @Query(value="SELECT p FROM PrProyectos  as p " +
+                "WHERE p.idProyecto IN ( " +
+                    "SELECT pvp.idProyecto FROM VcPeriodosVacacionesProyecto as pvp " +
+                    "WHERE pvp.idPeriodoVacaciones IN ( " +
+                        "SELECT pv.idPeriodoVacaciones FROM VcPeriodosVacaciones as pv " +
+                        "WHERE pv.idSolicitudVacaciones = :idSolicitudVacaciones))")
+    List<PrProyectos> findByIdSolicitudVacaciones(Integer idSolicitudVacaciones);
 
 }
 

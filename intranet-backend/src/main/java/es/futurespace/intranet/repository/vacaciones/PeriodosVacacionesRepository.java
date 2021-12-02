@@ -36,21 +36,6 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
 
 
     //VALIDACION
-    @Query(value = "SELECT vc FROM VcPeriodosVacaciones AS vc " +
-            "WHERE vc.idPeriodoVacaciones IN( " +
-                "SELECT vcp.idPeriodoVacaciones FROM VcPeriodosVacacionesProyecto AS vcp " +
-                "WHERE vcp.idProyecto IN( " +
-                    "SELECT p.idProyecto FROM PrProyectos as p " +
-                    "JOIN EmEmpleados as e " +
-                    "ON e.idCiaEmpleado = p.idCiaRT " +
-                    "WHERE e.idCiaEmpleado = :idCiaEmpleado " +
-                ") " +
-                "AND vcp.idProyecto = :idProyecto " +
-                "AND vcp.idEstadoVacaciones = 10)")
-    List<VcPeriodosVacaciones> findSolicitudesPorPL(@Param("idCiaEmpleado")Integer idCiaEmpleado,
-                                                       @Param("idProyecto")Integer idProyecto);
-
-
     @Query(value = "SELECT vc from VcPeriodosVacaciones vc JOIN VcSolicitudesVacaciones  sv WHERE sv.idEstadoVacaciones IN (10,11,12,16,18) " +
             "ORDER BY vc.fechaAlta desc, vc.fechaInicio")
     List<VcPeriodosVacaciones> findSolicitudesPorRRHH();
@@ -99,5 +84,12 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
                                                                             @Param("fechaInicio")java.sql.Date fechaInicio,
                                                                             @Param("fechaFin")java.sql.Date fechaFin,
                                                                             @Param("idSolicitudVacaciones")Integer idSolicitudVacaciones);
+
+    @Query(value = "SELECT pv FROM VcPeriodosVacaciones pv  " +
+                    "WHERE pv.idSolicitudVacaciones = :idSolicitudVacaciones " +
+                    "AND pv.idPeriodoVacaciones IN( " +
+                        "SELECT pvp.idPeriodoVacaciones FROM VcPeriodosVacacionesProyecto pvp " +
+                        "WHERE pvp.idEstadoVacaciones = 10)")
+    List<VcPeriodosVacaciones> findByIdSolicitudVacacionesAndPendienteValidarPL(Integer idSolicitudVacaciones);
 }
 

@@ -277,17 +277,17 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/validacionVacaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<PrProyectos,List<VcPeriodosVacaciones>>>> getVacationValidationRT( ){
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getVacationValidationRT( ){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         try{
-            log.info("[{}] {} - Get vacation validation", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Get PL vacations pending of validation", userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
 
-            List<Pair<PrProyectos,List<VcPeriodosVacaciones>>> result = vacacionesService.getVacations2ValidateByRT(userUidCia);
+            List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesVacacionesPendienteValidarPL(userUidCia);
 
 
             return ResponseEntity.ok()
