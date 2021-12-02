@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
+import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
@@ -158,37 +159,18 @@ public class ProyectosController {
     /**
      * Método para obtener una lista de proyectos con la que rellenar una página de la tabla de front. La lista está
      * contenida en un Page con los datos de la pagina y ordenación
-     * @param pageable objeto con los datos sobre la configuración de la paginación (nº de pagina, si se ordena por
-     *                 código o nombre de mayor a menor...)
-     * @param activos booleano que indica si se quieren solo los proyectos activos o todos
-     * @param unidadesEjecucionElegidas unidades de ejecucion por las que filtrar
-     * @param searchByCode campo de texto para filtrar por código de proyecto
-     * @param searchByName campo de texto para filtrar por nombre de proyecto
-     * @param filterStartDateDesde string con una fecha para filtrar por fecha de inicio desde esta fecha
-     * @param filterStartDateHasta string con una fecha para filtrar por fecha de inicio hasta esta fecha
-     * @param filterEndDateDesde string con una fecha para filtrar por fecha fin desde esta fecha
-     * @param filterEndDateHasta string con una fecha para filtrar por fecha fin hasta esta fecha
-     * @param estados lista de Integers con los ids de estados de proyecto por los que se quiere filtrar
-     * @param idsCliente lista de ids de cliente por los que se quiere filtrar
+     * @param pageable un objeto pageable, si la solicitud tiene los parámetros "page", "size" y "sort", los recoge
+     *                 para generar un objeto pageable
+     * @param solicitudListaProyectosDTO DTO con la lista de todos los parámetros que llegan en la solicitud,
+     *                                   el objeto Pageable es el único que no puede recoger directamente, pero el resto
+     *                                   sí, incluidos los List<Integer>
      * @return un objeto page con la lista de proyectos
      * @throws IntranetException si el usuario no tiene autorización o si falla alguna operación
      */
     @GetMapping(value = "/gestionProyectos/getProyectosPageable",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
-            Pageable pageable,
-            @RequestParam("activos") boolean activos,
-            @RequestParam(value = "unidadesEjecucion", required = false) List<Integer> unidadesEjecucionElegidas,
-            @RequestParam(value = "searchByCode",required = false) String searchByCode,
-            @RequestParam(value = "searchByName",required = false) String searchByName,
-            @RequestParam(value = "filterStartDateDesde",required = false) String filterStartDateDesde,
-            @RequestParam(value = "filterStartDateHasta",required = false) String filterStartDateHasta,
-            @RequestParam(value = "filterEndDateDesde",required = false) String filterEndDateDesde,
-            @RequestParam(value = "filterEndDateHasta",required = false) String filterEndDateHasta,
-            @RequestParam(value = "estados",required = false) List<Integer> estados,
-            @RequestParam(value = "clientesSelectedIds", required = false) List<Integer> idsCliente,
-            @RequestParam(value = "rtsSelectedIds", required = false) List<Integer> idsRts,
-            @RequestParam(value = "rcsSelectedIds", required = false) List<Integer> idsRcs)
+            Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO)
             throws IntranetException {
 
         // Comprobamos el usuario en sesion
@@ -202,14 +184,14 @@ public class ProyectosController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
+            solicitudListaProyectosDTO.setPageable(pageable);
 
-            Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(pageable,
-                    activos, searchByCode, searchByName, filterStartDateDesde, filterStartDateHasta,
-                    filterEndDateDesde, filterEndDateHasta, estados, unidadesEjecucionElegidas, idsCliente,idsRts,idsRcs);
+            Page<GestionProyectosDTO> listaGestionProyectosDTO = gestionProyectosService.getGestionProyectosDTO(
+                    solicitudListaProyectosDTO);
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(listaGestionProyectosDTO, url); // Generamos las cabeceras necesarias para la paginacion
             return new ResponseEntity<>(listaGestionProyectosDTO,headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
-        }catch (IntranetException e){
+        } catch (IntranetException e){
             httpStatus  = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(

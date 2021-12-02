@@ -39,6 +39,7 @@
               item-key="idCiaEmpleado"
               return-object
               :options="optionsTable"
+              style="margin: 5px"
           >
             <!-- footer de la tabla-->
             <template v-slot:[`footer.page-text`]="props">

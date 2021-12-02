@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
+import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -41,16 +42,16 @@ import static org.mockito.Mockito.when;
 public class GestionProyectosServiceImplTest {
 
     //Variables para los test
+    private SolicitudListaProyectosDTO solicitudListaProyectosDTO;
     private PrProyectos proyectoTest;
     private Pageable pageable;
     private boolean activos;
-    private Integer filterOption;
     private String searchByCode;
     private String searchByName;
-    private String filterStartDateStart;
-    private String filterStartDateEnd;
-    private String filterEndDateStart;
-    private String filterEndDateEnd;
+    private String filterStartDateDesde;
+    private String filterStartDateHasta;
+    private String filterEndDateDesde;
+    private String filterEndDateHasta;
     private List<Integer> estados;
     private List<Integer> unidadesEjecucionElegidas;
     private List<Integer> idsCliente;
@@ -95,13 +96,12 @@ public class GestionProyectosServiceImplTest {
         pageable = PageRequest.of(1,10,sort);
 
         activos = true;
-        filterOption = 4;
         searchByCode = "";
         searchByName = "";
-        filterStartDateStart = "";
-        filterStartDateEnd = "";
-        filterEndDateStart = "";
-        filterEndDateEnd = "";
+        filterStartDateDesde = "";
+        filterStartDateHasta = "";
+        filterEndDateDesde = "";
+        filterEndDateHasta = "";
 
         estados = new ArrayList<>();
         unidadesEjecucionElegidas = new ArrayList<>();
@@ -122,6 +122,21 @@ public class GestionProyectosServiceImplTest {
         rolesList.get(0).setIdRol(5);
         empleadoLoggeado.setRoles(rolesList);
         empleadoLoggeado.setIdPuesto(13);
+
+        solicitudListaProyectosDTO = new SolicitudListaProyectosDTO();
+        solicitudListaProyectosDTO.setPageable(pageable);
+        solicitudListaProyectosDTO.setActivos(activos);
+        solicitudListaProyectosDTO.setSearchByCode(searchByCode);
+        solicitudListaProyectosDTO.setSearchByName(searchByName);
+        solicitudListaProyectosDTO.setFilterStartDateDesde(filterStartDateDesde);
+        solicitudListaProyectosDTO.setFilterStartDateHasta(filterStartDateHasta);
+        solicitudListaProyectosDTO.setFilterEndDateDesde(filterEndDateDesde);
+        solicitudListaProyectosDTO.setFilterEndDateHasta(filterEndDateHasta);
+        solicitudListaProyectosDTO.setEstados(estados);
+        solicitudListaProyectosDTO.setUnidadesEjecucion(unidadesEjecucionElegidas);
+        solicitudListaProyectosDTO.setClientesSelectedIds(idsCliente);
+        solicitudListaProyectosDTO.setRtsSelectedIds(idsRts);
+        solicitudListaProyectosDTO.setRcsSelectedIds(idsRcs);
     }
 
     @Test
@@ -146,9 +161,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -182,9 +195,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -218,9 +229,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -232,11 +241,12 @@ public class GestionProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFilterStartDateStartDateWhenGetGestionProyectosDTOThenOk(){
+    public void givenFilterStartDateDesdeDateWhenGetGestionProyectosDTOThenOk(){
         Exception exception = null;
 
         this.initTestObjects();
-        filterStartDateStart = "2021-01-01";
+        solicitudListaProyectosDTO.setFilterStartDateDesde("2021-01-01");
+        solicitudListaProyectosDTO.setFilterStartDateHasta("");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -254,9 +264,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -268,11 +276,12 @@ public class GestionProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFilterStartDateEndWhenGetGestionProyectosDTOThenOk(){
+    public void givenFilterStartDateHastaWhenGetGestionProyectosDTOThenOk(){
         Exception exception = null;
 
         this.initTestObjects();
-        filterStartDateEnd = "2021-01-20";
+        solicitudListaProyectosDTO.setFilterStartDateDesde("");
+        solicitudListaProyectosDTO.setFilterStartDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -290,9 +299,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -304,11 +311,12 @@ public class GestionProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFilterEndDateStartWhenGetGestionProyectosDTOThenOk(){
+    public void givenFilterEndDateDesdeWhenGetGestionProyectosDTOThenOk(){
         Exception exception = null;
 
         this.initTestObjects();
-        filterEndDateStart= "2021-01-20";
+        solicitudListaProyectosDTO.setFilterEndDateDesde("2021-01-20");
+        solicitudListaProyectosDTO.setFilterEndDateHasta("");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -326,9 +334,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -344,7 +350,8 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterEndDateEnd= "2021-01-20";
+        solicitudListaProyectosDTO.setFilterEndDateDesde("");
+        solicitudListaProyectosDTO.setFilterEndDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -362,9 +369,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -380,8 +385,8 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterStartDateStart = "2021-01-01";
-        filterStartDateEnd = "2021-01-20";
+        solicitudListaProyectosDTO.setFilterStartDateDesde("2021-01-01");
+        solicitudListaProyectosDTO.setFilterStartDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -399,9 +404,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -417,8 +420,8 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterEndDateStart = "2021-01-01";
-        filterEndDateEnd = "2021-01-20";
+        solicitudListaProyectosDTO.setFilterEndDateDesde("2021-01-01");
+        solicitudListaProyectosDTO.setFilterEndDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -436,9 +439,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -472,9 +473,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -508,9 +507,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -526,7 +523,6 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterOption=3;
         unidadesEjecucionElegidas.add(1);
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
@@ -545,9 +541,7 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;

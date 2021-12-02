@@ -2,7 +2,7 @@
   <v-dialog
       v-model="dialogProyectoSelector"
       persistent
-      max-width="800px"
+      max-width="1000px"
       hide-overlay
       transition="dialog-bottom-transition">
     <div>
@@ -24,6 +24,9 @@
           <v-spacer></v-spacer>
         </v-card-title>
         <!-- Tabla -->
+        <v-container>
+          <v-layout style="max-height: 55vh"> <!--vh is equivalent to %-->
+            <v-flex style="overflow: auto">
         <v-data-table
             v-model="selectedProyecto"
             :headers="headers"
@@ -36,12 +39,16 @@
             :footer-props="footerProps"
             item-key="idProyecto"
             return-object
+            style="margin: 5px"
         >
           <!-- footer de la tabla-->
           <template v-slot:[`footer.page-text`]="props">
             {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
           </template>
         </v-data-table>
+            </v-flex>
+          </v-layout>
+        </v-container>
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
@@ -98,7 +105,7 @@ export default {
       },
       headers: [
         { text: this.$t('lCode'), value: 'idProyecto', align: 'start', sortable: true, filterable: true, width: '15%'  },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '12%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '30%' },
        // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'start', sortable: true, filterable: true, width: '18%' },
         { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'start', sortable: true, filterable: true, width: '20%' },
         { text: this.$t('lEndDate'), value: 'fechaFin', align: 'start', sortable: true, filterable: true, width: '15%' },
