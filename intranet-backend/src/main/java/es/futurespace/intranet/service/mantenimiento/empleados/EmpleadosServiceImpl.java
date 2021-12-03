@@ -7,6 +7,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
@@ -52,16 +53,20 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     private final GestionTarjetasService gestionTarjetasService;
 
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
+
     @Autowired
     public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService,
                                 EmpleadosPorManagerExcelView empleadosDeManagerExcelView,
                                 GestionTarjetasRepository gestionTarjetasRepository,
-                                GestionTarjetasService gestionTarjetasService){
+                                GestionTarjetasService gestionTarjetasService,
+                                RolesEmpleadoRepository rolesEmpleadoRepository){
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
         this.gestionTarjetasRepository = gestionTarjetasRepository;
         this.gestionTarjetasService = gestionTarjetasService;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
     }
 
     /**
@@ -628,6 +633,47 @@ public class EmpleadosServiceImpl implements EmpleadosService{
         }
     }
 
+    /**
+     * Método que devuelve una lista de empleados seún el idCiaManager
+     * @param idCiaManager id del manager
+     * @return Lista de empleados con el mismo idCiaManager
+     */
+    @Override
+    public List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager) {
+
+        try {
+            return empleadosRepository.getEmployeeByIdCiaManager(idCiaManager);
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+    /**
+     * Método para saber si el usuario tiene el rol de MANAGER
+     * @return un empleado
+     */
+    public EmEmpleados getManagerUser(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            //Guarda el usuario si es MANAGER
+            List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            if(rolesUser.contains(ROLE_MANAGER.getIdRol())) {
+                EmEmpleados a= empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+                log.info(a);
+                return a;
+
+            }else{
+                return null;
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+    }
     /**
      * Método que crea el excel para descargar con todos los empleados por manager
      * @param idsEmpleadosManager Lista con los IdCia de lo managers que queremos obtener la información

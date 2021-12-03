@@ -422,6 +422,7 @@ const messages = {
     tWorkTeam: 'Equipo de Trabajo',
     tVacationRequest: 'Solicitud Vacaciones',
     tConsultDirectorVacations:'Consulta Vacaciones Director',
+    tConsultManagerVacations:'Consulta Vacaciones Manager',
     tOkAlertVacationValidate: 'Periodo de vacaciones validado',
     tOkAlertVacationReject: 'Periodo de vacaciones rechazado',
     // ====== TOOLTIPS ======

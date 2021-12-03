@@ -42,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
+import javax.persistence.criteria.CriteriaBuilder;
 import javax.validation.constraints.NotNull;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
@@ -1323,6 +1324,16 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    /**
+     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
+     * para la consulta del director
+     * @param idEmpleadosList lista de id de empleados
+     * @param fechaInicio fecha inicio del rango de fechas
+     * @param fechaFin fecha fin del rango de fechas
+     * @param estado Estado de la solicitud de vacaciones
+     * @return
+     * @throws IntranetException
+     */
     @Override
     public List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
                                                                                                  Date fechaInicio,
@@ -1344,6 +1355,51 @@ public class VacacionesServiceImpl implements VacacionesService {
             return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin,estado);
         }
     }
+    /**
+     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
+     * para la consulta del manager
+     * @param idEmpleadosList lista de id de empleados
+     * @param fechaInicio fecha inicio del rango de fechas
+     * @param fechaFin fecha fin del rango de fechas
+     * @param estado Estado de la solicitud de vacaciones
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList,
+                                                                                                    Date fechaInicio,
+                                                                                                    Date fechaFin,
+                                                                                                    String estado) throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios
+        this.checkManagerPermissions();
+
+        if(estado.isEmpty()){
+            if(idEmpleadosList.isEmpty()){
+
+                EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+
+                List<Integer> listIdCiaManager = new ArrayList<>();
+                 Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+                 listIdCiaManager.add(idCiaManager);
+
+                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+            }
+            return getAllByIdsCiaEmpleado(idEmpleadosList,fechaInicio, fechaFin);
+        }
+        else {
+            if(idEmpleadosList.isEmpty()){
+                EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+
+                List<Integer> listIdCiaManager = new ArrayList<>();
+                Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+                listIdCiaManager.add(idCiaManager);
+
+                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+            }
+            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin,estado);
+        }
+    }
+
 
     @Override
     public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio,
@@ -1363,11 +1419,21 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
+    /**
+     * Método para crear el excel de la consulta de vacaciones de director
+     * @param idEmpleadosList lista de id de empleados
+     * @param fechaInicio fecha inicio del rango de fechas
+     * @param fechaFin fecha fin del rango de fechas
+     * @param estado Estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     * @throws IntranetException
+     */
     @Override
     public ModelAndView getConsultaDirectorExcel(List<Integer> idEmpleadosList, Date fechaInicio,
                                               Date fechaFin, String estado, HttpServletResponse response, String userLogged)
             throws IntranetException{
-        this.checkAdminPermissions();
+        this.checkDirectorPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryDirector(idEmpleadosList,
                 fechaInicio,
@@ -1380,6 +1446,32 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
+    /**
+     * Método para crear el excel de la consulta de vacaciones de manager
+     * @param idEmpleadosList lista de id de empleados
+     * @param fechaInicio fecha inicio del rango de fechas
+     * @param fechaFin fecha fin del rango de fechas
+     * @param estado Estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     * @throws IntranetException
+     */
+    @Override
+    public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadosList, Date fechaInicio,
+                                                 Date fechaFin, String estado, HttpServletResponse response, String userLogged)
+            throws IntranetException{
+        this.checkManagerPermissions();
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryManager(idEmpleadosList,
+                fechaInicio,
+                fechaFin,
+                estado);
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaManager.xlsx\"");
+        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+
+    }
 
     private List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getAllByIdsCiaEmpleado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin) {
         List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = new ArrayList<>();

@@ -33,6 +33,8 @@ public interface EmpleadosService {
 
     List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
+    List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager) throws IntranetException;
+
     List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
@@ -49,6 +51,8 @@ public interface EmpleadosService {
     List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers);
 
     Integer getIdEmpleadoByTarjeta(String tarjeta);
+
+    EmEmpleados getManagerUser();
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, Integer idCiaUsuarioModi) throws IntranetException;

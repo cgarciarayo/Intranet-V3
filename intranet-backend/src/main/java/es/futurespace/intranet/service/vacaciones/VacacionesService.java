@@ -52,6 +52,8 @@ public interface VacacionesService {
 
     List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 
+    List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
+
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
 
     void checkResponseValidationSolicitudByManager(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
@@ -59,5 +61,7 @@ public interface VacacionesService {
     ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado, HttpServletResponse response, String userLogged) throws IntranetException;
 
     ModelAndView getConsultaDirectorExcel(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado, HttpServletResponse response, String userLogged) throws IntranetException;
+
+    ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado, HttpServletResponse response, String userLogged) throws IntranetException;
 
 }

@@ -18,6 +18,8 @@ export const empleadosService = {
   getEmpleadosCanBeAssigned2Manager,
   getRcsFromProjectsByUser,
   getRtsFromProjectsByUser,
+  getManagerUser,
+  getEmployeeByIdCiaManager,
 }
 
 // executes the request to get the logged in employee
@@ -279,3 +281,27 @@ function getRcsFromProjectsByUser(fromActiveProjects) {
     }
   })
 }
+
+function getManagerUser () {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeManager/managerUser',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getEmployeeByIdCiaManager(idCiaManager) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleadosDeManager/employeeByManager',
+    params:{idCiaManager:idCiaManager},
+    headers: {
+
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+

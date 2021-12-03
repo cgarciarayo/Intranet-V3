@@ -17,6 +17,8 @@ export const vacacionesService = {
     exportConsultaAdmin,
     getVacationRequestQueryDirector,
     exportConsultaDirector,
+    getVacationRequestQueryManager,
+    exportConsultaManager,
 }
 function saveVacationRequests (fechasSeleccionadas) {
     return AXIOS({
@@ -219,6 +221,43 @@ function exportConsultaDirector(idEmpleadosList, fechaInicio, fechaFin, estado){
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/consultaVacacionesDirector/exportarInforme',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado,
+        },
+
+        responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getVacationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/consultaVacacionesManager',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado,
+        },
+
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function exportConsultaManager(idEmpleadosList, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/vacaciones/consultaVacacionesManager/exportarInforme',
         params: {
             idEmpleadosList: idEmpleadosList,
             fechaInicio: fechaInicio,

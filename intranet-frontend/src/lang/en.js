@@ -400,6 +400,7 @@ const messages = {
     tWeeklyActivityReport: 'Weekly Activity Report',
     tVacationRequest: 'Vacation Request',
     tConsultDirectorVacations:'Consult Director Vacations',
+    tConsultManagerVacations:'Consult Manager Vacations',
     tOkAlertVacationValidate: 'Validated vacation period',
     tOkAlertVacationReject: 'Rejected vacation period',
     // ====== TOOLTIPS ======
