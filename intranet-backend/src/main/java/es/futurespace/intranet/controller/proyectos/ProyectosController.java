@@ -17,6 +17,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -207,6 +208,49 @@ public class ProyectosController {
         }
     }
 
+    /**
+     * Método para obtener una lista de proyectos padre de los proyectos activos o de todos
+     * @param fromActiveProjects si es true se trae solo los proyectos padre de los proyectos activos, si es false
+     *                           se traen los proyectos padre de todos ls proyectos
+     * @return una lista de proyectos con los datos justos y necesarios (es decir, código, nombre y poco mas)
+     * @throws IntranetException si el usuario no tiene autorización o si falla alguna operación
+     */
+    @GetMapping(value = "/proyecto/parentProjectsLimitedFromProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrProyectos>> getParentProjectsOfProjects(
+            @Param("fromActiveProjects")boolean fromActiveProjects)
+            throws IntranetException {
+
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        try {
+            List<PrProyectos> proyectosList = gestionProyectosService.getParentProjectsOfProjectsByCurrentUser(
+                    fromActiveProjects);
+            return new ResponseEntity<>(proyectosList, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
+
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
     @GetMapping(value = "/proyecto/getAllActiveProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getAllActiveProjects() throws IntranetException{
@@ -229,6 +273,7 @@ public class ProyectosController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
+
 
     /**
      * Método que devuelve una lista de empleados que pueden ser validadores de un proyecto

@@ -3,6 +3,7 @@ import { AXIOS } from '@/plugins/axios'
 export const gestionProyectosService = {
     retrieveProjects,
     getAllActiveProjects,
+    getParentProjectsLimitedFromProjects,
 }
 
 // executes the request to get all contacts
@@ -48,6 +49,20 @@ function getAllActiveProjects(){
         url: '/api/proyecto/getAllActiveProjects',
         headers: {
             'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+//Get parent proyects of active or all proyectos
+function getParentProjectsLimitedFromProjects(fromActiveProjects) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/parentProjectsLimitedFromProjects',
+        params:{
+            fromActiveProjects:fromActiveProjects,
+        },
+        headers: {
             Authorization: sessionStorage.getItem('token')
         }
     })

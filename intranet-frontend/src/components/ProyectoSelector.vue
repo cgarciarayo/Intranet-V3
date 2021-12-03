@@ -7,8 +7,8 @@
       transition="dialog-bottom-transition">
     <div>
       <v-card>
-        <div class="mt-5 pl-5" v-if=this.pageTitle>
-          <h1>{{this.pageTitle}}</h1>
+        <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
+          <h1>{{this.pageTitleFinal}}</h1>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
@@ -82,6 +82,14 @@ export default {
     },
     proyectoSelected: null,
 
+    pageTitle:{
+      type: String,
+      default: null
+    },
+    proyectosList:{
+      type: Array,
+      default: null
+    },
     // Multi-selection enable
     singleSelection: {
       type: Boolean,
@@ -139,18 +147,29 @@ export default {
 
 
   computed: {
-    pageTitle () {
-      return this.$t('tSelectProject')
+    pageTitleFinal () {
+      if (this.pageTitle == null){
+        return this.$t('tSelectProject')
+      }else {
+        return this.pageTitle
+      }
     },
   },
   watch: {
     proyectoSelected: function(){
       this.selectedProyecto = this.proyectoSelected
     },
+    proyectosList: function (){
+      this.elements = this.proyectosList
+    }
   },
   mounted () {
     this.selectedProyecto = this.proyectoSelected
-    this.retrieveProyectos()
+    if (this.proyectosList==null){
+      this.retrieveProyectos()
+    }else {
+      this.elements=this.proyectosList
+    }
   }
 }
 </script>

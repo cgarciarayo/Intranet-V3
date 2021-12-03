@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -782,5 +783,62 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     public List<PrProyectos> getAllActiveProjects(){
         return proyectoRepository.getAllActiveProjects();
+    }
+
+
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Método para obtener los proyectos padre de los proyectos activos o de todos
+     * @param fromActiveProjects si es true se trae solo los proyectos padre de los proyectos activos, si es false
+     *                           se traen los proyectos padre de todos ls proyectos
+     * @return una lista de proyectos con los datos justos y necesarios (es decir, código, nombre y poco mas)
+     */
+    @Override
+    public List<PrProyectos> getParentProjectsOfProjectsByCurrentUser(boolean fromActiveProjects)
+            throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
+                && empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
+                &&empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() ==
+                PuestosEnum.SDM.getIdPuesto())){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
+        }
+        try {
+            if (empleado.getRoles().stream().filter(
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
+                log.info("[{}] - Employee has admin role and can see all projects", userLoggedIn);
+                if (fromActiveProjects){
+                    log.info("[{}] - Getting parent projects from active projects",userLoggedIn);
+                    return proyectoRepository.getAllParentProjectsLimitedFromActiveProjects();
+                }else {
+                    log.info("[{}] - Getting parent projects from all projects",userLoggedIn);
+                    return proyectoRepository.getAllParentProjectsLimited();
+                }
+            }
+
+            if (fromActiveProjects){
+                log.info("[{}] - Getting parent projects from active projects for this user",userLoggedIn);
+                return proyectoRepository.getAllParentProjectsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
+            }else {
+                log.info("[{}] - Getting parent projects from all projects for this user",userLoggedIn);
+                return proyectoRepository.getAllParentProjectsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
     }
 }

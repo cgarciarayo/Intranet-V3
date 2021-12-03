@@ -4,7 +4,7 @@
       <h1>{{ this.pageTitle }}</h1>
     </div>
     <div class="ma-5">
-      <v-card tile elevation="4" v-on:keyup.enter="getProjects">
+      <v-card tile elevation="4">
         <v-card-title>
 <!--          Filtro por unidades de ejecución-->
               <v-text-field :value="unidadesEjecucionSelectedIds"
@@ -88,10 +88,11 @@
             :headers="headers"
             :items="projectsItems"
             :loading-text="$t('lLoading')"
-            :no-data-text="$t('tNoDataAvailable')"
+            :no-data-text="$t('tNoDataFound')"
             :footer-props="footerProps"
             :options.sync="optionsTable"
             :server-items-length="optionsTable.totalItems"
+            :loading="showLoading"
             @update:page="this.getProjects"
             @update:items-per-page="this.getProjects"
             @update:sort-by="this.getProjects"
@@ -121,7 +122,7 @@
 <!--              Filtro por código padre vacío-->
               <td :width="headers[2].width">
                 <v-text-field
-                    v-model="proyectosPadreSelectedFilter"
+                    :value="proyectosPadreSelectedFilter"
                     @click="dialogProyectoSelector=true"
                     readonly
                     clearable
@@ -135,6 +136,7 @@
                 <proyecto-selector
                     :dialog-proyecto-selector.sync="dialogProyectoSelector"
                     :proyecto-selected.sync="proyectosPadreSelectedModal"
+                    :proyectosList.sync="proyectosPadreList"
                     @cancel="dialogProyectoSelector=false"
                     @save="saveProyectoSelector"
                     :singleSelection="false"
@@ -362,7 +364,7 @@
 <!--          Filtro por clientes-->
               <td :width="headers[7].width" style="white-space: nowrap; overflow: hidden;">
                 <v-text-field
-                    v-model="clientesSelectedFilter"
+                    :value="clientesSelectedFilter"
                     @click="dialogListaClientes=true"
                     readonly
                     clearable
@@ -510,10 +512,12 @@ export default {
           idProyecto: -1
         }
       },
+      showLoading:false,
       //Para el selector de proyectos
       dialogProyectoSelector:false,
       proyectosPadreSelectedFilter:[],
       proyectosPadreSelectedModal:[],
+      proyectosPadreList: [],
       //Para el modal de seleccionar unidades de ejecución
       dialogEUSelector:false,
       unidadesEjecucionSelected: [],
@@ -680,6 +684,8 @@ export default {
     },
     getProjects() {
       this.projectsItems = []
+      this.showLoading = true
+      console.log(this.proyectosPadreSelectedFilter)
       this.sorting()
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page-1
@@ -712,11 +718,13 @@ export default {
               this.projectsItems = response.data.content
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
+              this.showLoading=false
             })
             .catch((error) => {
               this.waitingForProjects=false
                 gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.showLoading=false
             })
       }
     },
@@ -728,6 +736,17 @@ export default {
           })
           .catch((error) => {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    getProyectosPadre() {
+      this.proyectosPadreList = []
+      gestionProyectosService.getParentProjectsLimitedFromProjects(this.filterActive)
+          .then((response) => {
+            this.proyectosPadreList = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
@@ -793,7 +812,6 @@ export default {
         this.rtsSelectedIds.push(emp.idCiaEmpleado)
       }
       this.dialogRTsSelector = false
-      this.getProjects()
     },
     saveRCsSelector(empleados){
       this.rcsSelectedIds = []
@@ -802,7 +820,6 @@ export default {
         this.rcsSelectedIds.push(emp.idCiaEmpleado)
       }
       this.dialogRCsSelector = false
-      this.getProjects()
     },
     saveEUSelector(unidades){
       this.unidadesEjecucionSelectedIds = []
@@ -811,7 +828,6 @@ export default {
         this.unidadesEjecucionSelectedIds.push(eu.idUnidadEjecucion)
       }
       this.dialogEUSelector = false
-      this.getProjects()
     },
     saveProyectoSelector(proyectos){
       this.dialogProyectoSelector= false
@@ -828,6 +844,7 @@ export default {
       this.getResponsablesTecnicos()
       this.getResponsablesComerciales()
       this.getUnidadesEjecucion()
+      this.getProyectosPadre()
     },
 
     clickSearchButton(){
@@ -877,13 +894,14 @@ export default {
     this.getResponsablesTecnicos()
     this.getResponsablesComerciales()
     this.getUnidadesEjecucion()
+    this.getProyectosPadre()
   },
   created() {
-    // window.addEventListener('keyup', (e) => {
-    //   if (e.origin!==null && e.key === 'Enter') {
-    //     this.getProjects()
-    //   }
-    // });
+    window.addEventListener('keyup', (e) => {
+      if (e.origin!==null && e.key === 'Enter') {
+        this.getProjects()
+      }
+    });
   },
 }
 </script>

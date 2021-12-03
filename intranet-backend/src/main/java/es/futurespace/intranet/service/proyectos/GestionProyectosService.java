@@ -20,4 +20,6 @@ public interface GestionProyectosService {
             throws IntranetException;
 
     List<PrProyectos> getAllActiveProjects();
+
+    List<PrProyectos> getParentProjectsOfProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }

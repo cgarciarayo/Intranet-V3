@@ -1,5 +1,6 @@
 package es.futurespace.intranet.repository.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import org.springframework.data.domain.Page;
@@ -129,6 +130,46 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
      */
     @Query("SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
     List<PrProyectos> getAllActiveProjects();
+
+    ////////////////////////////////////////// Querys para obtener proyectos padre\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    //Devuelve una lista con todos los proyectos padre en objetos PrProyectos con solo los parámetros necesarios
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) " +
+            "FROM PrProyectos as pr_aux)")
+    List<PrProyectos> getAllParentProjectsLimited();
+
+    //Devuelve una lista con todos los proyectos padre de los proyectos que hay activos
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) " +
+            "FROM PrProyectos as pr_aux WHERE pr_aux.idEstadoProyecto IN (3,4,6))")
+    List<PrProyectos> getAllParentProjectsLimitedFromActiveProjects();
+
+    /**
+     * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
+     * proyectos padre de esos proyectos
+     * @param idCiaEmpleado el código del empleado en cuestión
+     * @return una lista de proyectos
+     */
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre)" +
+            "FROM PrProyectos as pr_aux  " +
+            "INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente " +
+            "INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion " +
+            "WHERE pr_aux.idEstadoProyecto IN (3,4,6) AND (pr_aux.idCiaRT = :idCiaEmpleado" +
+            " OR pr_aux.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado OR " +
+            "cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+    List<PrProyectos> getAllParentProjectsFromActiveProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
+     * obtiene los proyectos padre de esos proyectos
+     * @param idCiaEmpleado el código del empleado en cuestión
+     * @return una lista de proyectos
+     */
+    @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre)" +
+            "FROM PrProyectos as pr_aux  " +
+            "INNER JOIN ClClientes as cl on pr_aux.idCliente=cl.idCliente " +
+            "INNER JOIN CtUnidadesEjecucion as ue on pr_aux.idUnidadEjecucion=ue.idUnidadEjecucion " +
+            "WHERE (pr_aux.idCiaRT = :idCiaEmpleado OR pr_aux.idCiaRC = :idCiaEmpleado OR " +
+            "ue.idCiaDirector = :idCiaEmpleado OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
+    List<PrProyectos> getAllParentProjectsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /////////////////////////////////////////////// Informe de Productividad \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
