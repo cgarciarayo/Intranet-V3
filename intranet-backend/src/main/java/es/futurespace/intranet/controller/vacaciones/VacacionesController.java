@@ -14,6 +14,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CalendarioService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -52,10 +53,12 @@ public class VacacionesController {
 
     private final VacacionesService vacacionesService;
     private final CalendarioService calendarioService;
+    private final EmpleadosService empleadosService;
 
-    public VacacionesController(VacacionesService vacacionesService, CalendarioService calendarioService){
+    public VacacionesController(VacacionesService vacacionesService, CalendarioService calendarioService, EmpleadosService empleadosService){
         this.vacacionesService = vacacionesService;
         this.calendarioService = calendarioService;
+        this.empleadosService = empleadosService;
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -71,10 +74,21 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/calendario",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<Date,String>>> getVacationCalendar(@Param("year") Integer year){
+    public ResponseEntity<List<Pair<Date,String>>> getVacationCalendar(@Param("year") Integer year, @Param("idCiaEmpleado") Integer idCiaEmpleado){
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+        String userLogin;
+        Integer userIdOffice;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userIdOffice = empleado.getIdOficina();
+        }
+
 
         try{
             log.info("[{}] {} - Get vacation calendar", userLogin, RequestMethod.GET);
@@ -133,10 +147,21 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests() {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(@Param("idCiaEmpleado") Integer idCiaEmpleado) {
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLogin;
+        Integer userUidCia;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userUidCia = SecurityUtils.getCurrentUserUidCia();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
+
 
         try{
             log.info("[{}] {} - Get vacation Requests", userLogin, RequestMethod.GET);
@@ -144,7 +169,6 @@ public class VacacionesController {
             checkCurrentUser(userLogin);
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
-
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
@@ -178,10 +202,20 @@ public class VacacionesController {
      */
     @PostMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados) {
+    public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados, @Param("idCiaEmpleado") Integer idCiaEmpleado) {
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLogin;
+        Integer userUidCia;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userUidCia = SecurityUtils.getCurrentUserUidCia();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
 
         try{
             log.info("[{}] {} - Create vacation requests",
@@ -226,10 +260,21 @@ public class VacacionesController {
      */
     @PutMapping(value = "/vacaciones/solicitud/{idSolicitudVacaciones}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<VcPeriodosVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones){
+    public ResponseEntity<VcPeriodosVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones, @Param("idCiaEmpleado") Integer idCiaEmpleado){
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLogin;
+        Integer userUidCia;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userUidCia = SecurityUtils.getCurrentUserUidCia();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
+
         try{
             log.info("[{}] {} - Canceling vacation request with id: {}",
                     userLogin,

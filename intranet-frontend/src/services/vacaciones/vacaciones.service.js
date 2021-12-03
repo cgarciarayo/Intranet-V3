@@ -3,6 +3,7 @@ import { AXIOS } from '@/plugins/axios'
 export const vacacionesService = {
     saveVacationRequests,
     cancelVacationRequest,
+    getAdminUser,
     getVacationRequest,
     getVacationCalendar,
     getValidateByPL,
@@ -20,21 +21,24 @@ export const vacacionesService = {
     getVacationRequestQueryManager,
     exportConsultaManager,
 }
-function saveVacationRequests (fechasSeleccionadas) {
+function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/solicitud',
         data: fechasSeleccionadas,
+        params: {idCiaEmpleado: idCiaEmpleado},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
         }
     })
 }
-function cancelVacationRequest(idSolicitudVacationes){
+
+function cancelVacationRequest(idSolicitudVacationes, idCiaEmpleado){
     return AXIOS({
         method: 'put',
         url: '/api/vacaciones/solicitud/' + idSolicitudVacationes,
+        params: {idCiaEmpleado: idCiaEmpleado},
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
@@ -42,10 +46,10 @@ function cancelVacationRequest(idSolicitudVacationes){
     })
 }
 
-function getVacationRequest () {
+function getAdminUser() {
     return AXIOS({
         method: 'get',
-        url: '/api/vacaciones/solicitud',
+        url: '/api/proyecto/adminUser',
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -53,11 +57,23 @@ function getVacationRequest () {
     })
 }
 
-function getVacationCalendar (year) {
+function getVacationRequest (idCiaEmpleado) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/solicitud',
+        params: {idCiaEmpleado: idCiaEmpleado},
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getVacationCalendar (year, idCiaEmpleado) {
     return AXIOS({
         method: 'get',
         url: 'api/vacaciones/calendario',
-        params: {year: year},
+        params: {year: year, idCiaEmpleado: idCiaEmpleado},
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')

@@ -6,6 +6,7 @@ import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmple
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
@@ -94,6 +95,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final ProyectoRepository proyectoRepository;
     private final ConsultaAdminVacacionesExcelView consultaAdminVacaciones;
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
     @Autowired
     public VacacionesServiceImpl(@Qualifier("smtpMailSender") MailSender mailSender, Environment env,
@@ -103,7 +105,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository,
                                  SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
-                                 ConsultaAdminVacacionesExcelView consultaAdminVacaciones) {
+                                 ConsultaAdminVacacionesExcelView consultaAdminVacaciones, RolesEmpleadoRepository rolesEmpleadoRepository) {
         this.mailSender = mailSender;
         this.env = env;
         this.empleadosService = empleadosService;
@@ -116,6 +118,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.solicitudesVacacionesProyectoRepository = solicitudesVacacionesProyectoRepository;
         this.proyectoRepository = proyectoRepository;
         this.consultaAdminVacaciones = consultaAdminVacaciones;
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
     }
 
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1510,6 +1513,30 @@ public class VacacionesServiceImpl implements VacacionesService {
                     fechaFin));
         }
         return new Pair<>(empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado), validacionesVacacionesDTOList);
+    }
+
+    /**
+     * Método para saber si el usuario tiene el rol de ADMIN
+     * @return un empleado
+     */
+    public EmEmpleados getAdminUser(){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            //Guarda el usuario si es ADMIN o DIRECTOR
+            List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            if(rolesUser.contains(ROLE_ADMIN.getIdRol())) {
+                return empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+
+            }else{
+                return null;
+            }
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
     }
 
     //////////////////////////////////////////////// Checks y Calculates \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
