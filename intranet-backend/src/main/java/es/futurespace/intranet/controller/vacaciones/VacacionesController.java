@@ -329,12 +329,8 @@ public class VacacionesController {
 
         try{
             log.info("[{}] {} - Get PL vacations pending of validation", userLogin, RequestMethod.GET);
-
             checkCurrentUser(userLogin);
-
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesVacacionesPendienteValidarPL(userUidCia);
-
-
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
@@ -343,10 +339,45 @@ public class VacacionesController {
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /vacaciones/solicitudesTeamWork
+     * Devuelve las solicitudes de vacaciones de los empleados relacionados con la solicitud de vacaciones dada
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/solicitudesTeamWork",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork(){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get team work vacations ", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesTeamWork();
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
                     .body(null);
         }
         catch (Exception e){

@@ -229,6 +229,7 @@ const messages = {
     lSaveChangesBeforeModifyTypeOfDay: 'Guarde o cancele el calendario antes de cambiar el tipo de dia',
     lSaveWorkdayBeforeUpdatingCalendar: 'Establezca horas de jornada antes de guardar dias en el calendario',
     lSector: 'Sector',
+    lSee: 'Ver',
     lSeeActive: 'Ver Activas',
     lSeeActives2: "Ver Activos",
     lSeeActiveManagers: "Ver solo activos",

@@ -94,11 +94,44 @@
                 :headers="headersSolape"
                 :items="conflictoList"
                 :footer-props="footerProps"
+                show-expand
+                @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
             >
               <template v-slot:[`item.conflicto`]="{item}">
                 {{getSolape(item.conflicto)}}
               </template>
-
+              <template v-slot:expanded-item="{ item }">
+                <td :colspan="headersSolape.length">
+                  <div class="row" v-for="(empleadoPeriodo, index ) in item.empleadoPeriodoList" :key="index">
+                    <div class="col m4">
+                      <h3>{{ $t('lName') }}</h3>
+                      <div>{{empleadoPeriodo.key.nombre+' '+empleadoPeriodo.key.primerApellido+' '+empleadoPeriodo.key.segundoApellido}}</div>
+                    </div>
+                    <div class="col m4">
+                      <h3>{{ $t('lVacationPeriods') }}</h3>
+                      <div>
+                        {{new Date(empleadoPeriodo.value.fechaInicio).toLocaleDateString()}} -  {{new Date(empleadoPeriodo.value.fechaFin).toLocaleDateString()}}
+                      </div>
+                    </div>
+                    <div class="col m2">
+                      <h3>{{ $t('lSee') }}</h3>
+                      <div>
+                        <template>
+                          <v-container
+                              class="px-0"
+                              fluid
+                          >
+                            <v-checkbox
+                                v-model="showSolape"
+                                @click="setSolape(empleadoPeriodo)"
+                            ></v-checkbox>
+                          </v-container>
+                        </template>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </template>
             </v-data-table>
           </v-row>
           <v-row>
@@ -117,37 +150,18 @@
           </v-row>
           <v-row>
             <template>
-              <v-item-group mandatory>
-                <v-container>
-                  <v-row>
-                    <v-col
-                        v-for="n in 3"
-                        :key="n"
-                        cols="12"
-                        md="4"
+
+                <div class="row" v-for="(solicitud, index ) in solicitudesTW" :key="index">
+                  <div class="col m4">
+                    <v-btn
+                        class="ma-5"
+                        color="primary"
+                        @click="showDaysEmployee(solicitud)"
                     >
-                      <v-item v-slot="{ active, toggle }">
-                        <v-card
-                            :color="active ? 'primary' : ''"
-                            class="d-flex align-center"
-                            dark
-                            height="200"
-                            @click="toggle"
-                        >
-                          <v-scroll-y-transition>
-                            <div
-                                v-if="active"
-                                class="text-h2 flex-grow-1 text-center"
-                            >
-                              Active
-                            </div>
-                          </v-scroll-y-transition>
-                        </v-card>
-                      </v-item>
-                    </v-col>
-                  </v-row>
-                </v-container>
-              </v-item-group>
+                      {{solicitud.empleado.nombre+' '+solicitud.empleado.primerApellido+' '+solicitud.empleado.segundoApellido}}
+                    </v-btn>
+                  </div>
+                </div>
             </template>
           </v-row>
           <v-row>
@@ -207,6 +221,8 @@ const ESTADO_VALIDADA = "Validada"
 const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
+const ESTADO_VALIDADA_EXTERNA = "ValidadaExterna"
+const ESTADO_SOLICITUD_COMP = "Compañero"
 
 export default {
   components: {
@@ -225,6 +241,9 @@ export default {
       dataSourceCalendar: [],
       calendarItemsList: [],
       conflictoList: [],
+      showSolape: false,
+      solicitudesTW: [],
+      empleadoSeleccionado: 0,
 
       estadosVacaciones:{
         pendientePL:{
@@ -287,6 +306,18 @@ export default {
           estado: ESTADO_DISFRUTADA_PENDIENTE,
           color: '#A5CE53'
         },
+        validadaExterna:{
+          id: 20,
+          descripcion: "Validada de otro empleado",
+          estado: ESTADO_VALIDADA_EXTERNA,
+          color: '#FB79FF'
+        },
+        solicitudComp:{
+          id: 21,
+          descripcion: "Solicitud de otro compañero",
+          estado: ESTADO_SOLICITUD_COMP,
+          color: '#85DC6F'
+        },
       },
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -303,6 +334,7 @@ export default {
       headersSolape: [
         { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left'},
         { text: 'Solape', value: 'conflicto', align: 'center'},
+        { text: 'Ver conflictos', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
       ],
 
       loading: false,
@@ -329,8 +361,9 @@ export default {
      * Carga las solicitudes correspondientes al proyecto que está seleccionado
      */
     reviewValidate(item){
-      console.log("Conflictos: "+item.validacionesVacacionesConflictoDTOList)
       this.loadVacationCalendar()
+      this.getSolicitudesTeamWork()
+      this.showSolape = false
 
       for(let periodo of item.periodosVacaciones) {
         let dataSourceItem = {
@@ -340,17 +373,27 @@ export default {
         }
         this.dataSourceCalendar.push(dataSourceItem)
       }
+
       this.conflictoList = item.validacionesVacacionesConflictoDTOList
       this.vistaSolicitudes = false
       this.vistaCalendario = true
     },
 
-    getFechaConFormato(date){
-      if(date === null){
-        return null
-      }
-      let dateObject = new Date(date)
+    getSolicitudesTeamWork(){
+      this.solicitudesTW = []
+      vacacionesService.getSolicitudesTeamWork()
+          .then((response) => {
+            this.solicitudesTW = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
 
+    getFechaConFormato(date){
+      if(date === null) return null
+      let dateObject = new Date(date)
       return dateObject.toLocaleDateString(this.$t('lDateStringFormat').toString())
     },
 
@@ -362,6 +405,62 @@ export default {
     },
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
+    showDaysEmployee(solicitud){
+      if(this.empleadoSeleccionado !== 0){
+        let solicitudEmpleado = this.solicitudesTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado.idCiaEmpleado);
+
+        solicitudEmpleado.validacionesVacacionesDTOList.forEach(function(dtoOld){
+          dtoOld.periodosVacaciones.forEach(function(periodoOld){
+            let dataSourceItem = {
+              startDate: new Date(periodoOld.fechaInicio),
+              endDate: new Date(periodoOld.fechaFin),
+              name: ESTADO_SOLICITUD_COMP,
+              idPeriodoVacaciones: periodoOld.idPeriodoVacaciones
+            }
+            let found = this.dataSourceCalendar.find(element => element.idPeriodoVacaciones === dataSourceItem.idPeriodoVacaciones);
+            if(typeof found === 'undefined'){
+              this.dataSourceCalendar.push(dataSourceItem)
+            }
+            else {
+              this.dataSourceCalendar.splice( this.dataSourceCalendar.indexOf( found ), 1 );
+            }
+          })
+        })
+      }
+
+      let dataSourceCalendarAux = []
+      solicitud.validacionesVacacionesDTOList.forEach(function(dto){
+        dto.periodosVacaciones.forEach(function(periodo){
+          let dataSourceItem = {
+            startDate: new Date(periodo.fechaInicio),
+            endDate: new Date(periodo.fechaFin),
+            name: ESTADO_SOLICITUD_COMP,
+            idPeriodoVacaciones: periodo.idPeriodoVacaciones
+          }
+          console.log("Pongo colores")
+          dataSourceCalendarAux.push(dataSourceItem)
+        })
+      })
+      dataSourceCalendarAux.forEach(data => this.dataSourceCalendar.push(data))
+      this.empleadoSeleccionado = solicitud.empleado
+    },
+
+    setSolape(empleadoPeriodo){
+      let dataSourceItem = {
+        startDate: new Date(empleadoPeriodo.value.fechaInicio),
+        endDate: new Date(empleadoPeriodo.value.fechaFin),
+        name: ESTADO_VALIDADA_EXTERNA,
+        idPeriodoVacaciones: empleadoPeriodo.value.idPeriodoVacaciones
+      }
+      let found = this.dataSourceCalendar.find(element => element.idPeriodoVacaciones === dataSourceItem.idPeriodoVacaciones);
+      if(typeof found === 'undefined' && this.showSolape){
+        this.dataSourceCalendar.push(dataSourceItem)
+      }
+      else {
+        this.dataSourceCalendar.splice( this.dataSourceCalendar.indexOf( found ), 1 );
+      }
+
+    },
 
     confirmarAceptacion(item){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
@@ -372,9 +471,9 @@ export default {
         }
       })
     },
-    aceptarSolicitud(item, prSeleccionado){
-      console.log("aceptar " + item.idSolicitudVacaciones + " prSeleccionado: " + prSeleccionado.idProyecto)
-      //vacacionesService.acceptRequest(item.idSolicitud)
+    aceptarSolicitud(){
+      console.log("aceptar ")
+      //vacacionesService.acceptRequest(idSolicitud)
     },
     confirmarRechazo(item){
       mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationReject'),
@@ -384,9 +483,9 @@ export default {
         }
       })
     },
-    rechazarSolicitud(item, prSeleccionado){
-      console.log("aceptar " + item.idSolicitudVacaciones + " prSeleccionado: " + prSeleccionado.idProyecto)
-      //vacacionesService.rejectRequest(item.idSolicitud)
+    rechazarSolicitud(){
+      console.log("aceptar ")
+      //vacacionesService.rejectRequest(idSolicitud)
     },
     showSuccessMessage (message) {
       this.$swal({
@@ -415,31 +514,41 @@ export default {
           new Date(item.startDate).setHours(0) <= new Date(date).setHours(0)
           && new Date(date).setHours(0) <= new Date(item.endDate).setHours(0))
 
-      for(let i of eventsList){
-        let dataSourceItem = i
+      for(let dataSourceItem of eventsList){
 
-        if(dataSourceItem.name === ESTADO_PENDIENTE){
-          element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
-          element.parentElement.className = "day disabled"
-        }
-        if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
-            || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE){
-          element.parentElement.style.backgroundColor = this.estadosVacaciones.disfrutada.color;
-          element.parentElement.className = "day disabled"
-        }
-        if(dataSourceItem.name === DIA_FESTIVO){
-          element.parentElement.style.backgroundColor = '#D98880';
-          element.parentElement.className = "day disabled"
-        }
-        if(dataSourceItem.name === DIA_FUTURE) {
-          element.parentElement.style.backgroundColor = '#5DADE2';
-          element.parentElement.className = "day disabled"
-        }
-        if(dataSourceItem.name === DIA_CADUCIDAD){
-          element.parentElement.style.border = 'solid #546E7A'
-        }
-        if(dataSourceItem.name === DIA_SELECCIONADO){
-          element.parentElement.style.backgroundColor = '#9E9E9E';
+        switch(dataSourceItem.name){
+          case ESTADO_PENDIENTE:
+            element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
+            element.parentElement.className = "day disabled"
+            break;
+          case ESTADO_DISFRUTADA:
+          case ESTADO_VALIDADA:
+          case ESTADO_DISFRUTADA_PENDIENTE:
+            element.parentElement.style.backgroundColor = this.estadosVacaciones.disfrutada.color;
+            element.parentElement.className = "day disabled"
+            break;
+          case DIA_FESTIVO:
+            element.parentElement.style.backgroundColor = '#D98880';
+            element.parentElement.className = "day disabled"
+            break;
+          case DIA_FUTURE:
+            element.parentElement.style.backgroundColor = '#5DADE2';
+            element.parentElement.className = "day disabled"
+            break;
+          case DIA_CADUCIDAD:
+            element.parentElement.style.border = 'solid #546E7A'
+            break;
+          case DIA_SELECCIONADO:
+            element.parentElement.style.backgroundColor = '#9E9E9E';
+            break;
+          case ESTADO_VALIDADA_EXTERNA:
+            element.parentElement.style.backgroundColor = '#FB79FF';
+            break;
+          case ESTADO_SOLICITUD_COMP:
+            element.parentElement.style.border = 'solid #85DC6F';
+            break;
+          default:
+            break;
         }
       }
 
@@ -500,15 +609,10 @@ export default {
           })
     },
     getSolape(value){
-      if(value === 1) {
-        console.log("Si")
-        return 'Si'
-      }
-      else {
-        console.log('No')
-        return 'No'
-      }
+      if(value === 1) return 'Si'
+      else return 'No'
     },
+
   },
   computed: {
     pageTitle: function () {

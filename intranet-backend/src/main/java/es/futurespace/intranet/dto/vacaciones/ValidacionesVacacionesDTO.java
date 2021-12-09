@@ -1,9 +1,7 @@
 package es.futurespace.intranet.dto.vacaciones;
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
-import javafx.util.Pair;
 
 import java.sql.Date;
 import java.util.List;
@@ -18,11 +16,6 @@ public class ValidacionesVacacionesDTO {
     private Date fechaFin;
 
     public ValidacionesVacacionesDTO() { }
-
-    public ValidacionesVacacionesDTO(VcSolicitudesVacaciones solicitudesVacaciones, List<VcPeriodosVacaciones> periodosVacaciones) {
-        this.solicitudesVacaciones = solicitudesVacaciones;
-        this.periodosVacaciones = periodosVacaciones;
-    }
 
     public ValidacionesVacacionesDTO(VcSolicitudesVacaciones solicitudesVacaciones, List<VcPeriodosVacaciones> periodosVacaciones,
                                      Date fechaInicio, Date fechaFin) {

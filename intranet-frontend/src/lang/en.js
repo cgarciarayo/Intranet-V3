@@ -215,6 +215,7 @@ const messages = {
     lSaveChangesBeforeModifyTypeOfDay: 'Save or cancel selected days before change the type of day',
     lSaveWorkdayBeforeUpdatingCalendar: 'Set workday hours before update calendar',
     lSector: 'Sector',
+    lSee: 'Ver',
     lSeeActive: 'See Active',
     lSeeActives2: "See Actives",
     lSeeActiveManagers: "View only actives",
