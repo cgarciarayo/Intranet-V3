@@ -362,6 +362,7 @@ const messages = {
     tNewTypeClient: 'Nuevo Tipo de Cliente',
     tNewVideo: 'Alta Vídeo',
     tNoDataAvailable: 'No hay datos disponibles',
+    tNoDataFound: 'No se encontraron resultados',
     tNoEmployeeAssigned: 'No hay empleados asignados',
     tNoValidatorsAssigned:'No se han asignado validadores',
     tNotificationEmail: 'E-mail de Notificación',

@@ -349,6 +349,7 @@ const messages = {
     tNoEmployeeAssigned: 'No assigned employees',
     tNoValidatorsAssigned:'No assigned validators',
     tNoDataAvailable: 'No data available',
+    tNoDataFound: 'No data found',
     tNotificationEmail: 'Notification E-mail',
     tOffers:'Offers',
     tOrders:'Orders',

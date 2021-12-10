@@ -205,7 +205,6 @@
                           :proyecto-selected.sync="selectedProyecto"
                           @cancel="dialogProyectoSelector=false"
                           @save="saveProyectoSelector"
-                          class="elevation-2"
                           :singleSelection="true"
 
                       />
@@ -730,7 +729,6 @@
                                             :singleSelection="true"
                                             @cancel="dialogEmpleadoSelector = false;"
                                             @save="saveEmpleadoSelector"
-                                            class="elevation-2"
                                         />
                                       </v-col>
                                     </v-row>

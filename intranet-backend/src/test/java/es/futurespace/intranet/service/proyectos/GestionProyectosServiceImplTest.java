@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.cache.onstartup.TransicionEstadosProyectoOnStartupCache;
+import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -9,6 +10,7 @@ import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepositor
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.enums.PuestosEnum;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -41,22 +43,25 @@ import static org.mockito.Mockito.when;
 public class GestionProyectosServiceImplTest {
 
     //Variables para los test
+    private SolicitudListaProyectosDTO solicitudListaProyectosDTO;
     private PrProyectos proyectoTest;
     private Pageable pageable;
     private boolean activos;
-    private Integer filterOption;
     private String searchByCode;
     private String searchByName;
-    private String filterStartDateStart;
-    private String filterStartDateEnd;
-    private String filterEndDateStart;
-    private String filterEndDateEnd;
+    private String filterStartDateDesde;
+    private String filterStartDateHasta;
+    private String filterEndDateDesde;
+    private String filterEndDateHasta;
+    private String filterWarrantyDateDesde;
+    private String filterWarrantyDateHasta;
     private List<Integer> estados;
     private List<Integer> unidadesEjecucionElegidas;
     private List<Integer> idsCliente;
     private List<Integer> unidadesEjecucionValidas;
     private List<Integer> idsRts;
     private List<Integer> idsRcs;
+    private List<Integer> idsProyectoPadre;
     private EmEmpleados empleadoLoggeado;
 
     //Mocks
@@ -83,7 +88,6 @@ public class GestionProyectosServiceImplTest {
         ReflectionTestUtils.setField(gestionProyectosService, "entityManager", entityManager);
         this.initTestObjects();
         when(SecurityUtils.getCurrentUserLogin()).thenReturn(this.getClass().getSimpleName());
-        when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
     }
 
     private void initTestObjects(){
@@ -95,13 +99,14 @@ public class GestionProyectosServiceImplTest {
         pageable = PageRequest.of(1,10,sort);
 
         activos = true;
-        filterOption = 4;
         searchByCode = "";
         searchByName = "";
-        filterStartDateStart = "";
-        filterStartDateEnd = "";
-        filterEndDateStart = "";
-        filterEndDateEnd = "";
+        filterStartDateDesde = "";
+        filterStartDateHasta = "";
+        filterEndDateDesde = "";
+        filterEndDateHasta = "";
+        filterWarrantyDateDesde = "";
+        filterWarrantyDateHasta = "";
 
         estados = new ArrayList<>();
         unidadesEjecucionElegidas = new ArrayList<>();
@@ -109,6 +114,7 @@ public class GestionProyectosServiceImplTest {
         unidadesEjecucionValidas = new ArrayList<>();
         idsRts = new ArrayList<>();
         idsRcs = new ArrayList<>();
+        idsProyectoPadre = new ArrayList<>();
 
         int i;
         for (i = 0; i<50;i++){
@@ -122,6 +128,27 @@ public class GestionProyectosServiceImplTest {
         rolesList.get(0).setIdRol(5);
         empleadoLoggeado.setRoles(rolesList);
         empleadoLoggeado.setIdPuesto(13);
+
+        solicitudListaProyectosDTO = new SolicitudListaProyectosDTO();
+        solicitudListaProyectosDTO.setPageable(pageable);
+        solicitudListaProyectosDTO.setActivos(activos);
+        solicitudListaProyectosDTO.setSearchByCode(searchByCode);
+        solicitudListaProyectosDTO.setSearchByName(searchByName);
+        solicitudListaProyectosDTO.setFilterStartDateDesde(filterStartDateDesde);
+        solicitudListaProyectosDTO.setFilterStartDateHasta(filterStartDateHasta);
+        solicitudListaProyectosDTO.setFilterEndDateDesde(filterEndDateDesde);
+        solicitudListaProyectosDTO.setFilterEndDateHasta(filterEndDateHasta);
+        solicitudListaProyectosDTO.setEstados(estados);
+        solicitudListaProyectosDTO.setUnidadesEjecucion(unidadesEjecucionElegidas);
+        solicitudListaProyectosDTO.setClientesSelectedIds(idsCliente);
+        solicitudListaProyectosDTO.setRtsSelectedIds(idsRts);
+        solicitudListaProyectosDTO.setRcsSelectedIds(idsRcs);
+        solicitudListaProyectosDTO.setProyectosPadreSelectedIds(idsProyectoPadre);
+        solicitudListaProyectosDTO.setFilterWarrantyDateDesde(filterWarrantyDateDesde);
+        solicitudListaProyectosDTO.setFilterWarrantyDateHasta(filterWarrantyDateHasta);
+        solicitudListaProyectosDTO.setFilterEquipoTrabajo(false);
+        solicitudListaProyectosDTO.setFilterOferta(false);
+        solicitudListaProyectosDTO.setFilterPedido(false);
     }
 
     @Test
@@ -145,10 +172,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -181,10 +207,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -217,10 +242,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -232,11 +256,12 @@ public class GestionProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFilterStartDateStartDateWhenGetGestionProyectosDTOThenOk(){
+    public void givenFilterStartDateDesdeDateWhenGetGestionProyectosDTOThenOk(){
         Exception exception = null;
 
         this.initTestObjects();
-        filterStartDateStart = "2021-01-01";
+        solicitudListaProyectosDTO.setFilterStartDateDesde("2021-01-01");
+        solicitudListaProyectosDTO.setFilterStartDateHasta("");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -253,10 +278,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -268,11 +292,12 @@ public class GestionProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFilterStartDateEndWhenGetGestionProyectosDTOThenOk(){
+    public void givenFilterStartDateHastaWhenGetGestionProyectosDTOThenOk(){
         Exception exception = null;
 
         this.initTestObjects();
-        filterStartDateEnd = "2021-01-20";
+        solicitudListaProyectosDTO.setFilterStartDateDesde("");
+        solicitudListaProyectosDTO.setFilterStartDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -289,10 +314,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -304,11 +328,12 @@ public class GestionProyectosServiceImplTest {
     }
 
     @Test
-    public void givenFilterEndDateStartWhenGetGestionProyectosDTOThenOk(){
+    public void givenFilterEndDateDesdeWhenGetGestionProyectosDTOThenOk(){
         Exception exception = null;
 
         this.initTestObjects();
-        filterEndDateStart= "2021-01-20";
+        solicitudListaProyectosDTO.setFilterEndDateDesde("2021-01-20");
+        solicitudListaProyectosDTO.setFilterEndDateHasta("");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -325,10 +350,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -344,7 +368,8 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterEndDateEnd= "2021-01-20";
+        solicitudListaProyectosDTO.setFilterEndDateDesde("");
+        solicitudListaProyectosDTO.setFilterEndDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -361,10 +386,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -380,8 +404,8 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterStartDateStart = "2021-01-01";
-        filterStartDateEnd = "2021-01-20";
+        solicitudListaProyectosDTO.setFilterStartDateDesde("2021-01-01");
+        solicitudListaProyectosDTO.setFilterStartDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -398,10 +422,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -417,8 +440,8 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterEndDateStart = "2021-01-01";
-        filterEndDateEnd = "2021-01-20";
+        solicitudListaProyectosDTO.setFilterEndDateDesde("2021-01-01");
+        solicitudListaProyectosDTO.setFilterEndDateHasta("2021-01-20");
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
 
@@ -435,10 +458,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -457,6 +479,15 @@ public class GestionProyectosServiceImplTest {
         estados.add(1);
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.add(new CtRoles());
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(5);
+        rolesList.get(1).setIdRol(7);
+        rolesList.get(2).setIdRol(4);
+        empleadoLoggeado.setRoles(rolesList);
+        empleadoLoggeado.setIdPuesto(PuestosEnum.TAM.getIdPuesto());
 
         try {
             Query query = mock(Query.class);
@@ -471,10 +502,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -493,6 +523,10 @@ public class GestionProyectosServiceImplTest {
         idsCliente.add(10000);
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(4);
+        empleadoLoggeado.setRoles(rolesList);
 
         try {
             Query query = mock(Query.class);
@@ -507,10 +541,9 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
@@ -526,10 +559,13 @@ public class GestionProyectosServiceImplTest {
         Exception exception = null;
 
         this.initTestObjects();
-        filterOption=3;
         unidadesEjecucionElegidas.add(1);
         List<PrProyectos> proyectosList = new ArrayList<>();
         proyectosList.add(proyectoTest);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(7);
+        empleadoLoggeado.setRoles(rolesList);
 
         try {
             Query query = mock(Query.class);
@@ -544,10 +580,360 @@ public class GestionProyectosServiceImplTest {
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
             when(proyectoRepository.checkOffers(any())).thenReturn(1);
             when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
-            gestionProyectosService.getGestionProyectosDTO(pageable,activos,searchByCode,searchByName,
-                    filterStartDateStart,filterStartDateEnd,filterEndDateStart,filterEndDateEnd,estados,
-                    unidadesEjecucionElegidas,idsCliente,idsRts,idsRcs);
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenInvalidStringDateWhenGetGestionProyectosDTOThenThrowException(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setFilterEndDateDesde("adfgefv");
+        solicitudListaProyectosDTO.setActivos(false);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNotNull(exception);
+    }
+
+    @Test
+    public void givenValidIdProyectoPadreWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(true);
+        solicitudListaProyectosDTO.getProyectosPadreSelectedIds().add(0);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenValidCodeStringWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(false);
+        solicitudListaProyectosDTO.setSearchByCode("1234");
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenValidNameStringWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(false);
+        solicitudListaProyectosDTO.setSearchByName("Prueba");
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenValidRTIdWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(false);
+        solicitudListaProyectosDTO.getRtsSelectedIds().add(5007);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenValidRCIdWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(false);
+        solicitudListaProyectosDTO.getRcsSelectedIds().add(5007);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenFilterByOfertaTrueWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(false);
+        solicitudListaProyectosDTO.setFilterOferta(true);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenFilterByPedidoTrueWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(false);
+        solicitudListaProyectosDTO.setFilterPedido(true);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
+
+        } catch (Exception e) {
+            exception = e;
+            e.printStackTrace();
+        }
+
+        // THEN
+        Assert.assertNull(exception);
+    }
+
+    @Test
+    public void givenFilterByEquipoTrueWhenGetGestionProyectosDTOThenOk(){
+        Exception exception = null;
+
+        this.initTestObjects();
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        proyectosList.add(proyectoTest);
+        solicitudListaProyectosDTO.setActivos(false);
+        solicitudListaProyectosDTO.setFilterEquipoTrabajo(true);
+        List<CtRoles> rolesList = new ArrayList<>();
+        rolesList.add(new CtRoles());
+        rolesList.get(0).setIdRol(1);
+        empleadoLoggeado.setRoles(rolesList);
+        try {
+            Query query = mock(Query.class);
+            when(query.setFirstResult(anyInt())).thenReturn(query);
+            when(query.setMaxResults(anyInt())).thenReturn(query);
+            when(query.getResultList()).thenReturn(proyectosList);
+            when(query.getSingleResult()).thenReturn(BigInteger.valueOf(1));
+            when(proyectoRepository.getProyectoById(any())).thenReturn(proyectoTest);
+            when(entityManager.createNativeQuery(anyString(), eq(PrProyectos.class))).thenReturn(query);
+            when(entityManager.createNativeQuery(anyString())).thenReturn(query);
+            when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
+            when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
+            when(proyectoRepository.checkOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
+
+            gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO);
 
         } catch (Exception e) {
             exception = e;
