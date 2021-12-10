@@ -599,7 +599,7 @@ export default {
       return daysBetweenDateAndToday - (specialDaysInRange + weekendDays)
     },
     fetchVacationCalendar () {
-      vacacionesService.getVacationCalendar(new Date().getFullYear())
+      vacacionesService.getVacationCalendar(new Date().getFullYear(), -1)
           .then((response) => {
             this.calendarItemsList = response.data
           })
