@@ -484,6 +484,7 @@ const messages = {
     e1208: 'No apareces como manager del empleado, no puedes validar la solicitud',
     e1209: 'La solicitud no está pendiente de validar por el manager, recarga la pagina para actualizar el estado de las solicitudes',
     e1210: 'Es necesario poner un comentario indicando la razón por la que se rechazan las vacaciones',
+    e1211: 'No puedes solicitar días a pasado y a futuro en la misma solicitud',
 
     // Errores front de vacaciones (no validaciones)
     e1249: 'No quedan dias disponibles',

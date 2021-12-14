@@ -205,6 +205,18 @@ public class VacacionesServiceImpl implements VacacionesService {
             /* Validacion de dias, generacion de solicitudes y guardado */
             List<VcPeriodosVacaciones> generatedRequest = new ArrayList<>();
             if(!diasSolicitados.isEmpty()) {
+                /*Compruebo que no se pidan días a pasado y a futuro en la misma solicitud*/
+                if (diasSolicitados.get(0).before(new java.util.Date()) || diasSolicitados.get(0).equals(new java.util.Date())){
+                    for (Date fecha : diasSolicitados.subList( 1, diasSolicitados.size() )) {
+                        if (fecha.after(new java.util.Date()) ) {
+                            log.error("[{}] You can't request past and future days at once. Throwing {}",
+                                    userLoggedIn, IntranetException.class.getSimpleName());
+                            throw new IntranetException(ErroresEnum.CAN_NOT_REQUEST_PAST_AND_PRESENT_DAYS_AT_ONCE);
+                        }
+                    }
+                }
+
+
                 List<PrProyectos> proyectsEmployeeList = equiposTrabajoService.getAllProjectsAssignedEmployeeSinceDate(idCiaEmpleado, new Date(System.currentTimeMillis()));
 
                 validateDatesRequested(diasSolicitados, empleadoSolicitante, calendariosVacaciones, userLoggedIn);
@@ -825,7 +837,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 VcSolicitudesVacaciones solicitudVacaciones = new VcSolicitudesVacaciones();
 
                 solicitudVacaciones.setIdEstadoVacaciones(
-                        calculateVacationPeriodState(periodosVacaciones.getFechaFin(), !proyectosEmpleadoList.isEmpty())
+                        calculateVacationPeriodState(periodosVacaciones.getFechaFin(), periodosVacaciones.getIdCiaEmpleado(), !proyectosEmpleadoList.isEmpty())
                                 .getIdEstadoVacaciones());
 
 
@@ -880,7 +892,39 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             // Encontrar los proyectos en los que influye esta solicitud y evaluar si hay conflicto con otras solicitudes
             List<PrProyectos> proyectosList = proyectoRepository.findByIdSolicitudVacaciones(solicitud.getIdSolicitudVacaciones());
-            List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = findConflictos(solicitud, periodosVacacionesList, proyectosList);
+            List<Pair<PrProyectos, Integer>> proyectosConflicto = new ArrayList<>();
+            List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = new ArrayList<>();
+
+            for(VcPeriodosVacaciones periodo : periodosVacacionesList){
+                for(PrProyectos proyecto : proyectosList){
+                    // findSolape debe devolver las solicitudes que generan conflicto, por lo que si vuelve vacío es que
+                    //      no hay ningún conflicto y por tanto hay que poner un 0
+                    if(!solicitudesVacacionesRepository.findSolape(proyecto.getIdProyecto(), periodo.getFechaInicio(),periodo.getFechaFin()).isEmpty()){
+
+                        ValidacionesVacacionesConflictoDTO conflictoDTOAux = validacionesVacacionesConflictoDTOList.stream().filter(
+                                pc -> pc.getProyecto().equals(proyecto)).findAny().orElse(null);
+                        if(conflictoDTOAux == null){
+                            conflictoDTOAux = new ValidacionesVacacionesConflictoDTO();
+                            conflictoDTOAux.setProyecto(proyecto);
+                            conflictoDTOAux.setConflicto(1);
+                            validacionesVacacionesConflictoDTOList.add(conflictoDTOAux);
+                        } else if(conflictoDTOAux.getConflicto()==0){
+                            validacionesVacacionesConflictoDTOList.remove(conflictoDTOAux);
+                            conflictoDTOAux.setConflicto(1);
+                            validacionesVacacionesConflictoDTOList.add(conflictoDTOAux);
+                        }
+                    } else {
+                        ValidacionesVacacionesConflictoDTO conflictoDTOAux = validacionesVacacionesConflictoDTOList.stream().filter(
+                                pc -> pc.getProyecto().equals(proyecto)).findAny().orElse(null);
+                        if(conflictoDTOAux == null){
+                            conflictoDTOAux = new ValidacionesVacacionesConflictoDTO();
+                            conflictoDTOAux.setProyecto(proyecto);
+                            conflictoDTOAux.setConflicto(0);
+                            validacionesVacacionesConflictoDTOList.add(conflictoDTOAux);
+                        }
+                    }
+                }
+            }
 
             validacionesVacacionesDTO.setSolicitudesVacaciones(solicitud);
             validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacacionesList);
@@ -899,7 +943,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             //Se añade la solicitud en la lista asociada al empleado correspondiente
             vacacionesPorEmpleadoDTOAux.getValidacionesVacacionesDTOList().add(validacionesVacacionesDTO);
         }
-        log.info("[{}] - RT vacations pending of validation obtained successfully",userLoggedIn);
+        log.info("[{}] - Manager vacations pending of validation obtained successfully",userLoggedIn);
 
         return validacionesAgrupadasPorEmpleado;
     }
@@ -1596,21 +1640,35 @@ public class VacacionesServiceImpl implements VacacionesService {
     /**
      * Dada la fecha de fin de la solicitud, devuelve el estado en el que dicha solicitud debe guardarse
      * @param fechaFinSolicitud fecha fin de la solicitud
+     * @param idCiaEmpleado IdCia del empleado para el que se solicitan las vacaciones
      * @param isEmployeeInProject Flag que indica si el empleado esta en algun proyecto
      * @return EstadoVacacionesEnum correspondiente a la solicitud a guardar
      */
-    private EstadoVacacionesEnum calculateVacationPeriodState(@NonNull Date fechaFinSolicitud, boolean isEmployeeInProject){
+    private EstadoVacacionesEnum calculateVacationPeriodState(@NonNull Date fechaFinSolicitud, Integer idCiaEmpleado, boolean isEmployeeInProject){
         EstadoVacacionesEnum result;
         LocalDate today = LocalDate.now();
-        if(!fechaFinSolicitud.toLocalDate().isAfter(today)){
-            result = EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        if (userUidCia.equals(idCiaEmpleado)){
+            if(!fechaFinSolicitud.toLocalDate().isAfter(today)){
+                result = EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH;
+            }
+            else if(!isEmployeeInProject){
+                result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
+            }
+            else{
+                result = EstadoVacacionesEnum.PENDIENTE_PL;
+            }
         }
-        else if(!isEmployeeInProject){
-            result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
+
+        else {
+            if(!fechaFinSolicitud.toLocalDate().isAfter(today)){
+                result = EstadoVacacionesEnum.DISFRUTADA;
+            }
+            else{
+                result = EstadoVacacionesEnum.VALIDADA;
+            }
         }
-        else{
-            result = EstadoVacacionesEnum.PENDIENTE_PL;
-        }
+
         return result;
     }
 

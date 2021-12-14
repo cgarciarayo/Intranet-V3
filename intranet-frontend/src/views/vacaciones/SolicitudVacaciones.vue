@@ -343,6 +343,8 @@ const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
+var isDaySelectedPast;
+
 export default {
   components: {
     Calendar,
@@ -475,8 +477,17 @@ export default {
               1)
         }
       }
+      /* Compruebo si el primer días seleccionado es a pasado o a futuro para impedir que se seleccionen días a pasado y a futuro en la misma solicitud */
+      if (this.selectedDatesList.length === 1){
+        this.isFirstDaySelectedPast(date)
+      }
+
+      if (this.selectedDatesList.length === 0){
+        globalThis.isDaySelectedPast = undefined
+      }
 
     },
+
     updateCounters(selectedDate, isSubtraction){
       let daysConsumedBeforeExpiration = this.selectedDatesList.filter(item =>
           item.setHours(0) <= this.fechaCaducidad.setHours(0)).length
@@ -770,6 +781,14 @@ export default {
       }
       return daysBetweenDateAndToday - (specialDaysInRange + weekendDays)
     },
+
+    isFirstDaySelectedPast(daySelected){
+      let today = new Date()
+
+      globalThis.isDaySelectedPast = daySelected <= today;
+
+    },
+
     customDayRenderer: function(element,  date){
       let today = new Date()
       let isWeekend = date.getDay() === 0 || date.getDay() === 6
@@ -813,6 +832,18 @@ export default {
 
       if(workdayDaysBetweenToday > 10){
         element.parentElement.className = "day disabled"
+      }
+
+      if (globalThis.isDaySelectedPast){
+        if (date > today){
+          element.parentElement.className = "day disabled"
+        }
+      }
+
+      if (globalThis.isDaySelectedPast === false){
+        if (date <= today){
+          element.parentElement.className = "day disabled"
+        }
       }
     },
     statusColorRenderer: function (status){

@@ -54,6 +54,7 @@ public enum ErroresEnum {
     USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE("1208","Manager logged is not equals to manager of the employee that does the holiday request"),
     REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_MANAGER("1209","Holiday request is not pending of validation by manager"),
     DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST("1210","Description can not be null when reject request"),
+    CAN_NOT_REQUEST_PAST_AND_PRESENT_DAYS_AT_ONCE("1211","You can't request past and future days at once"),
 
     //Modulo Proyectos (1300 - 1399)
     INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
