@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mt-5 ml-5">
-      <h1>{{ this.$route.params.id? this.pageTitle + " " + proyectoDTO.proyecto.idProyecto: "Nuevo Proyecto"}}</h1>
+      <h1>{{ this.$route.params.id? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre: "Nuevo Proyecto"}}</h1>
     </div>
     <template>
       <v-card>
@@ -193,7 +193,7 @@
                         md="3"
                     >
                       <v-text-field
-                          :value="proyectoDTO.proyecto.idProyectoPadre"
+                          :value="nombreProyectoPadreCompuesto"
                           :label="$t('lDadProyect')"
                           :placeholder="$t('lRequiredPlaceholder')"
                           append-icon="mdi-account-outline"
@@ -615,7 +615,7 @@
                     <v-btn
                         right
                         color="primary"
-                        @click="offerDialog=true"
+                        @click="altaOferta"
                     >{{ $t('bAddOffert') }}
                     </v-btn>
                   </v-row>
@@ -627,6 +627,35 @@
                           :footer-props="footerProps"
                           sort-desc
                       >
+
+                        <template v-slot:[`item.url`]="{ item }">
+                          <template>
+                            {{item.url.split("/")[6]}}
+<!--                            {{item.url}}-->
+                          </template>
+                        </template>
+                        <template v-slot:[`item.numeroVersion`]="{ item }">
+                          <template>
+                            {{item.numeroVersion}}
+                          </template>
+                        </template>
+                        <template v-slot:[`item.numeroRevision`]="{ item }">
+                          <template>
+                            {{item.numeroRevision}}
+                          </template>
+                        </template>
+
+                        <template v-slot:[`item.autor`]="{ item }">
+                          <template>
+                            {{item.empleadoResponsableComercial.nombre}} {{item.empleadoResponsableComercial.primerApellido}}
+                          </template>
+                        </template>
+                        <template v-slot:[`item.nombre`]="{ item }">
+                          <template>
+                            {{item.estadoOferta.nombre}}
+                          </template>
+                        </template>
+
                         <template v-slot:[`item.actions`]="{ item }">
                           <v-tooltip top>
                             <template v-slot:activator="{ on, attrs }">
@@ -640,7 +669,7 @@
                                 mdi-pencil
                               </v-icon>
                             </template>
-                            <span>{{ $t('ttDeactivate') }}</span>
+                            <span>{{ $t('ttEdit') }}</span>
                           </v-tooltip>
                           <v-tooltip top>
                             <template v-slot:activator="{ on, attrs }">
@@ -669,20 +698,20 @@
                                     <v-row>
                                       <v-col cols="12" md="4">
                                         <v-text-field
-                                            v-model="offerSelected.nversion"
+                                            v-model="offerSelected.numeroVersion"
                                             class="mr-4"
                                             :label="$t('lVersion')"
-                                            :rules="[rules.required, rules.noNegativeValue]"
+                                            :rules="[rules.val.required, rules.val.noNegativeValue]"
                                             type="number"
                                             min="0"
                                         ></v-text-field>
                                       </v-col>
                                       <v-col cols="12" md="4">
                                         <v-text-field
-                                            v-model="offerSelected.nrevision"
+                                            v-model="offerSelected.numeroRevision"
                                             class="mr-4"
                                             :label="$t('lRevision')"
-                                            :rules="[rules.required, rules.noNegativeValue]"
+                                            :rules="[rules.val.required, rules.val.noNegativeValue]"
                                             type="number"
                                             min="0"
                                         ></v-text-field>
@@ -690,12 +719,11 @@
                                       <v-col cols="12" md="4">
                                         <v-autocomplete
                                             v-model="offerSelected.idEstadoOferta"
-                                            :items="allOffers"
-                                            :item-text="item => item.nombre"
-                                            item-value="idEstadoOferta"
+                                            :items="offersStatus"
+                                            :item-text="item => item.nombre.toString()"
                                             :label="$t('lState')"
                                             :placeholder="$t('lRequiredPlaceholder')"
-                                            :rules="[rules.required]"
+                                            :rules="[rules.val.required]"
                                         >
                                         </v-autocomplete>
                                       </v-col>
@@ -703,19 +731,14 @@
                                     <v-row>
                                       <v-col cols="12" md="6">
                                         <v-file-input
-                                            v-model="offerSelected.estado"
+                                            @change="getFileName"
                                             multiple
                                             label="Archivo"
                                         ></v-file-input>
                                       </v-col>
                                       <v-col cols="12" md="6">
                                         <v-text-field
-                                            :value=" offerSelected.idResponsableComercial !== undefined ?
-                                              offerSelected.idResponsableComercial.idCiaEmpleado + ' - ' +
-                                              offerSelected.idResponsableComercial.nombre + ' ' +
-                                              offerSelected.idResponsableComercial.primerApellido + ' ' +
-                                              offerSelected.idResponsableComercial.segundoApellido
-                                            : ''"
+                                            :value="nombreEmpleado"
                                             class="mr-4"
                                             readonly
                                             :label="$t('lAuthor')"
@@ -726,7 +749,7 @@
                                         </v-text-field>
                                         <empleado-selector
                                             :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                                            :empleadoSelected.sync="offerSelected.idResponsableComercial"
+                                            :empleadoSelected.sync="selectedEmpleado"
                                             :singleSelection="true"
                                             @cancel="dialogEmpleadoSelector = false;"
                                             @save="saveEmpleadoSelector"
@@ -743,7 +766,11 @@
                                   </v-btn>
                                   <v-spacer></v-spacer>
                                   <v-spacer></v-spacer>
-                                  <v-btn color="primary" @click="saveOffer()">
+                                  <v-btn color="primary"
+                                         @click="!setChanges ? saveOffer(offerSelected.numeroVersion, offerSelected.numeroRevision, offerSelected.idEstadoOferta)
+                                                            : createOffer(offerSelected.numeroVersion, offerSelected.numeroRevision, offerSelected.idEstadoOferta)"
+                                         :disabled="!offerSelected.numeroRevision || !offerSelected.numeroVersion || !offerSelected.idEstadoOferta || !nameUrl || !offerSelected.idEstadoOferta"
+                                  >
                                     {{ $t('bSave') }}
                                   </v-btn>
                                 </v-card-actions>
@@ -763,19 +790,59 @@
                     <v-btn
                         right
                         color="primary"
-                        @click="ordersDialog=true;"
+                        @click="altaPedido"
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto!==6"
                     >{{ $t('bAddOrder') }}
                     </v-btn>
                   </v-row>
                   <v-row>
                     <v-col cols="12" md="12">
                       <v-data-table
-                          :headers="OrdersHeaders"
+                          :headers="ordersHeaders"
                           :items="orders"
                           :footer-props="footerProps"
                           sort-by="idCiaEmpleado"
                           sort-desc
                       >
+                        <template v-slot:[`item.uri`]="{ item }">
+                          <template>
+                            {{item.uri.split("/")[6]}}
+                          </template>
+                        </template>
+                        <template v-slot:[`item.autor`]="{ item }">
+                          <template>
+                            {{item.empleadoAlta.nombre}} {{item.empleadoAlta.primerApellido}}
+                          </template>
+                        </template>
+                        <template v-slot:[`item.actions`]="{ item }">
+                          <v-tooltip top>
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                  color="primary"
+                                  v-bind="attrs"
+                                  v-on="on"
+                                  class="mr-2"
+                                  @click="editOrder(item)"
+                              >
+                                mdi-pencil
+                              </v-icon>
+                            </template>
+                            <span>{{ $t('ttEdit') }}</span>
+                          </v-tooltip>
+                          <v-tooltip top>
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-icon
+                                  color="error"
+                                  v-bind="attrs"
+                                  v-on="on"
+                                  @click="deleteOrder(item)"
+                              >
+                                mdi-delete
+                              </v-icon>
+                            </template>
+                            <span>{{ $t('ttDeactivate') }}</span>
+                          </v-tooltip>
+                        </template>
                         <template v-slot:top>
                           <v-dialog v-model="ordersDialog" persistent max-width="1130px">
                             <v-form ref="form">
@@ -785,7 +852,7 @@
                                 <v-card-text>
                                   <v-container>
                                     <v-file-input
-                                        v-model="offers.estado"
+                                        @change="getFileName"
                                         multiple
                                         label="Archivo"
                                     ></v-file-input>
@@ -803,7 +870,7 @@
                                   <v-spacer></v-spacer>
                                   <v-btn
                                       color="primary"
-                                      @click="saveOffers()"
+                                      @click="!setChanges ? saveOrder(orderSelected.url) : createOrder(orderSelected.url)"
                                   >
                                     {{ $t('bSave') }}
                                   </v-btn>
@@ -836,6 +903,7 @@
           <v-btn
               color="primary"
               @click="saveCreateProyect"
+              :disabled="(proyectoDTO.proyecto.idEstadoProyecto===6 && orders.length===0) || (proyectoDTO.proyecto.idEstadoProyecto===5 && offers.length===0)"
           >
             {{ $t('bSave') }}
           </v-btn>
@@ -857,6 +925,8 @@ import {tiposProyectosService} from "@/services/mantenimiento/tipoProyectos.serv
 import {tipoDesarrolloService} from "@/services/mantenimiento/tiposDesarrollo.service";
 import {rolesService} from "@/services/mantenimiento/roles.service";
 import {estadosOfertaService} from "@/services/mantenimiento/estadosOferta.service";
+import {ofertasService} from "@/services/mantenimiento/ofertas.service";
+import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import rentabilidad from "@/components/Proyectos/Rentabilidad";
 import EmpleadoSelector from "@/components/EmpleadoSelector";
 import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
@@ -893,6 +963,7 @@ export default {
         maxLength300: value => {
           return (!value || (value) && (value.trim().length <= 300)) || this.$t('lMaxLengthDefault')
         },
+
       } ,
 
       proyectoDTO: {
@@ -919,6 +990,7 @@ export default {
           },
           idCiaRC: null,
           idCiaRT: null,
+          proyectoPadre:[],
         },
 
       },
@@ -938,6 +1010,7 @@ export default {
       fechaFinDialog: false,
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
+      nombreProyectoPadreCompuesto: null,
 
       //Variables de RESPONSABLES
       responsablesComerciales: [],
@@ -957,29 +1030,35 @@ export default {
 
       //Variables de DOCUMENTACIÓN
       offers: [],
-      allOffers: [],
+      offersStatus: [],
       offerSelected: [],
       offerDialog: false,
       ordersDialog: false,
       orders: [],
+      orderSelected: [],
       selectedIds: [],
-      selectedEmpleados: [],
+      selectedEmpleado: null,
+      nombreEmpleado: null,
+      idCiaEmpleadoSelec: null,
       dialogEmpleadoSelector: false,
+      setChanges: false,
+      orderIsSelected: false,
+      nameUrl: null,
 
       //Headers de las tablas
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%'},
         {
           text: this.$t('lAuthor'),
-          value: 'idResponsableComercial.idCiaEmpleado',
+          value: 'autor',
           sortable: true,
           align: 'center',
           filterable: true,
           width: '15%'
         },
-        {text: this.$t('lVersion'), value: 'nversion', align: 'center', sortable: false, width: '15%'},
-        {text: this.$t('lRevision'), value: 'nvevision', align: 'center', sortable: false, width: '15%'},
-        {text: this.$t('lState'), value: 'idEstadoOferta.nombre', align: 'center', sortable: false, width: '15%'},
+        {text: this.$t('lVersion'), value: 'numeroVersion', align: 'center', sortable: false, width: '15%'},
+        {text: this.$t('lRevision'), value: 'numeroRevision', align: 'center', sortable: false, width: '15%'},
+        {text: this.$t('lState'), value: 'nombre', align: 'center', sortable: false, width: '15%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       headers: [
@@ -1000,11 +1079,13 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '12%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '12%'},
+        {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%'},
+        {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
-      OrdersHeaders: [
-        {text: this.$t('lOrder'), value: 'pedido', sortable: true, align: 'left', width: '45%'},
-        {text: this.$t('lAuthor'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '45%'},
+      ordersHeaders: [
+        {text: this.$t('lOrder'), value: 'uri', sortable: true, align: 'left', width: '45%'},
+        {text: this.$t('lAuthor'), value: 'autor', sortable: true, align: 'left', filterable: true, width: '45%'},
         {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%'}
       ],
       footerProps: {
@@ -1022,21 +1103,25 @@ export default {
 
     this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
     },
-    saveEmpleadoSelector(empleados) {
-      debugger
-      this.offerSelected = []
-      this.selectedEmpleados = empleados
-      this.offerSelected.idResponsableComercial = empleados
+
+    saveEmpleadoSelector(empleado) {
+      this.selectedEmpleado = empleado
+      this.nombreEmpleado = empleado.idCiaEmpleado + ' - ' +
+          empleado.nombre + ' ' +
+          empleado.primerApellido + ' ' +
+          empleado.segundoApellido
+      this.idCiaEmpleadoSelec = empleado.idCiaEmpleado
       this.dialogEmpleadoSelector = false
     },
 
-    saveProyectoSelector(ProyectoPadre){
-      this.dialogProyectoSelector = false
-      ProyectoPadre != null ?
-          this.selectProyectoPadre = ProyectoPadre :
+    saveProyectoSelector(proyectoPadre){
+      proyectoPadre != null ?
+          this.selectProyectoPadre = proyectoPadre :
           this.selectProyectoPadre = null
-
+      this.nombreProyectoPadreCompuesto = this.selectProyectoPadre[0].idProyecto + ' - ' + this.selectProyectoPadre[0].nombre
+      debugger
       this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].idProyecto
+      this.dialogProyectoSelector = false
     },
 
     getProjectInfo() {
@@ -1046,16 +1131,19 @@ export default {
             this.proyectoDTO = response.data
             this.workTeam = this.proyectoDTO.equiposTrabajo
             this.workTeamSelected = this.workTeam
-            this.offers = this.proyectoDTO.numOfertas
+            this.offers = response.data.ofertas
+            this.orders = this.proyectoDTO.pedidos
             this.validatorsSelected = this.proyectoDTO.validadores
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
-
+            this.nombreProyectoPadreCompuesto=this.proyectoDTO.proyecto.proyectoPadre.idProyecto.toString()
+                + ' - ' + this.proyectoDTO.proyecto.proyectoPadre.nombre
           })
           .catch((error) => {
             console.log(error)
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+      this.idCiaEmpleadoSelec=this.offers.idResponsableComercial
     },
 
     getEstadosProyecto() {
@@ -1146,21 +1234,17 @@ export default {
       })
     },
 
-    getOffers() {
-      this.allOffers = []
+    getOffersStatus() {
+      this.offersStatus = []
       estadosOfertaService.getAllEstadosOferta(true)
           .then((response) => {
-            this.allOffers = response.data
-            // var currentDate = new Date().getTime()
-            // if(this.proyectoDTO.fechaFin < currentDate) {
-            this.allOffers.splice(1, 1)
-            this.allOffers.splice(2, 3)
-            // }
+            this.offersStatus = response.data
           })
           .catch((error) => {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+      console.log(this.offersStatus)
     },
 
     selectRT() {
@@ -1218,15 +1302,16 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+
     },
     getWorkTeamProyecto() {
       this.workTeam = []
 
     },
     saveWorkTeam() {
+
       this.workTeam = this.workTeamSelected
       this.proyectoDTO.equiposTrabajo = this.workTeam
-
       if (this.proyectoDTO.proyecto.idCiaRT!==undefined){
         let indexRT = this.proyectoDTO.equiposTrabajo.findIndex(empleado =>
             empleado.idCiaEmpleado === this.proyectoDTO.proyecto.idCiaRT)
@@ -1249,24 +1334,187 @@ export default {
       this.workTeam.splice(index, 1)
       this.workTeamSelected = this.workTeam
     },
-
-    saveOffer() {
-      this.offerDialog = false;
+    altaOferta(){
+      this.setChanges=true
+      this.nameUrl=null
+      ofertasService.emptyOffer().then((response) =>{
+        this.offerSelected=response.data
+        this.offerSelected.idOferta=-1
+        console.log(this.offerSelected)
+        this.offerDialog=true
+        this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
+        this.offerSelected.proyecto=this.proyectoDTO.proyecto
+      }).catch((error) => {
+        gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+    },
+    createOffer(numeroVersion, numeroRevision, idEstadoOferta){
+      this.offerDialog = false
+      console.log(numeroVersion, numeroRevision, idEstadoOferta)
+      console.log(this.offerSelected)
+      this.offerSelected.numeroVersion = parseInt(numeroVersion)
+      this.offerSelected.numeroRevision = parseInt(numeroRevision)
+      this.offerSelected.numeroOferta = 1
+      this.offerSelected.idResponsableComercial=this.idCiaEmpleadoSelec
+      estadosOfertaService.getEstadoOfertaByName(idEstadoOferta.toString())
+          .then((response) => {
+            this.offerSelected.estadoOferta = response.data
+            empleadosService.getEmployeesByIdCia(this.idCiaEmpleadoSelec)
+                .then((response) => {
+                  this.offerSelected.empleadoResponsableComercial = response.data
+                  this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
+                  console.log(this.offerSelected)
+                  ofertasService.createOffers(this.offerSelected).then(() =>{
+                    gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+                  }).catch((error) => {
+                    gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                  })
+                  this.setChanges=false
+                  this.getProjectInfo()
+                })
+                .catch((error) => {
+                  gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                })
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
     },
     editOffer(item) {
-      this.offerDialog = true
-      console.log(item)
-      debugger
+      this.nameUrl=null
       this.offerSelected = Object.assign({}, item)
-      this.offerSelected.idResponsableComercial
+      this.idCiaEmpleadoSelec=this.offerSelected.idResponsableComercial
+      this.nombreEmpleado = this.offerSelected.empleadoResponsableComercial.idCiaEmpleado + ' - ' +
+          this.offerSelected.empleadoResponsableComercial.nombre + ' ' +
+          this.offerSelected.empleadoResponsableComercial.primerApellido + ' ' +
+          this.offerSelected.empleadoResponsableComercial.segundoApellido
+      this.offerDialog = true
+      console.log(this.nombreEmpleado)
       console.log(this.offerSelected)
     },
-    deleteOffer(item) {
-
+    saveOffer(numeroVersion, numeroRevision, idEstadoOferta) {
+      this.offerSelected.numeroVersion = parseInt(numeroVersion)
+      this.offerSelected.numeroRevision = parseInt(numeroRevision)
+      this.offerSelected.idResponsableComercial=this.idCiaEmpleadoSelec
+      estadosOfertaService.getEstadoOfertaByName(idEstadoOferta.toString())
+          .then((response) => {
+            this.offerSelected.estadoOferta = response.data
+            empleadosService.getEmployeesByIdCia(this.idCiaEmpleadoSelec)
+                .then((response) => {
+                  this.offerSelected.empleadoResponsableComercial = response.data
+                  this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
+                  ofertasService.updateOffer(this.offerSelected).then(() =>{
+                    console.log(this.offerSelected)
+                    this.offerDialog = false;
+                    this.getProjectInfo()
+                    gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+                  }).catch((error) => {
+                    gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                  })
+                })
+                .catch((error) => {
+                  gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                })
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
     },
+    deleteOffer(item) {
+      for(let i=0; i< this.offers.length;i++){
+        if(this.offers[i].idOferta === item.idOferta){
 
+          ofertasService.deleteOffers(this.offers[i].idOferta).then(() =>{
+            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+          }).catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+
+          console.log(this.offers[i])
+          this.offers.splice(i,1)
+          this.offers.push()
+        }
+      }
+      this.proyectoDTO.ofertas=this.offers
+    },
+    altaPedido(){
+      this.setChanges=true
+      this.nameUrl=null
+      pedidosService.emptyOrder().then((response) =>{
+        this.orderSelected=response.data
+        console.log(this.orderSelected)
+        this.ordersDialog=true
+        this.orderSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
+        this.orderSelected.proyecto=this.proyectoDTO.proyecto
+      }).catch((error) => {
+        gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+      console.log(this.orderSelected)
+    },
+    createOrder(){
+      pedidosService.createOrder(this.orderSelected).then(() =>{
+        this.setChanges=false
+        this.getProjectInfo()
+        this.ordersDialog=false
+        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+      }).catch((error) => {
+        gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+    },
+    editOrder(item) {
+      this.nameUrl=null
+      this.orderSelected = Object.assign({}, item)
+      this.ordersDialog=true
+    },
+    saveOrder(){
+      pedidosService.updateOrder(this.orderSelected).then(() =>{
+        console.log(this.orderSelected)
+        this.ordersDialog = false;
+        this.getProjectInfo()
+        gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+      }).catch((error) => {
+        gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
+    },
+    getFileName(event) {
+      console.log ( "file has been selected.");
+      console.log(event[0].name);
+      this.nameUrl = event[0].name
+      this.offerSelected.url=this.nameUrl;
+      this.orderSelected.uri=this.nameUrl;
+    },
+    deleteOrder(item) {
+      for(let i=0; i< this.orders.length;i++){
+        if(this.orders[i].id === item.id){
+          console.log (item.id);
+          let idToDelete = item.id
+          pedidosService.deleteOrder(idToDelete).then(() =>{
+            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+          }).catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+          console.log(this.orders[i])
+          this.orders.splice(i,1)
+          this.orders.push()
+        }
+      }
+      this.proyectoDTO.pedidos=this.orders
+    },
     save() {
       if(this.$route.params.id !== undefined){
+        debugger
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               this.$router.push('/intranet/gestionProyectos/proyectos')
@@ -1285,7 +1533,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
         })
       }
-
     },
     cancel() {
       this.$router.push('/intranet/gestionProyectos/proyectos')
@@ -1364,8 +1611,8 @@ export default {
     this.getAllTiposDesarrollo()
     this.getAllValidators()
     this.getAllWorkTeam()
-    this.getOffers()
     this.dateNow()
+    this.getOffersStatus()
   }
 }
 </script>

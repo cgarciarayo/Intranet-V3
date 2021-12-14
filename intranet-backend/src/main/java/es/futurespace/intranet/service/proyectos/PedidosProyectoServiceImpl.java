@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -15,6 +16,8 @@ import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.springframework.dao.DataAccessException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,7 +27,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -37,6 +42,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String PEDIDOS = "PrPedidos";
 
 
     @Inject
@@ -66,9 +72,9 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             if (!pedidosEliminados.isEmpty()){
                 deleteAllPedidos(pedidosEliminados, userLoggedIn);
             }
-            if(!pedidosModificados.isEmpty()){
-                updatePedido(pedidosModificados, userLoggedIn);
-            }
+//            if(!pedidosModificados.isEmpty()){
+//                updatePedido(pedidosModificados, userLoggedIn);
+//            }
             log.info("[{}] - controlPedidos - Fin Control de Pedidos", userLoggedIn);
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -113,7 +119,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                         EmEmpleados empleado = SecurityUtils.getCurrentUser();
                         PrProyectos proyectoFinalizadoSinEstadoFinalizado = proyectoRepository.findById(idProyecto).orElse(null);
 
-                        // si el proyecto no esta activo pero es admin si tiene que poder guardar la oferta
+                        // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
                         if(proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))){
                             proyecto = proyectoRepository.findById(idProyecto).orElse(null);
                         }
@@ -157,7 +163,34 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             throw e;
         }
     }
+    /**
+     * Crea el pedido en base de datos
+     *
+     * @param pedido - Lista de pedidos
+     * @return el pedido creado
+     */
+    @Override
+    public PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws Exception {
+        try {
 
+            PrPedidos nuevoPedido = null;
+            log.debug("REST request to create new order by {}", userLoggedIn);
+            if(pedido!=null) {
+                String urlPedido = parseUrl(pedido);
+                try {
+                    nuevoPedido = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                    pedidoRepository.save(nuevoPedido);
+                } catch (DataAccessException e) {
+                    log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
+                    throw new IntranetException("Error durante el guardado, No se ha podido crear el pedido. Error Interno");
+                }
+            }
+            return nuevoPedido;
+        } catch (Exception e) {
+            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw e;
+        }
+    }
     /**
      * Método para controlar los errores producidos en los métodos relativos a Pedidos
      * @param userLoggedIn usuario logeado
@@ -187,56 +220,28 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     /**
      * Método para actualizar los pedidos relativos a un proyecto
-     * @param pedidoDTOList lista de pedidos a actualizar
+     * @param pedido lista de pedidos a actualizar
      * @param userLoggedIn usuario logeado
      * @throws Exception excepción relativa a los errores que puede dar
      */
     @Override
-    public void updatePedido(List<PedidoDTO> pedidoDTOList, String userLoggedIn) throws Exception {
+    public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws Exception {
         try{
             log.info("[{}] - updatePedido", userLoggedIn);
-            EmEmpleados empleadoLogado;
-            PrPedidos prPedidos;
-
             //Extraemos los datos recibidos
-            for (PedidoDTO pedidoDTO: pedidoDTOList) {
-                InputStream input;
-                prPedidos = pedidoRepository.findById(pedidoDTO.getPedido().getId()).orElse(null);
-
-                MultipartFile multipartFile = pedidoDTO.getFile();
-                String fileName = multipartFile.getOriginalFilename();
-                log.debug("Intento de guardado del fichero:\t{}", fileName);
-
-
-                if ((empleadoLogado = validarUsuario()) != null) {
-                    if (tieneAutorizacionParaSubirPedido(empleadoLogado, prPedidos.getProyecto().getIdProyecto())) {
-
-                        //Guardado del documento del prPedidos
-
-                        input = multipartFile.getInputStream();
-                        String filePath = PathCreator.updateFile(prPedidos.getUri(),fileName, getBytes(input));
-                        input.close();
-                        log.info("Fichero creado correctamente.");
-                        prPedidos.setUri(Paths.get(filePath).toString());
-                        prPedidos.setFechaModi(new Date(System.currentTimeMillis()));
-                        prPedidos.setIdCiaUsuarioModi(empleadoLogado.getIdCiaEmpleado());
-
-                        saveAndFlush(prPedidos);
-
-                    } else {
-                        if(!proyectoRepository.isProyectActive(prPedidos.getProyecto().getIdProyecto())) {//412
-                            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_DATES_ERROR);
-                        }
-                        throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION);
-                    }
-                } else
-                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION);
+            log.debug("Intento de guardado del pedido:\t{}", pedido.getId());
+            //Guardado del documento del prPedidos
+            if(pedido!=null){
+                Integer idPedido = pedido.getId();
+                String uri = parseUrl(pedido);
+                pedidoRepository.editOrder(idPedido, uri);
             }
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
+        return pedido;
     }
 
     /**
@@ -270,21 +275,10 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     public void deletePedido(int idPedido, String userLoggedIn) throws Exception {
         try {
-            log.info("[{}] - deletePedido", userLoggedIn);
-            EmEmpleados empleadoLogado;
+            log.info("[{}] - deletePedido {}", userLoggedIn, idPedido);
             try {
-                if ((empleadoLogado = validarUsuario()) != null) {
-                    if (tieneAutorizacionParaSubirPedido(empleadoLogado,
-                      pedidoRepository.getOne(idPedido).getProyecto().getIdProyecto())) {
-                        PrPedidos prPedidosBorrado = pedidoRepository.getOne(idPedido);
-                        prPedidosBorrado.setFechaBaja(new Date(System.currentTimeMillis()));
-                        prPedidosBorrado.setIdCiaUsuarioBaja(empleadoLogado.getIdCiaEmpleado());
-                        saveAndFlush(prPedidosBorrado);
-                    } else {
-                        throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION);
-                    }
-                } else
-                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION);
+                pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
+
             } catch (NullPointerException npe) {
                 throw  new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
             }
@@ -404,6 +398,29 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             buf = bos.toByteArray();
         }
         return buf;
+    }
+
+    /**
+     * Devuelve el path adaptado al entorno de ejecución donde de encuentre el pedido.
+     *
+     * @param pedido archivo del que hay que extraer la URL
+     * @return String con el path absoluto donde se encuentra la pedido.
+     */
+    @Override
+    public String parseUrl(PrPedidos pedido) {
+        String projectID = pedido.getProyecto().getIdProyecto().toString();
+        String nombreCliente = pedido.getProyecto().getCliente().getNombre();
+        String projectDescription = pedido.getProyecto().getNombre();
+        String fileName = pedido.getUri();
+        Character firstCharRoot = nombreCliente.charAt(0);
+        if (projectDescription.contains("/")) {
+            Integer index = projectDescription.indexOf('/');
+            String projectDescriptionCut = projectDescription.substring(0, index);
+            return "/" + PEDIDOS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
+                    projectDescriptionCut + "/" + "20 Confección de la Pedido" + "/" + "21 Propuesta Técnica-Pedido" + "/" + fileName;
+        }
+        return "/" + PEDIDOS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
+                projectDescription + "/" + "20 Confección de la Pedido" + "/" + "21 Propuesta Técnica-Pedido" + "/" + fileName;
     }
 
 }

@@ -248,6 +248,59 @@ public class EstadosOfertaController {
     }
 
     /**
+     * GET  /estadoOferta/nombre : Devuelve el estado de oferta con el nombre asociado.
+     * @param nombreOferta Nombre con el que se define un estado de oferta a obtener
+     * @return
+     *  - ResponseEntity con status 200 (OK) y body con el estado de oferta obtenido,
+     * 	- ResponseEntity con status 400 (Bad Request) si idEstadoOferta no existe,
+     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el estado de oferta
+     */
+    @GetMapping(value = "/estadoOferta/nombre",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosOferta> getEstadoOfertaByName(@RequestParam String nombreOferta) {
+        HttpStatus httpStatus= HttpStatus.OK;
+        try{
+            log.info(LOG_INFO + " get estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+
+            /* Check current user */
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+
+            /* Getting estadoOfertaFind */
+            CtEstadosOferta estadoOfertaFind = estadosOfertaService.getEstadoOfertaByName(nombreOferta);
+
+            return ResponseEntity.created(new URI(URI_BASE + estadoOfertaFind.getIdEstadoOferta()))
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            ENTITY_NAME,
+                            estadoOfertaFind.getIdEstadoOferta().toString()))
+                    .body(estadoOfertaFind);
+
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE,
+                    SecurityUtils.getCurrentUserLogin(),
+                    httpStatus);
+        }
+
+    }
+
+    /**
      * DELETE  /estadoOferta/:id : Actualiza la fecha de baja de un estado de oferta
      * @param idEstadoOferta Id del estado de oferta a dar de baja
      * @return

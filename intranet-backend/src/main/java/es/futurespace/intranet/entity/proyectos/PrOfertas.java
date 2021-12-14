@@ -120,14 +120,16 @@ public class PrOfertas {
      * @param idCiaUsuarioAlta     String
      */
     public PrOfertas(Integer idProyecto, Integer idResponsableComercial, Integer idEstadoOferta, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision,
-                     Integer idCiaUsuarioAlta) {
+                     String url, Integer idCiaUsuarioAlta, Date fechaAlta) {
         this.idResponsableComercial = idResponsableComercial;
         this.idProyecto = idProyecto;
         this.numeroOferta = numeroOferta;
         this.numeroVersion = numeroVersion;
         this.numeroRevision = numeroRevision;
+        this.url = url;
         this.idEstadoOferta = idEstadoOferta;
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.fechaAlta = fechaAlta;
     }
 
     /**

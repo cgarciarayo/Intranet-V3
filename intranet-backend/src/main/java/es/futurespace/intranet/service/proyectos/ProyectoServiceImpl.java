@@ -170,6 +170,8 @@ public class ProyectoServiceImpl implements ProyectoService {
         //Rentabilidad
 
         //Documentación
+        proyectosDTO.setOfertas(ofertasRepository.findByProyecto(proyecto.getIdProyecto()));
+        proyectosDTO.setPedidos(pedidoRepository.findActiveByIdPro(proyecto.getIdProyecto()));
 
         return proyectosDTO;
     }
@@ -283,6 +285,8 @@ public class ProyectoServiceImpl implements ProyectoService {
 
            //Equipos de trabajo
            equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
+
+            // Gestionar Documentación
 
            return proyectosDTO;
         } catch (Exception e) {

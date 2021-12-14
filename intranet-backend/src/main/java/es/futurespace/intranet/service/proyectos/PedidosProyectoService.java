@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.proyectos;
 import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 
+import java.util.Date;
 import java.util.List;
 
 public interface PedidosProyectoService {
@@ -16,8 +18,11 @@ public interface PedidosProyectoService {
     // Método para controlar los errores producidos en los métodos relativos a Pedidos
     void controlErrores(String userLoggedIn, Integer idProyecto) throws Exception;
 
+    //Método para dar de alta pedidos
+    PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws Exception;
+
     // Método para actualizar los pedidos relativos a un proyecto
-    void updatePedido(List<PedidoDTO> pedidoDTOList, String userLoggedIn) throws Exception;
+    PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws Exception;
 
     // Método para borrar los pedidos a eliminar
     void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws Exception;
@@ -36,5 +41,8 @@ public interface PedidosProyectoService {
 
     // Devuelve todos los pedidos de un proyecto
     List<PrPedidos> getAllPedidos(Integer idProyecto, String userLoggedIn);
+
+    // Método que devuelve el path adaptado al pedido
+    String parseUrl(PrPedidos pedido);
 
 }

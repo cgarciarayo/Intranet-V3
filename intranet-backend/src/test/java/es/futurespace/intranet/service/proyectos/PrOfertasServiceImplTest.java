@@ -21,6 +21,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 
@@ -241,13 +242,13 @@ public class PrOfertasServiceImplTest {
   @Test
   public void givenIdOfertaInesxistingWhenDeletingOfertaThrowsException() {
     //Given
-    List<Integer> idsOfertas = new ArrayList<>();
-    idsOfertas.add(ID_OFERTA);
+    Integer idOferta = ID_OFERTA;
+    Date fechaBaja = new Date();
 
     //When
     Exception exception = null;
     try{
-      ofertasService.bajaOfertas(idsOfertas, USER_LOGGED_IN);
+      ofertasService.bajaOferta(idOferta, fechaBaja, USER_LOGGED_IN);
     } catch (Exception e){
       exception = e;
     }

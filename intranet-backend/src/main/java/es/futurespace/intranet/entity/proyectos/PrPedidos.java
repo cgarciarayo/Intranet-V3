@@ -1,5 +1,7 @@
 package es.futurespace.intranet.entity.proyectos;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
@@ -25,6 +27,11 @@ public class PrPedidos {
 
     @Column(name = "idCiaUsuarioAlta", nullable = false, updatable = false)
     private Integer idCiaUsuarioAlta;
+
+    @ManyToOne
+    @JoinColumn(name="idCiaUsuarioAlta",
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleadoAlta;
 
     @Column(name = "fechaModi")
     private Date fechaModi;
@@ -58,6 +65,13 @@ public class PrPedidos {
     }
 
     public PrPedidos() {
+    }
+
+    public PrPedidos(Integer idProyecto, String uri, Integer idCiaUsuarioAlta, Date fechaAlta) {
+        this.idProyecto = idProyecto;
+        this.uri = uri;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.fechaAlta = fechaAlta;
     }
 
     public Integer getId() {
@@ -100,6 +114,14 @@ public class PrPedidos {
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
     }
 
+    public EmEmpleados getEmpleadoAlta() {
+        return empleadoAlta;
+    }
+
+    public void setEmpleadoAlta(EmEmpleados empleadoAlta) {
+        this.empleadoAlta = empleadoAlta;
+    }
+
     public Date getFechaModi() {
         return fechaModi;
     }
@@ -131,7 +153,6 @@ public class PrPedidos {
     public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
         this.idCiaUsuarioBaja = idCiaUsuarioBaja;
     }
-
 
     public PrProyectos getProyecto() {
         return proyecto;
