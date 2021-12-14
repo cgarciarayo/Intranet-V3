@@ -78,7 +78,7 @@
                     :loading-text="$t('lLoading')"
                     sort-by="fechaAlta"
                     :footer-props="footerProps"
-                    :no-reults="vacationRequestsList.length===0"
+                    :no-results="vacationRequestsList.length===0"
                     :no-data-text="$t('tNoDataAvailable')"
                     :expanded.sync="expanded"
                     show-expand

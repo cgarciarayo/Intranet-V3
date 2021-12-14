@@ -150,18 +150,21 @@
           </v-row>
           <v-row>
             <template>
-
-                <div class="row" v-for="(solicitud, index ) in solicitudesTW" :key="index">
-                  <div class="col m4">
-                    <v-btn
-                        class="ma-5"
-                        color="primary"
-                        @click="showDaysEmployee(solicitud)"
-                    >
-                      {{solicitud.empleado.nombre+' '+solicitud.empleado.primerApellido+' '+solicitud.empleado.segundoApellido}}
-                    </v-btn>
-                  </div>
-                </div>
+              <div class="col m4">
+                <v-select
+                    v-model="solicitudesTWSeleccionados"
+                    :items="solicitudesTW"
+                    item-value="empleado.idCiaEmpleado"
+                    :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
+                    label="Seleccionar empleado"
+                    multiple
+                    chips
+                    persistent-hint
+                    return-object
+                    @input="showDaysEmployee"
+                >
+                </v-select>
+              </div>
             </template>
           </v-row>
           <v-row>
@@ -243,6 +246,7 @@ export default {
       conflictoList: [],
       showSolape: false,
       solicitudesTW: [],
+      solicitudesTWSeleccionados: [],
       empleadoSeleccionado: 0,
 
       estadosVacaciones:{
@@ -406,6 +410,7 @@ export default {
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
     showDaysEmployee(solicitud){
+      solicitud=solicitud[0]
       if(this.empleadoSeleccionado !== 0){
         let solicitudEmpleado = this.solicitudesTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado.idCiaEmpleado);
 
