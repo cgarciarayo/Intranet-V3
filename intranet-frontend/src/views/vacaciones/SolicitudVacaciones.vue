@@ -379,55 +379,55 @@ export default {
           id: 10,
           descripcion: "Pendiente Validacion Pl",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         pendienteManager:{
           id: 11,
           descripcion: "Pendiente Validacion Manager",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         pendienteRRHH:{
           id: 12,
           descripcion: "Pendiente Validacion RRHH",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         rechazadaPL:{
           id: 13,
           descripcion: "Rechazada por Pl",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#F5B7B1'
         },
         rechazadaManager:{
           id: 14,
           descripcion: "Rechazada por Manager",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#F5B7B1'
         },
         rechazadaRRHH:{
           id: 15,
           descripcion: "Rechazada por RRHH",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#F5B7B1'
         },
         validada:{
           id: 16,
           descripcion: "Validada",
           estado: ESTADO_VALIDADA,
-          color: '#2ECC71'
+          color: '#7DCEA0'
         },
         cancelada:{
           id: 17,
           descripcion: "Cancelada por el usuario",
           estado: ESTADO_CANCELADA,
-          color: '#E3DAF7'
+          color: '#C44437'
         },
         disfrutada:{
           id: 18,
           descripcion: "Disfrutada",
           estado: ESTADO_DISFRUTADA,
-          color: '#2ECC71'
+          color: '#F0F081'
         },
         disfrutadaPendiente:{
           id: 19,

@@ -162,23 +162,23 @@
           <v-row>
             <v-col class="text-center">
               {{  $t('lPending') }}
-              <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
             </v-col>
             <v-col class="text-center">
               {{  $t('lCancelled') }}
-              <span style="background-color:#E3DAF7; padding-left:19px; margin-left:5px"></span>
+              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
             </v-col>
             <v-col class="text-center">
               {{ $t('lValidated') }}
-              <span style="background-color:#2ECC71;  padding-left:19px; margin-left:5px"></span>
+              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
             </v-col>
             <v-col class="text-center">
               {{ $t('lRejected') }}
-              <span style="background-color:#FB0101; padding-left:19px; margin-left:5px"></span>
+              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
             </v-col>
             <v-col class="text-center">
               {{ $t('lEnjoyed') }}
-              <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px" ></span>
+              <span style="background-color:#F0F081; padding-left:19px; margin-left:5px" ></span>
             </v-col>
             <v-col class="text-center">
               {{ $t('lEnjoyedPending') }}
@@ -300,55 +300,55 @@ export default {
           id: 10,
           descripcion: "Pendiente Validacion Pl",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         pendienteManager:{
           id: 11,
           descripcion: "Pendiente Validacion Manager",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         pendienteRRHH:{
           id: 12,
           descripcion: "Pendiente Validacion RRHH",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         rechazadaPL:{
           id: 13,
           descripcion: "Rechazada por Pl",
           estado: ESTADO_RECHAZADA,
-          color: '#FB0101'
+          color: '#F5B7B1'
         },
         rechazadaManager:{
           id: 14,
           descripcion: "Rechazada por Manager",
           estado: ESTADO_RECHAZADA,
-          color: '#FB0101'
+          color: '#F5B7B1'
         },
         rechazadaRRHH:{
           id: 15,
           descripcion: "Rechazada por RRHH",
           estado: ESTADO_RECHAZADA,
-          color: '#FB0101'
+          color: '#F5B7B1'
         },
         validada:{
           id: 16,
           descripcion: "Validada",
           estado: ESTADO_VALIDADA,
-          color: '#2ECC71'
+          color: '#7DCEA0'
         },
         cancelada:{
           id: 17,
           descripcion: "Cancelada por el usuario",
           estado: ESTADO_CANCELADA,
-          color: '#E3DAF7'
+          color: '#C44437'
         },
         disfrutada:{
           id: 18,
           descripcion: "Disfrutada",
           estado: ESTADO_DISFRUTADA,
-          color: '#2ECC71'
+          color: '#F0F081'
         },
         disfrutadaPendiente:{
           id: 19,
@@ -554,23 +554,23 @@ export default {
 
 <style scoped>
 .Pendiente {
-  background-color: #F4D03F;
+  background-color: #AED6F1;
 }
 
 .Cancelada {
-  background-color: #E3DAF7;
+  background-color: #C44437;
 }
 
 .Validada {
-  background-color: #2ECC71;
+  background-color: #7DCEA0;
 }
 
 .Rechazada {
-  background-color: #FB0101;
+  background-color: #F5B7B1;
 }
 
 .Disfrutada {
-  background-color: #2ECC71;
+  background-color: #F0F081;
 }
 
 </style>
