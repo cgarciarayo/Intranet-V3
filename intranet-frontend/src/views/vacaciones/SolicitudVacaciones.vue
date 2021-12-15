@@ -301,6 +301,22 @@
               >
               </v-progress-circular>
             </v-card>
+            <v-card class="text-center">
+              <v-card-title style="font-size:3ex" class="justify-center ma-3">
+                <span>{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }}</span>
+              </v-card-title>
+              <v-card-text style="color:black" v-show="fechaCaducidad>=0">
+                <span style="font-size:10ex">{{ fechaCaducidad.getDate() }}/{{ fechaCaducidad.getMonth() + 1 }}</span>
+              </v-card-text>
+              <v-progress-circular
+                  v-show="!fechaCaducidad<0"
+                  justify="center"
+                  :size="60"
+                  color="primary"
+                  indeterminate
+              >
+              </v-progress-circular>
+            </v-card>
           </v-col>
         </v-row>
       </v-container>
@@ -671,7 +687,6 @@ export default {
       this.isCalendarLoaded = false
       this.selectedDatesList = []
       this.dataSourceCalendar = []
-      this.fechaCaducidad = null
 
       this.dataSourceCalendar = this.dataSourceCalendar
           .concat( this.vacationRequestsList.map(vacationRequest => {
@@ -688,9 +703,6 @@ export default {
               name: calendarItem.value
             }})
           )
-
-      this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
-      this.fechaCaducidad.setHours(0)
 
       this.isCalendarLoaded = true
     },
@@ -759,6 +771,16 @@ export default {
       vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
+            this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+            this.fechaCaducidad.setHours(0)
+
+            if(this.fechaCaducidad.getTime() < new Date().getTime()){
+              vacacionesService.getVacationCalendar(new Date().getFullYear() + 1 , idCiaEmpleado)
+                  .then((response) => {
+                    this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                    this.fechaCaducidad.setHours(0)
+                  })
+            }
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
