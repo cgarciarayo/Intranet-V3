@@ -155,11 +155,11 @@
                 <v-row>
                   <v-col class="text-center pa-3" align-self="end">
                     {{  $t('lDayValidateEnjoy') }}
-                    <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+                    <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
                   </v-col>
                   <v-col class="text-center pa-3" align-self="end">
                     {{  $t('lDayRequest') }}
-                    <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+                    <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
                   </v-col>
                   <v-col class="text-center pr-0" align-self="end">
                     {{ $t('lDayFuture') }}

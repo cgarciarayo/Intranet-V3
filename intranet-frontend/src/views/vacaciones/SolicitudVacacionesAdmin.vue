@@ -174,11 +174,11 @@
                 <v-row>
                   <v-col class="text-center pa-3" align-self="end">
                     {{  $t('lDayValidateEnjoy') }}
-                    <span style="background-color:#2ECC71; padding-left:19px; margin-left:5px"></span>
+                    <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
                   </v-col>
                   <v-col class="text-center pa-3" align-self="end">
                     {{  $t('lDayRequest') }}
-                    <span style="background-color:#F4D03F; padding-left:19px; margin-left:5px"></span>
+                    <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
                   </v-col>
                   <v-col class="text-center pr-0" align-self="end">
                     {{ $t('lDayFuture') }}
@@ -301,6 +301,22 @@
               >
               </v-progress-circular>
             </v-card>
+            <v-card class="text-center">
+              <v-card-title style="font-size:3ex" class="justify-center ma-3">
+                <span>{{ $t('lExpiration') }} {{ fechaCaducidad.getFullYear() }}</span>
+              </v-card-title>
+              <v-card-text style="color:black" v-show="fechaCaducidad>=0">
+                <span style="font-size:10ex">{{ fechaCaducidad.getDate() }}/{{ fechaCaducidad.getMonth() + 1 }}</span>
+              </v-card-text>
+              <v-progress-circular
+                  v-show="!fechaCaducidad<0"
+                  justify="center"
+                  :size="60"
+                  color="primary"
+                  indeterminate
+              >
+              </v-progress-circular>
+            </v-card>
           </v-col>
         </v-row>
       </v-container>
@@ -379,55 +395,55 @@ export default {
           id: 10,
           descripcion: "Pendiente Validacion Pl",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         pendienteManager:{
           id: 11,
           descripcion: "Pendiente Validacion Manager",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         pendienteRRHH:{
           id: 12,
           descripcion: "Pendiente Validacion RRHH",
           estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
+          color: '#AED6F1'
         },
         rechazadaPL:{
           id: 13,
           descripcion: "Rechazada por Pl",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#F5B7B1'
         },
         rechazadaManager:{
           id: 14,
           descripcion: "Rechazada por Manager",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#F5B7B1'
         },
         rechazadaRRHH:{
           id: 15,
           descripcion: "Rechazada por RRHH",
           estado: ESTADO_RECHAZADA,
-          color: 'red'
+          color: '#F5B7B1'
         },
         validada:{
           id: 16,
           descripcion: "Validada",
           estado: ESTADO_VALIDADA,
-          color: '#2ECC71'
+          color: '#7DCEA0'
         },
         cancelada:{
           id: 17,
           descripcion: "Cancelada por el usuario",
           estado: ESTADO_CANCELADA,
-          color: '#E3DAF7'
+          color: '#C44437'
         },
         disfrutada:{
           id: 18,
           descripcion: "Disfrutada",
           estado: ESTADO_DISFRUTADA,
-          color: '#2ECC71'
+          color: '#F0F081'
         },
         disfrutadaPendiente:{
           id: 19,
@@ -671,7 +687,6 @@ export default {
       this.isCalendarLoaded = false
       this.selectedDatesList = []
       this.dataSourceCalendar = []
-      this.fechaCaducidad = null
 
       this.dataSourceCalendar = this.dataSourceCalendar
           .concat( this.vacationRequestsList.map(vacationRequest => {
@@ -688,9 +703,6 @@ export default {
               name: calendarItem.value
             }})
           )
-
-      this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
-      this.fechaCaducidad.setHours(0)
 
       this.isCalendarLoaded = true
     },
@@ -759,6 +771,16 @@ export default {
       vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
+            this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+            this.fechaCaducidad.setHours(0)
+
+            if(this.fechaCaducidad.getTime() < new Date().getTime()){
+              vacacionesService.getVacationCalendar(new Date().getFullYear() + 1 , idCiaEmpleado)
+                  .then((response) => {
+                    this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                    this.fechaCaducidad.setHours(0)
+                  })
+            }
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
