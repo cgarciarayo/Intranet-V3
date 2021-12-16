@@ -14,6 +14,7 @@ import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import SolicitudVacacionesAdmin from '@/views/vacaciones/SolicitudVacacionesAdmin'
 import ValidacionVacaciones from '@/views/vacaciones/ValidacionVacaciones'
 import ValidacionVacacionesManager from '@/views/vacaciones/ValidacionVacacionesManager'
 import Empleados from '@/views/mantenimiento/Empleados'
@@ -155,9 +156,15 @@ const routes = [
         meta: { requiresAuth: true, title: i18n.t('tProductivityReport') }
       },
       {
-        path: '/intranet/vacaciones/SolicitudVacaciones',
-        name: 'solicitudVacaciones',
+        path: '/intranet/vacaciones/SolicitudVacacionesEmpleado',
+        name: 'solicitudVacacionesEmpleado',
         component: SolicitudVacaciones,
+        meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
+      },
+      {
+        path: '/intranet/vacaciones/SolicitudVacacionesAdmin',
+        name: 'solicitudVacacionesAdmin',
+        component: SolicitudVacacionesAdmin,
         meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
       },
       {

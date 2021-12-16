@@ -84,7 +84,9 @@ public class NavBarController {
     /////////////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Solicitudes*/
-    private final SubMenu solicitudVacaciones = new SubMenu("solicitudVacaciones", "Solicitudes", false, "consultasVacaciones");
+    private final SubMenu solicitudVacaciones = new SubMenu("solicitudVacaciones", "Solicitudes", true, "#", "dropdown-submenu ");
+    private final SubMenu solicitudVacacionesEmpleado = new SubMenu("solicitudVacacionesEmpleado", "Empleado", false, "solicitudVacaciones");
+    private final SubMenu solicitudVacacionesAdmin = new SubMenu("solicitudVacacionesAdmin", "Administración", false, "solicitudVacacionesAdmin");
 
     /*Consulta*/
     private final SubMenu consultaVacacionesManager = new SubMenu("consultaVacacionesManager", "Consulta", false, "consultasVacaciones.informeVacacionesManager");
@@ -236,6 +238,7 @@ public class NavBarController {
         navBar.add(menuIA);
 
         menuVacaciones.subMenu.add(solicitudVacaciones);
+        solicitudVacaciones.subOpcion.add(solicitudVacacionesEmpleado);
         navBar.add(menuVacaciones);
 
         menuSolicitudes.subMenu.add(modificacionCuentaBancaria);
@@ -429,6 +432,7 @@ public class NavBarController {
         navBar.add(menuIA);
 
         // Menu Vacaciones
+        solicitudVacaciones.subOpcion.add(solicitudVacacionesAdmin);
         menuVacaciones.subMenu.add(consultasVacaciones);
         consultasVacaciones.subOpcion.add(consultasVacacionesAdmin);
         consultasVacaciones.subOpcion.add(consultasVacacionesDirector);

@@ -45,26 +45,7 @@
                       ></v-text-field>
                     </v-col>
 
-                    <v-col cols="5">
-                      <v-text-field
-                          :value="selectedId"
-                          :label="$t('tSelectEmployee')"
-                          type="text"
-                          readonly
-                          append-icon="mdi-magnify"
-                          @click="openDialogEmpleados()"
-                          v-show="empleadoAdmin"
-                      >
-                      </v-text-field>
-                      <empleado-selector
-                          :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                          :empleadoSelected.sync="selectedEmpleados"
-                          :singleSelection="true"
-                          @cancel="dialogEmpleadoSelector = false;"
-                          @save="saveEmpleadoSelector"
-                          class="elevation-2"
-                      />
-                    </v-col>
+
 
                   </v-row>
                 </v-container>
@@ -337,7 +318,7 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import LoadSpinner from "@/components/LoadSpinner";
 import Calendar from 'v-year-calendar'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
-import EmpleadoSelector from "@/components/EmpleadoSelector";
+
 import {gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 
@@ -365,12 +346,10 @@ export default {
   components: {
     Calendar,
     LoadSpinner,
-    EmpleadoSelector,
   },
   data () {
     return {
       dialogLoadSpinner: false,
-      dialogEmpleadoSelector: false,
       selectedId: [],
       selectedEmpleados: [],
       empleadoAdmin: false,
@@ -595,11 +574,6 @@ export default {
       this.diasVacacionesPresente = this.diasVacacionesPresenteTotal
     },
 
-    openDialogEmpleados(){
-      this.selectedId = []
-      this.dialogEmpleadoSelector = true
-    },
-
     getAdminUser(){
       proyectoService.getAdminUser().then((response) => {
         this.empleadoAdmin = response.data
@@ -609,23 +583,6 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
-    },
-
-    saveEmpleadoSelector(empleados){
-      this.selectedId = []
-
-      if (typeof empleados.idCiaEmpleado !== "undefined") {
-
-        this.selectedId.push(empleados.idCiaEmpleado.toString() + ' - ' + empleados.nombre + ' ' + empleados.primerApellido + ' ' + empleados.segundoApellido)
-
-        this.idCiaEmpleado = empleados.idCiaEmpleado
-        this.fetchVacationRequests(empleados.idCiaEmpleado)
-        this.fetchUserVacationData(empleados.idCiaEmpleado)
-        this.fetchVacationCalendar(empleados.idCiaEmpleado)
-
-      }
-
-      this.dialogEmpleadoSelector = false
     },
 
     saveVacationRequests(idCiaEmpleado){
