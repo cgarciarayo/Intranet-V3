@@ -512,4 +512,13 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    /**
+     * Método para obtener los proyectos hijos de un proyecto
+     */
+    @Override
+    public List<PrProyectos> getHijos(Integer idProyecto){
+        log.info("[{}] se están obteniendo los proyectos hijos del proyecto ()",SecurityUtils.getCurrentUserLogin(), idProyecto);
+        return proyectoRepository.getProyectosHijosCompletos(idProyecto);
+    }
+
 }

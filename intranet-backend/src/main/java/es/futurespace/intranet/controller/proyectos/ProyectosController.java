@@ -330,6 +330,32 @@ public class ProyectosController {
 
     }
 
+    /**
+     * método para oobtener los proyectos hijos del proyecto
+     */
+    @GetMapping(value = "/proyecto/hijos/{idProyecto}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrProyectos>> getHijos(@PathVariable Integer idProyecto) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Get son`s project", userLoggedIn, RequestMethod.GET);
+            return new ResponseEntity<>(proyectoService.getHijos(idProyecto), HttpStatus.OK);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
 
 
 }

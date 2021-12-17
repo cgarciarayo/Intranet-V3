@@ -32,6 +32,8 @@ public interface ProyectoService {
 
     EmEmpleados getAdminUser();
 
+    List<PrProyectos> getHijos(Integer idProyecto);
+
 //
 //    /**
 //     * //Lista los estados siguientes al estado actual del proyecto
