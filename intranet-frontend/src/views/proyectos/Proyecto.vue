@@ -205,6 +205,7 @@
                           :proyecto-selected.sync="selectedProyecto"
                           @cancel="dialogProyectoSelector=false"
                           @save="saveProyectoSelector"
+                          class="elevation-2"
                           :singleSelection="true"
 
                       />
@@ -348,10 +349,27 @@
                       ></v-textarea>
                     </v-col>
                   </v-row>
-
+                  <v-col v-if="sonProject.length != 0">
+                    <v-row align="center" justify="center">
+                       <!-- Tabla informativa de proyectos hijos -->
+                       <v-card-title>
+                          <h3> Proyectos hijos</h3>
+                         </v-card-title>
+                    </v-row>
+                    <v-row >
+                        <v-data-table
+                                  :headers="headersSons"
+                                  :items="sonProject"
+                                  style="width: 100%"
+                                  >
+                        </v-data-table>
+                    </v-row>
+                  </v-col>
                 </v-container>
 
               </v-card-text>
+             
+
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Responsables-->
@@ -729,6 +747,7 @@
                                             :singleSelection="true"
                                             @cancel="dialogEmpleadoSelector = false;"
                                             @save="saveEmpleadoSelector"
+                                            class="elevation-2"
                                         />
                                       </v-col>
                                     </v-row>
@@ -937,6 +956,9 @@ export default {
       fechaInicioDialog: false,
       fechaGarantiaDialog: false,
 
+      //Variables de DATOS DE PROYECTOS HIJOS
+      sonProject: [],
+
       //Variables de RESPONSABLES
       responsablesComerciales: [],
       responsablesTecnicos: [],
@@ -985,6 +1007,16 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, align: 'left', filterable: true, width: '30%'},
         {text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: false, width: '25%'},
         {text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: false, width: '25%'},
+      ],
+      headersSons: [
+          {text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%'},
+          {text: 'Nombre', value: 'nombre', sortable: true, align: 'left', width: '12%'},
+          {text: 'Estado', value: 'estadoProyecto.nombre', sortable: false, align: 'left', width: '15%'},
+          {text: 'Cliente', value: 'cliente.nombre', sortable: true, align: 'left', width: '15%'},
+          {text: 'Fecha inicio', value: 'fechaInicio', sortable: true, align: 'left', width: '15%'},
+          {text: 'Fecha fin', value: 'fechaFin', sortable: true, align: 'left', width: '15%'},
+          {text: 'Fecha Garantía', value: 'fechaGarantia', sortable: false, align: 'left', width: '15%'},
+          
       ],
       validatorsHeaders: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%'},
@@ -1159,6 +1191,19 @@ export default {
             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
+    },
+    getSonsProjects(){
+      //console.log(this.$route.params.id)
+      proyectoService.getSonProjects(this.$route.params.id)
+        .then((response) => {
+          //console.log(response.data)
+          this.sonProject =  response.data
+          console.log(this.sonProject)
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
     },
 
     selectRT() {
@@ -1364,7 +1409,9 @@ export default {
     this.getAllWorkTeam()
     this.getOffers()
     this.dateNow()
-  }
+    this.getSonsProjects()
+  },
+  
 }
 </script>
 
