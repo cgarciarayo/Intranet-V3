@@ -255,6 +255,7 @@
             </activation>
             <properties>
                 <activatedProperties>dev</activatedProperties>
+                <log4j2.version>2.16.0</log4j2.version>
             </properties>
         </profile>
         <profile>
