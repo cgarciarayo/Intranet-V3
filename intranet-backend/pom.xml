@@ -262,6 +262,7 @@
             <id>pre</id>
             <properties>
                 <activatedProperties>pre</activatedProperties>
+                <log4j2.version>2.16.0</log4j2.version>
             </properties>
         </profile>
 
@@ -269,6 +270,7 @@
             <id>pro</id>
             <properties>
                 <activatedProperties>pro</activatedProperties>
+                <log4j2.version>2.16.0</log4j2.version>
             </properties>
         </profile>
     </profiles>
