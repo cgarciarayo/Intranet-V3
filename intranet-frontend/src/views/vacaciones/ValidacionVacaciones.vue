@@ -97,10 +97,13 @@
                 show-expand
                 @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
             >
+              <template v-slot:[`item.proyecto`]="{item}">
+                {{item.proyecto.idProyecto}} - {{item.proyecto.nombre}}
+              </template>
               <template v-slot:[`item.conflicto`]="{item}">
                 {{getSolape(item.conflicto)}}
               </template>
-              <template v-slot:expanded-item="{ item }">
+              <template v-slot:expanded-item="{item}">
                 <td :colspan="headersSolape.length">
                   <div class="row" v-for="(empleadoPeriodo, index ) in item.empleadoPeriodoList" :key="index">
                     <div class="col m4">
@@ -122,7 +125,7 @@
                               fluid
                           >
                             <v-checkbox
-                                v-model="showSolape"
+                                v-model="empleadoPeriodo.showSolape"
                                 @click="setSolape(empleadoPeriodo)"
                             ></v-checkbox>
                           </v-container>
@@ -152,16 +155,14 @@
             <template>
               <div class="col m4">
                 <v-select
-                    v-model="solicitudesTWSeleccionados"
+                    v-model="solicitudesTWSeleccionado"
                     :items="solicitudesTW"
                     item-value="empleado.idCiaEmpleado"
                     :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
                     label="Seleccionar empleado"
-                    multiple
-                    chips
                     persistent-hint
                     return-object
-                    @input="showDaysEmployee"
+                    @input="this.showDaysEmployee"
                 >
                 </v-select>
               </div>
@@ -181,12 +182,14 @@
               <v-btn
                   class="ma-5"
                   color="secondary"
+                  @click="confirmarRechazo"
               >
                 {{ $t('bReject') }}
               </v-btn>
               <v-btn
                   class="ma-5"
                   color="primary"
+                  @click="confirmarAceptacion"
               >
                 {{ $t('bValidate') }}
               </v-btn>
@@ -246,7 +249,7 @@ export default {
       conflictoList: [],
       showSolape: false,
       solicitudesTW: [],
-      solicitudesTWSeleccionados: [],
+      solicitudesTWSeleccionado: null,
       empleadoSeleccionado: 0,
 
       estadosVacaciones:{
@@ -336,7 +339,7 @@ export default {
       ],
 
       headersSolape: [
-        { text: this.$t('lCode'), value: 'proyecto.idProyecto', align: 'left'},
+        { text: 'Proyecto', value: 'proyecto', align: 'left'},
         { text: 'Solape', value: 'conflicto', align: 'center'},
         { text: 'Ver conflictos', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
       ],
@@ -410,12 +413,11 @@ export default {
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
     showDaysEmployee(solicitud){
-      solicitud=solicitud[0]
       if(this.empleadoSeleccionado !== 0){
         let solicitudEmpleado = this.solicitudesTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado.idCiaEmpleado);
 
-        solicitudEmpleado.validacionesVacacionesDTOList.forEach(function(dtoOld){
-          dtoOld.periodosVacaciones.forEach(function(periodoOld){
+        solicitudEmpleado.validacionesVacacionesDTOList.forEach((dtoOld) => {
+          dtoOld.periodosVacaciones.forEach((periodoOld) => {
             let dataSourceItem = {
               startDate: new Date(periodoOld.fechaInicio),
               endDate: new Date(periodoOld.fechaFin),
@@ -458,7 +460,8 @@ export default {
         idPeriodoVacaciones: empleadoPeriodo.value.idPeriodoVacaciones
       }
       let found = this.dataSourceCalendar.find(element => element.idPeriodoVacaciones === dataSourceItem.idPeriodoVacaciones);
-      if(typeof found === 'undefined' && this.showSolape){
+      if(typeof found === 'undefined' && empleadoPeriodo.showSolape){
+        this.showSolape = true;
         this.dataSourceCalendar.push(dataSourceItem)
       }
       else {

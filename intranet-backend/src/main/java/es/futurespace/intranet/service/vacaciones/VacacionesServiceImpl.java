@@ -892,39 +892,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             // Encontrar los proyectos en los que influye esta solicitud y evaluar si hay conflicto con otras solicitudes
             List<PrProyectos> proyectosList = proyectoRepository.findByIdSolicitudVacaciones(solicitud.getIdSolicitudVacaciones());
-            List<Pair<PrProyectos, Integer>> proyectosConflicto = new ArrayList<>();
-            List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = new ArrayList<>();
-
-            for(VcPeriodosVacaciones periodo : periodosVacacionesList){
-                for(PrProyectos proyecto : proyectosList){
-                    // findSolape debe devolver las solicitudes que generan conflicto, por lo que si vuelve vacío es que
-                    //      no hay ningún conflicto y por tanto hay que poner un 0
-                    if(!solicitudesVacacionesRepository.findSolape(proyecto.getIdProyecto(), periodo.getFechaInicio(),periodo.getFechaFin()).isEmpty()){
-
-                        ValidacionesVacacionesConflictoDTO conflictoDTOAux = validacionesVacacionesConflictoDTOList.stream().filter(
-                                pc -> pc.getProyecto().equals(proyecto)).findAny().orElse(null);
-                        if(conflictoDTOAux == null){
-                            conflictoDTOAux = new ValidacionesVacacionesConflictoDTO();
-                            conflictoDTOAux.setProyecto(proyecto);
-                            conflictoDTOAux.setConflicto(1);
-                            validacionesVacacionesConflictoDTOList.add(conflictoDTOAux);
-                        } else if(conflictoDTOAux.getConflicto()==0){
-                            validacionesVacacionesConflictoDTOList.remove(conflictoDTOAux);
-                            conflictoDTOAux.setConflicto(1);
-                            validacionesVacacionesConflictoDTOList.add(conflictoDTOAux);
-                        }
-                    } else {
-                        ValidacionesVacacionesConflictoDTO conflictoDTOAux = validacionesVacacionesConflictoDTOList.stream().filter(
-                                pc -> pc.getProyecto().equals(proyecto)).findAny().orElse(null);
-                        if(conflictoDTOAux == null){
-                            conflictoDTOAux = new ValidacionesVacacionesConflictoDTO();
-                            conflictoDTOAux.setProyecto(proyecto);
-                            conflictoDTOAux.setConflicto(0);
-                            validacionesVacacionesConflictoDTOList.add(conflictoDTOAux);
-                        }
-                    }
-                }
-            }
+            List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = findConflictos(solicitud, periodosVacacionesList, proyectosList);
 
             validacionesVacacionesDTO.setSolicitudesVacaciones(solicitud);
             validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacacionesList);
@@ -943,7 +911,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             //Se añade la solicitud en la lista asociada al empleado correspondiente
             vacacionesPorEmpleadoDTOAux.getValidacionesVacacionesDTOList().add(validacionesVacacionesDTO);
         }
-        log.info("[{}] - Manager vacations pending of validation obtained successfully",userLoggedIn);
+        log.info("[{}] - RT vacations pending of validation obtained successfully",userLoggedIn);
 
         return validacionesAgrupadasPorEmpleado;
     }
