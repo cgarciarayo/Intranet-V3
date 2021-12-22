@@ -6,6 +6,7 @@ import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmple
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
+import es.futurespace.intranet.excel.ConsultaDiasVacacionesPasadasExcelView;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
@@ -95,6 +96,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final ProyectoRepository proyectoRepository;
     private final ConsultaAdminVacacionesExcelView consultaAdminVacaciones;
+    private final ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas;
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
     @Autowired
@@ -105,7 +107,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                                  PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository,
                                  SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                                  SolicitudesVacacionesRepository solicitudesVacacionesRepository, ProyectoRepository proyectoRepository,
-                                 ConsultaAdminVacacionesExcelView consultaAdminVacaciones, RolesEmpleadoRepository rolesEmpleadoRepository) {
+                                 ConsultaAdminVacacionesExcelView consultaAdminVacaciones, ConsultaDiasVacacionesPasadasExcelView consultaDiasVacacionesPasadas,
+                                 RolesEmpleadoRepository rolesEmpleadoRepository) {
         this.mailSender = mailSender;
         this.env = env;
         this.empleadosService = empleadosService;
@@ -118,6 +121,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         this.solicitudesVacacionesProyectoRepository = solicitudesVacacionesProyectoRepository;
         this.proyectoRepository = proyectoRepository;
         this.consultaAdminVacaciones = consultaAdminVacaciones;
+        this.consultaDiasVacacionesPasadas = consultaDiasVacacionesPasadas;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
     }
 
@@ -1467,6 +1471,22 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
+    @Override
+    public List<EmEmpleados> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException {
+        this.checkAdminPermissions();
+        if(!idRTsList.isEmpty()){
+            idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
+        }
+        else if(idEmpleadosList.isEmpty()){
+            return empleadosRepository.getAllActiveEmployees();
+        }
+
+        List<EmEmpleados> results = new ArrayList<>();
+        for(Integer idCiaEmpleado : idEmpleadosList){
+            results.add(empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado));
+        }
+        return results;
+    }
 
     @Override
     public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio,
@@ -1537,6 +1557,19 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaManager.xlsx\"");
         return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+
+    }
+
+    @Override
+    public ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged)
+            throws IntranetException{
+        this.checkAdminPermissions();
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        List<EmEmpleados> result = getPastVacationDays(idEmpleadosList, idRTsList);
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"ConsultaDiasVacacionesPasadas.xlsx\"");
+        return new ModelAndView(consultaDiasVacacionesPasadas, mapaAuxiliar);
 
     }
 

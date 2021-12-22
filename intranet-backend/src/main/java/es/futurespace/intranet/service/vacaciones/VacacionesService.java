@@ -56,6 +56,8 @@ public interface VacacionesService {
 
     List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 
+    List<EmEmpleados> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException;
+
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
 
     void checkResponseValidationSolicitudByManager(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
@@ -66,4 +68,5 @@ public interface VacacionesService {
 
     ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado, HttpServletResponse response, String userLogged) throws IntranetException;
 
+    ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged) throws IntranetException;
 }

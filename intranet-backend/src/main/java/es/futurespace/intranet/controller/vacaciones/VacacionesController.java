@@ -753,6 +753,43 @@ public class VacacionesController {
         }
     }
 
+    @GetMapping(value = "/vacaciones/consultaDiasVacacionesPasadas",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
+
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get past vacations days query admin", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<EmEmpleados> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
     /**
      * GET  /vacaciones/consulta/consultaVacacionesDirector
      * Devuelve las solicitudes de los empleados para que sean consultadas por un director
@@ -933,6 +970,25 @@ public class VacacionesController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
+
+    @PostMapping(value = "/vacaciones/consultaDiasVacacionesPasadas/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                     @RequestParam List<Integer> idRTsList,
+                                                     HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     ////////////////////////////////////////////////  CHECKS  //////////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

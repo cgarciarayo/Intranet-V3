@@ -45,6 +45,7 @@ import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRH
 import ConsultaVacacionesAdmin from "@/views/vacaciones/ConsultaVacacionesAdmin";
 import ConsultaVacacionesDirector from "@/views/vacaciones/ConsultaVacacionesDirector";
 import ConsultaVacacionesManager from "@/views/vacaciones/ConsultaVacacionesManager";
+import ConsultaVacacionesPasadas from "@/views/vacaciones/ConsultaVacacionesPasadas";
 
 Vue.use(VueRouter)
 
@@ -189,6 +190,12 @@ const routes = [
         path: '/intranet/vacaciones/consulta/consultasVacacionesResponsableTecnico',
         name: 'consultasVacacionesPL_Val',
         component: PaginaEnDesarrollo,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/consulta/consultasVacacionesPasadas',
+        name: 'consultasVacacionesPasadas',
+        component: ConsultaVacacionesPasadas,
         meta: { requiresAuth: true }
       },
       {
