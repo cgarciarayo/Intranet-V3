@@ -8,18 +8,20 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.net.URL;
+import java.util.Date;
 import java.util.List;
 
 @Repository
 @Transactional
 public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
 
-    @Query("FROM PrOfertas f WHERE f.idProyecto = :idProyecto")
+    @Query("Select f FROM PrOfertas f WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
     List<PrOfertas> findByProyecto(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
     @Modifying
-    @Query("UPDATE PrOfertas oferta set oferta.url =:url where oferta.idOferta =:idOferta")
+    @Query("UPDATE PrOfertas oferta set oferta.url=:url where oferta.idOferta=:idOferta")
     void actualizarUrlOfertaPorIdOferta(@Param("idOferta") Integer idOferta, @Param("url") String url);
 
     @Query("select distinct o.numeroOferta from PrOfertas o where o.idProyecto =:idProyecto")
@@ -27,4 +29,18 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
 
     @Query("select distinct o.idProyecto from PrOfertas o")
     List<Long> getOfertasProyectoIdOnly();
+
+    @Transactional
+    @Modifying
+    @Query("update PrOfertas oferta set oferta.fechaBaja=:fechaBaja where oferta.idOferta=:idOferta")
+    void actualizarFechaBajaOfertaPorIdOferta(@Param("idOferta") Integer idOferta, @Param("fechaBaja") Date fechaBaja);
+
+    @Transactional
+    @Modifying
+    @Query("UPDATE PrOfertas o SET o.numeroVersion=:numeroVersion, o.numeroRevision=:numeroRevision, o.url=:url, " +
+            "o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial WHERE o.idOferta=:idOferta")
+    void editarOferta(@Param("idOferta") Integer idOferta, @Param("numeroVersion") Integer numeroVersion, @Param("numeroRevision") Integer numeroRevision,
+                      @Param("url") String url, @Param("idEstadoOferta") Integer idEstadoOferta,
+                      @Param("idResponsableComercial") Integer idResponsableComercial);
+
 }

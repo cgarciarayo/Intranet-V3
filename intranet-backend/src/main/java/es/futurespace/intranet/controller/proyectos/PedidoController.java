@@ -1,10 +1,16 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -14,6 +20,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.constraints.NotNull;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -78,6 +85,102 @@ public class PedidoController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * PUT /bajaPedido: Pone fechaBaja a un pedido determinado
+     * @return el ResponseEntity con estado 200 (OK) y en el body el pedido actualizado,
+     * o con estado 500 (Internal Server Error)
+     */
+    @PutMapping(value = "/bajaPedido",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try{
+            log.info("[{}] {} - Dar de baja pedidos con id: [{}]", userLoggedIn, RequestMethod.PUT, idPedido);
+            httpStatus = HttpStatus.OK;
+            pedidosProyectoService.deletePedido(idPedido, userLoggedIn);
+            return new ResponseEntity<>(idPedido, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * POST /crearPedidos: Pone fechaBaja a un pedido determinado
+     * @return el ResponseEntity con estado 200 (OK) y en el body la pedido actualizada,
+     * o con estado 500 (Internal Server Error)
+     */
+    @PostMapping(value = "/crearPedido",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PrPedidos> altaPedidos(@RequestBody PrPedidos pedido) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+
+        try{
+            log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.PUT);
+            httpStatus = HttpStatus.OK;
+            return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, userLoggedIn), httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * PUT /editarPedido: Actualiza la información de una pedido concreta
+     * @return el ResponseEntity con estado 200 (OK) y en el body la pedido actualizada,
+     * o con estado 500 (Internal Server Error)
+     */
+    @PutMapping(value = "/editarPedido",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PrPedidos> updatePedido(@RequestBody PrPedidos pedido) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try{
+            log.info("[{}] {} - Editar pedido con id: [{}]", userLoggedIn, RequestMethod.PUT, pedido.getId());
+            httpStatus = HttpStatus.OK;
+            PrPedidos pedidoUpdate = pedidosProyectoService.updatePedido(pedido, userLoggedIn);
+            return new ResponseEntity<>(pedidoUpdate, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * GET /getPedidovacio:  devuelve un pedido vacio
+     * @return el ResponseEntity con estado 200 (OK) y en el body el Pedido vacío,
+     * o con estado 500 (Internal Server Error)
+     */
+    @GetMapping(value = "/getPedidoVacio",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<PrPedidos> getPedidoVacio() {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try{
+            log.info("[{}] {} - Devolver Pedido vacío", userLoggedIn, RequestMethod.GET);
+            PrPedidos newOrder = new PrPedidos();
+            httpStatus = HttpStatus.OK;
+            return new ResponseEntity<>(newOrder, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
