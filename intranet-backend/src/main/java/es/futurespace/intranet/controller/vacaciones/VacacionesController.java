@@ -1,13 +1,20 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
+import es.futurespace.intranet.dto.vacaciones.RespuestaValidacionSolicitudesDTO;
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.service.mantenimiento.CalendarioService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -18,11 +25,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 /**
  * REST controller for managing VC_SOLICITUDES_VACACIONES.
@@ -32,7 +43,8 @@ import java.util.List;
 public class VacacionesController {
     private static final Logger log = FsLogManager.getLogger(VacacionesController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String ENTITY_NAME = "VC_SOLICITUDES_VACACIONES";
+    private static final String ENTITY_NAME_SOLICITUDES = "VC_SOLICITUDES_VACACIONES";
+    private static final String ENTITY_NAME_VALIDACIONES = "VC_VALIDACIONES";
     private static final String URI_BASE = "/vacaciones/";
 
     private static final String NOMBRE_DIA_FUTURE = "Dia Future";
@@ -41,10 +53,12 @@ public class VacacionesController {
 
     private final VacacionesService vacacionesService;
     private final CalendarioService calendarioService;
+    private final EmpleadosService empleadosService;
 
-    public VacacionesController(VacacionesService vacacionesService, CalendarioService calendarioService){
+    public VacacionesController(VacacionesService vacacionesService, CalendarioService calendarioService, EmpleadosService empleadosService){
         this.vacacionesService = vacacionesService;
         this.calendarioService = calendarioService;
+        this.empleadosService = empleadosService;
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -60,18 +74,26 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/calendario",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<Date,String>>> getVacationCalendar(@Param("year") Integer year){
+    public ResponseEntity<List<Pair<Date,String>>> getVacationCalendar(@Param("year") Integer year, @Param("idCiaEmpleado") Integer idCiaEmpleado){
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+        String userLogin;
+        Integer userIdOffice;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userIdOffice = empleado.getIdOficina();
+        }
+
 
         try{
             log.info("[{}] {} - Get vacation calendar", userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUser(userLogin);
 
             List<CaCalendarios> calendario = calendarioService.getCalendarByIdOfficeAndYear(userIdOffice, year);
             CaCalendariosVacaciones datosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice, year);
@@ -92,7 +114,7 @@ public class VacacionesController {
             }
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
                     .body(result);
         }
 
@@ -125,33 +147,32 @@ public class VacacionesController {
      */
     @GetMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<SolicitudesVacacionesDTO>> getVacationRequests() {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(@Param("idCiaEmpleado") Integer idCiaEmpleado) {
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLogin;
+        Integer userUidCia;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userUidCia = SecurityUtils.getCurrentUserUidCia();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
+
 
         try{
             log.info("[{}] {} - Get vacation Requests", userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-            List<SolicitudesVacacionesDTO> result = new ArrayList<>();
-            SolicitudesVacacionesDTO dto;
+            checkCurrentUser(userLogin);
 
-            List<VcSolicitudesVacaciones> vacationRequestList = vacacionesService.getUserVacationRequests(userUidCia);
-            for(VcSolicitudesVacaciones vacationRequest : vacationRequestList){
-                dto = new SolicitudesVacacionesDTO();
-                dto.setSolicitudVacaciones(vacationRequest);
-                dto.setValidadoresRestantes(vacacionesService.getPendingValidatorsOfVacationRequest(vacationRequest.getIdSolicitudVacaciones()));
-
-                result.add(dto);
-            }
+            List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME))
-                    .body(result);
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
+                    .body(vacationRequestList);
         }
         catch (IntranetException e){
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -181,25 +202,32 @@ public class VacacionesController {
      */
     @PostMapping(value = "/vacaciones/solicitud",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<VcSolicitudesVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados) {
+    public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados, @Param("idCiaEmpleado") Integer idCiaEmpleado) {
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLogin;
+        Integer userUidCia;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userUidCia = SecurityUtils.getCurrentUserUidCia();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
 
         try{
             log.info("[{}] {} - Create vacation requests",
                     userLogin, RequestMethod.POST);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUser(userLogin);
 
-            List<VcSolicitudesVacaciones> result = vacacionesService.saveUserVacationRequests(diasSolicitados, userUidCia);
+            List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + result.size()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            ENTITY_NAME_SOLICITUDES,
                             String.valueOf(result.size())))
                     .body(result);
         }
@@ -232,26 +260,34 @@ public class VacacionesController {
      */
     @PutMapping(value = "/vacaciones/solicitud/{idSolicitudVacaciones}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<VcSolicitudesVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones){
+    public ResponseEntity<VcPeriodosVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones, @Param("idCiaEmpleado") Integer idCiaEmpleado){
         HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLogin;
+        Integer userUidCia;
+        if (idCiaEmpleado == -1){
+            userLogin = SecurityUtils.getCurrentUserLogin();
+            userUidCia = SecurityUtils.getCurrentUserUidCia();
+        }
+
+        else{
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
+
         try{
             log.info("[{}] {} - Canceling vacation request with id: {}",
                     userLogin,
                     RequestMethod.PUT,
                     idSolicitudVacaciones);
 
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUser(userLogin);
 
             VcSolicitudesVacaciones deletedVacationRequest = vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
 
             return ResponseEntity.created(new URI(URI_BASE + deletedVacationRequest.getIdSolicitudVacaciones()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            ENTITY_NAME_SOLICITUDES,
                             String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones())))
                     .body(null);
         }
@@ -273,4 +309,692 @@ public class VacacionesController {
         }
     }
 
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////    VALIDACIÓN    /////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * GET  /vacaciones/validacion
+     * Devuelve las vacaciones a validar donde el empleado es RT
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/validacionVacaciones",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getVacationValidationRT( ){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        try{
+            log.info("[{}] {} - Get PL vacations pending of validation", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesVacacionesPendienteValidarPL(userUidCia);
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /vacaciones/solicitudesTeamWork
+     * Devuelve las solicitudes de vacaciones de los empleados relacionados con la solicitud de vacaciones dada
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/solicitudesTeamWork",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork(){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get team work vacations ", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesTeamWork();
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * PUT  /api/vacaciones/cambiarEstadoSolicitud/
+     * Modifica el estado de una solicitud de vacaciones según lo que haya decidido el PL encargado
+     * @param idSolicitudVacaciones identificador de la solicitud de vacaciones
+     * @param idProyecto identificador del proyecto en el que se solicitan las vacaciones
+     * @param aceptado variable que indica si el PL ha aceptado o no la solicitud
+     * @return
+     *  - ResponseEntity con status 201 (Created) ,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error)
+     */
+    @PutMapping(value = "/vacaciones/cambiarEstadoSolicitud/",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<VcSolicitudesVacaciones> changeStateVacationRequestByPL(@RequestParam Integer idSolicitudVacaciones,
+                                                                                  @RequestParam Integer idProyecto,
+                                                                                  @RequestParam boolean aceptado){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        try{
+            log.info("[{}] {} - Changing the state of the vacation request with id: {} in project: {}",
+                    userLogin,
+                    RequestMethod.PUT,
+                    idSolicitudVacaciones,
+                    idProyecto);
+
+            checkCurrentUser(userLogin);
+
+            VcPeriodosVacacionesProyecto changeStateVacationRequest = vacacionesService.changeStateVacationRequestByPL(
+                    userUidCia,
+                    idSolicitudVacaciones,
+                    idProyecto,
+                    aceptado);
+
+            return ResponseEntity.created(new URI(URI_BASE + changeStateVacationRequest.getIdPeriodoVacaciones()))
+
+                    .headers(HeaderUtil.createEntityCreationAlert(
+                            ENTITY_NAME_SOLICITUDES,
+                            String.valueOf(changeStateVacationRequest.getIdPeriodoVacaciones())))
+                    .body(null);
+
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+    /**
+     * GET  /vacaciones/validacionVacacionesPLManager
+     * Devuelve las vacaciones a validar por el PL y el Manager
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body List<VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/validacionVacacionesPLManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity< List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager( ){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get vacation validation ", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<ValidacionesVacacionesDTO> result = vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager();
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+    /**
+     * GET  /vacaciones/validacionVacacionesRRHH
+     * Devuelve las vacaciones a validar por RRHH
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body List<VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/validacionVacacionesRRHH",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity< List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarRRHH( ){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get vacation validation", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<ValidacionesVacacionesDTO> result = vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH();
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /vacaciones/validacionVacacionesManager
+     * Devuelve las vacaciones a validar por el Manager que tiene la sesión iniciada
+     * @return
+     *  - ResponseEntity con status 200 (Ok) y body List<ValidacionesVacacionesDTO>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/validacionVacacionesManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager( ){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get manager vacations pending of validation", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<ValidacionesVacacionesGroupByEmpleadoDTO> result =
+                    vacacionesService.getSolicitudesVacacionesPendienteValidarByManager();
+
+            return ResponseEntity.ok()
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * PUT  /vacaciones/validacionVacacionesManager
+     * Devuelve las vacaciones a validar por el Manager que tiene la sesión iniciada
+     * @return
+     *  - ResponseEntity con status 200 (Ok) y body List<ValidacionesVacacionesDTO>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PutMapping(value = "/vacaciones/validacionVacacionesManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> putRespuestaSolicitudesVacacionesPendienteValidarManager(
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Put manager response to validation", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+            vacacionesService.checkResponseValidationSolicitudByManager(respuestaValidacionSolicitudesDTO.getIdSolicitud(),
+                    respuestaValidacionSolicitudesDTO.getIsValidada(), respuestaValidacionSolicitudesDTO.getComentario());
+
+            return ResponseEntity.ok()
+                    .body("Ok");
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /vacaciones/idEstadoVacaciones
+     * Devuelve las vacaciones segun el estado de la solicitud
+     * @param idEstadoVacaciones id del estado actual de la solicitud
+     * @return
+     *       *  - ResponseEntity con status 201 (Created) y body List<VcPeriodosVacaciones>,
+     *      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     *      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/idEstadoVacaciones",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(@RequestParam Integer idEstadoVacaciones){
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        log.info(LOG_INFO + "vacation request with vacation status id:{}", userLoggedIn, RequestMethod.GET, idEstadoVacaciones);
+
+        try{
+            List<ValidacionesVacacionesDTO> solicitudesVacaciones = vacacionesService.findByIdEstadoVacaciones(idEstadoVacaciones);
+            return new ResponseEntity<>(solicitudesVacaciones, httpStatus);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+    /**
+     * PUT /vacaciones/{idSolicitudVacaciones}
+     * @param idSolicitudVacaciones id de la solicitud de vacaciones
+     * @param validacionesVacacionesDTO contiene la solicitud con sus respectivos periodos de vacaciones
+     * @return devuelve la solicitud de vacaciones actualizada
+     * @throws IntranetException si hay un error en el proceso
+     */
+    @PutMapping(value = "/vacaciones/{idSolicitudVacaciones}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<ValidacionesVacacionesDTO> updateValidationDTOByRRHH(@PathVariable Integer idSolicitudVacaciones, @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        if(userLoggedIn==null){
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - update Validation Vacation - {} ",idSolicitudVacaciones, userLoggedIn, RequestMethod.PUT);
+
+        try{
+            return new ResponseEntity<>(vacacionesService.updateValidationDTOByRRHH(validacionesVacacionesDTO),httpStatus);
+        } catch (IntranetException e){
+            httpStatus  = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////    CONSULTA    /////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * GET  /vacaciones/consulta/consultaVacacionesAdmin
+     * Devuelve las solicitudes de los empleados para que sean consultadas por un administrador
+     * @param idEmpleadosList lista con los empleados de los que se desea obtener información
+     * @param idRTsList lista con los managers (RTs) de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado valor del estado a consultar de la consulta
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/consultaVacacionesAdmin",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadosList,
+                                                                          @RequestParam List<Integer> idRTsList,
+                                                                          @RequestParam java.sql.Date fechaInicio,
+                                                                          @RequestParam java.sql.Date fechaFin,
+                                                                          @RequestParam String estado){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get vacation request query admin", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    @GetMapping(value = "/vacaciones/consultaDiasVacacionesPasadas",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
+
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get past vacations days query admin", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<EmEmpleados> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
+                    .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+    /**
+     * GET  /vacaciones/consulta/consultaVacacionesDirector
+     * Devuelve las solicitudes de los empleados para que sean consultadas por un director
+     * @param idEmpleadosList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado valor del estado a consultar de la consulta
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/consultaVacacionesDirector",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryDirector(@RequestParam List<Integer> idEmpleadosList,
+                                                                                                                 @RequestParam java.sql.Date fechaInicio,
+                                                                                                                 @RequestParam java.sql.Date fechaFin,
+                                                                                                                 @RequestParam String estado){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get vacation request query director", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryDirector(idEmpleadosList, fechaInicio, fechaFin, estado);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /vacaciones/consulta/consultaVacacionesManager
+     * Devuelve las solicitudes de los empleados para que sean consultadas por un manager
+     * @param idEmpleadosList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado valor del estado a consultar de la consulta
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/consultaVacacionesManager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(@RequestParam List<Integer> idEmpleadosList,
+                                                                                                                    @RequestParam java.sql.Date fechaInicio,
+                                                                                                                    @RequestParam java.sql.Date fechaFin,
+                                                                                                                    @RequestParam String estado){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get vacation request query director", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, estado);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las solicitudes de vacaciones por empleados
+     * @param idEmpleadosList listado de ids Empleado de los que se quiere hacer la consulta
+     * @param idRTsList listado de ids Manager
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/vacaciones/consultaVacacionesAdmin/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaHorasTotalesExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                     @RequestParam List<Integer> idRTsList,
+                                                     @RequestParam java.sql.Date fechaInicio,
+                                                     @RequestParam java.sql.Date fechaFin,
+                                                     @RequestParam String estado,
+                                                     HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return vacacionesService.getConsultaAdminExcel(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las solicitudes de vacaciones por empleados
+     * @param idEmpleadosList listado de ids Empleado de los que se quiere hacer la consulta
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/vacaciones/consultaVacacionesDirector/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaVacacionesDirectorExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                     @RequestParam java.sql.Date fechaInicio,
+                                                     @RequestParam java.sql.Date fechaFin,
+                                                     @RequestParam String estado,
+                                                     HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return vacacionesService.getConsultaDirectorExcel(idEmpleadosList, fechaInicio, fechaFin, estado, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las solicitudes de vacaciones por empleados
+     * @param idEmpleadosList listado de ids Empleado de los que se quiere hacer la consulta
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/vacaciones/consultaVacacionesManager/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaVacacionesManagerExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                           @RequestParam java.sql.Date fechaInicio,
+                                                           @RequestParam java.sql.Date fechaFin,
+                                                           @RequestParam String estado,
+                                                           HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return vacacionesService.getConsultaManagerExcel(idEmpleadosList, fechaInicio, fechaFin, estado, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    @PostMapping(value = "/vacaciones/consultaDiasVacacionesPasadas/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                     @RequestParam List<Integer> idRTsList,
+                                                     HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////  CHECKS  //////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    private void checkCurrentUser(String userLogin) throws IntranetException {
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+    }
 }

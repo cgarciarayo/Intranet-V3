@@ -1,11 +1,14 @@
 package es.futurespace.intranet.utils.vacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import javax.inject.Inject;
@@ -21,11 +24,19 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
 
     @Inject
     private ProyectoRepository proyectoRepo;
+    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
+
+    private final EmpleadosService empleadosService;
 
     private static final Logger log = LogManager.getLogger(PeticionesVacacionesExcelView.class);
     private float[] arrayTotalColumnas;
 
     private static final String TOTAL = "Total";
+
+    public PeticionesVacacionesExcelView(SolicitudesVacacionesRepository solicitudesVacacionesRepository, EmpleadosService empleadosService) {
+        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
+        this.empleadosService = empleadosService;
+    }
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapa, Workbook workbook,
@@ -40,7 +51,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         Date fechaInicio =  (Date)mapa.get("fechaInicio");
         Date fechaFin = (Date) mapa.get("fechaFin");
 
-        List<VcSolicitudesVacaciones> listaPeticiones = (List<VcSolicitudesVacaciones>) mapa.get("valores");
+        List<VcPeriodosVacaciones> listaPeticiones = (List<VcPeriodosVacaciones>) mapa.get("valores");
 
         List<EmEmpleados> empleados= new ArrayList<>();
         if(mapa.containsKey("empleados")){
@@ -91,7 +102,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         arrayTotalColumnas = new float[totalDias + 7];
     }
 
-    private void setExcelRows(Sheet excelSheet, Date fechaInicio, Date fechaFin, List<VcSolicitudesVacaciones> peticiones, Workbook workbook, List<EmEmpleados> empleados) {
+    private void setExcelRows(Sheet excelSheet, Date fechaInicio, Date fechaFin, List<VcPeriodosVacaciones> peticiones, Workbook workbook, List<EmEmpleados> empleados) {
 
         ////// Esta lista se utiliza para evitar que se pisen los colores //////
         List<Long> idsRechazadoOCancelado = new ArrayList<>();
@@ -100,15 +111,16 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         idsRechazadoOCancelado.add(15L);
         idsRechazadoOCancelado.add(17L);
 
-        Map<EmEmpleados, List<VcSolicitudesVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
+        Map<EmEmpleados, List<VcPeriodosVacaciones>> mapaEmpleadoPeticiones = new LinkedHashMap<>();
         PrProyectos proyecto0 = proyectoRepo.getProyecto0();
 
         if (!peticiones.isEmpty()) {
             LocalDate fInicioLocalD = fechaInicio.toLocalDate();
             LocalDate fFinLocalD = fechaFin.toLocalDate();
 
-            for (VcSolicitudesVacaciones peti : peticiones) {
-                EmEmpleados idEmpleadoAux = peti.getEmpleado();
+            for (VcPeriodosVacaciones peti : peticiones) {
+                int idCiaEmpleado = peti.getIdCiaEmpleado();
+                EmEmpleados idEmpleadoAux = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
                 if(mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)){
                     mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
                 }else{
@@ -127,7 +139,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             int columna = 7;
             int fila = 0;
 
-            for (Map.Entry<EmEmpleados, List<VcSolicitudesVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
+            for (Map.Entry<EmEmpleados, List<VcPeriodosVacaciones>> empleado : mapaEmpleadoPeticiones.entrySet()) {
                 float sumaTotalFila = 0;
                 Row excelRow = excelSheet.createRow(fila + 1);
                 fila++;
@@ -151,27 +163,30 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                         excelRow.getCell(columna).setCellStyle(styleFinde);
                     }
 
-                    for (VcSolicitudesVacaciones p : empleado.getValue()) {
+                    for (VcPeriodosVacaciones p : empleado.getValue()) {
                         /* itero sobre las fechas de la peticion, ya que solo tiene f inicio y fin, y no del dia en si */
                         for (LocalDate diaVacac = p.getFechaInicio().toLocalDate(); diaVacac.isBefore(p.getFechaFin().toLocalDate().plusDays(1)); diaVacac = diaVacac.plusDays(1)) {
                             /* si es el mismo dia lo introduzco en el array */
+                            VcSolicitudesVacaciones vcSolicitudesVacaciones;
+                            vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(p.getIdSolicitudVacaciones());
+
                             if (diaVacac.equals(dia)) {
 
                                 boolean check = false;
                                 if(!arrayAux.get(cont).equals("")){
-                                    if (!idsRechazadoOCancelado.contains(p.getIdEstadoVacaciones())){
-                                        arrayAux.add(cont, p.getEstadoVacaciones().getEstado());
+                                    if (!idsRechazadoOCancelado.contains(vcSolicitudesVacaciones.getIdEstadoVacaciones())){
+                                        arrayAux.add(cont, vcSolicitudesVacaciones.getEstadoVacaciones().getEstado());
                                         check = true;
                                     }
                                 } else{
-                                    arrayAux.add(cont, p.getEstadoVacaciones().getEstado());
+                                    arrayAux.add(cont, vcSolicitudesVacaciones.getEstadoVacaciones().getEstado());
                                     check = true;
                                 }
 
                                 if (check){
                                     /* Estilo para las filas de IH */
                                     CellStyle styleCeldas = workbook.createCellStyle();
-                                    String estado = p.getEstadoVacaciones().getEstado();
+                                    String estado = vcSolicitudesVacaciones.getEstadoVacaciones().getEstado();
 
                                     if (estado.equals("V")) {
                                         styleCeldas.setFillForegroundColor(IndexedColors.LIME.getIndex());

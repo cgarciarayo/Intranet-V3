@@ -14,7 +14,9 @@ import TiposDesarrollo from '@/views/mantenimiento/TiposDesarrollo'
 import TipoCliente from '@/views/mantenimiento/TipoCliente'
 import Contactos from '@/views/mantenimiento/Contactos'
 import SolicitudVacaciones from '@/views/vacaciones/SolicitudVacaciones'
+import SolicitudVacacionesAdmin from '@/views/vacaciones/SolicitudVacacionesAdmin'
 import ValidacionVacaciones from '@/views/vacaciones/ValidacionVacaciones'
+import ValidacionVacacionesManager from '@/views/vacaciones/ValidacionVacacionesManager'
 import Empleados from '@/views/mantenimiento/Empleados'
 import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
@@ -39,6 +41,11 @@ import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
+import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
+import ConsultaVacacionesAdmin from "@/views/vacaciones/ConsultaVacacionesAdmin";
+import ConsultaVacacionesDirector from "@/views/vacaciones/ConsultaVacacionesDirector";
+import ConsultaVacacionesManager from "@/views/vacaciones/ConsultaVacacionesManager";
+import ConsultaVacacionesPasadas from "@/views/vacaciones/ConsultaVacacionesPasadas";
 
 Vue.use(VueRouter)
 
@@ -150,33 +157,45 @@ const routes = [
         meta: { requiresAuth: true, title: i18n.t('tProductivityReport') }
       },
       {
-        path: '/intranet/vacaciones/SolicitudVacaciones',
-        name: 'solicitudVacaciones',
+        path: '/intranet/vacaciones/SolicitudVacacionesEmpleado',
+        name: 'solicitudVacacionesEmpleado',
         component: SolicitudVacaciones,
         meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
       },
       {
-        path: '/intranet/vacaciones/consulta/consultaVacacionesAdmin',
+        path: '/intranet/vacaciones/SolicitudVacacionesAdmin',
+        name: 'solicitudVacacionesAdmin',
+        component: SolicitudVacacionesAdmin,
+        meta: { requiresAuth: true, title: i18n.t('tVacationRequest') }
+      },
+      {
+        path: '/intranet/vacaciones/consultaVacacionesAdmin',
         name: 'consultaVacacionesAdmin',
-        component: PaginaEnDesarrollo,
+        component: ConsultaVacacionesAdmin,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
         name: 'consultaVacacionesDirector',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaVacacionesDirector,
+        meta: { requiresAuth: true ,title: i18n.t('tConsultDirectorVacations')}
       },
       {
         path: '/intranet/vacaciones/consulta/consultasVacacionesManager',
         name: 'consultasVacacionesManager',
-        component: PaginaEnDesarrollo,
-        meta: { requiresAuth: true }
+        component: ConsultaVacacionesManager,
+        meta: { requiresAuth: true ,title: i18n.t('tConsultManagerVacations')}
       },
       {
         path: '/intranet/vacaciones/consulta/consultasVacacionesResponsableTecnico',
         name: 'consultasVacacionesPL_Val',
         component: PaginaEnDesarrollo,
+        meta: { requiresAuth: true }
+      },
+      {
+        path: '/intranet/vacaciones/consulta/consultasVacacionesPasadas',
+        name: 'consultasVacacionesPasadas',
+        component: ConsultaVacacionesPasadas,
         meta: { requiresAuth: true }
       },
       {
@@ -188,14 +207,14 @@ const routes = [
       {
         path: '/intranet/vacaciones/validacionVacacionesManager',
         name: 'validacionVacacionesManager',
-        component: ValidacionVacaciones,
-        meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
+        component: ValidacionVacacionesManager,
+        meta: { requiresAuth: true, title: i18n.t('tHolidaysValidationManager')  }
       },
       {
         path: '/intranet/vacaciones/validacionVacacionesRRHH',
         name: 'validacionVacacionesRRHH',
-        component: ValidacionVacaciones,
-        meta: { requiresAuth: true, title: i18n.t('tHolidaysValidation')  }
+        component: ValidacionVacacionesRRHH,
+        meta: { requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')  }
       },
       {
         path: '/intranet/solicitudes/modificacionCuentaBancaria',

@@ -1,22 +1,22 @@
 package es.futurespace.intranet.dto.vacaciones;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 
 import java.util.List;
 import java.util.Objects;
 
 public class SolicitudesVacacionesDTO {
 
-    private VcSolicitudesVacaciones solicitudVacaciones;
+    private VcPeriodosVacaciones solicitudVacaciones;
 
     private List<EmEmpleados> validadoresRestantes;
 
-    public VcSolicitudesVacaciones getSolicitudVacaciones() {
+    public VcPeriodosVacaciones getSolicitudVacaciones() {
         return solicitudVacaciones;
     }
 
-    public void setSolicitudVacaciones(VcSolicitudesVacaciones solicitudesVacaciones) {
+    public void setSolicitudVacaciones(VcPeriodosVacaciones solicitudesVacaciones) {
         this.solicitudVacaciones = solicitudesVacaciones;
     }
 

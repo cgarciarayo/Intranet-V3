@@ -49,6 +49,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   // Obtiene un empleado por su idCia
   EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
 
+  //Obtiene una lista de empleados por su idCiaManager
+  @Query(value = "Select e from EmEmpleados e where e.idCiaManager = :idCiaManager")
+  List<EmEmpleados> getEmployeeByIdCiaManager( @Param("idCiaManager") Integer idCiaManager);
+
   /* Obtiene un empleado (capado*) a través de su id Cia
    (*)Los datos que contiene el empleado son: idCia, nombre, apellidos e email
    */
@@ -365,4 +369,8 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
           " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
   List<EmEmpleados> getAllRcsFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+  @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados as e " +
+                  "WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+  List<Integer> getAllIdCiaEmpleadoActive();
 }

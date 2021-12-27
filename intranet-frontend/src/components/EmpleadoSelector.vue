@@ -100,6 +100,8 @@ export default {
   data () {
     return {
       empleados: [],
+      IdEmpleadoManager: null,
+      empleadoManager: [],
       search: '',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -132,6 +134,16 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    retrieveEmpleadosByManager () {
+      empleadosService.getEmployeeByIdCiaManager(this.IdEmpleadoManager)
+          .then((response) => {
+            this.empleados = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
     cancel(){
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
@@ -150,8 +162,22 @@ export default {
         this.afterSelectionEmpleado = this.selectedEmpleado
       }
       this.selectedEmpleado = this.defaultEmpleado
-    }
+    },
+
+    getManagerUser(){
+
+      empleadosService.getManagerUser().then((response) => {
+
+        this.IdEmpleadoManager = response.data.idCiaEmpleado
+        this.retrieveEmpleadosByManager();
+      })
+          .catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
   },
+
   computed: {
     pageTitleFinal () {
       if (this.pageTitle == null){
@@ -175,11 +201,23 @@ export default {
     }
   },
   mounted () {
-    if (this.empleadosList==null){
-      this.retrieveEmpleados()
+
+    if(this.$route.name !== 'consultasVacacionesManager') {
+      if (this.empleadosList == null) {
+        this.retrieveEmpleados()
+      } else {
+        this.empleados = this.empleadosList
+      }
     }else {
-      this.empleados = this.empleadosList
+      if (this.empleadosList == null) {
+        this.getManagerUser()
+      } else {
+        this.empleados = this.empleadosList
+      }
+
     }
-  }
+
+  },
+
 }
 </script>
