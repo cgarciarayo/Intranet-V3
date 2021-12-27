@@ -4,8 +4,21 @@ import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
 import Home from '@/views/home/home'
+import Administracion from "@/views/ia/Administracion";
+import ConsultaAdmin from "@/views/ia/ConsultaAdmin";
+import ConsultaDirector from "@/views/ia/ConsultaDirector";
+import ConsultaEmpleado from "@/views/ia/ConsultaEmpleado";
+import ConsultaEstado from "@/views/ia/ConsultaEstado";
+import ConsultaEstadoValidacion from "@/views/ia/ConsultaEstadoValidacion";
+import ConsultaManager from "@/views/ia/ConsultaManager";
+import ConsultaPL from "@/views/ia/ConsultaPL";
+import ConsultaRC from "@/views/ia/ConsultaRC";
+import ConsultaValidador from "@/views/ia/ConsultaValidador";
 // import ImputacionActividadSemanal from "@/views/ia/ImputacionActividadSemanal";
 import InformesProductividad from "@/views/ia/InformesProductividad";
+import LargoPlazo from "@/views/ia/LargoPlazo";
+import SemanalIA from "@/views/ia/SemanalIA";
+import Validacion from "@/views/ia/Validacion";
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
@@ -69,55 +82,55 @@ const routes = [
       {
         path: '/intranet/ia/semanal',
         name: 'semanalIA',
-        component: PaginaEnDesarrollo,
+        component: SemanalIA,
         meta: { requiresAuth: true, title: i18n.t('tWeeklyActivityReport') }
       },
       {
         path: '/intranet/ia/consulta/empleado',
         name: 'consultaEmpleado',
-        component: PaginaEnDesarrollo,
+        component: ConsultaEmpleado,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consulta/manager',
         name: 'consultaManager',
-        component: PaginaEnDesarrollo,
+        component: ConsultaManager,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consulta/responsable_comercial',
         name: 'consultaRC',
-        component: PaginaEnDesarrollo,
+        component: ConsultaRC,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consulta/responsable_tecnico',
         name: 'consultaPL',
-        component: PaginaEnDesarrollo,
+        component: ConsultaPL,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consulta/validador',
         name: 'consultaValidador',
-        component: PaginaEnDesarrollo,
+        component: ConsultaValidador,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consulta/director',
         name: 'consultaDirector',
-        component: PaginaEnDesarrollo,
+        component: ConsultaDirector,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consulta/administracion',
         name: 'consultaAdmin',
-        component: PaginaEnDesarrollo,
+        component: ConsultaAdmin,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/validacion',
         name: 'validacion',
-        component: PaginaEnDesarrollo,
+        component: Validacion,
         meta: { requiresAuth: true }
       },
       // {
@@ -129,25 +142,25 @@ const routes = [
       {
         path: '/intranet/ia/administracion',
         name: 'administracion',
-        component: PaginaEnDesarrollo,
+        component: Administracion,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/largoPlazo',
         name: 'largoPlazo',
-        component: PaginaEnDesarrollo,
+        component: LargoPlazo,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consultaEstado',
         name: 'consultaEstado',
-        component: PaginaEnDesarrollo,
+        component: ConsultaEstado,
         meta: { requiresAuth: true }
       },
       {
         path: '/intranet/ia/consultaEstadoValidacion',
         name: 'consultaEstadoValidacion',
-        component: PaginaEnDesarrollo,
+        component: ConsultaEstadoValidacion,
         meta: { requiresAuth: true }
       },
       {
