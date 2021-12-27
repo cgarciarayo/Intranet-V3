@@ -1258,7 +1258,6 @@ public class CalendarioServiceImplTest {
 
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
-        solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(calendarioAuxA.getTipoJornada().getIdOficina(),calendarioAuxA.getFechaCalendario());
         //When
         Exception exception = null;
         List<CaCalendarios> result = null;
@@ -1332,7 +1331,6 @@ public class CalendarioServiceImplTest {
 
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
-        solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(calendarioAuxA.getTipoJornada().getIdOficina(),calendarioAuxA.getFechaCalendario());
         //When
         Exception exception = null;
         List<CaCalendarios> result = null;
@@ -1408,7 +1406,6 @@ public class CalendarioServiceImplTest {
 
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
-        solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(calendarioAuxA.getTipoJornada().getIdOficina(),calendarioAuxA.getFechaCalendario());
 
         //When
         Exception exception = null;
@@ -1492,8 +1489,6 @@ public class CalendarioServiceImplTest {
 
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO)).thenReturn(tipoDiaFestivoTest);
         when(calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE)).thenReturn(tipoDiaFutureTest);
-        solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(calendarioAuxA.getTipoJornada().getIdOficina(),calendarioAuxA.getFechaCalendario());
-
         //When
         Exception exception = null;
         List<CaCalendarios> result = null;

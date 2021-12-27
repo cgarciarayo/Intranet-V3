@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.vacaciones;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesConflictoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -23,7 +24,7 @@ import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepositor
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.CalendarioService;
+import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
@@ -1736,21 +1737,14 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         CtEstadosVacaciones estado = vcSolicitudesVacaciones.getEstadoVacaciones();
 
-       for(CtRoles r : roles){
-           if (r.getNombre().equals(AuthoritiesConstants.ADMIN)) {
-               isAdmin = true;
-               break;
-           }
-
-       }
-        if(!estado.getEstado().equals("Pendiente") && !estado.getEstado().equals("Validada") && !isAdmin){
+        if(!estado.getEstado().equals("Pendiente") && !estado.getEstado().equals("Validada")){
             log.error("[{}] Cancel vacation request is valid only on pending and validated request: Current state [{}]. Throwing {}",
                     userLoggedIn, estado.getDescripcion(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
         }
 
-        if(!solicitudVacaciones.getIdCiaEmpleado().equals(userUidCia) && !isFuture && !isAdmin){
-            log.error("[{}] Only the author of the vacation request or FUTURE SPACE or ADMIN is able to cancel it. Author idCia:{}; User idCia {}. Throwing {}",
+        if(!solicitudVacaciones.getIdCiaEmpleado().equals(userUidCia) && userUidCia != 0){
+            log.error("[{}] Only the author of the vacation request or FUTURE SPACE is able to cancel it. Author idCia:{}; User idCia {}. Throwing {}",
                     userLoggedIn, solicitudVacaciones.getIdCiaEmpleado(), userUidCia, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }

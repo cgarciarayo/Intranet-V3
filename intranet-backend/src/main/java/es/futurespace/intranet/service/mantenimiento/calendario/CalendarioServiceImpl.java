@@ -298,7 +298,7 @@ public class CalendarioServiceImpl implements CalendarioService{
      * @return List<CaCalendarios> lista con los objetos de calendario guardados
      */
     @Override
-    public List<CaCalendarios> saveOrUpdateCalendar(List<CaCalendarios> calendariosList) throws IntranetException, MessagingException {
+    public List<CaCalendarios> saveOrUpdateCalendar(List<CaCalendarios> calendariosList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -366,23 +366,10 @@ public class CalendarioServiceImpl implements CalendarioService{
                             calendarioAux.getIdCiaUsuarioModi());
 
                 }
-
                 resultList.add(calendarioAux);
-
-                //Comprobamos si hay alguna solicitud de vacaciones en algún día festivo
-                List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.findActiveVacationRequestByIdOfficeBetweenDates(calendarioAux.getTipoJornada().getIdOficina(),calendarioAux.getFechaCalendario());
-                for (VcSolicitudesVacaciones objetSolicitud : solicitudesVacaciones) {
-                    if (calendarioAux.getIdTipoDia() != null &&
-                       (calendarioAux.getFechaCalendario().getTime() >= objetSolicitud.getFechaInicio().getTime() &&
-                        calendarioAux.getFechaCalendario().getTime() <= objetSolicitud.getFechaFin().getTime())) {
-
-                        vacacionesAuxService.cancelHolidaysWhenSavingSpecialDays(objetSolicitud.getIdSolicitudVacaciones(), SecurityUtils.getCurrentUserUidCia());
-                    }
-                }
             }
             calendarioCache.reconfigure();
             return resultList;
-
         }
         catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

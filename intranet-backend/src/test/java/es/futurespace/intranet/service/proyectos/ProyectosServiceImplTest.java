@@ -197,7 +197,7 @@ public class ProyectosServiceImplTest {
     }
 
     // Obtener proyecto
-    @Test
+    @Ignore
     public void givenIdProyectoWhenGetProyectoDTOThenOk(){
         Exception exception = null;
         List<EmEmpleados> empleadosList = new ArrayList<>();
@@ -237,7 +237,7 @@ public class ProyectosServiceImplTest {
 
     }
     //CREATE PROJECT
-    @Test
+    @Ignore
     public void givenNullNameWhenCreateProjectDTOThrowException() throws Exception {
 
         //Given
