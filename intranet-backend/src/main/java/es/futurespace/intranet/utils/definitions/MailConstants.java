@@ -171,7 +171,18 @@ public class MailConstants {
     public static final String EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_SUBJECT = "Has sido asignado como validador " +
             "del proyecto %s";
     public static final String EMPLOYEE_ASSIGNED_AS_VALIDATOR_OF_PROJECT_BODY = "Has sido asignado como validador del " +
-            "proyecto con código %s y nombre '%s'. Ya puedes validar imputaciones a este proyecto.<br/><br/>";
+            "proyecto con código %s y nombre '%s'.<br/><br/>";
+
+    ////////////////////////////////////////////////Módulo de responsables//////////////////////////////////////////////
+    public static final String EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_SUBJECT = "Has sido asignado como RT " +
+            "del proyecto %s";
+    public static final String EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_BODY = "Has sido asignado como RT del " +
+            "proyecto con código %s y nombre '%s'.<br/><br/>";
+
+    public static final String EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_SUBJECT = "Has sido asignado como RC " +
+            "del proyecto %s";
+    public static final String EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_BODY = "Has sido asignado como RC del " +
+            "proyecto con código %s y nombre '%s'.<br/><br/>";
 
     /////////////////////////////////////Módulo de Proyectos - Equipo de trabajo////////////////////////////////////////
     public static final String EMPLOYEE_ASSIGNED_AS_WORKTEAM_OF_PROJECT_SUBJECT = "Has sido asignado como miembro del " +

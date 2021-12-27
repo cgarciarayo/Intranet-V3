@@ -36,6 +36,7 @@ import javax.validation.constraints.NotNull;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.definitions.MailConstants.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 import java.sql.Date;
@@ -228,6 +229,12 @@ public class ProyectoServiceImpl implements ProyectoService {
             proyectosDTO.setPedidos(new ArrayList<>());
             proyectosDTO.setOfertas(new ArrayList<>());
             proyectosDTO.setEquiposTrabajo(new ArrayList<>());
+
+            //Enviar correo a los responsables
+            this.sendNotificationAssignedAsRT(proyectosDTO.getProyecto().getResponsableTecnico(),
+                    proyectoCreado.getIdProyecto());
+            this.sendNotificationAssignedAsRC(proyectosDTO.getProyecto().getResponsableComercial(),
+                    proyectoCreado.getIdProyecto());
             return proyectosDTO;
         }
          catch (Exception e) {
@@ -261,6 +268,10 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
            //Validar responsables y validadores
+
+           Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
+           Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
+
            this.validateResponsableComercial(proyectosDTO.getProyecto());
            if (proyectosDTO.getValidadores()!=null){
                this.validateResponsableTecnico(proyectosDTO.getProyecto());
@@ -286,7 +297,18 @@ public class ProyectoServiceImpl implements ProyectoService {
            //Equipos de trabajo
            equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
 
-            // Gestionar Documentación
+           //Gestionar Documentación
+
+
+           //Enviar correos a los responsables si corresponde
+           if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())){
+               this.sendNotificationAssignedAsRT(empleadosRepository.findByIdCiaEmpleado(
+                       proyectosDTO.getProyecto().getIdCiaRT()), idProyecto);
+           }
+            if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())){
+                this.sendNotificationAssignedAsRC(empleadosRepository.findByIdCiaEmpleado(
+                        proyectosDTO.getProyecto().getIdCiaRC()), idProyecto);
+            }
 
            return proyectosDTO;
         } catch (Exception e) {
@@ -523,6 +545,62 @@ public class ProyectoServiceImpl implements ProyectoService {
     public List<PrProyectos> getHijos(Integer idProyecto){
         log.info("[{}] se están obteniendo los proyectos hijos del proyecto ()",SecurityUtils.getCurrentUserLogin(), idProyecto);
         return proyectoRepository.getProyectosHijosCompletos(idProyecto);
+    }
+
+    /**
+     * Método para enviar un correo a un empleado para avisarle de que ha sido asignado como RT de un proyecto
+     * @param empleado el empleado en cuestión
+     * @param idProyecto el id del proyecto al que ha sido asignado
+     * @throws IntranetException si falla el envío del correo
+     */
+    private void sendNotificationAssignedAsRT(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto)
+            throws IntranetException{
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        String subject = String.format(EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_SUBJECT, idProyecto);
+        String body = String.format(EMPLOYEE_ASSIGNED_AS_RT_OF_PROJECT_BODY, idProyecto,
+                proyecto.getNombre());
+        try {
+            log.info("[{}] - Sending notification email, employee {} assigned as RT for project {}",userLogged,
+                    empleado.getIdCiaEmpleado(),idProyecto);
+            mailSender.send(empleado.getEmail(), "",
+                    subject, body);
+
+        } catch (MessagingException messagingException) {
+            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+                    messagingException.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+        }
+    }
+
+    /**
+     * Método para enviar un correo a un empleado para avisarle de que ha sido asignado como RC de un proyecto
+     * @param empleado el empleado en cuestión
+     * @param idProyecto el id del proyecto al que ha sido asignado
+     * @throws IntranetException si falla el envío del correo
+     */
+    private void sendNotificationAssignedAsRC(@NotNull EmEmpleados empleado, @NotNull Integer idProyecto)
+            throws IntranetException{
+        PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        String subject = String.format(EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_SUBJECT, idProyecto);
+        String body = String.format(EMPLOYEE_ASSIGNED_AS_RC_OF_PROJECT_BODY, idProyecto,
+                proyecto.getNombre());
+        try {
+            log.info("[{}] - Sending notification email, employee {} assigned as RC for project {}",userLogged,
+                    empleado.getIdCiaEmpleado(),idProyecto);
+            mailSender.send(empleado.getEmail(), "",
+                    subject, body);
+
+        } catch (MessagingException messagingException) {
+            log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
+            log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
+                    messagingException.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
+            throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+        }
     }
 
 }
