@@ -89,49 +89,49 @@ const routes = [
         path: '/intranet/ia/consulta/empleado',
         name: 'consultaEmpleado',
         component: ConsultaEmpleado,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaEmpleado') }
       },
       {
         path: '/intranet/ia/consulta/manager',
         name: 'consultaManager',
         component: ConsultaManager,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaManager') }
       },
       {
         path: '/intranet/ia/consulta/responsable_comercial',
         name: 'consultaRC',
         component: ConsultaRC,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaRC') }
       },
       {
         path: '/intranet/ia/consulta/responsable_tecnico',
         name: 'consultaPL',
         component: ConsultaPL,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaPL') }
       },
       {
         path: '/intranet/ia/consulta/validador',
         name: 'consultaValidador',
         component: ConsultaValidador,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaValidador') }
       },
       {
         path: '/intranet/ia/consulta/director',
         name: 'consultaDirector',
         component: ConsultaDirector,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaDirector') }
       },
       {
         path: '/intranet/ia/consulta/administracion',
         name: 'consultaAdmin',
         component: ConsultaAdmin,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaAdmin') }
       },
       {
         path: '/intranet/ia/validacion',
         name: 'validacion',
         component: Validacion,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tValidacion') }
       },
       // {
       //   path: '/intranet/ia/validacionManager',
@@ -143,25 +143,25 @@ const routes = [
         path: '/intranet/ia/administracion',
         name: 'administracion',
         component: Administracion,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tAdministracion') }
       },
       {
         path: '/intranet/ia/largoPlazo',
         name: 'largoPlazo',
         component: LargoPlazo,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tLargoPlazo') }
       },
       {
         path: '/intranet/ia/consultaEstado',
         name: 'consultaEstado',
         component: ConsultaEstado,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaEstado') }
       },
       {
         path: '/intranet/ia/consultaEstadoValidacion',
         name: 'consultaEstadoValidacion',
         component: ConsultaEstadoValidacion,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tConsultaEstadoValidacion') }
       },
       {
         path: '/intranet/ia/informeProductividad',
