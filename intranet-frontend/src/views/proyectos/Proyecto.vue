@@ -1149,7 +1149,6 @@ export default {
           this.selectProyectoPadre = proyectoPadre :
           this.selectProyectoPadre = null
       this.nombreProyectoPadreCompuesto = this.selectProyectoPadre[0].idProyecto + ' - ' + this.selectProyectoPadre[0].nombre
-      debugger
       this.proyectoDTO.proyecto.idProyectoPadre = this.selectProyectoPadre[0].idProyecto
       this.dialogProyectoSelector = false
     },
@@ -1277,12 +1276,15 @@ export default {
       console.log(this.offersStatus)
     },
     getSonsProjects(){
-      //console.log(this.$route.params.id)
+      console.log(this.$route.params.id)
+      if(this.$route.params.id==undefined){
+        this.sonProject = []
+        return
+      }
       proyectoService.getSonProjects(this.$route.params.id)
         .then((response) => {
           //console.log(response.data)
           this.sonProject =  response.data
-          console.log(this.sonProject)
         })
         .catch((error) => {
           gestionarErrores(error, 'error',this.$t('tErrorAlert'),
@@ -1557,7 +1559,6 @@ export default {
     },
     save() {
       if(this.$route.params.id !== undefined){
-        debugger
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               this.$router.push('/intranet/gestionProyectos/proyectos')
