@@ -172,26 +172,23 @@
                 cols="6"
                 md="2">
               <v-text-field
-                  :value="executionUnitSelectedIds"
+                  :value="unidadesEjecucionSelectedIds"
+                  :label="$t('tSelectExecutionUnit')"
                   type="text" clearable
                   append-icon="mdi-magnify"
-                  :label="$t('tSelectExecutionUnit')"
-                  :disabled="executionUnitDisabled"
-                  @click="dialogExecutionUnitSelector = true"
-                  @click:clear="executionUnitSelected=[]; executionUnitSelectedIds=[]; executionUnitDisabled=false"
+                  @click="dialogEUSelector = true"
+                  @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
               >
               </v-text-field>
-              <unidades-ejecucion-selector
-                  :dialogUnidadesEjecucionSelector.sync="dialogExecutionUnitSelector"
-                  :unidadesSelected.sync="executionUnitSelected"
-                  :unidadesEjecucionList.sync="executionUnitList"
-                  :page-title="this.$t('tSelectExecutionUnit')"
+              <UnidadesEjecucionSelector
+                  :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
+                  :unidadesSelected.sync="unidadesEjecucionSelected"
+                  :unidades-ejecucion-list.sync="unidadesEjecucionList"
                   :singleSelection="false"
-                  :disabled="!selectedIds"
-                  @cancel="dialogExecutionUnitSelector = false;"
-                  @save="dialogExecutionUnitSelector = false;"
+                  @cancel="dialogEUSelector=false"
+                  @save="dialogEUSelector=false"
               >
-              </unidades-ejecucion-selector>
+              </UnidadesEjecucionSelector>
             </v-col>
           </v-row>
           <!-- Botones de buscar y exportar-->
@@ -236,6 +233,7 @@
 </template>
 <script>
 import empleadoSelector from "@/components/EmpleadoSelector";
+import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
@@ -245,6 +243,7 @@ export default {
 
   components: {
     empleadoSelector,
+    UnidadesEjecucionSelector,
     LoadSpinner,
   },
   data() {
@@ -278,11 +277,10 @@ export default {
       rTDisabled: false,
 
       // Variables para el selector de Unidad de Ejecución
-      dialogExecutionUnitSelector: false,
-      executionUnitSelected: [],
-      executionUnitSelectedIds: [],
-      executionUnitList: [],
-      executionUnitDisabled: false,
+      dialogEUSelector: false,
+      unidadesEjecucionSelected: [],
+      unidadesEjecucionSelectedIds:[],
+      unidadesEjecucionList: [],
 
       // String para filtro de búsqueda
       search: '',
