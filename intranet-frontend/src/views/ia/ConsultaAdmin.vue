@@ -293,9 +293,6 @@ export default {
         val: validations
       },
 
-      // Valor seleccionado del combobox de estado
-      selectEstado: "",
-
       // Propiedades para el pie de tabla
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),

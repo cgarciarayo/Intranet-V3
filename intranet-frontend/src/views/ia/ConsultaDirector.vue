@@ -84,7 +84,7 @@
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
+                  <v-btn text color="primary" @click="$refs.menuFechaFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -100,8 +100,8 @@
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
-                  @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
+                  @click="dialogEmpleadoSelector = true;"
+                  @click:clear="selectedEmpleados=[]; selectedIds=[]"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -110,7 +110,7 @@
                   :empleadoSelected.sync="selectedEmpleados"
                   :singleSelection="false"
                   @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
+                  @save="dialogEmpleadoSelector = false;"
                   class="elevation-2"
               >
               </empleado-selector>
@@ -185,7 +185,6 @@
                   :unidadesEjecucionList.sync="executionUnitList"
                   :page-title="this.$t('tSelectExecutionUnit')"
                   :singleSelection="false"
-                  :disabled="!selectedIds"
                   @cancel="dialogExecutionUnitSelector = false;"
                   @save="dialogExecutionUnitSelector = false;"
               >
@@ -238,10 +237,9 @@ import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 export default {
-  name: "ConsultaAdmin",
+  name: "ConsultaDirector",
 
   components: {
     empleadoSelector,
@@ -297,9 +295,6 @@ export default {
         val: validations
       },
 
-      // Valor seleccionado del combobox de estado
-      selectEstado: "",
-
       // Propiedades para el pie de tabla
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -314,59 +309,6 @@ export default {
       message: null,
       progressColor: 'blue',
     }
-  },
-  methods: {
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-      this.manDisabled = empleados.length !== 0;
-    },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param managers los empleados seleccionados
-     */
-    saveManagerSelector(managers){
-      this.managerSelectedIds = []
-      this.managerSelected = managers
-      for(let mng of managers) {
-        this.managerSelectedIds.push(mng.idCiaEmpleado)
-      }
-      this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
-    },
-
-    getResponsablesTecnicos() {
-      this.managerList = []
-      empleadosService.getAllManagers(true)
-          .then((response) => {
-            this.managerList = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-    },
-
-    openDialogManager(){
-      this.getResponsablesTecnicos()
-      this.dialogManagerSelector=true
-    },
-
   },
   computed: {
     pageTitle() {
