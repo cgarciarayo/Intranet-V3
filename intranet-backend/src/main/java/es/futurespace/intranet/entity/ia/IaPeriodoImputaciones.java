@@ -46,7 +46,7 @@ public class IaPeriodoImputaciones {
     private Integer idCiaValidador;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaUsuarioAlta", referencedColumnName = "idCiaUsuarioAlta", insertable = false, updatable = false)
+    @JoinColumn(name = "idCiaUsuarioAlta", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados usuarioAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
