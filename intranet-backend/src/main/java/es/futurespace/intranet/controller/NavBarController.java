@@ -60,7 +60,7 @@ public class NavBarController {
     private final SubMenu consultaRC = new SubMenu("consultaRC", "Responsable Comercial", false, "consultas.consultaResponsableCmIA");
     private final SubMenu consultaPL = new SubMenu("consultaPL", "Responsable Técnico", false, "consultas.consultaIA");
     private final SubMenu consultaValidador = new SubMenu("consultaValidador", "Validador", false, "consultas.consultaValidadorIA");
-    private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "EmEmpleados", false, "consultas.consultaEmpleadoIA");
+    private final SubMenu consultaEmpleado = new SubMenu("consultaEmpleado", "Empleados", false, "consultas.consultaEmpleadoIA");
 
     /*Validacion*/
     private final SubMenu validacion = new SubMenu("validacion", "Validación", false, "proyectoImputado");
