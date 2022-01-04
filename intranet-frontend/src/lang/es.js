@@ -342,6 +342,7 @@ const messages = {
     tHolidaysReject: 'Rechazo de Vacaciones',
     tHolidaysValidationManager: 'Validación de Vacaciones por el Manager',
     tHolidaysValidationRRHH: 'Validación de Vacaciones RRHH',
+    tChangeAddressRequest: 'Solicitud de Cambio de Domicilio',
     tInfoAlert: 'Info',
     tIntranet: 'Future Space',
     tListRequests: 'Listado solicitudes',
