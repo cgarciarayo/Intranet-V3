@@ -24,3 +24,42 @@ function getProductivityReports (consult){
     }
   })
 }
+
+function getActivityAllocationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, idProyecto, unidadesEjecucion){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/consultas/manager',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idProyecto: idProyecto,
+            unidadesEjecucion: unidadesEjecucion.toString(),
+        },
+
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function exportActivityAllocationConsultaManager(idEmpleadosList, fechaInicio, fechaFin, idProyecto, unidadesEjecucion){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/consultas/manager/exportarInforme',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idProyecto: idProyecto,
+            unidadesEjecucion: unidadesEjecucion.toString(),
+        },
+
+        responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}

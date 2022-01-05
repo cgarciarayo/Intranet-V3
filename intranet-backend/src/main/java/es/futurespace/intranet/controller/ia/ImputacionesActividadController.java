@@ -25,6 +25,7 @@ public class ImputacionesActividadController {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
+    private static final String ENTITY_NAME_IMPUTACIONES = "EM_IMPUTACIONES_HORAS";
 
     @Autowired
     private ImputacionesActividadService imputacionesActividadService;
@@ -66,5 +67,18 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
+    /**
+     * GET  /vacaciones/consulta/consultaVacacionesManager
+     * Devuelve las solicitudes de los empleados para que sean consultadas por un manager
+     * @param idEmpleadosList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado valor del estado a consultar de la consulta
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
 
 }

@@ -100,7 +100,7 @@
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
-                  @click="dialogEmpleadoSelector = true;"
+                  @click="dialogEmpleadoSelector = true"
                   @click:clear="selectedEmpleados=[]; selectedIds=[]"
               >
               </v-text-field>
@@ -109,8 +109,8 @@
                   :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
                   :empleadoSelected.sync="selectedEmpleados"
                   :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="dialogEmpleadoSelector = false;"
+                  @cancel="dialogEmpleadoSelector = false"
+                  @save="saveEmpleadoSelector"
                   class="elevation-2"
               >
               </empleado-selector>
@@ -133,8 +133,8 @@
                   :dialog-proyecto-selector.sync="dialogProyectoSelector"
                   :proyecto-selected.sync="selectedProyecto"
                   :page-title="this.$t('tSelectProject')"
-                  @cancel="dialogProyectoSelector = false;"
-                  @save="dialogProyectoSelector = false;"
+                  @cancel="dialogProyectoSelector = false"
+                  @save="saveProyectoSelector"
                   class="elevation-2"
               >
               </proyecto-selector>
@@ -159,8 +159,8 @@
                   :unidadesEjecucionList.sync="executionUnitList"
                   :page-title="this.$t('tSelectExecutionUnit')"
                   :singleSelection="false"
-                  @cancel="dialogExecutionUnitSelector = false;"
-                  @save="dialogExecutionUnitSelector = false;"
+                  @cancel="dialogExecutionUnitSelector = false"
+                  @save="saveExecutionUnitSelector"
               >
               </unidades-ejecucion-selector>
             </v-col>
@@ -190,6 +190,32 @@
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
         </v-card-title>
+        <!-- TODO Bloque a repetir por proyecto. Poner título en cada bloque identificando el proyecto y cliente -->
+        <v-card-subtitle v-if="employeesSelected">
+          <!-- Leyendas de tipos de estado de imputaciones -->
+          <v-row>
+            <v-col class="text-center">
+              {{  $t('lDifferentCalculatedHours') }}
+              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  $t('lModificada') }}
+              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  $t('lCompletada') }}
+              <span style="background-color:#2874A6; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lRejected') }}
+              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lValidated') }}
+              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
+            </v-col>
+          </v-row>
+        </v-card-subtitle>
         <v-text-field
             v-model="search"
             v-if="employeesSelected"
@@ -201,6 +227,36 @@
             single-line
             hide-details
         ></v-text-field>
+        <v-data-table
+            v-if="employeesSelected"
+            :headers=headersFinal
+            :items=listaFinal
+            :search="search"
+            sort-by=key
+        >
+          <template v-slot:body="{ items }">
+            <tr v-for="item in items" :key="item.idCiaEmpleado">
+              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
+                <div v-if="header.value==='idCiaEmpleado'">
+                  {{ item.idCiaEmpleado }}
+                </div>
+                <div v-else-if="header.value==='nombreCompleto'">
+                  {{ item.nombreCompleto }}
+                </div>
+                <div v-else-if="header.value==='total'">
+                  {{ item.total }}
+                </div>
+                <div v-else-if="header.value==='manager'">
+                  {{ item.manager }}
+                </div>
+                <div v-else :class="item[header.value].color">
+                  {{ item[header.value].value }}
+                </div>
+              </td>
+            </tr>
+          </template>
+        </v-data-table>
+        <!-- TODO Fin del bloque a repetir por proyecto -->
       </v-card>
     </v-form>
   </div>
@@ -276,6 +332,75 @@ export default {
       message: null,
       progressColor: 'blue',
     }
+  },
+  methods: {
+    /**
+     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
+     * Mete la lista en una variable y sus ids en otra
+     * @param empleados los empleados seleccionados
+     */
+    saveEmpleadoSelector(empleados){
+      this.selectedIds = []
+      this.selectedEmpleados = empleados
+      for(let emp of empleados) {
+        this.selectedIds.push(emp.idCiaEmpleado)
+      }
+      this.dialogEmpleadoSelector = false
+    },
+
+    searchVacations(){
+      if(this.$refs.form.validate()) {
+        this.dialogLoadSpinner = true
+        this.message = 'Realizando busqueda'
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        vacacionesService.getVacationRequestQueryManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+            .then((response) => {
+              this.empleadosVacaciones = [];
+              this.empleadosVacaciones = response.data
+              this.dialogLoadSpinner = false
+              if(this.empleadosVacaciones.length === 0){
+                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+              } else {
+                this.employeesSelected = true
+              }
+            })
+
+      }
+    },
+
+    confirmExport(){
+      if(this.selectedIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta()
+          }
+        })
+      }else{
+        this.exportConsulta()
+      }
+    },
+    exportConsulta(){
+      if(this.$refs.form.validate()) {
+        this.dialogLoadSpinner = true
+        this.message = 'Procesando excel'
+        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        vacacionesService.exportConsultaManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+            .then((response) => {
+              this.dialogLoadSpinner = false
+              const url = window.URL.createObjectURL(new Blob([response.data]));
+              const link = document.createElement('a');
+              link.href = url;
+              link.setAttribute('download', 'VacacionesConsultaManager.xlsx');
+              document.body.appendChild(link);
+              link.click();
+            }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+        })
+      }
+    },
   },
   computed: {
     pageTitle() {
