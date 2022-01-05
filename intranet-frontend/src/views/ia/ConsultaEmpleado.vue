@@ -95,7 +95,8 @@
                 md="3">
               <v-text-field
                   :value="projectSelectedIds"
-                  type="text" clearable
+                  type="text" 
+                  clearable
                   append-icon="mdi-magnify"
                   :label="$t('tSelectProject')"
                   :disabled="projectDisabled"
@@ -108,7 +109,7 @@
                   :proyecto-selected.sync="selectedProyecto"
                   :page-title="this.$t('tSelectProject')"
                   @cancel="dialogProyectoSelector = false;"
-                  @save="dialogProyectoSelector = false;"
+                  @save="saveProyectoSelector"
                   class="elevation-2"
               >
               </proyecto-selector>
@@ -180,7 +181,7 @@
   </div>
 </template>
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
+
 import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner"
@@ -204,11 +205,6 @@ export default {
       modalInit: false,
       modalFin: false,
 
-      // Variables para el selector de empleados
-      dialogEmpleadoSelector: false,
-      selectedEmpleados: [],
-      selectedIds: [],
-      empDisabled: false,
 
       // Variables para el selector de proyecto`
       dialogProyectoSelector: false,
@@ -248,6 +244,17 @@ export default {
       dialogLoadSpinner: false,
       message: null,
       progressColor: 'blue',
+    }
+  },
+  methods: {
+    
+    saveProyectoSelector(proyectos){
+      this.dialogProyectoSelector= false
+      this.proyectosPadreSelectedFilter = []
+
+      for(let proyecto of proyectos){
+        this.projectSelectedIds.push(proyecto.idProyecto)
+      }
     }
   },
   computed: {
