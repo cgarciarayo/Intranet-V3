@@ -14,10 +14,9 @@ import ConsultaManager from "@/views/ia/ConsultaManager";
 import ConsultaPL from "@/views/ia/ConsultaPL";
 import ConsultaRC from "@/views/ia/ConsultaRC";
 import ConsultaValidador from "@/views/ia/ConsultaValidador";
-// import ImputacionActividadSemanal from "@/views/ia/ImputacionActividadSemanal";
+import ImputacionActividadSemanal from "@/views/ia/ImputacionesActividadSemanales";
 import InformesProductividad from "@/views/ia/InformesProductividad";
 import LargoPlazo from "@/views/ia/LargoPlazo";
-import SemanalIA from "@/views/ia/SemanalIA";
 import Validacion from "@/views/ia/Validacion";
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
@@ -82,7 +81,7 @@ const routes = [
       {
         path: '/intranet/ia/semanal',
         name: 'semanalIA',
-        component: SemanalIA,
+        component: ImputacionActividadSemanal,
         meta: { requiresAuth: true, title: i18n.t('tWeeklyActivityReport') }
       },
       {

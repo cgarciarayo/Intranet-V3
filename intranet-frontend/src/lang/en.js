@@ -217,11 +217,14 @@ const messages = {
     lRoleFilter4: 'All',
     lRoleFilterByEU: 'Filter by Execution Unit',
     lRowsPerPage: 'Rows per page',
+    lSaveChanges: 'Do you wish to save changes?',
     lSaveChangesBeforeModifyTypeOfDay: 'Save or cancel selected days before change the type of day',
+    lSaveIA: 'The modification has been successfully sent',
     lSaveWorkdayBeforeUpdatingCalendar: 'Set workday hours before update calendar',
     lSaveCalendarItem: 'Do you want to save the day type "% 1" of the selected dates?',
     lAlertSaveCalendarItem:'Do you want to save the day type "% 1" of the selected dates? If there are any requests for vacations on this day they will be canceled',
     lSector: 'Sector',
+    lSendIA: 'Once the imputation has been sent, you will not be able to modify it',
     lSee: 'Ver',
     lSeeActive: 'See Active',
     lSeeActives2: "See Actives",
@@ -406,6 +409,8 @@ const messages = {
     tResponsible:"RESPONSIBLES",
     tReview: "Review",
     tTimeRegistration: 'Time Registration',
+    tSaveChanges: 'Save changes',
+    tSaveIA: 'AI saved',
     tSaveItem: 'Save the record',
     tSelectClient:'Select Client',
     tSelectProject: 'Select Project',
@@ -414,6 +419,7 @@ const messages = {
     tSelectManagers:'Select Managers',
     tSelectRC: 'Select comercial manager',
     tSelectRT: 'Select technical manager',
+    tSendIA: 'Are you sure you want to submit the changes?',
     tSolicitudCambioCuentaBancaria: '',
     tTweets: 'Tweets',
     tVacations: 'Vacations',
@@ -456,14 +462,18 @@ const messages = {
     bDelete: 'Delete',
     bEdit: 'Edit',
     bLogin: 'Login',
+    bNo: 'No',
     bPause: 'Pause',
+    bPreviousWeek: 'Go to previous week',
     bSave: 'Save',
+    bSend: 'Send',
     bSearch: 'Search',
     bExport: 'Export',
     bRequest: 'Request',
     bConnect: 'Connect',
     bDisconnect: 'Disconnect',
     bReject: 'Reject',
+    bYes: 'Yes',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
@@ -471,6 +481,12 @@ const messages = {
     e1004: 'Null name',
     e1006: 'Maximum length exceeded',
     e1012: 'Error sending a notification email',
+
+    // ====== Módulo IAs (1100 - 1199) ======
+    // Errores back de vacaciones
+    e1001: 'Error selecting project',
+    e1002: 'You are not among the members of the work team',
+    e1103: 'The guarantee or end date of the selected project has been exceeded',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones

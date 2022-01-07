@@ -69,6 +69,7 @@ const messages = {
     lDeleteCalendarItem: '¿Desea eliminar el tipo de dia "%1" de las fechas seleccionadas?',
     lDeleteDocument: '¿Desea eliminar este documento?',
     lDeactivateItem: '¿Desea dar de baja el registro?',
+    lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
@@ -231,11 +232,14 @@ const messages = {
     lRoleFilter5: 'Responsable Técnico o Comercial',
     lRoleFilterByEU: 'Filtrar por Unidad de Ejecución',
     lRowsPerPage: 'Filas por página',
+    lSaveChanges: '¿Desea guardar los cambios?',
     lSaveChangesBeforeModifyTypeOfDay: 'Guarde o cancele el calendario antes de cambiar el tipo de dia',
+    lSaveIA: 'La modificación ha sido enviada correctamente.',
     lSaveWorkdayBeforeUpdatingCalendar: 'Establezca horas de jornada antes de guardar dias en el calendario',
     lSaveCalendarItem: '¿Desea guardar el tipo de dia "%1" de las fechas seleccionadas?',
     lAlertSaveCalendarItem:'¿Desea guardar el tipo de dia "%1" de las fechas seleccionadas? Si hay alguna solicitud de vacaciones en este día se cancelarán',
     lSector: 'Sector',
+    lSendIA: 'Una vez enviada la imputación no podrás modificarla',
     lSee: 'Ver',
     lSeeActive: 'Ver Activas',
     lSeeActives2: "Ver Activos",
@@ -316,6 +320,7 @@ const messages = {
     tCuenca: 'Cuenca',
     tDaysConsumed: 'Días consumidos',
     tDeactivateItem:'Dar de baja el registro',
+    tDeleteImputation: 'Confirmar eliminación de una imputación',
     tDeleteItem: 'Eliminar el registro',
     tDocuments: 'Documentos',
     tEditActivity: 'Editar Actividad',
@@ -424,6 +429,8 @@ const messages = {
     tResponsible:"RESPONSABLES",
     tReview: "Revisar",
     tTimeRegistration: 'Registro Horario',
+    tSaveChanges: 'Guardar cambios',
+    tSaveIA: 'IA enviada',
     tSaveItem: 'Guardar el registro',
     tSelectClient:'Seleccionar Cliente',
     tSelectProject: 'Seleccionar Proyecto',
@@ -433,6 +440,7 @@ const messages = {
     tSelectRC: 'Seleccionar responsable comercial',
     tSelectRT: 'Seleccionar responsable técnico',
     tSelectExecutionUnit: 'Seleccionar unidad de ejecución',
+    tSendIA: '¿Estás seguro de que quieres enviar los cambios?',
     tSolicitudCambioCuentaBancaria: 'Solicitud Cambio Cuenta Bancaria',
     tTweets: 'Tweets',
     tVacations: 'Vacaciones',
@@ -481,12 +489,16 @@ const messages = {
     bEdit: 'Editar',
     bExport: 'Exportar',
     bLogin: 'Login',
+    bNo: 'No',
     bPause: 'Pausa',
+    bPreviousWeek: 'Ir a semana anterior',
     bReject: 'Rechazar',
     bRequest: 'Solicitar',
     bSave: 'Guardar',
+    bSend: 'Enviar',
     bSearch: 'Buscar',
     bValidate: 'Validar',
+    bYes: 'Sí',
     // ====== ERRORES BACK - ESPECÍFICOS POR MÓDULO ======
 
     //Errores generales (1000 - 1099)
@@ -494,6 +506,12 @@ const messages = {
     e1004: 'Nombre nulo',
     e1006: 'Longitud máxima superada',
     e1012: 'Error enviando un email de notificación',
+
+    // ====== Módulo IAs (1100 - 1199) ======
+    // Errores back de vacaciones
+    e1101: 'Error al seleccionar proyecto',
+    e1102: 'No se encuentra entre los miembros del equipo de trabajo',
+    e1103: 'Se ha sobrepasado la fecha de garantía o fin del proyecto seleccionado',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones
