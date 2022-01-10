@@ -135,7 +135,7 @@
                           :rules="[rules.validations.required]"
                           :label="$t('lCountry')"
                           append-icon="mdi-map-marker-outline"
-                          @change="editedDomicilio.idPais !== 79 ? editedDomicilio.idprovincia = null: editedDomicilio.idprovincia"
+                          @change="editedDomicilio.idPais !== 79 ? editedDomicilio.idProvincia = 1: editedDomicilio.idProvincia"
                       ></v-autocomplete>
                     </v-col>
                     <!-- Provincia -->
@@ -360,6 +360,7 @@ export default {
         if(this.editedDomicilio.idCiaEmpleado === null){
           this.editedDomicilio.idCiaEmpleado = this.idCiaEmpleado
           this.editedDomicilio.idCiaUsuarioAlta = this.idCiaEmpleado
+          this.editedDomicilio.fechaAlta = new Date()
           solicitudCambioDomicilio.createDomicilio(this.editedDomicilio)
               .then(() => {
                 this.getDomicilios()
