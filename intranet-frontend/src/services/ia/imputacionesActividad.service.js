@@ -1,7 +1,8 @@
 import {AXIOS} from '@/plugins/axios'
 
 export const imputacionesActividadService = {
-  getProductivityReports
+  getProductivityReports,
+  getEmployeeIas
 }
 
 
@@ -62,4 +63,20 @@ function exportActivityAllocationConsultaManager(idEmpleadosList, fechaInicio, f
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+//método para devolver las IAs de un empleado
+function getEmployeeIas(consult){
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/informes-empleado',
+    params: {
+      idCiaEmpleado: consult.idCiaEmpleado,
+      fechaInicio: consult.fechaInicio,
+      fechaFin: consult.fechaFin,
+      idsProyectos: consult.idsProyectos,
+      idsUnidadesEjecucion: consult.idsUnidadesEjecucion
+    },
+    'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+  })
 }

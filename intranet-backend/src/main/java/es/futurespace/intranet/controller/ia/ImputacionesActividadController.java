@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.ia;
 
+import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -80,5 +81,35 @@ public class ImputacionesActividadController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+
+    /** Consulta IAs empleado **/
+    @GetMapping(value = "/ia/informes-empleado",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<Object>> getIaEmployee(@RequestParam Integer idCiaEmpleado,
+                                                @RequestParam Date fechaInicio,
+                                                @RequestParam Date fechaFin,
+                                                @RequestParam (required=false)
+                                                        List<Integer> idsProyectos,
+                                                @RequestParam (required=false)
+                                                        List<Integer> idsUnidadesEjecucion) throws IntranetException{
+
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+          List<Object> ias = imputacionesActividadService.getIaEmployee(idCiaEmpleado,fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion);
+           return new ResponseEntity<>(ias,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
 
 }

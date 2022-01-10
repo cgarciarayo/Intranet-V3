@@ -1,5 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
+import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+
 import java.sql.Date;
 import java.util.List;
 
@@ -11,4 +13,8 @@ public interface ImputacionesActividadService {
                                                              List<Integer> idsUnidadesEjecucion,
                                                              boolean conActividad,
                                                              List<Integer> idsTiposActividad);
+
+    List<Object> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio,
+                                                Date fechaFin, List<Integer> idsProyectos,
+                                                List<Integer> idsUnidadesEjecucion);
 }

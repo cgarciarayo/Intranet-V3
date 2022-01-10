@@ -121,6 +121,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return informes;
     }
 
+
     private void createAndAddInformToList(InformesProductividadDTO informe, List<Object> informes,
                                           List<ImputacionesMesDTO> imputacionesMesEmpleado) {
         try{
@@ -587,5 +588,44 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             throw e;
         }
     }
+    /** Método que devolvera una consulta u otra dependiendo de los parámetros que se le provean **/
+    @Override
+    public List<Object> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin,
+                                                       List<Integer> idsProyectos, List<Integer> idsUnidadesEjecucion) {
 
+
+        if(idsUnidadesEjecucion == null && idsProyectos == null){
+            try{
+                List<Object> ias = imputacionesActividadRepository.getIaEmployeeRange(idCiaEmpleado, fechaInicio, fechaFin);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+        } else if(idsUnidadesEjecucion == null){
+            try{
+                List<Object> ias = imputacionesActividadRepository.getIaEmployeeDateAndProject(idCiaEmpleado,idsProyectos,fechaInicio,fechaFin);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+
+        }else if(idsProyectos == null){
+            try{
+                List<Object> ias = imputacionesActividadRepository.getEmployeeDateAndUnit(idCiaEmpleado,fechaInicio,fechaFin, idsUnidadesEjecucion);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+
+        }else{
+            try{
+                List<Object> ias = imputacionesActividadRepository.getEmployeeDateUnitAndProject(idCiaEmpleado, fechaInicio, fechaFin, idsUnidadesEjecucion, idsProyectos);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+        }
+
+
+    }
 }
