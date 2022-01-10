@@ -20,7 +20,7 @@ import ValidacionVacacionesManager from '@/views/vacaciones/ValidacionVacaciones
 import Empleados from '@/views/mantenimiento/Empleados'
 import EstadosProyecto from '@/views/mantenimiento/EstadosProyecto';
 import SolicitudCambioCuentaBancaria from '@/views/solicitudes/SolicitudCambioCuentaBancaria.vue'
-import SolicitudCambioDomicilio from '@/views/solicitudes/SolicitudCambioDomicilio.vue'
+import SolicitudCambioDomicilio from "@/views/solicitudes/SolicitudCambioDomicilio";
 import EstadosOferta from "@/views/mantenimiento/EstadosOferta";
 import Compromisos from '@/views/mantenimiento/Compromisos'
 import TipoProyecto from "@/views/mantenimiento/TipoProyecto"
@@ -227,7 +227,7 @@ const routes = [
         path: '/intranet/solicitudes/modificacionDomicilio',
         name: 'modificacionDomicilio',
         component: SolicitudCambioDomicilio,
-        meta: { requiresAuth: true, title: i18n.t('tChangeAddressRequest') }
+        meta: { requiresAuth: true }
       },
       {
         path: '/intranet/gestionProyectos/proyectos',

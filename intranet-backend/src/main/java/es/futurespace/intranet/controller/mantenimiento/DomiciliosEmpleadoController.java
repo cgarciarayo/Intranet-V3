@@ -11,6 +11,7 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -64,8 +65,8 @@ public class DomiciliosEmpleadoController {
     }
 
     /** obtiene el domicilio habitual de un empleado **/
-    @GetMapping(value = "/domicilios/empleado/habitual/{idCiaEmpleado}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmDomiciliosEmpleado> getHabitual(@PathVariable Integer idCiaEmpleado) throws IntranetException {
+    @GetMapping(value = "/domicilios/empleado/habitual", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmDomiciliosEmpleado> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -87,8 +88,8 @@ public class DomiciliosEmpleadoController {
 
     }
     /** obtiene el domicilio provisional de un empleado **/
-    @GetMapping(value = "/domicilios/empleado/provisional/{idCiaEmpleado}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmDomiciliosEmpleado> getProvisional(@PathVariable Integer idCiaEmpleado) throws IntranetException {
+    @GetMapping(value = "/domicilios/empleado/provisional", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmDomiciliosEmpleado> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -111,8 +112,8 @@ public class DomiciliosEmpleadoController {
     }
 
     /** obtiene todos los domicilios de un empleado **/
-    @GetMapping(value = "/domicilios/empleado/{idCiaEmpleado}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmDomiciliosEmpleado>> getAllAdress(@PathVariable Integer idCiaEmpleado) throws IntranetException{
+    @GetMapping(value = "/domicilios/empleado", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmDomiciliosEmpleado>> getAllAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException{
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -163,7 +164,7 @@ public class DomiciliosEmpleadoController {
     }
 
     /** actualiza un domicilio **/
-    @PutMapping(value= "/domicilio/update",produces = MediaType.APPLICATION_JSON_VALUE )
+    @PutMapping(value= "/domicilios/update",produces = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody
     public ResponseEntity<EmDomiciliosEmpleado> updateAdress(@RequestBody EmDomiciliosEmpleado domicilio) throws IntranetException{
 
