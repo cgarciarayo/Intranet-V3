@@ -75,12 +75,33 @@
               ></v-checkbox>
 
           <v-spacer></v-spacer>
-            <v-btn
-                hide-details
-                color="primary"
-                @click="addItem()"
-            >{{ $t('bAdd') }}
-            </v-btn>
+
+
+          <v-btn
+              hide-details
+              color="primary"
+              @click="addItem()"
+          >{{ $t('bAdd') }}
+          </v-btn>
+
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                  class="px-3 ma-3"
+                  right
+                  :loading="loadingExcel"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+
+
+              >{{ $t('bExport') }}
+              </v-btn>
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+
         </v-card-title>
 
         <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
@@ -485,6 +506,7 @@ import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import proyectoSelector from "@/components/ProyectoSelector";
+import {mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 
 export default {
   name: 'gestionProyectos',
@@ -564,6 +586,8 @@ export default {
       estadosSelected:[],
       searchVariableByCode: '',
       searchVariableByName: '',
+      loadingExcel: false,
+
       headers: [
         {
           text: this.$t('lCode'),
@@ -727,6 +751,64 @@ export default {
               this.showLoading=false
             })
       }
+    },
+    confirmExport(){
+      if(this.unidadesEjecucionSelectedIds.toString().length == 0 && this.rtsSelectedIds.toString().length == 0 && this.rcsSelectedIds.toString().length == 0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportProjects()
+          }
+        })
+      }else{
+        this.exportProjects()
+      }
+    },
+    exportProjects(){
+
+        this.sorting()
+        let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+        optionsAux.page = optionsAux.page-1
+        if (!this.waitingForProjects){
+          this.waitingForProjects=true
+          let params = {
+            pagination:optionsAux,
+            activos: this.filterActive,
+            unidadesEjecucion: this.unidadesEjecucionSelectedIds.toString(),
+            searchByCode: this.searchVariableByCode,
+            searchByName: this.searchVariableByName,
+            proyectosPadreSelectedIds:this.proyectosPadreSelectedFilter,
+            filterStartDateDesde: this.filterStartDateDesde,
+            filterStartDateHasta: this.filterStartDateHasta,
+            filterEndDateDesde: this.filterEndDateDesde,
+            filterEndDateHasta: this.filterEndDateHasta,
+            estados: this.estadosSelected.toString(),
+            clientesSelectedIds: this.clientesSelectedFilter.toString(),
+            rtsSelectedIds: this.rtsSelectedIds.toString(),
+            rcsSelectedIds: this.rcsSelectedIds.toString(),
+            filterWarrantyDateDesde: this.filterWarrantyDateDesde,
+            filterWarrantyDateHasta: this.filterWarrantyDateHasta,
+            filterEquipoTrabajo: this.filterEquipoTrabajo,
+            filterOferta: this.filterOferta,
+            filterPedido: this.filterPedido,
+          }
+          gestionProyectosService.exportProjects(params)
+              .then((response) => {
+                this.loadingExcel = false
+                const url = window.URL.createObjectURL(new Blob([response.data]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', 'ConsultaProyectos.xls');
+                document.body.appendChild(link);
+                link.click();
+              })
+              .catch((error) => {
+                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.loadingExcel = false
+              })
+        }
+
     },
 
     getEstadosProyecto() {
