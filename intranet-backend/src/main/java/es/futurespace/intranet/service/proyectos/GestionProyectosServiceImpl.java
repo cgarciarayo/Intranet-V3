@@ -999,9 +999,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
-
-
-
     }
 
 

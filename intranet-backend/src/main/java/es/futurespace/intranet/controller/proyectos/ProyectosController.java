@@ -377,4 +377,5 @@ public class ProyectosController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
+
 }

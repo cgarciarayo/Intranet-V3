@@ -6,6 +6,7 @@
     <div class="ma-5">
       <v-card tile elevation="4">
         <v-card-title>
+
 <!--          Filtro por unidades de ejecución-->
               <v-text-field :value="unidadesEjecucionSelectedIds"
                             type="text" clearable
@@ -76,7 +77,7 @@
 
           <v-spacer></v-spacer>
 
-
+          <div style="padding-left: 30px">
           <v-btn
               hide-details
               color="primary"
@@ -86,6 +87,7 @@
 
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
+
               <v-btn
                   class="px-3 ma-3"
                   right
@@ -94,13 +96,13 @@
                   v-bind="attrs"
                   v-on="on"
                   color="primary"
-
-
               >{{ $t('bExport') }}
               </v-btn>
+
             </template>
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
+          </div>
 
         </v-card-title>
 
@@ -423,7 +425,7 @@
                 </v-switch>
               </td>
               <!-- Columna de acciones con un boton para buscar -->
-              <td :width="headers[11].width" style="text-align: center">
+              <td :width="headers[11].width" style="text-align: center; padding-right: 30px">
                 <v-btn
                     hide-details
                     color="primary"
@@ -506,7 +508,7 @@ import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import proyectoSelector from "@/components/ProyectoSelector";
-import {mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
+import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 
 export default {
   name: 'gestionProyectos',
@@ -709,7 +711,6 @@ export default {
     getProjects() {
       this.projectsItems = []
       this.showLoading = true
-      console.log(this.proyectosPadreSelectedFilter)
       this.sorting()
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page-1
@@ -753,7 +754,15 @@ export default {
       }
     },
     confirmExport(){
-      if(this.unidadesEjecucionSelectedIds.toString().length == 0 && this.rtsSelectedIds.toString().length == 0 && this.rcsSelectedIds.toString().length == 0){
+
+      if(this.unidadesEjecucionSelectedIds.toString().length == 0 &&
+          this.rtsSelectedIds.toString().length == 0 &&
+          this.rcsSelectedIds.toString().length == 0 &&
+          this.searchVariableByCode.toString().length == 0 &&
+          this.searchVariableByName.toString().length == 0 &&
+          this.proyectosPadreSelectedFilter.toString().length == 0 &&
+          this.estadosSelected.toString().length == 0 &&
+          this.clientesSelectedFilter.toString().length == 0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
@@ -761,7 +770,11 @@ export default {
           }
         })
       }else{
-        this.exportProjects()
+        if(this.projectsItems == 0){
+          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lDataError'))
+        }else{
+          this.exportProjects()
+        }
       }
     },
     exportProjects(){
@@ -794,13 +807,17 @@ export default {
           }
           gestionProyectosService.exportProjects(params)
               .then((response) => {
-                this.loadingExcel = false
-                const url = window.URL.createObjectURL(new Blob([response.data]));
-                const link = document.createElement('a');
-                link.href = url;
-                link.setAttribute('download', 'ConsultaProyectos.xls');
-                document.body.appendChild(link);
-                link.click();
+                try{
+                  this.loadingExcel = false
+                  this.waitingForProjects = false
+                  const url = window.URL.createObjectURL(new Blob([response.data]));
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.setAttribute('download', 'ConsultaProyectos.xlsx');
+                  document.body.appendChild(link);
+                  link.click();
+                }
+                catch (e){}
               })
               .catch((error) => {
                 gestionarErrores(error, 'error', this.$t('lErrorAlert'),
@@ -810,7 +827,6 @@ export default {
         }
 
     },
-
     getEstadosProyecto() {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {

@@ -4,7 +4,8 @@ export const gestionProyectosService = {
     retrieveProjects,
     getAllActiveProjects,
     getParentProjectsLimitedFromProjects,
-    exportProjects
+    exportProjects,
+
 }
 
 // executes the request to get all contacts
@@ -103,3 +104,5 @@ function exportProjects (params) {
         }
     })
 }
+
+

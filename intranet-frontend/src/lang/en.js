@@ -137,6 +137,7 @@ const messages = {
     lLeavingDate: 'Leaving Date',
     lLoading: 'Loading... Please wait',
     lLoginError: 'User or pass wrong, try again',
+    lDataError: 'No data to export',
     lManager: 'Manager',
     lManagers: 'Managers',
     lMarriage: 'Marriage',

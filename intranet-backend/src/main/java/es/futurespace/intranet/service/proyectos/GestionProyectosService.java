@@ -26,4 +26,5 @@ public interface GestionProyectosService {
     List<PrProyectos> getParentProjectsOfProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 
     ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto, HttpServletResponse response) throws IntranetException;
+
 }

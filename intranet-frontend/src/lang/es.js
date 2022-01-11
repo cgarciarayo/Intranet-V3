@@ -148,6 +148,7 @@ const messages = {
     lLeavingDate: 'Fecha de baja',
     lLoading: 'Cargando... Por favor, espere',
     lLoginError: 'Usuario o contraseña incorrectos, inténtelo de nuevo',
+    lDataError: 'No hay datos para exportar',
     lManager: 'Manager',
     lManagers: 'Managers',
     lMarriage: 'Matrimonio',
