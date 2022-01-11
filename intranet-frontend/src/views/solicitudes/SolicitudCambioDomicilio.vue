@@ -201,16 +201,12 @@ export default {
 
       editForm: false,
       tabs: null,
-      tab: null,
       tabItems: [
         this.$t('tCurrentAddress'),
         this.$t('tProvisionalAddress'),
       ],
       rules: {
         validations: validations,
-        length32ValidationMax: value => {
-          return (!value || (value) && (value.length <= 32)) || this.$t('lMaxLength32')
-        },
         length20ValidationMax: value => {
           return (!value || (value) && (value.length <= 20)) ||  this.$t('lMaxLength20')
         },
@@ -269,8 +265,6 @@ export default {
         fechaModi: null,
         idCiaUsuarioModi: null,
       },
-      isValid: true,
-      overlay: false
     }
   },
 
@@ -309,12 +303,10 @@ export default {
     },
 
     cancelForm() {
-      this.editForm = false
-      this.$refs.formDom.resetValidation()
       if(this.tabs === DOMICILIO_HABITUAL)
-        Object.assign(this.editedDomicilio,this.domHabitual)
+        this.showDomHabitual()
       else if(this.tabs === DOMICILIO_PROVISIONAL)
-        Object.assign(this.editedDomicilio,this.domProvisional)
+        this.showDomProvisional()
     },
 
     getDomicilios() {
@@ -322,9 +314,6 @@ export default {
         .then((response) => {
           if(response.data !== "") {
             this.domHabitual = response.data
-            this.domHabitual.fechaInicio = new Date(this.domHabitual.fechaInicio).toISOString().substring(0,10)
-            if(this.domHabitual.fechaFin !== null)
-              this.domHabitual.fechaFin = new Date(this.domHabitual.fechaFin).toISOString().substring(0,10)
           }
           if(this.tabs === DOMICILIO_HABITUAL){
             this.$refs.formDom.resetValidation()
@@ -340,9 +329,6 @@ export default {
         .then((response) => {
           if(response.data !== "") {
             this.domProvisional = response.data
-            this.domProvisional.fechaInicio = new Date(this.domProvisional.fechaInicio).toISOString().substring(0,10)
-            if(this.domProvisional.fechaFin !== null)
-              this.domProvisional.fechaFin = new Date(this.domProvisional.fechaFin).toISOString().substring(0,10)
           }
           if(this.tabs === DOMICILIO_PROVISIONAL){
             this.$refs.formDom.resetValidation()
