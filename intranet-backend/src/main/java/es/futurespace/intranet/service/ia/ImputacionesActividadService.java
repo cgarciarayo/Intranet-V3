@@ -14,7 +14,7 @@ public interface ImputacionesActividadService {
                                                              boolean conActividad,
                                                              List<Integer> idsTiposActividad);
 
-    List<Object> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio,
+    List<IaImputacionesActividad> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio,
                                                 Date fechaFin, List<Integer> idsProyectos,
                                                 List<Integer> idsUnidadesEjecucion);
 }

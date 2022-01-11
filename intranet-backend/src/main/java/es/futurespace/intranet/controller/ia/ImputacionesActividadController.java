@@ -84,7 +84,7 @@ public class ImputacionesActividadController {
 
     /** Consulta IAs empleado **/
     @GetMapping(value = "/ia/informes-empleado",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<Object>> getIaEmployee(@RequestParam Integer idCiaEmpleado,
+    ResponseEntity<List<IaImputacionesActividad>> getIaEmployee(@RequestParam Integer idCiaEmpleado,
                                                 @RequestParam Date fechaInicio,
                                                 @RequestParam Date fechaFin,
                                                 @RequestParam (required=false)
@@ -101,7 +101,7 @@ public class ImputacionesActividadController {
         }
 
         try{
-          List<Object> ias = imputacionesActividadService.getIaEmployee(idCiaEmpleado,fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion);
+            List<IaImputacionesActividad> ias = imputacionesActividadService.getIaEmployee(idCiaEmpleado,fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion);
            return new ResponseEntity<>(ias,httpStatus);
         }catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

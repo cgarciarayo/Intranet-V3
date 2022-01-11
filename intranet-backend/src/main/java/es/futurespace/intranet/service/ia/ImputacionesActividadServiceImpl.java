@@ -590,20 +590,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
     /** Método que devolvera una consulta u otra dependiendo de los parámetros que se le provean **/
     @Override
-    public List<Object> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin,
+    public List<IaImputacionesActividad> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin,
                                                        List<Integer> idsProyectos, List<Integer> idsUnidadesEjecucion) {
 
 
         if(idsUnidadesEjecucion == null && idsProyectos == null){
             try{
-                List<Object> ias = imputacionesActividadRepository.getIaEmployeeRange(idCiaEmpleado, fechaInicio, fechaFin);
+                List<IaImputacionesActividad> ias = imputacionesActividadRepository.getIaEmployeeRange(idCiaEmpleado, fechaInicio, fechaFin);
                 return ias;
             }catch (Exception e){
                 throw e;
             }
         } else if(idsUnidadesEjecucion == null){
             try{
-                List<Object> ias = imputacionesActividadRepository.getIaEmployeeDateAndProject(idCiaEmpleado,idsProyectos,fechaInicio,fechaFin);
+                List<IaImputacionesActividad> ias = imputacionesActividadRepository.getIaEmployeeDateAndProject(idCiaEmpleado,idsProyectos,fechaInicio,fechaFin);
                 return ias;
             }catch (Exception e){
                 throw e;
@@ -611,7 +611,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         }else if(idsProyectos == null){
             try{
-                List<Object> ias = imputacionesActividadRepository.getEmployeeDateAndUnit(idCiaEmpleado,fechaInicio,fechaFin, idsUnidadesEjecucion);
+                List<IaImputacionesActividad> ias = imputacionesActividadRepository.getEmployeeDateAndUnit(idCiaEmpleado,fechaInicio,fechaFin, idsUnidadesEjecucion);
                 return ias;
             }catch (Exception e){
                 throw e;
@@ -619,7 +619,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         }else{
             try{
-                List<Object> ias = imputacionesActividadRepository.getEmployeeDateUnitAndProject(idCiaEmpleado, fechaInicio, fechaFin, idsUnidadesEjecucion, idsProyectos);
+                List<IaImputacionesActividad> ias = imputacionesActividadRepository.getEmployeeDateUnitAndProject(idCiaEmpleado, fechaInicio, fechaFin, idsUnidadesEjecucion, idsProyectos);
                 return ias;
             }catch (Exception e){
                 throw e;
