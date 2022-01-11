@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 
 import javax.persistence.*;
-import java.util.Date;
+import java.sql.Date;
 import java.util.Objects;
 
 @Entity
@@ -40,17 +40,17 @@ public class EmDomiciliosEmpleado {
     @Column(name = "localidad",length = 20, nullable = false)
     private String localidad;
 
-    @Column(name = "codigoPostal", nullable = false)
-    private Integer codigoPostal;
+    @Column(name = "codigoPostal",length = 32, nullable = false)
+    private String codigoPostal;
 
     @Column(name = "direccion", nullable = false)
     private String direccion;
 
-    @Column(name = "fechaInicio", nullable = false)
-    private Date fechaInicio;
+    @Column(name = "fechaInicio")
+    private java.sql.Date fechaInicio;
 
     @Column(name = "fechaFin")
-    private Date fechaFin;
+    private java.sql.Date fechaFin;
 
     @ManyToOne
     @JoinColumn(name = "idTipoDomicilio", nullable = false, insertable = false,updatable = false)
@@ -60,7 +60,7 @@ public class EmDomiciliosEmpleado {
     private Integer idTipoDomicilio;
 
     @Column(name = "fechaAlta", nullable = false)
-    private Date fechaAlta;
+    private java.sql.Date fechaAlta;
 
     @ManyToOne
     @JoinColumn(name = "idCiaUsuarioAlta", referencedColumnName = "idCiaEmpleado", insertable = false,updatable = false)
@@ -70,7 +70,7 @@ public class EmDomiciliosEmpleado {
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private Date fechaModi;
+    private java.sql.Date fechaModi;
 
     @ManyToOne
     @JoinColumn(name = "idCiaUsuarioModi", referencedColumnName = "idCiaEmpleado", insertable = false,updatable = false)
@@ -151,11 +151,11 @@ public class EmDomiciliosEmpleado {
         this.localidad = localidad;
     }
 
-    public Integer getCodigoPostal() {
+    public String getCodigoPostal() {
         return codigoPostal;
     }
 
-    public void setCodigoPostal(Integer codigoPostal) {
+    public void setCodigoPostal(String codigoPostal) {
         this.codigoPostal = codigoPostal;
     }
 
@@ -246,6 +246,7 @@ public class EmDomiciliosEmpleado {
     public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
+
     /** equals y hashCode **/
 
     @Override

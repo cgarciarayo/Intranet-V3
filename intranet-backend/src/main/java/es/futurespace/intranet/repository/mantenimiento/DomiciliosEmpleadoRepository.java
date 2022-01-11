@@ -41,14 +41,14 @@ public interface DomiciliosEmpleadoRepository extends JpaRepository<EmDomicilios
                       @Param("idPais") Integer idPais,
                       @Param("idProvincia") Integer idProvincia,
                       @Param("localidad") String localidad,
-                      @Param("codigoPostal") Integer codigoPostal,
+                      @Param("codigoPostal") String codigoPostal,
                       @Param("direccion") String direccion,
-                      @Param("fechaInicio") Date fechaIncio,
-                      @Param("fechaFin") Date fechaFin,
+                      @Param("fechaInicio") java.sql.Date fechaIncio,
+                      @Param("fechaFin") java.sql.Date fechaFin,
                       @Param("idTipoDomicilio") Integer idTipoDomicilio,
-                      @Param("fechaAlta") Date fechaAlta,
+                      @Param("fechaAlta") java.sql.Date fechaAlta,
                       @Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
-                      @Param("fechaModi") Date fechaModi,
+                      @Param("fechaModi") java.sql.Date fechaModi,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
 }
