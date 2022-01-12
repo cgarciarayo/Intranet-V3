@@ -25,7 +25,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.*;
 
 
@@ -357,5 +359,23 @@ public class ProyectosController {
 
     }
 
+    @PostMapping(value = "/gestionProyectos/exportProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response) throws IntranetException {
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        ModelAndView modelAndView = new ModelAndView();
+
+        try {
+            modelAndView = gestionProyectosService.getProyectosExcelView(solicitudListaProyectosDTO, response);
+            modelAndView.setStatus(httpStatus);
+            return modelAndView;
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
 
 }

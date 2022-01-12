@@ -6,6 +6,7 @@
     <div class="ma-5">
       <v-card tile elevation="4">
         <v-card-title>
+
 <!--          Filtro por unidades de ejecución-->
               <v-text-field :value="unidadesEjecucionSelectedIds"
                             type="text" clearable
@@ -75,12 +76,34 @@
               ></v-checkbox>
 
           <v-spacer></v-spacer>
-            <v-btn
-                hide-details
-                color="primary"
-                @click="addItem()"
-            >{{ $t('bAdd') }}
-            </v-btn>
+
+          <div style="padding-left: 30px">
+          <v-btn
+              hide-details
+              color="primary"
+              @click="addItem()"
+          >{{ $t('bAdd') }}
+          </v-btn>
+
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+
+              <v-btn
+                  class="px-3 ma-3"
+                  right
+                  :loading="loadingExcel"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+              >{{ $t('bExport') }}
+              </v-btn>
+
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+          </div>
+
         </v-card-title>
 
         <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
@@ -402,7 +425,7 @@
                 </v-switch>
               </td>
               <!-- Columna de acciones con un boton para buscar -->
-              <td :width="headers[11].width" style="text-align: center">
+              <td :width="headers[11].width" style="text-align: center; padding-right: 30px">
                 <v-btn
                     hide-details
                     color="primary"
@@ -485,6 +508,7 @@ import {clientesService} from "@/services/mantenimiento/clientes.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import proyectoSelector from "@/components/ProyectoSelector";
+import {gestionarAvisos, mostrarMensajeError, mostrarSolicitudConfirmarOperacion} from "../../mixins/gestionAvisos";
 
 export default {
   name: 'gestionProyectos',
@@ -564,6 +588,8 @@ export default {
       estadosSelected:[],
       searchVariableByCode: '',
       searchVariableByName: '',
+      loadingExcel: false,
+
       headers: [
         {
           text: this.$t('lCode'),
@@ -685,7 +711,6 @@ export default {
     getProjects() {
       this.projectsItems = []
       this.showLoading = true
-      console.log(this.proyectosPadreSelectedFilter)
       this.sorting()
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page-1
@@ -728,7 +753,80 @@ export default {
             })
       }
     },
+    confirmExport(){
 
+      if(this.unidadesEjecucionSelectedIds.toString().length == 0 &&
+          this.rtsSelectedIds.toString().length == 0 &&
+          this.rcsSelectedIds.toString().length == 0 &&
+          this.searchVariableByCode.toString().length == 0 &&
+          this.searchVariableByName.toString().length == 0 &&
+          this.proyectosPadreSelectedFilter.toString().length == 0 &&
+          this.estadosSelected.toString().length == 0 &&
+          this.clientesSelectedFilter.toString().length == 0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportProjects'),this.$t('lExportProjects'),
+            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
+          if (result.isConfirmed) {
+            this.exportProjects()
+          }
+        })
+      }else{
+        if(this.projectsItems == 0){
+          gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lDataError'))
+        }else{
+          this.exportProjects()
+        }
+      }
+    },
+    exportProjects(){
+
+        this.sorting()
+        let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+        optionsAux.page = optionsAux.page-1
+        if (!this.waitingForProjects){
+          this.waitingForProjects=true
+          let params = {
+            pagination:optionsAux,
+            activos: this.filterActive,
+            unidadesEjecucion: this.unidadesEjecucionSelectedIds.toString(),
+            searchByCode: this.searchVariableByCode,
+            searchByName: this.searchVariableByName,
+            proyectosPadreSelectedIds:this.proyectosPadreSelectedFilter,
+            filterStartDateDesde: this.filterStartDateDesde,
+            filterStartDateHasta: this.filterStartDateHasta,
+            filterEndDateDesde: this.filterEndDateDesde,
+            filterEndDateHasta: this.filterEndDateHasta,
+            estados: this.estadosSelected.toString(),
+            clientesSelectedIds: this.clientesSelectedFilter.toString(),
+            rtsSelectedIds: this.rtsSelectedIds.toString(),
+            rcsSelectedIds: this.rcsSelectedIds.toString(),
+            filterWarrantyDateDesde: this.filterWarrantyDateDesde,
+            filterWarrantyDateHasta: this.filterWarrantyDateHasta,
+            filterEquipoTrabajo: this.filterEquipoTrabajo,
+            filterOferta: this.filterOferta,
+            filterPedido: this.filterPedido,
+          }
+          gestionProyectosService.exportProjects(params)
+              .then((response) => {
+                try{
+                  this.loadingExcel = false
+                  this.waitingForProjects = false
+                  const url = window.URL.createObjectURL(new Blob([response.data]));
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.setAttribute('download', 'ConsultaProyectos.xlsx');
+                  document.body.appendChild(link);
+                  link.click();
+                }
+                catch (e){}
+              })
+              .catch((error) => {
+                gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.loadingExcel = false
+              })
+        }
+
+    },
     getEstadosProyecto() {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {

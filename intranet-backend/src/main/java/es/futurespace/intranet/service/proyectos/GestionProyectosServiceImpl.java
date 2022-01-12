@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
@@ -17,16 +18,20 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
+import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.math.BigInteger;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.Constants.*;
@@ -45,12 +50,15 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final UnidadEjecucionRepository unidadEjecucionRepository;
 
+    private final ConsultaProyectosExcelView consultaProyectosExcelView;
+
     @Autowired
     public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
-                                       UnidadEjecucionRepository unidadEjecucionRepository) {
+                                       UnidadEjecucionRepository unidadEjecucionRepository, ConsultaProyectosExcelView consultaProyectosExcelView) {
         this.entityManager = entityManager;
         this.proyectoRepository = proyectoRepository;
         this.unidadEjecucionRepository = unidadEjecucionRepository;
+        this.consultaProyectosExcelView = consultaProyectosExcelView;
     }
 
     // Constantes Para las vista del panel de Gestion de Proyectos
@@ -841,4 +849,157 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
     }
+
+    private List<PrProyectos> getProjectsToExport(
+            SolicitudListaProyectosDTO solicitudListaProyectosDTO) throws IntranetException {
+        long resultsNumber = 0;// Number of results of the query. It s used for pagination.
+        List<PrProyectos> proyectosList = new ArrayList<>();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        //Para controlar si la instrucción que se añade es la primer y saber si se tiene que añadir un AND a la query
+        boolean isTheFirstFilter = true;
+
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+
+        log.info("[{}] - Getting project list", userLoggedIn);
+        try {
+
+            StringBuilder queryBuilder = new StringBuilder();
+
+            queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
+                    "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
+                    "p.idEstadoProyecto=ep.idEstadoProyecto ");
+
+            //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
+            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado);
+            queryBuilder.append(resultLimitByRole);
+            if (!resultLimitByRole.equals("")){
+                isTheFirstFilter=false;
+            }
+            //////////////////////////////Fin de la limitación por roles y puestos//////////////////////////////////////
+
+            ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
+            if (solicitudListaProyectosDTO.isActivos()) {
+                if (!isTheFirstFilter){
+                    queryBuilder.append(AND_STRING);
+                }else {
+                    isTheFirstFilter = false;
+                    queryBuilder.append(WHERE_STRING);
+                }
+                log.info("[{}] - Filter by active projects", userLoggedIn);
+                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
+            }
+            ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
+
+            //////////////////////////////////Filtrado por unidades de ejecución///////////////////////////////////////
+            isTheFirstFilter = this.addFilterByUnidadesEjecucion(queryBuilder,
+                    solicitudListaProyectosDTO.getUnidadesEjecucion(), isTheFirstFilter);
+
+            //////////////////////////////////Filtrado por responsable técnico///////////////////////////////////////
+            isTheFirstFilter = this.addFilterByRTs(queryBuilder, solicitudListaProyectosDTO.getRtsSelectedIds(),
+                    isTheFirstFilter);
+
+            //////////////////////////////////Filtrado por responsable comercial///////////////////////////////////////
+            isTheFirstFilter = this.addFilterByRCs(queryBuilder, solicitudListaProyectosDTO.getRcsSelectedIds(),
+                    isTheFirstFilter);
+
+            ////////////////////////////////////Filtro por código de proyecto////////////////////////////////////////
+            isTheFirstFilter = this.addFilterByProjectCode(queryBuilder, solicitudListaProyectosDTO.getSearchByCode(),
+                    isTheFirstFilter);
+
+            ////////////////////////////////////Filtro por nombre de proyecto////////////////////////////////////////
+            isTheFirstFilter = this.addFilterByProjectName(queryBuilder, solicitudListaProyectosDTO.getSearchByName(),
+                    isTheFirstFilter);
+
+            //////////////////////////////////////Filtro por proyecto padre//////////////////////////////////////
+            isTheFirstFilter = this.addFilterByProyectoPadre(queryBuilder,
+                    solicitudListaProyectosDTO.getProyectosPadreSelectedIds(), isTheFirstFilter);
+
+            //////////////////////////////Filtro por fecha de inicio del proyecto/////////////////////////////////////
+            isTheFirstFilter = this.addFilterByFecha(queryBuilder,
+                    solicitudListaProyectosDTO.getFilterStartDateDesde(),
+                    solicitudListaProyectosDTO.getFilterStartDateHasta(),
+                    FECHA_INICIO, isTheFirstFilter);
+
+            //////////////////////////////////Filtro por fecha fin del proyecto//////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+                    solicitudListaProyectosDTO.getFilterEndDateDesde(),
+                    solicitudListaProyectosDTO.getFilterEndDateHasta(),
+                    FECHA_FIN, isTheFirstFilter);
+            ////////////////////////////////Filtro por fecha de garantia del proyecto////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+                    solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
+                    solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
+                    FECHA_GARANTIA, isTheFirstFilter);
+
+            //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByEstadoProyecto(queryBuilder,
+                    solicitudListaProyectosDTO.getEstados(), isTheFirstFilter);
+
+            //////////////////////////////////////Filtro por cliente del proyecto//////////////////////////////////////
+            isTheFirstFilter = this.addFilterByClientes(queryBuilder,
+                    solicitudListaProyectosDTO.getClientesSelectedIds(), isTheFirstFilter);
+
+            //////////////////////////////////////////Filtro si hay oferta////////////////////////////////////////////
+            isTheFirstFilter = this.addFilterByOferta(queryBuilder,solicitudListaProyectosDTO.isFilterOferta(),
+                    isTheFirstFilter);
+
+            //////////////////////////////////////////Filtro si hay pedido////////////////////////////////////////////
+            isTheFirstFilter = this.addFilterByPedido(queryBuilder,solicitudListaProyectosDTO.isFilterPedido(),
+                    isTheFirstFilter);
+
+            /////////////////////////////////////Filtro si hay equipo de trabajo////////////////////////////////////////
+            this.addFilterByEquipoTrabajo(queryBuilder, solicitudListaProyectosDTO.isFilterEquipoTrabajo(),
+                    isTheFirstFilter);
+
+
+            ///////////////////////////////////////////Ordenar la lista//////////////////////////////////////////////
+            //this.addSortCommands(queryBuilder, solicitudListaProyectosDTO.getPageable());
+
+            /////////////////////////////////////////Ejecutar la consulta//////////////////////////////////////////////
+            Query query = entityManager.createNativeQuery(queryBuilder.toString(),PrProyectos.class);
+
+
+            List<?> data = query.getResultList();
+
+            for (Object object : data){
+                proyectosList.add((PrProyectos)object);
+            }
+
+            if (!proyectosList.isEmpty()) {
+                resultsNumber = getResultsNumber(queryBuilder.toString());
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+        return proyectosList;
+    }
+
+    public ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto,  HttpServletResponse response)throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Export project excel", userLoggedIn);
+
+        try{
+            List<PrProyectos> proyectos = this.getProjectsToExport(dto);
+
+            Map<String, Object> mapaAuxiliar = new HashMap<>();
+            mapaAuxiliar.put("contenido", proyectos);
+
+            response.setHeader("Content-Disposition", "attachment; filename=\"consultaProyectos.xlsx\"");
+
+            return new ModelAndView(consultaProyectosExcelView, mapaAuxiliar);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+
 }

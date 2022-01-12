@@ -4,6 +4,8 @@ export const gestionProyectosService = {
     retrieveProjects,
     getAllActiveProjects,
     getParentProjectsLimitedFromProjects,
+    exportProjects,
+
 }
 
 // executes the request to get all contacts
@@ -67,3 +69,40 @@ function getParentProjectsLimitedFromProjects(fromActiveProjects) {
         }
     })
 }
+
+function exportProjects (params) {
+    return AXIOS({
+        method: 'post',
+        url: '/api/gestionProyectos/exportProjects',
+        params: {
+            page:params.pagination.page,
+            size:params.pagination.itemsPerPage,
+            sort:params.pagination.sorting,
+            activos: params.activos,
+            unidadesEjecucion: params.unidadesEjecucion.toString(),
+            searchByCode: params.searchByCode,
+            searchByName: params.searchByName,
+            proyectosPadreSelectedIds:params.proyectosPadreSelectedIds.toString(),
+            filterStartDateDesde: params.filterStartDateDesde,
+            filterStartDateHasta: params.filterStartDateHasta,
+            filterEndDateDesde: params.filterEndDateDesde,
+            filterEndDateHasta: params.filterEndDateHasta,
+            estados: params.estados.toString(),
+            clientesSelectedIds: params.clientesSelectedIds.toString(),
+            rtsSelectedIds: params.rtsSelectedIds.toString(),
+            rcsSelectedIds: params.rcsSelectedIds.toString(),
+            filterWarrantyDateDesde: params.filterWarrantyDateDesde,
+            filterWarrantyDateHasta: params.filterWarrantyDateHasta,
+            filterEquipoTrabajo: params.filterEquipoTrabajo,
+            filterOferta: params.filterOferta,
+            filterPedido: params.filterPedido,
+        },
+        responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+
