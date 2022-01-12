@@ -649,8 +649,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     public List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                                   Date fechaInicio,
                                                                                   Date fechaFin,
-                                                                                  List<Integer> idProyectoList/*,
-                                                                                  List<Integer> idUnidadEjecucionList*/)
+                                                                                  List<Integer> idProyectoList,
+                                                                                  List<Integer> idUnidadEjecucionList)
             throws IntranetException {
 
         //Se comprueba que se tienen los roles necesarios
@@ -669,8 +669,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             idEmpleadoList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
         }
 
-        ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList/*, idUnidadEjecucionList*/);
-        return ias;
+        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()){
+            ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin);
+        }
+        else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()){
+            ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManagerProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
+        }
+        else if (idProyectoList.isEmpty()){
+            ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManagerExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
+        }
+        else {
+            ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManagerProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+        }
+
+           return ias;
 
     }
 

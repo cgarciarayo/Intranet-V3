@@ -98,7 +98,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            List<IaImputacionesActividad> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList/*, idUnidadEjecucionList*/);
+            List<IaImputacionesActividad> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         }

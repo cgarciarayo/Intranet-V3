@@ -180,7 +180,6 @@
                   class="px-3 ma-3"
                   right
                   :loading="dialogLoadSpinner"
-                  @click="confirmExport"
                   v-bind="attrs"
                   v-on="on"
                   color="primary"
@@ -382,7 +381,7 @@ export default {
       if(this.$refs.form.validate()) {
         this.loading = true
         this.message = 'Realizando busqueda'
-        imputacionesActividadService.getActivityAllocationRequestQueryManager(this.selectedEmployeesIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString()/*, this.selectedExecutionUnitsIds.toString()*/)
+        imputacionesActividadService.getActivityAllocationRequestQueryManager(this.selectedEmployeesIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.selectedExecutionUnitsIds.toString())
             .then((response) => {
               this.empleadosImputaciones = [];
               this.empleadosImputaciones = response.data

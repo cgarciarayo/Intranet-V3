@@ -22,7 +22,7 @@ public interface ImputacionesActividadService {
     List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                            Date fechaInicio,
                                                                            Date fechaFin,
-                                                                           List<Integer> idProyectoList/*,
-                                                                           List<Integer> idUnidadEjecucionList*/) throws IntranetException;
+                                                                           List<Integer> idProyectoList,
+                                                                           List<Integer> idUnidadEjecucionList) throws IntranetException;
 
 }

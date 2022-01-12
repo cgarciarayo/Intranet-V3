@@ -85,12 +85,38 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
      * @param fechaFin fecha de fin de la consulta
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
      */
-    @Query(value = "SELECT ia FROM IaImputacionesActividad ia ")
-
+    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ia.idCiaEmpleado IN :idEmpleadoList")
     List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                            @Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin")Date fechaFin);
+
+    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
+           "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList")
+    List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                           @Param("fechaInicio") Date fechaInicio,
                                                                            @Param("fechaFin")Date fechaFin,
-                                                                           @Param("idProyectoList") List<Integer> idProyectoList);
+                                                                           @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
+
+    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList")
+    List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerProject(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                                  @Param("fechaInicio") Date fechaInicio,
+                                                                                  @Param("fechaFin")Date fechaFin,
+                                                                                  @Param("idProyectoList") List<Integer> idProyectoList);
+
+    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList" +
+            " AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList")
+    List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerProjectAndExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                                  @Param("fechaInicio") Date fechaInicio,
+                                                                                  @Param("fechaFin")Date fechaFin,
+                                                                                  @Param("idProyectoList") List<Integer> idProyectoList,
+                                                                                  @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
+
+
+
+
     /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución
      * en un rango de fechas
