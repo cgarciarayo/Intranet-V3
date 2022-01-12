@@ -160,6 +160,7 @@ const messages = {
     lName: 'Name',
     lNameManager:'Nombre Manager',
     lNoHolidays: 'There are no holiday request for the selected days',
+    lNoIAs: 'There are no activity allocations for the selected days',
     lNoNegativeValue: 'Negative value not allowed',
     lNotEmpty: 'Not empty field required',
     lNoChangesAlert: 'No changes detected',

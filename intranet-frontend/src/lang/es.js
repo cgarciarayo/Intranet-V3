@@ -172,6 +172,7 @@ const messages = {
     lName: 'Nombre',
     lNameManager:'Nombre Manager',
     lNoHolidays: 'No existen peticiones de vacaciones para los días seleccionados',
+    lNoIAs: 'No existen imputaciones de actividad para los días seleccionados',
     lNoNegativeValue: 'Valor negativo no permitido',
     lNotEmpty: 'Campo no vacío requerido',
     lNoChangesAlert: 'No se han detectado cambios',

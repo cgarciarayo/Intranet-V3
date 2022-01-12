@@ -5,9 +5,11 @@ import es.futurespace.intranet.dto.ia.ImputacionesSemanalesDTO;
 import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,6 +24,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
+
+import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
 
 @Service
 public class ImputacionesActividadServiceImpl implements ImputacionesActividadService {
@@ -628,4 +634,58 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
 
     }
+
+    /**
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
+     *  idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return ias, lista de imputaciones de actividad de los empleados
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+                                                                                  Date fechaInicio,
+                                                                                  Date fechaFin,
+                                                                                  List<Integer> idProyectoList/*,
+                                                                                  List<Integer> idUnidadEjecucionList*/)
+            throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios
+        this.checkManagerPermissions();
+
+        List<IaImputacionesActividad> ias = new ArrayList<>();
+
+        if(idEmpleadoList.isEmpty()){
+
+            EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+
+            List<Integer> listIdCiaManager = new ArrayList<>();
+            Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+            listIdCiaManager.add(idCiaManager);
+
+            idEmpleadoList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+        }
+
+        ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList/*, idUnidadEjecucionList*/);
+        return ias;
+
+    }
+
+    /**
+     * Método para comprobar si el empleado tiene rol de manager
+     * @throws IntranetException cuando no tiene permisos de manager
+     */
+    private void checkManagerPermissions() throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
 }

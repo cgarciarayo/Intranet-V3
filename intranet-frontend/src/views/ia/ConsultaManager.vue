@@ -94,20 +94,20 @@
                 cols="6"
                 md="3">
               <v-text-field
-                  :value="selectedIds.join(', ')"
+                  :value="selectedEmployeesIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
                   @click="dialogEmpleadoSelector = true"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]"
+                  @click:clear="selectedEmployees=[]; selectedEmployeesIds=[]"
               >
               </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
+              <!-- Dialog de seleccion de empleado -->
               <empleado-selector
                   :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
+                  :empleadoSelected.sync="selectedEmployees"
                   :singleSelection="false"
                   @cancel="dialogEmpleadoSelector = false"
                   @save="saveEmpleadoSelector"
@@ -120,18 +120,18 @@
                 cols="6"
                 md="3">
               <v-text-field
-                  :value="projectSelectedIds"
+                  :value="selectedProjectsIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
                   :label="$t('tSelectProject')"
                   :disabled="projectDisabled"
                   @click="dialogProyectoSelector = true"
-                  @click:clear="selectedProyecto=[]; projectSelectedIds=[]; projectDisabled=false"
+                  @click:clear="selectedProjects=[]; selectedProjectsIds=[]; projectDisabled=false"
               >
               </v-text-field>
               <proyecto-selector
                   :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                  :proyecto-selected.sync="selectedProyecto"
+                  :proyecto-selected.sync="selectedProjects"
                   :page-title="this.$t('tSelectProject')"
                   @cancel="dialogProyectoSelector = false"
                   @save="saveProyectoSelector"
@@ -144,32 +144,32 @@
                 cols="6"
                 md="2">
               <v-text-field
-                  :value="executionUnitSelectedIds"
+                  :value="selectedExecutionUnitsIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
                   :label="$t('tSelectExecutionUnit')"
                   :disabled="executionUnitDisabled"
-                  @click="dialogExecutionUnitSelector = true"
-                  @click:clear="executionUnitSelected=[]; executionUnitSelectedIds=[]; executionUnitDisabled=false"
+                  @click="dialogUnidadEjecucionSelector = true"
+                  @click:clear="selectedExecutionUnits=[]; selectedExecutionUnitsIds=[]; executionUnitDisabled=false"
               >
               </v-text-field>
               <unidades-ejecucion-selector
-                  :dialogUnidadesEjecucionSelector.sync="dialogExecutionUnitSelector"
-                  :unidadesSelected.sync="executionUnitSelected"
-                  :unidadesEjecucionList.sync="executionUnitList"
+                  :dialogUnidadesEjecucionSelector.sync="dialogUnidadEjecucionSelector"
+                  :unidadesSelected.sync="selectedExecutionUnits"
+                  :unidadesEjecucionList.sync="executionUnitsList"
                   :page-title="this.$t('tSelectExecutionUnit')"
                   :singleSelection="false"
-                  @cancel="dialogExecutionUnitSelector = false"
-                  @save="saveExecutionUnitSelector"
+                  @cancel="dialogUnidadEjecucionSelector = false"
+                  @save="saveUnidadEjecucionSelector"
               >
               </unidades-ejecucion-selector>
             </v-col>
           </v-row>
-          <!-- Botones de buscar y exportar-->
+          <!-- Botones de buscar y exportar -->
           <v-btn
               class="px-3 ma-3"
               right
-              @click="stop"
+              @click="searchIAs"
               color="primary"
               :disabled="!fechaFin || !fechaInicio"
           >{{$t('bSearch')}}</v-btn>
@@ -191,7 +191,7 @@
           </v-tooltip>
         </v-card-title>
         <!-- TODO Bloque a repetir por proyecto. Poner título en cada bloque identificando el proyecto y cliente -->
-        <v-card-subtitle v-if="employeesSelected">
+        <v-card-subtitle v-if="dateSelected">
           <!-- Leyendas de tipos de estado de imputaciones -->
           <v-row>
             <v-col class="text-center">
@@ -218,7 +218,7 @@
         </v-card-subtitle>
         <v-text-field
             v-model="search"
-            v-if="employeesSelected"
+            v-if="dateSelected"
             :loading="loading"
             :loading-text="$t('lLoading')"
             class="mr-6"
@@ -228,7 +228,7 @@
             hide-details
         ></v-text-field>
         <v-data-table
-            v-if="employeesSelected"
+            v-if="dateSelected"
             :headers=headersFinal
             :items=listaFinal
             :search="search"
@@ -267,6 +267,8 @@ import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
+import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 
 export default {
   name: "ConsultaManager",
@@ -289,29 +291,32 @@ export default {
 
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
-      selectedEmpleados: [],
-      selectedIds: [],
+      selectedEmployees: [],
+      selectedEmployeesIds: [],
       empDisabled: false,
 
-      // Variables para el selector de proyecto`
+      // Variables para el selector de proyecto
       dialogProyectoSelector: false,
-      selectedProyecto: [],
-      projectSelectedIds: [],
-      projectList: [],
+      selectedProjects: [],
+      selectedProjectsIds: [],
+      projectsList: [],
       projectDisabled: false,
 
       // Variables para el selector de Unidad de Ejecución
-      dialogExecutionUnitSelector: false,
-      executionUnitSelected: [],
-      executionUnitSelectedIds: [],
-      executionUnitList: [],
+      dialogUnidadEjecucionSelector: false,
+      selectedExecutionUnits: [],
+      selectedExecutionUnitsIds: [],
+      executionUnitsList: [],
       executionUnitDisabled: false,
+
+      // Array que guarda la información con los empleados y sus imputaciones
+      empleadosImputaciones: null,
 
       // String para filtro de búsqueda
       search: '',
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
-      employeesSelected: false,
+      dateSelected: false,
 
       // Reglas de validación
       rules: {
@@ -335,70 +340,59 @@ export default {
   },
   methods: {
     /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
+     * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
+      this.selectedEmployeesIds = []
+      this.selectedEmployees = empleados
       for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
+        this.selectedEmployeesIds.push(emp.idCiaEmpleado)
       }
       this.dialogEmpleadoSelector = false
     },
-
-    searchVacations(){
+    /**
+     * Mét0do que es llamado cuando el selector de proyectos devuelve una lista.
+     * Mete la lista en una variable y sus ids en otra
+     * @param proyectos los proyectos seleccionados
+     */
+    saveProyectoSelector(proyectos){
+      this.selectedProjectsIds = []
+      this.selectedProjects = proyectos
+      for(let pro of proyectos) {
+        this.selectedProjectsIds.push(pro.idProyecto)
+      }
+      this.dialogProyectoSelector = false
+    },
+    /**
+     * Mét0do que es llamado cuando el selector de unidades de ejecución devuelve una lista.
+     * Mete la lista en una variable y sus ids en otra
+     * @param unidadesEjecucion las unidades de ejecución seleccionadas
+     */
+    saveUnidadEjecucionSelector(unidadesEjecucion){
+      this.selectedExecutionUnitsIds = []
+      this.selectedExecutionUnits = unidadesEjecucion
+      for(let ue of unidadesEjecucion) {
+        this.selectedExecutionUnitsIds.push(ue.idUnidadEjecucion)
+      }
+      this.dialogUnidadEjecucionSelector = false
+    },
+    searchIAs(){
       if(this.$refs.form.validate()) {
-        this.dialogLoadSpinner = true
+        this.loading = true
         this.message = 'Realizando busqueda'
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.getVacationRequestQueryManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        imputacionesActividadService.getActivityAllocationRequestQueryManager(this.selectedEmployeesIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString()/*, this.selectedExecutionUnitsIds.toString()*/)
             .then((response) => {
-              this.empleadosVacaciones = [];
-              this.empleadosVacaciones = response.data
-              this.dialogLoadSpinner = false
-              if(this.empleadosVacaciones.length === 0){
-                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+              this.empleadosImputaciones = [];
+              this.empleadosImputaciones = response.data
+              if(this.empleadosImputaciones.length === 0){
+                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
-                this.employeesSelected = true
+                this.dateSelected = true
               }
+              this.loading = false
             })
-
-      }
-    },
-
-    confirmExport(){
-      if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta()
-          }
-        })
-      }else{
-        this.exportConsulta()
-      }
-    },
-    exportConsulta(){
-      if(this.$refs.form.validate()) {
-        this.dialogLoadSpinner = true
-        this.message = 'Procesando excel'
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
-            .then((response) => {
-              this.dialogLoadSpinner = false
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              link.setAttribute('download', 'VacacionesConsultaManager.xlsx');
-              document.body.appendChild(link);
-              link.click();
-            }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          this.dialogLoadSpinner = false
-        })
       }
     },
   },

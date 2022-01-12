@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +27,7 @@ public class ImputacionesActividadController {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String ENTITY_NAME_IMPUTACIONES = "EM_IMPUTACIONES_HORAS";
+    private static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_ACTIVIDAD";
 
     @Autowired
     private ImputacionesActividadService imputacionesActividadService;
@@ -70,17 +71,60 @@ public class ImputacionesActividadController {
     }
 
     /**
-     * GET  /vacaciones/consulta/consultaVacacionesManager
-     * Devuelve las solicitudes de los empleados para que sean consultadas por un manager
-     * @param idEmpleadosList lista con los empleados de los que se desea obtener información
+     * GET  /ia/consultas/manager
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
      * @param fechaInicio fecha de inicio de la consulta
      * @param fechaFin fecha de fin de la consulta
-     * @param estado valor del estado a consultar de la consulta
+     * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      * @return
-     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     *  - ResponseEntity con status 200 (OK) y body List<IaImputacionesActividad>
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
+    @GetMapping(value = "/ia/consultas/manager",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<IaImputacionesActividad>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
+                                                                                                  @RequestParam java.sql.Date fechaInicio,
+                                                                                                  @RequestParam java.sql.Date fechaFin,
+                                                                                                  @RequestParam (required=false) List<Integer> idProyectoList,
+                                                                                                  @RequestParam (required=false) List<Integer> idUnidadEjecucionList){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get activity allocation request query manager", userLoggedIn, RequestMethod.GET);
+
+            checkCurrentUser(userLoggedIn);
+
+            List<IaImputacionesActividad> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList/*, idUnidadEjecucionList*/);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////  CHECKS  //////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    private void checkCurrentUser(String userLogin) throws IntranetException {
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+    }
 
     /** Consulta IAs empleado **/
     @GetMapping(value = "/ia/informes-empleado",produces = MediaType.APPLICATION_JSON_VALUE)

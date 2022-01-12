@@ -2,7 +2,9 @@ import {AXIOS} from '@/plugins/axios'
 
 export const imputacionesActividadService = {
   getProductivityReports,
-  getEmployeeIas
+  getEmployeeIas,
+  getActivityAllocationRequestQueryManager,
+  exportActivityAllocationConsultaManager
 }
 
 
@@ -26,16 +28,16 @@ function getProductivityReports (consult){
   })
 }
 
-function getActivityAllocationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, idProyecto, unidadesEjecucion){
+function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList/*, idUnidadEjecucionList*/){
     return AXIOS({
         method: 'get',
         url: '/api/ia/consultas/manager',
         params: {
-            idEmpleadosList: idEmpleadosList,
+            idEmpleadoList: idEmpleadoList,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
-            idProyecto: idProyecto,
-            unidadesEjecucion: unidadesEjecucion.toString(),
+            idProyectoList: idProyectoList,
+            /*idUnidadEjecucionList: idUnidadEjecucionList,*/
         },
 
         headers: {
@@ -45,16 +47,16 @@ function getActivityAllocationRequestQueryManager(idEmpleadosList, fechaInicio, 
     })
 }
 
-function exportActivityAllocationConsultaManager(idEmpleadosList, fechaInicio, fechaFin, idProyecto, unidadesEjecucion){
+function exportActivityAllocationConsultaManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
     return AXIOS({
         method: 'post',
         url: '/api/ia/consultas/manager/exportarInforme',
         params: {
-            idEmpleadosList: idEmpleadosList,
+            idEmpleadoList: idEmpleadoList,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
-            idProyecto: idProyecto,
-            unidadesEjecucion: unidadesEjecucion.toString(),
+            idProyectoList: idProyectoList,
+            idUnidadEjecucionList: idUnidadEjecucionList,
         },
 
         responseType: 'blob',
