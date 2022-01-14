@@ -120,7 +120,8 @@
                 md="2">
               <v-text-field
                   :value="executionUnitSelectedIds"
-                  type="text" clearable
+                  type="text"
+                  clearable
                   append-icon="mdi-magnify"
                   :label="$t('tSelectExecutionUnit')"
                   :disabled="executionUnitDisabled"
@@ -144,7 +145,7 @@
           <v-btn
               class="px-3 ma-3"
               right
-              @click="stop"
+              @click="searchIAs"
               color="primary"
               :disabled="!fechaFin || !fechaInicio"
           >{{$t('bSearch')}}</v-btn>
@@ -165,9 +166,35 @@
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
         </v-card-title>
+        <!-- TODO Bloque a repetir por proyecto. Poner título en cada bloque identificando el proyecto y cliente -->
+        <v-card-subtitle v-if="dateSelected">
+          <!-- Leyendas de tipos de estado de imputaciones -->
+          <v-row>
+            <v-col class="text-center">
+              {{  $t('lDifferentCalculatedHours') }}
+              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  $t('lModificada') }}
+              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  $t('lCompletada') }}
+              <span style="background-color:#2874A6; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lRejected') }}
+              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lValidated') }}
+              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
+            </v-col>
+          </v-row>
+        </v-card-subtitle>
         <v-text-field
             v-model="search"
-            v-if="employeesSelected"
+            v-if="dateSelected"
             :loading="loading"
             :loading-text="$t('lLoading')"
             class="mr-6"
@@ -176,6 +203,36 @@
             single-line
             hide-details
         ></v-text-field>
+        <v-data-table
+            v-if="dateSelected"
+            :headers=headersFinal
+            :items="empleadoImputaciones"
+            :search="search"
+            sort-by=key
+        >
+          <template v-slot:body="{ items }">
+            <tr v-for="item in items" :key="item.proyecto.idProyecto">
+              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
+                <div v-if="header.value==='idCiaEmpleado'">
+                  {{ item.idCiaEmpleado }}
+                </div>
+                <div v-else-if="header.value==='nombreCompleto'">
+                  {{ item.nombreCompleto }}
+                </div>
+                <div v-else-if="header.value==='total'">
+                  {{ item.total }}
+                </div>
+                <div v-else-if="header.value==='manager'">
+                  {{ item.manager }}
+                </div>
+                <div v-else :class="item[header.value].color">
+                  {{ item[header.value].value }}
+                </div>
+              </td>
+            </tr>
+          </template>
+        </v-data-table>
+        <!-- TODO Fin del bloque a repetir por proyecto -->
       </v-card>
     </v-form>
   </div>
@@ -186,9 +243,11 @@ import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
+import { empleadosService } from '../../services/mantenimiento/empleados.service'
+import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
 
 export default {
-  name: "ConsultaManager",
+  name: "ConsultaEmpleado",
 
   components: {
     proyectoSelector,
@@ -204,6 +263,9 @@ export default {
       // Modales de tiempo
       modalInit: false,
       modalFin: false,
+
+      //id del empleado
+      idCiaEmpleado: null,
 
 
       // Variables para el selector de proyecto`
@@ -223,8 +285,9 @@ export default {
       // String para filtro de búsqueda
       search: '',
 
-      // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
-      employeesSelected: false,
+      // imputaciones del empleado
+      dateSelected: false,
+      empleadoImputaciones: [],
 
       // Reglas de validación
       rules: {
@@ -255,12 +318,56 @@ export default {
       for(let proyecto of proyectos){
         this.projectSelectedIds.push(proyecto.idProyecto)
       }
-    }
+    },
+
+     getIdEmpleado(idCiaEmpleado){
+       if(idCiaEmpleado === -1){
+         empleadosService.getUserLoggedIn()
+         .then((response) => {
+           //console.log(this.idCiaEmpleado)
+           this.idCiaEmpleado = response.data.idCiaEmpleado
+
+         })
+         .catch((error) => {
+           console.log(error)
+         })
+       }
+     },
+     searchIAs(){
+      if(this.$refs.form.validate()) {
+        this.loading = true
+        this.message = 'Realizando busqueda'
+        /* let consulta  = {
+          idCiaEmpleado: this.idCiaEmpleado,
+          fechaInicio: this.fechaInicio,
+          fechaFin: this.fechaFin,
+          idsProyectos: this.projectSelectedIds,
+          idsUnidadesEjecucion: this.executionUnitSelectedIds
+        } */
+        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
+          .then((response) => {
+            console.log(response.data)
+            this.empleadoImputaciones = response.data
+            if(this.empleadoImputaciones.length === 0){
+                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+              } else {
+                this.dateSelected = true
+              }
+              this.loading = false
+            })
+          .catch((error) => {
+            console.log(error)
+          })
+      }
+    },
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title
-    }
+    },
+  },
+  created() {
+    this.getIdEmpleado(-1)
   }
 }
 </script>

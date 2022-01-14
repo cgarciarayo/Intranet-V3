@@ -67,16 +67,16 @@ function exportActivityAllocationConsultaManager(idEmpleadoList, fechaInicio, fe
     })
 }
 //método para devolver las IAs de un empleado
-function getEmployeeIas(consult){
+function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion ){
   return AXIOS({
     method: 'get',
     url: '/api/ia/informes-empleado',
     params: {
-      idCiaEmpleado: consult.idCiaEmpleado,
-      fechaInicio: consult.fechaInicio,
-      fechaFin: consult.fechaFin,
-      idsProyectos: consult.idsProyectos,
-      idsUnidadesEjecucion: consult.idsUnidadesEjecucion
+      idCiaEmpleado: idCiaEmpleado,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idsProyectos: idsProyectos,
+      idsUnidadesEjecucion: idsUnidadesEjecucion
     },
     'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
