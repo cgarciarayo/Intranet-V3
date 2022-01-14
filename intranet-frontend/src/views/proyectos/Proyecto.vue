@@ -361,6 +361,7 @@
                                   :headers="headersSons"
                                   :items="sonProject"
                                   style="width: 100%"
+                                  :footer-props="{ 'items-per-page-text': 'filas por página' }"
                                   >
                         </v-data-table>
                     </v-row>
@@ -1089,9 +1090,11 @@ export default {
       ],
       headersSons: [
           {text: 'Código', value: 'idProyecto', sortable: false, align: 'left', width: '10%'},
-          {text: 'Nombre', value: 'nombre', sortable: true, align: 'left', width: '12%'},
+          {text: 'Nombre', value: 'nombre', sortable: false, align: 'left', width: '12%'},
           {text: 'Estado', value: 'estadoProyecto.nombre', sortable: false, align: 'left', width: '15%'},
           {text: 'Cliente', value: 'cliente.nombre', sortable: true, align: 'left', width: '15%'},
+          {text: 'Responsable Comercial', value: 'responsableComercial.nombre', sortable: false, align: 'left', width: '15%'},
+          {text: 'Responsable Técnico', value: 'responsableTecnico.nombre', sortable: false, align: 'left', width: '15%'},
           {text: 'Fecha inicio', value: 'fechaInicio', sortable: true, align: 'left', width: '15%'},
           {text: 'Fecha fin', value: 'fechaFin', sortable: true, align: 'left', width: '15%'},
           {text: 'Fecha Garantía', value: 'fechaGarantia', sortable: false, align: 'left', width: '15%'},
