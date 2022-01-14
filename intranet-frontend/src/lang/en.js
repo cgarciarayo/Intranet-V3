@@ -465,6 +465,7 @@ const messages = {
     e1209: 'The request is not pending validation by the manager, reload the page to update the status of the requests',
     e1210: 'It is necessary to put a comment indicating the reason for refusing the holiday',
     e1211: 'You can not request past and future days in the same request',
+    e1212: 'The request is not pending validation by the project leader, reload the page to update the status of the requests',
 
     // Errores front de vacaciones (no validaciones)
     e1249: 'There aren`t available vacation days',

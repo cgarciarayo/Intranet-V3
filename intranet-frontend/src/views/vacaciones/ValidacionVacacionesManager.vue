@@ -34,6 +34,7 @@
                     sort-by="fechaAlta"
                     :footer-props="footerProps"
                     show-expand
+                    item-key="solicitudesVacaciones.idSolicitudVacaciones"
                     @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
                 >
                   <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">

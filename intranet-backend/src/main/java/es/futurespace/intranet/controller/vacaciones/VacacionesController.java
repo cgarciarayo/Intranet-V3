@@ -389,65 +389,65 @@ public class VacacionesController {
         }
     }
 
-    /**
-     * PUT  /api/vacaciones/cambiarEstadoSolicitud/
-     * Modifica el estado de una solicitud de vacaciones según lo que haya decidido el PL encargado
-     * @param idSolicitudVacaciones identificador de la solicitud de vacaciones
-     * @param idProyecto identificador del proyecto en el que se solicitan las vacaciones
-     * @param aceptado variable que indica si el PL ha aceptado o no la solicitud
-     * @return
-     *  - ResponseEntity con status 201 (Created) ,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 500 (Internal Server Error)
-     */
-    @PutMapping(value = "/vacaciones/cambiarEstadoSolicitud/",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<VcSolicitudesVacaciones> changeStateVacationRequestByPL(@RequestParam Integer idSolicitudVacaciones,
-                                                                                  @RequestParam Integer idProyecto,
-                                                                                  @RequestParam boolean aceptado){
-        HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        try{
-            log.info("[{}] {} - Changing the state of the vacation request with id: {} in project: {}",
-                    userLogin,
-                    RequestMethod.PUT,
-                    idSolicitudVacaciones,
-                    idProyecto);
-
-            checkCurrentUser(userLogin);
-
-            VcPeriodosVacacionesProyecto changeStateVacationRequest = vacacionesService.changeStateVacationRequestByPL(
-                    userUidCia,
-                    idSolicitudVacaciones,
-                    idProyecto,
-                    aceptado);
-
-            return ResponseEntity.created(new URI(URI_BASE + changeStateVacationRequest.getIdPeriodoVacaciones()))
-
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME_SOLICITUDES,
-                            String.valueOf(changeStateVacationRequest.getIdPeriodoVacaciones())))
-                    .body(null);
-
-        }
-        catch (IntranetException e){
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        }
-        catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-        finally{
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
+//    /**
+//     * PUT  /api/vacaciones/cambiarEstadoSolicitud/
+//     * Modifica el estado de una solicitud de vacaciones según lo que haya decidido el PL encargado
+//     * @param idSolicitudVacaciones identificador de la solicitud de vacaciones
+//     * @param idProyecto identificador del proyecto en el que se solicitan las vacaciones
+//     * @param aceptado variable que indica si el PL ha aceptado o no la solicitud
+//     * @return
+//     *  - ResponseEntity con status 201 (Created) ,
+//     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+//     * 	- ResponseEntity con status 500 (Internal Server Error)
+//     */
+//    @PutMapping(value = "/vacaciones/cambiarEstadoSolicitud/",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<VcSolicitudesVacaciones> changeStateVacationRequestByPL(@RequestParam Integer idSolicitudVacaciones,
+//                                                                                  @RequestParam Integer idProyecto,
+//                                                                                  @RequestParam boolean aceptado){
+//        HttpStatus httpStatus= HttpStatus.OK;
+//        String userLogin = SecurityUtils.getCurrentUserLogin();
+//        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+//        try{
+//            log.info("[{}] {} - Changing the state of the vacation request with id: {} in project: {}",
+//                    userLogin,
+//                    RequestMethod.PUT,
+//                    idSolicitudVacaciones,
+//                    idProyecto);
+//
+//            checkCurrentUser(userLogin);
+//
+//            VcPeriodosVacacionesProyecto changeStateVacationRequest = vacacionesService.changeStateVacationRequestByPL(
+//                    userUidCia,
+//                    idSolicitudVacaciones,
+//                    idProyecto,
+//                    aceptado);
+//
+//            return ResponseEntity.created(new URI(URI_BASE + changeStateVacationRequest.getIdPeriodoVacaciones()))
+//
+//                    .headers(HeaderUtil.createEntityCreationAlert(
+//                            ENTITY_NAME_SOLICITUDES,
+//                            String.valueOf(changeStateVacationRequest.getIdPeriodoVacaciones())))
+//                    .body(null);
+//
+//        }
+//        catch (IntranetException e){
+//            httpStatus = HttpStatus.BAD_REQUEST;
+//            return ResponseEntity.badRequest()
+//                    .headers(HeaderUtil.createFailureAlert(
+//                            e.getEntityName(),
+//                            e.getErrorKey(),
+//                            e.getDefaultMessage()))
+//                    .body(null);
+//        }
+//        catch (Exception e){
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        }
+//        finally{
+//            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+//        }
+//    }
     /**
      * GET  /vacaciones/validacionVacacionesPLManager
      * Devuelve las vacaciones a validar por el PL y el Manager
@@ -561,6 +561,50 @@ public class VacacionesController {
 
             return ResponseEntity.ok()
                     .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * PUT  /vacaciones/validacionVacacionesManager
+     * Devuelve las vacaciones a validar por el Manager que tiene la sesión iniciada
+     * @return
+     *  - ResponseEntity con status 200 (Ok) y body List<ValidacionesVacacionesDTO>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PutMapping(value = "/vacaciones/validacionVacacionesPL",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> putRespuestaSolicitudesVacacionesPL(
+            @RequestParam Integer idSolicitud, @RequestParam boolean isValidada, @RequestBody String comentario){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Put manager response to validation", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+            vacacionesService.checkResponseValidationSolicitudByPL(idSolicitud,
+                    isValidada, comentario);
+
+            return ResponseEntity.ok()
+                    .body("Ok");
         }
 
         catch (IntranetException e){

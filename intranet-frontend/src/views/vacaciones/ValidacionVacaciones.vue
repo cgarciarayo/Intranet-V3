@@ -33,6 +33,7 @@
                   sort-by="fechaAlta"
                   :footer-props="footerProps"
                   show-expand
+                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
                   @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
               >
                 <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
@@ -95,6 +96,7 @@
                 :items="conflictoList"
                 :footer-props="footerProps"
                 show-expand
+                item-key="proyecto.idProyecto"
                 @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
             >
               <template v-slot:[`item.proyecto`]="{item}">
@@ -206,6 +208,7 @@
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {
+  gestionarAvisos,
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion,
   mostrarSolicitudConfirmarOperacionButtonStyle
@@ -242,6 +245,7 @@ export default {
       prSeleccionado: null,
       vistaSolicitudes: true,
       vistaCalendario: false,
+      currentIdSolicitud: null,
 
       // Calendario
       dataSourceCalendar: [],
@@ -364,13 +368,14 @@ export default {
     },
 
     /**
-     * Mét0do que se ejecuta al pulsar el botón de revisar solicitud
+     * Método que se ejecuta al pulsar el botón de revisar solicitud
      * Carga las solicitudes correspondientes al proyecto que está seleccionado
      */
     reviewValidate(item){
       this.loadVacationCalendar()
       this.getSolicitudesTeamWork()
       this.showSolape = false
+      this.currentIdSolicitud = item.idSolicitud
 
       for(let periodo of item.periodosVacaciones) {
         let dataSourceItem = {
@@ -480,8 +485,14 @@ export default {
       })
     },
     aceptarSolicitud(){
-      console.log("aceptar ")
-      //vacacionesService.acceptRequest(idSolicitud)
+      vacacionesService.acceptValidationVacactionPL(this.currentIdSolicitud,true,null).
+      then(() => {
+        gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'))
+      })
+      .catch((error) => {
+        gestionarErrores(error,'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      })
     },
     confirmarRechazo(item){
       mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationReject'),

@@ -13,6 +13,7 @@ export const vacacionesService = {
     getSolicitudVacacionesByIdEstadoVacaciones,
     getSolicitudesTeamWork,
     acceptValidationVacaction,
+    acceptValidationVacactionPL,
     rejectValidationVacation,
     getVacationRequestQueryAdmin,
     responseValidationRequestFormManager,
@@ -155,6 +156,22 @@ function acceptValidationVacaction(idSolicitudVacaciones, validacionesVacaciones
         method: 'put',
         url: '/api/vacaciones/' + idSolicitudVacaciones,
         data: validacionesVacacionesDTO,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function acceptValidationVacactionPL(idSolicitudVacaciones, isValidada, comentario){
+    return AXIOS({
+        method: 'put',
+        url: '/api/vacaciones/validacionVacacionesPL',
+        param:{
+            idSolicitud: idSolicitudVacaciones,
+            isValidada: isValidada,
+        },
+        data: comentario,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
