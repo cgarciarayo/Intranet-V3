@@ -147,6 +147,8 @@
                             :return-value.sync="editedProvisonal.fechaInicio"
                             transition="scale-transition"
                             offset-y
+                            full-width
+                            max-width="300"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
@@ -163,7 +165,7 @@
                               v-if="modalInit"
                               v-model="editedProvisonal.fechaInicio"
                               :max="editedProvisonal.fechaFin"
-                              width="375"
+                              full-width
                               locale="es-ES"
                           >
                             <v-spacer></v-spacer>
@@ -182,6 +184,8 @@
                             :return-value.sync="editedProvisonal.fechaFin"
                             transition="scale-transition"
                             offset-y
+                            full-width
+                            max-width="300"
                         >
                           <template v-slot:activator="{ on, attrs }">
                             <v-text-field
@@ -198,7 +202,7 @@
                               v-if="modalFin"
                               v-model="editedProvisonal.fechaFin"
                               :min="editedProvisonal.fechaInicio"
-                              width="375"
+                              full-width
                               locale="es-ES"
                           >
                             <v-spacer></v-spacer>
