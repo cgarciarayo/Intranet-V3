@@ -352,7 +352,7 @@
                   <v-col v-if="sonProject.length != 0">
                     <v-row align="center" justify="center">
                        <!-- Tabla informativa de proyectos hijos -->
-                       <v-card-title>
+                      <v-card-title>
                           <h3> Proyectos hijos</h3>
                          </v-card-title>
                     </v-row>
@@ -363,7 +363,17 @@
                                   style="width: 100%"
                                   :footer-props="{ 'items-per-page-text': 'filas por página' }"
                                   >
+                          <template #item.full_nameRC="{ item }">
+                          {{ item.responsableComercial.nombre }} 
+                          {{ item.responsableComercial.primerApellido }} {{ item.responsableComercial.segundoApellido }}
+                          </template>
+
+                          <template #item.full_nameRT="{ item }">
+                          {{ item.responsableTecnico.nombre }} 
+                          {{ item.responsableTecnico.primerApellido }} {{ item.responsableTecnico.segundoApellido }}
+                          </template>
                         </v-data-table>
+                      <!-- finde tabla -->
                     </v-row>
                   </v-col>
                 </v-container>
@@ -1093,8 +1103,8 @@ export default {
           {text: 'Nombre', value: 'nombre', sortable: false, align: 'left', width: '12%'},
           {text: 'Estado', value: 'estadoProyecto.nombre', sortable: false, align: 'left', width: '15%'},
           {text: 'Cliente', value: 'cliente.nombre', sortable: true, align: 'left', width: '15%'},
-          {text: 'Responsable Comercial', value: 'responsableComercial.nombre', sortable: false, align: 'left', width: '15%'},
-          {text: 'Responsable Técnico', value: 'responsableTecnico.nombre', sortable: false, align: 'left', width: '15%'},
+          {text: 'Responsable Comercial', value: 'full_nameRC', sortable: false, align: 'left', width: '15%'},
+          {text: 'Responsable Técnico', value: 'full_nameRT', sortable: false, align: 'left', width: '15%'},
           {text: 'Fecha inicio', value: 'fechaInicio', sortable: true, align: 'left', width: '15%'},
           {text: 'Fecha fin', value: 'fechaFin', sortable: true, align: 'left', width: '15%'},
           {text: 'Fecha Garantía', value: 'fechaGarantia', sortable: false, align: 'left', width: '15%'},
