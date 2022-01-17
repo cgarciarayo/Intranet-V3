@@ -30,6 +30,10 @@ public interface ProyectoService {
 
     List<EmEmpleados> getEmpleadosCanBeValidators();
 
+    List<Integer> getProjectsIdsByIdRT(Integer idCiaRT) throws IntranetException;
+
+    List<Integer> getAllEmployeesIdsByProjectsIds(List<Integer> projectsIds) throws IntranetException;
+
     EmEmpleados getAdminUser();
 
 //

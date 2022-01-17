@@ -97,7 +97,8 @@ public class NavBarController {
     private final SubMenu consultasVacacionesAdmin = new SubMenu("consultaVacacionesAdmin", "Administración", false, "consultasVacaciones.informeVacaciones");
     private final SubMenu consultasVacacionesDirector = new SubMenu("consultaVacacionesDirector", "Director", false, "consultasVacaciones.informeVacacionesDirector");
     private final SubMenu consultasVacacionesManager = new SubMenu("consultasVacacionesManager", "Manager", false, "consultasVacaciones.informeVacacionesManager");
-    private final SubMenu consultasVacacionesPLVal = new SubMenu("consultasVacacionesPL_Val", "Responsable Técnico", false, "consultasVacaciones.informeVacacionesPL");
+    private final SubMenu consultasVacacionesRT = new SubMenu("consultaVacacionesRT", "Responsable Técnico", false, "consultasVacaciones.informeVacacionesRT");
+
     private final SubMenu consultasVacacionesPasadas = new SubMenu("consultasVacacionesPasadas", "Dias Vacaciones Pasadas", false, "consultasVacacionesPasadas");
 
     /*Validación*/
@@ -296,7 +297,7 @@ public class NavBarController {
 
         //Menu Vacaciones
         if (listaRoles.contains(ROLE_MANAGER)) {
-            consultasVacaciones.subOpcion.add(consultasVacacionesPLVal);
+            consultasVacaciones.subOpcion.add(consultasVacacionesRT);
             menuVacaciones.subMenu.add(consultasVacaciones);
         } else {
             menuVacaciones.subMenu.add(consultaVacacionesPLVal);
@@ -437,8 +438,9 @@ public class NavBarController {
         consultasVacaciones.subOpcion.add(consultasVacacionesAdmin);
         consultasVacaciones.subOpcion.add(consultasVacacionesDirector);
         consultasVacaciones.subOpcion.add(consultasVacacionesManager);
-        consultasVacaciones.subOpcion.add(consultasVacacionesPLVal);
         consultasVacaciones.subOpcion.add(consultasVacacionesPasadas);
+        consultasVacaciones.subOpcion.add(consultasVacacionesRT);
+
 
         menuVacaciones.subMenu.add(validacionVacaciones);
         menuVacaciones.subMenu.add(validacionVacacionesManager);

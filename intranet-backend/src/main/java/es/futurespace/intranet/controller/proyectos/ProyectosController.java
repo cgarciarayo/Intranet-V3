@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+
 
 @Controller
 @RequestMapping("/api")
@@ -303,6 +305,77 @@ public class ProyectosController {
 
     }
 
+    /**
+     * Método que devuelve una lista de ids de los proyectos asociados a un RT
+     * @return un lista de ids de proyectos
+     * */
+    @GetMapping(value = "/proyecto/getProjectsIdsByRT",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> getProjectsIdsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            log.info("[{}] {} - Get project ids where idCiaRT is: {}", userLoggedIn, RequestMethod.GET, idCiaRT);
+//            List<String> listReturn = new ArrayList<>();
+//            for(Integer id : proyectoService.getProjectsIdsByIdRT(idCiaRT)){
+//                listReturn.add(id.toString());
+//            }
+            return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+
+    }
+
+    /**
+     * GET/AllEmployeesByProjects
+     * @pathvariable projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
+     * @return Empleados de los proyectos asociados a unos proyectos determinados
+     */
+    @GetMapping(value = "proyectos/getAllEmployeesByProjects/{projectIds}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Integer>> getAllEmployeesByProjects(@PathVariable List<Integer> projectsIds){
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try {
+            if (userLogin == null) {
+                httpStatus= HttpStatus.UNAUTHORIZED;
+                return new ResponseEntity<>(httpStatus);
+            }
+//            List<Integer> arrayList = new ArrayList<>();
+//            for(String i :projectsIds){
+//                arrayList.add(Integer.parseInt(i));
+//            }
+            List<Integer> empleadosIds = proyectoService.getAllEmployeesIdsByProjectsIds(projectsIds);
+            httpStatus= HttpStatus.OK;
+            return new ResponseEntity<>(empleadosIds, httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
 
 
 }

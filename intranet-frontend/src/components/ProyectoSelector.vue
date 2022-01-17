@@ -88,7 +88,6 @@ export default {
       selectedProyecto: [],
       defaultProyecto: [{}],
       emptySelection: [{}],
-
       search: '',
       filterActive: true,
 

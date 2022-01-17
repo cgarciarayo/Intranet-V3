@@ -152,6 +152,26 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
+     * Método para obtener un listado de empleados a partir de sus idCia
+     * @param empleadosIds lista de idsCia de los empleados que se quieren obtener
+     * @return devuelve el listado de empleados solicitado
+     */
+    public List<EmEmpleados> findEmpleadosByIdsCia (List<Integer> empleadosIds) throws IntranetException{
+
+        List<EmEmpleados> empleados = new ArrayList<>();
+
+        try{
+            if(empleadosIds != null){
+                empleados = empleadosRepository.getAllEmployeesByIdCia(empleadosIds);
+            }
+        }catch (Exception e){
+            log.error("Error getting list of employees", e);
+            throw e;
+        }
+        return empleados;
+    }
+
+    /**
      * Método para dar de alta un nuevo empleado y asignarle el rol por defecto "ROLE_USER"
      * @param empleado objeto con los datos del empleado
      * @param userUidCia idCia del usuario que realiza la petición

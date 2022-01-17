@@ -3,6 +3,8 @@ import { AXIOS } from '@/plugins/axios'
 export const gestionProyectosService = {
     retrieveProjects,
     getAllActiveProjects,
+    getProjectsIdsByIdRT,
+    getAllEmployeesByProjects,
 }
 
 // executes the request to get all contacts
@@ -43,6 +45,27 @@ function getAllActiveProjects(){
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getAllActiveProjects',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getProjectsIdsByIdRT (idRT) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getProjectsIdsByRT',
+        params: { idCiaRT : idRT },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getAllEmployeesByProjects (projectsIds) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyectos/getAllEmployeesByProjects/'+ projectsIds,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

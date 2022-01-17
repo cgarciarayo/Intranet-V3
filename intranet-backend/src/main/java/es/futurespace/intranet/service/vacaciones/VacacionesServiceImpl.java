@@ -1201,6 +1201,22 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
+     * Método para comprobar si el empleado tiene rol de Jefe Proyecto o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de Jefe Proyecto ni de administrador
+     */
+    private void checkRTPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
      * Método para comprobar si el empleado tiene rol de administrador
      * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
      */
@@ -1545,6 +1561,71 @@ public class VacacionesServiceImpl implements VacacionesService {
                 listIdCiaManager.add(idCiaManager);
 
                 idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+            }
+            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin,estado);
+        }
+    }
+
+    /**
+     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
+     * para la consulta del Project Leader
+     * @param idProyectos lista de id de proyectos
+     * @param fechaInicio fecha inicio del rango de fechas
+     * @param fechaFin fecha fin del rango de fechas
+     * @param estado Estado de la solicitud de vacaciones
+     * @return
+     * @throws IntranetException
+     */
+    @Override
+    public List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
+                                                                                                   Date fechaInicio,
+                                                                                                   Date fechaFin,
+                                                                                                   List<Integer> idProyectos,
+                                                                                                   String estado) throws IntranetException {
+        //Se comprueba que se tienen los roles necesarios
+        this.checkRTPermissions();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//        List<Integer> listProyectos = new ArrayList<>();
+
+        if(estado.isEmpty()){
+            if(idProyectos.isEmpty() && idEmpleadosList.isEmpty()){
+
+                Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
+                idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaRT);
+                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+
+            }else{
+                if(idProyectos.isEmpty()){
+                    Integer idCiaEmpleadoSeleccionado = null;
+                    for(Integer id : idEmpleadosList) {
+                        idCiaEmpleadoSeleccionado = id; //De momento voy a dejarlo como una lista por si se decide poder hacer la selección de varios ids
+                    }
+                    idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaEmpleadoSeleccionado);
+                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                }else if(idEmpleadosList.isEmpty()){
+                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                }
+            }
+            return getAllByIdsCiaEmpleado(idEmpleadosList,fechaInicio, fechaFin);
+        }
+        else {
+            if(idProyectos.isEmpty() && idEmpleadosList.isEmpty()){
+
+                Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
+                idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaRT);
+                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+
+            }else{
+                if(idProyectos.isEmpty()){
+                    Integer idCiaEmpleadoSeleccionado = null;
+                    for(Integer id : idEmpleadosList) {
+                        idCiaEmpleadoSeleccionado = id; //De momento voy a dejarlo como una lista por si se decide poder hacer la selección de varios ids
+                    }
+                    idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaEmpleadoSeleccionado);
+                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                }else if(idEmpleadosList.isEmpty()){
+                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                }
             }
             return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin,estado);
         }
