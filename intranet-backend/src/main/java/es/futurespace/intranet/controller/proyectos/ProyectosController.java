@@ -339,12 +339,12 @@ public class ProyectosController {
 
     /**
      * GET/AllEmployeesByProjects
-     * @pathvariable projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
+     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
      * @return Empleados de los proyectos asociados a unos proyectos determinados
      */
-    @GetMapping(value = "proyectos/getAllEmployeesByProjects/{projectIds}",
+    @GetMapping(value = "proyectos/getAllEmployeesByProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getAllEmployeesByProjects(@PathVariable List<Integer> projectsIds){
+    public ResponseEntity<List<Integer>> getAllEmployeesByProjects(@RequestParam List<Integer> projectsIds){
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
@@ -352,10 +352,7 @@ public class ProyectosController {
                 httpStatus= HttpStatus.UNAUTHORIZED;
                 return new ResponseEntity<>(httpStatus);
             }
-//            List<Integer> arrayList = new ArrayList<>();
-//            for(String i :projectsIds){
-//                arrayList.add(Integer.parseInt(i));
-//            }
+
             List<Integer> empleadosIds = proyectoService.getAllEmployeesIdsByProjectsIds(projectsIds);
             httpStatus= HttpStatus.OK;
             return new ResponseEntity<>(empleadosIds, httpStatus);

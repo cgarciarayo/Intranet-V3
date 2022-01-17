@@ -163,10 +163,10 @@ export default {
             .then((response) => {
               this.proyectosIds = response.data
               console.log(this.proyectosIds)
-              gestionProyectosService.getAllEmployeesByProjects(this.proyectosIds)
+              gestionProyectosService.getAllEmployeesByProjects(this.proyectosIds.toString())
                   .then((response) => {
                     this.empleadosIds = response.data
-                    empleadosService.getEmployeesByIdsCia(this.empleadosIds)
+                    empleadosService.getEmployeesByIdsCia(this.empleadosIds.toString())
                         .then((response) => {
                           this.empleados = response.data
                         })

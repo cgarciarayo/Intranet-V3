@@ -65,7 +65,8 @@ function getProjectsIdsByIdRT (idRT) {
 function getAllEmployeesByProjects (projectsIds) {
     return AXIOS({
         method: 'get',
-        url: '/api/proyectos/getAllEmployeesByProjects/'+ projectsIds,
+        url: '/api/proyectos/getAllEmployeesByProjects',
+        params: { projectsIds : projectsIds },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
