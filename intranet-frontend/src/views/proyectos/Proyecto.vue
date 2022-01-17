@@ -363,12 +363,12 @@
                                   style="width: 100%"
                                   :footer-props="{ 'items-per-page-text': 'filas por página' }"
                                   >
-                          <template #item.full_nameRC="{ item }">
+                          <template v-slot:[`item.full_nameRC`]="{ item }">
                           {{ item.responsableComercial.nombre }} 
                           {{ item.responsableComercial.primerApellido }} {{ item.responsableComercial.segundoApellido }}
                           </template>
 
-                          <template #item.full_nameRT="{ item }">
+                          <template v-slot:[`item.full_nameRT`]="{ item }">
                           {{ item.responsableTecnico.nombre }} 
                           {{ item.responsableTecnico.primerApellido }} {{ item.responsableTecnico.segundoApellido }}
                           </template>
