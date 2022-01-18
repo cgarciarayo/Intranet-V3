@@ -226,6 +226,7 @@ export default {
         this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
         console.log(this.idCiaUsserLoggedIn)
         this.checkRolUser()
+        this.getDataView()
       })
     },
     checkRolUser(){
@@ -236,6 +237,37 @@ export default {
           this.esRT=true
         } else if(this.rolesEmployee[i].idRol===5){ //rol de Manager
           this.esManager=true
+        }
+      }
+    },
+
+    getDataView (){
+      if(this.$route.name === 'consultaVacacionesRT') {
+        if (this.empleadosList == null) {
+          this.retrieveEmpleadosByRT()
+        } else {
+          this.empleados = this.empleadosList
+        }
+      } else if(this.$route.name === 'consultasVacacionesPasadas'){
+        if (this.empleadosList == null) {
+          if(this.esAdmin)
+            this.retrieveEmpleados()
+          else
+            this.getManagerUser()
+        } else {
+          this.empleados = this.empleadosList
+        }
+      } else if(this.$route.name !== 'consultasVacacionesManager') {
+        if (this.empleadosList == null) {
+          this.retrieveEmpleados()
+        } else {
+          this.empleados = this.empleadosList
+        }
+      } else {
+        if (this.empleadosList == null) {
+          this.getManagerUser()
+        } else {
+          this.empleados = this.empleadosList
         }
       }
     }
@@ -250,6 +282,7 @@ export default {
       }
     },
   },
+
   watch: {
     empleadoSelected: function(){
       if(this.singleSelection) {
@@ -263,27 +296,9 @@ export default {
       this.empleados = this.empleadosList
     }
   },
-  mounted () {
-    if(this.$route.name === 'consultaVacacionesRT') {
-      if (this.empleadosList == null) {
-        this.retrieveEmpleadosByRT()
-      } else {
-        this.empleados = this.empleadosList
-      }
-    } else if(this.$route.name !== 'consultasVacacionesManager') {
-        if (this.empleadosList == null) {
-          this.retrieveEmpleados()
-        } else {
-          this.empleados = this.empleadosList
-        }
-    } else {
-        if (this.empleadosList == null) {
-          this.getManagerUser()
-        } else {
-          this.empleados = this.empleadosList
-        }
-    }
 
+  mounted () {
+    this.getUserLogged()
   },
 
 }
