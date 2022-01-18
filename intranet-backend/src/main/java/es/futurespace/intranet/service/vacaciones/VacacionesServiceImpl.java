@@ -1633,19 +1633,20 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     @Override
     public List<EmEmpleados> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException {
-        this.checkAdminPermissions();
+        this.checkManagerPermissions();
+
         if(!idRTsList.isEmpty()){
             idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
         }
         else if(idEmpleadosList.isEmpty()){
-            return empleadosRepository.getAllActiveEmployees();
+            try{
+                this.checkAdminPermissions();
+                return empleadosRepository.getAllActiveEmployees();
+            }catch (IntranetException e){
+                idEmpleadosList = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
+            }
         }
-
-        List<EmEmpleados> results = new ArrayList<>();
-        for(Integer idCiaEmpleado : idEmpleadosList){
-            results.add(empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado));
-        }
-        return results;
+        return empleadosRepository.getAllActiveEmployeesByIdCia(idEmpleadosList);
     }
 
     @Override
@@ -1723,7 +1724,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged)
             throws IntranetException{
-        this.checkAdminPermissions();
+        this.checkManagerPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<EmEmpleados> result = getPastVacationDays(idEmpleadosList, idRTsList);
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);

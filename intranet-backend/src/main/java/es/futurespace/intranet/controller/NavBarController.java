@@ -377,6 +377,8 @@ public class NavBarController {
             menuVacaciones.subMenu.add(validacionVacaciones);
 
             consultasVacaciones.subOpcion.add(consultasVacacionesManager);
+            consultasVacaciones.subOpcion.add(consultasVacacionesPasadas);
+
 
         } else {
             menuVacaciones.subMenu.add(consultaVacacionesManager);
@@ -438,8 +440,9 @@ public class NavBarController {
         consultasVacaciones.subOpcion.add(consultasVacacionesAdmin);
         consultasVacaciones.subOpcion.add(consultasVacacionesDirector);
         consultasVacaciones.subOpcion.add(consultasVacacionesManager);
-        consultasVacaciones.subOpcion.add(consultasVacacionesPasadas);
         consultasVacaciones.subOpcion.add(consultasVacacionesRT);
+        consultasVacaciones.subOpcion.add(consultasVacacionesPasadas);
+
 
 
         menuVacaciones.subMenu.add(validacionVacaciones);

@@ -27,6 +27,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.persistence.criteria.CriteriaBuilder;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.sql.Date;
@@ -799,7 +800,7 @@ public class VacacionesController {
 
     @GetMapping(value = "/vacaciones/consultaDiasVacacionesPasadas",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
+    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam Integer idCiaEmpleado, @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
 
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -808,6 +809,7 @@ public class VacacionesController {
             log.info("[{}] {} - Get past vacations days query admin", userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
+            checkUserCia(idCiaEmpleado);
 
             List<EmEmpleados> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
 
@@ -895,9 +897,9 @@ public class VacacionesController {
     @GetMapping(value = "/vacaciones/consultaVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(@RequestParam List<Integer> idEmpleadosList,
-                                                                                                                    @RequestParam java.sql.Date fechaInicio,
-                                                                                                                    @RequestParam java.sql.Date fechaFin,
-                                                                                                                    @RequestParam String estado){
+                                                                                                                   @RequestParam java.sql.Date fechaInicio,
+                                                                                                                   @RequestParam java.sql.Date fechaFin,
+                                                                                                                   @RequestParam String estado){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -1065,13 +1067,16 @@ public class VacacionesController {
 
     @PostMapping(value = "/vacaciones/consultaDiasVacacionesPasadas/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam List<Integer> idEmpleadosList,
+    public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam Integer idCiaEmpleado,
+                                                              @RequestParam List<Integer> idEmpleadosList,
                                                      @RequestParam List<Integer> idRTsList,
                                                      HttpServletResponse response){
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            checkCurrentUser(userLogged);
+            checkUserCia(idCiaEmpleado);
             return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response, userLogged);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
@@ -1088,5 +1093,10 @@ public class VacacionesController {
         if (userLogin == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
+    }
+
+    private void checkUserCia(int idCiaEmpleado) throws IntranetException {
+        if (idCiaEmpleado != SecurityUtils.getCurrentUserUidCia())
+            throw new IntranetException(ErroresEnum.USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE);
     }
 }

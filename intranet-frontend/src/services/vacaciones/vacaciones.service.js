@@ -23,7 +23,7 @@ export const vacacionesService = {
     getVacationRequestQueryManager,
     exportConsultaManager,
     getPastVacationDays,
-    exportConsultaDiasVacacionesPasadasAdmin,
+    exportConsultaDiasVacacionesPasadas,
     getVacationRequestQueryRT,
     exportConsultaRT,
 }
@@ -322,12 +322,13 @@ function exportConsultaManager(idEmpleadosList, fechaInicio, fechaFin, estado){
     })
 }
 
-function getPastVacationDays(idEmpleadosList, idRTsList){
+function getPastVacationDays(idCiaEmpleado, idEmpleadosList, idRTsList){
     return AXIOS({
         method: 'get',
         url: '/api/vacaciones/consultaDiasVacacionesPasadas',
         params: {
-            idEmpleadosList: idEmpleadosList,
+          idCiaEmpleado: idCiaEmpleado,
+          idEmpleadosList: idEmpleadosList,
             idRTsList: idRTsList,
         },
 
@@ -338,11 +339,12 @@ function getPastVacationDays(idEmpleadosList, idRTsList){
     })
 }
 
-function exportConsultaDiasVacacionesPasadasAdmin(idEmpleadosList, idRTsList){
+function exportConsultaDiasVacacionesPasadas(idCiaEmpleado, idEmpleadosList, idRTsList){
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/consultaDiasVacacionesPasadas/exportarInforme',
         params: {
+            idCiaEmpleado: idCiaEmpleado,
             idEmpleadosList: idEmpleadosList,
             idRTsList: idRTsList,
         },

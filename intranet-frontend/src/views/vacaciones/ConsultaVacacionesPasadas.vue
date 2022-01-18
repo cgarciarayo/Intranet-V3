@@ -23,8 +23,8 @@
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
-                  @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false; checkDisabled=false"
+                  @click="openDialogEmpleados"
+                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -39,6 +39,7 @@
             </v-col>
             <!-- Campo de texto para buscar manager -->
             <v-col
+                v-show="isAdmin"
                 cols="6"
                 md="3">
               <v-text-field
@@ -47,7 +48,7 @@
                   append-icon="mdi-magnify"
                   :label="$t('tSelectManagers')"
                   :disabled="manDisabled"
-                  @click="openDialogManager()"
+                  @click="openDialogManager"
                   @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
               >
               </v-text-field>
@@ -65,11 +66,10 @@
             </v-col>
             <v-col
                 cols="6"
-                md="4">
+                md="5">
               <v-checkbox
                   v-model="checkboxValue"
                   :label="$t('lEmployeesPastDaysVacation')"
-                  :disabled="checkDisabled"
               >
               </v-checkbox>
             </v-col>
@@ -146,6 +146,12 @@ export default {
 
   data() {
     return {
+      //Variables usuario logged
+      idCiaUsserLoggedIn: null,
+      usserLoggedIn: {},
+      rolesEmployee: {},
+      isAdmin: false,
+
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
@@ -174,7 +180,6 @@ export default {
 
       // Valor del checkbox
       checkboxValue: false,
-      checkDisabled: false,
 
       // Propiedades para el pie de tabla
       footerProps: {
@@ -192,6 +197,26 @@ export default {
     }
   },
   methods: {
+
+    getUserLogged(){
+      empleadosService.getUserLoggedIn().then((response) => {
+        this.usserLoggedIn=response.data
+        this.rolesEmployee=response.data.roles
+        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
+        console.log(this.idCiaUsserLoggedIn)
+        this.checkRolUser()
+      })
+    },
+
+    checkRolUser() {
+      for (let i = 0; i < this.rolesEmployee.length; i++) {
+        if (this.rolesEmployee[i].idRol === 1) { //rol de admin
+          this.isAdmin = true
+        }
+      }
+
+    },
+
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
      * Mete la lista en una variable y sus ids en otra
@@ -206,7 +231,6 @@ export default {
       this.dialogEmpleadoSelector = false
       this.manDisabled = empleados.length !== 0
       this.checkboxValue = false
-      this.checkDisabled = empleados.length !== 0
     },
 
     openDialogEmpleados(){
@@ -247,7 +271,7 @@ export default {
 
     searchVacations(){
       this.loading = true
-      vacacionesService.getPastVacationDays(this.selectedIds.toString(), this.managerSelectedIds.toString())
+      vacacionesService.getPastVacationDays(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
           .then((response) => {
             this.empleadosVacaciones = [];
             this.empleadosVacaciones = response.data
@@ -276,7 +300,7 @@ export default {
     exportConsulta(){
       this.dialogLoadSpinner = true
       this.message = 'Procesando excel'
-      vacacionesService.exportConsultaDiasVacacionesPasadasAdmin(this.selectedIds.toString(), this.managerSelectedIds.toString())
+      vacacionesService.exportConsultaDiasVacacionesPasadas(this.idCiaUsserLoggedIn, this.selectedIds.toString(), this.managerSelectedIds.toString())
           .then((response) => {
             this.dialogLoadSpinner = false
             const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -293,6 +317,10 @@ export default {
     },
   },
 
+  mounted() {
+    this.getUserLogged()
+  },
+
   computed: {
     pageTitle() {
       return this.$route.meta.title
@@ -301,33 +329,40 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Código',
+        text: this.$t('lCode'),
         value: 'idCiaEmpleado',
         width: '150',
         align: 'left',
       }
       header.push(p)
       let q = {
-        text: 'Empleado',
+        text: this.$t('lEmployee'),
         value: 'empleado',
         width: '220',
         align: 'left'
       }
       header.push(q)
       let r = {
-        text: 'Manager',
+        text: this.$t('lManager'),
         value: 'manager',
         width: '220',
         align: 'left',
       }
       header.push(r)
       let s = {
-        text: 'Dias Vacaciones Pasadas',
-        value: 'total',
+        text: this.$t('lHolidayDaysPreviousYear'),
+        value: 'diasVacacionesPasado',
         width: '60',
         align: 'center',
       }
       header.push(s)
+      let t = {
+        text: this.$t('lHolidayDaysCurrentYear'),
+        value: 'diasVacacionesPresente',
+        width: '60',
+        align: 'center',
+      }
+      header.push(t)
       return header;
     },
 
@@ -340,7 +375,8 @@ export default {
                 idCiaEmpleado: emp.idCiaEmpleado,
                 empleado: emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido,
                 manager: (emp.manager === null) ? '' : emp.manager.nombre + ' ' + emp.manager.primerApellido + ' ' + emp.manager.segundoApellido,
-                total: emp.diasVacacionesPasado,
+                diasVacacionesPasado: emp.diasVacacionesPasado,
+                diasVacacionesPresente: emp.diasVacacionesPresente,
               };
               lista.push(ob)
           }
@@ -353,7 +389,8 @@ export default {
               idCiaEmpleado: emp.idCiaEmpleado,
               empleado: emp.nombre + ' ' + emp.primerApellido + ' ' + emp.segundoApellido,
               manager: (emp.manager === null) ? '' : emp.manager.nombre + ' ' + emp.manager.primerApellido + ' ' + emp.manager.segundoApellido,
-              total: emp.diasVacacionesPasado,
+              diasVacacionesPasado: emp.diasVacacionesPasado,
+              diasVacacionesPresente: emp.diasVacacionesPresente,
             };
             lista.push(ob)
           }
@@ -361,6 +398,6 @@ export default {
       }
       return lista;
     }
-  }
+  },
 }
 </script>
