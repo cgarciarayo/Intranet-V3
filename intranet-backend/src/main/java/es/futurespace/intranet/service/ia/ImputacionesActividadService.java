@@ -1,9 +1,11 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.sql.Date;
+import java.text.ParseException;
 import java.util.List;
 
 public interface ImputacionesActividadService {
@@ -19,10 +21,10 @@ public interface ImputacionesActividadService {
                                                 Date fechaFin, List<Integer> idsProyectos,
                                                 List<Integer> idsUnidadesEjecucion);
 
-    List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                            Date fechaInicio,
                                                                            Date fechaFin,
                                                                            List<Integer> idProyectoList,
-                                                                           List<Integer> idUnidadEjecucionList) throws IntranetException;
+                                                                           List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
 
 }

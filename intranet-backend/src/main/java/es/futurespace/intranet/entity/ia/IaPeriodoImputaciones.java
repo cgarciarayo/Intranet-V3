@@ -3,12 +3,13 @@ package es.futurespace.intranet.entity.ia;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.sql.Date;
 import java.util.Objects;
 
 @Entity
 @Table(name = "IA_PERIODO_IMPUTACIONES")
-public class IaPeriodoImputaciones {
+public class IaPeriodoImputaciones implements Serializable {
 
     @Id
     @Column(name = "idPeriodoImputacion", nullable = false)

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.ia;
 
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -85,7 +86,7 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = "/ia/consultas/manager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaImputacionesActividad>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
+    public ResponseEntity<List<IaImputacionesProyectos>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
                                                                                                   @RequestParam java.sql.Date fechaInicio,
                                                                                                   @RequestParam java.sql.Date fechaFin,
                                                                                                   @RequestParam (required=false) List<Integer> idProyectoList,
@@ -98,7 +99,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            List<IaImputacionesActividad> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+            List<IaImputacionesProyectos> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         }

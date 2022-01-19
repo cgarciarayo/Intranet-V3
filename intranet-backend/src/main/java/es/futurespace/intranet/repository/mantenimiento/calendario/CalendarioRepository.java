@@ -33,4 +33,9 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
     @Query("SELECT ca FROM CaCalendarios ca WHERE ca.idTipoDia IS NOT NULL AND (ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin)")
     CaCalendarios findFestiveDateBetweenDates (@Param("fechaInicio") java.sql.Date fechaInicio,
                                                @Param("fechaFin") java.sql.Date fechaFin);
+
+    @Query("SELECT ca.tipoJornada.horas FROM CaCalendarios ca WHERE (ca.fechaCalendario between :fechaInicio and :fechaFin)")
+    List<Float> findWorkingHoursBetweenDates (@Param("fechaInicio") java.sql.Date fechaInicio,
+                                               @Param("fechaFin") java.sql.Date fechaFin);
+
 }

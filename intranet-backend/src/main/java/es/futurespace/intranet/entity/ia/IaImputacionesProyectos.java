@@ -5,17 +5,22 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.Date;
 import java.util.Objects;
 
 @Entity
-@Table(name = "IA_IMPUTACIONES_PROYECTOS")
-public class IaImputacionesProyectos {
+@Table(name = "IA_IMPUTACIONES_PROYECTO")
+public class IaImputacionesProyectos implements Serializable {
 
     @Id
     @Column(name = "idImputacionProyecto", nullable = false)
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idImputacionProyecto;
+
+    @ManyToOne
+    @JoinColumn(name = "idImputacionProyecto", referencedColumnName = "idImputacionProyecto", insertable = false, updatable = false)
+    private IaImputacionesHoras imputacionHoras;
 
     @Column(name = "idPeriodoImputacion", nullable = false)
     private Integer idPeriodoImputacion;
@@ -71,8 +76,9 @@ public class IaImputacionesProyectos {
     @Column(name = "fechaModi")
     private java.util.Date fechaModi;
 
-    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
+    public IaImputacionesProyectos(Integer idImputacionProyecto, IaImputacionesHoras imputacionHoras, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
         this.idImputacionProyecto = idImputacionProyecto;
+        this.imputacionHoras = imputacionHoras;
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.periodoImputacion = periodoImputacion;
         this.idProyecto = idProyecto;
@@ -101,6 +107,14 @@ public class IaImputacionesProyectos {
 
     public void setIdImputacionProyecto(Integer idImputacionProyecto) {
         this.idImputacionProyecto = idImputacionProyecto;
+    }
+
+    public IaImputacionesHoras getImputacionHoras() {
+        return imputacionHoras;
+    }
+
+    public void setImputacionHoras(IaImputacionesHoras imputacionHoras) {
+        this.imputacionHoras = imputacionHoras;
     }
 
     public Integer getIdPeriodoImputacion() {
@@ -236,18 +250,19 @@ public class IaImputacionesProyectos {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         IaImputacionesProyectos that = (IaImputacionesProyectos) o;
-        return Objects.equals(idImputacionProyecto, that.idImputacionProyecto) && Objects.equals(idPeriodoImputacion, that.idPeriodoImputacion) && Objects.equals(periodoImputacion, that.periodoImputacion) && Objects.equals(idProyecto, that.idProyecto) && Objects.equals(proyecto, that.proyecto) && Objects.equals(idTipoActividad, that.idTipoActividad) && Objects.equals(tipoActividad, that.tipoActividad) && Objects.equals(idEstadoImputacion, that.idEstadoImputacion) && Objects.equals(estadoImputacion, that.estadoImputacion) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idCiaValidador, that.idCiaValidador) && Objects.equals(validador, that.validador) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(usuarioAlta, that.usuarioAlta) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaModi, that.fechaModi);
+        return Objects.equals(idImputacionProyecto, that.idImputacionProyecto) && Objects.equals(imputacionHoras, that.imputacionHoras) && Objects.equals(idPeriodoImputacion, that.idPeriodoImputacion) && Objects.equals(periodoImputacion, that.periodoImputacion) && Objects.equals(idProyecto, that.idProyecto) && Objects.equals(proyecto, that.proyecto) && Objects.equals(idTipoActividad, that.idTipoActividad) && Objects.equals(tipoActividad, that.tipoActividad) && Objects.equals(idEstadoImputacion, that.idEstadoImputacion) && Objects.equals(estadoImputacion, that.estadoImputacion) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idCiaValidador, that.idCiaValidador) && Objects.equals(validador, that.validador) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(usuarioAlta, that.usuarioAlta) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(fechaModi, that.fechaModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idImputacionProyecto, idPeriodoImputacion, periodoImputacion, idProyecto, proyecto, idTipoActividad, tipoActividad, idEstadoImputacion, estadoImputacion, observaciones, idCiaValidador, validador, idCiaUsuarioAlta, usuarioAlta, fechaAlta, idCiaUsuarioModi, fechaModi);
+        return Objects.hash(idImputacionProyecto, imputacionHoras, idPeriodoImputacion, periodoImputacion, idProyecto, proyecto, idTipoActividad, tipoActividad, idEstadoImputacion, estadoImputacion, observaciones, idCiaValidador, validador, idCiaUsuarioAlta, usuarioAlta, fechaAlta, idCiaUsuarioModi, fechaModi);
     }
 
     @Override
     public String toString() {
         return "IaImputacionesProyectos{" +
                 "idImputacionProyecto=" + idImputacionProyecto +
+                ", imputacionHoras=" + imputacionHoras +
                 ", idPeriodoImputacion=" + idPeriodoImputacion +
                 ", periodoImputacion=" + periodoImputacion +
                 ", idProyecto=" + idProyecto +

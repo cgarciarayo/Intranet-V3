@@ -4,10 +4,13 @@ import es.futurespace.intranet.dto.ia.ImputacionesMesDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesSemanalesDTO;
 import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -20,12 +23,15 @@ import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import java.math.BigDecimal;
 import java.sql.Date;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.*;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
 
 @Service
@@ -74,6 +80,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     @Autowired
     ProyectoRepository proyectosRepository;
+
+    @Autowired
+    CalendarioRepository calendarioRepository;
 
 
 
@@ -645,17 +654,21 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+    public List<IaImputacionesProyectos> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                                   Date fechaInicio,
                                                                                   Date fechaFin,
                                                                                   List<Integer> idProyectoList,
                                                                                   List<Integer> idUnidadEjecucionList)
-            throws IntranetException {
+            throws IntranetException, ParseException {
 
         //Se comprueba que se tienen los roles necesarios
         this.checkManagerPermissions();
 
-        List<IaImputacionesActividad> ias = new ArrayList<>();
+        List<Float> horasJornadas;
+
+        horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+
+        List<IaImputacionesProyectos> ias;
 
         if(idEmpleadoList.isEmpty()){
 

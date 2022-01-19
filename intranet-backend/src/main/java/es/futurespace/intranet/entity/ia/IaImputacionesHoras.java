@@ -1,13 +1,14 @@
 package es.futurespace.intranet.entity.ia;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.Objects;
 
 @Entity
 @Table(name = "IA_IMPUTACIONES_HORAS")
-public class IaImputacionesHoras {
+public class IaImputacionesHoras implements Serializable {
 
     @Id
     @Column(name = "idImputacion", nullable = false)

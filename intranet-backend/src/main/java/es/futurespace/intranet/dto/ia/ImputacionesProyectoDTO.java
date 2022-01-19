@@ -14,9 +14,9 @@ public class ImputacionesProyectoDTO {
 
     private List<IaImputacionesHoras> imputacionesHoras;
 
-    private List<Integer> horasJornada;
+    private List<Float> horasJornada;
 
-    public ImputacionesProyectoDTO(IaImputacionesProyectos imputacionesProyecto, List<Integer> idUnidadEjecucion, List<IaImputacionesHoras> imputacionesHoras, List<Integer> horasJornada) {
+    public ImputacionesProyectoDTO(IaImputacionesProyectos imputacionesProyecto, List<Integer> idUnidadEjecucion, List<IaImputacionesHoras> imputacionesHoras, List<Float> horasJornada) {
         this.imputacionesProyecto = imputacionesProyecto;
         this.idUnidadEjecucion = idUnidadEjecucion;
         this.imputacionesHoras = imputacionesHoras;
@@ -47,11 +47,11 @@ public class ImputacionesProyectoDTO {
         this.imputacionesHoras = imputacionesHoras;
     }
 
-    public List<Integer> getHorasJornada() {
+    public List<Float> getHorasJornada() {
         return horasJornada;
     }
 
-    public void setHorasJornada(List<Integer> horasJornada) {
+    public void setHorasJornada(List<Float> horasJornada) {
         this.horasJornada = horasJornada;
     }
 
