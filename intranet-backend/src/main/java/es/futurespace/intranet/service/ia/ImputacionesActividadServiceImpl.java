@@ -26,7 +26,6 @@ import java.time.format.TextStyle;
 import java.util.*;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
 
 @Service
@@ -685,6 +684,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
            return ias;
 
     }
+
+
+    //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
      * Método para comprobar si el empleado tiene rol de manager

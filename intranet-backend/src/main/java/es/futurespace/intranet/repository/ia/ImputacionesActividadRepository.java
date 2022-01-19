@@ -70,12 +70,27 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
      * @param fechaInicio fecha de inicio de la consulta
      * @param fechaFin fecha de fin de la consulta
      */
-/*    @Query(value = "SELECT ia FROM IaImputacionesActividad ia " +
-            "WHERE ia.idCiaEmpleado IN :idEmpleadoList " +
-            "AND ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin")
+    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ia.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto, ia.idCiaEmpleado, ia.idTipoActividad")
     List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
-                                                                  @Param("fechaInicio") Date fechaInicio,
-                                                                  @Param("fechaFin")Date fechaFin);*/
+                                                                           @Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin")Date fechaFin);
+
+    /**
+     * Query para consultar las imputaciones de una lista de empleados en una lista de unidades de ejecución
+     * en un rango de fechas
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     */
+    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
+           "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList " +
+           "ORDER BY ia.idProyecto, ia.idCiaEmpleado, ia.idTipoActividad")
+    List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                           @Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin")Date fechaFin,
+                                                                           @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
 
     /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos
@@ -86,36 +101,12 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
      */
     @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
-            "AND ia.idCiaEmpleado IN :idEmpleadoList")
-    List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
-                                                                           @Param("fechaInicio") Date fechaInicio,
-                                                                           @Param("fechaFin")Date fechaFin);
-
-    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
-           "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList")
-    List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
-                                                                           @Param("fechaInicio") Date fechaInicio,
-                                                                           @Param("fechaFin")Date fechaFin,
-                                                                           @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
-
-    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
-            "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList")
+            "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
+            "ORDER BY ia.idProyecto, ia.idCiaEmpleado, ia.idTipoActividad")
     List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerProject(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                                   @Param("fechaInicio") Date fechaInicio,
                                                                                   @Param("fechaFin")Date fechaFin,
                                                                                   @Param("idProyectoList") List<Integer> idProyectoList);
-
-    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
-            "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList" +
-            " AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList")
-    List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerProjectAndExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
-                                                                                  @Param("fechaInicio") Date fechaInicio,
-                                                                                  @Param("fechaFin")Date fechaFin,
-                                                                                  @Param("idProyectoList") List<Integer> idProyectoList,
-                                                                                  @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
-
-
-
 
     /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución
@@ -126,15 +117,14 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
      * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      */
-/*    @Query(value = "SELECT ia FROM IaImputacionesActividad ia " +
-            "WHERE ia.idCiaEmpleado IN :idEmpleadoList " +
-            "AND ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
-            "AND ia.idProyecto IN :idProyectoList " +
-            "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList")
-    List<IaImputacionesActividad> getActivityAllocationRequestQueryManager(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
-                                                                           @Param("fechaInicio") Date fechaInicio,
-                                                                           @Param("fechaFin")Date fechaFin,
-                                                                           @Param("idProyectoList") List<Integer> idProyectoList,
-                                                                           @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);*/
+    @Query(value = "SELECT ia FROM IaImputacionesActividad ia WHERE ia.fechaActividad BETWEEN :fechaInicio AND :fechaFin " +
+            "AND ia.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
+            "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList" +
+            "")
+    List<IaImputacionesActividad> getActivityAllocationRequestQueryManagerProjectAndExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+                                                                                  @Param("fechaInicio") Date fechaInicio,
+                                                                                  @Param("fechaFin")Date fechaFin,
+                                                                                  @Param("idProyectoList") List<Integer> idProyectoList,
+                                                                                  @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
 
 }

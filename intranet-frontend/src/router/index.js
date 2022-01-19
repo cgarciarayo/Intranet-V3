@@ -4,20 +4,20 @@ import VueRouter from 'vue-router'
 import Dashboard from '@/layouts/Dashboard'
 import Login from '../layouts/Login'
 import Home from '@/views/home/home'
-import Administracion from "@/views/ia/Administracion";
-import ConsultaAdmin from "@/views/ia/ConsultaAdmin";
-import ConsultaDirector from "@/views/ia/ConsultaDirector";
-import ConsultaEmpleado from "@/views/ia/ConsultaEmpleado";
-import ConsultaEstado from "@/views/ia/ConsultaEstado";
-import ConsultaEstadoValidacion from "@/views/ia/ConsultaEstadoValidacion";
-import ConsultaManager from "@/views/ia/ConsultaManager";
-import ConsultaPL from "@/views/ia/ConsultaPL";
-import ConsultaRC from "@/views/ia/ConsultaRC";
-import ConsultaValidador from "@/views/ia/ConsultaValidador";
+import AdministracionIAs from "@/views/ia/AdministracionIAs";
+import ConsultaIAsAdmin from "@/views/ia/ConsultaIAsAdmin";
+import ConsultaIAsDirector from "@/views/ia/ConsultaIAsDirector";
+import ConsultaIAsEmpleado from "@/views/ia/ConsultaIAsEmpleado";
+import ConsultaEstadoIAs from "@/views/ia/ConsultaEstadoIAs";
+import ConsultaEstadoValidacionIAs from "@/views/ia/ConsultaEstadoValidacionIAs";
+import ConsultaIAsManager from "@/views/ia/ConsultaIAsManager";
+import ConsultaIAsPL from "@/views/ia/ConsultaIAsPL";
+import ConsultaIAsRC from "@/views/ia/ConsultaIAsRC";
+import ConsultaIAsValidador from "@/views/ia/ConsultaIAsValidador";
 import ImputacionActividadSemanal from "@/views/ia/ImputacionesActividadSemanales";
 import InformesProductividad from "@/views/ia/InformesProductividad";
-import LargoPlazo from "@/views/ia/LargoPlazo";
-import Validacion from "@/views/ia/Validacion";
+import IAsLargoPlazo from "@/views/ia/IAsLargoPlazo";
+import ValidacionIAs from "@/views/ia/ValidacionIAs";
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
@@ -87,49 +87,49 @@ const routes = [
       {
         path: '/intranet/ia/consulta/empleado',
         name: 'consultaEmpleado',
-        component: ConsultaEmpleado,
+        component: ConsultaIAsEmpleado,
         meta: { requiresAuth: true, title: i18n.t('tConsultaEmpleado') }
       },
       {
         path: '/intranet/ia/consulta/manager',
         name: 'consultaManager',
-        component: ConsultaManager,
+        component: ConsultaIAsManager,
         meta: { requiresAuth: true, title: i18n.t('tConsultaManager') }
       },
       {
         path: '/intranet/ia/consulta/responsable_comercial',
         name: 'consultaRC',
-        component: ConsultaRC,
+        component: ConsultaIAsRC,
         meta: { requiresAuth: true, title: i18n.t('tConsultaRC') }
       },
       {
         path: '/intranet/ia/consulta/responsable_tecnico',
         name: 'consultaPL',
-        component: ConsultaPL,
+        component: ConsultaIAsPL,
         meta: { requiresAuth: true, title: i18n.t('tConsultaPL') }
       },
       {
         path: '/intranet/ia/consulta/validador',
         name: 'consultaValidador',
-        component: ConsultaValidador,
+        component: ConsultaIAsValidador,
         meta: { requiresAuth: true, title: i18n.t('tConsultaValidador') }
       },
       {
         path: '/intranet/ia/consulta/director',
         name: 'consultaDirector',
-        component: ConsultaDirector,
+        component: ConsultaIAsDirector,
         meta: { requiresAuth: true, title: i18n.t('tConsultaDirector') }
       },
       {
         path: '/intranet/ia/consulta/administracion',
         name: 'consultaAdmin',
-        component: ConsultaAdmin,
+        component: ConsultaIAsAdmin,
         meta: { requiresAuth: true, title: i18n.t('tConsultaAdmin') }
       },
       {
         path: '/intranet/ia/validacion',
         name: 'validacion',
-        component: Validacion,
+        component: ValidacionIAs,
         meta: { requiresAuth: true, title: i18n.t('tValidacion') }
       },
       // {
@@ -141,25 +141,25 @@ const routes = [
       {
         path: '/intranet/ia/administracion',
         name: 'administracion',
-        component: Administracion,
+        component: AdministracionIAs,
         meta: { requiresAuth: true, title: i18n.t('tAdministracion') }
       },
       {
         path: '/intranet/ia/largoPlazo',
         name: 'largoPlazo',
-        component: LargoPlazo,
+        component: IAsLargoPlazo,
         meta: { requiresAuth: true, title: i18n.t('tLargoPlazo') }
       },
       {
         path: '/intranet/ia/consultaEstado',
         name: 'consultaEstado',
-        component: ConsultaEstado,
+        component: ConsultaEstadoIAs,
         meta: { requiresAuth: true, title: i18n.t('tConsultaEstado') }
       },
       {
         path: '/intranet/ia/consultaEstadoValidacion',
         name: 'consultaEstadoValidacion',
-        component: ConsultaEstadoValidacion,
+        component: ConsultaEstadoValidacionIAs,
         meta: { requiresAuth: true, title: i18n.t('tConsultaEstadoValidacion') }
       },
       {

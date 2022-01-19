@@ -202,7 +202,7 @@ export default {
   },
   mounted () {
 
-    if(this.$route.name !== 'consultasVacacionesManager') {
+    if(this.$route.name !== 'consultasVacacionesManager' && this.$route.name !== 'consultaManager') {
       if (this.empleadosList == null) {
         this.retrieveEmpleados()
       } else {

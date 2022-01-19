@@ -28,7 +28,7 @@ function getProductivityReports (consult){
   })
 }
 
-function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList/*, idUnidadEjecucionList*/){
+function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
     return AXIOS({
         method: 'get',
         url: '/api/ia/consultas/manager',
@@ -37,7 +37,7 @@ function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, f
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
             idProyectoList: idProyectoList,
-            /*idUnidadEjecucionList: idUnidadEjecucionList,*/
+            idUnidadEjecucionList: idUnidadEjecucionList,
         },
 
         headers: {

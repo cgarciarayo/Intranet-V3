@@ -42,6 +42,7 @@
                     :max="fechaFin"
                     width="300"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
@@ -81,6 +82,7 @@
                     :min="fechaInicio"
                     width="300"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
@@ -255,6 +257,10 @@
             </tr>
           </template>
         </v-data-table>
+        <!-- footer de la tabla-->
+        <template v-slot:[`footer.page-text`]="props">
+          {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
+        </template>
         <!-- TODO Fin del bloque a repetir por proyecto -->
       </v-card>
     </v-form>
@@ -398,7 +404,53 @@ export default {
   computed: {
     pageTitle() {
       return this.$route.meta.title
-    }
+    },
+    headersFinal() {
+      let header = []
+      let p = {
+        text: 'Código',
+        value: 'idCiaEmpleado',
+        width: '150',
+        align: 'left',
+      }
+      header.push(p)
+      let q = {
+        text: 'Nombre completo',
+        value: 'nombreCompleto',
+        width: '220',
+        align: 'left'
+      }
+      header.push(q)
+      let r = {
+        text: 'Unidad de ejecución',
+        value: 'manager',
+        width: '220',
+        align: 'left',
+      }
+      header.push(r)
+      let s = {
+        text: 'Total',
+        value: 'total',
+        width: '60',
+        align: 'center',
+      }
+      header.push(s)
+      // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
+      let inicio = new Date(this.fechaInicio + '-01')
+      let fin = new Date(this.fechaFin + '-31')
+      while(fin.getTime() > inicio.getTime()){
+        let o = {
+          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          width: '90',
+          align: 'center',
+        }
+        header.push(o)
+        inicio.setDate(inicio.getDate() + 1);
+      }
+
+      return header;
+    },
   }
 }
 </script>
