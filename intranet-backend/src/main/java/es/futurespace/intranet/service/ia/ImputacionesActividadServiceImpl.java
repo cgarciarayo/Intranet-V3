@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.ia.ImputacionesMesDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesSemanalesDTO;
 import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
@@ -654,7 +655,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public List<IaImputacionesProyectos> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+    public List<IaImputacionesHoras> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                                   Date fechaInicio,
                                                                                   Date fechaFin,
                                                                                   List<Integer> idProyectoList,
@@ -668,7 +669,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
 
-        List<IaImputacionesProyectos> ias;
+        List<IaImputacionesHoras> ias;
 
         if(idEmpleadoList.isEmpty()){
 

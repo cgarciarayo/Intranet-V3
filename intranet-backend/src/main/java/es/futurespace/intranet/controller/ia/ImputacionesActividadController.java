@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.ia;
 
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -28,7 +29,7 @@ public class ImputacionesActividadController {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_ACTIVIDAD";
+    private static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_PROYECTO";
 
     @Autowired
     private ImputacionesActividadService imputacionesActividadService;
@@ -86,11 +87,11 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = "/ia/consultas/manager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaImputacionesProyectos>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
-                                                                                                  @RequestParam java.sql.Date fechaInicio,
-                                                                                                  @RequestParam java.sql.Date fechaFin,
-                                                                                                  @RequestParam (required=false) List<Integer> idProyectoList,
-                                                                                                  @RequestParam (required=false) List<Integer> idUnidadEjecucionList){
+    public ResponseEntity<List<IaImputacionesHoras>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
+                                                                                              @RequestParam java.sql.Date fechaInicio,
+                                                                                              @RequestParam java.sql.Date fechaFin,
+                                                                                              @RequestParam (required=false) List<Integer> idProyectoList,
+                                                                                              @RequestParam (required=false) List<Integer> idUnidadEjecucionList){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus= HttpStatus.OK;
 
@@ -99,7 +100,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            List<IaImputacionesProyectos> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+            List<IaImputacionesHoras> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         }
