@@ -215,6 +215,7 @@ const messages = {
     lRejectedIA: 'IA Rechazada',
     lRequired: 'Campo obligatorio',
     lRequiredPlaceholder: 'Requerido',
+    lRequestProcessing: 'Procesando respuesta',
     lRoleAdmin: 'ADMINISTRADOR',
     lRoleAdminIQA: 'ADMINISTRADOR DE IQA',
     lRoleComunicacion: 'COMUNICACION',

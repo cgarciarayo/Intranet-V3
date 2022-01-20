@@ -1,9 +1,7 @@
 package es.futurespace.intranet.repository.vacaciones;
 
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
-import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import es.futurespace.intranet.entity.vacaciones.*;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -87,8 +85,8 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
 
     @Query(value = "SELECT pv FROM VcPeriodosVacaciones pv  " +
                     "WHERE pv.idSolicitudVacaciones = :idSolicitudVacaciones " +
-                    "AND pv.idPeriodoVacaciones IN( " +
-                        "SELECT pvp.idPeriodoVacaciones FROM VcPeriodosVacacionesProyecto pvp " +
+                    "AND pv.idSolicitudVacaciones IN( " +
+                        "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
                         "WHERE pvp.idEstadoVacaciones = 10)")
     List<VcPeriodosVacaciones> findByIdSolicitudVacacionesAndPendienteValidarPL(Integer idSolicitudVacaciones);
 }

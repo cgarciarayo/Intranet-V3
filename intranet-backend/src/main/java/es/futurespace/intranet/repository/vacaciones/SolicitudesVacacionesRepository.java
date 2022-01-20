@@ -1,7 +1,8 @@
 package es.futurespace.intranet.repository.vacaciones;
 
-import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
+import es.futurespace.intranet.entity.vacaciones.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -46,28 +47,22 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                                                 @Param("fechaInicio")java.sql.Date fechaInicio,
                                                                 @Param("fechaFin")java.sql.Date fechaFin);
 
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-                    "WHERE sv.idEstadoVacaciones = 10 " +
-                    "AND sv.idSolicitudVacaciones IN(" +
-                        "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones pv " +
-                        "WHERE pv.idPeriodoVacaciones IN( " +
-                            "SELECT pvp.idPeriodoVacaciones FROM VcPeriodosVacacionesProyecto pvp " +
-                            "WHERE pvp.idProyecto IN( " +
-                                "SELECT p.idProyecto FROM PrProyectos as p " +
-                                "JOIN EmEmpleados as e " +
-                                "ON e.idCiaEmpleado = p.idCiaRT " +
-                                "WHERE e.idCiaEmpleado = :idCiaEmpleado)))")
+    @Query("SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idSolicitudVacaciones " +
+            "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE " +
+            " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado)" +
+            " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
+            " :idCiaEmpleado AND pv.fechaFin IS NULL))")
     List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(Integer idCiaEmpleado);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-                    "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(11, 12, 16) " +
-                    "AND sv.idSolicitudVacaciones IN(" +
-                        "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones pv " +
-                        "WHERE ((:fechaInicio <= pv.fechaInicio AND pv.fechaInicio <= :fechaFin) OR " +
-                                "(:fechaInicio <= pv.fechaFin AND pv.fechaFin <= :fechaFin)) AND " +
-                        "pv.idPeriodoVacaciones IN(" +
-                            "SELECT pvp.idPeriodoVacaciones FROM VcPeriodosVacacionesProyecto pvp " +
-                            "WHERE pvp.idProyecto = :idProyecto))")
+            "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(11, 12, 16) " +
+            "AND sv.idSolicitudVacaciones IN(" +
+            "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones pv " +
+            "WHERE ((:fechaInicio <= pv.fechaInicio AND pv.fechaInicio <= :fechaFin) OR " +
+            "(:fechaInicio <= pv.fechaFin AND pv.fechaFin <= :fechaFin)) AND " +
+            "pv.idSolicitudVacaciones IN(" +
+            "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
+            "WHERE pvp.idProyecto = :idProyecto))")
     List<VcSolicitudesVacaciones> findSolape(Integer idProyecto, Date fechaInicio, Date fechaFin);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
@@ -83,16 +78,12 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                                                                @Param("estado")String estado);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-                    "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(10, 11, 12, 16, 18, 19) " +
-                    "AND sv.idSolicitudVacaciones IN(" +
-                        "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones pv " +
-                        "WHERE pv.idPeriodoVacaciones IN( " +
-                            "SELECT pvp.idPeriodoVacaciones FROM VcPeriodosVacacionesProyecto pvp " +
-                            "WHERE pvp.idProyecto IN( " +
-                                "SELECT p.idProyecto FROM PrProyectos as p " +
-                                "JOIN EmEmpleados as e " +
-                                "ON e.idCiaEmpleado = p.idCiaRT " +
-                                "WHERE e.idCiaEmpleado = :idCiaEmpleado)))")
+            "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(10, 11, 12, 16, 18, 19) " +
+            "AND sv.idSolicitudVacaciones " +
+            "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE " +
+            " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado)" +
+            " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
+            " :idCiaEmpleado AND pv.fechaFin IS NULL))")
     List<VcSolicitudesVacaciones> findSolicitudesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**

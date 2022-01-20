@@ -202,6 +202,7 @@ const messages = {
     lRequired: 'Required field',
     lRequiredPlaceholder: 'Required',
     lRevision:'Revision',
+    lRequestProcessing: 'Processing response',
     lRoleAdmin: 'ADMINISTRATOR',
     lRoleAdminIQA: 'IQA ADMINISTRATOR',
     lRoleComunicacion: 'COMMUNICATIONS',

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
@@ -28,6 +29,16 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
             "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
     void updateStateByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
                                        @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
+
+    @Transactional
+    @Modifying
+    @Query(value = "UPDATE VcSolicitudesVacacionesProyecto vc SET vc.idEstadoVacaciones = :idEstadoVacaciones," +
+            " vc.idCiaUsuarioModi = :idCiaUserModi " +
+            " WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones AND vc.idProyecto IN (:idProyectos)")
+    void updateStateByIdSolicitudVacacionesAndIdProyectos(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
+                                                          @Param("idProyectos") List<Integer> idProyectos,
+                                                          @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
+                                                          @Param("idCiaUserModi") Integer idCiaUserModi);
 
     @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e " +
             "WHERE e.idCiaEmpleado IN (" +
@@ -75,10 +86,18 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
     List<Integer> getIdProject2ValidateByIdPL(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
-     * Query para obtener los proyectos relacionados con una solicitud dado un determinado id de solicitud
+     * Query para obtener los VcSolicitudesVacacionesProyecto dado un determinado id de solicitud
      * @param idSolicitudVacaciones el id de la solicitud en cuestión
      * @return la lista de periodos
      */
     @Query(value = "SELECT vc from VcSolicitudesVacacionesProyecto as vc WHERE vc.idSolicitudVacaciones=:idSolicitudVacaciones")
     List<VcSolicitudesVacacionesProyecto> findByIdSolicitud(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+    /**
+     * Query para obtener los estados de los VcSolicitudesVacacionesProyecto dado un determinado id de solicitud
+     * @param idSolicitudVacaciones el id de la solicitud en cuestión
+     * @return la lista de periodos
+     */
+    @Query(value = "SELECT vc.idEstadoVacaciones from VcSolicitudesVacacionesProyecto as vc WHERE vc.idSolicitudVacaciones=:idSolicitudVacaciones")
+    List<Integer> findIdEstadosByIdSolicitud(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 }

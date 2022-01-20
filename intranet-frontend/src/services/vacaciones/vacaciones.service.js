@@ -13,9 +13,9 @@ export const vacacionesService = {
     getSolicitudVacacionesByIdEstadoVacaciones,
     getSolicitudesTeamWork,
     acceptValidationVacaction,
-    acceptValidationVacactionPL,
     rejectValidationVacation,
     getVacationRequestQueryAdmin,
+    responseValidationRequestFormPL,
     responseValidationRequestFormManager,
     exportConsultaAdmin,
     getVacationRequestQueryDirector,
@@ -165,15 +165,11 @@ function acceptValidationVacaction(idSolicitudVacaciones, validacionesVacaciones
     })
 }
 
-function acceptValidationVacactionPL(idSolicitudVacaciones, isValidada, comentario){
+function rejectValidationVacation(idSolicitudVacaciones, validacionesVacacionesDTO){
     return AXIOS({
         method: 'put',
-        url: '/api/vacaciones/validacionVacacionesPL',
-        param:{
-            idSolicitud: idSolicitudVacaciones,
-            isValidada: isValidada,
-        },
-        data: comentario,
+        url: '/api/vacaciones/' + idSolicitudVacaciones,
+        data: validacionesVacacionesDTO,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -181,11 +177,15 @@ function acceptValidationVacactionPL(idSolicitudVacaciones, isValidada, comentar
     })
 }
 
-function rejectValidationVacation(idSolicitudVacaciones, validacionesVacacionesDTO){
+function responseValidationRequestFormPL(idSolicitud, isValidated, comment){
     return AXIOS({
         method: 'put',
-        url: '/api/vacaciones/' + idSolicitudVacaciones,
-        data: validacionesVacacionesDTO,
+        url: '/api/vacaciones/validacionVacacionesPL',
+        data: {
+            idSolicitud: idSolicitud,
+            isValidada: isValidated,
+            comentario: comment,
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

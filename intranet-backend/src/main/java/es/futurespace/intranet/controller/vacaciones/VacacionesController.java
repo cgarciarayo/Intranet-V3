@@ -6,9 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -583,29 +581,31 @@ public class VacacionesController {
     }
 
     /**
-     * PUT  /vacaciones/validacionVacacionesManager
-     * Devuelve las vacaciones a validar por el Manager que tiene la sesión iniciada
+     * PUT  /vacaciones/validacionVacacionesP
+     * Envia la respuesta a la solicitud de vacaciones que ha validado o rechazado un PL o validador
      * @return
-     *  - ResponseEntity con status 200 (Ok) y body List<ValidacionesVacacionesDTO>,
+     *  - ResponseEntity con status 200 (Ok) y body List<Integer>, con una respuesta sobre el estado al que pasa la solicitud
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     * 	- ResponseEntity con status 500 (Internal Server Error) si salta un error no identificado
      */
     @PutMapping(value = "/vacaciones/validacionVacacionesPL",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> putRespuestaSolicitudesVacacionesPL(
-            @RequestParam Integer idSolicitud, @RequestParam boolean isValidada, @RequestBody String comentario){
+    public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try{
-            log.info("[{}] {} - Put manager response to validation", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Put PL response to validation", userLogin, RequestMethod.PUT);
 
             checkCurrentUser(userLogin);
-            vacacionesService.checkResponseValidationSolicitudByPL(idSolicitud,
-                    isValidada, comentario);
+            Integer response = vacacionesService.checkResponseValidationSolicitudByPL(
+                    respuestaValidacionSolicitudesDTO.getIdSolicitud(),
+                    respuestaValidacionSolicitudesDTO.getIsValidada(),
+                    respuestaValidacionSolicitudesDTO.getComentario());
 
             return ResponseEntity.ok()
-                    .body("Ok");
+                    .body(response);
         }
 
         catch (IntranetException e){

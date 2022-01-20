@@ -1,5 +1,11 @@
 <template>
   <div>
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
+
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
@@ -184,14 +190,14 @@
               <v-btn
                   class="ma-5"
                   color="secondary"
-                  @click="confirmarRechazo"
+                  @click="confirmarRechazo(solicitudesTWSeleccionado)"
               >
                 {{ $t('bReject') }}
               </v-btn>
               <v-btn
                   class="ma-5"
                   color="primary"
-                  @click="confirmarAceptacion"
+                  @click="confirmarAceptacion(solicitudesTWSeleccionado)"
               >
                 {{ $t('bValidate') }}
               </v-btn>
@@ -211,9 +217,10 @@ import {
   gestionarAvisos,
   gestionarErrores,
   mostrarSolicitudConfirmarOperacion,
-  mostrarSolicitudConfirmarOperacionButtonStyle
+  mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
 } from "@/mixins/gestionAvisos";
 import Calendar from "v-year-calendar";
+import LoadSpinner from "@/components/LoadSpinner";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
@@ -236,6 +243,7 @@ const ESTADO_SOLICITUD_COMP = "Compañero"
 export default {
   components: {
     Calendar,
+    LoadSpinner,
   },
   data () {
     return {
@@ -245,7 +253,9 @@ export default {
       prSeleccionado: null,
       vistaSolicitudes: true,
       vistaCalendario: false,
-      currentIdSolicitud: null,
+      currentIdSolicitud: -1,
+      dialogLoadSpinner: false,
+      progressColor: 'blue',
 
       // Calendario
       dataSourceCalendar: [],
@@ -375,7 +385,7 @@ export default {
       this.loadVacationCalendar()
       this.getSolicitudesTeamWork()
       this.showSolape = false
-      this.currentIdSolicitud = item.idSolicitud
+      this.currentIdSolicitud = item.solicitudesVacaciones.idSolicitudVacaciones
 
       for(let periodo of item.periodosVacaciones) {
         let dataSourceItem = {
@@ -480,12 +490,12 @@ export default {
           this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
           'swal-button-cancel','swal-button-accept-primary').then((result) => {
         if (result.isConfirmed) {
-          this.aceptarSolicitud(item)
+          this.aceptarSolicitud()
         }
       })
     },
     aceptarSolicitud(){
-      vacacionesService.acceptValidationVacactionPL(this.currentIdSolicitud,true,null).
+      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null).
       then(() => {
         gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'))
       })
@@ -493,25 +503,35 @@ export default {
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
       })
+      this.getValidate()
+      this.vistaCalendario = false
+      this.vistaSolicitudes = true
+      this.dataSourceCalendar = []
+      this.fetchVacationCalendar()
     },
     confirmarRechazo(item){
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationReject'),
-          this.$t('bCancel').toUpperCase(),this.$t('bConfirm').toUpperCase()).then((result) => {
+      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
+          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
+          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
-          this.rechazarSolicitud(item)
+          this.rechazarSolicitud(result.value)
         }
       })
     },
-    rechazarSolicitud(){
-      console.log("aceptar ")
-      //vacacionesService.rejectRequest(idSolicitud)
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
+    rechazarSolicitud(comentario){
+      vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false,comentario).
+      then(() => {
+        gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'))
       })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+      this.getValidate()
+      this.vistaCalendario = false
+      this.vistaSolicitudes = true
+      this.dataSourceCalendar = []
+      this.fetchVacationCalendar()
     },
 
     cancelReview(){
@@ -636,6 +656,9 @@ export default {
   computed: {
     pageTitle: function () {
       return this.$route.meta.title
+    },
+    message: function (){
+      return this.$t('lFilter')
     }
   },
   mounted () {

@@ -106,6 +106,31 @@ public class MailConstants {
             "Por favor, póngase en contacto con administración para solucionar el problema.<br>";
 
     ///////////////////////////////////////////////Validación de vacaciones\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    public static final String MANAGER_PENDIENTE_SUBJECT="[AVISO] Solicitud Vacaciones Manager - Empleado %s ";
+    public static final String MANAGER_PENDIENTE_BODY="Ha recibido una solicitud de vacaciones del empleado %s para " +
+            "los periodos %s <br><br>";
+
+    public static final String RRHH_PENDIENTE_SUBJECT="[AVISO] Solicitud Vacaciones RRHH - Empleado %s ";
+    public static final String RRHH_PENDIENTE_BODY="Ha recibido una solicitud de vacaciones del empleado %s para " +
+            "los periodos %s <br><br>";
+
+    public static final String VACATION_REQUEST_VALIDATED_BY_PLS_SUBJECT = "[AVISO] VACACIONES - Solicitud %s validada " +
+            "por todos los PLs/validadores";
+    public static final String VACATION_REQUEST_VALIDATED_BY_PLS_BODY = "Los PLs y/o validadores de los proyectos han " +
+            "validado tu solicitud de vacaciones con código %s para los periodos %s. El siguiente paso es recibir la " +
+            "validación de tu manager. <br/><br/>";
+
+    public static final String VACATION_REQUEST_VALIDATED_BY_PLS_AND_MANAGER_SUBJECT = "[AVISO] VACACIONES - Solicitud" +
+            " %s validada por el manager y todos los PLs/validadores";
+    public static final String VACATION_REQUEST_VALIDATED_BY_PLS_AND_MANAGER_BODY = " Tu manager y los PLs y/o " +
+            "validadores de los proyectos han validado tu solicitud de vacaciones con código %s para los periodos %s. " +
+            "Solo te queda recibir la validación de RRHH. <br/><br/>";
+
+    public static final String VACATION_REQUEST_REJECTED_BY_PL_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+            "rechazada por el PL/validador";
+    public static final String VACATION_REQUEST_REJECTED_BY_PL_BODY = "El PL/validador %s ha rechazado tu solicitud de " +
+            "vacaciones con código %s para los periodos %s. Argumenta el siguiente motivo: <br/><br/>  <i>%s</i> <br/><br/>";
+
     public static final String VACATION_REQUEST_VALIDATED_BY_MANAGER_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
             "validada por el manager";
     public static final String VACATION_REQUEST_VALIDATED_BY_MANAGER_BODY = "Tu manager %s ha validado tu solicitud de " +

@@ -268,3 +268,9 @@ status*/
 .button-close-dialog:hover{
     color: var(--blue-primary) !important;
 }
+
+/*Style for calendar*/
+.calendar .months-container .month-container{
+    min-height: 225px !important;
+
+}
