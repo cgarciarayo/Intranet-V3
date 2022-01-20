@@ -73,7 +73,7 @@ public class IaImputacionesProyectos implements Serializable {
     @Column(name = "fechaModi")
     private java.util.Date fechaModi;
 
-    public IaImputacionesProyectos(Integer idImputacionProyecto, List<IaImputacionesHoras> imputacionHoras, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
+    public IaImputacionesProyectos(Integer idImputacionProyecto, IaImputacionesHoras imputacionHoras, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
         this.idImputacionProyecto = idImputacionProyecto;
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.periodoImputacion = periodoImputacion;
