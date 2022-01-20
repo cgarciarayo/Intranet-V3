@@ -207,27 +207,31 @@
             v-if="dateSelected"
             :headers=headersFinal
             :items="empleadoImputaciones"
-            :search="search"
             sort-by=key
         >
           <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.proyecto.idProyecto">
-              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
-                <div v-if="header.value==='idCiaEmpleado'">
-                  {{ item.idCiaEmpleado }}
+            <tr v-for="item in items" :key="item.idImputacionProyecto">
+              <td v-for="header in headersFinal" class="text-center" :key="header.idImputacionProyecto">
+                <div v-if="header.value==='idProyecto'">
+                  {{ item.imputacionProyecto.proyecto.idProyecto }}
                 </div>
-                <div v-else-if="header.value==='nombreCompleto'">
-                  {{ item.nombreCompleto }}
+                <div v-else-if="header.value==='nombre'">
+                  {{ item.imputacionProyecto.proyecto.nombre }}
                 </div>
-                <div v-else-if="header.value==='total'">
-                  {{ item.total }}
+                <div v-else-if="header.value==='nombreUnidad'">
+                  {{ item.imputacionProyecto.proyecto.unidadEjecucion.nombre }}
                 </div>
-                <div v-else-if="header.value==='manager'">
-                  {{ item.manager }}
+                <div v-else-if="header.value==='actividadNombre'">
+                  {{ item.imputacionProyecto.proyecto.tipoDesarrollo.nombre }}
                 </div>
-                <div v-else :class="item[header.value].color">
-                  {{ item[header.value].value }}
+                <div v-else :id="item.imputacionProyecto.estadoImputacion.nombre">
+                  {{ item.horasImputadas }}
                 </div>
+                <!--
+                <div v-else :class="item[header.value]">
+                  {{ item.horasImputadas }}
+                </div>
+                -->
               </td>
             </tr>
           </template>
@@ -245,6 +249,8 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import { empleadosService } from '../../services/mantenimiento/empleados.service'
 import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
+import {gestionarAvisos} from "@/mixins/gestionAvisos";
+
 
 export default {
   name: "ConsultaEmpleado",
@@ -293,7 +299,7 @@ export default {
       rules: {
         val: validations
       },
-
+    
       // Propiedades para el pie de tabla
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -307,7 +313,10 @@ export default {
       dialogLoadSpinner: false,
       message: null,
       progressColor: 'blue',
+
+      
     }
+    
   },
   methods: {
     
@@ -337,14 +346,23 @@ export default {
       if(this.$refs.form.validate()) {
         this.loading = true
         this.message = 'Realizando busqueda'
-        /* let consulta  = {
+         /* let consulta  = {
           idCiaEmpleado: this.idCiaEmpleado,
           fechaInicio: this.fechaInicio,
           fechaFin: this.fechaFin,
           idsProyectos: this.projectSelectedIds,
           idsUnidadesEjecucion: this.executionUnitSelectedIds
-        } */
-        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
+        } 
+        */
+       let listaProyectos = null
+       let listUnidadEjecicuon = null
+       if(this.projectSelectedIds.length != 0){ 
+         listaProyectos = this.projectSelectedIds.toString()
+         }
+       if(this.executionUnitSelectedIds.length != 0) {
+         listUnidadEjecicuon = this.executionUnitSelectedIds.toString()
+         }
+        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, listaProyectos, listUnidadEjecicuon)
           .then((response) => {
             console.log(response.data)
             this.empleadoImputaciones = response.data
@@ -365,9 +383,131 @@ export default {
     pageTitle() {
       return this.$route.meta.title
     },
+    headersFinal() {
+      let header = []
+      let a = {
+        text: 'Código',
+        value: 'idProyecto',
+        width: '50',
+        align: 'left',
+      }
+      header.push(a)
+
+      let b = {
+        text: 'Nombre Proyecto',
+        value: 'nombre',
+        width: '150',
+        align: 'left'
+      }
+      header.push(b)
+
+      let c = {
+        text: 'Unidad Ejecución',
+        value: 'nombreUnidad',
+        width: '150',
+        align: 'left',
+      }
+      header.push(c)
+
+        let d = {
+        text: 'Actividad',
+        value: 'actividadNombre',
+        width: '60',
+        align: 'center',
+      }
+      header.push(d)
+      // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
+      let inicio = new Date(this.fechaInicio)
+      let fin = new Date(this.fechaFin)
+      while(fin.getTime() > inicio.getTime()){
+        let o = {
+          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          width: '90',
+          align: 'center',
+        }
+        header.push(o)
+        inicio.setDate(inicio.getDate() + 1);
+      }
+
+  
+      return header;
+    },
+    listaFinal(){
+      let lista = []
+      let fInicio = new Date(this.fechaInicio + '-01')
+      let fFin = new Date(this.fechaFin + '-31')
+      this.empleadosVacaciones.forEach(function (emp){
+        if(emp.value.length !== 0){
+          let ob = {
+            idCiaEmpleado: emp.key.idCiaEmpleado,
+            nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
+            manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
+          };
+
+          let fechaPuntero = new Date(fInicio)
+          while(fFin.getTime() > fechaPuntero.getTime()){
+            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+              value: 0,
+              color: "Ninguno",
+            };
+            fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+          }
+          let contadorTotal = 0;
+          emp.value.forEach(function (validacionVacacionesDTO) {
+
+            validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
+              let fechaPuntero2 = new Date(per.fechaInicio)
+              let finPer = new Date(per.fechaFin)
+              while(finPer.getTime() >= fechaPuntero2.getTime()){
+
+                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                  value: 1,
+                  color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
+                };
+                fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
+              }
+            })
+          })
+
+          Object.values(ob).forEach(function (elemento){
+            if(elemento.value === 1) contadorTotal = contadorTotal +1
+          })
+          // poner el total de 1s por persona
+          ob["total"] = contadorTotal
+          lista.push(ob)
+        }
+      })
+
+      return lista;
+    }
+  
   },
   created() {
     this.getIdEmpleado(-1)
   }
 }
 </script>
+<style scoped>
+  #Pendiente {
+    background-color: #AED6F1;
+  }
+
+  #Cancelada {
+    background-color: #C44437;
+  }
+
+  #Validada {
+    background-color: #7DCEA0;
+  }
+
+  #Rechazada {
+    background-color: #F5B7B1;
+  }
+
+  #Completada {
+    background-color: #2874A6;
+  }
+
+
+  </style>
