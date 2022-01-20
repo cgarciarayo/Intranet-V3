@@ -99,13 +99,13 @@
                 cols="6"
                 md="3">
               <v-text-field
-                  :value="selectedIds.join(', ')"
+                  :value="empleadosIdsYNombres.join(', ')"
                   :label="$t('tSelectEmployee')"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
                   @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[];"
+                  @click:clear="selectedEmpleados=[]; selectedIds=[]; empleadosIdsYNombres=[];"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -301,6 +301,7 @@ export default {
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedIds: [],
+      empleadosIdsYNombres: [],
       userLoggedIn: {},
       rolesEmployee:{},
       esAdmin: false,
@@ -420,9 +421,11 @@ export default {
      */
     saveEmpleadoSelector(empleados){
       this.selectedIds = []
+      this.empleadosIdsYNombres= []
       this.selectedEmpleados = empleados
       for(let emp of empleados) {
         this.selectedIds.push(emp.idCiaEmpleado)
+        this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido)
       }
       this.dialogEmpleadoSelector = false
     },

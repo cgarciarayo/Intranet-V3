@@ -338,6 +338,34 @@ public class ProyectosController {
     }
 
     /**
+     * Método que devuelve un ResponseEntity con el resultado de la operación y la lista de proyectos asociados a un RT
+     * @param idCiaRT identificaror del responsable técnico
+     * @return un lista de  proyectos
+     * */
+    @GetMapping(value = "/proyecto/getAllProjectsByIdRT",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<PrProyectos>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException{
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
+            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        }
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        log.info("[{}] - Controller trying to get projects by idCiaRT: {}",userLogged, idCiaRT);
+        try {
+            return new ResponseEntity<>(proyectoService.getAllProjectsByIdRT(idCiaRT), HttpStatus.OK);
+
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
      * GET/AllEmployeesByProjects
      * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
      * @return Empleados de los proyectos asociados a unos proyectos determinados

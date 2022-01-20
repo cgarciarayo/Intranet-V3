@@ -36,6 +36,8 @@ public interface ProyectoService {
 
     EmEmpleados getAdminUser();
 
+    List<PrProyectos> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
+
 //
 //    /**
 //     * //Lista los estados siguientes al estado actual del proyecto

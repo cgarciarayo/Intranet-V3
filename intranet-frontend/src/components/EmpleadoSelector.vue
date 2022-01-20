@@ -153,40 +153,31 @@ export default {
           })
     },
     retrieveEmpleadosByRT () {
-      empleadosService.getUserLoggedIn().then((response) => {
-        this.usserLoggedIn=response.data
-        this.rolesEmployee=response.data.roles
-        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        console.log(this.idCiaUsserLoggedIn)
-        this.checkRolUser()
-        gestionProyectosService.getProjectsIdsByIdRT(this.idCiaUsserLoggedIn)
-            .then((response) => {
-              this.proyectosIds = response.data
-              console.log(this.proyectosIds)
-              gestionProyectosService.getAllEmployeesByProjects(this.proyectosIds.toString())
-                  .then((response) => {
-                    this.empleadosIds = response.data
-                    empleadosService.getEmployeesByIdsCia(this.empleadosIds.toString())
-                        .then((response) => {
-                          this.empleados = response.data
-                        })
-                        .catch((error) => {
-                          gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-                        })
-                  })
-                  .catch((error) => {
-                    gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-                  })
-            })
-            .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
-      })
-
-
+      gestionProyectosService.getProjectsIdsByIdRT(this.idCiaUsserLoggedIn)
+          .then((response) => {
+            this.proyectosIds = response.data
+            console.log(this.proyectosIds)
+            gestionProyectosService.getAllEmployeesByProjects(this.proyectosIds.toString())
+                .then((response) => {
+                  this.empleadosIds = response.data
+                  empleadosService.getEmployeesByIdsCia(this.empleadosIds.toString())
+                      .then((response) => {
+                        this.empleados = response.data
+                      })
+                      .catch((error) => {
+                        gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                      })
+                })
+                .catch((error) => {
+                  gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                })
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
     },
     cancel(){
       this.$emit('cancel')
@@ -209,7 +200,6 @@ export default {
     },
 
     getManagerUser(){
-
       empleadosService.getManagerUser().then((response) => {
         this.IdEmpleadoManager = response.data.idCiaEmpleado
         this.retrieveEmpleadosByManager();
@@ -224,7 +214,6 @@ export default {
         this.usserLoggedIn=response.data
         this.rolesEmployee=response.data.roles
         this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        console.log(this.idCiaUsserLoggedIn)
         this.checkRolUser()
         this.getDataView()
       })
@@ -243,10 +232,10 @@ export default {
 
     getDataView (){
       if(this.$route.name === 'consultaVacacionesRT') {
-        if (this.empleadosList == null) {
+        if (this.esAdmin) {
+          this.retrieveEmpleados()
+        } else if(this.esRT){
           this.retrieveEmpleadosByRT()
-        } else {
-          this.empleados = this.empleadosList
         }
       } else if(this.$route.name === 'consultasVacacionesPasadas'){
         if (this.empleadosList == null) {

@@ -4,6 +4,7 @@ export const gestionProyectosService = {
     retrieveProjects,
     getAllActiveProjects,
     getProjectsIdsByIdRT,
+    getProjectsByIdRT,
     getAllEmployeesByProjects,
 }
 
@@ -55,6 +56,17 @@ function getProjectsIdsByIdRT (idRT) {
     return AXIOS({
         method: 'get',
         url: '/api/proyecto/getProjectsIdsByRT',
+        params: { idCiaRT : idRT },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getProjectsByIdRT (idRT) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getAllProjectsByIdRT',
         params: { idCiaRT : idRT },
         headers: {
             'Content-Type': 'application/json',
