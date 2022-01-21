@@ -192,6 +192,7 @@
             </v-col>
           </v-row>
         </v-card-subtitle>
+        <!-- este es el campo de busqueda 
         <v-text-field
             v-model="search"
             v-if="dateSelected"
@@ -202,36 +203,34 @@
             :label="$t('lFilterCiaCode')"
             single-line
             hide-details
-        ></v-text-field>
+        ></v-text-field> -->
         <v-data-table
             v-if="dateSelected"
             :headers=headersFinal
-            :items="empleadoImputaciones"
+            :items=listaFinal
             sort-by=key
         >
           <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idImputacionProyecto">
-              <td v-for="header in headersFinal" class="text-center" :key="header.idImputacionProyecto">
+            <tr v-for="item in items" :key="item.idImputacion">
+              <td v-for="header in headersFinal" class="text-center" :key="header.idImputacion">
                 <div v-if="header.value==='idProyecto'">
-                  {{ item.imputacionProyecto.proyecto.idProyecto }}
+                  {{ item.Codigo }}
                 </div>
                 <div v-else-if="header.value==='nombre'">
-                  {{ item.imputacionProyecto.proyecto.nombre }}
+                  {{ item.nombre }}
                 </div>
                 <div v-else-if="header.value==='nombreUnidad'">
-                  {{ item.imputacionProyecto.proyecto.unidadEjecucion.nombre }}
+                  {{ item.nombreUnidad }}
                 </div>
                 <div v-else-if="header.value==='actividadNombre'">
-                  {{ item.imputacionProyecto.proyecto.tipoDesarrollo.nombre }}
+                  {{ item.actividadNombre }}
                 </div>
-                <div v-else :id="item.imputacionProyecto.estadoImputacion.nombre">
-                  {{ item.horasImputadas }}
+                <div v-else-if="header.value==='total'">
+                  {{ item.total }}
                 </div>
-                <!--
-                <div v-else :class="item[header.value]">
-                  {{ item.horasImputadas }}
+                <div v-else :id="item[header.value].color">
+                  {{ item[header.value].value  }}
                 </div>
-                -->
               </td>
             </tr>
           </template>
@@ -365,6 +364,7 @@ export default {
         imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, listaProyectos, listUnidadEjecicuon)
           .then((response) => {
             console.log(response.data)
+            this.empleadoImputaciones =[];
             this.empleadoImputaciones = response.data
             if(this.empleadoImputaciones.length === 0){
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
@@ -378,6 +378,7 @@ export default {
           })
       }
     },
+    
   },
   computed: {
     pageTitle() {
@@ -416,6 +417,13 @@ export default {
         align: 'center',
       }
       header.push(d)
+      let e = {
+        text: 'Total',
+        value: 'total',
+        width: '60',
+        align: 'center',
+      }
+      header.push(e)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
@@ -435,14 +443,15 @@ export default {
     },
     listaFinal(){
       let lista = []
-      let fInicio = new Date(this.fechaInicio + '-01')
-      let fFin = new Date(this.fechaFin + '-31')
-      this.empleadosVacaciones.forEach(function (emp){
-        if(emp.value.length !== 0){
+      let fInicio = new Date(this.fechaInicio)
+      let fFin = new Date(this.fechaFin)
+      this.empleadoImputaciones.forEach(function (impu){
+        if(impu.length !== 0){
           let ob = {
-            idCiaEmpleado: emp.key.idCiaEmpleado,
-            nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
-            manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
+            Codigo: impu.imputacionProyecto.proyecto.idProyecto,
+            nombre: impu.imputacionProyecto.proyecto.nombre,
+            nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion.nombre,
+            actividadNombre: impu.imputacionProyecto.proyecto.tipoDesarrollo.nombre
           };
 
           let fechaPuntero = new Date(fInicio)
@@ -454,31 +463,32 @@ export default {
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;
-          emp.value.forEach(function (validacionVacacionesDTO) {
+          
 
-            validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
+              let per = impu.imputacionProyecto.periodoImputacion
               let fechaPuntero2 = new Date(per.fechaInicio)
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
                 ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                  value: 1,
-                  color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
+                  value: impu.horasImputadas,
+                  color: impu.imputacionProyecto.estadoImputacion.nombre,
                 };
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
               }
-            })
-          })
+           
+          
 
           Object.values(ob).forEach(function (elemento){
-            if(elemento.value === 1) contadorTotal = contadorTotal +1
+            //console.log(elemento.value)
+            if(elemento.value !== 0 || elemento.value !== 'undefined') contadorTotal = contadorTotal + elemento.value
           })
           // poner el total de 1s por persona
           ob["total"] = contadorTotal
           lista.push(ob)
         }
       })
-
+      console.log(lista)
       return lista;
     }
   

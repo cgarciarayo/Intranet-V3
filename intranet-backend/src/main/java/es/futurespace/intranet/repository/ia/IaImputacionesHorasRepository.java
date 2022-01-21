@@ -21,14 +21,14 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     List<IaImputacionesHoras> getIasEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**Consultar las imputaciones de un empleado dentro de un rango de fechas**/
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado " +
+    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.idCiaUsuarioAlta = :idCiaEmpleado " +
             "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")
     List<IaImputacionesHoras> getIAsEmployeeDate(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                  @Param("fechaInicio") Date fechaInicio,
                                                  @Param("fechaFin") Date fechaFin);
 
     /**Consultar las imputaciones de un empleado dentro de rango de fechas y proyectos **/
-    @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado AND " +
+    @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.idCiaUsuarioAlta = :idCiaEmpleado AND " +
             "ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto) AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")
     List<IaImputacionesHoras> getIAsEmployeeDateAndProjects(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                             @Param("fechaInicio") Date fechaInicio,
@@ -36,7 +36,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
                                                             @Param("idProyecto") List<Integer> idsProyecto);
 
     /**Consultar las imputaciones de un empleado dentro de rango de fechas y unidad de ejecuciòn **/
-    @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado " +
+    @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.idCiaUsuarioAlta = :idCiaEmpleado " +
             "AND ia.imputacionProyecto.proyecto.unidadEjecucion.idUnidadEjecucion IN (:idUnidadEjecucion) " +
             "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")
     List<IaImputacionesHoras> getIAsDateAndUnit(@Param("idCiaEmpleado") Integer idCiaEmpleado,
@@ -45,7 +45,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
                                                 @Param("idUnidadEjecucion") List<Integer> idUnidadEjecucion);
 
     /**Consultar las imputaciones de un empleado dentro de rango de fechas, proyecto y unidad de ejecuciòn **/
-    @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado " +
+    @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.idCiaUsuarioAlta = :idCiaEmpleado " +
             "AND ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto) " +
             "AND ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion) " +
             "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")

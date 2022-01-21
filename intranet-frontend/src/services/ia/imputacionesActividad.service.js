@@ -70,13 +70,13 @@ function exportActivityAllocationConsultaManager(idEmpleadoList, fechaInicio, fe
 function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion ){
   return AXIOS({
     method: 'get',
-    url: '/api/ia/informes-empleado',
+    url: '/api/ia/informes/empleado',
     params: {
       idCiaEmpleado: idCiaEmpleado,
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      idsProyectos: idsProyectos,
-      idsUnidadesEjecucion: idsUnidadesEjecucion
+      idProyecto: idsProyectos,
+      idUnidadEjecucion: idsUnidadesEjecucion
     },
     'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
