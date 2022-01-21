@@ -209,6 +209,7 @@
             :headers=headersFinal
             :items=listaFinal
             sort-by=key
+            :footer-props="{itemsPerPageText: 'filas por página'}"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.idImputacion">
@@ -345,14 +346,7 @@ export default {
       if(this.$refs.form.validate()) {
         this.loading = true
         this.message = 'Realizando busqueda'
-         /* let consulta  = {
-          idCiaEmpleado: this.idCiaEmpleado,
-          fechaInicio: this.fechaInicio,
-          fechaFin: this.fechaFin,
-          idsProyectos: this.projectSelectedIds,
-          idsUnidadesEjecucion: this.executionUnitSelectedIds
-        } 
-        */
+        //evaluo el contenido de las variables idProyectos e idUnidadEjecucion antes de enviarlas al back
        let listaProyectos = null
        let listUnidadEjecicuon = null
        if(this.projectSelectedIds.length != 0){ 
@@ -480,8 +474,8 @@ export default {
           
 
           Object.values(ob).forEach(function (elemento){
-            //console.log(elemento.value)
-            if(elemento.value !== 0 || elemento.value !== 'undefined') contadorTotal = contadorTotal + elemento.value
+            console.log(elemento.value)
+            if( elemento.value !== undefined) contadorTotal = contadorTotal + elemento.value
           })
           // poner el total de 1s por persona
           ob["total"] = contadorTotal
