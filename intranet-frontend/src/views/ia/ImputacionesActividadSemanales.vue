@@ -15,14 +15,10 @@
           <v-row>
             <v-col cols="auto"><h3>Período: </h3></v-col>
             <v-col cols="auto" class="pl-0"><label>{{ (this.fechas[0]).split('-')[2] + " " +
-              this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)] + " - " +
-              (this.fechas[6]).split('-')[2] + " " +
-              this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)]}}</label>
+            this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)] + " - " +
+            (this.fechas[6]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)]}}</label>
             </v-col>
-            <div class="row">
-              <v-col cols="auto" class="ml-4"><h3>Estado: </h3></v-col>
-              <v-col cols="auto" class="pl-0 pr-5"><label width="87">{{ estadoIA }}</label></v-col>
-            </div>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
@@ -68,11 +64,18 @@
               </v-text-field>
             </template>
 
+            <template v-slot:[`item.nombre`]="{ item }">
+              <div :class="item.textClass">
+                {{item.nombre}}
+              </div>
+            </template>
+
             <template v-slot:[`item.actividad`]="{ item }">
               <v-select dense hide-details
                         v-model="item.actividad"
                         :items="item.activities"
                         item-text="nombre"
+                        return-object
                         label="Selecciona la Actividad"
                         autowidth
               ></v-select>
@@ -129,7 +132,7 @@
           <v-row>
             <v-col cols="auto" class="ml-4 green--text font-weight-bold">Imputación validada</v-col>
             <v-col cols="auto" class="ml-4 red--text font-weight-bold">Imputación rechazada</v-col>
-            <v-col cols="auto" class="ml-4 grey--text font-weight-bold">Imputación completada</v-col>
+            <v-col cols="auto" class="ml-4 font-weight-bold">Imputación completada</v-col>
           </v-row>
           <v-row>
             <v-col cols="auto" class="ml-4"><span class="font-weight-bold">*NOTA: </span>Las imputaciones validadas, completadas o
@@ -207,11 +210,18 @@
             </v-text-field>
           </template>
 
+          <template v-slot:[`item.nombre`]="{ item }">
+            <div :class="item.textClass">
+              {{item.nombre}}
+            </div>
+          </template>
+
           <template v-slot:[`item.actividad`]="{ item }">
             <v-select dense hide-details
                       v-model="item.actividad"
                       :items="item.activities"
                       item-text="nombre"
+                      return-object
                       label="Selecciona la Actividad"
                       autowidth
             ></v-select>
@@ -222,19 +232,19 @@
             </v-text-field>
           </template>
           <template v-slot:[`item.M`]="{ item }">
-            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
+            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model.number="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
           <template v-slot:[`item.X`]="{ item }">
-            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
+            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model.number="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
           <template v-slot:[`item.J`]="{ item }">
-            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
+            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model.number="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
           <template v-slot:[`item.V`]="{ item }">
-            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
+            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model.number="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
           <template v-slot:[`item.S`]="{ item }">
@@ -281,7 +291,7 @@
           :proyectoSelected.sync="proyectoSelected"
           :proyectos.sync="proyectos"
           :singleSelection="true"
-          @cancel="dialogProyectoSelector = false;"
+          @cancel="dialogProyectoSelectorRechazada = false;"
           @save="saveProyectoSelectorRechazada"
           class="elevation-2"
       />
@@ -292,13 +302,22 @@
           right
           color="primary"
           class="ml-4"
-          v-if="new Date().getDay() === 1 || new Date().getDay() === 2"
-          @click="saveIA(item)">{{this.$t('bPreviousWeek')}}</v-btn>
+          v-if="pastWeekButton"
+          @click="pastWeekIA(false)">{{this.$t('bPreviousWeek')}}
+        </v-btn>
         <v-btn
             right
             color="primary"
             class="ml-4"
-            @click="saveIA(item)">{{this.$t('bSave')}}</v-btn>
+            v-if="currentWeekButton"
+            @click="pastWeekIA(true)">{{this.$t('bCurrentWeek')}}
+        </v-btn>
+        <v-btn
+            right
+            color="primary"
+            class="ml-4"
+            @click="saveIA(item)">{{this.$t('bSave')}}
+        </v-btn>
       </v-card-title>
     </v-card>
   </div>
@@ -315,12 +334,15 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {proyectoService} from "@/services/proyectos/proyecto.service";
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service";
 import {calendarioService} from "@/services/mantenimiento/calendario.service";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
+
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
     mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
         this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
       if (result.isConfirmed) {
+        this.saveIA()
         next()
       } else if (result.isDenied) {
         next()
@@ -332,8 +354,6 @@ export default {
   components: {ProyectoSelector},
   data () {
     return {
-      activity: ['', 'Actividad 1', 'Actividad 2', 'Actividad 3'],
-      days: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
       estadoIA: '',
       headers: [
         { text: 'Cod. Proyecto', value: 'idProyecto', sortable: false, align: 'Left', width: '10%' },
@@ -349,15 +369,13 @@ export default {
         { text: 'Total', value: 'total', sortable: false, width: '2%', align: 'center' },
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
-      item: [{ idProyecto: 0, nombre: 'Future Space', estado: '', horasSemanales: 40, actividad: 'Actividad 1', L: 0, M: 0, X: 0, J: 0, V: 0, S: 0, D: 0 }],
-      period: 'del 10 al 15 de noviembre',
       rows: [],
       rowsRechazada: [],
       user: [],
       dialogProyectoSelector: false,
       dialogProyectoSelectorRechazada: false,
       proyectoSelected: null,
-      iaRechazada: true,
+      iaRechazada: false,
       deleteEnabled: false,
       deleteEnabledRechazada: false,
       idProyectoInput: 0,
@@ -365,6 +383,10 @@ export default {
       proyecto0: {},
       calendario: null,
       fechas: [],
+      fechasAnterior: [],
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
+      currentWeekButton: false,
+      currentWeek: true,
       monthNames: ["enero", "febrero", "marzo", "abril", "mayo", "junio",
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
       ]
@@ -379,17 +401,121 @@ export default {
     }
   },
   methods: {
+    setRowsList(rechazada) {
+      if (rechazada) {
+        this.filas = this.rowsRechazada
+      }
+      else {
+        this.filas = this.rows
+      }
+      this.idProyectoList = []
+      this.tipoActividadList = []
+      this.idEstadoList = []
+      this.LList = []
+      this.MList = []
+      this.XList = []
+      this.JList = []
+      this.VList = []
+      this.idImputacionProyectList = []
+      this.filas.forEach(row => {
+        this.idProyectoList.push(row.idProyecto)
+        this.tipoActividadList.push(row.actividad.idTipoActividad)
+        this.idEstadoList.push(row.idEstado)
+        this.idImputacionProyectList.push(row.idImputacionProyecto)
+        this.LList.push(row.L)
+        this.MList.push(row.M)
+        this.XList.push(row.X)
+        this.JList.push(row.J)
+        this.VList.push(row.V)
+      })
+      this.request = []
+      this.request.push(this.idProyectoList)
+      this.request.push(this.tipoActividadList)
+      this.request.push(this.idEstadoList)
+      this.request.push(this.idImputacionProyectList)
+      this.request.push(this.LList)
+      this.request.push(this.MList)
+      this.request.push(this.XList)
+      this.request.push(this.JList)
+      this.request.push(this.VList)
+    },
     saveIA() {
-      gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+      this.setRowsList(false)
+      if (this.currentWeek) {
+        var fechaInicio = this.fechas[0]
+        var fechaFin = this.fechas[4]
+      }
+      else {
+        var fechaInicio = this.fechasAnterior[0]
+        var fechaFin = this.fechasAnterior[4]
+      }
+      imputacionesActividadService.saveIA(fechaInicio, fechaFin, this.user[0].idCiaEmpleado, 2,
+          this.request).then(result => {
+        console.log(result)
+        gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+      }).catch(error => {
+        gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+        console.log(error)
+      })
     },
     saveIARechazada() {
       mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
           this.$t('bCancel').toUpperCase(),this.$t('bSend').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
-
+          this.setRowsList(true)
+          console.log(this.request)
+          imputacionesActividadService.saveIA(this.fechasAnterior[0], this.fechasAnterior[4], this.user[0].idCiaEmpleado, 5,
+              this.request).then(result => {
+            console.log(result)
+            gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+            this.iaRechazada = false
+          }).catch(error => {
+            gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
+            console.log(error)
+          })
         } else if (result.isDismissed) {
           console.log("Dismissed")
         }
+      })
+    },
+    pastWeekIA(actual) {
+      this.rows = []
+      if (actual) {
+        var fechaInicio = this.fechas[0]
+        var fechaFin = this.fechas[4]
+        this.pastWeekButton = true
+        this.currentWeekButton = false
+        this.currentWeek = true
+      }
+      else {
+        var fechaInicio = this.fechasAnterior[0]
+        var fechaFin = this.fechasAnterior[4]
+        this.pastWeekButton = false
+        this.currentWeekButton = true
+        this.currentWeek = false
+      }
+      imputacionesActividadService.getIAPorSemana(fechaInicio,fechaFin,this.user[0].idCiaEmpleado).then((resultIA) => {
+        resultIA.data.forEach(ia => {
+          let proyecto = {...ia[0].imputacionProyecto.proyecto}
+          proyecto.actividad = ia[0].imputacionProyecto.actividad
+          if (proyecto.idProyecto == 0){
+            proyecto.activities = this.proyecto0.activities
+          }
+          else {
+            proyecto.activities = [this.proyecto0.activities[2]]
+          }
+          proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
+          proyecto = this.addDefaultDayTime(proyecto, true)
+          proyecto.L = ia[0].horasImputadas
+          proyecto.M = ia[1].horasImputadas
+          proyecto.X = ia[2].horasImputadas
+          proyecto.J = ia[3].horasImputadas
+          proyecto.V = ia[4].horasImputadas
+          proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
+          this.rows.push({...proyecto})
+        })
+      }).catch((error) => {
+        console.log(error)
       })
     },
     setIdProyectoInput(id) {
@@ -398,7 +524,6 @@ export default {
     setProjectTextField(item) {
       proyectoService.retrieveProjectInfo(item.idProyecto).then((result) => {
         if (result.data) {
-          console.log(result.data)
           let date = new Date()
           let dateString = date.getFullYear() + "-" + date.getMonth()+1 + "-" + date.getDate()
           if ((result.data.proyecto.fechaGarantia === null && result.data.proyecto.fechaFin >= dateString) ||
@@ -408,11 +533,11 @@ export default {
               result.data.proyecto.actividad = this.proyecto0.activities[2]
               result.data.proyecto.activities = [this.proyecto0.activities[2]]
               if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-                result.data.proyecto.validada = true
+                result.data.proyecto.idEstado = 3
                 this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
               } else if (result.data.proyecto.equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
               {
-                result.data.proyecto.validada = false
+                result.data.proyecto.idEstado = 2
                 this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
               }
               else {
@@ -436,7 +561,6 @@ export default {
     setProjectTextFieldRechazada(item) {
       proyectoService.retrieveProjectInfo(item.idProyecto).then((result) => {
         if (result.data) {
-          console.log(result.data)
           let date = new Date()
           let dateString = date.getFullYear() + "-" + date.getMonth()+1 + "-" + date.getDate()
           if ((result.data.proyecto.fechaGarantia === null && result.data.proyecto.fechaFin >= dateString) ||
@@ -446,11 +570,11 @@ export default {
               result.data.proyecto.actividad = this.proyecto0.activities[2]
               result.data.proyecto.activities = [this.proyecto0.activities[2]]
               if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-                result.data.proyecto.validada = true
+                result.data.proyecto.idEstado = 3
                 this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
               } else if (result.data.proyecto.equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
               {
-                result.data.proyecto.validada = false
+                result.data.proyecto.idEstado = 2
                 this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
               }
               else {
@@ -483,7 +607,7 @@ export default {
       this.proyectoSelected = item
       this.dialogProyectoSelectorRechazada = true
     },
-    addDefaultDayTime(item, horasDefault) {
+    addDefaultDayTime(item, horasDefault, rechazada) {
       let horas = []
       let colores = []
       this.calendario.data.forEach(element => {
@@ -511,7 +635,7 @@ export default {
           }
         }
       })
-      if (horasDefault) {
+      if (!horasDefault) {
         item.L = horas[0]
         item.M = horas[1]
         item.X = horas[2]
@@ -525,16 +649,25 @@ export default {
         item.J = 0
         item.V = 0
       }
-      item.lClass=colores[0]
-      item.mClass=colores[1]
-      item.xClass=colores[2]
-      item.jClass=colores[3]
-      item.vClass=colores[4]
+      item.lClass=colores[0] || "input-number rounded"
+      item.mClass=colores[1] || "input-number rounded"
+      item.xClass=colores[2] || "input-number rounded"
+      item.jClass=colores[3] || "input-number rounded"
+      item.vClass=colores[4] || "input-number rounded"
       item.sClass="input-number rounded"
       item.S = 0
       item.dClass="input-number rounded"
       item.D = 0
       this.sumaFila(item)
+      return item
+    },
+    addTextColor(item) {
+      if (item.idEstado === 4) {
+        item.textClass = "text-red"
+      }
+      else if (item.idEstado === 3) {
+        item.textClass = "text-green"
+      }
       return item
     },
     saveProyectoSelector(item) {
@@ -547,11 +680,11 @@ export default {
           item[0].actividad = this.proyecto0.activities[2]
           item[0].activities = [this.proyecto0.activities[2]]
           if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-            item[0].validada = true
+            item[0].idEstado = 3
             this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0],false))
           } else if (item[0].equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
           {
-            item[0].validada = false
+            item[0].idEstado = 2
             this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], false))
           }
           else {
@@ -573,11 +706,11 @@ export default {
           item[0].actividad = this.proyecto0.activities[2]
           item[0].activities = [this.proyecto0.activities[2]]
           if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
-            item[0].validada = true
+            item[0].idEstado = 3
             this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], false))
           } else if (item[0].equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
           {
-            item[0].validada = false
+            item[0].idEstado = 5
             this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], false))
           }
           else {
@@ -656,43 +789,109 @@ export default {
       }
     },
     sumaFila (item) {
-      let total = (parseFloat(item.L) || 0) + (parseFloat(item.M) || 0) + (parseFloat(item.X) || 0) + (parseFloat(item.J) || 0) + (parseFloat(item.V) || 0) + (parseFloat(item.S) || 0) + (parseFloat(item.D) || 0)
-      this.isCompleted(total, item.horasSemanales)
-      item.sumaFila = total
+      console.log(item)
+      console.log(item.lClass + item.textClass + item.M)
+      item.sumaFila = (parseFloat(item.L) || 0) + (parseFloat(item.M) || 0) + (parseFloat(item.X) || 0) + (parseFloat(item.J) || 0) + (parseFloat(item.V) || 0) + (parseFloat(item.S) || 0) + (parseFloat(item.D) || 0)
       this.$forceUpdate();
+      return item.sumaFila
     },
-    isCompleted (total, horasSemanales) {
-      if (horasSemanales <= total) {
-        this.estadoIA = 'Completado'
-      } else {
-        this.estadoIA = 'Pendiente'
-      }
-    }
   },
   mounted() {
-    Date.prototype.GetDaysOfWeek = function() {
+    Date.prototype.GetDaysOfWeek = function(actual) {
       let fechas = []
-      fechas[0] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-      fechas[1] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-      fechas[2] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-      fechas[3] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-      fechas[4] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-      fechas[5] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-      fechas[6] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      if (actual) {
+        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
+        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
+        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
+        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
+        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
+        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
+        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
+      }
+      else {
+        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) - 7)).toISOString().substring(0, 10)
+        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
+        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
+        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
+        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
+        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
+        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
+      }
       return fechas
     }
     let fecha = new Date()
+    this.fechas = fecha.GetDaysOfWeek(true)
+    this.fechasAnterior = fecha.GetDaysOfWeek(false)
     empleadosService.getUserLoggedIn().then((user) => {
       this.user.push(user.data)
       proyectoService.retrieveProjectInfo(0).then((result) => {
+        this.proyecto0 = result.data.proyecto
+        this.proyecto0.idEstado = 2
         tipoActividadService.retrieveActivities(true).then((resultActivities) => {
+          result.data.proyecto.activities = resultActivities.data
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
-            result.data.proyecto.activities = resultActivities.data
             this.calendario = resultCalendario
-            this.proyecto0 = result.data.proyecto
-            this.fechas = fecha.GetDaysOfWeek()
-            this.rows.push(this.addDefaultDayTime({...result.data.proyecto}, true))
-            this.rowsRechazada.push(this.addDefaultDayTime({...result.data.proyecto}, true))
+            imputacionesActividadService.getIAPorSemana(this.fechas[0],this.fechas[4],user.data.idCiaEmpleado).then((resultIA) => {
+              if (resultIA.data.len === 0) {
+                this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true))
+              }
+              this.estadoIA = resultIA.data[0][0].imputacionProyecto.periodoImputacion.estadoImputacion.nombre
+              resultIA.data.forEach(ia => {
+                let proyecto = {...ia[0].imputacionProyecto.proyecto}
+                proyecto.actividad = ia[0].imputacionProyecto.actividad
+                if (proyecto.idProyecto === 0){
+                  proyecto.activities = resultActivities.data
+                }
+                else {
+                  proyecto.activities = [resultActivities.data[2]]
+                }
+                proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
+                proyecto = this.addDefaultDayTime(proyecto, true)
+                proyecto.L = ia[0].horasImputadas
+                proyecto.M = ia[1].horasImputadas
+                proyecto.X = ia[2].horasImputadas
+                proyecto.J = ia[3].horasImputadas
+                proyecto.V = ia[4].horasImputadas
+                proyecto.sumaFila = this.sumaFila(proyecto)
+                proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
+                this.rows.push({...proyecto})
+                if (this.rows.length >= 2) {
+                  this.deleteEnabled = true;
+                }
+                this.$forceUpdate()
+              })
+              imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[4], user.data.idCiaEmpleado).then(resultRechazada => {
+                resultRechazada.data.forEach(ia => {
+                  let proyecto = {...ia[0].imputacionProyecto.proyecto}
+                  proyecto.actividad = ia[0].imputacionProyecto.actividad
+                  if (proyecto.idProyecto === 0){
+                    proyecto.activities = resultActivities.data
+                  }
+                  else {
+                    proyecto.activities = [resultActivities.data[2]]
+                  }
+                  proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
+                  proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
+                  proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true))
+                  proyecto.L = ia[0].horasImputadas
+                  proyecto.M = ia[1].horasImputadas
+                  proyecto.X = ia[2].horasImputadas
+                  proyecto.J = ia[3].horasImputadas
+                  proyecto.V = ia[4].horasImputadas
+                  proyecto.sumaFila = this.sumaFila(proyecto)
+                  this.rowsRechazada.push({...proyecto})
+                  if (this.rowsRechazada.length >= 2) {
+                    this.deleteEnabledRechazada = true
+                  }
+                  this.iaRechazada = true
+                  this.$forceUpdate()
+                })
+              })
+            }).catch((error) => {
+              console.log(error)
+              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true))
+              this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true))
+            })
           })
         })
       })
@@ -708,5 +907,10 @@ export default {
 .myDiv {
   flex: 0 0 auto;
 }
-
+.text-red{
+  color: red !important;
+}
+.text-green{
+  color: green !important;
+}
 </style>

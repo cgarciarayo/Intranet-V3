@@ -495,6 +495,7 @@ const messages = {
     bNo: 'No',
     bPause: 'Pausa',
     bPreviousWeek: 'Ir a semana anterior',
+    bCurrentWeek: 'Ir a semana actual',
     bReject: 'Rechazar',
     bRequest: 'Solicitar',
     bSave: 'Guardar',
@@ -515,6 +516,8 @@ const messages = {
     e1101: 'Error al seleccionar proyecto',
     e1102: 'No se encuentra entre los miembros del equipo de trabajo',
     e1103: 'Se ha sobrepasado la fecha de garantía o fin del proyecto seleccionado',
+    e1104: 'Error al guardar IA',
+    e1105: 'Se ha producido un error al guardar la IA',
 
     // ====== Módulo Vacaciones (1200 - 1299) ======
     // Errores back de vacaciones

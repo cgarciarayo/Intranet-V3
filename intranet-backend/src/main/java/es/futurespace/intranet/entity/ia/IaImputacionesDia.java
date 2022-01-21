@@ -6,7 +6,7 @@ import java.util.Date;
 import java.util.Objects;
 
 @Entity
-@Table(name = "IA_IMPUTACIONES_DIA")
+@Table(name = "IA_IMPUTACIONES_HORAS")
 public class IaImputacionesDia {
 
     @Id

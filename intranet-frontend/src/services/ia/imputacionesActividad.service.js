@@ -1,15 +1,67 @@
 import {AXIOS} from '@/plugins/axios'
 
 export const imputacionesActividadService = {
-  getProductivityReports,
-  getEmployeeIas,
-  getActivityAllocationRequestQueryManager,
-  exportActivityAllocationConsultaManager,
+    getProductivityReports,
+    getIAPorSemana,
+    getIARechazada,
+    saveIA,
+    getEmployeeIas,
+    getActivityAllocationRequestQueryManager,
+    exportActivityAllocationConsultaManager,
     getEstadoIas,
     getIAsEmpleadosEstados,
     getAllIAsEmpleadosEstados
 }
 
+function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/ia-por-semana',
+        params:{
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idCiaEmpleado: idCiaEmpleado,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getIARechazada(fechaInicio, fechaFin, idCiaEmpleado){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/ia-rechazada',
+        params:{
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idCiaEmpleado: idCiaEmpleado,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function saveIA(fechaInicio, fechaFin, idCiaEmpleado, idEstado, data){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/save-ia',
+        params:{
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idCiaEmpleado: idCiaEmpleado,
+            idEstado: idEstado,
+        },
+        data:data,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
 
 function getProductivityReports (consult){
   return AXIOS({
