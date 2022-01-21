@@ -271,6 +271,9 @@ status*/
 
 /*Style for calendar*/
 .calendar .months-container .month-container{
-    min-height: 225px !important;
+    min-height: 250px !important;
+}
 
+.calendar{
+    overflow-x: visible;
 }
