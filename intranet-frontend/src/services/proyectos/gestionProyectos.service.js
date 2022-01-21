@@ -5,7 +5,7 @@ export const gestionProyectosService = {
     getAllActiveProjects,
     getProjectsIdsByIdRT,
     getProjectsByIdRT,
-    getAllEmployeesByProjects,
+    getAllEmployeesIdsByProjects,
 }
 
 // executes the request to get all contacts
@@ -74,10 +74,10 @@ function getProjectsByIdRT (idRT) {
         }
     })
 }
-function getAllEmployeesByProjects (projectsIds) {
+function getAllEmployeesIdsByProjects (projectsIds) {
     return AXIOS({
         method: 'get',
-        url: '/api/proyectos/getAllEmployeesByProjects',
+        url: '/api/proyectos/getAllEmployeesIdsByProjects',
         params: { projectsIds : projectsIds },
         headers: {
             'Content-Type': 'application/json',

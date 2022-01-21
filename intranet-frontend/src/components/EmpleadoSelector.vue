@@ -157,7 +157,7 @@ export default {
           .then((response) => {
             this.proyectosIds = response.data
             console.log(this.proyectosIds)
-            gestionProyectosService.getAllEmployeesByProjects(this.proyectosIds.toString())
+            gestionProyectosService.getAllEmployeesIdsByProjects(this.proyectosIds.toString())
                 .then((response) => {
                   this.empleadosIds = response.data
                   empleadosService.getEmployeesByIdsCia(this.empleadosIds.toString())
@@ -231,33 +231,43 @@ export default {
     },
 
     getDataView (){
-      if(this.$route.name === 'consultaVacacionesRT') {
-        if (this.esAdmin) {
-          this.retrieveEmpleados()
-        } else if(this.esRT){
-          this.retrieveEmpleadosByRT()
-        }
-      } else if(this.$route.name === 'consultasVacacionesPasadas'){
-        if (this.empleadosList == null) {
-          if(this.esAdmin)
-            this.retrieveEmpleados()
-          else
+
+      switch (this.$route.name) {
+
+        case 'consultaVacacionesRT':
+          if (this.empleadosList == null) {
+            if (this.esAdmin)
+              this.retrieveEmpleados()
+            else if (this.esRT)
+              this.retrieveEmpleadosByRT()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+        case 'consultasVacacionesPasadas':
+          if (this.empleadosList == null) {
+            if(this.esAdmin)
+              this.retrieveEmpleados()
+            else
+              this.getManagerUser()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+        case 'consultasVacacionesManager':
+          if (this.empleadosList == null) {
             this.getManagerUser()
-        } else {
-          this.empleados = this.empleadosList
-        }
-      } else if(this.$route.name !== 'consultasVacacionesManager') {
-        if (this.empleadosList == null) {
-          this.retrieveEmpleados()
-        } else {
-          this.empleados = this.empleadosList
-        }
-      } else {
-        if (this.empleadosList == null) {
-          this.getManagerUser()
-        } else {
-          this.empleados = this.empleadosList
-        }
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+        default:
+          if (this.empleadosList == null) {
+            this.retrieveEmpleados()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
       }
     }
   },

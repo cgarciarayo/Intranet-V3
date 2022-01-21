@@ -124,22 +124,22 @@
                 cols="6"
                 md="3">
               <v-text-field
-                  :value="nombreProyectoCompuesto"
+                  :value="proyectosIdsYNombres"
                   :label="$t('lProyect')"
                   type="text" clearable
                   append-icon="mdi-magnify"
                   @click="dialogProyectoSelector = true"
-                  @click:clear="selectedProyecto=[]; nombreProyectoCompuesto=[];"
+                  @click:clear="selectedProjects=[]; proyectosIdsYNombres=[];"
                   readonly
               ></v-text-field>
               <!-- Dialog de seleccion de proyecto-->
               <proyecto-selector
                   :dialogProyectoSelector.sync="dialogProyectoSelector"
-                  :proyectoSelected.sync="selectedProyecto"
+                  :proyectoSelected.sync="selectedProjects"
                   @cancel="dialogProyectoSelector=false"
                   @save="saveProyectoSelector"
                   class="elevation-2"
-                  :singleSelection="true"
+                  :singleSelection="false"
 
               />
             </v-col>
@@ -272,6 +272,7 @@ import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import {empleadosService} from "../../services/mantenimiento/empleados.service";
+import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -307,10 +308,13 @@ export default {
       esAdmin: false,
       esRT: false,
 
-      // Variables para el selector de empleados
+      // Variables para el selector de proyectos
       dialogProyectoSelector: false,
       nombreProyectoCompuesto: null,
-      selectedProyecto: [],
+      selectedProjectsIds:[],
+      selectedProjects: [],
+      proyectosIdsYNombres: [],
+      employeesIdsFromProjects: [],
 
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
@@ -320,8 +324,7 @@ export default {
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-
-
+      
       // Reglas de validación
       rules: {
         val: validations
@@ -430,14 +433,36 @@ export default {
       this.dialogEmpleadoSelector = false
     },
 
-    saveProyectoSelector(proyecto){
+    saveProyectoSelector(proyectos){
       this.dialogProyectoSelector = false
-      proyecto != null ?
-          this.selectProyecto = proyecto :
-          this.selectProyecto = null
-      this.nombreProyectoCompuesto = this.selectProyecto[0].idProyecto + ' - ' + this.selectProyecto[0].nombre
-      this.proyectoDTO.proyecto.idProyecto = this.selectProyecto[0].idProyecto
+      this.selectedProjectsIds =  []
+      this.proyectosIdsYNombres =  []
+      this.selectedProjects =  proyectos
+      for(let pro of proyectos) {
+        this.selectedProjectsIds.push(pro.idProyecto)
+        this.proyectosIdsYNombres.push(pro.idProyecto + " - " + pro.nombre)
+      }
+      console.log(this.selectedProjectsIds)
 
+      //proceso para almacenar los ids de los empleados que tengan estos proyectos
+      this.getEmployeesByProjects()
+
+    },
+    getEmployeesByProjects(){
+      this.employeesIdsFromProjects = []
+      if(this.selectedProjectsIds.length!=0){
+        gestionProyectosService.getAllEmployeesIdsByProjects(this.selectedProjectsIds.toString()).then((response) => {
+          for(let id of response.data) {
+            if(!this.employeesIdsFromProjects.includes(id)){
+              this.employeesIdsFromProjects.push(id)
+              console.log(this.employeesIdsFromProjects)
+            }
+          }
+        }).catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+      }
     },
 
     openDialogEmpleados(){
@@ -453,6 +478,12 @@ export default {
         this.dialogLoadSpinner = true
         this.message = 'Realizando busqueda'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        for(let e of this.employeesIdsFromProjects){
+          if(!this.selectedIds.includes(e)){
+            this.selectedIds.push(e)
+            console.log(this.selectedIds)
+          }
+        }
         vacacionesService.getVacationRequestQueryManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];

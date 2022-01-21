@@ -368,11 +368,11 @@ public class ProyectosController {
     /**
      * GET/AllEmployeesByProjects
      * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
-     * @return Empleados de los proyectos asociados a unos proyectos determinados
+     * @return Lista de ids de los empleados asociados a unos proyectos determinados
      */
-    @GetMapping(value = "proyectos/getAllEmployeesByProjects",
+    @GetMapping(value = "proyectos/getAllEmployeesIdsByProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> getAllEmployeesByProjects(@RequestParam List<Integer> projectsIds){
+    public ResponseEntity<List<Integer>> getAllEmployeesIdsByProjects(@RequestParam List<Integer> projectsIds){
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
@@ -384,6 +384,42 @@ public class ProyectosController {
             List<Integer> empleadosIds = proyectoService.getAllEmployeesIdsByProjectsIds(projectsIds);
             httpStatus= HttpStatus.OK;
             return new ResponseEntity<>(empleadosIds, httpStatus);
+
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET/AllEmployeesByProjects
+     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
+     * @return Empleados de los proyectos asociados a unos proyectos determinados
+     */
+    @GetMapping(value = "proyectos/getAllEmployeesByProjects",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<EmEmpleados>> getAllEmployeessByProjects(@RequestParam List<Integer> projectsIds){
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try {
+            if (userLogin == null) {
+                httpStatus= HttpStatus.UNAUTHORIZED;
+                return new ResponseEntity<>(httpStatus);
+            }
+            List<EmEmpleados> empleados = proyectoService.getAllEmployeesByProjectsIds(projectsIds);
+            httpStatus= HttpStatus.OK;
+            return new ResponseEntity<>(empleados, httpStatus);
 
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;

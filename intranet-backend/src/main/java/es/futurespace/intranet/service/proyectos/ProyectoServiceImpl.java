@@ -367,6 +367,23 @@ public class ProyectoServiceImpl implements ProyectoService {
     }
 
     /**
+     * Método para obtener la lista de ids de los empleados asociados a unos proyectos determinados
+     * @return lista con los ids de los empleados
+     */
+    public List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of employees ids assigned to projects: {}",userLoggedIn, projectsIds);
+        this.checkRTPermissions();
+        try{
+            return equiposTrabajoRepository.getEmployeesByProjectsIds(projectsIds);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
      * Método para obtener la lista de los proyectos asociados a un determinado RT
      * @param idCiaRT id del responsable técnico
      * @return lista con los proyectos
