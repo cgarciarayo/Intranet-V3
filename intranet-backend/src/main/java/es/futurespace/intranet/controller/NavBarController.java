@@ -81,6 +81,8 @@ public class NavBarController {
     /*Informe Productividad*/
     private final SubMenu informeProductividad = new SubMenu("informeProductividad", "Informe Productividad", false, "consultas.informeProductividad");
 
+    /*IAs Pasadas*/
+    private final SubMenu IAsPasadas =  new SubMenu("iasPasadas", "IAs Pasadas", false, "iasPasadas");
     /////////////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Solicitudes*/
@@ -237,6 +239,7 @@ public class NavBarController {
             menuIA.subMenu.add(consultaIA);
         navBar.add(menuIA);
 
+        menuIA.subMenu.add(IAsPasadas);
         menuVacaciones.subMenu.add(solicitudVacaciones);
         solicitudVacaciones.subOpcion.add(solicitudVacacionesEmpleado);
         navBar.add(menuVacaciones);
