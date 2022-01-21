@@ -6,7 +6,6 @@ import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmple
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import javafx.util.Pair;
@@ -45,8 +44,6 @@ public interface VacacionesService {
     List<ValidacionesVacacionesDTO> getSolicitudesVacacionesPendienteValidarRRHH();
     //Método que devuelve una lista de solicitudes de vacaciones según el estado de la solicitud
     List<ValidacionesVacacionesDTO> findByIdEstadoVacaciones(Integer idEstadoVacaciones);
-    //Método que cambia el estado de una petición de vacaciones
-    VcPeriodosVacacionesProyecto changeStateVacationRequestByPL(Integer userUidCia, Integer idSolicitudVacaciones, Integer idProyecto, boolean aceptado);
 
     ValidacionesVacacionesDTO updateValidationDTOByRRHH ( ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException, MessagingException;
 
@@ -58,7 +55,11 @@ public interface VacacionesService {
 
     List<EmEmpleados> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException;
 
+    List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, List<Integer> idProyectos,String estado) throws IntranetException;
+
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
+
+    Integer checkResponseValidationSolicitudByPL(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
 
     void checkResponseValidationSolicitudByManager(Integer idSolicitud, boolean isValidates, String comentario) throws IntranetException;
 

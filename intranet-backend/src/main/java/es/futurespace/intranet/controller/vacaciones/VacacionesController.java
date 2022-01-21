@@ -7,7 +7,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacacionesProyecto;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -26,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.persistence.criteria.CriteriaBuilder;
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
 import java.sql.Date;
@@ -388,65 +388,65 @@ public class VacacionesController {
         }
     }
 
-    /**
-     * PUT  /api/vacaciones/cambiarEstadoSolicitud/
-     * Modifica el estado de una solicitud de vacaciones según lo que haya decidido el PL encargado
-     * @param idSolicitudVacaciones identificador de la solicitud de vacaciones
-     * @param idProyecto identificador del proyecto en el que se solicitan las vacaciones
-     * @param aceptado variable que indica si el PL ha aceptado o no la solicitud
-     * @return
-     *  - ResponseEntity con status 201 (Created) ,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 500 (Internal Server Error)
-     */
-    @PutMapping(value = "/vacaciones/cambiarEstadoSolicitud/",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<VcSolicitudesVacaciones> changeStateVacationRequestByPL(@RequestParam Integer idSolicitudVacaciones,
-                                                                                  @RequestParam Integer idProyecto,
-                                                                                  @RequestParam boolean aceptado){
-        HttpStatus httpStatus= HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        try{
-            log.info("[{}] {} - Changing the state of the vacation request with id: {} in project: {}",
-                    userLogin,
-                    RequestMethod.PUT,
-                    idSolicitudVacaciones,
-                    idProyecto);
-
-            checkCurrentUser(userLogin);
-
-            VcPeriodosVacacionesProyecto changeStateVacationRequest = vacacionesService.changeStateVacationRequestByPL(
-                    userUidCia,
-                    idSolicitudVacaciones,
-                    idProyecto,
-                    aceptado);
-
-            return ResponseEntity.created(new URI(URI_BASE + changeStateVacationRequest.getIdPeriodoVacaciones()))
-
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME_SOLICITUDES,
-                            String.valueOf(changeStateVacationRequest.getIdPeriodoVacaciones())))
-                    .body(null);
-
-        }
-        catch (IntranetException e){
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        }
-        catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-        finally{
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
+//    /**
+//     * PUT  /api/vacaciones/cambiarEstadoSolicitud/
+//     * Modifica el estado de una solicitud de vacaciones según lo que haya decidido el PL encargado
+//     * @param idSolicitudVacaciones identificador de la solicitud de vacaciones
+//     * @param idProyecto identificador del proyecto en el que se solicitan las vacaciones
+//     * @param aceptado variable que indica si el PL ha aceptado o no la solicitud
+//     * @return
+//     *  - ResponseEntity con status 201 (Created) ,
+//     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+//     * 	- ResponseEntity con status 500 (Internal Server Error)
+//     */
+//    @PutMapping(value = "/vacaciones/cambiarEstadoSolicitud/",
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<VcSolicitudesVacaciones> changeStateVacationRequestByPL(@RequestParam Integer idSolicitudVacaciones,
+//                                                                                  @RequestParam Integer idProyecto,
+//                                                                                  @RequestParam boolean aceptado){
+//        HttpStatus httpStatus= HttpStatus.OK;
+//        String userLogin = SecurityUtils.getCurrentUserLogin();
+//        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+//        try{
+//            log.info("[{}] {} - Changing the state of the vacation request with id: {} in project: {}",
+//                    userLogin,
+//                    RequestMethod.PUT,
+//                    idSolicitudVacaciones,
+//                    idProyecto);
+//
+//            checkCurrentUser(userLogin);
+//
+//            VcPeriodosVacacionesProyecto changeStateVacationRequest = vacacionesService.changeStateVacationRequestByPL(
+//                    userUidCia,
+//                    idSolicitudVacaciones,
+//                    idProyecto,
+//                    aceptado);
+//
+//            return ResponseEntity.created(new URI(URI_BASE + changeStateVacationRequest.getIdPeriodoVacaciones()))
+//
+//                    .headers(HeaderUtil.createEntityCreationAlert(
+//                            ENTITY_NAME_SOLICITUDES,
+//                            String.valueOf(changeStateVacationRequest.getIdPeriodoVacaciones())))
+//                    .body(null);
+//
+//        }
+//        catch (IntranetException e){
+//            httpStatus = HttpStatus.BAD_REQUEST;
+//            return ResponseEntity.badRequest()
+//                    .headers(HeaderUtil.createFailureAlert(
+//                            e.getEntityName(),
+//                            e.getErrorKey(),
+//                            e.getDefaultMessage()))
+//                    .body(null);
+//        }
+//        catch (Exception e){
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        }
+//        finally{
+//            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+//        }
+//    }
     /**
      * GET  /vacaciones/validacionVacacionesPLManager
      * Devuelve las vacaciones a validar por el PL y el Manager
@@ -560,6 +560,52 @@ public class VacacionesController {
 
             return ResponseEntity.ok()
                     .body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * PUT  /vacaciones/validacionVacacionesP
+     * Envia la respuesta a la solicitud de vacaciones que ha validado o rechazado un PL o validador
+     * @return
+     *  - ResponseEntity con status 200 (Ok) y body List<Integer>, con una respuesta sobre el estado al que pasa la solicitud
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si salta un error no identificado
+     */
+    @PutMapping(value = "/vacaciones/validacionVacacionesPL",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Put PL response to validation", userLogin, RequestMethod.PUT);
+
+            checkCurrentUser(userLogin);
+            Integer response = vacacionesService.checkResponseValidationSolicitudByPL(
+                    respuestaValidacionSolicitudesDTO.getIdSolicitud(),
+                    respuestaValidacionSolicitudesDTO.getIsValidada(),
+                    respuestaValidacionSolicitudesDTO.getComentario());
+
+            return ResponseEntity.ok()
+                    .body(response);
         }
 
         catch (IntranetException e){
@@ -754,7 +800,7 @@ public class VacacionesController {
 
     @GetMapping(value = "/vacaciones/consultaDiasVacacionesPasadas",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
+    public ResponseEntity<List<EmEmpleados>> getPastVacationDays(@RequestParam Integer idCiaEmpleado, @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList){
 
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -763,6 +809,7 @@ public class VacacionesController {
             log.info("[{}] {} - Get past vacations days query admin", userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
+            checkUserCia(idCiaEmpleado);
 
             List<EmEmpleados> result = vacacionesService.getPastVacationDays(idEmpleadosList, idRTsList);
 
@@ -850,9 +897,9 @@ public class VacacionesController {
     @GetMapping(value = "/vacaciones/consultaVacacionesManager",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(@RequestParam List<Integer> idEmpleadosList,
-                                                                                                                    @RequestParam java.sql.Date fechaInicio,
-                                                                                                                    @RequestParam java.sql.Date fechaFin,
-                                                                                                                    @RequestParam String estado){
+                                                                                                                   @RequestParam java.sql.Date fechaInicio,
+                                                                                                                   @RequestParam java.sql.Date fechaFin,
+                                                                                                                   @RequestParam String estado){
         HttpStatus httpStatus= HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -862,6 +909,54 @@ public class VacacionesController {
             checkCurrentUser(userLogin);
 
             List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, estado);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /vacaciones/consulta/consultaVacacionesRT
+     * Devuelve las solicitudes de los empleados para que sean consultadas por un Project Leader
+     * @param idEmpleadosList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param idProyectos lista con los proyectos de los que se desea obtener información
+     * @param estado valor del estado a consultar de la consulta
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado, VcPeriodosVacaciones>,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/consultaVacacionesRT",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryRT(@RequestParam List<Integer> idEmpleadosList,
+                                                                                                                   @RequestParam java.sql.Date fechaInicio,
+                                                                                                                   @RequestParam java.sql.Date fechaFin,
+                                                                                                                   @RequestParam List<Integer> idProyectos,
+                                                                                                                   @RequestParam String estado){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get vacation request query RT", userLogin, RequestMethod.GET);
+
+            checkCurrentUser(userLogin);
+
+            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryRT(idEmpleadosList, fechaInicio, fechaFin, idProyectos, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
         }
@@ -972,13 +1067,16 @@ public class VacacionesController {
 
     @PostMapping(value = "/vacaciones/consultaDiasVacacionesPasadas/exportarInforme",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam List<Integer> idEmpleadosList,
+    public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam Integer idCiaEmpleado,
+                                                              @RequestParam List<Integer> idEmpleadosList,
                                                      @RequestParam List<Integer> idRTsList,
                                                      HttpServletResponse response){
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
+            checkCurrentUser(userLogged);
+            checkUserCia(idCiaEmpleado);
             return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response, userLogged);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
@@ -995,5 +1093,10 @@ public class VacacionesController {
         if (userLogin == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
+    }
+
+    private void checkUserCia(int idCiaEmpleado) throws IntranetException {
+        if (idCiaEmpleado != SecurityUtils.getCurrentUserUidCia())
+            throw new IntranetException(ErroresEnum.USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE);
     }
 }

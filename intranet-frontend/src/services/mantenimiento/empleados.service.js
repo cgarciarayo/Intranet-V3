@@ -20,6 +20,7 @@ export const empleadosService = {
   getRtsFromProjectsByUser,
   getManagerUser,
   getEmployeeByIdCiaManager,
+  getEmployeesByIdsCia,
 }
 
 // executes the request to get the logged in employee
@@ -300,6 +301,16 @@ function getEmployeeByIdCiaManager(idCiaManager) {
     params:{idCiaManager:idCiaManager},
     headers: {
 
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getEmployeesByIdsCia (empleadosIds) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getEmpleadosByIdsCia',
+    params: {empleadosIds: empleadosIds},
+    headers: {
       Authorization: sessionStorage.getItem('token')
     }
   })

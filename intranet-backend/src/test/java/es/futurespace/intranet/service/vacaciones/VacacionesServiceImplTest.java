@@ -9,7 +9,6 @@ import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
@@ -64,9 +63,6 @@ public class VacacionesServiceImplTest {
     private PeriodosVacacionesRepository periodosVacacionesRepository;
 
     @Mock
-    private PeriodosVacacionesProyectoRepository periodosVacacionesProyectoRepository;
-
-    @Mock
     private SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
 
     @Mock
@@ -112,7 +108,6 @@ public class VacacionesServiceImplTest {
         ReflectionTestUtils.setField(vacacionesService, "equiposTrabajoService", equiposTrabajoService);
         ReflectionTestUtils.setField(vacacionesService, "calendarioService", calendarioService);
         ReflectionTestUtils.setField(vacacionesService, "periodosVacacionesRepository", periodosVacacionesRepository);
-        ReflectionTestUtils.setField(vacacionesService, "periodosVacacionesProyectoRepository", periodosVacacionesProyectoRepository);
         ReflectionTestUtils.setField(vacacionesService, "solicitudesVacacionesProyectoRepository",
                 solicitudesVacacionesProyectoRepository);
         ReflectionTestUtils.setField(vacacionesService, "solicitudesVacacionesRepository",
@@ -258,6 +253,7 @@ public class VacacionesServiceImplTest {
      * X = Dia de caducidad de las vacaciones
      * [] = Dia de la Jornada
      */
+    @Test
     @Ignore
     public void givenConsecutivePastDatesWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -313,6 +309,7 @@ public class VacacionesServiceImplTest {
      * X = Dia de caducidad de las vacaciones
      * [] = Dia de la Jornada
      */
+    @Test
     @Ignore
     public void givenNonConsecutivePastDatesWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -377,6 +374,7 @@ public class VacacionesServiceImplTest {
      * X = Dia de caducidad de las vacaciones
      * [] = Dia de la Jornada
      */
+    @Test
     @Ignore
     public void givenNonConsecutivePastAndPresentDatesWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -443,6 +441,7 @@ public class VacacionesServiceImplTest {
      * X = Dia de caducidad de las vacaciones
      * [] = Dia de la Jornada
      */
+    @Test
     @Ignore
     public void givenNonConsecutiveDatesWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -527,6 +526,7 @@ public class VacacionesServiceImplTest {
      * X = Dia de caducidad de las vacaciones
      * [] = Dia de la Jornada
      */
+    @Test
     @Ignore
     public void givenAllCasesOfNonConsecutiveDatesWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -611,6 +611,7 @@ public class VacacionesServiceImplTest {
      * X = Dia de caducidad de las vacaciones
      * [] = Dia de la Jornada
      */
+    @Test
     @Ignore
     public void givenExpiringPastDaysWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -668,6 +669,7 @@ public class VacacionesServiceImplTest {
      * X = Dia de caducidad de las vacaciones
      * [] = Dia de la Jornada
      */
+    @Test
     @Ignore
     public void givenNonExpiringPastDaysWhenCreateVacationRequestThenOK(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -788,6 +790,7 @@ public class VacacionesServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
+    @Test
     @Ignore
     public void givenAlreadyRequestedDatesWhenCreateVacationRequestThenThrowException(){
         List<Date> fechasSolicitud = new ArrayList<>();
@@ -862,6 +865,7 @@ public class VacacionesServiceImplTest {
         Assert.assertEquals(IntranetException.class, exception.getClass());
     }
 
+    @Test
     @Ignore
     public void givenValidIdWhencancelVacationPeriodThenOK() {
 

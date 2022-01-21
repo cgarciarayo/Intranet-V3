@@ -23,6 +23,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllActiveEmployees();
 
+  // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
+  List<EmEmpleados> getAllActiveEmployeesByIdCia(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados);
+
+  // Obtiene la lista de empleados filtrando por idCiaEmpleado
+  @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:empleadosIds)")
+  List<EmEmpleados> getAllEmployeesByIdCia(@Param("empleadosIds") List<Integer> empleadosIds);
+
   /* Obtiene la lista de empleados activos (capados*) en el momento de la consulta
   (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
    */
@@ -262,6 +270,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
           "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idEquipoTrabajo IN(:idEquipostrabajo))")
   List<EmEmpleados> findEmpleadosfromWorkTeam(@Param("idEquipostrabajo") List<Integer> idEquipostrabajo);
+
+  @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
+          "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idProyecto IN(:idProyectos))")
+  List<Integer> findIdsCiaEmpleadosfromWorkTeamByIdProject(@Param("idProyectos") List<Integer> idProyectos);
 
   @Query(value="SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaManager = :idCiaManager AND e.fechaBajaCia is NULL " +
           "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)" )

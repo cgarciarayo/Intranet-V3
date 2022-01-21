@@ -358,6 +358,75 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     }
 
+    /**
+     * Método para obtener la lista de ids de los proyectos asociados a un RT
+     * @return lista con los ids de los proyectos
+     */
+    public List<Integer> getProjectsIdsByIdRT(Integer idCiaRT) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of projects ids where idCiaRT is: {}",userLoggedIn, idCiaRT);
+        this.checkRTPermissions();
+        try{
+            return proyectoRepository.findIdsProyectoByRT(idCiaRT);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para obtener la lista de ids de los empleados asociados a unos proyectos determinados
+     * @return lista con los ids de los empleados
+     */
+    public List<Integer> getAllEmployeesIdsByProjectsIds(List<Integer> projectsIds) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of employees ids assigned to projects: {}",userLoggedIn, projectsIds);
+        this.checkRTPermissions();
+        try{
+            return equiposTrabajoRepository.getEmployeesIdsByProjectsIds(projectsIds);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para obtener la lista de ids de los empleados asociados a unos proyectos determinados
+     * @return lista con los ids de los empleados
+     */
+    public List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of employees ids assigned to projects: {}",userLoggedIn, projectsIds);
+        this.checkRTPermissions();
+        try{
+            return equiposTrabajoRepository.getEmployeesByProjectsIds(projectsIds);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * Método para obtener la lista de los proyectos asociados a un determinado RT
+     * @param idCiaRT id del responsable técnico
+     * @return lista con los proyectos
+     */
+    public List<PrProyectos> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Getting list of projects where idCiaRT is: {}",userLoggedIn, idCiaRT);
+        this.checkRTPermissions();
+        try{
+            return proyectoRepository.findProyectoByRT(idCiaRT);
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
 
 
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
@@ -603,4 +672,19 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    /**
+     * Método para comprobar si el empleado tiene rol de RT o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de RT ni de administrador
+     */
+    private void checkRTPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RT role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
 }

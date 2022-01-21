@@ -6,6 +6,7 @@ export const proyectoService = {
     updateProject,
     getEmpleadosCanBeValidators,
     getAdminUser,
+    getAllEmployeesByProjects,
     getSonProjects,
 }
 
@@ -76,4 +77,15 @@ function getSonProjects(idProyecto){
       Authorization: sessionStorage.getItem('token')
   }
   })
+}
+function getAllEmployeesByProjects (projectsIds) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyectos/getAllEmployeesByProjects',
+        params: { projectsIds : projectsIds },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }

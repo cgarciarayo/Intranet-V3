@@ -15,6 +15,7 @@ export const vacacionesService = {
     acceptValidationVacaction,
     rejectValidationVacation,
     getVacationRequestQueryAdmin,
+    responseValidationRequestFormPL,
     responseValidationRequestFormManager,
     exportConsultaAdmin,
     getVacationRequestQueryDirector,
@@ -22,7 +23,9 @@ export const vacacionesService = {
     getVacationRequestQueryManager,
     exportConsultaManager,
     getPastVacationDays,
-    exportConsultaDiasVacacionesPasadasAdmin,
+    exportConsultaDiasVacacionesPasadas,
+    getVacationRequestQueryRT,
+    exportConsultaRT,
 }
 function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
     return AXIOS({
@@ -174,6 +177,22 @@ function rejectValidationVacation(idSolicitudVacaciones, validacionesVacacionesD
     })
 }
 
+function responseValidationRequestFormPL(idSolicitud, isValidated, comment){
+    return AXIOS({
+        method: 'put',
+        url: '/api/vacaciones/validacionVacacionesPL',
+        data: {
+            idSolicitud: idSolicitud,
+            isValidada: isValidated,
+            comentario: comment,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
 function responseValidationRequestFormManager(idSolicitud, isValidated, comment){
     return AXIOS({
         method: 'put',
@@ -229,7 +248,6 @@ function exportConsultaAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, 
         }
     })
 }
-
 function getVacationRequestQueryDirector(idEmpleadosList, fechaInicio, fechaFin, estado){
     return AXIOS({
         method: 'get',
@@ -304,12 +322,13 @@ function exportConsultaManager(idEmpleadosList, fechaInicio, fechaFin, estado){
     })
 }
 
-function getPastVacationDays(idEmpleadosList, idRTsList){
+function getPastVacationDays(idCiaEmpleado, idEmpleadosList, idRTsList){
     return AXIOS({
         method: 'get',
         url: '/api/vacaciones/consultaDiasVacacionesPasadas',
         params: {
-            idEmpleadosList: idEmpleadosList,
+          idCiaEmpleado: idCiaEmpleado,
+          idEmpleadosList: idEmpleadosList,
             idRTsList: idRTsList,
         },
 
@@ -320,13 +339,50 @@ function getPastVacationDays(idEmpleadosList, idRTsList){
     })
 }
 
-function exportConsultaDiasVacacionesPasadasAdmin(idEmpleadosList, idRTsList){
+function exportConsultaDiasVacacionesPasadas(idCiaEmpleado, idEmpleadosList, idRTsList){
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/consultaDiasVacacionesPasadas/exportarInforme',
         params: {
+            idCiaEmpleado: idCiaEmpleado,
             idEmpleadosList: idEmpleadosList,
             idRTsList: idRTsList,
+        },
+
+        responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getVacationRequestQueryRT(idEmpleadosList, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/consultaVacacionesRT',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado,
+        },
+
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function exportConsultaRT(idEmpleadosList, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/vacaciones/consultaVacacionesRT/exportarInforme',
+        params: {
+            idEmpleadosList: idEmpleadosList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado,
         },
 
         responseType: 'blob',

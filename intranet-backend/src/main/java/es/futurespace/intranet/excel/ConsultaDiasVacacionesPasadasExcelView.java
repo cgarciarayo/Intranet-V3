@@ -22,7 +22,7 @@ public class ConsultaDiasVacacionesPasadasExcelView extends AbstractXlsxView {
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabecera
-        cEmpleado = new String[]{"Codigo Empleado", "Nombre", "Apellidos", "Manager", "Dias Vacaciones Pasadas"};
+        cEmpleado = new String[]{"Codigo Empleado", "Nombre", "Apellidos", "Manager", "Dias Vacaciones Año Pasado", "Dias Vacaciones Año en Curso"};
         String noHolidays = "No existen registros para la consulta llevada a cabo";
         // Vista de datos
         Font headerFont = workbook.createFont();
@@ -50,6 +50,7 @@ public class ConsultaDiasVacacionesPasadasExcelView extends AbstractXlsxView {
                 empleadoRow.createCell(2).setCellValue(par.getPrimerApellido() + " " + par.getSegundoApellido());
                 empleadoRow.createCell(3).setCellValue((par.getManager() == null) ? "" : par.getManager().getNombre() + " " + par.getManager().getPrimerApellido() + " " + par.getManager().getSegundoApellido());
                 empleadoRow.createCell(4).setCellValue((par.getDiasVacacionesPasado()== null) ? -1 : par.getDiasVacacionesPasado());
+                empleadoRow.createCell(5).setCellValue((par.getDiasVacacionesPasado()== null) ? -1 : par.getDiasVacacionesPresente());
             }
         }
     }
@@ -84,10 +85,16 @@ public class ConsultaDiasVacacionesPasadasExcelView extends AbstractXlsxView {
         cellMan.setCellStyle(headerCellStyle);
         iHeader++;
 
-        // Dias vacaciones pasadas
+        // Dias vacaciones año anterior
         Cell cellT = headerRow.createCell(iHeader);
         cellT.setCellValue(cEmpleado[4]);
         cellT.setCellStyle(headerCellStyle);
+        iHeader++;
+
+        //Dias vacaciones año en curso
+        Cell cellV = headerRow.createCell(iHeader);
+        cellV.setCellValue(cEmpleado[5]);
+        cellV.setCellStyle(headerCellStyle);
     }
 
 }

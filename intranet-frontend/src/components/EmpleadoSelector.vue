@@ -71,6 +71,7 @@
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
+import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 const originView = 'selectorEmpleados'
 
@@ -99,7 +100,15 @@ export default {
   },
   data () {
     return {
+      usserLoggedIn:{},
+      idCiaUsserLoggedIn: null,
       empleados: [],
+      empleadosIds: [],
+      proyectosIds: [],
+      esAdmin: false,
+      esRT: false,
+      esManager: false,
+      rolesEmployee:{},
       IdEmpleadoManager: null,
       empleadoManager: [],
       search: '',
@@ -144,6 +153,33 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    retrieveEmpleadosByRT () {
+      gestionProyectosService.getProjectsIdsByIdRT(this.idCiaUsserLoggedIn)
+          .then((response) => {
+            this.proyectosIds = response.data
+            console.log(this.proyectosIds)
+            gestionProyectosService.getAllEmployeesIdsByProjects(this.proyectosIds.toString())
+                .then((response) => {
+                  this.empleadosIds = response.data
+                  empleadosService.getEmployeesByIdsCia(this.empleadosIds.toString())
+                      .then((response) => {
+                        this.empleados = response.data
+                      })
+                      .catch((error) => {
+                        gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                      })
+                })
+                .catch((error) => {
+                  gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                })
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
     cancel(){
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
@@ -165,9 +201,7 @@ export default {
     },
 
     getManagerUser(){
-
       empleadosService.getManagerUser().then((response) => {
-
         this.IdEmpleadoManager = response.data.idCiaEmpleado
         this.retrieveEmpleadosByManager();
       })
@@ -176,6 +210,67 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
+    getUserLogged(){
+      empleadosService.getUserLoggedIn().then((response) => {
+        this.usserLoggedIn=response.data
+        this.rolesEmployee=response.data.roles
+        this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
+        this.checkRolUser()
+        this.getDataView()
+      })
+    },
+    checkRolUser(){
+      for (let i =0; i<this.rolesEmployee.length; i++){
+        if(this.rolesEmployee[i].idRol===1){ //rol de admin
+          this.esAdmin=true
+        }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
+          this.esRT=true
+        } else if(this.rolesEmployee[i].idRol===5){ //rol de Manager
+          this.esManager=true
+        }
+      }
+    },
+
+    getDataView (){
+
+      switch (this.$route.name) {
+
+        case 'consultaVacacionesRT':
+          if (this.empleadosList == null) {
+            if (this.esAdmin)
+              this.retrieveEmpleados()
+            else if (this.esRT)
+              this.retrieveEmpleadosByRT()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+        case 'consultasVacacionesPasadas':
+          if (this.empleadosList == null) {
+            if(this.esAdmin)
+              this.retrieveEmpleados()
+            else
+              this.getManagerUser()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+        case 'consultasVacacionesManager':
+          if (this.empleadosList == null) {
+            this.getManagerUser()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+        default:
+          if (this.empleadosList == null) {
+            this.retrieveEmpleados()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
+      }
+    }
   },
 
   computed: {
@@ -187,6 +282,7 @@ export default {
       }
     },
   },
+
   watch: {
     empleadoSelected: function(){
       if(this.singleSelection) {
@@ -200,23 +296,9 @@ export default {
       this.empleados = this.empleadosList
     }
   },
+
   mounted () {
-
-    if(this.$route.name !== 'consultasVacacionesManager') {
-      if (this.empleadosList == null) {
-        this.retrieveEmpleados()
-      } else {
-        this.empleados = this.empleadosList
-      }
-    }else {
-      if (this.empleadosList == null) {
-        this.getManagerUser()
-      } else {
-        this.empleados = this.empleadosList
-      }
-
-    }
-
+    this.getUserLogged()
   },
 
 }

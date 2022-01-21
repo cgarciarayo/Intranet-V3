@@ -5,7 +5,9 @@ export const gestionProyectosService = {
     getAllActiveProjects,
     getParentProjectsLimitedFromProjects,
     exportProjects,
-
+    getProjectsIdsByIdRT,
+    getProjectsByIdRT,
+    getAllEmployeesIdsByProjects,
 }
 
 // executes the request to get all contacts
@@ -105,4 +107,36 @@ function exportProjects (params) {
     })
 }
 
-
+function getProjectsIdsByIdRT (idRT) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getProjectsIdsByRT',
+        params: { idCiaRT : idRT },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getProjectsByIdRT (idRT) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getAllProjectsByIdRT',
+        params: { idCiaRT : idRT },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function getAllEmployeesIdsByProjects (projectsIds) {
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyectos/getAllEmployeesIdsByProjects',
+        params: { projectsIds : projectsIds },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}

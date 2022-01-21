@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.proyectos;
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +34,12 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
 
     @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto = :idProyecto")
     PrProyectos findProyectoById(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value="SELECT p FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
+    List<PrProyectos> findProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
+
+    @Query(value="SELECT p.idProyecto FROM PrProyectos p WHERE p.idCiaRT=:idCiaRT")
+    List<Integer> findIdsProyectoByRT(@Param("idCiaRT") Integer idCiaRT);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
@@ -131,6 +138,16 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
     @Query("SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
     List<PrProyectos> getAllActiveProjects();
 
+    /**
+     * Método para obtener los ids de los proyectos de los que un empleado es RT o validador
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT DISTINCT p.idProyecto FROM PR_PROYECTOS as p WHERE p.idCiaRT = :idCiaEmpleado UNION ALL " +
+            "SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado AND ISNULL(pv.fechaFin)",
+            nativeQuery = true)
+    List<Integer> findIdProyectosWhereEmployeeIsRTOrValidator(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
     ////////////////////////////////////////// Querys para obtener proyectos padre\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     //Devuelve una lista con todos los proyectos padre en objetos PrProyectos con solo los parámetros necesarios
     @Query("SELECT pr FROM PrProyectos as pr WHERE pr.idProyecto IN (SELECT DISTINCT(pr_aux.idProyectoPadre) " +
@@ -201,12 +218,9 @@ public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>{
 
     ///////////////////////////////// Vacaciones ////////////////////////////////////
 
-    @Query(value="SELECT p FROM PrProyectos  as p " +
-                "WHERE p.idProyecto IN ( " +
-                    "SELECT pvp.idProyecto FROM VcPeriodosVacacionesProyecto as pvp " +
-                    "WHERE pvp.idPeriodoVacaciones IN ( " +
-                        "SELECT pv.idPeriodoVacaciones FROM VcPeriodosVacaciones as pv " +
-                        "WHERE pv.idSolicitudVacaciones = :idSolicitudVacaciones))")
+    @Query(value="SELECT p FROM PrProyectos as p WHERE p.idProyecto IN ( " +
+                    "SELECT DISTINCT pvp.idProyecto FROM VcSolicitudesVacacionesProyecto as pvp " +
+                    "WHERE pvp.idSolicitudVacaciones = :idSolicitudVacaciones)")
     List<PrProyectos> findByIdSolicitudVacaciones(Integer idSolicitudVacaciones);
 
 }
