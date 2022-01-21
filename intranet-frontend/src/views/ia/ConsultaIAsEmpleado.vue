@@ -1,0 +1,523 @@
+<template>
+  <div>
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
+    <div class="mt-5 ml-5" v-if=this.pageTitle>
+      <h1>{{this.pageTitle}}</h1>
+    </div>
+    <v-form ref="form" lazy-validation>
+      <v-card class="ma-5 card-consultas" tile elevation="4">
+        <v-card-title>
+          <v-row>
+            <!-- Fecha inicio -->
+            <v-col
+              cols="6"
+              md="2">
+              <v-menu
+                  class="px-4 ma-4"
+                  ref="menuFechaInicio"
+                  v-model="modalInit"
+                  :close-on-content-click="false"
+                  :return-value.sync="fechaInicio"
+                  transition="scale-transition"
+                  offset-y
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                      v-model="fechaInicio"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month"
+                      :label="$t('lInitialDate')"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                    v-if="modalInit"
+                    v-model="fechaInicio"
+                    :max="fechaFin"
+                    width="300"
+                    locale="es-ES"
+                >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+
+            <!-- Fecha fin -->
+            <v-col
+                cols="6"
+                md="2">
+              <v-menu
+                  ref="menuFechaFin"
+                  v-model="modalFin"
+                  :close-on-content-click="false"
+                  :return-value.sync="fechaFin"
+                  :disabled="!fechaInicio"
+                  transition="scale-transition"
+                  offset-y
+              >
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field
+                      v-model="fechaFin"
+                      :rules="[rules.val.required]"
+                      append-icon="mdi-calendar-month-outline"
+                      :label="$t('lEndDate')"
+                      :disabled="!fechaInicio"
+                      readonly
+                      v-bind="attrs"
+                      v-on="on"
+                  ></v-text-field>
+                </template>
+                <v-date-picker
+                    v-if="modalFin"
+                    v-model="fechaFin"
+                    :min="fechaInicio"
+                    width="300"
+                    locale="es-ES"
+                >
+                  <v-spacer></v-spacer>
+                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
+                  <v-btn text color="primary" @click="$refs.menuFechaFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+
+            <!-- Campo de texto para buscar proyecto -->
+            <v-col
+                cols="6"
+                md="3">
+              <v-text-field
+                  :value="projectSelectedIds"
+                  type="text" 
+                  clearable
+                  append-icon="mdi-magnify"
+                  :label="$t('tSelectProject')"
+                  :disabled="projectDisabled"
+                  @click="dialogProyectoSelector = true"
+                  @click:clear="selectedProyecto=[]; projectSelectedIds=[]; projectDisabled=false"
+              >
+              </v-text-field>
+              <proyecto-selector
+                  :dialog-proyecto-selector.sync="dialogProyectoSelector"
+                  :proyecto-selected.sync="selectedProyecto"
+                  :page-title="this.$t('tSelectProject')"
+                  @cancel="dialogProyectoSelector = false;"
+                  @save="saveProyectoSelector"
+                  class="elevation-2"
+              >
+              </proyecto-selector>
+            </v-col>
+            <!-- Campo de texto para buscar unidad de ejecución -->
+            <v-col
+                cols="6"
+                md="2">
+              <v-text-field
+                  :value="executionUnitSelectedIds"
+                  type="text"
+                  clearable
+                  append-icon="mdi-magnify"
+                  :label="$t('tSelectExecutionUnit')"
+                  :disabled="executionUnitDisabled"
+                  @click="dialogExecutionUnitSelector = true"
+                  @click:clear="executionUnitSelected=[]; executionUnitSelectedIds=[]; executionUnitDisabled=false"
+              >
+              </v-text-field>
+              <unidades-ejecucion-selector
+                  :dialogUnidadesEjecucionSelector.sync="dialogExecutionUnitSelector"
+                  :unidadesSelected.sync="executionUnitSelected"
+                  :unidadesEjecucionList.sync="executionUnitList"
+                  :page-title="this.$t('tSelectExecutionUnit')"
+                  :singleSelection="false"
+                  @cancel="dialogExecutionUnitSelector = false;"
+                  @save="dialogExecutionUnitSelector = false;"
+              >
+              </unidades-ejecucion-selector>
+            </v-col>
+          </v-row>
+          <!-- Botones de buscar y exportar-->
+          <v-btn
+              class="px-3 ma-3"
+              right
+              @click="searchIAs"
+              color="primary"
+              :disabled="!fechaFin || !fechaInicio"
+          >{{$t('bSearch')}}</v-btn>
+
+          <v-tooltip top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn
+                  class="px-3 ma-3"
+                  right
+                  :loading="dialogLoadSpinner"
+                  @click="confirmExport"
+                  v-bind="attrs"
+                  v-on="on"
+                  color="primary"
+                  :disabled="!fechaFin || !fechaInicio"
+              >{{$t('bExport')}}</v-btn>
+            </template>
+            <span>{{$t('ttExcelExport')}}</span>
+          </v-tooltip>
+        </v-card-title>
+        <!-- TODO Bloque a repetir por proyecto. Poner título en cada bloque identificando el proyecto y cliente -->
+        <v-card-subtitle v-if="dateSelected">
+          <!-- Leyendas de tipos de estado de imputaciones -->
+          <v-row>
+            <v-col class="text-center">
+              {{  $t('lDifferentCalculatedHours') }}
+              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  $t('lModificada') }}
+              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{  $t('lCompletada') }}
+              <span style="background-color:#2874A6; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lRejected') }}
+              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
+            </v-col>
+            <v-col class="text-center">
+              {{ $t('lValidated') }}
+              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
+            </v-col>
+          </v-row>
+        </v-card-subtitle>
+        <!-- este es el campo de busqueda 
+        <v-text-field
+            v-model="search"
+            v-if="dateSelected"
+            :loading="loading"
+            :loading-text="$t('lLoading')"
+            class="mr-6"
+            append-icon="mdi-magnify"
+            :label="$t('lFilterCiaCode')"
+            single-line
+            hide-details
+        ></v-text-field> -->
+        <v-data-table
+            v-if="dateSelected"
+            :headers=headersFinal
+            :items=listaFinal
+            sort-by=key
+        >
+          <template v-slot:body="{ items }">
+            <tr v-for="item in items" :key="item.idImputacion">
+              <td v-for="header in headersFinal" class="text-center" :key="header.idImputacion">
+                <div v-if="header.value==='idProyecto'">
+                  {{ item.Codigo }}
+                </div>
+                <div v-else-if="header.value==='nombre'">
+                  {{ item.nombre }}
+                </div>
+                <div v-else-if="header.value==='nombreUnidad'">
+                  {{ item.nombreUnidad }}
+                </div>
+                <div v-else-if="header.value==='actividadNombre'">
+                  {{ item.actividadNombre }}
+                </div>
+                <div v-else-if="header.value==='total'">
+                  {{ item.total }}
+                </div>
+                <div v-else :id="item[header.value].color">
+                  {{ item[header.value].value  }}
+                </div>
+              </td>
+            </tr>
+          </template>
+        </v-data-table>
+        <!-- TODO Fin del bloque a repetir por proyecto -->
+      </v-card>
+    </v-form>
+  </div>
+</template>
+<script>
+
+import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
+import proyectoSelector from "@/components/ProyectoSelector";
+import LoadSpinner from "@/components/LoadSpinner"
+import validations from "@/mixins/validations";
+import { empleadosService } from '../../services/mantenimiento/empleados.service'
+import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
+import {gestionarAvisos} from "@/mixins/gestionAvisos";
+
+
+export default {
+  name: "ConsultaEmpleado",
+
+  components: {
+    proyectoSelector,
+    UnidadesEjecucionSelector,
+    LoadSpinner,
+  },
+  data() {
+    return {
+      // Fechas de inicio y fin
+      fechaInicio: '',
+      fechaFin: '',
+
+      // Modales de tiempo
+      modalInit: false,
+      modalFin: false,
+
+      //id del empleado
+      idCiaEmpleado: null,
+
+
+      // Variables para el selector de proyecto`
+      dialogProyectoSelector: false,
+      selectedProyecto: [],
+      projectSelectedIds: [],
+      projectList: [],
+      projectDisabled: false,
+
+      // Variables para el selector de Unidad de Ejecución
+      dialogExecutionUnitSelector: false,
+      executionUnitSelected: [],
+      executionUnitSelectedIds: [],
+      executionUnitList: [],
+      executionUnitDisabled: false,
+
+      // String para filtro de búsqueda
+      search: '',
+
+      // imputaciones del empleado
+      dateSelected: false,
+      empleadoImputaciones: [],
+
+      // Reglas de validación
+      rules: {
+        val: validations
+      },
+    
+      // Propiedades para el pie de tabla
+      footerProps: {
+        'items-per-page-text': this.$t('lRowsPerPage'),
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
+      },
+
+      // Modal para la carga de datos
+      loading: false,
+
+      // Modal de la carga del excel
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
+
+      
+    }
+    
+  },
+  methods: {
+    
+    saveProyectoSelector(proyectos){
+      this.dialogProyectoSelector= false
+      this.proyectosPadreSelectedFilter = []
+
+      for(let proyecto of proyectos){
+        this.projectSelectedIds.push(proyecto.idProyecto)
+      }
+    },
+
+     getIdEmpleado(idCiaEmpleado){
+       if(idCiaEmpleado === -1){
+         empleadosService.getUserLoggedIn()
+         .then((response) => {
+           //console.log(this.idCiaEmpleado)
+           this.idCiaEmpleado = response.data.idCiaEmpleado
+
+         })
+         .catch((error) => {
+           console.log(error)
+         })
+       }
+     },
+     searchIAs(){
+      if(this.$refs.form.validate()) {
+        this.loading = true
+        this.message = 'Realizando busqueda'
+         /* let consulta  = {
+          idCiaEmpleado: this.idCiaEmpleado,
+          fechaInicio: this.fechaInicio,
+          fechaFin: this.fechaFin,
+          idsProyectos: this.projectSelectedIds,
+          idsUnidadesEjecucion: this.executionUnitSelectedIds
+        } 
+        */
+       let listaProyectos = null
+       let listUnidadEjecicuon = null
+       if(this.projectSelectedIds.length != 0){ 
+         listaProyectos = this.projectSelectedIds.toString()
+         }
+       if(this.executionUnitSelectedIds.length != 0) {
+         listUnidadEjecicuon = this.executionUnitSelectedIds.toString()
+         }
+        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, listaProyectos, listUnidadEjecicuon)
+          .then((response) => {
+            console.log(response.data)
+            this.empleadoImputaciones =[];
+            this.empleadoImputaciones = response.data
+            if(this.empleadoImputaciones.length === 0){
+                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+              } else {
+                this.dateSelected = true
+              }
+              this.loading = false
+            })
+          .catch((error) => {
+            console.log(error)
+          })
+      }
+    },
+    
+  },
+  computed: {
+    pageTitle() {
+      return this.$route.meta.title
+    },
+    headersFinal() {
+      let header = []
+      let a = {
+        text: 'Código',
+        value: 'idProyecto',
+        width: '50',
+        align: 'left',
+      }
+      header.push(a)
+
+      let b = {
+        text: 'Nombre Proyecto',
+        value: 'nombre',
+        width: '150',
+        align: 'left'
+      }
+      header.push(b)
+
+      let c = {
+        text: 'Unidad Ejecución',
+        value: 'nombreUnidad',
+        width: '150',
+        align: 'left',
+      }
+      header.push(c)
+
+        let d = {
+        text: 'Actividad',
+        value: 'actividadNombre',
+        width: '60',
+        align: 'center',
+      }
+      header.push(d)
+      let e = {
+        text: 'Total',
+        value: 'total',
+        width: '60',
+        align: 'center',
+      }
+      header.push(e)
+      // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
+      let inicio = new Date(this.fechaInicio)
+      let fin = new Date(this.fechaFin)
+      while(fin.getTime() > inicio.getTime()){
+        let o = {
+          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          width: '90',
+          align: 'center',
+        }
+        header.push(o)
+        inicio.setDate(inicio.getDate() + 1);
+      }
+
+  
+      return header;
+    },
+    listaFinal(){
+      let lista = []
+      let fInicio = new Date(this.fechaInicio)
+      let fFin = new Date(this.fechaFin)
+      this.empleadoImputaciones.forEach(function (impu){
+        if(impu.length !== 0){
+          let ob = {
+            Codigo: impu.imputacionProyecto.proyecto.idProyecto,
+            nombre: impu.imputacionProyecto.proyecto.nombre,
+            nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion.nombre,
+            actividadNombre: impu.imputacionProyecto.proyecto.tipoDesarrollo.nombre
+          };
+
+          let fechaPuntero = new Date(fInicio)
+          while(fFin.getTime() > fechaPuntero.getTime()){
+            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+              value: 0,
+              color: "Ninguno",
+            };
+            fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+          }
+          let contadorTotal = 0;
+          
+
+              let per = impu.imputacionProyecto.periodoImputacion
+              let fechaPuntero2 = new Date(per.fechaInicio)
+              let finPer = new Date(per.fechaFin)
+              while(finPer.getTime() >= fechaPuntero2.getTime()){
+
+                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                  value: impu.horasImputadas,
+                  color: impu.imputacionProyecto.estadoImputacion.nombre,
+                };
+                fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
+              }
+           
+          
+
+          Object.values(ob).forEach(function (elemento){
+            //console.log(elemento.value)
+            if(elemento.value !== 0 || elemento.value !== 'undefined') contadorTotal = contadorTotal + elemento.value
+          })
+          // poner el total de 1s por persona
+          ob["total"] = contadorTotal
+          lista.push(ob)
+        }
+      })
+      console.log(lista)
+      return lista;
+    }
+  
+  },
+  created() {
+    this.getIdEmpleado(-1)
+  }
+}
+</script>
+<style scoped>
+  #Pendiente {
+    background-color: #AED6F1;
+  }
+
+  #Cancelada {
+    background-color: #C44437;
+  }
+
+  #Validada {
+    background-color: #7DCEA0;
+  }
+
+  #Rechazada {
+    background-color: #F5B7B1;
+  }
+
+  #Completada {
+    background-color: #2874A6;
+  }
+
+
+  </style>

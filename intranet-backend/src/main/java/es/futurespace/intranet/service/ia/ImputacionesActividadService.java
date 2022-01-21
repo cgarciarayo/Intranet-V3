@@ -1,6 +1,12 @@
 package es.futurespace.intranet.service.ia;
 
+import es.futurespace.intranet.entity.ia.IaImputacionesDia;
+import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.exception.IntranetException;
+import java.math.BigDecimal;
 import java.sql.Date;
+import java.text.ParseException;
 import java.util.List;
 
 public interface ImputacionesActividadService {
@@ -11,4 +17,23 @@ public interface ImputacionesActividadService {
                                                              List<Integer> idsUnidadesEjecucion,
                                                              boolean conActividad,
                                                              List<Integer> idsTiposActividad);
+
+    List<List<IaImputacionesDia>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
+
+    List<List<IaImputacionesDia>> getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);
+
+    Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
+                   List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
+                   List<BigDecimal> J, List<BigDecimal> V);
+
+    List<IaImputacionesActividad> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio,
+                                                Date fechaFin, List<Integer> idsProyectos,
+                                                List<Integer> idsUnidadesEjecucion);
+
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+                                                                           Date fechaInicio,
+                                                                           Date fechaFin,
+                                                                           List<Integer> idProyectoList,
+                                                                           List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
+
 }
