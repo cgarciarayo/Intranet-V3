@@ -18,6 +18,7 @@ import ImputacionActividadSemanal from "@/views/ia/ImputacionesActividadSemanale
 import InformesProductividad from "@/views/ia/InformesProductividad";
 import IAsLargoPlazo from "@/views/ia/IAsLargoPlazo";
 import ValidacionIAs from "@/views/ia/ValidacionIAs";
+import IAsPasadas from "@/views/ia/IAsPasadas";
 import Documentos from '@/views/comunicacion/Documentos'
 import Videos from '@/views/comunicacion/Videos'
 import Puestos from '@/views/mantenimiento/Puestos'
@@ -167,6 +168,12 @@ const routes = [
         name: 'informeProductividad',
         component: InformesProductividad,
         meta: { requiresAuth: true, title: i18n.t('tProductivityReport') }
+      },
+      {
+        path: '/intranet/ia/IAsPasadas',
+        name: 'iasPasadas',
+        component: IAsPasadas,
+        meta: { requiresAuth: true, title: i18n.t('tIAsPasadas') }
       },
       {
         path: '/intranet/vacaciones/SolicitudVacacionesEmpleado',

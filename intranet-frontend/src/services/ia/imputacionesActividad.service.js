@@ -4,7 +4,10 @@ export const imputacionesActividadService = {
   getProductivityReports,
   getEmployeeIas,
   getActivityAllocationRequestQueryManager,
-  exportActivityAllocationConsultaManager
+  exportActivityAllocationConsultaManager,
+    getEstadoIas,
+    getIAsEmpleadosEstados,
+    getAllIAsEmpleadosEstados
 }
 
 
@@ -81,4 +84,44 @@ function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsU
     'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
   })
+}
+
+function getEstadoIas(){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/getEstados',
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+    })
+}
+
+function getIAsEmpleadosEstados(params){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/IAempleadosEstado',
+        params: {
+            fechaInicio: params.fechaInicio,
+            fechaFin: params.fechaFin,
+            estadosIAs: params.estadosIAs.toString(),
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+
+function getAllIAsEmpleadosEstados(params){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/AllIAempleadosEstado',
+        params: {
+            estadosIAs: params.estadosIAs.toString(),
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
 }
