@@ -594,7 +594,7 @@ export default {
       imputacionesActividadService.getIAPorSemana(fechaInicio,fechaFin,this.user[0].idCiaEmpleado).then((resultIA) => {
         resultIA.data.forEach(ia => {
           let proyecto = {...ia[0].imputacionProyecto.proyecto}
-          proyecto.actividad = ia[0].imputacionProyecto.actividad
+          proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
           if (proyecto.idProyecto == 0){
             proyecto.activities = this.proyecto0.activities
           }
