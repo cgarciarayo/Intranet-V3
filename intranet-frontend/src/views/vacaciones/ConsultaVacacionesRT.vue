@@ -105,7 +105,7 @@
                   readonly
                   append-icon="mdi-magnify"
                   @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; empleadosIdsYNombres=[];"
+                  @click:clear="selectedEmpleados=[]; selectedEmployeesIds=[]; empleadosIdsYNombres=[];"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -129,7 +129,7 @@
                   type="text" clearable
                   append-icon="mdi-magnify"
                   @click="dialogProyectoSelector = true"
-                  @click:clear="selectedProjects=[]; proyectosIdsYNombres=[];"
+                  @click:clear="selectedProjects=[]; proyectosIdsYNombres=[]; selectedProjectsIds=[]; employeesIdsFromProjects=[];"
                   readonly
               ></v-text-field>
               <!-- Dialog de seleccion de proyecto-->
@@ -298,10 +298,13 @@ export default {
       modalInit: false,
       modalFin: false,
 
+      //Variable para todos los ids que se quieren traer
+      selectedIdsEmpPro: [],
+
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
-      selectedIds: [],
+      selectedEmployeesIds: [],
       empleadosIdsYNombres: [],
       userLoggedIn: {},
       rolesEmployee:{},
@@ -423,11 +426,11 @@ export default {
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados){
-      this.selectedIds = []
+      this.selectedEmployeesIds = []
       this.empleadosIdsYNombres= []
       this.selectedEmpleados = empleados
       for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
+        this.selectedEmployeesIds.push(emp.idCiaEmpleado)
         this.empleadosIdsYNombres.push(emp.nombre + " " + emp.primerApellido)
       }
       this.dialogEmpleadoSelector = false
@@ -474,17 +477,19 @@ export default {
     },
 
     searchVacations(){
+      this.selectedIdsEmpPro=[]
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = 'Realizando busqueda'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+        this.selectedIdsEmpPro=this.selectedEmployeesIds.slice()
         for(let e of this.employeesIdsFromProjects){
-          if(!this.selectedIds.includes(e)){
-            this.selectedIds.push(e)
-            console.log(this.selectedIds)
+          if(!this.selectedIdsEmpPro.includes(e)){
+            this.selectedIdsEmpPro.push(e)
+            console.log(this.selectedIdsEmpPro)
           }
         }
-        vacacionesService.getVacationRequestQueryManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.getVacationRequestQueryManager(this.selectedIdsEmpPro.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
@@ -498,9 +503,8 @@ export default {
 
       }
     },
-
     confirmExport(){
-      if(this.selectedIds.length===0){
+      if(this.selectedIdsEmpPro.length===0){
         mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
@@ -516,13 +520,13 @@ export default {
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.exportConsultaManager(this.selectedIdsEmpPro.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'VacacionesConsultaManager.xlsx');
+              link.setAttribute('download', 'VacacionesConsultaRT.xlsx');
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {
