@@ -12,7 +12,6 @@ public class ImputacionesProyectoDTO {
 
     private Integer idProyecto;
 
-
     private List<IaImputacionesHoras> imputacionesHoras;
 
     private List<Float> horasJornada;

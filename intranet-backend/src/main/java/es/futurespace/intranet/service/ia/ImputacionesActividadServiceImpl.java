@@ -903,6 +903,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private Map<Integer, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
         Map<Integer, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
         List<IaImputacionesHoras> impHorasList = null;
+
         for(IaImputacionesProyectos imp : imputacionesProyectos){
             if(!mapa.containsKey(imp.getIdProyecto())){
                 mapa.put(imp.getIdProyecto(), new ArrayList<ImputacionesProyectoDTO>());

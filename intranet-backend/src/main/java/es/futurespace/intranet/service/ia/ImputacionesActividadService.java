@@ -40,6 +40,7 @@ public interface ImputacionesActividadService {
                                                                            List<Integer> idProyectoList,
                                                                            List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
 
+
     Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
                                                                                        Date fechaInicio,
                                                                                        Date fechaFin,

@@ -84,6 +84,7 @@ function getProductivityReports (consult){
   })
 }
 
+
 function getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList){
   return AXIOS({
     method: 'get',

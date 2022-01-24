@@ -288,7 +288,6 @@ export default {
       // Array de imputaciones
       empleadosImputaciones: [],
 
-
       // String para filtro de búsqueda
       search: '',
 

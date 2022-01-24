@@ -110,6 +110,7 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
                                                                          @Param("fechaInicio") Date fechaInicio,
                                                                          @Param("fechaFin")Date fechaFin);
 
+
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE  ih.idImputacionProyecto = :idImputacionProyecto ")
     List<IaImputacionesHoras> getImputacionesHorasByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 

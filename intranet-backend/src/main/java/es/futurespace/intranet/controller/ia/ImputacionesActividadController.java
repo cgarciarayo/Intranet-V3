@@ -200,6 +200,7 @@ public class ImputacionesActividadController {
         }
     }
 
+
     /**
      * GET  /ia/consultas/manager
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
