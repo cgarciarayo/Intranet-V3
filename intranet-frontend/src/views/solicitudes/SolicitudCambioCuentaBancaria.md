@@ -10,15 +10,16 @@ La pantalla de Solicitud de cambio de cuenta bancaria cuenta con dos paneles dif
 ## Atributes
 
 | Attribute | Description | Type | Accepted Values | Default |
-| rules | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones. Ademas de validaciones personalizadas para el panel | validations | | validations
-| encryptedActualBankAccount | Elemento que recoge numero de cuenta bancaria actual concatenado encriptado | string | text | ''
-| decryptedActualBankAccount | Elemento que recoge numero de cuenta bancaria actual concatenado desencriptado | string | text | ''
-| encryptedNewBankAccount | Elemento que recoge numero de cuenta bancaria nuevo concatenado encriptado | string | text | ''
-| decryptedNewBankAccount | Elemento que recoge numero de cuenta bancaria nuevo concatenado desencriptado | string | text | ''
-| actualBankAccount | Elemento que recoge la información de la cuenta bancaria actual por partes. Usado para la correcta representacion en front | Object | | {
+| ---------:| :-----------| ----:| ---------------:| :-------| 
+| `rules` | Elemento que contiene las diferentes reglas que pueden aplicarse para las validaciones. Ademas de validaciones personalizadas para el panel | validations | | validations
+| `encryptedActualBankAccount` | Elemento que recoge numero de cuenta bancaria actual concatenado encriptado | string | text | ''
+| `decryptedActualBankAccount` | Elemento que recoge numero de cuenta bancaria actual concatenado desencriptado | string | text | ''
+| `encryptedNewBankAccount` | Elemento que recoge numero de cuenta bancaria nuevo concatenado encriptado | string | text | ''
+| `decryptedNewBankAccount` | Elemento que recoge numero de cuenta bancaria nuevo concatenado desencriptado | string | text | '' |
+| `actualBankAccount` | Elemento que recoge la información de la cuenta bancaria actual por partes. Usado para la correcta representacion en front | Object | | {
 countryCode: '', controlDigit: '', bankCode: '', bankOfficeCode: '', bankControlDigit: '', bankAccountNumber: ''}
-| newBankAccount | Elemento que recoge la información de la cuenta bancaria nueva por partes. Usado para la correcta representacion en front | Object | | {
-countryCode: '', controlDigit: '', bankCode: '', bankOfficeCode: '', bankControlDigit: '', bankAccountNumber: ''}
+| `newBankAccount` | Elemento que recoge la información de la cuenta bancaria nueva por partes. Usado para la correcta representacion en front | Object | | {
+countryCode: '', controlDigit: '', bankCode: '', bankOfficeCode: '', bankControlDigit: '', bankAccountNumber: ''} |
 
 
 ## Methods

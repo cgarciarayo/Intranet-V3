@@ -113,6 +113,9 @@ public class NavBarController {
     /*Modificación de la Cuenta*/
     private final SubMenu modificacionCuentaBancaria = new SubMenu("modificacionCuentaBancaria", "Cambio Cuenta Bancaria", false, "cuentaBancaria");
 
+    /*Modificación del Domicilio*/
+    private final SubMenu modificacionDomicilio = new SubMenu("modificacionDomicilio", "Cambio Domicilio", false, "domicilios");
+
     /////////////////////////////////////////////////// Gestión de Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Proyectos*/
@@ -246,6 +249,7 @@ public class NavBarController {
         navBar.add(menuVacaciones);
 
         menuSolicitudes.subMenu.add(modificacionCuentaBancaria);
+        menuSolicitudes.subMenu.add(modificacionDomicilio);
         navBar.add(menuSolicitudes);
     }
 
