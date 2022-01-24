@@ -17,6 +17,8 @@ public interface UnidadesEjecucionService {
 
     CtUnidadesEjecucion updateUnidadEjecucion (CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
 
+    List<CtUnidadesEjecucion> getAllUnits();
+
     List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn)throws IntranetException;
 
     List<CtUnidadesEjecucion> getAllUnidadesEjecucionNoPage(String userLoggedIn) throws IntranetException;
