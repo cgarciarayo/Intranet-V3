@@ -138,6 +138,11 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 		}
 	}
 
+	@Override
+	public List<CtUnidadesEjecucion> getAllUnits() {
+		return unidadEjecucionRepository.findAll();
+	}
+
 	/**
 	 * Metodo que obtiene todas las unidades de ejecucion activas
 	 * @param userLoggedIn String con el usuario logado
