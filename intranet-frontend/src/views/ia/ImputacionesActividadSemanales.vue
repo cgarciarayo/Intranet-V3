@@ -14,10 +14,10 @@
           </v-row>
           <v-row>
             <v-col cols="auto"><h3>Período: </h3></v-col>
-            <v-col cols="auto" class="pl-0"><label>{{ (this.fechas[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)] + " - " +
-            (this.fechas[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)]}}</label>
+            <v-col cols="auto" class="pl-0"><label>{{ (this.fechasAnterior[0]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)] + " - " +
+            (this.fechasAnterior[6]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)]}}</label>
             </v-col>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
@@ -200,10 +200,10 @@
         </v-row>
         <v-row>
           <v-col cols="auto"><h3>Período: </h3></v-col>
-          <v-col cols="auto" class="pl-0"><label>{{ (this.fechas[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)] + " - " +
-            (this.fechas[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)]}}</label>
+          <v-col cols="auto" class="pl-0"><label>{{ (this.fechasActual[0]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)] + " - " +
+            (this.fechasActual[6]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)]}}</label>
           </v-col>
           <div class="row">
             <v-col cols="auto" class="ml-4"><h3>Estado: </h3></v-col>
@@ -473,6 +473,7 @@ export default {
       calendario: null,
       fechas: [],
       fechasAnterior: [],
+      fechasActual: [],
       pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
@@ -580,6 +581,7 @@ export default {
       if (actual) {
         var fechaInicio = this.fechas[0]
         var fechaFin = this.fechas[4]
+        this.fechasActual = this.fechas
         this.pastWeekButton = true
         this.currentWeekButton = false
         this.currentWeek = true
@@ -587,6 +589,7 @@ export default {
       else {
         var fechaInicio = this.fechasAnterior[0]
         var fechaFin = this.fechasAnterior[4]
+        this.fechasActual = this.fechasAnterior
         this.pastWeekButton = false
         this.currentWeekButton = true
         this.currentWeek = false
@@ -958,6 +961,7 @@ export default {
     }
     let fecha = new Date()
     this.fechas = fecha.GetDaysOfWeek(true)
+    this.fechasActual = fecha.GetDaysOfWeek(true)
     this.fechasAnterior = fecha.GetDaysOfWeek(false)
     empleadosService.getUserLoggedIn().then((user) => {
       this.user.push(user.data)
