@@ -1,13 +1,17 @@
 package es.futurespace.intranet.service.ia;
 
-import es.futurespace.intranet.entity.ia.IaImputacionesDia;
+import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
+import es.futurespace.intranet.entity.ia.IaImputacionesDia;
+import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.exception.IntranetException;
+
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
+import java.util.Map;
 
 public interface ImputacionesActividadService {
 
@@ -35,5 +39,13 @@ public interface ImputacionesActividadService {
                                                                            Date fechaFin,
                                                                            List<Integer> idProyectoList,
                                                                            List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
+
+    Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
+                                                                                       Date fechaInicio,
+                                                                                       Date fechaFin,
+                                                                                       List<Integer> idManagerList,
+                                                                                       List<Integer> idRTList,
+                                                                                       List<Integer> idUnidadEjecucionList) throws IntranetException;
+
 
 }

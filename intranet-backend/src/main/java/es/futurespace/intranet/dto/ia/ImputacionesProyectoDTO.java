@@ -10,17 +10,18 @@ public class ImputacionesProyectoDTO {
 
     private IaImputacionesProyectos imputacionesProyecto;
 
-    private List<Integer> idUnidadEjecucion;
+    private Integer idProyecto;
+
 
     private List<IaImputacionesHoras> imputacionesHoras;
 
     private List<Float> horasJornada;
 
-    public ImputacionesProyectoDTO(IaImputacionesProyectos imputacionesProyecto, List<Integer> idUnidadEjecucion, List<IaImputacionesHoras> imputacionesHoras, List<Float> horasJornada) {
+    public ImputacionesProyectoDTO(IaImputacionesProyectos imputacionesProyecto, List<IaImputacionesHoras> imputacionesHoras, List<Float> horasJornada) {
         this.imputacionesProyecto = imputacionesProyecto;
-        this.idUnidadEjecucion = idUnidadEjecucion;
         this.imputacionesHoras = imputacionesHoras;
         this.horasJornada = horasJornada;
+        this.idProyecto = imputacionesProyecto.getIdProyecto();
     }
 
     public IaImputacionesProyectos getImputacionesProyecto() {
@@ -29,14 +30,6 @@ public class ImputacionesProyectoDTO {
 
     public void setImputacionesProyecto(IaImputacionesProyectos imputacionesProyecto) {
         this.imputacionesProyecto = imputacionesProyecto;
-    }
-
-    public List<Integer> getIdUnidadEjecucion() {
-        return idUnidadEjecucion;
-    }
-
-    public void setIdUnidadEjecucion(List<Integer> idUnidadEjecucion) {
-        this.idUnidadEjecucion = idUnidadEjecucion;
     }
 
     public List<IaImputacionesHoras> getImputacionesHoras() {
@@ -55,24 +48,32 @@ public class ImputacionesProyectoDTO {
         this.horasJornada = horasJornada;
     }
 
+    public Integer getIdProyecto() {
+        return idProyecto;
+    }
+
+    public void setIdProyecto(Integer idProyecto) {
+        this.idProyecto = idProyecto;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ImputacionesProyectoDTO that = (ImputacionesProyectoDTO) o;
-        return Objects.equals(imputacionesProyecto, that.imputacionesProyecto) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(imputacionesHoras, that.imputacionesHoras) && Objects.equals(horasJornada, that.horasJornada);
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(imputacionesProyecto, that.imputacionesProyecto) && Objects.equals(imputacionesHoras, that.imputacionesHoras) && Objects.equals(horasJornada, that.horasJornada);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(imputacionesProyecto, idUnidadEjecucion, imputacionesHoras, horasJornada);
+        return Objects.hash(idProyecto, imputacionesProyecto, imputacionesHoras, horasJornada);
     }
 
     @Override
     public String toString() {
         return "ImputacionesProyectoDTO{" +
-                "imputacionesProyecto=" + imputacionesProyecto +
-                ", idUnidadEjecucion=" + idUnidadEjecucion +
+                "idProyecto=" + idProyecto +
+                ", imputacionesProyecto=" + imputacionesProyecto +
                 ", imputacionesHoras=" + imputacionesHoras +
                 ", horasJornada=" + horasJornada +
                 '}';

@@ -94,14 +94,14 @@
                 cols="6"
                 md="2">
               <v-text-field
-                  :value="selectedIds.join(', ')"
+                  :value="selectedEmpleadosIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
                   @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[]; manDisabled=false"
+                  @click:clear="selectedEmpleados=[]; selectedEmpleadosIds=[]; manDisabled=false, rTDisabled=false, uEDisabled=false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -135,7 +135,7 @@
                   :empleadosList.sync="managerList"
                   :page-title="this.$t('tSelectManagers')"
                   :singleSelection="false"
-                  :disabled="!selectedIds"
+                  :disabled="!selectedEmpleadosIds"
                   @cancel="dialogManagerSelector = false;"
                   @save="saveManagerSelector"
               >
@@ -161,7 +161,7 @@
                   :empleadosList.sync="rTList"
                   :page-title="this.$t('tSelectRT')"
                   :singleSelection="false"
-                  :disabled="!selectedIds"
+                  :disabled="!selectedEmpleadosIds"
                   @cancel="dialogRTSelector = false;"
                   @save="dialogRTSelector = false;"
               >
@@ -176,8 +176,9 @@
                   :label="$t('tSelectExecutionUnit')"
                   type="text" clearable
                   append-icon="mdi-magnify"
+                  :disabled="uEDisabled"
                   @click="dialogEUSelector = true"
-                  @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[];getProjects"
+                  @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[]"
               >
               </v-text-field>
               <UnidadesEjecucionSelector
@@ -195,7 +196,7 @@
           <v-btn
               class="px-3 ma-3"
               right
-              @click="stop"
+              @click="searchIAs"
               color="primary"
               :disabled="!fechaFin || !fechaInicio"
           >{{$t('bSearch')}}</v-btn>
@@ -206,7 +207,6 @@
                   class="px-3 ma-3"
                   right
                   :loading="dialogLoadSpinner"
-                  @click="confirmExport"
                   v-bind="attrs"
                   v-on="on"
                   color="primary"
@@ -237,6 +237,8 @@ import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector";
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
+import {gestionarAvisos} from "@/mixins/gestionAvisos";
 
 export default {
   name: "ConsultaAdmin",
@@ -259,7 +261,7 @@ export default {
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
-      selectedIds: [],
+      selectedEmpleadosIds: [],
       empDisabled: false,
 
       // Variables para el selector de Manager
@@ -281,6 +283,11 @@ export default {
       unidadesEjecucionSelected: [],
       unidadesEjecucionSelectedIds:[],
       unidadesEjecucionList: [],
+      uEDisabled:false,
+
+      // Array de imputaciones
+      empleadosImputaciones: [],
+
 
       // String para filtro de búsqueda
       search: '',
@@ -314,17 +321,17 @@ export default {
      * Mete la lista en una variable y sus ids en otra
      * @param empleados los empleados seleccionados
      */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
+    saveEmpleadoSelector(empleados) {
+      this.selectedEmpleadosIds = []
       this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
+      for (let emp of empleados) {
+        this.selectedEmpleadosIds.push(emp.idCiaEmpleado)
       }
       this.dialogEmpleadoSelector = false
       this.manDisabled = empleados.length !== 0;
     },
 
-    openDialogEmpleados(){
+    openDialogEmpleados() {
       this.dialogEmpleadoSelector = true
     },
 
@@ -333,10 +340,10 @@ export default {
      * Mete la lista en una variable y sus ids en otra
      * @param managers los empleados seleccionados
      */
-    saveManagerSelector(managers){
+    saveManagerSelector(managers) {
       this.managerSelectedIds = []
       this.managerSelected = managers
-      for(let mng of managers) {
+      for (let mng of managers) {
         this.managerSelectedIds.push(mng.idCiaEmpleado)
       }
       this.dialogManagerSelector = false
@@ -355,12 +362,30 @@ export default {
           })
     },
 
-    openDialogManager(){
+    openDialogManager() {
       this.getResponsablesTecnicos()
-      this.dialogManagerSelector=true
+      this.dialogManagerSelector = true
     },
 
+
+    searchIAs() {
+      if (this.$refs.form.validate()) {
+        this.loading = true
+        this.message = 'Realizando busqueda'
+        imputacionesActividadService.getActivityAllocationRequestQueryAdmin(this.selectedEmpleadosIds.toString(), this.fechaInicio, this.fechaFin, this.managerSelectedIds.toString(), this.rTSelectedIds.toString(), this.unidadesEjecucionSelectedIds.toString())
+            .then((response) => {
+              this.empleadosImputaciones = response.data
+              if (this.empleadosImputaciones.length === 0) {
+                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+              } else {
+                this.dateSelected = true
+              }
+              this.loading = false
+            })
+      }
+    },
   },
+
   computed: {
     pageTitle() {
       return this.$route.meta.title

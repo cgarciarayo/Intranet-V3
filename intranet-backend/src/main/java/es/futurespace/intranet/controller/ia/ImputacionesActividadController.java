@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.ia;
 
+import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -29,6 +30,7 @@ import java.sql.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/api")
@@ -197,6 +199,56 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
+    /**
+     * GET  /ia/consultas/manager
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param idManagerList lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return
+     *  - ResponseEntity con status 200 (OK) y body List<IaImputacionesActividad>
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/ia/consultas/admin",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<Integer, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadoList,
+                                                                                                              @RequestParam java.sql.Date fechaInicio,
+                                                                                                              @RequestParam java.sql.Date fechaFin,
+                                                                                                              @RequestParam List<Integer> idManagerList,
+                                                                                                              @RequestParam List<Integer> idRTList,
+                                                                                                              @RequestParam List<Integer> idUnidadEjecucionList){
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get activity allocation request query manager", userLoggedIn, RequestMethod.GET);
+
+            checkCurrentUser(userLoggedIn);
+
+            Map<Integer, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 
     /**
      * GET  /ia/consultas/manager

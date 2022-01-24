@@ -4,10 +4,7 @@ import es.futurespace.intranet.dto.ia.ImputacionesMesDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesSemanalesDTO;
 import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
-import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
-import es.futurespace.intranet.entity.ia.IaImputacionesDia;
-import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
-import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
+import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -861,6 +858,66 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @param idEmpleadoList lista con los empleados de los que se desea obtener información
      * @param fechaInicio fecha de inicio de la consulta
      * @param fechaFin fecha de fin de la consulta
+     * @param idManagerList lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return ias, lista de imputaciones de actividad de los empleados
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+    @Override
+    public Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
+                                                                                  Date fechaInicio,
+                                                                                  Date fechaFin,
+                                                                                  List<Integer> idManagerList,
+                                                                                  List<Integer> idRTList,
+                                                                                  List<Integer> idUnidadEjecucionList) throws IntranetException {
+
+        //Se comprueba que se tienen los roles necesarios
+        this.checkAdminPermissions();
+
+        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+
+
+        List<IaImputacionesProyectos> ias;
+
+        if (!idManagerList.isEmpty()){
+            ias = imputacionesActividadRepository.getActivityAllocationRequestByIdsManager(idManagerList, fechaInicio, fechaFin);
+        }
+        else if (!idRTList.isEmpty()){
+            ias = imputacionesActividadRepository.getIAsByIdsRT(idRTList, fechaInicio, fechaFin);
+        }
+        else if (!idUnidadEjecucionList.isEmpty()){
+            ias = imputacionesActividadRepository.getIAsByExecutionUnit(idUnidadEjecucionList, fechaInicio, fechaFin);
+        }
+        else if(idEmpleadoList.isEmpty()) {
+            idEmpleadoList = empleadosRepository.getAllIdCiaEmpleadoActive();
+            ias = imputacionesActividadRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
+        }
+        else {
+            ias = imputacionesActividadRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
+        }
+
+        return getMap(ias, horasJornadas);
+
+    }
+
+    private Map<Integer, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
+        Map<Integer, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
+        List<IaImputacionesHoras> impHorasList = null;
+        for(IaImputacionesProyectos imp : imputacionesProyectos){
+            if(!mapa.containsKey(imp.getIdProyecto())){
+                mapa.put(imp.getIdProyecto(), new ArrayList<ImputacionesProyectoDTO>());
+            }
+            impHorasList = imputacionesActividadRepository.getImputacionesHorasByIdImputacionProyecto(imp.getIdImputacionProyecto());
+            mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp, impHorasList, horasJornadas));
+        }
+        return mapa;
+    }
+
+    /**
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
      *  idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      * @return ias, lista de imputaciones de actividad de los empleados
@@ -916,6 +973,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     * Método para comprobar si el empleado tiene rol de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
 
     /**
      * Método para comprobar si el empleado tiene rol de manager

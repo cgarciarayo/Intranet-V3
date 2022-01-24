@@ -6,6 +6,7 @@ export const imputacionesActividadService = {
     getIARechazada,
     saveIA,
     getEmployeeIas,
+    getActivityAllocationRequestQueryAdmin,
     getActivityAllocationRequestQueryManager,
     exportActivityAllocationConsultaManager,
     getEstadoIas,
@@ -76,6 +77,26 @@ function getProductivityReports (consult){
       conActividad: consult.conActividad,
       idsTiposActividad: consult.idsTiposActividad
     },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList){
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/consultas/admin',
+    params: {
+      idEmpleadoList: idEmpleadoList,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idManagerList: idManagerList,
+      idRTList: idRTList,
+      idUnidadEjecucionList: idUnidadEjecucionList,
+    },
+
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
