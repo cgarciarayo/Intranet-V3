@@ -1,6 +1,7 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const unidadesEjecucionService = {
+  getAllUnits,
   getEU,
   getAllActiveExecutionUnitsOnDateRange,
   addEU,
@@ -8,6 +9,18 @@ export const unidadesEjecucionService = {
   deleteEU,
   getListEUByEmployee,
   getListEUFromProjectsByCurrentUser,
+}
+
+//
+function getAllUnits(){
+  return AXIOS({
+    method: 'get',
+    url: '/api/lista/unidadesEjecucion',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 // executes the request to get all execution units filtered by active

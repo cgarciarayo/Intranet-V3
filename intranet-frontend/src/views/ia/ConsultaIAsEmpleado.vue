@@ -135,8 +135,8 @@
                   :unidadesEjecucionList.sync="executionUnitList"
                   :page-title="this.$t('tSelectExecutionUnit')"
                   :singleSelection="false"
-                  @cancel="dialogExecutionUnitSelector = false;"
-                  @save="dialogExecutionUnitSelector = false;"
+                  @cancel="dialogExecutionUnitSelector = false"
+                  @save="saveEUSelector"
               >
               </unidades-ejecucion-selector>
             </v-col>
@@ -249,6 +249,7 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import { empleadosService } from '../../services/mantenimiento/empleados.service'
 import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
+import {unidadesEjecucionService} from "../../services/mantenimiento/unidadEjecucion.service"
 import {gestionarAvisos} from "@/mixins/gestionAvisos";
 
 
@@ -320,6 +321,17 @@ export default {
   },
   methods: {
     
+    getUnidadesEjecucion(){
+      unidadesEjecucionService.getAllUnits()
+        .then((response) => {
+          this.executionUnitList = response.data
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+
+    },
     saveProyectoSelector(proyectos){
       this.dialogProyectoSelector= false
       this.proyectosPadreSelectedFilter = []
@@ -327,6 +339,15 @@ export default {
       for(let proyecto of proyectos){
         this.projectSelectedIds.push(proyecto.idProyecto)
       }
+    },
+
+    saveEUSelector(unidades){
+      this.executionUnitSelectedIds = []
+      this.executionUnitSelected = unidades
+      for(let eu of unidades) {
+        this.executionUnitSelectedIds.push(eu.idUnidadEjecucion)
+      }
+      this.dialogExecutionUnitSelector = false
     },
 
      getIdEmpleado(idCiaEmpleado){
@@ -474,7 +495,7 @@ export default {
           
 
           Object.values(ob).forEach(function (elemento){
-            console.log(elemento.value)
+            //console.log(elemento.value)
             if( elemento.value !== undefined) contadorTotal = contadorTotal + elemento.value
           })
           // poner el total de 1s por persona
@@ -489,6 +510,7 @@ export default {
   },
   created() {
     this.getIdEmpleado(-1)
+    this.getUnidadesEjecucion()
   }
 }
 </script>
