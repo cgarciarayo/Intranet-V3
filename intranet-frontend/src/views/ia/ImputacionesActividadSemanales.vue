@@ -616,6 +616,7 @@ export default {
         })
       }).catch((error) => {
         console.log(error)
+        this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true))
       })
     },
     setIdProyectoInput(id) {
@@ -749,6 +750,7 @@ export default {
         item.J = 0
         item.V = 0
       }
+      console.log(colores)
       item.lClass=colores[0] || "input-number rounded"
       item.mClass=colores[1] || "input-number rounded"
       item.xClass=colores[2] || "input-number rounded"
@@ -963,6 +965,7 @@ export default {
     this.fechas = fecha.GetDaysOfWeek(true)
     this.fechasActual = fecha.GetDaysOfWeek(true)
     this.fechasAnterior = fecha.GetDaysOfWeek(false)
+    this.estadoIA = "Pendiente"
     empleadosService.getUserLoggedIn().then((user) => {
       this.user.push(user.data)
       proyectoService.retrieveProjectInfo(0).then((result) => {
@@ -972,6 +975,7 @@ export default {
           result.data.proyecto.activities = resultActivities.data
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
             this.calendario = resultCalendario
+            this.proyecto0 = this.addDefaultDayTime(this.proyecto0)
             imputacionesActividadService.getIAPorSemana(this.fechas[0],this.fechas[4],user.data.idCiaEmpleado).then((resultIA) => {
               if (resultIA.data.len === 0) {
                 this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true))
