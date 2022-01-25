@@ -1,10 +1,10 @@
-package es.futurespace.intranet.entity.ia;
+package es.futurespace.intranet.dto.ia;
 
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
-public class empleadosIaDTO {
+public class EmpleadosIaDTO {
 
     private Integer idCiaEmpleado;
 
@@ -26,7 +26,7 @@ public class empleadosIaDTO {
 
     private List<Integer> idEstadoImputacion;
 
-    public empleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Float> horasImputadas, String actividad, List<Date> fechaImputacion, List<Integer> idEstadoImputacion) {
+    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Float> horasImputadas, String actividad, List<Date> fechaImputacion, List<Integer> idEstadoImputacion) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -39,7 +39,7 @@ public class empleadosIaDTO {
         this.idEstadoImputacion = idEstadoImputacion;
     }
 
-    public empleadosIaDTO() {
+    public EmpleadosIaDTO() {
 
     }
 
@@ -127,7 +127,7 @@ public class empleadosIaDTO {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        empleadosIaDTO that = (empleadosIaDTO) o;
+        EmpleadosIaDTO that = (EmpleadosIaDTO) o;
         return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(puesto, that.puesto) && Objects.equals(oficina, that.oficina) && Objects.equals(horasImputadas, that.horasImputadas) && Objects.equals(actividad, that.actividad) && Objects.equals(fechaImputacion, that.fechaImputacion) && Objects.equals(idEstadoImputacion, that.idEstadoImputacion);
     }
 

@@ -3,14 +3,13 @@ package es.futurespace.intranet.repository.ia;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
-import es.futurespace.intranet.entity.ia.empleadosIaDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 
@@ -114,6 +113,12 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
 
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE  ih.idImputacionProyecto = :idImputacionProyecto ")
     List<IaImputacionesHoras> getImputacionesHorasByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+    @Query(value = "SELECT ih.horasImputadas FROM IaImputacionesHoras ih WHERE  ih.idImputacionProyecto = :idImputacionProyecto ")
+    List<Float> getHorasImputadasByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+    @Query(value = "SELECT ih.fechaImputacion FROM IaImputacionesHoras ih WHERE  ih.idImputacionProyecto = :idImputacionProyecto ")
+    List<java.util.Date> getFechasImputacionByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
     /**
      * Query para consultar las imputaciones de una lista de empleados
