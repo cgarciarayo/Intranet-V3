@@ -3,7 +3,6 @@ package es.futurespace.intranet.service.vacaciones;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesConflictoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -23,7 +22,6 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -34,7 +32,6 @@ import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
@@ -1202,7 +1199,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
-            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            log.error("[{}] - User has not project leader role or admin role",userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1655,55 +1652,40 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     @Override
     public List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
-                                                                                                   Date fechaInicio,
-                                                                                                   Date fechaFin,
-                                                                                                   List<Integer> idProyectos,
-                                                                                                   String estado) throws IntranetException {
+                                                                                                List<Integer> idProyectos,
+                                                                                                Date fechaInicio,
+                                                                                                Date fechaFin,
+                                                                                                String estado) throws IntranetException {
         //Se comprueba que se tienen los roles necesarios
         this.checkRTPermissions();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-//        List<Integer> listProyectos = new ArrayList<>();
-
-        if(estado.isEmpty()){
-            if(idProyectos.isEmpty() && idEmpleadosList.isEmpty()){
-
-                Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
-                idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaRT);
-                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-
+        List<Integer> idsEmpleadosPorProyectos;
+        if(idEmpleadosList.isEmpty() && idProyectos.isEmpty()){
+            if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null){
+                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
             }else{
-                if(idProyectos.isEmpty()){
-                    Integer idCiaEmpleadoSeleccionado = null;
-                    for(Integer id : idEmpleadosList) {
-                        idCiaEmpleadoSeleccionado = id; //De momento voy a dejarlo como una lista por si se decide poder hacer la selección de varios ids
+                idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
+                idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                for (Integer id : idsEmpleadosPorProyectos) {
+                    if (!idEmpleadosList.contains(id)) {
+                        idEmpleadosList.add(id);
                     }
-                    idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaEmpleadoSeleccionado);
-                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-                }else if(idEmpleadosList.isEmpty()){
-                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
                 }
             }
+        }else {
+            if (!idProyectos.isEmpty()) {
+                idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                for (Integer id : idsEmpleadosPorProyectos) {
+                    if (!idEmpleadosList.contains(id)) {
+                        idEmpleadosList.add(id);
+                    }
+                }
+            }
+        }
+        if(estado.isEmpty()){
             return getAllByIdsCiaEmpleado(idEmpleadosList,fechaInicio, fechaFin);
         }
         else {
-            if(idProyectos.isEmpty() && idEmpleadosList.isEmpty()){
-
-                Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
-                idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaRT);
-                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-
-            }else{
-                if(idProyectos.isEmpty()){
-                    Integer idCiaEmpleadoSeleccionado = null;
-                    for(Integer id : idEmpleadosList) {
-                        idCiaEmpleadoSeleccionado = id; //De momento voy a dejarlo como una lista por si se decide poder hacer la selección de varios ids
-                    }
-                    idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaEmpleadoSeleccionado);
-                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-                }else if(idEmpleadosList.isEmpty()){
-                    idEmpleadosList = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-                }
-            }
             return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList,fechaInicio, fechaFin,estado);
         }
     }
@@ -1798,6 +1780,41 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
+    /**
+     * Método para crear el excel de la consulta de vacaciones de manager
+     * @param idEmpleadosList lista de id de empleados
+     *                             * @param idProyectos listado con los identificadores de los proyectos de los que se quiere hacer la consulta
+     * @param fechaInicio fecha inicio del rango de fechas
+     * @param fechaFin fecha fin del rango de fechas
+     * @param estado Estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     * @throws IntranetException
+     */
+    @Override
+    public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio,
+                                                Date fechaFin, String estado, HttpServletResponse response, String userLogged) throws IntranetException{
+        this.checkRTPermissions();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        Map<String, Object> mapaAuxiliar = new HashMap<>();
+        if(idEmpleadosList.isEmpty() && idProyectos.isEmpty()){
+            if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null){
+                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+            }else{
+                idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
+            }
+        }
+        List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryRT(idEmpleadosList,
+                idProyectos,
+                fechaInicio,
+                fechaFin,
+                estado);
+        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaRT.xlsx\"");
+        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+
+    }
+
     @Override
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged)
             throws IntranetException{
@@ -1810,7 +1827,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         return new ModelAndView(consultaDiasVacacionesPasadas, mapaAuxiliar);
 
     }
-
     private List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getAllByIdsCiaEmpleado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin) {
         List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = new ArrayList<>();
         for(Integer idCiaEmpleado : idEmpleadosList){
@@ -1820,7 +1836,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
         return result;
     }
-
     private List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> getAllByIdsCiaEmpleadoAndEstado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) {
         List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = new ArrayList<>();
         for(Integer idCiaEmpleado : idEmpleadosList){

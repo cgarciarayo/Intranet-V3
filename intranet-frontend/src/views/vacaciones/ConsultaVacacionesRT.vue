@@ -9,7 +9,6 @@
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
-
     <v-form ref="form" lazy-validation>
       <v-card class="ma-5 card-consultas" tile elevation="4">
         <v-card-title>
@@ -53,7 +52,6 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-
             <!-- Fecha fin -->
             <v-col
                 cols="6"
@@ -93,7 +91,6 @@
                 </v-date-picker>
               </v-menu>
             </v-col>
-
             <!-- Campo de texto para buscar empleados -->
             <v-col
                 cols="6"
@@ -118,18 +115,17 @@
                   class="elevation-2"
               />
             </v-col>
-
             <!-- Campo de texto para buscar proyectos -->
             <v-col
                 cols="6"
                 md="3">
               <v-text-field
                   :value="proyectosIdsYNombres"
-                  :label="$t('lProyect')"
+                  :label="$t('tSelectProject')"
                   type="text" clearable
                   append-icon="mdi-magnify"
                   @click="dialogProyectoSelector = true"
-                  @click:clear="selectedProjects=[]; proyectosIdsYNombres=[]; selectedProjectsIds=[]; employeesIdsFromProjects=[];"
+                  @click:clear="selectedProjects=[]; proyectosIdsYNombres=[]; selectedProjectsIds=[];"
                   readonly
               ></v-text-field>
               <!-- Dialog de seleccion de proyecto-->
@@ -140,7 +136,6 @@
                   @save="saveProyectoSelector"
                   class="elevation-2"
                   :singleSelection="false"
-
               />
             </v-col>
 
@@ -166,7 +161,6 @@
               color="primary"
               :disabled="!fechaFin || !fechaInicio"
           >{{$t('bSearch')}}</v-btn>
-
           <v-tooltip top>
             <template v-slot:activator="{ on, attrs }">
               <v-btn
@@ -258,7 +252,6 @@
             </template>
           </v-data-table>
         </v-row>
-
       </v-card>
     </v-form>
   </div>
@@ -271,7 +264,7 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
-import {empleadosService} from "../../services/mantenimiento/empleados.service";
+import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionProyectosService} from "../../services/proyectos/gestionProyectos.service";
 
 const ESTADO_PENDIENTE = "Pendiente"
@@ -298,15 +291,13 @@ export default {
       modalInit: false,
       modalFin: false,
 
-      //Variable para todos los ids que se quieren traer
-      selectedIdsEmpPro: [],
-
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedEmployeesIds: [],
       empleadosIdsYNombres: [],
       userLoggedIn: {},
+      idUserLoggedIn: null,
       rolesEmployee:{},
       esAdmin: false,
       esRT: false,
@@ -317,7 +308,7 @@ export default {
       selectedProjectsIds:[],
       selectedProjects: [],
       proyectosIdsYNombres: [],
-      employeesIdsFromProjects: [],
+      projectIdsForRT:  [],
 
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
@@ -399,20 +390,15 @@ export default {
           color: '#A5CE53'
         },
       },
-
       // Array de estados
       estadosArray: [
         ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE
       ],
-
       // Propiedades para el pie de tabla
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
-
-
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -435,7 +421,6 @@ export default {
       }
       this.dialogEmpleadoSelector = false
     },
-
     saveProyectoSelector(proyectos){
       this.dialogProyectoSelector = false
       this.selectedProjectsIds =  []
@@ -446,50 +431,16 @@ export default {
         this.proyectosIdsYNombres.push(pro.idProyecto + " - " + pro.nombre)
       }
       console.log(this.selectedProjectsIds)
-
-      //proceso para almacenar los ids de los empleados que tengan estos proyectos
-      this.getEmployeesByProjects()
-
     },
-    getEmployeesByProjects(){
-      this.employeesIdsFromProjects = []
-      if(this.selectedProjectsIds.length!=0){
-        gestionProyectosService.getAllEmployeesIdsByProjects(this.selectedProjectsIds.toString()).then((response) => {
-          for(let id of response.data) {
-            if(!this.employeesIdsFromProjects.includes(id)){
-              this.employeesIdsFromProjects.push(id)
-              console.log(this.employeesIdsFromProjects)
-            }
-          }
-        }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-        })
-      }
-    },
-
     openDialogEmpleados(){
-      if(this.esAdmin){
         this.dialogEmpleadoSelector = true
-      }else if(this.esRT){
-
-      }
     },
-
     searchVacations(){
-      this.selectedIdsEmpPro=[]
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = 'Realizando busqueda'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        this.selectedIdsEmpPro=this.selectedEmployeesIds.slice()
-        for(let e of this.employeesIdsFromProjects){
-          if(!this.selectedIdsEmpPro.includes(e)){
-            this.selectedIdsEmpPro.push(e)
-            console.log(this.selectedIdsEmpPro)
-          }
-        }
-        vacacionesService.getVacationRequestQueryManager(this.selectedIdsEmpPro.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.getVacationRequestQueryRT(this.selectedEmployeesIds.toString(),this.selectedProjectsIds.toString(), this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
@@ -500,27 +451,32 @@ export default {
                 this.employeesSelected = true
               }
             })
-
       }
     },
     confirmExport(){
-      if(this.selectedIdsEmpPro.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+      if(this.selectedEmployeesIds.length===0 && this.selectedProjectsIds.length===0){
+        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportVacations'),this.$t('lExportVacationsRT'),
             this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
           }
+          this.clearLists()
         })
       }else{
         this.exportConsulta()
+        this.clearLists()
       }
+    },
+    clearLists(){
+      this.selectedEmployeesIds = []
+      this.selectedProjectsIds = []
     },
     exportConsulta(){
       if(this.$refs.form.validate()) {
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.exportConsultaManager(this.selectedIdsEmpPro.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+        vacacionesService.exportConsultaRT(this.selectedEmployeesIds.toString(), this.selectedProjectsIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -540,6 +496,7 @@ export default {
       empleadosService.getUserLoggedIn().then((response) => {
         this.userLoggedIn=response.data
         this.rolesEmployee=response.data.roles
+        this.idUserLoggedIn=response.data.idCiaEmpleado
         this.checkRolUsser()
       })
     },
@@ -549,6 +506,12 @@ export default {
           this.esAdmin=true
         }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
           this.esRT=true
+          gestionProyectosService.getProjectsIdsByIdRT(this.userLoggedIn.idCiaEmpleado).then((response) => {
+            this.projectIdsForRT = response.data;
+          }).catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
         }
       }
     }
