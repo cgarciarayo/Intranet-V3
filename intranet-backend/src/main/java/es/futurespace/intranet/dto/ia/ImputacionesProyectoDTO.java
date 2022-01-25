@@ -1,50 +1,33 @@
 package es.futurespace.intranet.dto.ia;
 
-import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
-import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.entity.ia.empleadosIaDTO;
 
 import java.util.List;
 import java.util.Objects;
 
 public class ImputacionesProyectoDTO {
 
-    private IaImputacionesProyectos imputacionesProyecto;
-
     private Integer idProyecto;
 
-    private List<IaImputacionesHoras> imputacionesHoras;
+    private String cliente;
+
+    private String nombreProyecto;
+
+    private String unidadEjecucion;
+
+    private List<empleadosIaDTO> empleados;
 
     private List<Float> horasJornada;
 
-    public ImputacionesProyectoDTO(IaImputacionesProyectos imputacionesProyecto, List<IaImputacionesHoras> imputacionesHoras, List<Float> horasJornada) {
-        this.imputacionesProyecto = imputacionesProyecto;
-        this.imputacionesHoras = imputacionesHoras;
+    public ImputacionesProyectoDTO(Integer idProyecto, String cliente, String nombreProyecto, String unidadEjecucion, List<Float> horasJornada) {
+        this.idProyecto = idProyecto;
+        this.cliente = cliente;
+        this.nombreProyecto = nombreProyecto;
+        this.unidadEjecucion = unidadEjecucion;
         this.horasJornada = horasJornada;
-        this.idProyecto = imputacionesProyecto.getIdProyecto();
     }
 
-    public IaImputacionesProyectos getImputacionesProyecto() {
-        return imputacionesProyecto;
-    }
-
-    public void setImputacionesProyecto(IaImputacionesProyectos imputacionesProyecto) {
-        this.imputacionesProyecto = imputacionesProyecto;
-    }
-
-    public List<IaImputacionesHoras> getImputacionesHoras() {
-        return imputacionesHoras;
-    }
-
-    public void setImputacionesHoras(List<IaImputacionesHoras> imputacionesHoras) {
-        this.imputacionesHoras = imputacionesHoras;
-    }
-
-    public List<Float> getHorasJornada() {
-        return horasJornada;
-    }
-
-    public void setHorasJornada(List<Float> horasJornada) {
-        this.horasJornada = horasJornada;
+    public ImputacionesProyectoDTO() {
     }
 
     public Integer getIdProyecto() {
@@ -55,25 +38,59 @@ public class ImputacionesProyectoDTO {
         this.idProyecto = idProyecto;
     }
 
+    public String getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(String cliente) {
+        this.cliente = cliente;
+    }
+
+    public String getNombreProyecto() {
+        return nombreProyecto;
+    }
+
+    public void setNombreProyecto(String nombreProyecto) {
+        this.nombreProyecto = nombreProyecto;
+    }
+
+    public String getUnidadEjecucion() {
+        return unidadEjecucion;
+    }
+
+    public void setUnidadEjecucion(String unidadEjecucion) {
+        this.unidadEjecucion = unidadEjecucion;
+    }
+
+    public List<Float> getHorasJornada() {
+        return horasJornada;
+    }
+
+    public void setHorasJornada(List<Float> horasJornada) {
+        this.horasJornada = horasJornada;
+    }
+
     @Override
     public boolean equals(Object o) {
+
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ImputacionesProyectoDTO that = (ImputacionesProyectoDTO) o;
-        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(imputacionesProyecto, that.imputacionesProyecto) && Objects.equals(imputacionesHoras, that.imputacionesHoras) && Objects.equals(horasJornada, that.horasJornada);
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(cliente, that.cliente) && Objects.equals(nombreProyecto, that.nombreProyecto) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(horasJornada, that.horasJornada);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProyecto, imputacionesProyecto, imputacionesHoras, horasJornada);
+        return Objects.hash(idProyecto, cliente, nombreProyecto, unidadEjecucion, horasJornada);
     }
 
     @Override
     public String toString() {
         return "ImputacionesProyectoDTO{" +
                 "idProyecto=" + idProyecto +
-                ", imputacionesProyecto=" + imputacionesProyecto +
-                ", imputacionesHoras=" + imputacionesHoras +
+                ", cliente='" + cliente + '\'' +
+                ", nombreProyecto='" + nombreProyecto + '\'' +
+                ", unidadEjecucion=" + unidadEjecucion +
                 ", horasJornada=" + horasJornada +
                 '}';
     }

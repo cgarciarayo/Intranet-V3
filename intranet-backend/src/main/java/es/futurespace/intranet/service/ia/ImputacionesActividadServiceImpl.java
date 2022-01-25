@@ -952,15 +952,17 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     private Map<Integer, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
         Map<Integer, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
-        List<IaImputacionesHoras> impHorasList = null;
+        List<IaImputacionesHoras> impHorasList;
 
-        for(IaImputacionesProyectos imp : imputacionesProyectos){
-            if(!mapa.containsKey(imp.getIdProyecto())){
-                mapa.put(imp.getIdProyecto(), new ArrayList<ImputacionesProyectoDTO>());
-            }
-            impHorasList = imputacionesActividadRepository.getImputacionesHorasByIdImputacionProyecto(imp.getIdImputacionProyecto());
-            mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp, impHorasList, horasJornadas));
-        }
+//        for(IaImputacionesProyectos imp : imputacionesProyectos){
+//
+//            mapa.putIfAbsent(imp.getIdProyecto(), new ArrayList<>());
+//
+//            impHorasList = imputacionesActividadRepository.getImputacionesHorasByIdImputacionProyecto(imp.getIdImputacionProyecto());
+//            mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp.getIdProyecto(),
+//                    imp.getProyecto().getCliente().getNombre(), imp.getProyecto().getNombre(),
+//                    imp.getProyecto().getUnidadEjecucion().getNombre(),  impHorasList, horasJornadas));
+//        }
         return mapa;
     }
 

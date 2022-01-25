@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.ia;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.entity.ia.empleadosIaDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -178,4 +179,16 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
                                                                                                   @Param("idProyectoList") List<Integer> idProyectoList,
                                                                                                   @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
 
+//    @Query(value = "SELECT em.periodoImputacion.empleado.idCiaEmpleado, em.periodoImputacion.empleado.nombre, em.periodoImputacion.empleado.primerApellido, " +
+//            "em.periodoImputacion.empleado.segundoApellido, em.periodoImputacion.empleado.puesto, em.periodoImputacion.empleado.oficina.nombre, " +
+//            "em.periodoImputacion." +
+//            " FROM IaImputacionesProyectos em WHERE em.periodoImputacion.empleado.idCiaEmpleado BETWEEN :fechaInicio AND :fechaFin " +
+//            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
+//            "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList" +
+//            "")
+//    List<empleadosIaDTO> getEmpleadosIaDTO("fechaInicio") Date fechaInicio,
+//                                         @Param("fechaFin")Date fechaFin,
+//                                         @Param("idProyectoList") List<Integer> idProyectoList,
+//                                         @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
+//
 }
