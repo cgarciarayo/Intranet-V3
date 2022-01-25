@@ -262,6 +262,13 @@ export default {
             this.empleados = this.empleadosList
           }
           break;
+        case 'consultaManager':
+          if (this.empleadosList == null) {
+            this.getManagerUser()
+          } else {
+            this.empleados = this.empleadosList
+          }
+          break;
         default:
           if (this.empleadosList == null) {
             this.retrieveEmpleados()

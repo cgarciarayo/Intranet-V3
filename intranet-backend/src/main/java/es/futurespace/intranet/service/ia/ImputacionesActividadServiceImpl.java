@@ -8,7 +8,6 @@ import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesDiaRepository;
@@ -27,11 +26,9 @@ import org.springframework.stereotype.Service;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
-import javax.persistence.criteria.CriteriaBuilder;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -900,48 +897,30 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
-    private Map<Integer, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
-        Map<Integer, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
-        List<IaImputacionesHoras> impHorasList = null;
-
-        for(IaImputacionesProyectos imp : imputacionesProyectos){
-            if(!mapa.containsKey(imp.getIdProyecto())){
-                mapa.put(imp.getIdProyecto(), new ArrayList<ImputacionesProyectoDTO>());
-            }
-            impHorasList = imputacionesActividadRepository.getImputacionesHorasByIdImputacionProyecto(imp.getIdImputacionProyecto());
-            mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp, impHorasList, horasJornadas));
-        }
-        return mapa;
-    }
-
     /**
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
      * @param idEmpleadoList lista con los empleados de los que se desea obtener información
      * @param fechaInicio fecha de inicio de la consulta
      * @param fechaFin fecha de fin de la consulta
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
-     *  idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      * @return ias, lista de imputaciones de actividad de los empleados
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public List<IaImputacionesProyectos> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
-                                                                                  Date fechaInicio,
-                                                                                  Date fechaFin,
-                                                                                  List<Integer> idProyectoList,
-                                                                                  List<Integer> idUnidadEjecucionList)
+    public Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+                                                                                                Date fechaInicio,
+                                                                                                Date fechaFin,
+                                                                                                List<Integer> idProyectoList,
+                                                                                                List<Integer> idUnidadEjecucionList)
             throws IntranetException, ParseException {
 
         //Se comprueba que se tienen los roles necesarios
         this.checkManagerPermissions();
 
-        List<Float> horasJornadas;
-
-        horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
 
         List<IaImputacionesProyectos> ias;
-
-        List<ImputacionesProyectoDTO> iasDTO;
 
         if(idEmpleadoList.isEmpty()){
 
@@ -953,7 +932,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             idEmpleadoList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
         }
-
 
         if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()){
             ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin);
@@ -968,8 +946,22 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManagerProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
         }
 
-           return ias;
+        return getMap(ias, horasJornadas);
 
+    }
+
+    private Map<Integer, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
+        Map<Integer, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
+        List<IaImputacionesHoras> impHorasList = null;
+
+        for(IaImputacionesProyectos imp : imputacionesProyectos){
+            if(!mapa.containsKey(imp.getIdProyecto())){
+                mapa.put(imp.getIdProyecto(), new ArrayList<ImputacionesProyectoDTO>());
+            }
+            impHorasList = imputacionesActividadRepository.getImputacionesHorasByIdImputacionProyecto(imp.getIdImputacionProyecto());
+            mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp, impHorasList, horasJornadas));
+        }
+        return mapa;
     }
 
 

@@ -260,13 +260,13 @@ public class ImputacionesActividadController {
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
      * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      * @return
-     *  - ResponseEntity con status 200 (OK) y body List<IaImputacionesActividad>
+     *  - ResponseEntity con status 200 (OK) y body Map<Integer, List<ImputacionesProyectoDTO>>
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/ia/consultas/manager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaImputacionesProyectos>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
+    public ResponseEntity<Map<Integer, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
                                                                                                   @RequestParam java.sql.Date fechaInicio,
                                                                                                   @RequestParam java.sql.Date fechaFin,
                                                                                                   @RequestParam (required=false) List<Integer> idProyectoList,
@@ -279,7 +279,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            List<IaImputacionesProyectos> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+            Map<Integer, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         }

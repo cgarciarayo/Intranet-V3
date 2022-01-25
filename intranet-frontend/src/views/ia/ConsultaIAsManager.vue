@@ -96,20 +96,20 @@
                 cols="6"
                 md="3">
               <v-text-field
-                  :value="selectedEmployeesIds.join(', ')"
+                  :value="selectedIds.join(', ')"
                   :label="$t('tSelectEmployee')"
                   :disabled="empDisabled"
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
                   @click="dialogEmpleadoSelector = true"
-                  @click:clear="selectedEmployees=[]; selectedEmployeesIds=[]"
+                  @click:clear="selectedEmpleados=[]; selectedIds=[]; empDisabled=false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado -->
               <empleado-selector
                   :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmployees"
+                  :empleadoSelected.sync="selectedEmpleados"
                   :singleSelection="false"
                   @cancel="dialogEmpleadoSelector = false"
                   @save="saveEmpleadoSelector"
@@ -146,19 +146,19 @@
                 cols="6"
                 md="2">
               <v-text-field
-                  :value="selectedExecutionUnitsIds"
+                  :value="executionUnitSelectedIds"
                   type="text" clearable
                   append-icon="mdi-magnify"
                   :label="$t('tSelectExecutionUnit')"
                   :disabled="executionUnitDisabled"
                   @click="dialogUnidadEjecucionSelector = true"
-                  @click:clear="selectedExecutionUnits=[]; selectedExecutionUnitsIds=[]; executionUnitDisabled=false"
+                  @click:clear="executionUnitSelected=[]; executionUnitSelectedIds=[]; executionUnitDisabled=false"
               >
               </v-text-field>
               <unidades-ejecucion-selector
                   :dialogUnidadesEjecucionSelector.sync="dialogUnidadEjecucionSelector"
-                  :unidadesSelected.sync="selectedExecutionUnits"
-                  :unidadesEjecucionList.sync="executionUnitsList"
+                  :unidadesSelected.sync="executionUnitSelected"
+                  :unidadesEjecucionList.sync="executionUnitList"
                   :page-title="this.$t('tSelectExecutionUnit')"
                   :singleSelection="false"
                   @cancel="dialogUnidadEjecucionSelector = false"
@@ -273,6 +273,7 @@ import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
+import {unidadesEjecucionService} from "../../services/mantenimiento/unidadEjecucion.service"
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 
 export default {
@@ -296,8 +297,8 @@ export default {
 
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
-      selectedEmployees: [],
-      selectedEmployeesIds: [],
+      selectedEmpleados: [],
+      selectedIds: [],
       empDisabled: false,
 
       // Variables para el selector de proyecto
@@ -309,9 +310,9 @@ export default {
 
       // Variables para el selector de Unidad de Ejecución
       dialogUnidadEjecucionSelector: false,
-      selectedExecutionUnits: [],
-      selectedExecutionUnitsIds: [],
-      executionUnitsList: [],
+      executionUnitSelected: [],
+      executionUnitSelectedIds: [],
+      executionUnitList: [],
       executionUnitDisabled: false,
 
       // Array que guarda la información con los empleados y sus imputaciones
@@ -350,10 +351,10 @@ export default {
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados){
-      this.selectedEmployeesIds = []
-      this.selectedEmployees = empleados
+      this.selectedIds = []
+      this.selectedEmpleados = empleados
       for(let emp of empleados) {
-        this.selectedEmployeesIds.push(emp.idCiaEmpleado)
+        this.selectedIds.push(emp.idCiaEmpleado)
       }
       this.dialogEmpleadoSelector = false
     },
@@ -371,15 +372,29 @@ export default {
       this.dialogProyectoSelector = false
     },
     /**
+     * Mét0do que devuelve todas las unidades de ejecución.
+     */
+    getUnidadesEjecucion(){
+      unidadesEjecucionService.getAllUnits()
+        .then((response) => {
+          this.executionUnitList = response.data
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
+
+    },
+    /**
      * Mét0do que es llamado cuando el selector de unidades de ejecución devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
      * @param unidadesEjecucion las unidades de ejecución seleccionadas
      */
     saveUnidadEjecucionSelector(unidadesEjecucion){
-      this.selectedExecutionUnitsIds = []
-      this.selectedExecutionUnits = unidadesEjecucion
+      this.executionUnitSelectedIds = []
+      this.executionUnitSelected = unidadesEjecucion
       for(let ue of unidadesEjecucion) {
-        this.selectedExecutionUnitsIds.push(ue.idUnidadEjecucion)
+        this.executionUnitSelectedIds.push(ue.idUnidadEjecucion)
       }
       this.dialogUnidadEjecucionSelector = false
     },
@@ -387,7 +402,7 @@ export default {
       if(this.$refs.form.validate()) {
         this.loading = true
         this.message = 'Realizando busqueda'
-        imputacionesActividadService.getActivityAllocationRequestQueryManager(this.selectedEmployeesIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.selectedExecutionUnitsIds.toString())
+        imputacionesActividadService.getActivityAllocationRequestQueryManager(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.executionUnitSelectedIds.toString())
             .then((response) => {
               this.empleadosImputaciones = [];
               this.empleadosImputaciones = response.data
@@ -451,6 +466,9 @@ export default {
 
       return header;
     },
+  },
+  created() {
+    this.getUnidadesEjecucion()
   }
 }
 </script>
