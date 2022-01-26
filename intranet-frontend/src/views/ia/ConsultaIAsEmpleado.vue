@@ -42,6 +42,7 @@
                     :max="fechaFin"
                     width="300"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
@@ -81,6 +82,7 @@
                     :min="fechaInicio"
                     width="300"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
