@@ -956,7 +956,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryRT(idEmpleadosList, fechaInicio, fechaFin, idProyectos, estado);
+            List<Pair<EmEmpleados, List<ValidacionesVacacionesDTO>>> result = vacacionesService.getVacationRequestQueryRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
         }
@@ -1057,6 +1057,37 @@ public class VacacionesController {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             return vacacionesService.getConsultaManagerExcel(idEmpleadosList, fechaInicio, fechaFin, estado, response, userLogged);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.UNAUTHORIZED;
+            return null;
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las solicitudes de vacaciones por empleados
+     * @param idEmpleadosList listado de ids Empleado de los que se quiere hacer la consulta
+     * @param idProyectos listado con los identificadores de los proyectos de los que se quiere hacer la consulta
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado de la solicitud de vacaciones
+     * @param response El response entity
+     * @return The modelAndView of the Excel
+     */
+    @PostMapping(value = "/vacaciones/consultaVacacionesRT/exportarInforme",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ModelAndView getConsultaVacacionesRTExcel(@RequestParam List<Integer> idEmpleadosList,
+                                                          @RequestParam List<Integer> idProyectos,
+                                                          @RequestParam java.sql.Date fechaInicio,
+                                                          @RequestParam java.sql.Date fechaFin,
+                                                          @RequestParam String estado,
+                                                          HttpServletResponse response){
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            return vacacionesService.getConsultaRTExcel(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado, response, userLogged);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;

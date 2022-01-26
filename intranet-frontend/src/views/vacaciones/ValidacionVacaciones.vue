@@ -98,7 +98,6 @@
         <v-card-text>
           <v-row>
             <v-data-table
-                :key="calendarKey"
                 :headers="headersSolape"
                 :items="conflictoList"
                 :footer-props="footerProps"
@@ -173,6 +172,7 @@
           </v-card-subtitle>
           <v-row>
             <Calendar
+                :key="calendarKey"
                 :data-source="dataSourceCalendar"
                 :language="$i18n.locale"
                 :min-date="new Date(new Date().getFullYear(),0,1)"
@@ -251,7 +251,7 @@ const DIA_FESTIVO = "Dia Festivo"
 const DIA_SELECCIONADO = "Seleccionado"
 
 /* Constantes comunes */
-const PRESENT = "Presnte"
+const PRESENT = "Presente"
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -260,7 +260,7 @@ const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 const ESTADO_VALIDADA_EXTERNA = "ValidadaExterna"
-const ESTADO_SOLICITUD_COMP = "Compañero"
+const ESTADO_SOLICITUD_COMP = "EmpleadoEquipo"
 
 export default {
   components: {
@@ -420,7 +420,6 @@ export default {
         this.dataSourceCalendar.push(dataSourceItem)
       }
 
-      this.conflictoList = item.validacionesVacacionesConflictoDTOList
       this.vistaSolicitudes = false
       this.vistaCalendario = true
     },
@@ -452,46 +451,15 @@ export default {
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
     showDaysEmployee(solicitud){
-
-      // if (this.empleadoComparadoAnterior===0){
-      //   this.dataSourceCalendar=[]
-      //   this.empleadoComparadoAnterior=1
-      // }else{
-      //   this.dataSourceCalendar = this.dataSourceCalendar
-      //       .concat( this.calendarItemsList.map(calendarItem => {
-      //         return {
-      //           startDate: new Date(calendarItem.key),
-      //           endDate: new Date(calendarItem.key),
-      //           name: calendarItem.value
-      //         }})
-      //       )
-      //   this.empleadoComparadoAnterior=0
-      // }
-
-      // this.dataSourceCalendar=[]
-      // this.dataSourceCalendar = this.dataSourceCalendar
-      //     .concat( this.calendarItemsList.map(calendarItem => {
-      //       return {
-      //         startDate: new Date(calendarItem.key),
-      //         endDate: new Date(calendarItem.key),
-      //         name: calendarItem.value
-      //       }})
-      //     )
-
       this.empleadoSeleccionado = solicitud.empleado
-
-
       if(this.empleadoSeleccionado !== 0){
         let solicitudEmpleado = this.solicitudesTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado.idCiaEmpleado);
         let empleadoAnterior = this.empleadoComparadoAnterior;
 
-        // this.dataSourceCalendar = this.dataSourceCalendar.filter(function(periodData) {
-        //   return periodData.idCiaEmpleado !== empleadoAnterior;
-        // });
-        // if (this.empleadoComparadoAnterior!==0){
-        //   this.dataSourceCalendar.splice(-1,1)
-        // }
-        let newDays= []
+        this.dataSourceCalendar = this.dataSourceCalendar.filter(function(periodData) {
+          return periodData.idCiaEmpleado !== empleadoAnterior;
+        });
+
         solicitudEmpleado.validacionesVacacionesDTOList.forEach((dtoOld) => {
           dtoOld.periodosVacaciones.forEach((periodoOld) => {
             let dataSourceItem = {
@@ -501,14 +469,12 @@ export default {
               idPeriodoVacaciones: periodoOld.idPeriodoVacaciones,
               idCiaEmpleado: solicitudEmpleado.empleado.idCiaEmpleado,
             }
-            this.dataSourceCalendar.splice(-1,1,dataSourceItem)
-            newDays.push(dataSourceItem);
+            this.dataSourceCalendar.splice(this.dataSourceCalendar.length,0,dataSourceItem)
           })
         })
         this.empleadoComparadoAnterior = solicitudEmpleado.empleado.idCiaEmpleado
       }
       this.calendarKey = this.calendarKey + 1
-
     },
 
     setSolape(empleadoPeriodo){
@@ -657,7 +623,9 @@ export default {
             return {
               startDate: new Date(calendarItem.key),
               endDate: new Date(calendarItem.key),
-              name: calendarItem.value
+              name: calendarItem.value,
+              idPeriodoVacaciones: -1,
+              idCiaEmpleado: -1,
             }})
           )
 

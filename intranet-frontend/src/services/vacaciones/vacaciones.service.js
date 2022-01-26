@@ -357,12 +357,13 @@ function exportConsultaDiasVacacionesPasadas(idCiaEmpleado, idEmpleadosList, idR
     })
 }
 
-function getVacationRequestQueryRT(idEmpleadosList, fechaInicio, fechaFin, estado){
+function getVacationRequestQueryRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado){
     return AXIOS({
         method: 'get',
         url: '/api/vacaciones/consultaVacacionesRT',
         params: {
             idEmpleadosList: idEmpleadosList,
+            idProyectos: idProyectos,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
             estado: estado,
@@ -374,12 +375,13 @@ function getVacationRequestQueryRT(idEmpleadosList, fechaInicio, fechaFin, estad
         }
     })
 }
-function exportConsultaRT(idEmpleadosList, fechaInicio, fechaFin, estado){
+function exportConsultaRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado){
     return AXIOS({
         method: 'post',
         url: '/api/vacaciones/consultaVacacionesRT/exportarInforme',
         params: {
             idEmpleadosList: idEmpleadosList,
+            idProyectos: idProyectos,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
             estado: estado,

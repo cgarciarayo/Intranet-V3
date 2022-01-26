@@ -31,8 +31,7 @@ public class VcSolicitudesVacaciones implements Serializable {
     private Integer idCiaEmpleado;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaEmpleado",
-            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    @JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleado;
 
     @Type(type = "string")
