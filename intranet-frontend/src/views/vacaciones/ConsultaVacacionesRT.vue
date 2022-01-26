@@ -304,7 +304,6 @@ export default {
 
       // Variables para el selector de proyectos
       dialogProyectoSelector: false,
-      nombreProyectoCompuesto: null,
       selectedProjectsIds:[],
       selectedProjects: [],
       proyectosIdsYNombres: [],
@@ -506,12 +505,6 @@ export default {
           this.esAdmin=true
         }else if(this.rolesEmployee[i].idRol===5){ //rol de RT
           this.esRT=true
-          gestionProyectosService.getProjectsIdsByIdRT(this.userLoggedIn.idCiaEmpleado).then((response) => {
-            this.projectIdsForRT = response.data;
-          }).catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
         }
       }
     }
