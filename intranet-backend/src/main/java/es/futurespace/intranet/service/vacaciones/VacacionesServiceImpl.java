@@ -891,11 +891,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             // Encontrar los proyectos en los que influye esta solicitud y evaluar si hay conflicto con otras solicitudes
             List<PrProyectos> proyectosList = proyectoRepository.findByIdSolicitudVacaciones(solicitud.getIdSolicitudVacaciones());
-            List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = findConflictos(solicitud, periodosVacacionesList, proyectosList);
 
             validacionesVacacionesDTO.setSolicitudesVacaciones(solicitud);
             validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacacionesList);
-            validacionesVacacionesDTO.setValidacionesVacacionesConflictoDTOList(validacionesVacacionesConflictoDTOList);
 
             //Se busca si el empleado ya está añadido al DTO y si no es asi, se añade.
             vacacionesPorEmpleadoDTOAux = validacionesAgrupadasPorEmpleado.stream().filter(
@@ -1853,12 +1851,12 @@ public class VacacionesServiceImpl implements VacacionesService {
         List<ValidacionesVacacionesDTO> validacionesVacacionesDTOList = new ArrayList<>();
         for(VcSolicitudesVacaciones vcSolicitudesVacaciones : vcSolicitudesVacacionesList){
             validacionesVacacionesDTOList.add(new ValidacionesVacacionesDTO(
-                    vcSolicitudesVacaciones,
                     periodosVacacionesRepository.findByIdCiaEmpleadoAndFechaInicioAndFechaFin(
                             idCiaEmpleado,
                             fechaInicio,
                             fechaFin,
                             vcSolicitudesVacaciones.getIdSolicitudVacaciones()),
+                    vcSolicitudesVacaciones,
                     fechaInicio,
                     fechaFin));
         }

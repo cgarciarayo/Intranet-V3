@@ -11,16 +11,15 @@ public class ValidacionesVacacionesDTO {
 
     private List<VcPeriodosVacaciones> periodosVacaciones;
     private VcSolicitudesVacaciones solicitudesVacaciones;
-    private List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList;
     private Date fechaInicio;
     private Date fechaFin;
 
-    public ValidacionesVacacionesDTO() { }
+    public ValidacionesVacacionesDTO() {
+    }
 
-    public ValidacionesVacacionesDTO(VcSolicitudesVacaciones solicitudesVacaciones, List<VcPeriodosVacaciones> periodosVacaciones,
-                                     Date fechaInicio, Date fechaFin) {
-        this.solicitudesVacaciones = solicitudesVacaciones;
+    public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, VcSolicitudesVacaciones solicitudesVacaciones, Date fechaInicio, Date fechaFin) {
         this.periodosVacaciones = periodosVacaciones;
+        this.solicitudesVacaciones = solicitudesVacaciones;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
     }
@@ -57,21 +56,29 @@ public class ValidacionesVacacionesDTO {
         this.fechaFin = fechaFin;
     }
 
-    public List<ValidacionesVacacionesConflictoDTO> getValidacionesVacacionesConflictoDTOList() { return validacionesVacacionesConflictoDTOList; }
-
-    public void setValidacionesVacacionesConflictoDTOList(List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList) { this.validacionesVacacionesConflictoDTOList = validacionesVacacionesConflictoDTOList; }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
+
         ValidacionesVacacionesDTO that = (ValidacionesVacacionesDTO) o;
-        return Objects.equals(periodosVacaciones, that.periodosVacaciones) && Objects.equals(solicitudesVacaciones, that.solicitudesVacaciones) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin);
+
+        if (getPeriodosVacaciones() != null ? !getPeriodosVacaciones().equals(that.getPeriodosVacaciones()) : that.getPeriodosVacaciones() != null)
+            return false;
+        if (getSolicitudesVacaciones() != null ? !getSolicitudesVacaciones().equals(that.getSolicitudesVacaciones()) : that.getSolicitudesVacaciones() != null)
+            return false;
+        if (getFechaInicio() != null ? !getFechaInicio().equals(that.getFechaInicio()) : that.getFechaInicio() != null)
+            return false;
+        return getFechaFin() != null ? getFechaFin().equals(that.getFechaFin()) : that.getFechaFin() == null;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(periodosVacaciones, solicitudesVacaciones, fechaInicio, fechaFin);
+        int result = getPeriodosVacaciones() != null ? getPeriodosVacaciones().hashCode() : 0;
+        result = 31 * result + (getSolicitudesVacaciones() != null ? getSolicitudesVacaciones().hashCode() : 0);
+        result = 31 * result + (getFechaInicio() != null ? getFechaInicio().hashCode() : 0);
+        result = 31 * result + (getFechaFin() != null ? getFechaFin().hashCode() : 0);
+        return result;
     }
 
     @Override
