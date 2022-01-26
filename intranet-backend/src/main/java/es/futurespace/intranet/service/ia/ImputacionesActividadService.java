@@ -32,14 +32,14 @@ public interface ImputacionesActividadService {
                                                 Date fechaFin, List<Integer> idsProyectos,
                                                 List<Integer> idsUnidadesEjecucion);
 
-    Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+    Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                                          Date fechaInicio,
                                                                                          Date fechaFin,
                                                                                          List<Integer> idProyectoList,
                                                                                          List<Integer> idUnidadEjecucionList) throws IntranetException, ParseException;
 
 
-    Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
+    Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
                                                                                        Date fechaInicio,
                                                                                        Date fechaFin,
                                                                                        List<Integer> idManagerList,

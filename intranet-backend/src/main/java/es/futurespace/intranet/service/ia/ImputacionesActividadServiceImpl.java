@@ -858,7 +858,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
                                                                                   Date fechaInicio,
                                                                                   Date fechaFin,
                                                                                   List<Integer> idManagerList,
@@ -905,7 +905,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                                                 Date fechaInicio,
                                                                                                 Date fechaFin,
                                                                                                 List<Integer> idProyectoList,
@@ -947,15 +947,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
-    private Map<Integer, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
-        Map<Integer, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
+    private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
+        Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
         List<IaImputacionesHoras> impHorasList;
         List<Float> horasImputadas;
         List<java.util.Date> fechaImputacion;
         EmpleadosIaDTO emp;
         for(IaImputacionesProyectos imp : imputacionesProyectos){
 
-            mapa.putIfAbsent(imp.getIdProyecto(), new ArrayList<>());
+            String clave = imp.getIdProyecto() + " - " + imp.getProyecto().getNombre() + " - Cliente: " + imp.getProyecto().getCliente().getNombre();
+            mapa.putIfAbsent(clave, new ArrayList<>());
 
             horasImputadas = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(imp.getIdImputacionProyecto());
             fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(imp.getIdImputacionProyecto());
@@ -972,7 +973,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             else
                 nombreUE = imp.getProyecto().getUnidadEjecucion().getNombre();
 
-            mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp.getIdProyecto(),
+            mapa.get(clave).add(new ImputacionesProyectoDTO(imp.getIdProyecto(),
                     imp.getProyecto().getCliente().getNombre(), imp.getProyecto().getNombre(),
                     nombreUE, emp, horasJornadas));
         }
