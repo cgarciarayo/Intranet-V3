@@ -957,22 +957,24 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             mapa.putIfAbsent(imp.getIdProyecto(), new ArrayList<>());
 
-            //impHorasList = imputacionesActividadRepository.getImputacionesHorasByIdImputacionProyecto(imp.getIdImputacionProyecto());
             horasImputadas = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(imp.getIdImputacionProyecto());
             fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(imp.getIdImputacionProyecto());
-            /*for(IaImputacionesHoras h : impHorasList){
-                horasImputadas.add(h.getHorasImputadas().floatValue());
-                fechaImputacion.add(h.getFechaImputacion());
-            }*/
+
             emp = new EmpleadosIaDTO(imp.getPeriodoImputacion().getEmpleado().getIdCiaEmpleado(), imp.getPeriodoImputacion().getEmpleado().getNombre(),
                     imp.getPeriodoImputacion().getEmpleado().getPrimerApellido(), imp.getPeriodoImputacion().getEmpleado().getSegundoApellido(),
                     imp.getPeriodoImputacion().getEmpleado().getPuesto().getNombre(), imp.getPeriodoImputacion().getEmpleado().getOficina().getNombre(),
-                    horasImputadas, imp.getTipoActividad().getNombre(), fechaImputacion, null);
+                    horasImputadas, imp.getTipoActividad().getNombre(), fechaImputacion);
 
+
+            String nombreUE;
+            if(imp.getProyecto().getIdUnidadEjecucion() == null)
+                nombreUE = "Ninguna";
+            else
+                nombreUE = imp.getProyecto().getUnidadEjecucion().getNombre();
 
             mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp.getIdProyecto(),
                     imp.getProyecto().getCliente().getNombre(), imp.getProyecto().getNombre(),
-                    null, emp, horasJornadas));
+                    nombreUE, emp, horasJornadas));
         }
         return mapa;
     }
