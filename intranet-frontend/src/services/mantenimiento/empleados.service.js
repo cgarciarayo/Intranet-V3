@@ -21,6 +21,7 @@ export const empleadosService = {
   getManagerUser,
   getEmployeeByIdCiaManager,
   getEmployeesByIdsCia,
+  getUltimoInicio,
 }
 
 // executes the request to get the logged in employee
@@ -311,6 +312,19 @@ function getEmployeesByIdsCia (empleadosIds) {
     url: '/api/empleados/getEmpleadosByIdsCia',
     params: {empleadosIds: empleadosIds},
     headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getUltimoInicio (idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ultimoSesion',
+    params:{idCiaEmpleado:idCiaEmpleado,
+
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
     }
   })
