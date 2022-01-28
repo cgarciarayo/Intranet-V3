@@ -119,7 +119,8 @@
               <template v-slot:item.actions="{ item }">
                 <v-icon
                     :color="'primary'"
-                    :disabled="item.estadoImputacion.nombre == 'Completada'"
+                    :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
+                    @click="$router.push({name:'iasPasadasEditar', params: item})"
                     class="mr-2"
                 >
                   mdi-pencil
@@ -139,7 +140,6 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
 export default{
-
   data(){
     return{
       name: 'IAsPasadas',
@@ -177,6 +177,9 @@ export default{
       estadoIAs:[],
       estadosNecesarios: [],
 
+      iaDialog: false,
+      selectedIA: {},
+
 
       user:[],
 
@@ -207,7 +210,7 @@ export default{
         fechaInicio = this.fechaInicio + '-01'
       }
       if(this.fechaFin != ""){
-        fechaFin = this.fechaFin + '-28'
+        fechaFin = this.fechaFin + '-01'
       }
       let params = {
         fechaInicio : fechaInicio,
@@ -253,6 +256,10 @@ export default{
             console.log(error)
           })
     },
+    openIaDialog(item) {
+      this.selectedIA = {...item}
+      this.iaDialog = true
+    }
   },
   computed: {
     pageTitle () {

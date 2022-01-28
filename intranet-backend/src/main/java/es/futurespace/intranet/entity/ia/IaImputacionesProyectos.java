@@ -19,10 +19,6 @@ public class IaImputacionesProyectos implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idImputacionProyecto;
 
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "idPeriodoImputacion")
-    private List<IaImputacionesHoras> imputacionHoras;
-
     @Column(name = "idPeriodoImputacion", nullable = false)
     private Integer idPeriodoImputacion;
 
@@ -79,7 +75,6 @@ public class IaImputacionesProyectos implements Serializable {
 
     public IaImputacionesProyectos(Integer idImputacionProyecto, List<IaImputacionesHoras> imputacionHoras, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
         this.idImputacionProyecto = idImputacionProyecto;
-        this.imputacionHoras = imputacionHoras;
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.periodoImputacion = periodoImputacion;
         this.idProyecto = idProyecto;
@@ -108,14 +103,6 @@ public class IaImputacionesProyectos implements Serializable {
 
     public void setIdImputacionProyecto(Integer idImputacionProyecto) {
         this.idImputacionProyecto = idImputacionProyecto;
-    }
-
-    public List<IaImputacionesHoras> getImputacionHoras() {
-        return imputacionHoras;
-    }
-
-    public void setImputacionHoras(List<IaImputacionesHoras> imputacionHoras) {
-        this.imputacionHoras = imputacionHoras;
     }
 
     public Integer getIdPeriodoImputacion() {
