@@ -6,6 +6,7 @@ export const imputacionesActividadService = {
     getIARechazada,
     saveIA,
     getEmployeeIas,
+    getEmployeeIasDTO,
     getActivityAllocationRequestQueryAdmin,
     getActivityAllocationRequestQueryManager,
     exportActivityAllocationConsultaManager,
@@ -148,6 +149,22 @@ function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsU
   return AXIOS({
     method: 'get',
     url: '/api/ia/informes/empleado',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idProyecto: idsProyectos,
+      idUnidadEjecucion: idsUnidadesEjecucion
+    },
+    'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+  })
+}
+//método para devolver las IAs de un empleado
+function getEmployeeIasDTO(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion ){
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/informes/dto',
     params: {
       idCiaEmpleado: idCiaEmpleado,
       fechaInicio: fechaInicio,

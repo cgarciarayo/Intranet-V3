@@ -42,7 +42,6 @@
                     :max="fechaFin"
                     width="300"
                     locale="es-ES"
-                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
@@ -82,7 +81,6 @@
                     :min="fechaInicio"
                     width="300"
                     locale="es-ES"
-                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
@@ -214,12 +212,12 @@
             :footer-props="{itemsPerPageText: 'filas por página'}"
         >
           <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idImputacion">
-              <td v-for="header in headersFinal" class="text-center" :key="header.idImputacion">
-                <div v-if="header.value==='idProyecto'">
+            <tr v-for="(item,i) in items" :key="i">
+              <td v-for="header in headersFinal" class="text-center" :key="header.Codigo">
+                <div v-if="header.value==='codigoPro'">
                   {{ item.Codigo }}
                 </div>
-                <div v-else-if="header.value==='nombre'">
+                <div v-else-if="header.value==='nombrePro'">
                   {{ item.nombre }}
                 </div>
                 <div v-else-if="header.value==='nombreUnidad'">
@@ -231,10 +229,16 @@
                 <div v-else-if="header.value==='total'">
                   {{ item.total }}
                 </div>
-                <div v-else :id="item[header.value].color">
-                  {{ item[header.value].value  }}
+                <div v-else :class="item[header.value].color">
+                  {{ item[header.value].value }}
                 </div>
               </td>
+            </tr>
+            <tr>
+              <td colspan="4" class="text-center">
+              <h3>Total Horas calculadas</h3>
+              </td>
+              
             </tr>
           </template>
         </v-data-table>
@@ -290,6 +294,9 @@ export default {
       executionUnitSelectedIds: [],
       executionUnitList: [],
       executionUnitDisabled: false,
+
+      //contador total de horas imputadas
+      totalImputado : 0,
 
       // String para filtro de búsqueda
       search: '',
@@ -394,7 +401,23 @@ export default {
             console.log(error)
           })
       }
+      //método contador total
+      this.totalImputado = 0;
+      this.contadorTotal()
     },
+//metodo para contador toal
+    contadorTotal(){
+      let listas = this.listaFinal
+      let suma = 0
+      listas.forEach(function (lista){
+        console.log(lista.total)
+        suma = suma + lista.total
+        
+      })
+      console.log(suma)
+      this.totalImputado = suma
+      console.log(this.totalImputado)
+    }
     
   },
   computed: {
@@ -405,7 +428,7 @@ export default {
       let header = []
       let a = {
         text: 'Código',
-        value: 'idProyecto',
+        value: 'codigoPro',
         width: '50',
         align: 'left',
       }
@@ -413,7 +436,7 @@ export default {
 
       let b = {
         text: 'Nombre Proyecto',
-        value: 'nombre',
+        value: 'nombrePro',
         width: '150',
         align: 'left'
       }
@@ -444,17 +467,18 @@ export default {
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
+      
       while(fin.getTime() > inicio.getTime()){
         let o = {
-          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          text: (inicio.toISOString()).substr(0,10),
+          value: (inicio.toISOString()).substr(0,10),
           width: '90',
           align: 'center',
         }
         header.push(o)
         inicio.setDate(inicio.getDate() + 1);
       }
-
+  
   
       return header;
     },
@@ -473,7 +497,7 @@ export default {
 
           let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() > fechaPuntero.getTime()){
-            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+            ob[(fechaPuntero.toISOString()).substr(0,10)] = {
               value: 0,
               color: "Ninguno",
             };
@@ -487,7 +511,7 @@ export default {
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
-                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                ob[(fechaPuntero2.toISOString()).substr(0,10)] = {
                   value: impu.horasImputadas,
                   color: impu.imputacionProyecto.estadoImputacion.nombre,
                 };
@@ -498,16 +522,19 @@ export default {
 
           Object.values(ob).forEach(function (elemento){
             //console.log(elemento.value)
-            if( elemento.value !== undefined) contadorTotal = contadorTotal + elemento.value
+            if( elemento.value >= 0) contadorTotal = contadorTotal + elemento.value
           })
           // poner el total de 1s por persona
           ob["total"] = contadorTotal
+          
           lista.push(ob)
         }
       })
+     
       console.log(lista)
       return lista;
-    }
+    },
+
   
   },
   created() {
@@ -517,25 +544,26 @@ export default {
 }
 </script>
 <style scoped>
-  #Pendiente {
+  .Pendiente {
     background-color: #AED6F1;
   }
 
-  #Cancelada {
+  .Cancelada {
     background-color: #C44437;
   }
 
-  #Validada {
+  .Validada {
     background-color: #7DCEA0;
   }
 
-  #Rechazada {
+  .Rechazada {
     background-color: #F5B7B1;
   }
 
-  #Completada {
+  .Completada {
     background-color: #2874A6;
   }
 
+  
 
   </style>

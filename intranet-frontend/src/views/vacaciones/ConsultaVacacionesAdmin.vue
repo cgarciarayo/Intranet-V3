@@ -608,7 +608,7 @@ export default {
           lista.push(ob)
         }
       })
-
+      
       return lista;
     }
   }
