@@ -1,7 +1,5 @@
 package es.futurespace.intranet.dto.ia;
 
-import es.futurespace.intranet.entity.ia.empleadosIaDTO;
-
 import java.util.List;
 import java.util.Objects;
 
@@ -15,19 +13,20 @@ public class ImputacionesProyectoDTO {
 
     private String unidadEjecucion;
 
-    private List<empleadosIaDTO> empleados;
+    private EmpleadosIaDTO empleados;
 
     private List<Float> horasJornada;
 
-    public ImputacionesProyectoDTO(Integer idProyecto, String cliente, String nombreProyecto, String unidadEjecucion, List<Float> horasJornada) {
+    public ImputacionesProyectoDTO() {
+    }
+
+    public ImputacionesProyectoDTO(Integer idProyecto, String cliente, String nombreProyecto, String unidadEjecucion, EmpleadosIaDTO empleados, List<Float> horasJornada) {
         this.idProyecto = idProyecto;
         this.cliente = cliente;
         this.nombreProyecto = nombreProyecto;
         this.unidadEjecucion = unidadEjecucion;
+        this.empleados = empleados;
         this.horasJornada = horasJornada;
-    }
-
-    public ImputacionesProyectoDTO() {
     }
 
     public Integer getIdProyecto() {
@@ -62,6 +61,14 @@ public class ImputacionesProyectoDTO {
         this.unidadEjecucion = unidadEjecucion;
     }
 
+    public EmpleadosIaDTO getEmpleados() {
+        return empleados;
+    }
+
+    public void setEmpleados(EmpleadosIaDTO empleados) {
+        this.empleados = empleados;
+    }
+
     public List<Float> getHorasJornada() {
         return horasJornada;
     }
@@ -72,28 +79,18 @@ public class ImputacionesProyectoDTO {
 
     @Override
     public boolean equals(Object o) {
-
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ImputacionesProyectoDTO that = (ImputacionesProyectoDTO) o;
-        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(cliente, that.cliente) && Objects.equals(nombreProyecto, that.nombreProyecto) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(horasJornada, that.horasJornada);
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(cliente, that.cliente) && Objects.equals(nombreProyecto, that.nombreProyecto) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(empleados, that.empleados) && Objects.equals(horasJornada, that.horasJornada);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProyecto, cliente, nombreProyecto, unidadEjecucion, horasJornada);
+        return Objects.hash(idProyecto, cliente, nombreProyecto, unidadEjecucion, empleados, horasJornada);
     }
 
-    @Override
-    public String toString() {
-        return "ImputacionesProyectoDTO{" +
-                "idProyecto=" + idProyecto +
-                ", cliente='" + cliente + '\'' +
-                ", nombreProyecto='" + nombreProyecto + '\'' +
-                ", unidadEjecucion=" + unidadEjecucion +
-                ", horasJornada=" + horasJornada +
-                '}';
-    }
+
 }
 
 

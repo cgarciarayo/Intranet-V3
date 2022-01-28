@@ -216,7 +216,7 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = "/ia/consultas/admin",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadoList,
+    public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadoList,
                                                                                                               @RequestParam java.sql.Date fechaInicio,
                                                                                                               @RequestParam java.sql.Date fechaFin,
                                                                                                               @RequestParam List<Integer> idManagerList,
@@ -231,7 +231,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            Map<Integer, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList);
+            Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         }
@@ -266,7 +266,7 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = "/ia/consultas/manager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
+    public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
                                                                                                   @RequestParam java.sql.Date fechaInicio,
                                                                                                   @RequestParam java.sql.Date fechaFin,
                                                                                                   @RequestParam (required=false) List<Integer> idProyectoList,
@@ -279,7 +279,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            Map<Integer, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+            Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         }

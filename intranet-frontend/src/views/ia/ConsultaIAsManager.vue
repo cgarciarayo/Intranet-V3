@@ -235,7 +235,7 @@
             :search="search"
             sort-by=key
         >
-          <template v-slot:body="{ items }">
+<!--          <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.idCiaEmpleado">
               <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
                 <div v-if="header.value==='idCiaEmpleado'">
@@ -255,7 +255,7 @@
                 </div>
               </td>
             </tr>
-          </template>
+          </template> -->
         </v-data-table>
         <!-- footer de la tabla-->
         <template v-slot:[`footer.page-text`]="props">
@@ -316,7 +316,7 @@ export default {
       executionUnitDisabled: false,
 
       // Array que guarda la información con los empleados y sus imputaciones
-      empleadosImputaciones: null,
+      empleadosImputaciones: [],
 
       // String para filtro de búsqueda
       search: '',
@@ -328,6 +328,57 @@ export default {
       rules: {
         val: validations
       },
+
+
+
+      // Valores posibles de estado de imputación
+/*       estadosImputaciones:{
+        pendiente:{
+          id: 1,
+          descripcion: "Pendiente",
+          estado: ESTADO_PENDIENTE,
+          color: '#FFFFFF'
+        },
+        completada:{
+          id: 2,
+          descripcion: "Completada",
+          estado: ESTADO_COMPLETADA,
+          color: '#2874A6'
+        },
+        validada:{
+          id: 3,
+          descripcion: "Validada",
+          estado: ESTADO_VALIDADA,
+          color: '#7DCEA0'
+        },
+        rechazada:{
+          id: 4,
+          descripcion: "Rechazada",
+          estado: ESTADO_RECHAZADA,
+          color: '#F5B7B1'
+        },
+        modificada:{
+          id: 5,
+          descripcion: "Modificada",
+          estado: ESTADO_MODIFICADA,
+          color: '#AED6F1'
+        },
+        desconocido:{
+          id: 6,
+          descripcion: "Desconocido",
+          estado: ESTADO_DESCONOCIDO,
+          color: '#FFFFFF'
+        },
+      }, */
+
+      // Array de estados
+/*       estadosArray: [
+          ESTADO_PENDIENTE, ESTADO_COMPLETADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_MODIFICADA, ESTADO_DESCONOCIDO
+      ], */
+
+
+
+
 
       // Propiedades para el pie de tabla
       footerProps: {
@@ -423,26 +474,33 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Código',
-        value: 'idCiaEmpleado',
+        text: 'Cód. Proy.',
+        value: 'idProyecto',
         width: '150',
         align: 'left',
       }
       header.push(p)
       let q = {
-        text: 'Nombre completo',
-        value: 'nombreCompleto',
+        text: 'Empleado',
+        value: 'empleado',
         width: '220',
         align: 'left'
       }
       header.push(q)
       let r = {
-        text: 'Unidad de ejecución',
-        value: 'manager',
+        text: 'Unidad de Ejecución',
+        value: 'unidadEjecucion',
         width: '220',
         align: 'left',
       }
       header.push(r)
+      let a = {
+        text: 'Actividad',
+        value: 'actividad',
+        width: '220',
+        align: 'left',
+      }
+      header.push(a)
       let s = {
         text: 'Total',
         value: 'total',
@@ -451,8 +509,8 @@ export default {
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
-      let inicio = new Date(this.fechaInicio + '-01')
-      let fin = new Date(this.fechaFin + '-31')
+      let inicio = new Date(this.fechaInicio)
+      let fin = new Date(this.fechaFin)
       while(fin.getTime() > inicio.getTime()){
         let o = {
           text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
@@ -465,6 +523,92 @@ export default {
       }
 
       return header;
+    },
+    listaFinal(){
+      let lista = []
+      let fInicio = new Date(this.fechaInicio)
+      let fFin = new Date(this.fechaFin)
+/*       this.empleadosImputaciones.length
+
+      Object.values(this.empleadosImputaciones).forEach(function (emp){
+        if(emp.length !== 0){
+          emp.forEach(function (imp){
+            let ob = {
+              idProyecto: imp.idProyecto,
+              empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
+              unidadEjecucion: imp.unidadEjecucion,
+              actividad: imp.empleados.actividad,
+            };
+            lista.push(ob)
+          })
+        }
+      })
+      return lista; */
+      this.empleadosImputaciones.length
+
+      Object.values(this.empleadosImputaciones).forEach(function (emp){
+        if(emp.length !== 0){
+          emp.forEach(function (imp){
+            let ob = {
+              idProyecto: imp.idProyecto,
+              empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
+              unidadEjecucion: imp.unidadEjecucion,
+              actividad: imp.empleados.actividad,
+
+
+
+
+
+
+            };
+
+
+
+
+            let fechaPuntero = new Date(fInicio)
+            while(fFin.getTime() > fechaPuntero.getTime()){
+              ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+                value: 0,
+                color: "Ninguno",
+              };
+              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+            }
+            let contadorTotal = 0;
+
+
+
+
+
+            emp.value.forEach(function (empleadosIaDTO) {
+
+              empleadosIaDTO.periodosVacaciones.forEach(function (per) {
+                let fechaPuntero2 = new Date(per.fechaInicio)
+                let finPer = new Date(per.fechaFin)
+                while(finPer.getTime() >= fechaPuntero2.getTime()){
+
+                  ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                    value: 1,
+                    color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
+                  };
+                  fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
+                }
+              })
+            })
+
+            Object.values(ob).forEach(function (elemento){
+              if(elemento.value === 1) contadorTotal = contadorTotal +1
+            })
+            // poner el total de 1s por persona
+            ob["total"] = contadorTotal
+
+
+
+
+            lista.push(ob)
+          })
+        }
+      })
+      return lista;
     },
   },
   created() {

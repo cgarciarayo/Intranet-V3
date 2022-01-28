@@ -1,9 +1,6 @@
 package es.futurespace.intranet.service.ia;
 
-import es.futurespace.intranet.dto.ia.ImputacionesMesDTO;
-import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
-import es.futurespace.intranet.dto.ia.ImputacionesSemanalesDTO;
-import es.futurespace.intranet.dto.ia.InformesProductividadDTO;
+import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -861,7 +858,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
                                                                                   Date fechaInicio,
                                                                                   Date fechaFin,
                                                                                   List<Integer> idManagerList,
@@ -908,7 +905,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
      */
     @Override
-    public Map<Integer, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                                                 Date fechaInicio,
                                                                                                 Date fechaFin,
                                                                                                 List<Integer> idProyectoList,
@@ -950,19 +947,36 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
-    private Map<Integer, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
-        Map<Integer, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
+    private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
+        Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
         List<IaImputacionesHoras> impHorasList;
+        List<Float> horasImputadas;
+        List<java.util.Date> fechaImputacion;
+        EmpleadosIaDTO emp;
+        for(IaImputacionesProyectos imp : imputacionesProyectos){
 
-//        for(IaImputacionesProyectos imp : imputacionesProyectos){
-//
-//            mapa.putIfAbsent(imp.getIdProyecto(), new ArrayList<>());
-//
-//            impHorasList = imputacionesActividadRepository.getImputacionesHorasByIdImputacionProyecto(imp.getIdImputacionProyecto());
-//            mapa.get(imp.getIdProyecto()).add(new ImputacionesProyectoDTO(imp.getIdProyecto(),
-//                    imp.getProyecto().getCliente().getNombre(), imp.getProyecto().getNombre(),
-//                    imp.getProyecto().getUnidadEjecucion().getNombre(),  impHorasList, horasJornadas));
-//        }
+            String clave = imp.getIdProyecto() + " - " + imp.getProyecto().getNombre() + " - Cliente: " + imp.getProyecto().getCliente().getNombre();
+            mapa.putIfAbsent(clave, new ArrayList<>());
+
+            horasImputadas = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(imp.getIdImputacionProyecto());
+            fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(imp.getIdImputacionProyecto());
+
+            emp = new EmpleadosIaDTO(imp.getPeriodoImputacion().getEmpleado().getIdCiaEmpleado(), imp.getPeriodoImputacion().getEmpleado().getNombre(),
+                    imp.getPeriodoImputacion().getEmpleado().getPrimerApellido(), imp.getPeriodoImputacion().getEmpleado().getSegundoApellido(),
+                    imp.getPeriodoImputacion().getEmpleado().getPuesto().getNombre(), imp.getPeriodoImputacion().getEmpleado().getOficina().getNombre(),
+                    horasImputadas, imp.getTipoActividad().getNombre(), fechaImputacion);
+
+
+            String nombreUE;
+            if(imp.getProyecto().getIdUnidadEjecucion() == null)
+                nombreUE = "Ninguna";
+            else
+                nombreUE = imp.getProyecto().getUnidadEjecucion().getNombre();
+
+            mapa.get(clave).add(new ImputacionesProyectoDTO(imp.getIdProyecto(),
+                    imp.getProyecto().getCliente().getNombre(), imp.getProyecto().getNombre(),
+                    nombreUE, emp, horasJornadas));
+        }
         return mapa;
     }
 
