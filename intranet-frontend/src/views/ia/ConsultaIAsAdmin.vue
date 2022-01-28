@@ -430,7 +430,7 @@ export default {
     headersFinal() {
       let header = []
       let p = {
-        text: 'Cod. Proy.',
+        text: 'Cód. Proy.',
         value: 'idProyecto',
         width: '150',
         align: 'left',
