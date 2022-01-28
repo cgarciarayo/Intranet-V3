@@ -463,17 +463,18 @@ export default {
         width: '60',
         align: 'center',
       }
-
+      header.push(s)
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
       while(fin.getTime() > inicio.getTime()){
         let o = {
-          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          text: inicio.getFullYear() + '-' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          value: inicio.getFullYear() + '-' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
           width: '90',
           align: 'center',
         }
         inicio.setDate(inicio.getDate() + 1);
+        header.push(o)
       }
 
       return header;
@@ -486,18 +487,37 @@ export default {
       this.empleadosImputaciones.length
 
       Object.values(this.empleadosImputaciones).forEach(function (emp){
-        if(emp.length !== 0){
-          emp.forEach(function (imp){
+        if(emp.length !== 0) {
+          emp.forEach(function (imp) {
             let ob = {
               idProyecto: imp.idProyecto,
               empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
               unidadEjecucion: imp.unidadEjecucion,
               actividad: imp.empleados.actividad,
             };
-            lista.push(ob)
+
+            let fechaPuntero = new Date(fInicio)
+            while (fFin.getTime() > fechaPuntero.getTime()) {
+              ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = 0/*{
+                value: 0,
+                color: "Ninguno",
+              }*/
+              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+            }
+
+
+
+
+          let contadorTotal = 0
+          imp.empleados.fechaImputacion.forEach(function (fecha) {
+            let fechaPuntero2 = new Date(fecha.substring(0,10))
+            if(fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
+              ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = imp.empleados.horasImputadas[imp.empleados.fechaImputacion.indexOf(fecha)]
           })
 
 
+            lista.push(ob)
+          })
         }
       })
 

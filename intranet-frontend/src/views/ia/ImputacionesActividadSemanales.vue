@@ -201,9 +201,9 @@
         <v-row>
           <v-col cols="auto"><h3>Período: </h3></v-col>
           <v-col cols="auto" class="pl-0"><label>{{ (this.fechasActual[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)] + " - " +
+            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)-1] + " - " +
             (this.fechasActual[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)]}}</label>
+            this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)-1]}}</label>
           </v-col>
           <div class="row">
             <v-col cols="auto" class="ml-4"><h3>Estado: </h3></v-col>
@@ -518,6 +518,9 @@ export default {
       this.filas.forEach(row => {
         this.idProyectoList.push(row.idProyecto)
         this.tipoActividadList.push(row.actividad.idTipoActividad)
+        if (row.idEstado != 3 && rechazada) {
+          row.idEstado = 5
+        }
         this.idEstadoList.push(row.idEstado)
         this.idImputacionProyectList.push(row.idImputacionProyecto)
         this.LList.push(row.L)
@@ -873,15 +876,12 @@ export default {
       this.$forceUpdate()
     },
     onlyForCurrency ($event,item) {
-      // console.log($event.keyCode); //keyCodes value
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 
-      // only allow number and one dot
       if ((keyCode < 48 || keyCode > 57) && (keyCode !== 46 || item.indexOf('.') != -1)) { // 46 is dot
         $event.preventDefault();
       }
 
-      // restrict to 2 decimal places
       if(item!=null && item.indexOf(".")>-1 && (item.split('.')[1].length > 1)){
         $event.preventDefault();
       }

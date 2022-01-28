@@ -890,7 +890,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             ias = imputacionesActividadRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
         }
 
-        return getMap(ias, horasJornadas);
+        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
 
     }
 
@@ -943,11 +943,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             ias = imputacionesActividadRepository.getActivityAllocationRequestQueryManagerProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
         }
 
-        return getMap(ias, horasJornadas);
+        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
 
     }
 
-    private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas){
+    private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas, Date fechaInicio, Date fechaFin){
         Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
         List<IaImputacionesHoras> impHorasList;
         List<Float> horasImputadas;
@@ -958,8 +958,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             String clave = imp.getIdProyecto() + " - " + imp.getProyecto().getNombre() + " - Cliente: " + imp.getProyecto().getCliente().getNombre();
             mapa.putIfAbsent(clave, new ArrayList<>());
 
-            horasImputadas = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(imp.getIdImputacionProyecto());
-            fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(imp.getIdImputacionProyecto());
+            horasImputadas = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdImputacionProyecto());
+            fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdImputacionProyecto());
 
             emp = new EmpleadosIaDTO(imp.getPeriodoImputacion().getEmpleado().getIdCiaEmpleado(), imp.getPeriodoImputacion().getEmpleado().getNombre(),
                     imp.getPeriodoImputacion().getEmpleado().getPrimerApellido(), imp.getPeriodoImputacion().getEmpleado().getSegundoApellido(),
