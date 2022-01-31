@@ -622,11 +622,11 @@ export default{
                   else {
                     proyecto = this.addDefaultDayTime(proyecto, true)
                   }
-                  proyecto.L = ia[0].horasImputadas
-                  proyecto.M = ia[1].horasImputadas
+                  proyecto.L = ia[4].horasImputadas
+                  proyecto.M = ia[3].horasImputadas
                   proyecto.X = ia[2].horasImputadas
-                  proyecto.J = ia[3].horasImputadas
-                  proyecto.V = ia[4].horasImputadas
+                  proyecto.J = ia[1].horasImputadas
+                  proyecto.V = ia[0].horasImputadas
                   proyecto.sumaFila = this.sumaFila(proyecto)
                   this.rows.push({...proyecto})
                   if (this.rows.length >= 2) {
