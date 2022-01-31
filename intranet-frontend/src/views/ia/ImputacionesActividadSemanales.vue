@@ -609,11 +609,11 @@ export default {
           }
           proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
           proyecto = this.addDefaultDayTime(proyecto, true)
-          proyecto.L = ia[0].horasImputadas
-          proyecto.M = ia[1].horasImputadas
+          proyecto.L = ia[4].horasImputadas
+          proyecto.M = ia[3].horasImputadas
           proyecto.X = ia[2].horasImputadas
-          proyecto.J = ia[3].horasImputadas
-          proyecto.V = ia[4].horasImputadas
+          proyecto.J = ia[1].horasImputadas
+          proyecto.V = ia[0].horasImputadas
           proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
           this.rows.push({...proyecto})
         })
@@ -992,11 +992,11 @@ export default {
                 }
                 proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
                 proyecto = this.addDefaultDayTime(proyecto, true)
-                proyecto.L = ia[0].horasImputadas
-                proyecto.M = ia[1].horasImputadas
+                proyecto.L = ia[4].horasImputadas
+                proyecto.M = ia[3].horasImputadas
                 proyecto.X = ia[2].horasImputadas
-                proyecto.J = ia[3].horasImputadas
-                proyecto.V = ia[4].horasImputadas
+                proyecto.J = ia[1].horasImputadas
+                proyecto.V = ia[0].horasImputadas
                 proyecto.sumaFila = this.sumaFila(proyecto)
                 proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
                 this.rows.push({...proyecto})
@@ -1018,11 +1018,11 @@ export default {
                   proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
                   proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
                   proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true))
-                  proyecto.L = ia[0].horasImputadas
-                  proyecto.M = ia[1].horasImputadas
+                  proyecto.L = ia[4].horasImputadas
+                  proyecto.M = ia[3].horasImputadas
                   proyecto.X = ia[2].horasImputadas
-                  proyecto.J = ia[3].horasImputadas
-                  proyecto.V = ia[4].horasImputadas
+                  proyecto.J = ia[1].horasImputadas
+                  proyecto.V = ia[0].horasImputadas
                   proyecto.sumaFila = this.sumaFila(proyecto)
                   this.rowsRechazada.push({...proyecto})
                   if (this.rowsRechazada.length >= 2) {
