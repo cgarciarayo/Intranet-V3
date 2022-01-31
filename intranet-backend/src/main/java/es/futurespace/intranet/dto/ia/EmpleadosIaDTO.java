@@ -22,9 +22,9 @@ public class EmpleadosIaDTO {
 
     private String actividad;
 
-    private List<Date> fechaImputacion;
+    private List<String> fechaImputacion;
 
-    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Float> horasImputadas, String actividad, List<Date> fechaImputacion) {
+    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Float> horasImputadas, String actividad, List<String> fechaImputacion) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -100,11 +100,11 @@ public class EmpleadosIaDTO {
         this.actividad = actividad;
     }
 
-    public List<Date> getFechaImputacion() {
+    public List<String> getFechaImputacion() {
         return fechaImputacion;
     }
 
-    public void setFechaImputacion(List<Date> fechaImputacion) {
+    public void setFechaImputacion(List<String> fechaImputacion) {
         this.fechaImputacion = fechaImputacion;
     }
 
