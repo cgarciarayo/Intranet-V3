@@ -69,33 +69,29 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     int idSemanaMes = 0;
     String nombreMes;
 
+    private final EntityManager entityManager;
+
+    private final ImputacionesActividadRepository imputacionesActividadRepository;
+    private final PeriodoImputacionesRepository periodoImputacionesRepository;
+    private final ImputacionesProyectosRepository imputacionesProyectosRepository;
+    private final ImputacionesDiaRepository imputacionesDiaRepository;
+    private final EmpleadosRepository empleadosRepository;
+    private final ProyectoRepository proyectosRepository;
+    private final TiposActividadRepository tiposActividadRepository;
+    private final CalendarioRepository calendarioRepository;
 
     @Autowired
-    EntityManager entityManager;
-
-    @Autowired
-    ImputacionesActividadRepository imputacionesActividadRepository;
-
-    @Autowired
-    PeriodoImputacionesRepository periodoImputacionesRepository;
-
-    @Autowired
-    ImputacionesProyectosRepository imputacionesProyectosRepository;
-
-    @Autowired
-    ImputacionesDiaRepository imputacionesDiaRepository;
-
-    @Autowired
-    EmpleadosRepository empleadosRepository;
-
-    @Autowired
-    ProyectoRepository proyectosRepository;
-
-    @Autowired
-    TiposActividadRepository tiposActividadRepository;
-
-    @Autowired
-    CalendarioRepository calendarioRepository;
+    public ImputacionesActividadServiceImpl(EntityManager entityManager, ImputacionesActividadRepository imputacionesActividadRepository, PeriodoImputacionesRepository periodoImputacionesRepository, ImputacionesProyectosRepository imputacionesProyectosRepository, ImputacionesDiaRepository imputacionesDiaRepository, EmpleadosRepository empleadosRepository, ProyectoRepository proyectosRepository, TiposActividadRepository tiposActividadRepository, CalendarioRepository calendarioRepository) {
+        this.entityManager = entityManager;
+        this.imputacionesActividadRepository = imputacionesActividadRepository;
+        this.periodoImputacionesRepository = periodoImputacionesRepository;
+        this.imputacionesProyectosRepository = imputacionesProyectosRepository;
+        this.imputacionesDiaRepository = imputacionesDiaRepository;
+        this.empleadosRepository = empleadosRepository;
+        this.proyectosRepository = proyectosRepository;
+        this.tiposActividadRepository = tiposActividadRepository;
+        this.calendarioRepository = calendarioRepository;
+    }
 
     public List<Object> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFin,
                                                                     List<Integer> idsCiaEmpleados,
@@ -104,7 +100,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                     boolean conActividad,
                                                                     List<Integer> idsTiposActividad){
 
-//        Map<EmEmpleados,List<IaImputacionesActividad>> informeProductividadMap = new HashMap<>();
 
         InformesProductividadDTO informe = new InformesProductividadDTO();
         List<Object> informes = new ArrayList<>();
@@ -951,7 +946,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
         List<IaImputacionesHoras> impHorasList;
         List<Float> horasImputadas;
-        List<java.util.Date> fechaImputacion;
+        List<String> fechaImputacion;
         EmpleadosIaDTO emp;
         for(IaImputacionesProyectos imp : imputacionesProyectos){
 
