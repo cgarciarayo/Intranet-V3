@@ -176,16 +176,7 @@ export default{
       selectedEstadoIAsId:[],
       estadoIAs:[],
       estadosNecesarios: [],
-
-      iaDialog: false,
-      selectedIA: {},
-
-
       user:[],
-
-
-
-
     }
   },
   methods:{
@@ -256,10 +247,6 @@ export default{
             console.log(error)
           })
     },
-    openIaDialog(item) {
-      this.selectedIA = {...item}
-      this.iaDialog = true
-    }
   },
   computed: {
     pageTitle () {

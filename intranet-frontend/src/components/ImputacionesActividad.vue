@@ -188,7 +188,7 @@
         <v-btn
             right
             color="primary"
-            @click="saveIA(item)">{{this.$t('bSend')}}</v-btn>
+            @click="saveIA()">{{this.$t('bSend')}}</v-btn>
       </v-card-title>
     </template>
     <proyectoSelector
@@ -254,6 +254,7 @@ export default{
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
       ],
       user:[],
+      selectedIA: {}
     }
   },
   methods:{
@@ -555,7 +556,6 @@ export default{
       return this.$route.meta.title;
     }
   },
-  props: ["selectedIA"],
   watch: {
     selectedIA: function(periodoImputaciones) {
       console.log(periodoImputaciones)
@@ -653,6 +653,7 @@ export default{
   mounted() {
     this.getUserLoggedIn()
     this.selectedIA = this.$route.params
+    console.log(this.selectedIA)
   }
 }
 </script>
