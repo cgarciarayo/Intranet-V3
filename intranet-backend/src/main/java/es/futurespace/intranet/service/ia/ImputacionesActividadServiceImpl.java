@@ -308,19 +308,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     List<IaImputacionesDia> idsImputacion = imputacionesDiaRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(0).getIdImputacion(), L.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(4).getIdImputacion(), L.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(1).getIdImputacion(), M.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(3).getIdImputacion(), M.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
                     imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(2).getIdImputacion(), X.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(3).getIdImputacion(), J.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(1).getIdImputacion(), J.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(4).getIdImputacion(), V.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(0).getIdImputacion(), V.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
                 }
             }
