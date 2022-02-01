@@ -15,9 +15,9 @@
           <v-row>
             <v-col cols="auto"><h3>Período: </h3></v-col>
             <v-col cols="auto" class="pl-0"><label>{{ (this.fechasAnterior[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)] + " - " +
+            this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)-1] + " - " +
             (this.fechasAnterior[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)]}}</label>
+            this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)-1]}}</label>
             </v-col>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
