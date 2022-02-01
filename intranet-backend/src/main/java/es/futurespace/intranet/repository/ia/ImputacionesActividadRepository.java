@@ -118,7 +118,7 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
             "AND ih.idImputacionProyecto = :idImputacionProyecto ")
     List<Float> getHorasImputadasByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idImputacionProyecto") Integer idImputacionProyecto);
 
-    @Query(value = "SELECT function('date_format', ih.fechaImputacion, '%m/%d/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
+    @Query(value = "SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
             "AND ih.idImputacionProyecto = :idImputacionProyecto ")
     List<String> getFechasImputacionByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idImputacionProyecto") Integer idImputacionProyecto);
 

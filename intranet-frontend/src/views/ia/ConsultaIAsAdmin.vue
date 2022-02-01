@@ -233,27 +233,29 @@
             :items="value"
         >
           <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idProyecto">
+            <tr v-for="(item, index) in items" :key="item.index">
               <td  v-for="header in headersFinal" class="text-center" :key="header.index" >
-                  <div v-if="header.value==='idProyecto'">
-                    {{ item.idProyecto }}
-                  </div>
-                  <div v-else-if="header.value==='empleados'">
-                    {{ item.empleados.nombre }}
-                  </div>
-                  <div v-else-if="header.value==='unidadEjecucion'">
-                    {{ item.unidadEjecucion }}
-                  </div>
-                  <div v-else-if="header.value==='actividad'">
-                    {{ item.empleados.actividad }}
-                  </div>
-<!--                  <div v-else-if="header.value==='total'">
-                    {{ item.total }}
-                  </div>-->
-                  <div v-else >
-
-                     0
-                  </div>
+                <div v-if="header.value==='idProyecto'">
+                  {{ item.idProyecto }}
+                </div>
+                <div v-else-if="header.value==='empleados'">
+                  {{ item.empleados.nombre }} {{ item.empleados.primerApellido }} {{ item.empleados.segundoApellido }}
+                </div>
+                <div v-else-if="header.value==='unidadEjecucion'">
+                  {{ item.unidadEjecucion }}
+                </div>
+                <div v-else-if="header.value==='actividad'">
+                  {{ item.empleados.actividad }}
+                </div>
+                <div v-else-if="header.value==='total'">
+                  {{total[index]}}
+                </div>
+                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.idEstadoImputacion-1]">
+                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)]}}
+                </div>
+                <div v-else>
+                  0
+                </div>
               </td>
             </tr>
           </template>
@@ -288,6 +290,8 @@ export default {
       fechaInicio: '',
       fechaFin: '',
 
+      total: [],
+
       // Modales de tiempo
       modalInit: false,
       modalFin: false,
@@ -318,6 +322,8 @@ export default {
       unidadesEjecucionSelectedIds:[],
       unidadesEjecucionList: [],
       uEDisabled:false,
+
+      estadoImputaciones: ["blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
 
       // Array de imputaciones
       empleadosImputaciones: [],
@@ -412,10 +418,28 @@ export default {
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
                 this.employeesSelected = true
+                this.calcularTotal()
               }
               this.loading = false
             })
       }
+    },
+
+    calcularTotal() {
+      this.empleadosImputaciones.length
+      let horasEmpleado = []
+      Object.values(this.empleadosImputaciones).forEach(function (emp) {
+        if (emp.length !== 0) {
+          emp.forEach(function (imp) {
+            let suma = 0
+            imp.empleados.horasImputadas.forEach(function (horas) {
+              suma += horas
+            })
+            horasEmpleado.push(suma)
+          })
+        }
+      })
+      this.total = horasEmpleado
     },
   },
 
@@ -464,10 +488,14 @@ export default {
       header.push(s)
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
-      while(fin.getTime() > inicio.getTime()){
+      while(fin.getTime() >= inicio.getTime()){
+        let currentMonth = inicio.getMonth() + 1
+        if (currentMonth < 10) { currentMonth = '0' + currentMonth}
+        let currenDate = inicio.getDate()
+        if (currenDate < 10) { currenDate = '0' + currenDate}
         let o = {
-          text: inicio.getFullYear() + '-' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          value: inicio.getFullYear() + '-' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
+          text:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
+          value:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
           width: '100',
           align: 'center',
         }
@@ -524,3 +552,29 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.Pendiente {
+  background-color: #cfd8dc;
+}
+
+.Cancelada {
+  background-color: #C44437;
+}
+
+.Validada {
+  background-color: #7DCEA0;
+}
+
+.Rechazada {
+  background-color: #F5B7B1;
+}
+
+.Completada {
+  background-color: #2874A6;
+}
+.Desconocido {
+  background-color: #fff176;
+}
+
+</style>
