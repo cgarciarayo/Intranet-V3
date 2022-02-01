@@ -428,6 +428,7 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
+    console.log(this.rowsEquals(this.rows, this.rowsBeginning))
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
       mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
           this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
@@ -507,8 +508,9 @@ export default {
   },
   methods: {
     rowsEquals (rows, rows2) {
+      let equals = true
       if (Object.keys(rows).length !== Object.keys(rows2).length) {
-        return false
+        equals = false
       }
       rows.forEach(row => {
         rows2.forEach(row2 => {
@@ -518,11 +520,11 @@ export default {
               row.X !== row2.X ||
               row.J !== row2.J ||
               row.V !== row2.V) {
-            return false
+            equals = false
           }
         })
       })
-      return true
+      return equals
     },
     setRowsList(rechazada) {
       if (rechazada) {
