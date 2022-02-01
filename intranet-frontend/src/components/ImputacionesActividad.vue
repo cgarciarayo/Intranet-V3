@@ -323,7 +323,11 @@ export default{
           this.$t('bCancel').toUpperCase(),this.$t('bSend').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList()
-          imputacionesActividadService.saveIA(this.fechas[0], this.fechas[4], this.user[0].idCiaEmpleado, 5,
+          let idEstado = 2
+          if (this.iaRechazada) {
+            idEstado = 5
+          }
+          imputacionesActividadService.saveIA(this.fechas[0], this.fechas[4], this.user[0].idCiaEmpleado, idEstado,
               this.request).then(result => {
             console.log(result)
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
