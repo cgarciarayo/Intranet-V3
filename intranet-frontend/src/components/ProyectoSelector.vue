@@ -160,7 +160,7 @@ export default {
       // this.selectedProyecto = this.emptySelection
     },
     checkView(){
-      if(this.$route.name === 'consultaVacacionesRT') {
+      if(this.$route.name === 'consultaVacacionesRT' || this.$route.name === 'consultaPL') {
         if(this.esAdmin){
           this.retrieveProyectos()
         }else

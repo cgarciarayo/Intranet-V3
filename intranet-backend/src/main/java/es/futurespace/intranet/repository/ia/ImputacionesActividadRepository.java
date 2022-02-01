@@ -131,7 +131,7 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
      */
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio BETWEEN :fechaInicio AND :fechaFin " +
             "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad ")
-    List<IaImputacionesProyectos> getActivityAllocationRequestQueryManager(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+    List<IaImputacionesProyectos> getActivityAllocationRequestQuery(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                            @Param("fechaInicio") Date fechaInicio,
                                                                            @Param("fechaFin")Date fechaFin);
 
@@ -146,7 +146,7 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio BETWEEN :fechaInicio AND :fechaFin " +
            "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList " +
            "ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad")
-    List<IaImputacionesProyectos> getActivityAllocationRequestQueryManagerExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                            @Param("fechaInicio") Date fechaInicio,
                                                                            @Param("fechaFin")Date fechaFin,
                                                                            @Param("idUnidadEjecucionList") List<Integer> idUnidadEjecucionList);
@@ -162,7 +162,7 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
     @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.periodoImputacion.fechaInicio BETWEEN :fechaInicio AND :fechaFin " +
             "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
             "ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad")
-    List<IaImputacionesProyectos> getActivityAllocationRequestQueryManagerProject(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryProject(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                                   @Param("fechaInicio") Date fechaInicio,
                                                                                   @Param("fechaFin")Date fechaFin,
                                                                                   @Param("idProyectoList") List<Integer> idProyectoList);
@@ -180,7 +180,7 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
             "AND ia.periodoImputacion.idCiaEmpleado IN :idEmpleadoList AND ia.idProyecto IN :idProyectoList " +
             "AND ia.proyecto.idUnidadEjecucion IN :idUnidadEjecucionList ORDER BY ia.idProyecto, ia.periodoImputacion.idCiaEmpleado, ia.idTipoActividad" +
             "")
-    List<IaImputacionesProyectos> getActivityAllocationRequestQueryManagerProjectAndExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryProjectAndExecutionUnit(@Param("idEmpleadoList") List<Integer> idEmpleadoList,
                                                                                                   @Param("fechaInicio") Date fechaInicio,
                                                                                                   @Param("fechaFin")Date fechaFin,
                                                                                                   @Param("idProyectoList") List<Integer> idProyectoList,
