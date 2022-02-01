@@ -209,9 +209,9 @@
             :headers=headersFinal
             :items=listaFinal
             sort-by=key
-            :footer-props="{itemsPerPageText: 'filas por página'}"
+            :footer-props="footerProps"
         >
-          <template v-slot:body="{ items }">
+          <template v-slot:body="{ items }" >
             <tr v-for="(item,i) in items" :key="i">
               <td v-for="header in headersFinal" class="text-center" :key="header.Codigo">
                 <div v-if="header.value==='codigoPro'">
@@ -234,11 +234,21 @@
                 </div>
               </td>
             </tr>
-            <tr>
-              <td colspan="4" class="text-center">
-              <h3>Total Horas calculadas</h3>
+            <tr class="text-center header">
+              <td colspan="4">
+                <h3>Total Horas calculadas</h3>
               </td>
-              
+              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length-1)" :key="i" class="Diferencia">
+                {{totalImputado[header.value]}}
+                </td>
+            </tr> <!-- Para horas calculadas-->
+            <tr class="text-center header">
+              <td colspan="4">
+                <h3>Total Horas esperadas</h3>
+              </td>
+              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i">
+                {{horasJornada[header.value] ? horasJornada[header.value] : 0}}
+                </td>
             </tr>
           </template>
         </v-data-table>
@@ -255,7 +265,8 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import { empleadosService } from '../../services/mantenimiento/empleados.service'
 import {imputacionesActividadService} from "../../services/ia/imputacionesActividad.service";
-import {unidadesEjecucionService} from "../../services/mantenimiento/unidadEjecucion.service"
+import {unidadesEjecucionService} from "../../services/mantenimiento/unidadEjecucion.service";
+import {calendarioService} from "../../services/mantenimiento/calendario.service"
 import {gestionarAvisos} from "@/mixins/gestionAvisos";
 
 
@@ -296,7 +307,12 @@ export default {
       executionUnitDisabled: false,
 
       //contador total de horas imputadas
-      totalImputado : 0,
+      totalImputado : {
+        total : 0,
+        text: 'Total Horas Calculadas'
+      },
+      //horas de cada jornada
+      horasJornada: [],
 
       // String para filtro de búsqueda
       search: '',
@@ -313,7 +329,8 @@ export default {
       // Propiedades para el pie de tabla
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}],
+        'page-text': "{0}-{1} " + this.$t('lFooterOf') + " {2}"
       },
 
       // Modal para la carga de datos
@@ -376,20 +393,14 @@ export default {
       if(this.$refs.form.validate()) {
         this.loading = true
         this.message = 'Realizando busqueda'
-        //evaluo el contenido de las variables idProyectos e idUnidadEjecucion antes de enviarlas al back
-       let listaProyectos = null
-       let listUnidadEjecicuon = null
-       if(this.projectSelectedIds.length != 0){ 
-         listaProyectos = this.projectSelectedIds.toString()
-         }
-       if(this.executionUnitSelectedIds.length != 0) {
-         listUnidadEjecicuon = this.executionUnitSelectedIds.toString()
-         }
-        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, listaProyectos, listUnidadEjecicuon)
+       
+        imputacionesActividadService.getEmployeeIas(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
           .then((response) => {
             console.log(response.data)
             this.empleadoImputaciones =[];
             this.empleadoImputaciones = response.data
+            this.contadorTotal()
+            this.getHoursJorney()
             if(this.empleadoImputaciones.length === 0){
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
@@ -400,25 +411,74 @@ export default {
           .catch((error) => {
             console.log(error)
           })
+  
       }
       //método contador total
       this.totalImputado = 0;
-      this.contadorTotal()
+      
     },
-//metodo para contador toal
+//metodo para horas de la jornada
+getHoursJorney(){
+   calendarioService.getHoursByJorney(this.fechaInicio,this.fechaFin)
+            .then((response) => {
+              //console.log(response.data)
+              this.horasJornada = []
+              this.horasJornada = response.data
+              this.contadorHorasEsperadas()
+            })
+            .catch((error) => {
+            console.log(error)
+          })
+},
+//metodo para contador total
     contadorTotal(){
+      
       let listas = this.listaFinal
-      let suma = 0
-      listas.forEach(function (lista){
-        console.log(lista.total)
-        suma = suma + lista.total
-        
+      let suma = {}
+      let header = this.headersFinal
+      header = header.slice(5,header.length-1)
+      suma['total'] = 0
+      header.forEach(function (head){
+          suma[head.value] = 0
+          
       })
-      console.log(suma)
+      listas.forEach(function (lista){
+        console.log(lista)
+        suma['total'] = suma['total'] + lista.total
+       
+        header.forEach(function (head){
+          
+          suma[head.value] = suma[head.value] + lista[head.value].value
+        })
+      })
+      //console.log(suma)
       this.totalImputado = suma
-      console.log(this.totalImputado)
+       
+    },
+  //contador para las horas totales esperadas
+    contadorHorasEsperadas(){
+      let jornadas = this.horasJornada
+      let suma = {}
+      let header = this.headersFinal
+      suma['total'] = 0
+      header = header.slice(5,header.length)
+      
+      jornadas.forEach(function (jornada){
+
+        header.forEach(function(head){
+
+          if(head.value == jornada.fechaCalendario){
+           // console.log('las horas de la jornada '+head.text+' es '+jornada.tipoJornada.horas)
+             suma[head.value] = jornada.tipoJornada.horas
+             suma['total'] = suma['total'] + jornada.tipoJornada.horas
+            
+          }
+        })
+      })
+      //console.log(suma)
+      this.horasJornada = suma
+     
     }
-    
   },
   computed: {
     pageTitle() {
@@ -468,9 +528,9 @@ export default {
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
       
-      while(fin.getTime() > inicio.getTime()){
+      while(fin.getTime() >= inicio.getTime()){
         let o = {
-          text: (inicio.toISOString()).substr(0,10),
+          text: (inicio.toLocaleString()).substr(0,9),
           value: (inicio.toISOString()).substr(0,10),
           width: '90',
           align: 'center',
@@ -496,7 +556,7 @@ export default {
           };
 
           let fechaPuntero = new Date(fInicio)
-          while(fFin.getTime() > fechaPuntero.getTime()){
+          while(fFin.getTime() >= fechaPuntero.getTime()){
             ob[(fechaPuntero.toISOString()).substr(0,10)] = {
               value: 0,
               color: "Ninguno",
@@ -562,6 +622,14 @@ export default {
 
   .Completada {
     background-color: #2874A6;
+  }
+
+  .header {
+    background-color: #ECEFF1;
+  }
+
+  .Diferencia {
+    background-color: #C44437;
   }
 
   
