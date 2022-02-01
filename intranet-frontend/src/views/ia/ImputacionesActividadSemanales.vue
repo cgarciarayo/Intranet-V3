@@ -617,6 +617,12 @@ export default {
           proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
           this.rows.push({...proyecto})
         })
+        if (this.rows.length >= 2) {
+          this.deleteEnabled = true
+        }
+        else {
+          this.deleteEnabled = false
+        }
       }).catch((error) => {
         console.log(error)
         this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true))
