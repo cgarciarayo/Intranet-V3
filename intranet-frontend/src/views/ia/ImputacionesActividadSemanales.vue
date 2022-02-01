@@ -428,17 +428,24 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
-    mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-        this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
-      if (result.isConfirmed) {
-        this.saveIA()
-        next()
-      } else if (result.isDenied) {
-        next()
-      } else if (result.isDismissed) {
-        next(false)
-      }
-    })
+    console.log(this.rows)
+    console.log(this.rowsBeginning)
+    if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
+      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
+          this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
+        if (result.isConfirmed) {
+          this.saveIA()
+          next()
+        } else if (result.isDenied) {
+          next()
+        } else if (result.isDismissed) {
+          next(false)
+        }
+      })
+    }
+    else {
+      next()
+    }
   },
   components: {ProyectoSelector},
   data () {
@@ -459,7 +466,9 @@ export default {
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
       rows: [],
+      rowsBeginning: [],
       rowsRechazada: [],
+      rowsRechazadaBeginning: [],
       user: [],
       dialogProyectoSelector: false,
       dialogProyectoSelectorRechazada: false,
@@ -499,6 +508,26 @@ export default {
     }
   },
   methods: {
+    rowsEquals (rows, rows2) {
+      let equals = true
+      if (Object.keys(rows).length !== Object.keys(rows2).length) {
+        return false
+      }
+      rows.forEach(row => {
+        rows2.forEach(row2 => {
+          if (row.actividad.idTipoActividad !== row2.actividad.idTipoActividad ||
+              row.L !== row2.L ||
+              row.M !== row2.M ||
+              row.X !== row2.X ||
+              row.J !== row2.J ||
+              row.V !== row2.V) {
+            equals = false
+          }
+          else {console.log(row.M + " " + row2.M)}
+        })
+      })
+      return equals
+    },
     setRowsList(rechazada) {
       if (rechazada) {
         this.filas = this.rowsRechazada
@@ -1006,6 +1035,7 @@ export default {
                 proyecto.sumaFila = this.sumaFila(proyecto)
                 proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
                 this.rows.push({...proyecto})
+                this.rowsBeginning.push({...proyecto})
                 if (this.rows.length >= 2) {
                   this.deleteEnabled = true;
                 }
@@ -1031,6 +1061,7 @@ export default {
                   proyecto.V = ia[0].horasImputadas
                   proyecto.sumaFila = this.sumaFila(proyecto)
                   this.rowsRechazada.push({...proyecto})
+                  this.rowsRechazadaBeginning.push({...proyecto})
                   if (this.rowsRechazada.length >= 2) {
                     this.deleteEnabledRechazada = true
                   }
