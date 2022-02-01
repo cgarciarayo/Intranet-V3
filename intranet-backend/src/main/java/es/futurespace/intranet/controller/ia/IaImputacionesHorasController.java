@@ -1,11 +1,10 @@
 package es.futurespace.intranet.controller.ia;
 
 
-import es.futurespace.intranet.dto.ia.ImputacionesHorasDTO;
+
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import org.apache.logging.log4j.LogManager;
@@ -20,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.sql.Date;
-import java.text.ParseException;
 import java.util.List;
 
 @RestController
@@ -61,19 +59,4 @@ public class IaImputacionesHorasController {
         }
     }
 
-    /** prueba DTO **/
-    /**
-    @GetMapping(value = "/ia/informes/dto",produces = MediaType.APPLICATION_JSON_VALUE)
-    List<ImputacionesHorasDTO> getIAdto(@RequestParam Integer idCiaEmpleado,
-                                         @RequestParam Date fechaInicio,
-                                         @RequestParam Date fechaFin,
-                                         @RequestParam (required = false) List<Integer> idProyecto,
-                                         @RequestParam (required = false) List<Integer> idUnidadEjecucion) throws ParseException {
-
-        List<ImputacionesHorasDTO> iasDTO = IaImputacionesHorasService.searchIAs(idCiaEmpleado,fechaInicio,fechaFin,idProyecto,idUnidadEjecucion);
-
-        return iasDTO;
-
-    }
-**/
 }
