@@ -2,6 +2,7 @@ package es.futurespace.intranet.repository.ia;
 
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -56,4 +57,11 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
                                                                @Param("idUnidadEjecucion") List<Integer> idUnidadEjecucion);
 
 
+    /**
+     * Query para eliminar datos de la tabla de ia imputacion horas una vez se ha cancelado una solicitud ya validada
+     * por RRHH**/
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM IaImputacionesHoras ia WHERE ia.idImputacionProyecto = :idImputacionProyecto")
+    void deleteIaImputacionHorasByIdImputacionProyecto (@Param("idImputacionProyecto") Integer idImputacionProyecto);
 }
