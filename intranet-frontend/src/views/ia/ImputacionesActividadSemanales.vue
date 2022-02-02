@@ -428,7 +428,6 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
-    console.log(this.rowsEquals(this.rows, this.rowsBeginning))
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
       mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
           this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
@@ -512,17 +511,17 @@ export default {
       if (Object.keys(rows).length !== Object.keys(rows2).length) {
         equals = false
       }
+      let i = 0
       rows.forEach(row => {
-        rows2.forEach(row2 => {
-          if (row.actividad.idTipoActividad !== row2.actividad.idTipoActividad ||
-              row.L !== row2.L ||
-              row.M !== row2.M ||
-              row.X !== row2.X ||
-              row.J !== row2.J ||
-              row.V !== row2.V) {
-            equals = false
-          }
-        })
+        if (row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad ||
+            row.L !== rows2[i].L ||
+            row.M !== rows2[i].M ||
+            row.X !== rows2[i].X ||
+            row.J !== rows2[i].J ||
+            row.V !== rows2[i].V) {
+          equals = false
+        }
+        i++
       })
       return equals
     },
@@ -586,7 +585,10 @@ export default {
       imputacionesActividadService.saveIA(fechaInicio, fechaFin, this.user[0].idCiaEmpleado, idEstado,
           this.request).then(result => {
         gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
-        this.rowsBeginning = [...this.rows]
+        this.rowsBeginning = []
+        this.rows.forEach(row => {
+          this.rowsBeginning.push(row)
+        })
       }).catch(error => {
         gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
         console.log(error)
