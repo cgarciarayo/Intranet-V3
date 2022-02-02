@@ -6,12 +6,14 @@ export const imputacionesActividadService = {
     getIARechazada,
     saveIA,
     getEmployeeIas,
+    getEmployeeIasDTO,
     getActivityAllocationRequestQueryAdmin,
     getActivityAllocationRequestQueryManager,
     exportActivityAllocationConsultaManager,
     getEstadoIas,
     getIAsEmpleadosEstados,
-    getAllIAsEmpleadosEstados
+    getAllIAsEmpleadosEstados,
+    getActivityAllocationRequestQueryRT
 }
 
 function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado){
@@ -124,6 +126,25 @@ function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, f
     })
 }
 
+function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/consultas/RT',
+        params: {
+            idEmpleadoList: idEmpleadoList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idProyectoList: idProyectoList,
+            idUnidadEjecucionList: idUnidadEjecucionList,
+        },
+
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
 function exportActivityAllocationConsultaManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
     return AXIOS({
         method: 'post',
@@ -152,8 +173,24 @@ function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsU
       idCiaEmpleado: idCiaEmpleado,
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      idProyecto: idsProyectos.toString(),
-      idUnidadEjecucion: idsUnidadesEjecucion.toString()
+      idProyecto: idsProyectos,
+      idUnidadEjecucion: idsUnidadesEjecucion
+    },
+    'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+  })
+}
+//método para devolver las IAs de un empleado
+function getEmployeeIasDTO(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion ){
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/informes/dto',
+    params: {
+      idCiaEmpleado: idCiaEmpleado,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idProyecto: idsProyectos,
+      idUnidadEjecucion: idsUnidadesEjecucion
     },
     'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

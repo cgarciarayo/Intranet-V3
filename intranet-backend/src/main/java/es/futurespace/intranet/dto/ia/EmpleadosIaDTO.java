@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.ia;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -24,7 +23,9 @@ public class EmpleadosIaDTO {
 
     private List<String> fechaImputacion;
 
-    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Float> horasImputadas, String actividad, List<String> fechaImputacion) {
+    private Double horasTotales;
+
+    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Float> horasImputadas, String actividad, List<String> fechaImputacion, Double horasTotales) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -34,6 +35,10 @@ public class EmpleadosIaDTO {
         this.horasImputadas = horasImputadas;
         this.actividad = actividad;
         this.fechaImputacion = fechaImputacion;
+        this.horasTotales = horasTotales;
+    }
+
+    public EmpleadosIaDTO() {
     }
 
     public Integer getIdCiaEmpleado() {
@@ -108,17 +113,25 @@ public class EmpleadosIaDTO {
         this.fechaImputacion = fechaImputacion;
     }
 
+    public Double getHorasTotales() {
+        return horasTotales;
+    }
+
+    public void setHorasTotales(Double horasTotales) {
+        this.horasTotales = horasTotales;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmpleadosIaDTO that = (EmpleadosIaDTO) o;
-        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(puesto, that.puesto) && Objects.equals(oficina, that.oficina) && Objects.equals(horasImputadas, that.horasImputadas) && Objects.equals(actividad, that.actividad) && Objects.equals(fechaImputacion, that.fechaImputacion);
+        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(puesto, that.puesto) && Objects.equals(oficina, that.oficina) && Objects.equals(horasImputadas, that.horasImputadas) && Objects.equals(actividad, that.actividad) && Objects.equals(fechaImputacion, that.fechaImputacion) && Objects.equals(horasTotales, that.horasTotales);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, puesto, oficina, horasImputadas, actividad, fechaImputacion);
+        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, puesto, oficina, horasImputadas, actividad, fechaImputacion, horasTotales);
     }
 
     @Override
@@ -133,6 +146,7 @@ public class EmpleadosIaDTO {
                 ", horasImputadas=" + horasImputadas +
                 ", actividad='" + actividad + '\'' +
                 ", fechaImputacion=" + fechaImputacion +
+                ", horasTotales=" + horasTotales +
                 '}';
     }
 }

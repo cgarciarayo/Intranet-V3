@@ -86,7 +86,7 @@
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaFin.save(fechaFin)">{{ $t('bSave') }}</v-btn>
+                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -191,79 +191,51 @@
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
         </v-card-title>
-        <!-- TODO Bloque a repetir por proyecto. Poner título en cada bloque identificando el proyecto y cliente -->
-        <v-card-subtitle v-if="dateSelected">
-          <!-- Leyendas de tipos de estado de imputaciones -->
-          <v-row>
-            <v-col class="text-center">
-              {{  $t('lDifferentCalculatedHours') }}
-              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{  $t('lModificada') }}
-              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{  $t('lCompletada') }}
-              <span style="background-color:#2874A6; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lRejected') }}
-              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lValidated') }}
-              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-text-field
-            v-model="search"
-            v-if="dateSelected"
-            :loading="loading"
-            :loading-text="$t('lLoading')"
-            class="mr-6"
-            append-icon="mdi-magnify"
-            :label="$t('lFilterCiaCode')"
-            single-line
-            hide-details
-        ></v-text-field>
+      </v-card>
+    </v-form>
+
+    <v-card class="ma-5 card-consultas" tile elevation="4" v-for="(value, key) in this.empleadosImputaciones" :key="key">
+      <v-card-title>
+        {{key}}
+      </v-card-title>
+
+      <v-card-text>
         <v-data-table
             v-if="dateSelected"
             :headers=headersFinal
-            :items=listaFinal
-            :search="search"
-            sort-by=key
+            :items="value"
         >
-          <!--          <template v-slot:body="{ items }">
-                      <tr v-for="item in items" :key="item.idCiaEmpleado">
-                        <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
-                          <div v-if="header.value==='idCiaEmpleado'">
-                            {{ item.idCiaEmpleado }}
-                          </div>
-                          <div v-else-if="header.value==='nombreCompleto'">
-                            {{ item.nombreCompleto }}
-                          </div>
-                          <div v-else-if="header.value==='total'">
-                            {{ item.total }}
-                          </div>
-                          <div v-else-if="header.value==='manager'">
-                            {{ item.manager }}
-                          </div>
-                          <div v-else :class="item[header.value].color">
-                            {{ item[header.value].value }}
-                          </div>
-                        </td>
-                      </tr>
-                    </template> -->
+          <template v-slot:body="{ items }">
+            <tr v-for="(item) in items" :key="item.index">
+              <td  v-for="header in headersFinal" class="text-center" :key="header.index" >
+                <div v-if="header.value==='idProyecto'">
+                  {{ item.idProyecto }}
+                </div>
+                <div v-else-if="header.value==='empleados'">
+                  {{ item.empleados.nombre }} {{ item.empleados.primerApellido }} {{ item.empleados.segundoApellido }}
+                </div>
+                <div v-else-if="header.value==='unidadEjecucion'">
+                  {{ item.unidadEjecucion }}
+                </div>
+                <div v-else-if="header.value==='actividad'">
+                  {{ item.empleados.actividad }}
+                </div>
+                <div v-else-if="header.value==='total'">
+                  {{item.empleados.horasTotales}}
+                </div>
+                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.idEstadoImputacion-1]">
+                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)]}}
+                </div>
+                <div v-else>
+                  0
+                </div>
+              </td>
+            </tr>
+          </template>
         </v-data-table>
-        <!-- footer de la tabla-->
-        <template v-slot:[`footer.page-text`]="props">
-          {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-        </template>
-        <!-- TODO Fin del bloque a repetir por proyecto -->
-      </v-card>
-    </v-form>
+
+      </v-card-text>
+    </v-card>
   </div>
 </template>
 <script>
@@ -277,7 +249,7 @@ import {unidadesEjecucionService} from "../../services/mantenimiento/unidadEjecu
 import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 
 export default {
-  name: "ConsultaManager",
+  name: "ConsultaRT",
 
   components: {
     empleadoSelector,
@@ -290,6 +262,8 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
+
+      total: [],
 
       // Modales de tiempo
       modalInit: false,
@@ -314,6 +288,8 @@ export default {
       executionUnitSelectedIds: [],
       executionUnitList: [],
       executionUnitDisabled: false,
+
+      estadoImputaciones: ["blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
 
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
@@ -453,7 +429,7 @@ export default {
       if(this.$refs.form.validate()) {
         this.loading = true
         this.message = 'Realizando busqueda'
-        imputacionesActividadService.getActivityAllocationRequestQueryManager(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.executionUnitSelectedIds.toString())
+        imputacionesActividadService.getActivityAllocationRequestQueryRT(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.selectedProjectsIds.toString(), this.executionUnitSelectedIds.toString())
             .then((response) => {
               this.empleadosImputaciones = [];
               this.empleadosImputaciones = response.data
@@ -466,23 +442,27 @@ export default {
             })
       }
     },
+
   },
+
+
   computed: {
     pageTitle() {
       return this.$route.meta.title
     },
+
     headersFinal() {
       let header = []
       let p = {
         text: 'Cód. Proy.',
         value: 'idProyecto',
-        width: '150',
+        width: '50',
         align: 'left',
       }
       header.push(p)
       let q = {
         text: 'Empleado',
-        value: 'empleado',
+        value: 'empleados',
         width: '220',
         align: 'left'
       }
@@ -511,103 +491,65 @@ export default {
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
-      while(fin.getTime() > inicio.getTime()){
+      while(fin.getTime() >= inicio.getTime()){
+        let currentMonth = inicio.getMonth() + 1
+        if (currentMonth < 10) { currentMonth = '0' + currentMonth}
+        let currenDate = inicio.getDate()
+        if (currenDate < 10) { currenDate = '0' + currenDate}
         let o = {
-          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          width: '90',
+          text:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
+          value:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
+          width: '100',
           align: 'center',
         }
-        header.push(o)
         inicio.setDate(inicio.getDate() + 1);
+        header.push(o)
       }
 
       return header;
     },
+
     listaFinal(){
       let lista = []
       let fInicio = new Date(this.fechaInicio)
       let fFin = new Date(this.fechaFin)
-      /*       this.empleadosImputaciones.length
-
-            Object.values(this.empleadosImputaciones).forEach(function (emp){
-              if(emp.length !== 0){
-                emp.forEach(function (imp){
-                  let ob = {
-                    idProyecto: imp.idProyecto,
-                    empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
-                    unidadEjecucion: imp.unidadEjecucion,
-                    actividad: imp.empleados.actividad,
-                  };
-                  lista.push(ob)
-                })
-              }
-            })
-            return lista; */
       this.empleadosImputaciones.length
 
       Object.values(this.empleadosImputaciones).forEach(function (emp){
-        if(emp.length !== 0){
-          emp.forEach(function (imp){
+        if(emp.length !== 0) {
+          emp.forEach(function (imp) {
             let ob = {
               idProyecto: imp.idProyecto,
               empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
               unidadEjecucion: imp.unidadEjecucion,
               actividad: imp.empleados.actividad,
-
-
-
-
-
-
             };
 
-
-
-
             let fechaPuntero = new Date(fInicio)
-            while(fFin.getTime() > fechaPuntero.getTime()){
-              ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
+            while (fFin.getTime() > fechaPuntero.getTime()) {
+              ob[fechaPuntero.getFullYear() + '-' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
                 value: 0,
                 color: "Ninguno",
-              };
+              }
               fechaPuntero.setDate(fechaPuntero.getDate() + 1)
             }
-            let contadorTotal = 0;
 
-
-
-
-
-            emp.value.forEach(function (empleadosIaDTO) {
-
-              empleadosIaDTO.periodosVacaciones.forEach(function (per) {
-                let fechaPuntero2 = new Date(per.fechaInicio)
-                let finPer = new Date(per.fechaFin)
-                while(finPer.getTime() >= fechaPuntero2.getTime()){
-
-                  ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                    value: 1,
-                    color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
-                  };
-                  fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
-                }
-              })
-            })
-
-            Object.values(ob).forEach(function (elemento){
-              if(elemento.value === 1) contadorTotal = contadorTotal +1
-            })
-            // poner el total de 1s por persona
-            ob["total"] = contadorTotal
-
-
+          let contadorTotal = 0
+          imp.empleados.fechaImputacion.forEach(function (fecha) {
+            let fechaPuntero2 = new Date(fecha.substring(0,10))
+            if(fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
+              ob[fechaPuntero2.getFullYear() + '-' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
+                value: imp.empleados.horasImputadas[imp.empleados.fechaImputacion.indexOf(fecha)],
+                color: "Ninguno"
+              }
+          })
 
 
             lista.push(ob)
           })
         }
       })
+
       return lista;
     },
   },
@@ -616,3 +558,29 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.Pendiente {
+  background-color: #cfd8dc;
+}
+
+.Cancelada {
+  background-color: #C44437;
+}
+
+.Validada {
+  background-color: #7DCEA0;
+}
+
+.Rechazada {
+  background-color: #F5B7B1;
+}
+
+.Completada {
+  background-color: #2874A6;
+}
+.Desconocido {
+  background-color: #fff176;
+}
+
+</style>

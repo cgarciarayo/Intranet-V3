@@ -1004,6 +1004,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         List<IaImputacionesHoras> impHorasList;
         List<Float> horasImputadas;
         List<String> fechaImputacion;
+        Double horasTotales;
         EmpleadosIaDTO emp;
         for(IaImputacionesProyectos imp : imputacionesProyectos){
 
@@ -1013,10 +1014,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             horasImputadas = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdImputacionProyecto());
             fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdImputacionProyecto());
 
+            horasTotales = horasImputadas.stream()
+                    .mapToDouble(a -> a)
+                    .sum();
+
             emp = new EmpleadosIaDTO(imp.getPeriodoImputacion().getEmpleado().getIdCiaEmpleado(), imp.getPeriodoImputacion().getEmpleado().getNombre(),
                     imp.getPeriodoImputacion().getEmpleado().getPrimerApellido(), imp.getPeriodoImputacion().getEmpleado().getSegundoApellido(),
                     imp.getPeriodoImputacion().getEmpleado().getPuesto().getNombre(), imp.getPeriodoImputacion().getEmpleado().getOficina().getNombre(),
-                    horasImputadas, imp.getTipoActividad().getNombre(), fechaImputacion);
+                    horasImputadas, imp.getTipoActividad().getNombre(), fechaImputacion, horasTotales);
 
 
             String nombreUE;
