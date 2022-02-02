@@ -586,6 +586,7 @@ export default {
       imputacionesActividadService.saveIA(fechaInicio, fechaFin, this.user[0].idCiaEmpleado, idEstado,
           this.request).then(result => {
         gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+        this.rowsBeginning = [...this.rows]
       }).catch(error => {
         gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
         console.log(error)
