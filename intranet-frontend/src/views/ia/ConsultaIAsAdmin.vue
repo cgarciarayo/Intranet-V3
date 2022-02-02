@@ -354,6 +354,7 @@ export default {
       progressColor: 'blue',
     }
   },
+
   methods: {
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
@@ -454,29 +455,29 @@ export default {
       let p = {
         text: 'Cód. Proy.',
         value: 'idProyecto',
-        width: '50',
-        align: 'left',
+        width: '70',
+        align: 'center',
       }
       header.push(p)
       let q = {
         text: 'Empleado',
         value: 'empleados',
         width: '220',
-        align: 'left'
+        align: 'center'
       }
       header.push(q)
       let r = {
         text: 'Unidad de Ejecución',
         value: 'unidadEjecucion',
         width: '220',
-        align: 'left',
+        align: 'center',
       }
       header.push(r)
       let a = {
         text: 'Actividad',
         value: 'actividad',
         width: '220',
-        align: 'left',
+        align: 'center',
       }
       header.push(a)
       let s = {
@@ -489,10 +490,9 @@ export default {
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
       while(fin.getTime() >= inicio.getTime()){
-        let currentMonth = inicio.getMonth() + 1
-        if (currentMonth < 10) { currentMonth = '0' + currentMonth}
-        let currenDate = inicio.getDate()
-        if (currenDate < 10) { currenDate = '0' + currenDate}
+
+        let currentMonth = inicio.getMonth()<9 ? '0' + (inicio.getMonth() + 1) : (inicio.getMonth() + 1)
+        let currenDate = inicio.getDate()<10 ? '0' + inicio.getDate() : inicio.getDate()
         let o = {
           text:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
           value:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
