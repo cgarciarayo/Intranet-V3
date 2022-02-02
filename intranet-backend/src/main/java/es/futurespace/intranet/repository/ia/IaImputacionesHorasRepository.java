@@ -21,7 +21,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     List<IaImputacionesHoras> getIasEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**Consultar las imputaciones de un empleado dentro de un rango de fechas**/
-    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.idCiaUsuarioAlta = :idCiaEmpleado " +
+    @Query(value = "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
             "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")
     List<IaImputacionesHoras> getIAsEmployeeDate(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                  @Param("fechaInicio") Date fechaInicio,
