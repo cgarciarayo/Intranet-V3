@@ -229,12 +229,12 @@
                 <div v-else-if="header.value==='total'">
                   {{ item.total }}
                 </div>
-                <div v-else :class="item[header.value].color">
-                  {{ item[header.value].value }}
+                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
+                  {{ item[header.value] !== undefined ? item[header.value].value  : 0}}
                 </div>
               </td>
             </tr>
-            <tr class="text-center header">
+            <tr class="text-center ">
               <td colspan="4">
                 <h3>Total Horas calculadas</h3>
               </td>
@@ -346,6 +346,7 @@ export default {
     
   },
   methods: {
+
     
     getUnidadesEjecucion(){
       unidadesEjecucionService.getAllUnits()
@@ -447,8 +448,9 @@ getHoursJorney(){
         suma['total'] = suma['total'] + lista.total
        
         header.forEach(function (head){
-          
+          if(lista[head.value] !== undefined){
           suma[head.value] = suma[head.value] + lista[head.value].value
+          }
         })
       })
       //console.log(suma)
@@ -528,9 +530,10 @@ getHoursJorney(){
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
       
+      
       while(fin.getTime() >= inicio.getTime()){
         let o = {
-          text: (inicio.toLocaleString()).substr(0,9),
+          text: inicio.length >= 22 ? ('0'+inicio.toLocaleString()).substr(0,9) : (inicio.toLocaleString()).substr(0,10),
           value: (inicio.toISOString()).substr(0,10),
           width: '90',
           align: 'center',
@@ -546,6 +549,7 @@ getHoursJorney(){
       let lista = []
       let fInicio = new Date(this.fechaInicio)
       let fFin = new Date(this.fechaFin)
+      
       this.empleadoImputaciones.forEach(function (impu){
         if(impu.length !== 0){
           let ob = {
@@ -557,14 +561,10 @@ getHoursJorney(){
 
           let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() >= fechaPuntero.getTime()){
-            ob[(fechaPuntero.toISOString()).substr(0,10)] = {
-              value: 0,
-              color: "Ninguno",
-            };
+            ob[(fechaPuntero.toISOString()).substr(0,10)] 
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;
-          
 
               let per = impu.imputacionProyecto.periodoImputacion
               let fechaPuntero2 = new Date(per.fechaInicio)
@@ -579,19 +579,32 @@ getHoursJorney(){
               }
            
           
-
+          //recorremos la imputaciones para sumar las horas del periodo
           Object.values(ob).forEach(function (elemento){
-            //console.log(elemento.value)
+            
             if( elemento.value >= 0) contadorTotal = contadorTotal + elemento.value
           })
-          // poner el total de 1s por persona
+          // lo agregamos al total
           ob["total"] = contadorTotal
+  
+          let codigo = ob["Codigo"]
+         // buscamos en la lista si ya hay imputaciones a ese proyecto 
+         if((lista.findIndex((proyecto) => proyecto.Codigo == codigo) != -1)){
+          lista.map(function(proyecto){
+            if(proyecto.Codigo == codigo){
+              Object.assign(proyecto,ob)// los fusinamos
+              proyecto.total = proyecto.total + contadorTotal// sumamos el total de todos los periodos
+              //console.log(ob)
+            }
+          })
+         }else{ // si no existe lo agregamos
+            lista.push(ob)
+         }
           
-          lista.push(ob)
         }
       })
-     
-      console.log(lista)
+      
+      //console.table(lista)
       return lista;
     },
 
