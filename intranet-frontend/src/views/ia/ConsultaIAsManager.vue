@@ -413,7 +413,7 @@ export default {
       dialogLoadSpinner: false,
       message: null,
       progressColor: "blue",
-    };
+    }
   },
   methods: {
     /**
@@ -422,12 +422,12 @@ export default {
      * @param empleados los empleados seleccionados
      */
     saveEmpleadoSelector(empleados) {
-      this.selectedIds = [];
-      this.selectedEmpleados = empleados;
+      this.selectedIds = []
+      this.selectedEmpleados = empleados
       for (let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado);
+        this.selectedIds.push(emp.idCiaEmpleado)
       }
-      this.dialogEmpleadoSelector = false;
+      this.dialogEmpleadoSelector = false
     },
     /**
      * Mét0do que es llamado cuando el selector de proyectos devuelve una lista.
@@ -435,12 +435,12 @@ export default {
      * @param proyectos los proyectos seleccionados
      */
     saveProyectoSelector(proyectos) {
-      this.selectedProjectsIds = [];
-      this.selectedProjects = proyectos;
+      this.selectedProjectsIds = []
+      this.selectedProjects = proyectos
       for (let pro of proyectos) {
-        this.selectedProjectsIds.push(pro.idProyecto);
+        this.selectedProjectsIds.push(pro.idProyecto)
       }
-      this.dialogProyectoSelector = false;
+      this.dialogProyectoSelector = false
     },
     /**
      * Mét0do que devuelve todas las unidades de ejecución.
@@ -449,7 +449,7 @@ export default {
       unidadesEjecucionService
         .getAllUnits()
         .then((response) => {
-          this.executionUnitList = response.data;
+          this.executionUnitList = response.data
         })
         .catch((error) => {
           gestionarErrores(
@@ -457,8 +457,8 @@ export default {
             "error",
             this.$t("lErrorAlert"),
             this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
-          );
-        });
+          )
+        })
     },
     /**
      * Mét0do que es llamado cuando el selector de unidades de ejecución devuelve una lista.
@@ -466,17 +466,17 @@ export default {
      * @param unidadesEjecucion las unidades de ejecución seleccionadas
      */
     saveUnidadEjecucionSelector(unidadesEjecucion) {
-      this.executionUnitSelectedIds = [];
-      this.executionUnitSelected = unidadesEjecucion;
+      this.executionUnitSelectedIds = []
+      this.executionUnitSelected = unidadesEjecucion
       for (let ue of unidadesEjecucion) {
-        this.executionUnitSelectedIds.push(ue.idUnidadEjecucion);
+        this.executionUnitSelectedIds.push(ue.idUnidadEjecucion)
       }
-      this.dialogUnidadEjecucionSelector = false;
+      this.dialogUnidadEjecucionSelector = false
     },
     searchIAs() {
       if (this.$refs.form.validate()) {
-        this.loading = true;
-        this.message = "Realizando busqueda";
+        this.loading = true
+        this.message = "Realizando busqueda"
         imputacionesActividadService
           .getActivityAllocationRequestQueryManager(
             this.selectedIds.toString(),
@@ -486,92 +486,91 @@ export default {
             this.executionUnitSelectedIds.toString()
           )
           .then((response) => {
-            this.empleadosImputaciones = response.data;
+            this.empleadosImputaciones = response.data
             if (this.empleadosImputaciones.length === 0) {
               gestionarAvisos(
                 "warning",
                 this.$t("tInfoAlert"),
                 this.$t("lNoIAs")
-              );
+              )
             } else {
-              this.dateSelected = true;
+              this.dateSelected = true
             }
-            this.loading = false;
-          });
+            this.loading = false
+          })
       }
     },
   },
   computed: {
     pageTitle() {
-      return this.$route.meta.title;
+      return this.$route.meta.title
     },
     headersFinal() {
-      let header = [];
+      let header = []
       let p = {
         text: "Cód. Proy.",
         value: "idProyecto",
         width: "150",
         align: "left",
-      };
-      header.push(p);
+      }
+      header.push(p)
       let q = {
         text: "Empleado",
         value: "empleados",
         width: "220",
         align: "left",
-      };
-      header.push(q);
+      }
+      header.push(q)
       let r = {
         text: "Unidad de Ejecución",
         value: "unidadEjecucion",
         width: "220",
         align: "left",
-      };
-      header.push(r);
+      }
+      header.push(r)
       let a = {
         text: "Actividad",
         value: "actividad",
         width: "220",
         align: "left",
-      };
-      header.push(a);
+      }
+      header.push(a)
       let s = {
         text: "Total",
         value: "total",
         width: "60",
         align: "center",
-      };
-      header.push(s);
+      }
+      header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
-      let inicio = new Date(this.fechaInicio);
-      let fin = new Date(this.fechaFin);
+      let inicio = new Date(this.fechaInicio)
+      let fin = new Date(this.fechaFin)
       while (fin.getTime() >= inicio.getTime()) {
-        let currentMonth = inicio.getMonth() + 1;
+        let currentMonth = inicio.getMonth() + 1
         if (currentMonth < 10) {
-          currentMonth = "0" + currentMonth;
+          currentMonth = "0" + currentMonth
         }
-        let currenDate = inicio.getDate();
+        let currenDate = inicio.getDate()
         if (currenDate < 10) {
-          currenDate = "0" + currenDate;
+          currenDate = "0" + currenDate
         }
         let o = {
           text: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           value: currenDate + "/" + currentMonth + "/" + inicio.getFullYear(),
           width: "100",
           align: "center",
-        };
-        inicio.setDate(inicio.getDate() + 1);
-        header.push(o);
+        }
+        inicio.setDate(inicio.getDate() + 1)
+        header.push(o)
       }
 
-      return header;
+      return header
     },
 
     listaFinal() {
-      let lista = [];
-      let fInicio = new Date(this.fechaInicio);
-      let fFin = new Date(this.fechaFin);
-      this.empleadosImputaciones.length;
+      let lista = []
+      let fInicio = new Date(this.fechaInicio)
+      let fFin = new Date(this.fechaFin)
 
       Object.values(this.empleadosImputaciones).forEach(function(emp) {
         if (emp.length !== 0) {
@@ -588,9 +587,9 @@ export default {
                 imp.empleados.segundoApellido,
               unidadEjecucion: imp.unidadEjecucion,
               actividad: imp.empleados.actividad,
-            };
+            }
 
-            let fechaPuntero = new Date(fInicio);
+            let fechaPuntero = new Date(fInicio)
             while (fFin.getTime() > fechaPuntero.getTime()) {
               ob[
                 fechaPuntero.getFullYear() +
@@ -601,12 +600,12 @@ export default {
               ] = {
                 value: 0,
                 color: "Ninguno",
-              };
-              fechaPuntero.setDate(fechaPuntero.getDate() + 1);
+              }
+              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
             }
 
             imp.empleados.fechaImputacion.forEach(function(fecha) {
-              let fechaPuntero2 = new Date(fecha.substring(0, 10));
+              let fechaPuntero2 = new Date(fecha.substring(0, 10))
               if (fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
                 ob[
                   fechaPuntero2.getFullYear() +
@@ -620,19 +619,19 @@ export default {
                       imp.empleados.fechaImputacion.indexOf(fecha)
                     ],
                   color: "Ninguno",
-                };
-            });
+                }
+            })
 
-            lista.push(ob);
-          });
+            lista.push(ob)
+          })
         }
-      });
+      })
 
-      return lista;
+      return lista
     },
   },
   created() {
-    this.getUnidadesEjecucion();
+    this.getUnidadesEjecucion()
   },
-};
+}
 </script>
