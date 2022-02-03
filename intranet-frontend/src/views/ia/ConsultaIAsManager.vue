@@ -272,12 +272,13 @@
           v-if="dateSelected"
           :headers="headersFinal"
           :items="value"
+          class="fluid-table"
         >
           <template v-slot:body="{ items }">
             <tr v-for="item in items" :key="item.index">
               <td
                 v-for="header in headersFinal"
-                class="text-center"
+                class="text-center headcol"
                 :key="header.index"
               >
                 <div v-if="header.value === 'idProyecto'">
@@ -635,3 +636,55 @@ export default {
   },
 }
 </script>
+<style>
+  .fluid-table table thead tr th:nth-of-type(1) {
+    background-color: white;
+    position: sticky;
+    left: 0;
+  }
+  .fluid-table table thead tr th:nth-of-type(2) {
+    background-color: white;
+    position: sticky;
+    left: 150px;
+  }
+  .fluid-table table thead tr th:nth-of-type(3) {
+    background-color: white;
+    position: sticky;
+    left: 370px;
+  }
+  .fluid-table table thead tr th:nth-of-type(4) {
+    background-color: white;
+    position: sticky;
+    left: 590px;
+  }
+  .fluid-table table thead tr th:nth-of-type(5) {
+    background-color: white;
+    position: sticky;
+    left: 810px;
+  }
+  td.headcol:nth-of-type(1) {
+    background-color: white;
+    position: sticky;
+    left: 0;
+  }
+  td.headcol:nth-of-type(2) {
+    background-color: white;
+    position: sticky;
+    left: 150px;
+  }
+  td.headcol:nth-of-type(3) {
+    background-color: white;
+    position: sticky;
+    left: 370px;
+  }
+  td.headcol:nth-of-type(4) {
+    background-color: white;
+    position: sticky;
+    left: 590px;
+  }
+  td.headcol:nth-of-type(5) {
+    background-color: white;
+    position: sticky;
+    left: 810px;
+  }
+</style>
