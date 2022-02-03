@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.RespuestaValidacionSolicitudesDTO;
+import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesConflictoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
@@ -27,6 +28,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.servlet.http.HttpServletResponse;
+import javax.validation.constraints.NotNull;
 import java.net.URI;
 import java.sql.Date;
 import java.util.ArrayList;
@@ -388,65 +390,46 @@ public class VacacionesController {
         }
     }
 
-//    /**
-//     * PUT  /api/vacaciones/cambiarEstadoSolicitud/
-//     * Modifica el estado de una solicitud de vacaciones según lo que haya decidido el PL encargado
-//     * @param idSolicitudVacaciones identificador de la solicitud de vacaciones
-//     * @param idProyecto identificador del proyecto en el que se solicitan las vacaciones
-//     * @param aceptado variable que indica si el PL ha aceptado o no la solicitud
-//     * @return
-//     *  - ResponseEntity con status 201 (Created) ,
-//     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-//     * 	- ResponseEntity con status 500 (Internal Server Error)
-//     */
-//    @PutMapping(value = "/vacaciones/cambiarEstadoSolicitud/",
-//            produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity<VcSolicitudesVacaciones> changeStateVacationRequestByPL(@RequestParam Integer idSolicitudVacaciones,
-//                                                                                  @RequestParam Integer idProyecto,
-//                                                                                  @RequestParam boolean aceptado){
-//        HttpStatus httpStatus= HttpStatus.OK;
-//        String userLogin = SecurityUtils.getCurrentUserLogin();
-//        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-//        try{
-//            log.info("[{}] {} - Changing the state of the vacation request with id: {} in project: {}",
-//                    userLogin,
-//                    RequestMethod.PUT,
-//                    idSolicitudVacaciones,
-//                    idProyecto);
-//
-//            checkCurrentUser(userLogin);
-//
-//            VcPeriodosVacacionesProyecto changeStateVacationRequest = vacacionesService.changeStateVacationRequestByPL(
-//                    userUidCia,
-//                    idSolicitudVacaciones,
-//                    idProyecto,
-//                    aceptado);
-//
-//            return ResponseEntity.created(new URI(URI_BASE + changeStateVacationRequest.getIdPeriodoVacaciones()))
-//
-//                    .headers(HeaderUtil.createEntityCreationAlert(
-//                            ENTITY_NAME_SOLICITUDES,
-//                            String.valueOf(changeStateVacationRequest.getIdPeriodoVacaciones())))
-//                    .body(null);
-//
-//        }
-//        catch (IntranetException e){
-//            httpStatus = HttpStatus.BAD_REQUEST;
-//            return ResponseEntity.badRequest()
-//                    .headers(HeaderUtil.createFailureAlert(
-//                            e.getEntityName(),
-//                            e.getErrorKey(),
-//                            e.getDefaultMessage()))
-//                    .body(null);
-//        }
-//        catch (Exception e){
-//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-//            return new ResponseEntity<>(httpStatus);
-//        }
-//        finally{
-//            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-//        }
-//    }
+    /**
+     * GET  /vacaciones/findOverlaps
+     * Devuelve los solapes detectados entre la solicitud a validar y las demas
+     * @return
+     *  - ResponseEntity con status 200 (OK) y la lista de solapes encontrados
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/vacaciones/findOverlaps",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesConflictoDTO>> getOverlaps(
+            @NotNull @Param("idSolicitud")Integer idSolicitud){
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try{
+            log.info("[{}] {} - Get overlaps", userLogin, RequestMethod.GET);
+            checkCurrentUser(userLogin);
+            List<ValidacionesVacacionesConflictoDTO> result = vacacionesService.findConflictos(idSolicitud);
+
+            return ResponseEntity.ok()
+                    .body(result);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
     /**
      * GET  /vacaciones/validacionVacacionesPLManager
      * Devuelve las vacaciones a validar por el PL y el Manager

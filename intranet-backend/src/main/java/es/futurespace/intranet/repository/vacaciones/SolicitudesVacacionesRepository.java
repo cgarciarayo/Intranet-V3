@@ -122,4 +122,21 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
                                 @Param("descripcion") String descripcion);
 
+
+    /**
+     * Método para encontrar las solicitudes con proyectos coincidentes con solicitud dada. Se buscan en función de
+     * los proyectos en los que está asignado el empleado y se descartan las solicitudes ya disfrutadas, rechazadas o
+     * canceladas
+     * @param idSolicitudVacaciones el id de la solicitud que se quiere comparar con el resto de solicitudes
+     * @return las solicitudes no disfrutadas que tienen los mismos proyectos que la solicitud dada
+     */
+    @Query("SELECT DISTINCT vsv FROM VcSolicitudesVacaciones as vsv WHERE " +
+            "(vsv.idSolicitudVacaciones <> :idSolicitudVacaciones) AND vsv.idSolicitudVacaciones IN (" +
+            "SELECT DISTINCT vsp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto as vsp WHERE vsp.idProyecto " +
+            "IN (SELECT DISTINCT vsp2.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp2 WHERE " +
+            "vsp2.idSolicitudVacaciones = :idSolicitudVacaciones)) " +
+            "AND vsv.idEstadoVacaciones NOT IN (13,14,15,17,18,19)")
+    List<VcSolicitudesVacaciones> findSolicitudesWithSameProjects(
+            @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
 }

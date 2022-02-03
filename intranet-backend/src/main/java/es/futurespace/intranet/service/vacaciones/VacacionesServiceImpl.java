@@ -987,46 +987,55 @@ public class VacacionesServiceImpl implements VacacionesService {
         return validacionesAgrupadasPorEmpleado;
     }
 
-    private List<ValidacionesVacacionesConflictoDTO> findConflictos(VcSolicitudesVacaciones solicitud, List<VcPeriodosVacaciones> periodosVacacionesList, List<PrProyectos> proyectosList) {
-        List<ValidacionesVacacionesConflictoDTO> result = new ArrayList<>();
-        for(VcPeriodosVacaciones periodo : periodosVacacionesList){
-            for(PrProyectos proyecto : proyectosList){
-                List<VcSolicitudesVacaciones> solicitudesVacacionesConflicto = solicitudesVacacionesRepository.findSolape(proyecto.getIdProyecto(), periodo.getFechaInicio(),periodo.getFechaFin());
-                if(solicitudesVacacionesConflicto.isEmpty()){
-                    ValidacionesVacacionesConflictoDTO conflictoDTOAux = result.stream().filter(
-                            pc -> pc.getProyecto().equals(proyecto)).findAny().orElse(null);
-                    if(conflictoDTOAux == null){
-                        conflictoDTOAux = new ValidacionesVacacionesConflictoDTO();
-                        conflictoDTOAux.setProyecto(proyecto);
-                        conflictoDTOAux.setConflicto(0);
-                        result.add(conflictoDTOAux);
-                    }
-                } else {
-                    ValidacionesVacacionesConflictoDTO conflictoDTOAux = result.stream().filter(
-                            pc -> pc.getProyecto().equals(proyecto)).findAny().orElse(null);
-                    result.remove(conflictoDTOAux);
+    /**
+     * Método para revisar las solicitudes de vacaciones que pueden tener conflicto con la solicitud indicada
+     * @param idSolicitud la solicitud que se quiere revisar
+     * @return una lista de los conflictos detectados con otras solicitudes
+     */
+    @Override
+    public List<ValidacionesVacacionesConflictoDTO> findConflictos(@NotNull Integer idSolicitud) {
+        String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - Beginning of the vacation overlap detection process for the request {}",
+                userLoggedIn,idSolicitud);
+        List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = new ArrayList<>();
+        List<VcPeriodosVacaciones> periodosUsuario = periodosVacacionesRepository.findByIdSolicitudVacaciones(idSolicitud);
+        List<VcSolicitudesVacaciones> solicitudesARevisar = solicitudesVacacionesRepository.
+                findSolicitudesWithSameProjects(idSolicitud);
 
-                    List<Pair<EmEmpleados, VcPeriodosVacaciones>> empleadoPeriodoList = new ArrayList<>();
-                    List<VcPeriodosVacaciones> periodosConflicto = new ArrayList<>();
-                    for(VcSolicitudesVacaciones solicitudConflicto : solicitudesVacacionesConflicto){
-                        periodosConflicto.addAll(periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitudConflicto.getIdSolicitudVacaciones()));
-                    }
+        if (solicitudesARevisar.isEmpty()){
+            log.info("[{}] - There is not holidays request than can has overlap with request {}",
+                    userLoggedIn,idSolicitud);
+            return new ArrayList<>();
+        }
 
-                    for(VcPeriodosVacaciones pConlficto : periodosConflicto){
-                        if(!pConlficto.getIdPeriodoVacaciones().equals(periodo.getIdPeriodoVacaciones())){
-                            empleadoPeriodoList.add(new Pair<>(empleadosRepository.findByIdCiaEmpleado(pConlficto.getIdCiaEmpleado()),pConlficto));
-                        }
-                    }
+        for (VcSolicitudesVacaciones solicitudARevisar : solicitudesARevisar){
+            log.info("[{}] - Start review between request {} and request {}",
+                    userLoggedIn,idSolicitud, solicitudARevisar.getIdSolicitudVacaciones());
 
-                    conflictoDTOAux = new ValidacionesVacacionesConflictoDTO();
-                    conflictoDTOAux.setProyecto(proyecto);
-                    conflictoDTOAux.setConflicto(1);
-                    conflictoDTOAux.setEmpleadoPeriodoList(empleadoPeriodoList);
-                    result.add(conflictoDTOAux);
+            for (VcPeriodosVacaciones periodoUsuario : periodosUsuario){
+                //Se comprueban si los periodos de la solicitud del usuario coincide con alguno de los demás
+                List<VcPeriodosVacaciones> periodosCoincidentes = periodosVacacionesRepository.
+                        findPeriodosByDateRangeAndIdSolicitud(solicitudARevisar.getIdSolicitudVacaciones(),
+                                periodoUsuario.getFechaInicio(),periodoUsuario.getFechaFin());
+                if (!periodosCoincidentes.isEmpty()){
+                    log.info("[{}] - Overlap detected between request {} and request {}",
+                            userLoggedIn,idSolicitud, solicitudARevisar.getIdSolicitudVacaciones());
+                    //Se construye el DTO con la información del solape
+                    ValidacionesVacacionesConflictoDTO vacacionesConflictoDTO = new ValidacionesVacacionesConflictoDTO();
+                    vacacionesConflictoDTO.setEmpleado(solicitudARevisar.getEmpleado());
+                    vacacionesConflictoDTO.setIdSolicitudVacaciones(solicitudARevisar.getIdSolicitudVacaciones());
+                    vacacionesConflictoDTO.setIdProyectos(solicitudesVacacionesProyectoRepository.
+                            findIdProyectosComunEntre2Solicitudes(idSolicitud,solicitudARevisar.getIdSolicitudVacaciones()));
+                    vacacionesConflictoDTO.setPeriodosVacaciones(periodosVacacionesRepository.
+                            findByIdSolicitudVacaciones(solicitudARevisar.getIdSolicitudVacaciones()));
+                    validacionesVacacionesConflictoDTOList.add(vacacionesConflictoDTO);
+                    break;
                 }
             }
         }
-        return result;
+        log.info("[{}] - Review finished, sending overlaps detected for request {}", userLoggedIn,idSolicitud);
+
+        return validacionesVacacionesConflictoDTOList;
     }
 
     /**
@@ -1331,6 +1340,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws IntranetException Si no se pudo realizar la operación
      */
     @Override
+    @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class, isolation = Isolation.SERIALIZABLE)
     public ValidacionesVacacionesDTO updateValidationDTOByRRHH (ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();

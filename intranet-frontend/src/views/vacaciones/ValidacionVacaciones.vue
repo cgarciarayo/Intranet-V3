@@ -99,61 +99,54 @@
           <v-row>
             <v-data-table
                 :headers="headersSolape"
-                :items="conflictoList"
+                :items="solapesList"
                 :footer-props="footerProps"
+                :no-data-text="$t('tNoOverlapsFound')"
                 show-expand
-                item-key="proyecto.idProyecto"
+                item-key="idSolicitudVacaciones"
                 @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
             >
-              <template v-slot:[`item.proyecto`]="{item}">
-                {{item.proyecto.idProyecto}} - {{item.proyecto.nombre}}
+              <template v-slot:[`item.empleado`]="{item}">
+                {{item.empleado.nombre}} {{item.empleado.primerApellido}}
               </template>
-              <template v-slot:[`item.conflicto`]="{item}">
-                {{getSolape(item.conflicto)}}
-              </template>
-              <template v-slot:expanded-item="{item}">
-                <td :colspan="headersSolape.length">
-                  <div class="row" v-for="(empleadoPeriodo, index ) in item.empleadoPeriodoList" :key="index">
-                    <div class="col m4">
-                      <h3>{{ $t('lName') }}</h3>
-                      <div>{{empleadoPeriodo.key.nombre+' '+empleadoPeriodo.key.primerApellido+' '+empleadoPeriodo.key.segundoApellido}}</div>
-                    </div>
-                    <div class="col m4">
+              <template v-slot:expanded-item="{ item }">
+                  <td colspan="2">
+
                       <h3>{{ $t('lVacationPeriods') }}</h3>
-                      <div>
-                        {{new Date(empleadoPeriodo.value.fechaInicio).toLocaleDateString()}} -  {{new Date(empleadoPeriodo.value.fechaFin).toLocaleDateString()}}
+                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                        {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
                       </div>
-                    </div>
-                    <div class="col m2">
-                      <h3>{{ $t('lSee') }}</h3>
-                      <div>
-                        <template>
-                          <v-container
-                              class="px-0"
-                              fluid
-                          >
-                            <v-checkbox
-                                v-model="empleadoPeriodo.showSolape"
-                                @click="setSolape(empleadoPeriodo)"
-                            ></v-checkbox>
-                          </v-container>
-                        </template>
-                      </div>
-                    </div>
-                  </div>
-                </td>
+                  </td>
+                  <td>
+                    <div class="col m1"></div>
+                  </td>
+                  <td>
+                    <v-row>
+                    <v-spacer></v-spacer>
+                    <v-checkbox
+                        v-model="item.showSolape"
+                        @change="setSolape(item)"
+                    ></v-checkbox>
+                    <v-spacer></v-spacer>
+                    </v-row>
+                  </td>
+
               </template>
             </v-data-table>
           </v-row>
           <v-card-subtitle class="ma-4">
             <v-row>
               <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayValidateEnjoy') }}
+                {{  $t('lDayRequest') }}
                 <span style="background-color:#F0F081; padding-left:19px; margin-left:5px"></span>
               </v-col>
               <v-col class="text-center pa-3" align-self="end">
-                {{  $t('lDayRequest') }}
-                <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+                {{  $t('lDayRequestPartner') }}
+                <span style="border-color: #F0F081; border-style: solid; padding-left:19px; margin-left:5px"></span>
+              </v-col>
+              <v-col class="text-center pa-3" align-self="end">
+                {{  $t('lDayOverlap') }}
+                <span style="background-color:#85DC6F; padding-left:19px; margin-left:5px"></span>
               </v-col>
               <v-col class="text-center pr-0" align-self="end">
                 {{ $t('lDayFuture') }}
@@ -194,7 +187,9 @@
                     label="Seleccionar empleado"
                     persistent-hint
                     return-object
-                    @change="this.showDaysEmployee"
+                    :clearable=true
+                    @click:clear="clearDaysEmpleado"
+                    @change="showDaysEmployee"
                 >
                 </v-select>
               </div>
@@ -204,7 +199,7 @@
             <v-btn
                 class="ma-5"
                 color="secondary"
-                @click="cancelReview"
+                @click="recargarVistaSolicitudes"
             >
               {{ $t('bCancel') }}
             </v-btn>
@@ -237,18 +232,15 @@ import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import {
   gestionarAvisos,
   gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
   mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
 } from "@/mixins/gestionAvisos";
 import Calendar from "v-year-calendar";
 import LoadSpinner from "@/components/LoadSpinner";
-import Vue from "vue";
 
 /* Constantes de calendario */
 const DIA_CADUCIDAD = "Caducidad"
 const DIA_FUTURE = "Dia Future"
 const DIA_FESTIVO = "Dia Festivo"
-const DIA_SELECCIONADO = "Seleccionado"
 
 /* Constantes comunes */
 const PRESENT = "Presente"
@@ -259,8 +251,17 @@ const ESTADO_VALIDADA = "Validada"
 const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
-const ESTADO_VALIDADA_EXTERNA = "ValidadaExterna"
+const DIA_SOLICITADO = "Solicitado"
+const DIA_SOLAPE = "Solape"
 const ESTADO_SOLICITUD_COMP = "EmpleadoEquipo"
+
+//Es muy importante que los colores en formato rgb(x, y, z) mantengan el mismo formato y los mismos espacios entre
+// números para poder comparar el contenido de las variables
+const COLOR_DIA_SOLICITADO = 'rgb(240, 240, 129)'
+const COLOR_SOLICITUD_COMPANERO = 'solid rgb(240, 240, 129)'
+const COLOR_DIA_COINCIDENTE = '#85DC6F'
+const COLOR_DIA_FESTIVO = '#D98880'
+const COLOR_DIA_FUTURE = '#5DADE2'
 
 export default {
   components: {
@@ -283,88 +284,15 @@ export default {
       calendarKey: 0,
       dataSourceCalendar: [],
       calendarItemsList: [],
-      conflictoList: [],
+      solapesList: [],
       showSolape: false,
       solicitudesTW: [],
       solicitudesTWSeleccionado: null,
       empleadoSeleccionado: 0,
       empleadoComparadoAnterior: 0,
 
-      estadosVacaciones:{
-        pendientePL:{
-          id: 10,
-          descripcion: "Pendiente Validacion Pl",
-          estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
-        },
-        pendienteManager:{
-          id: 11,
-          descripcion: "Pendiente Validacion Manager",
-          estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
-        },
-        pendienteRRHH:{
-          id: 12,
-          descripcion: "Pendiente Validacion RRHH",
-          estado: ESTADO_PENDIENTE,
-          color: '#F4D03F'
-        },
-        rechazadaPL:{
-          id: 13,
-          descripcion: "Rechazada por Pl",
-          estado: ESTADO_RECHAZADA,
-          color: 'red'
-        },
-        rechazadaManager:{
-          id: 14,
-          descripcion: "Rechazada por Manager",
-          estado: ESTADO_RECHAZADA,
-          color: 'red'
-        },
-        rechazadaRRHH:{
-          id: 15,
-          descripcion: "Rechazada por RRHH",
-          estado: ESTADO_RECHAZADA,
-          color: 'red'
-        },
-        validada:{
-          id: 16,
-          descripcion: "Validada",
-          estado: ESTADO_VALIDADA,
-          color: '#2ECC71'
-        },
-        cancelada:{
-          id: 17,
-          descripcion: "Cancelada por el usuario",
-          estado: ESTADO_CANCELADA,
-          color: '#E3DAF7'
-        },
-        disfrutada:{
-          id: 18,
-          descripcion: "Disfrutada",
-          estado: ESTADO_DISFRUTADA,
-          color: '#2ECC71'
-        },
-        disfrutadaPendiente:{
-          id: 19,
-          descripcion: "Disfrutada pendiente de validacion",
-          estado: ESTADO_DISFRUTADA_PENDIENTE,
-          color: '#A5CE53'
-        },
-        validadaExterna:{
-          id: 20,
-          descripcion: "Validada de otro empleado",
-          estado: ESTADO_VALIDADA_EXTERNA,
-          color: '#FB79FF'
-        },
-        solicitudComp:{
-          id: 21,
-          descripcion: "Solicitud de otro compañero",
-          estado: ESTADO_SOLICITUD_COMP,
-          color: '#85DC6F'
-        },
-      },
       footerProps: {
+        'page-text': "{0}-{1} " + this.$t('lFooterOf') + " {2}",
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
@@ -377,9 +305,10 @@ export default {
       ],
 
       headersSolape: [
-        { text: 'Proyecto', value: 'proyecto', align: 'left'},
-        { text: 'Solape', value: 'conflicto', align: 'center'},
-        { text: 'Ver conflictos', value: 'data-table-expand', align: 'center', sortable: false, filterable: false },
+        { text: 'Solicitud', value: 'idSolicitudVacaciones',align: 'left'},
+        { text: 'Empleado', value:'empleado', align: 'left'},
+        { text: 'Proyectos', value: 'idProyectos', align: 'left'},
+        { text: 'Periodos solicitud', value: 'data-table-expand',align: 'center', sortable: false, filterable: false },
       ],
 
       loading: false,
@@ -402,7 +331,7 @@ export default {
     },
 
     /**
-     * Método que se ejecuta al pulsar el botón de revisar solicitud
+     * Función que se ejecuta al pulsar el botón de revisar solicitud
      * Carga las solicitudes correspondientes al proyecto que está seleccionado
      */
     reviewValidate(item){
@@ -410,12 +339,13 @@ export default {
       this.getSolicitudesTeamWork()
       this.showSolape = false
       this.currentIdSolicitud = item.solicitudesVacaciones.idSolicitudVacaciones
+      this.getSolape(this.currentIdSolicitud)
 
       for(let periodo of item.periodosVacaciones) {
         let dataSourceItem = {
           startDate: new Date(periodo.fechaInicio),
           endDate: new Date(periodo.fechaFin),
-          name: ESTADO_PENDIENTE
+          name: DIA_SOLICITADO
         }
         this.dataSourceCalendar.push(dataSourceItem)
       }
@@ -451,9 +381,12 @@ export default {
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
     showDaysEmployee(solicitud){
-      this.empleadoSeleccionado = solicitud.empleado
+      if(solicitud!==undefined){
+        this.empleadoSeleccionado = solicitud.empleado.idCiaEmpleado
+      }
+
       if(this.empleadoSeleccionado !== 0){
-        let solicitudEmpleado = this.solicitudesTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado.idCiaEmpleado);
+        let solicitudEmpleado = this.solicitudesTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado);
         let empleadoAnterior = this.empleadoComparadoAnterior;
 
         this.dataSourceCalendar = this.dataSourceCalendar.filter(function(periodData) {
@@ -477,24 +410,39 @@ export default {
       this.calendarKey = this.calendarKey + 1
     },
 
-    setSolape(empleadoPeriodo){
-      let dataSourceItem = {
-        startDate: new Date(empleadoPeriodo.value.fechaInicio),
-        endDate: new Date(empleadoPeriodo.value.fechaFin),
-        name: ESTADO_VALIDADA_EXTERNA,
-        idPeriodoVacaciones: empleadoPeriodo.value.idPeriodoVacaciones
+    clearDaysEmpleado(){
+      this.empleadoSeleccionado=0
+      let empleadoAnterior = this.empleadoComparadoAnterior;
+
+      this.dataSourceCalendar = this.dataSourceCalendar.filter(function(periodData) {
+        return periodData.idCiaEmpleado !== empleadoAnterior;
+      });
+
+      this.empleadoComparadoAnterior = 0
+      this.calendarKey = this.calendarKey + 1
+    },
+    setSolape(item){
+
+      if(item.showSolape===false){
+        this.dataSourceCalendar = this.dataSourceCalendar.filter(function(periodData) {
+          return periodData.idSolicitudVacaciones !== item.idSolicitudVacaciones;
+        });
+      }else {
+        item.periodosVacaciones.forEach((periodo) => {
+          let dataSourceItem = {
+            startDate: new Date(periodo.fechaInicio),
+            endDate: new Date(periodo.fechaFin),
+            name: ESTADO_SOLICITUD_COMP,
+            idPeriodoVacaciones: periodo.idPeriodoVacaciones,
+            idSolicitudVacaciones: item.idSolicitudVacaciones,
+          }
+          this.dataSourceCalendar.splice(this.dataSourceCalendar.length,0,dataSourceItem)
+        })
       }
-      let found = this.dataSourceCalendar.find(element => element.idPeriodoVacaciones === dataSourceItem.idPeriodoVacaciones);
-      if(typeof found === 'undefined' && empleadoPeriodo.showSolape){
-        this.showSolape = true;
-        this.dataSourceCalendar.push(dataSourceItem)
-      }
-      else {
-        this.dataSourceCalendar.splice( this.dataSourceCalendar.indexOf( found ), 1 );
-      }
+      this.calendarKey = this.calendarKey + 1
 
     },
-
+    //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     confirmarAceptacion(item){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
           this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
@@ -505,19 +453,19 @@ export default {
       })
     },
     aceptarSolicitud(){
+      this.dialogLoadSpinner=true
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,true,null).
       then(() => {
+        this.dialogLoadSpinner=false
         gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidated'))
+        this.recargarVistaSolicitudes()
       })
       .catch((error) => {
+        this.dialogLoadSpinner=false
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.recargarVistaSolicitudes()
       })
-      this.getValidate()
-      this.vistaCalendario = false
-      this.vistaSolicitudes = true
-      this.dataSourceCalendar = []
-      this.fetchVacationCalendar()
     },
     confirmarRechazo(item){
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
@@ -531,25 +479,19 @@ export default {
     rechazarSolicitud(comentario){
       vacacionesService.responseValidationRequestFormPL(this.currentIdSolicitud,false,comentario).
       then(() => {
+        this.dialogLoadSpinner=false
         gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRejected'))
+        this.recargarVistaSolicitudes()
       })
-          .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
-      this.getValidate()
-      this.vistaCalendario = false
-      this.vistaSolicitudes = true
-      this.dataSourceCalendar = []
-      this.fetchVacationCalendar()
+      .catch((error) => {
+        this.dialogLoadSpinner=false
+        gestionarErrores(error,'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.recargarVistaSolicitudes()
+      })
     },
 
-    cancelReview(){
-      this.vistaCalendario = false
-      this.vistaSolicitudes = true
-      this.dataSourceCalendar = []
-      this.fetchVacationCalendar()
-    },
+
     /**
      * Mét0do que renderiza el contenido del array de días para pintar cada uno del color que
      * corresponde
@@ -566,35 +508,33 @@ export default {
       for(let dataSourceItem of eventsList){
 
         switch(dataSourceItem.name){
-          case ESTADO_PENDIENTE:
-            element.parentElement.style.backgroundColor = this.estadosVacaciones.pendientePL.color;
-            element.parentElement.className = "day disabled"
-            break;
-          case ESTADO_DISFRUTADA:
-          case ESTADO_VALIDADA:
-          case ESTADO_DISFRUTADA_PENDIENTE:
-            element.parentElement.style.backgroundColor = this.estadosVacaciones.disfrutada.color;
-            element.parentElement.className = "day disabled"
+          case DIA_SOLICITADO:
+            element.parentElement.style.backgroundColor = COLOR_DIA_SOLICITADO;
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_SOLICITADO;
             break;
           case DIA_FESTIVO:
-            element.parentElement.style.backgroundColor = '#D98880';
-            element.parentElement.className = "day disabled"
+            element.parentElement.style.backgroundColor = COLOR_DIA_FESTIVO;
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_FESTIVO;
             break;
           case DIA_FUTURE:
-            element.parentElement.style.backgroundColor = '#5DADE2';
-            element.parentElement.className = "day disabled"
+            element.parentElement.style.backgroundColor = COLOR_DIA_FUTURE;
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_FUTURE;
             break;
           case DIA_CADUCIDAD:
-            element.parentElement.style.border = 'solid #546E7A'
-            break;
-          case DIA_SELECCIONADO:
-            element.parentElement.style.backgroundColor = '#9E9E9E';
-            break;
-          case ESTADO_VALIDADA_EXTERNA:
-            element.parentElement.style.backgroundColor = '#FB79FF';
+            element.parentElement.style.border = 'solid #546E7A';
+            element.parentElement.className = "day disabled";
+            element.parentElement.dayTipe = DIA_CADUCIDAD;
             break;
           case ESTADO_SOLICITUD_COMP:
-            element.parentElement.style.border = 'solid #85DC6F';
+            if (element.parentElement.dayTipe === DIA_SOLICITADO){
+              element.parentElement.style.backgroundColor = COLOR_DIA_COINCIDENTE;
+            }else{
+              element.parentElement.style.border = COLOR_SOLICITUD_COMPANERO;
+            }
+            element.parentElement.className = "day disabled"
             break;
           default:
             break;
@@ -624,8 +564,6 @@ export default {
               startDate: new Date(calendarItem.key),
               endDate: new Date(calendarItem.key),
               name: calendarItem.value,
-              idPeriodoVacaciones: -1,
-              idCiaEmpleado: -1,
             }})
           )
 
@@ -659,9 +597,28 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
     },
-    getSolape(value){
-      if(value === 1) return 'Si'
-      else return 'No'
+    getSolape(idSolicitud){
+      vacacionesService.getOverlaps(idSolicitud)
+          .then((response) => {
+            this.solapesList = response.data
+            this.solapesList.forEach(function (solape) {
+              solape.showSolape = false
+            })
+          })
+          .catch((error) => {
+            gestionarErrores(error,'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+    recargarVistaSolicitudes(){
+      this.getValidate()
+      this.empleadoComparadoAnterior=0
+      this.empleadoSeleccionado= 0
+      this.solicitudesTWSeleccionado = null
+      this.vistaCalendario = false
+      this.vistaSolicitudes = true
+      this.dataSourceCalendar = []
+      this.fetchVacationCalendar()
     },
 
   },
