@@ -533,7 +533,7 @@ getHoursJorney(){
       
       while(fin.getTime() >= inicio.getTime()){
         let o = {
-          text: inicio.length >= 22 ? ('0'+inicio.toLocaleString()).substr(0,9) : (inicio.toLocaleString()).substr(0,10),
+          text: inicio.length = 22 ? (inicio.toLocaleString()).substr(0,9) : (inicio.toLocaleString()).substr(0,10),
           value: (inicio.toISOString()).substr(0,10),
           width: '90',
           align: 'center',
