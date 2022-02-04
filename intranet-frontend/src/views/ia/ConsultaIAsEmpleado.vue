@@ -42,6 +42,7 @@
                     :max="fechaFin"
                     width="300"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
@@ -81,6 +82,7 @@
                     :min="fechaInicio"
                     width="300"
                     locale="es-ES"
+                    :first-day-of-week="1"
                 >
                   <v-spacer></v-spacer>
                   <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
@@ -210,10 +212,13 @@
             :items=listaFinal
             sort-by=key
             :footer-props="footerProps"
+            class="fluid-table"
         >
           <template v-slot:body="{ items }" >
             <tr v-for="(item,i) in items" :key="i">
-              <td v-for="header in headersFinal" class="text-center" :key="header.Codigo">
+              <td v-for="header in headersFinal" 
+                  class="text-center headcol" 
+                  :key="header.Codigo">
                 <div v-if="header.value==='codigoPro'">
                   {{ item.Codigo }}
                 </div>
@@ -234,17 +239,17 @@
                 </div>
               </td>
             </tr>
-            <tr class="text-center ">
-              <td colspan="4">
-                <h3>Total Horas calculadas</h3>
+            <tr class="text-center">
+              <td colspan="4" class="headcol">
+                <h4><b>Total Horas calculadas</b></h4>
               </td>
-              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length-1)" :key="i" class="Diferencia">
+              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length-1)" :key="i" class="Diferencia ">
                 {{totalImputado[header.value]}}
                 </td>
             </tr> <!-- Para horas calculadas-->
-            <tr class="text-center header">
-              <td colspan="4">
-                <h3>Total Horas esperadas</h3>
+            <tr class="text-center header ">
+              <td colspan="4"  class="headcol ">
+                <h4><b>Total Horas esperadas</b></h4>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i">
                 {{horasJornada[header.value] ? horasJornada[header.value] : 0}}
@@ -362,7 +367,7 @@ export default {
     saveProyectoSelector(proyectos){
       this.dialogProyectoSelector= false
       this.proyectosPadreSelectedFilter = []
-
+      this.projectSelectedIds = []
       for(let proyecto of proyectos){
         this.projectSelectedIds.push(proyecto.idProyecto)
       }
@@ -491,7 +496,7 @@ getHoursJorney(){
       let a = {
         text: 'Código',
         value: 'codigoPro',
-        width: '50',
+        width: '150',
         align: 'left',
       }
       header.push(a)
@@ -499,7 +504,7 @@ getHoursJorney(){
       let b = {
         text: 'Nombre Proyecto',
         value: 'nombrePro',
-        width: '150',
+        width: '220',
         align: 'left'
       }
       header.push(b)
@@ -507,7 +512,7 @@ getHoursJorney(){
       let c = {
         text: 'Unidad Ejecución',
         value: 'nombreUnidad',
-        width: '150',
+        width: '220',
         align: 'left',
       }
       header.push(c)
@@ -515,7 +520,7 @@ getHoursJorney(){
         let d = {
         text: 'Actividad',
         value: 'actividadNombre',
-        width: '60',
+        width: '220',
         align: 'center',
       }
       header.push(d)
@@ -532,8 +537,12 @@ getHoursJorney(){
       
       
       while(fin.getTime() >= inicio.getTime()){
+        let currentMonth = inicio.getMonth() + 1
+        if (currentMonth < 10) { currentMonth = '0' + currentMonth}
+        let currenDate = inicio.getDate()
+        if (currenDate < 10) { currenDate = '0' + currenDate}
         let o = {
-          text: inicio.length = 22 ? (inicio.toLocaleString()).substr(0,9) : (inicio.toLocaleString()).substr(0,10),
+          text: currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
           value: (inicio.toISOString()).substr(0,10),
           width: '90',
           align: 'center',
@@ -555,7 +564,7 @@ getHoursJorney(){
           let ob = {
             Codigo: impu.imputacionProyecto.proyecto.idProyecto,
             nombre: impu.imputacionProyecto.proyecto.nombre,
-            nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion.nombre,
+            nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion.nombre ? impu.imputacionProyecto.proyecto.unidadEjecucion.nombre : 'Sin asignar',
             actividadNombre: impu.imputacionProyecto.proyecto.tipoDesarrollo.nombre
           };
 
@@ -645,6 +654,56 @@ getHoursJorney(){
     background-color: #C44437;
   }
 
+.fluid-table table thead tr th:nth-of-type(1) {
+    background-color: white;
+    position: sticky;
+    left: 0;
+  }
+  .fluid-table table thead tr th:nth-of-type(2) {
+    background-color: white;
+    position: sticky;
+    left: 150px;
+  }
+  .fluid-table table thead tr th:nth-of-type(3) {
+    background-color: white;
+    position: sticky;
+    left: 370px;
+  }
+  .fluid-table table thead tr th:nth-of-type(4) {
+    background-color: white;
+    position: sticky;
+    left: 590px;
+  }
+  .fluid-table table thead tr th:nth-of-type(5) {
+    background-color: white;
+    position: sticky;
+    left: 810px;
+  }
+  td.headcol:nth-of-type(1) {
+    background-color: white;
+    position: sticky;
+    left: 0;
+  }
+  td.headcol:nth-of-type(2) {
+    background-color: white;
+    position: sticky;
+    left: 150px;
+  }
+  td.headcol:nth-of-type(3) {
+    background-color: white;
+    position: sticky;
+    left: 370px;
+  }
+  td.headcol:nth-of-type(4) {
+    background-color: white;
+    position: sticky;
+    left: 590px;
+  }
+  td.headcol:nth-of-type(5) {
+    background-color: white;
+    position: sticky;
+    left: 810px;
+  }
   
 
   </style>
