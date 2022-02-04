@@ -53,7 +53,7 @@
                           right
                           hide-details
                           color="primary"
-                          @click="reviewValidate(item)"
+                          @click="reviewValidation(item)"
                           style="margin-right: 6px"
                       ><v-icon
                           color="white"
@@ -94,14 +94,19 @@
         </v-list>
       </v-card>
       <v-card v-show="vistaCalendario" tile>
-
         <v-card-text>
+          <v-row>
+            <v-card-title>
+              <h4>{{this.$t('lOverlap')}}</h4>
+            </v-card-title>
+          </v-row>
           <v-row>
             <v-data-table
                 :headers="headersSolape"
                 :items="solapesList"
                 :footer-props="footerProps"
                 :no-data-text="$t('tNoOverlapsFound')"
+                style="border: none !important;"
                 show-expand
                 item-key="idSolicitudVacaciones"
                 @click:row="(item, slot) => slot.expand(!slot.isExpanded)"
@@ -109,27 +114,46 @@
               <template v-slot:[`item.empleado`]="{item}">
                 {{item.empleado.nombre}} {{item.empleado.primerApellido}}
               </template>
-              <template v-slot:expanded-item="{ item }">
-                  <td colspan="2">
 
-                      <h3>{{ $t('lVacationPeriods') }}</h3>
-                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                        {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
-                      </div>
-                  </td>
-                  <td>
-                    <div class="col m1"></div>
-                  </td>
-                  <td>
-                    <v-row>
+              <!-- template para mostrar Estado con formato de chip coloreado segun el estado-->
+              <template v-slot:[`item.estadoVacaciones`]="{item}">
+                <v-tooltip top>
+                  <template v-slot:activator="{ on, attrs }">
+                    <v-chip class="ma-2"
+                            :color="statusColorRenderer(item.estadoVacaciones)"
+                            v-bind="attrs"
+                            v-on="on"
+                    >
+                      {{item.estadoVacaciones.estado}}
+                    </v-chip>
+                  </template>
+                  <span>
+                          {{item.estadoVacaciones.descripcion}}
+                    </span>
+                </v-tooltip>
+              </template>
+
+              <template v-slot:expanded-item="{ item }">
+                <td colspan="2">
+
+                  <h3>{{ $t('lVacationPeriods') }}</h3>
+                  <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
+                    {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                  </div>
+                </td>
+                <td colspan="2">
+                  <div class="col m1"></div>
+                </td>
+                <td>
+                  <v-row>
                     <v-spacer></v-spacer>
                     <v-checkbox
                         v-model="item.showSolape"
-                        @change="setSolape(item)"
+                        @change="changeEmpleadoSeleccionadoSolapes(item)"
                     ></v-checkbox>
                     <v-spacer></v-spacer>
-                    </v-row>
-                  </td>
+                  </v-row>
+                </td>
 
               </template>
             </v-data-table>
@@ -177,19 +201,24 @@
             </Calendar>
           </v-row>
           <v-row>
+            <v-card-title style="padding-bottom: 0; padding-top: 0">
+              <h5>{{this.$t('lDaysEmployee')}}</h5>
+            </v-card-title>
+          </v-row>
+          <v-row>
             <template>
-              <div class="col m4">
+              <div class="col m4" style="max-width: 700px">
                 <v-select
-                    v-model="solicitudesTWSeleccionado"
-                    :items="solicitudesTW"
+                    v-model="empleadoTWSeleccionado"
+                    :items="empleadosTW"
                     item-value="empleado.idCiaEmpleado"
                     :item-text="item => item.empleado.nombre +' '+ item.empleado.primerApellido+' '+item.empleado.segundoApellido"
                     label="Seleccionar empleado"
                     persistent-hint
                     return-object
                     :clearable=true
-                    @click:clear="clearDaysEmpleado"
-                    @change="showDaysEmployee"
+                    @click:clear="clearDaysEmpleadoTW"
+                    @change="showDaysEmployeeTW"
                 >
                 </v-select>
               </div>
@@ -207,14 +236,14 @@
             <v-btn
                 class="ma-5"
                 color="secondary"
-                @click="confirmarRechazo(solicitudesTWSeleccionado)"
+                @click="confirmarRechazo(empleadoTWSeleccionado)"
             >
               {{ $t('bReject') }}
             </v-btn>
             <v-btn
                 class="ma-5"
                 color="primary"
-                @click="confirmarAceptacion(solicitudesTWSeleccionado)"
+                @click="confirmarAceptacion(empleadoTWSeleccionado)"
             >
               {{ $t('bValidate') }}
             </v-btn>
@@ -252,7 +281,6 @@ const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 const DIA_SOLICITADO = "Solicitado"
-const DIA_SOLAPE = "Solape"
 const ESTADO_SOLICITUD_COMP = "EmpleadoEquipo"
 
 //Es muy importante que los colores en formato rgb(x, y, z) mantengan el mismo formato y los mismos espacios entre
@@ -272,8 +300,6 @@ export default {
     return {
       validacion: [],
       search: '',
-      language: "es",
-      prSeleccionado: null,
       vistaSolicitudes: true,
       vistaCalendario: false,
       currentIdSolicitud: -1,
@@ -285,9 +311,8 @@ export default {
       dataSourceCalendar: [],
       calendarItemsList: [],
       solapesList: [],
-      showSolape: false,
-      solicitudesTW: [],
-      solicitudesTWSeleccionado: null,
+      empleadosTW: [],
+      empleadoTWSeleccionado: null,
       empleadoSeleccionado: 0,
       empleadoComparadoAnterior: 0,
 
@@ -305,24 +330,83 @@ export default {
       ],
 
       headersSolape: [
-        { text: 'Solicitud', value: 'idSolicitudVacaciones',align: 'left'},
-        { text: 'Empleado', value:'empleado', align: 'left'},
-        { text: 'Proyectos', value: 'idProyectos', align: 'left'},
-        { text: 'Periodos solicitud', value: 'data-table-expand',align: 'center', sortable: false, filterable: false },
+        { text: this.$t('lCodeRequest'), value: 'idSolicitudVacaciones',align: 'left'},
+        { text: this.$t('lEmployee'), value:'empleado', align: 'left'},
+        { text: this.$t('lState'), value:'estadoVacaciones', align: 'center'},
+        { text: this.$t('tProjects'), value: 'idProyectos', align: 'left'},
+        { text: this.$t('lPeriods'), value: 'data-table-expand',align: 'center', sortable: false, filterable: false },
       ],
+      estadosVacaciones:{
+        pendientePL:{
+          id: 10,
+          descripcion: "Pendiente Validacion Pl",
+          estado: ESTADO_PENDIENTE,
+          color: '#AED6F1'
+        },
+        pendienteManager:{
+          id: 11,
+          descripcion: "Pendiente Validacion Manager",
+          estado: ESTADO_PENDIENTE,
+          color: '#AED6F1'
+        },
+        pendienteRRHH:{
+          id: 12,
+          descripcion: "Pendiente Validacion RRHH",
+          estado: ESTADO_PENDIENTE,
+          color: '#AED6F1'
+        },
+        rechazadaPL:{
+          id: 13,
+          descripcion: "Rechazada por Pl",
+          estado: ESTADO_RECHAZADA,
+          color: '#F5B7B1'
+        },
+        rechazadaManager:{
+          id: 14,
+          descripcion: "Rechazada por Manager",
+          estado: ESTADO_RECHAZADA,
+          color: '#F5B7B1'
+        },
+        rechazadaRRHH:{
+          id: 15,
+          descripcion: "Rechazada por RRHH",
+          estado: ESTADO_RECHAZADA,
+          color: '#F5B7B1'
+        },
+        validada:{
+          id: 16,
+          descripcion: "Validada",
+          estado: ESTADO_VALIDADA,
+          color: '#7DCEA0'
+        },
+        cancelada:{
+          id: 17,
+          descripcion: "Cancelada por el usuario",
+          estado: ESTADO_CANCELADA,
+          color: '#C44437'
+        },
+        disfrutada:{
+          id: 18,
+          descripcion: "Disfrutada",
+          estado: ESTADO_DISFRUTADA,
+          color: '#F0F081'
+        },
+        disfrutadaPendiente:{
+          id: 19,
+          descripcion: "Disfrutada pendiente de validacion",
+          estado: ESTADO_DISFRUTADA_PENDIENTE,
+          color: '#A5CE53'
+        },
+      },
 
-      loading: false,
-      showCalendar: false,
     }
   },
   methods: {
-    getValidate () {
+    getValidations () {
       this.validacion = []
-      this.loading =true
       vacacionesService.getValidateByPL()
           .then((response) => {
             this.validacion = response.data
-            this.loading=false
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -334,10 +418,9 @@ export default {
      * Función que se ejecuta al pulsar el botón de revisar solicitud
      * Carga las solicitudes correspondientes al proyecto que está seleccionado
      */
-    reviewValidate(item){
+    reviewValidation(item){
       this.loadVacationCalendar()
       this.getSolicitudesTeamWork()
-      this.showSolape = false
       this.currentIdSolicitud = item.solicitudesVacaciones.idSolicitudVacaciones
       this.getSolape(this.currentIdSolicitud)
 
@@ -355,10 +438,10 @@ export default {
     },
 
     getSolicitudesTeamWork(){
-      this.solicitudesTW = []
+      this.empleadosTW = []
       vacacionesService.getSolicitudesTeamWork()
           .then((response) => {
-            this.solicitudesTW = response.data
+            this.empleadosTW = response.data
           })
           .catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -380,13 +463,20 @@ export default {
     },
 
     /////////////////////// VISTA CALENDARIO ////////////////////////////////////
-    showDaysEmployee(solicitud){
+    showDaysEmployeeTW(solicitud){
       if(solicitud!==undefined){
         this.empleadoSeleccionado = solicitud.empleado.idCiaEmpleado
       }
 
+      this.solapesList.forEach((solicitudSolape) => {
+        if (solicitudSolape.showSolape){
+          solicitudSolape.showSolape=false
+          this.setSolape(solicitudSolape)
+        }
+      })
+
       if(this.empleadoSeleccionado !== 0){
-        let solicitudEmpleado = this.solicitudesTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado);
+        let solicitudEmpleado = this.empleadosTW.find(element => element.empleado.idCiaEmpleado === this.empleadoSeleccionado);
         let empleadoAnterior = this.empleadoComparadoAnterior;
 
         this.dataSourceCalendar = this.dataSourceCalendar.filter(function(periodData) {
@@ -410,7 +500,7 @@ export default {
       this.calendarKey = this.calendarKey + 1
     },
 
-    clearDaysEmpleado(){
+    clearDaysEmpleadoTW(){
       this.empleadoSeleccionado=0
       let empleadoAnterior = this.empleadoComparadoAnterior;
 
@@ -421,8 +511,22 @@ export default {
       this.empleadoComparadoAnterior = 0
       this.calendarKey = this.calendarKey + 1
     },
-    setSolape(item){
 
+    changeEmpleadoSeleccionadoSolapes(item){
+      if (this.empleadoTWSeleccionado!==null){
+        this.empleadoTWSeleccionado=null;
+        this.clearDaysEmpleadoTW()
+      }
+      this.solapesList.forEach((solape)=>{
+        if ((solape.idSolicitudVacaciones!==item.idSolicitudVacaciones)&&(solape.showSolape)){
+          solape.showSolape=false
+          this.setSolape(solape)
+        }
+      })
+      this.setSolape(item)
+    },
+
+    setSolape(item){
       if(item.showSolape===false){
         this.dataSourceCalendar = this.dataSourceCalendar.filter(function(periodData) {
           return periodData.idSolicitudVacaciones !== item.idSolicitudVacaciones;
@@ -443,7 +547,7 @@ export default {
 
     },
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    confirmarAceptacion(item){
+    confirmarAceptacion(){
       mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
           this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
           'swal-button-cancel','swal-button-accept-primary').then((result) => {
@@ -467,7 +571,7 @@ export default {
         this.recargarVistaSolicitudes()
       })
     },
-    confirmarRechazo(item){
+    confirmarRechazo(){
       mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
           this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
@@ -611,14 +715,24 @@ export default {
           })
     },
     recargarVistaSolicitudes(){
-      this.getValidate()
+      this.getValidations()
       this.empleadoComparadoAnterior=0
       this.empleadoSeleccionado= 0
-      this.solicitudesTWSeleccionado = null
+      this.empleadoTWSeleccionado = null
       this.vistaCalendario = false
       this.vistaSolicitudes = true
       this.dataSourceCalendar = []
       this.fetchVacationCalendar()
+    },
+    statusColorRenderer: function (status){
+      switch (status.estado){
+        case ESTADO_CANCELADA: return this.estadosVacaciones.cancelada.color
+        case ESTADO_VALIDADA: return this.estadosVacaciones.validada.color
+        case ESTADO_DISFRUTADA: return this.estadosVacaciones.disfrutada.color
+        case ESTADO_RECHAZADA: return this.estadosVacaciones.rechazadaPL.color
+        case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
+        case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
+      }
     },
 
   },
@@ -627,11 +741,11 @@ export default {
       return this.$route.meta.title
     },
     message: function (){
-      return this.$t('lFilter')
+      return this.$t('tProcessingValidationResponse')
     }
   },
   mounted () {
-      this.getValidate()
+      this.getValidations()
   },
   created (){
     this.fetchVacationCalendar()

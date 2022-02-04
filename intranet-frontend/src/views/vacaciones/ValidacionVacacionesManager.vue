@@ -1,5 +1,10 @@
 <template>
   <div>
+    <LoadSpinner
+        :dialogLoadSpinner.sync="dialogLoadSpinner"
+        :message.sync="message"
+        :progressColor.sync="progressColor"
+    />
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h1>{{this.pageTitle}}</h1>
     </div>
@@ -115,6 +120,7 @@
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
+import LoadSpinner from "@/components/LoadSpinner";
 import {
   gestionarAvisos,
   gestionarErrores,
@@ -123,10 +129,15 @@ import {
 
 
 export default {
+  components: {
+    LoadSpinner,
+  },
   data () {
     return {
       validacionManager: [],
       search: '',
+      dialogLoadSpinner: false,
+      progressColor: 'blue',
 
       footerProps: {
         'page-text': "{0}-{1} " + this.$t('lFooterOf') + " {2}",
@@ -146,11 +157,9 @@ export default {
   methods: {
     getValidations () {
       this.validacionManager = []
-      this.loadingData = true
       vacacionesService.getValidateByManager()
         .then((response) => {
           this.validacionManager = response.data
-          this.loadingData = false
         })
         .catch((error) => {
           gestionarErrores(error,'error',this.$t('tErrorAlert'),
@@ -193,25 +202,31 @@ export default {
     },
 
     validateSolicitud(item){
+      this.dialogLoadSpinner=true
       vacacionesService.responseValidationRequestFormManager(
           item.solicitudesVacaciones.idSolicitudVacaciones,true,'')
           .then(() => {
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             this.getValidations()
+            this.dialogLoadSpinner=false
           }).catch((error) => {
             gestionarErrores(error,'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.dialogLoadSpinner=false
           })
     },
     rejectSolicitud(item,comment){
+      this.dialogLoadSpinner=true
       vacacionesService.responseValidationRequestFormManager(
           item.solicitudesVacaciones.idSolicitudVacaciones,false,comment)
           .then(() => {
             gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
             this.getValidations()
+            this.dialogLoadSpinner=false
           }).catch((error) => {
         gestionarErrores(error,'error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.dialogLoadSpinner=false
       })
     },
   },
@@ -219,6 +234,9 @@ export default {
     pageTitle: function () {
       return this.$route.meta.title
     },
+    message: function (){
+      return this.$t('tProcessingValidationResponse')
+    }
   },
   mounted () {
       this.getValidations()

@@ -940,11 +940,16 @@ public class VacacionesServiceImpl implements VacacionesService {
             //Se añade la solicitud en la lista asociada al empleado correspondiente
             vacacionesPorEmpleadoDTOAux.getValidacionesVacacionesDTOList().add(validacionesVacacionesDTO);
         }
-        log.info("[{}] - RT vacations pending of validation obtained successfully",userLoggedIn);
+        log.info("[{}] - RT vacations pending of validation obtained successfully, {} requests found",
+                userLoggedIn, solicitudesVacaciones.size());
 
         return validacionesAgrupadasPorEmpleado;
     }
 
+    /**
+     * Método para obtener los dias de vacaciones solicitados de otros empleados de los equipos de trabajo
+     * @return lista con los empleados y sus vacaciones que forman parte del equipo de trabajo del PL/validador
+     */
     public List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesTeamWork(){
         String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
@@ -953,9 +958,9 @@ public class VacacionesServiceImpl implements VacacionesService {
         ValidacionesVacacionesGroupByEmpleadoDTO vacacionesPorEmpleadoDTOAux;
 
         List<VcSolicitudesVacaciones> solicitudesVacaciones = solicitudesVacacionesRepository.
-                findSolicitudesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
+                findSolicitudesByIdCiaRT(empleadoLogged.getIdCiaEmpleado());
         if (solicitudesVacaciones.isEmpty()){
-            log.info("[{}] - PL has not vacations pending of validation", userLoggedIn);
+            log.info("[{}] - Team work of PL has no pending or validated vacation request available", userLoggedIn);
             return new ArrayList<>();
         }
 
@@ -964,7 +969,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         for(VcSolicitudesVacaciones solicitud : solicitudesVacaciones){
 
             validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
-            periodosVacacionesList = periodosVacacionesRepository.findByIdSolicitudVacacionesAndPendienteValidarPL(solicitud.getIdSolicitudVacaciones());
+            periodosVacacionesList = periodosVacacionesRepository.findByIdSolicitudVacaciones(solicitud.getIdSolicitudVacaciones());
 
             validacionesVacacionesDTO.setSolicitudesVacaciones(solicitud);
             validacionesVacacionesDTO.setPeriodosVacaciones(periodosVacacionesList);
@@ -1024,6 +1029,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     ValidacionesVacacionesConflictoDTO vacacionesConflictoDTO = new ValidacionesVacacionesConflictoDTO();
                     vacacionesConflictoDTO.setEmpleado(solicitudARevisar.getEmpleado());
                     vacacionesConflictoDTO.setIdSolicitudVacaciones(solicitudARevisar.getIdSolicitudVacaciones());
+                    vacacionesConflictoDTO.setEstadoVacaciones(solicitudARevisar.getEstadoVacaciones());
                     vacacionesConflictoDTO.setIdProyectos(solicitudesVacacionesProyectoRepository.
                             findIdProyectosComunEntre2Solicitudes(idSolicitud,solicitudARevisar.getIdSolicitudVacaciones()));
                     vacacionesConflictoDTO.setPeriodosVacaciones(periodosVacacionesRepository.

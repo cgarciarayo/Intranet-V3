@@ -77,6 +77,11 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                                                                @Param("fechaFin")java.sql.Date fechaFin,
                                                                                @Param("estado")String estado);
 
+    /**
+     * Método para obtener las solicitudes de los miembros del equipo de trabajo del RT
+     * @param idCiaEmpleado idCia del RT/validador
+     * @return la lista de solicitudes encontrada
+     */
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(10, 11, 12, 16, 18, 19) " +
             "AND sv.idSolicitudVacaciones " +
@@ -84,7 +89,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado)" +
             " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
             " :idCiaEmpleado AND pv.fechaFin IS NULL))")
-    List<VcSolicitudesVacaciones> findSolicitudesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+    List<VcSolicitudesVacaciones> findSolicitudesByIdCiaRT(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
      * Query para obtener, dado el idCia de un empleado (lo suyo es que sea un empleado con rol de manager), todas las

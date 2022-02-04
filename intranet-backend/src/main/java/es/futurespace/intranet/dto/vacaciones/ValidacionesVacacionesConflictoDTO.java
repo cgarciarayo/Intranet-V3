@@ -2,6 +2,7 @@ package es.futurespace.intranet.dto.vacaciones;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import javafx.util.Pair;
@@ -13,6 +14,7 @@ public class ValidacionesVacacionesConflictoDTO {
 
     private EmEmpleados empleado;
     private Integer idSolicitudVacaciones;
+    private CtEstadosVacaciones estadoVacaciones;
     private List<Integer> idProyectos;
     private List<VcPeriodosVacaciones> periodosVacaciones;
 
@@ -33,6 +35,14 @@ public class ValidacionesVacacionesConflictoDTO {
 
     public void setIdSolicitudVacaciones(Integer idSolicitudVacaciones) {
         this.idSolicitudVacaciones = idSolicitudVacaciones;
+    }
+
+    public CtEstadosVacaciones getEstadoVacaciones() {
+        return estadoVacaciones;
+    }
+
+    public void setEstadoVacaciones(CtEstadosVacaciones estadoVacaciones) {
+        this.estadoVacaciones = estadoVacaciones;
     }
 
     public List<Integer> getIdProyectos() {
@@ -56,12 +66,12 @@ public class ValidacionesVacacionesConflictoDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ValidacionesVacacionesConflictoDTO that = (ValidacionesVacacionesConflictoDTO) o;
-        return Objects.equals(getEmpleado(), that.getEmpleado()) && Objects.equals(getIdSolicitudVacaciones(), that.getIdSolicitudVacaciones()) && Objects.equals(getIdProyectos(), that.getIdProyectos()) && Objects.equals(getPeriodosVacaciones(), that.getPeriodosVacaciones());
+        return Objects.equals(getEmpleado(), that.getEmpleado()) && Objects.equals(getIdSolicitudVacaciones(), that.getIdSolicitudVacaciones()) && Objects.equals(getEstadoVacaciones(), that.getEstadoVacaciones()) && Objects.equals(getIdProyectos(), that.getIdProyectos()) && Objects.equals(getPeriodosVacaciones(), that.getPeriodosVacaciones());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getEmpleado(), getIdSolicitudVacaciones(), getIdProyectos(), getPeriodosVacaciones());
+        return Objects.hash(getEmpleado(), getIdSolicitudVacaciones(), getEstadoVacaciones(), getIdProyectos(), getPeriodosVacaciones());
     }
 
     @Override
@@ -69,6 +79,7 @@ public class ValidacionesVacacionesConflictoDTO {
         return "ValidacionesVacacionesConflictoDTO{" +
                 "empleado=" + empleado +
                 ", idSolicitudVacaciones=" + idSolicitudVacaciones +
+                ", estadoVacaciones=" + estadoVacaciones +
                 ", idProyectos=" + idProyectos +
                 ", periodosVacaciones=" + periodosVacaciones +
                 '}';
