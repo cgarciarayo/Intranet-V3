@@ -564,7 +564,7 @@ getHoursJorney(){
           let ob = {
             Codigo: impu.imputacionProyecto.proyecto.idProyecto,
             nombre: impu.imputacionProyecto.proyecto.nombre,
-            nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion.nombre ? impu.imputacionProyecto.proyecto.unidadEjecucion.nombre : 'Sin asignar',
+            nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion != null ? impu.imputacionProyecto.proyecto.unidadEjecucion.nombre : 'Sin asignar',
             actividadNombre: impu.imputacionProyecto.proyecto.tipoDesarrollo.nombre
           };
 
