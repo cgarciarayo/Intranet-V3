@@ -241,7 +241,7 @@
             </tr>
             <tr class="text-center">
               <td colspan="4" class="headcol">
-                <h4><b>Total Horas calculadas</b></h4>
+                <h3>Total Horas calculadas</h3>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length-1)" :key="i" class="Diferencia ">
                 {{totalImputado[header.value]}}
@@ -249,7 +249,7 @@
             </tr> <!-- Para horas calculadas-->
             <tr class="text-center header ">
               <td colspan="4"  class="headcol ">
-                <h4><b>Total Horas esperadas</b></h4>
+                <h3>Total Horas esperadas</h3>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i">
                 {{horasJornada[header.value] ? horasJornada[header.value] : 0}}
@@ -565,7 +565,7 @@ getHoursJorney(){
             Codigo: impu.imputacionProyecto.proyecto.idProyecto,
             nombre: impu.imputacionProyecto.proyecto.nombre,
             nombreUnidad: impu.imputacionProyecto.proyecto.unidadEjecucion != null ? impu.imputacionProyecto.proyecto.unidadEjecucion.nombre : 'Sin asignar',
-            actividadNombre: impu.imputacionProyecto.proyecto.tipoDesarrollo.nombre
+            actividadNombre: impu.imputacionProyecto.tipoActividad.nombre
           };
 
           let fechaPuntero = new Date(fInicio)
