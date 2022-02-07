@@ -219,9 +219,9 @@
       </v-card>
     </v-form>
 
-    <v-card class="ma-5 card-consultas" tile elevation="4" v-for="(value, key, index) in this.empleadosImputaciones" :key="value.index">
+    <v-card class="ma-5 card-consultas" tile elevation="4" v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
       <v-card-title>
-        {{key}}
+        {{key}} - {{ value[0].nombreProyecto }} - Cliente: {{ value[0].cliente }}
       </v-card-title>
       <v-card-subtitle>
         <!-- Leyendas de tipos de estado de imputaciones -->

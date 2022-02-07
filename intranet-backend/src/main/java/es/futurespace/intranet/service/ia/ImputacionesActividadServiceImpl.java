@@ -1013,7 +1013,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         for(IaImputacionesProyectos imp : imputacionesProyectos){
             horasTotales = 0.0f;
             horasImputadas = new ArrayList<>();
-            String clave = imp.getIdProyecto() + " - " + imp.getProyecto().getNombre() + " - Cliente: " + imp.getProyecto().getCliente().getNombre();
+            String clave = imp.getIdProyecto().toString();
             mapa.putIfAbsent(clave, new ArrayList<>());
 
             horasImp = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdTipoActividad(), imp.getPeriodoImputacion().getIdCiaEmpleado(), imp.getIdProyecto());
