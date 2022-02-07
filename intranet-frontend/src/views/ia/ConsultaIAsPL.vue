@@ -194,11 +194,35 @@
       </v-card>
     </v-form>
 
-    <v-card class="ma-5 card-consultas" tile elevation="4" v-for="(value, key) in this.empleadosImputaciones" :key="key">
+    <v-card class="ma-5 card-consultas" tile elevation="4" v-for="(value, key, index) in this.empleadosImputaciones" :key="value.index">
       <v-card-title>
-        {{key}}
+        {{key}} - {{ value[0].nombreProyecto }} - Cliente: {{ value[0].cliente }}
       </v-card-title>
-
+      <v-card-subtitle>
+        <!-- Leyendas de tipos de estado de imputaciones -->
+        <v-row>
+          <v-col align="end">
+            {{  $t('lDifferentCalculatedHours') }}
+            <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col  align="end">
+            {{  $t('lModificada') }}
+            <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col  align="end">
+            {{  $t('lCompletada') }}
+            <span style="background-color:#2874A6; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col  align="end">
+            {{ $t('lRejected') }}
+            <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
+          </v-col>
+          <v-col  align="end">
+            {{ $t('lValidated') }}
+            <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
+          </v-col>
+        </v-row>
+      </v-card-subtitle>
       <v-card-text>
         <v-data-table
             v-if="dateSelected"
@@ -223,14 +247,30 @@
                 <div v-else-if="header.value==='total'">
                   {{item.empleados.horasTotales}}
                 </div>
-                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.idEstadoImputacion-1]">
-                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)]}}
+                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].value]">
+                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].key}}
                 </div>
                 <div v-else>
                   0
                 </div>
               </td>
             </tr>
+            <tr class="text-center header">
+              <td colspan="4">
+                <h3>Total Horas calculadas</h3>
+              </td>
+              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
+                <div v-if="header.value==='total'" >
+                  {{total[index]['total']}}
+                </div>
+                <div v-else-if="Object.keys(total[index]).includes(header.value)">
+                  {{total[index][header.value]}}
+                </div>
+                <div v-else>
+                  0
+                </div>
+              </td>
+            </tr> <!-- Para horas calculadas-->
           </template>
         </v-data-table>
 
@@ -263,7 +303,7 @@ export default {
       fechaInicio: '',
       fechaFin: '',
 
-      total: [],
+      total: {},
 
       // Modales de tiempo
       modalInit: false,
@@ -385,6 +425,7 @@ export default {
       }
       this.dialogEmpleadoSelector = false
     },
+
     /**
      * Mét0do que es llamado cuando el selector de proyectos devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
@@ -398,6 +439,7 @@ export default {
       }
       this.dialogProyectoSelector = false
     },
+
     /**
      * Mét0do que devuelve todas las unidades de ejecución.
      */
@@ -412,6 +454,7 @@ export default {
           })
 
     },
+
     /**
      * Mét0do que es llamado cuando el selector de unidades de ejecución devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
@@ -425,6 +468,7 @@ export default {
       }
       this.dialogUnidadEjecucionSelector = false
     },
+
     searchIAs(){
       if(this.$refs.form.validate()) {
         this.loading = true
@@ -437,10 +481,32 @@ export default {
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
                 this.dateSelected = true
+                this.horasTotales()
               }
               this.loading = false
             })
       }
+    },
+
+    horasTotales(){
+      let pro = {}
+      let header = this.headersFinal
+      header = header.slice(5,header.length)
+      Object.values(this.empleadosImputaciones).forEach(function (emp, index){
+        if(emp.length !== 0) {
+          let suma = []
+          emp.forEach(function (imp) {
+            imp.empleados.fechaImputacion.forEach(function (fecha, indexFecha) {
+              suma[fecha] = isNaN(suma[fecha]) ? imp.empleados.horasImputadas[indexFecha].key : suma[fecha] + imp.empleados.horasImputadas[indexFecha].key
+            })
+            suma['total'] = isNaN(suma['total']) ? imp.empleados.horasTotales : suma['total'] + imp.empleados.horasTotales
+          })
+          pro[index] = suma
+        }
+      })
+      this.total = pro
+      console.log(pro)
+      console.log(this.total)
     },
 
   },
@@ -559,28 +625,3 @@ export default {
 }
 </script>
 
-<style scoped>
-.Pendiente {
-  background-color: #cfd8dc;
-}
-
-.Cancelada {
-  background-color: #C44437;
-}
-
-.Validada {
-  background-color: #7DCEA0;
-}
-
-.Rechazada {
-  background-color: #F5B7B1;
-}
-
-.Completada {
-  background-color: #2874A6;
-}
-.Desconocido {
-  background-color: #fff176;
-}
-
-</style>
