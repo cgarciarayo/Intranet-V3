@@ -220,11 +220,11 @@
       class="ma-5 card-consultas"
       tile
       elevation="4"
-      v-for="(value, key) in this.empleadosImputaciones"
+      v-for="(value, key, index) in this.empleadosImputaciones"
       :key="key"
     >
       <v-card-title>
-        {{ key }}
+        {{ key }} - {{ value[0].nombreProyecto }} - Cliente: {{ value[0].cliente }}
       </v-card-title>
       <v-card-subtitle v-if="dateSelected">
         <!-- Leyendas de tipos de estado de imputaciones -->
@@ -302,12 +302,14 @@
                   v-else-if="
                     item.empleados.fechaImputacion.includes(header.value)
                   "
-                  :class="estadoImputaciones[item.idEstadoImputacion - 1]"
+                  :class="estadoImputaciones[item.empleados.horasImputadas[
+                      item.empleados.fechaImputacion.indexOf(header.value)
+                    ].value]"
                 >
                   {{
                     item.empleados.horasImputadas[
                       item.empleados.fechaImputacion.indexOf(header.value)
-                    ]
+                    ].key
                   }}
                 </div>
                 <div v-else>
@@ -315,6 +317,22 @@
                 </div>
               </td>
             </tr>
+            <tr class="text-center header totalcol">
+              <td colspan="4">
+                {{ $t('lTotalTime') }}
+              </td>
+              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
+                <div v-if="header.value==='total'" >
+                  {{total[index]['total']}}
+                </div>
+                <div v-else-if="Object.keys(total[index]).includes(header.value)">
+                  {{total[index][header.value]}}
+                </div>
+                <div v-else>
+                  0
+                </div>
+              </td>
+            </tr> <!-- Para horas calculadas-->
           </template>
         </v-data-table>
       </v-card-text>
@@ -495,13 +513,36 @@ export default {
                 this.$t("lNoIAs")
               )
             } else {
-              this.dateSelected = true
+              this.dateSelected = true;
+              this.horasTotales()
             }
-            this.loading = false
-          })
+            this.loading = false;
+          });
       }
     },
+
+    horasTotales(){
+      let pro = {}
+      Object.values(this.empleadosImputaciones).forEach(function (emp, index){
+        if(emp.length !== 0) {
+          let suma = []
+          emp.forEach(function (imp) {
+            imp.empleados.fechaImputacion.forEach(function (fecha, indexFecha) {
+              suma[fecha] = isNaN(suma[fecha]) ? imp.empleados.horasImputadas[indexFecha].key : suma[fecha] + imp.empleados.horasImputadas[indexFecha].key
+            })
+            suma['total'] = isNaN(suma['total']) ? imp.empleados.horasTotales : suma['total'] + imp.empleados.horasTotales
+          })
+          pro[index] = suma
+        }
+      })
+      this.total = pro
+    },
+
+    created() {
+      this.getUnidadesEjecucion();
+    },
   },
+
   computed: {
     pageTitle() {
       return this.$route.meta.title
@@ -565,126 +606,70 @@ export default {
         header.push(o)
       }
 
-      return header
-    },
-
-    listaFinal() {
-      let lista = []
-      let fInicio = new Date(this.fechaInicio)
-      let fFin = new Date(this.fechaFin)
-
-      Object.values(this.empleadosImputaciones).forEach(function(emp) {
-        if (emp.length !== 0) {
-          emp.forEach(function(imp) {
-            let ob = {
-              idProyecto: imp.idProyecto,
-              empleado:
-                imp.empleados.idCiaEmpleado +
-                "-" +
-                imp.empleados.nombre +
-                " " +
-                imp.empleados.primerApellido +
-                " " +
-                imp.empleados.segundoApellido,
-              unidadEjecucion: imp.unidadEjecucion,
-              actividad: imp.empleados.actividad,
-            }
-
-            let fechaPuntero = new Date(fInicio)
-            while (fFin.getTime() > fechaPuntero.getTime()) {
-              ob[
-                fechaPuntero.getFullYear() +
-                  "-" +
-                  (fechaPuntero.getMonth() + 1) +
-                  "-" +
-                  fechaPuntero.getDate()
-              ] = {
-                value: 0,
-                color: "Ninguno",
-              }
-              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
-            }
-
-            imp.empleados.fechaImputacion.forEach(function(fecha) {
-              let fechaPuntero2 = new Date(fecha.substring(0, 10))
-              if (fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
-                ob[
-                  fechaPuntero2.getFullYear() +
-                    "-" +
-                    (fechaPuntero2.getMonth() + 1) +
-                    "-" +
-                    fechaPuntero2.getDate()
-                ] = {
-                  value:
-                    imp.empleados.horasImputadas[
-                      imp.empleados.fechaImputacion.indexOf(fecha)
-                    ],
-                  color: "Ninguno",
-                }
-            })
-
-            lista.push(ob)
-          })
-        }
-      })
-
-      return lista
+      return header;
     },
   },
-  created() {
-    this.getUnidadesEjecucion()
-  },
-}
+};
 </script>
 <style>
-  .fluid-table table thead tr th:nth-of-type(1) {
-    background-color: white;
-    position: sticky;
-    left: 0;
-  }
-  .fluid-table table thead tr th:nth-of-type(2) {
-    background-color: white;
-    position: sticky;
-    left: 150px;
-  }
-  .fluid-table table thead tr th:nth-of-type(3) {
-    background-color: white;
-    position: sticky;
-    left: 370px;
-  }
-  .fluid-table table thead tr th:nth-of-type(4) {
-    background-color: white;
-    position: sticky;
-    left: 590px;
-  }
-  .fluid-table table thead tr th:nth-of-type(5) {
-    background-color: white;
-    position: sticky;
-    left: 810px;
-  }
-  td.headcol:nth-of-type(1) {
-    background-color: white;
-    position: sticky;
-    left: 0;
-  }
-  td.headcol:nth-of-type(2) {
-    background-color: white;
-    position: sticky;
-    left: 150px;
-  }
-  td.headcol:nth-of-type(3) {
-    background-color: white;
-    position: sticky;
-    left: 370px;
-  }
-  td.headcol:nth-of-type(4) {
-    background-color: white;
-    position: sticky;
-    left: 590px;
-  }
-  td.headcol:nth-of-type(5) {
-    background-color: white;
-    position: sticky;
-    left: 810px;
-  }
+.fluid-table table thead tr th:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+.fluid-table table thead tr th:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 150px;
+}
+.fluid-table table thead tr th:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 370px;
+}
+.fluid-table table thead tr th:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 590px;
+}
+.fluid-table table thead tr th:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 810px;
+}
+td.headcol:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+td.headcol:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 150px;
+}
+td.headcol:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 370px;
+}
+td.headcol:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 590px;
+}
+td.headcol:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 810px;
+}
+tr.totalcol td:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0px;
+}
+tr.totalcol td:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 810px;
+}
 </style>
