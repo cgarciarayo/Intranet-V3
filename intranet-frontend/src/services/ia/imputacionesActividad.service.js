@@ -12,7 +12,10 @@ export const imputacionesActividadService = {
     getEstadoIas,
     getIAsEmpleadosEstados,
     getAllIAsEmpleadosEstados,
-    getActivityAllocationRequestQueryRT
+    getActivityAllocationRequestQueryRT,
+    getEstadosImputacionesEmpleados,
+    getEstadosImputacionesEmpleadosManager,
+    getEstadosImputacionesEmpleadosRT
 }
 
 function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado){
@@ -207,13 +210,60 @@ function getIAsEmpleadosEstados(params){
     })
 }
 
-
 function getAllIAsEmpleadosEstados(params){
     return AXIOS({
         method: 'get',
         url: '/api/ia/AllIAempleadosEstado',
         params: {
             estadosIAs: params.estadosIAs.toString(),
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/estadosImputacionesEmpleados',
+        params: {
+            empleados: empleados,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEstadosImputacionesEmpleadosManager(manager, fechaInicio, fechaFin){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/estadosImputacionesManager',
+        params: {
+            manager: manager,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEstadosImputacionesEmpleadosRT(rt, fechaInicio, fechaFin){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/estadosImputacionesRT',
+        params: {
+            rt: rt,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
         },
         headers: {
             'Content-Type': 'application/json',
