@@ -1,5 +1,7 @@
 package es.futurespace.intranet.dto.ia;
 
+import javafx.util.Pair;
+
 import java.util.List;
 import java.util.Objects;
 
@@ -17,15 +19,17 @@ public class EmpleadosIaDTO {
 
     private String oficina;
 
-    private List<Float> horasImputadas;
+    private List<Pair<Float,Integer>> horasImputadas;
 
     private String actividad;
 
     private List<String> fechaImputacion;
 
-    private Double horasTotales;
+    private Float horasTotales;
 
-    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Float> horasImputadas, String actividad, List<String> fechaImputacion, Double horasTotales) {
+    public EmpleadosIaDTO() {    }
+
+    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Pair<Float, Integer>> horasImputadas, String actividad, List<String> fechaImputacion, Float horasTotales) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -36,9 +40,6 @@ public class EmpleadosIaDTO {
         this.actividad = actividad;
         this.fechaImputacion = fechaImputacion;
         this.horasTotales = horasTotales;
-    }
-
-    public EmpleadosIaDTO() {
     }
 
     public Integer getIdCiaEmpleado() {
@@ -89,11 +90,11 @@ public class EmpleadosIaDTO {
         this.oficina = oficina;
     }
 
-    public List<Float> getHorasImputadas() {
+    public List<Pair<Float, Integer>> getHorasImputadas() {
         return horasImputadas;
     }
 
-    public void setHorasImputadas(List<Float> horasImputadas) {
+    public void setHorasImputadas(List<Pair<Float, Integer>> horasImputadas) {
         this.horasImputadas = horasImputadas;
     }
 
@@ -113,11 +114,11 @@ public class EmpleadosIaDTO {
         this.fechaImputacion = fechaImputacion;
     }
 
-    public Double getHorasTotales() {
+    public Float getHorasTotales() {
         return horasTotales;
     }
 
-    public void setHorasTotales(Double horasTotales) {
+    public void setHorasTotales(Float horasTotales) {
         this.horasTotales = horasTotales;
     }
 

@@ -3,6 +3,7 @@ package es.futurespace.intranet.repository.ia;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import javafx.util.Pair;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -114,13 +115,19 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
     @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE  ih.idImputacionProyecto = :idImputacionProyecto ")
     List<IaImputacionesHoras> getImputacionesHorasByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);
 
-    @Query(value = "SELECT ih.horasImputadas FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
-            "AND ih.idImputacionProyecto = :idImputacionProyecto ")
-    List<Float> getHorasImputadasByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idImputacionProyecto") Integer idImputacionProyecto);
+    @Query(value = "SELECT ih FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
+            "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +
+            "AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ih.imputacionProyecto.idProyecto = :idProyecto ")
+    List<IaImputacionesHoras> getHorasImputadasByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idTipoActividad") Integer idTipoActividad, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
-            "AND ih.idImputacionProyecto = :idImputacionProyecto ")
-    List<String> getFechasImputacionByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idImputacionProyecto") Integer idImputacionProyecto);
+            "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +
+            "AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ih.imputacionProyecto.idProyecto = :idProyecto ")
+    List<String> getFechasImputacionByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idTipoActividad") Integer idTipoActividad, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+
+
 
     /**
      * Query para consultar las imputaciones de una lista de empleados

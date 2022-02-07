@@ -273,8 +273,8 @@
                 <div v-else-if="header.value==='total'">
                   {{item.empleados.horasTotales}}
                 </div>
-                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.idEstadoImputacion-1]">
-                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)]}}
+                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].value]">
+                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].key}}
                 </div>
                 <div v-else>
                   0
@@ -545,7 +545,7 @@ export default {
           let suma = []
           emp.forEach(function (imp) {
             imp.empleados.fechaImputacion.forEach(function (fecha, indexFecha) {
-              suma[fecha] = isNaN(suma[fecha]) ? imp.empleados.horasImputadas[indexFecha] : suma[fecha] + imp.empleados.horasImputadas[indexFecha]
+              suma[fecha] = isNaN(suma[fecha]) ? imp.empleados.horasImputadas[indexFecha].key : suma[fecha] + imp.empleados.horasImputadas[indexFecha].key
             })
             suma['total'] = isNaN(suma['total']) ? imp.empleados.horasTotales : suma['total'] + imp.empleados.horasTotales
           })

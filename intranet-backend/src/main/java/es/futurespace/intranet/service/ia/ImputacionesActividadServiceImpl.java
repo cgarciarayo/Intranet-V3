@@ -17,6 +17,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1000,23 +1001,29 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas, Date fechaInicio, Date fechaFin){
-        Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
-        List<IaImputacionesHoras> impHorasList;
-        List<Float> horasImputadas;
-        List<String> fechaImputacion;
-        Double horasTotales;
-        EmpleadosIaDTO emp;
-        for(IaImputacionesProyectos imp : imputacionesProyectos){
 
+        Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
+        List<Pair<Float,Integer>> horasImputadas;
+        List<String> fechaImputacion;
+        Float horasTotales;
+        EmpleadosIaDTO emp;
+        ImputacionesProyectoDTO impDto;
+        List<IaImputacionesHoras> horasImp;
+
+        for(IaImputacionesProyectos imp : imputacionesProyectos){
+            horasTotales = 0.0f;
+            horasImputadas = new ArrayList<>();
             String clave = imp.getIdProyecto() + " - " + imp.getProyecto().getNombre() + " - Cliente: " + imp.getProyecto().getCliente().getNombre();
             mapa.putIfAbsent(clave, new ArrayList<>());
 
-            horasImputadas = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdImputacionProyecto());
-            fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdImputacionProyecto());
+            horasImp = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdTipoActividad(), imp.getPeriodoImputacion().getIdCiaEmpleado(), imp.getIdProyecto());
+            fechaImputacion = imputacionesActividadRepository.getFechasImputacionByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdTipoActividad(), imp.getPeriodoImputacion().getIdCiaEmpleado(), imp.getIdProyecto());
 
-            horasTotales = horasImputadas.stream()
-                    .mapToDouble(a -> a)
-                    .sum();
+            for(IaImputacionesHoras ih : horasImp){
+                horasImputadas.add(new Pair(ih.getHorasImputadas(),ih.getImputacionProyecto().getPeriodoImputacion().getIdEstadoImputacion()));
+                horasTotales += ih.getHorasImputadas();
+
+            }
 
             emp = new EmpleadosIaDTO(imp.getPeriodoImputacion().getEmpleado().getIdCiaEmpleado(), imp.getPeriodoImputacion().getEmpleado().getNombre(),
                     imp.getPeriodoImputacion().getEmpleado().getPrimerApellido(), imp.getPeriodoImputacion().getEmpleado().getSegundoApellido(),
@@ -1030,9 +1037,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             else
                 nombreUE = imp.getProyecto().getUnidadEjecucion().getNombre();
 
-            mapa.get(clave).add(new ImputacionesProyectoDTO(imp.getIdProyecto(),
+            impDto = new ImputacionesProyectoDTO(imp.getIdProyecto(),
                     imp.getProyecto().getCliente().getNombre(), imp.getProyecto().getNombre(),
-                    nombreUE, emp, imp.getIdEstadoImputacion(), horasJornadas));
+                    nombreUE, emp, horasJornadas);
+
+            if(!mapa.get(clave).contains(impDto))
+                mapa.get(clave).add(impDto);
         }
         return mapa;
     }

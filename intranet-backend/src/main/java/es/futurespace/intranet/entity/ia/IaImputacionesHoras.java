@@ -26,7 +26,7 @@ public class IaImputacionesHoras implements Serializable {
     private java.util.Date fechaImputacion;
 
     @Column(name = "horasImputadas", nullable = false)
-    private BigDecimal horasImputadas;
+    private Float horasImputadas;
 
     @Column(name = "fechaAlta", nullable = false)
     private java.util.Date fechaAlta;
@@ -72,11 +72,11 @@ public class IaImputacionesHoras implements Serializable {
         this.fechaImputacion = fechaImputacion;
     }
 
-    public BigDecimal getHorasImputadas() {
+    public Float getHorasImputadas() {
         return horasImputadas;
     }
 
-    public void setHorasImputadas(BigDecimal horasImputadas) {
+    public void setHorasImputadas(Float horasImputadas) {
         this.horasImputadas = horasImputadas;
     }
 
