@@ -32,7 +32,7 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Map;
 
-@Controller
+@RestController
 @RequestMapping("/api")
 public class ImputacionesActividadController {
 
@@ -466,7 +466,28 @@ public class ImputacionesActividadController {
 
     }
 
+    /** Método para devolver los estados de las ias en un rango de fechas**/
+    @GetMapping(value = "/ia/status-validations",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<IaPeriodoImputaciones>> getSatus(@RequestParam Date fechaInicio,
+                                         @RequestParam Date fechaFin,
+                                         @RequestParam(required = false) List<Integer> idManager,
+                                         @RequestParam(required = false) List<Integer> idRT) throws IntranetException {
 
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+           List<IaPeriodoImputaciones> ias = imputacionesActividadService.getValidations(fechaInicio,fechaFin, idManager, idRT);
+           return new ResponseEntity<>(ias,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+    }
 
 
 

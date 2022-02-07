@@ -892,6 +892,54 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
 
     }
+            //// CONSULTA DE ESTADOS DE VALIDACIONES ///////
+    /** Consulta el estado de las validaciones de las IAs
+     * dependiendo de los parámetros que se le pasen realizará una consulta u otra
+     * @Param fechaInicio desde donde empezamos a buscar
+     * @Param fechaFin donde terminamos de buscar
+     * @Param idManager una lista con los id del empleado para buscar donde es manager
+     * @Param idRT una lista con los id del empleado para buscar donde es RT
+     * **/
+    @Override
+    public List<IaPeriodoImputaciones> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT) {
+
+        if(idManager.isEmpty() && idRT.isEmpty()){
+            try{
+                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationsStatus(fechaInicio, fechaFin);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+        }else if(idRT.isEmpty()){
+
+            try{
+                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithManager(fechaInicio, fechaFin,idManager);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+
+        }else if(idManager.isEmpty()){
+
+            try{
+                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithRT(fechaInicio, fechaFin, idRT);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+        }else{
+
+            try{
+                List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithRTAndManager(fechaInicio,fechaFin,idManager,idRT);
+                return ias;
+            }catch (Exception e){
+                throw e;
+            }
+        }
+
+    }
+
+
 
     /**
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager

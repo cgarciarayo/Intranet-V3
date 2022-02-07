@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.ia;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
+import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.math.BigDecimal;
@@ -50,6 +51,10 @@ public interface ImputacionesActividadService {
                                                                                        List<Integer> idManagerList,
                                                                                        List<Integer> idRTList,
                                                                                        List<Integer> idUnidadEjecucionList) throws IntranetException;
+
+    List<IaPeriodoImputaciones> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT );
+
+
 
 
 }

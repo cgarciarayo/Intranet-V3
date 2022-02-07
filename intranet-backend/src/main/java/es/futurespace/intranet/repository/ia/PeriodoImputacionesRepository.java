@@ -41,4 +41,39 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             " ia.idPeriodoImputacion = :idPeriodoImputaciones")
     Integer updateIdEstado(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones,
                                                             @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
+                    ////////////// CONSULTA DE ESTADO DE VALIDACIONES ////////////////
+
+    /**
+     * Query para obtener los estados de las validaciones de las IAs
+     *@param fechaInicio la fecha donde comienza la consulta
+     *@param fechaFin la fecha donde termina la consulta
+     *@return una lista de los periodos de imputacion con sus estado y validadores
+     * **/
+    @Query(value="SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
+            "AND idCiaValidador IS NOT NULL")
+    List<IaPeriodoImputaciones> getValidationsStatus(@Param("fechaInicio") Date fechaInicio,
+                                                    @Param("fechaFin") Date fechaFin);
+
+    /** Consulta para obtener el estado de las IAs dentro de un rango de fechas y con managers**/
+    @Query(value="SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
+            "AND ia.idCiaValidador IN (:idManager)")
+    List<IaPeriodoImputaciones> getValidationStatusWithManager(@Param("fechaInicio") Date fechaInicio,
+                                                               @Param("fechaFin") Date fechaFin,
+                                                               @Param("idManager") List<Integer> idManager);
+
+    /** Consulta para obtener el estado de las IAs dentro de un rango de fechas y con responsable técnico**/
+    @Query(value="SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
+            "AND ia.idCiaValidador IN (:idRT)")
+    List<IaPeriodoImputaciones> getValidationStatusWithRT(@Param("fechaInicio") Date fechaInicio,
+                                                          @Param("fechaFin") Date fechaFin,
+                                                          @Param("idRT") List<Integer> idRT);
+
+    /**Consulta para obtener el estado de las IAs dentro de un rango de fechas y con responsable técnico y manager **/
+    @Query(value="SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
+            "AND ia.idCiaValidador IN (:idRT) OR ia.idCiaValidador IN (:idManager)")
+    List<IaPeriodoImputaciones> getValidationStatusWithRTAndManager(@Param("fechaInicio") Date fechaInicio,
+                                                                    @Param("fechaFin") Date fechaFin,
+                                                                    @Param("idManager") List<Integer> idManager,
+                                                                    @Param("idRT") List<Integer> idRT);
 }
