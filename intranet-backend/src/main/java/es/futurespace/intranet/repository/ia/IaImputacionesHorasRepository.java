@@ -29,7 +29,8 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
 
     /**Consultar las imputaciones de un empleado dentro de rango de fechas y proyectos **/
     @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado AND " +
-            "ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto) AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")
+            "ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto) AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin " +
+            "GROUP BY ia.idImputacionProyecto")
     List<IaImputacionesHoras> getIAsEmployeeDateAndProjects(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                             @Param("fechaInicio") Date fechaInicio,
                                                             @Param("fechaFin") Date fechaFin,
@@ -38,7 +39,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     /**Consultar las imputaciones de un empleado dentro de rango de fechas y unidad de ejecuciòn **/
     @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
             "AND ia.imputacionProyecto.proyecto.unidadEjecucion.idUnidadEjecucion IN (:idUnidadEjecucion) " +
-            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")
+            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin GROUP BY ia.idImputacionProyecto")
     List<IaImputacionesHoras> getIAsDateAndUnit(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                 @Param("fechaInicio") Date fechaInicio,
                                                 @Param("fechaFin") Date fechaFin,
@@ -48,7 +49,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     @Query(value =  "SELECT ia FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
             "AND ia.imputacionProyecto.proyecto.idProyecto IN (:idProyecto) " +
             "AND ia.imputacionProyecto.proyecto.idUnidadEjecucion IN (:idUnidadEjecucion) " +
-            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin")
+            "AND ia.fechaImputacion BETWEEN :fechaInicio AND :fechaFin GROUP BY ia.idImputacionProyecto")
     List<IaImputacionesHoras> getIAsEmployeeDateProjectAndUnit(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                                @Param("fechaInicio") Date fechaInicio,
                                                                @Param("fechaFin") Date fechaFin,
