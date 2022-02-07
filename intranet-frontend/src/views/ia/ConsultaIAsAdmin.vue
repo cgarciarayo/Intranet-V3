@@ -226,25 +226,35 @@
       <v-card-subtitle>
         <!-- Leyendas de tipos de estado de imputaciones -->
         <v-row>
-          <v-col align="end">
-            {{  $t('lDifferentCalculatedHours') }}
-            <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
+          <v-col class="text-center">
+            {{ $t("lPending") }}
+            <span
+              style="background-color:#cfd8dc; padding-left:19px; margin-left:5px"
+            ></span>
           </v-col>
-          <v-col  align="end">
-            {{  $t('lModificada') }}
-            <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
+          <v-col class="text-center">
+            {{ $t("lCompletada") }}
+            <span
+              style="background-color:#0d47a1; padding-left:19px; margin-left:5px"
+            ></span>
           </v-col>
-          <v-col  align="end">
-            {{  $t('lCompletada') }}
-            <span style="background-color:#2874A6; padding-left:19px; margin-left:5px"></span>
+          <v-col class="text-center">
+            {{ $t("lValidated") }}
+            <span
+              style="background-color:#69f0ae;  padding-left:19px; margin-left:5px"
+            ></span>
           </v-col>
-          <v-col  align="end">
-            {{ $t('lRejected') }}
-            <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
+          <v-col class="text-center">
+            {{ $t("lRejected") }}
+            <span
+              style="background-color:#ffcdd2; padding-left:19px; margin-left:5px"
+            ></span>
           </v-col>
-          <v-col  align="end">
-            {{ $t('lValidated') }}
-            <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
+          <v-col class="text-center">
+            {{ $t("lModificada") }}
+            <span
+              style="background-color:#ffee58; padding-left:19px; margin-left:5px"
+            ></span>
           </v-col>
         </v-row>
       </v-card-subtitle>
@@ -254,10 +264,11 @@
             v-if="employeesSelected"
             :headers=headersFinal
             :items="value"
+            class="fluid-table"
         >
           <template v-slot:body="{ items }">
             <tr v-for="(item) in items" :key="item.index">
-              <td  v-for="header in headersFinal" class="text-center" :key="header.index" >
+              <td  v-for="header in headersFinal" class="text-center headcol" :key="header.index" >
                 <div v-if="header.value==='idProyecto'">
                   {{ item.idProyecto }}
                 </div>
@@ -281,9 +292,9 @@
                 </div>
               </td>
             </tr>
-            <tr class="text-center header">
+            <tr class="text-center header totalcol">
               <td colspan="4">
-                <h3>Total Horas calculadas</h3>
+                {{ $t('lTotalTime') }}
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
                 <div v-if="header.value==='total'" >
@@ -538,8 +549,6 @@ export default {
 
     horasTotales(){
       let pro = {}
-      let header = this.headersFinal
-      header = header.slice(5,header.length)
       Object.values(this.empleadosImputaciones).forEach(function (emp, index){
         if(emp.length !== 0) {
           let suma = []
@@ -575,8 +584,8 @@ export default {
       let p = {
         text: 'Cód. Proy.',
         value: 'idProyecto',
-        width: '50',
-        align: 'center',
+        width: '100',
+        align: 'left',
       }
       header.push(p)
       let q = {
@@ -603,7 +612,7 @@ export default {
       let s = {
         text: 'Total',
         value: 'total',
-        width: '60',
+        width: '80',
         align: 'center',
       }
       header.push(s)
@@ -625,50 +634,68 @@ export default {
 
       return header;
     },
-
-    listaFinal(){
-      let lista = []
-      let fInicio = new Date(this.fechaInicio)
-      let fFin = new Date(this.fechaFin)
-      this.empleadosImputaciones.length
-
-      Object.values(this.empleadosImputaciones).forEach(function (emp){
-        if(emp.length !== 0) {
-          emp.forEach(function (imp) {
-            let ob = {
-              idProyecto: imp.idProyecto,
-              empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
-              unidadEjecucion: imp.unidadEjecucion,
-              actividad: imp.empleados.actividad,
-            };
-
-            let fechaPuntero = new Date(fInicio)
-            while (fFin.getTime() > fechaPuntero.getTime()) {
-              ob[fechaPuntero.getFullYear() + '-' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
-                value: 0,
-                color: "Ninguno",
-              }
-              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
-            }
-
-          let contadorTotal = 0
-          imp.empleados.fechaImputacion.forEach(function (fecha) {
-            let fechaPuntero2 = new Date(fecha.substring(0,10))
-            if(fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
-              ob[fechaPuntero2.getFullYear() + '-' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                value: imp.empleados.horasImputadas[imp.empleados.fechaImputacion.indexOf(fecha)],
-                color: "Ninguno"
-              }
-          })
-
-
-            lista.push(ob)
-          })
-        }
-      })
-
-      return lista;
-    },
   }
 }
 </script>
+<style>
+.fluid-table table thead tr th:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+.fluid-table table thead tr th:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
+}
+.fluid-table table thead tr th:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
+}
+.fluid-table table thead tr th:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
+}
+.fluid-table table thead tr th:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+td.headcol:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+td.headcol:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
+}
+td.headcol:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
+}
+td.headcol:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
+}
+td.headcol:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+tr.totalcol td:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0px;
+}
+tr.totalcol td:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+</style>

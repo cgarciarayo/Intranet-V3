@@ -168,7 +168,6 @@
             <span>{{$t('ttExcelExport')}}</span>
           </v-tooltip>
         </v-card-title>
-        <!-- TODO Bloque a repetir por proyecto. Poner título en cada bloque identificando el proyecto y cliente -->
         <v-card-subtitle v-if="dateSelected">
           <!-- Leyendas de tipos de estado de imputaciones -->
           <v-row>
@@ -239,16 +238,16 @@
                 </div>
               </td>
             </tr>
-            <tr class="text-center">
-              <td colspan="4" class="headcol">
-                <h3>Total Horas calculadas</h3>
+            <tr class="text-center totalcol">
+              <td colspan="4">
+                {{ $t('lTotalTime') }}
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length-1)" :key="i" class="Diferencia ">
                 {{totalImputado[header.value]}}
                 </td>
             </tr> <!-- Para horas calculadas-->
-            <tr class="text-center header ">
-              <td colspan="4"  class="headcol ">
+            <tr class="text-center header totalcol">
+              <td colspan="4">
                 <h3>Total Horas esperadas</h3>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i">
@@ -257,7 +256,6 @@
             </tr>
           </template>
         </v-data-table>
-        <!-- TODO Fin del bloque a repetir por proyecto -->
       </v-card>
     </v-form>
   </div>
@@ -496,8 +494,8 @@ getHoursJorney(){
       let a = {
         text: 'Código',
         value: 'codigoPro',
-        width: '150',
-        align: 'left',
+        width: '100',
+        align: 'center',
       }
       header.push(a)
 
@@ -505,7 +503,7 @@ getHoursJorney(){
         text: 'Nombre Proyecto',
         value: 'nombrePro',
         width: '220',
-        align: 'left'
+        align: 'center'
       }
       header.push(b)
 
@@ -513,7 +511,7 @@ getHoursJorney(){
         text: 'Unidad Ejecución',
         value: 'nombreUnidad',
         width: '220',
-        align: 'left',
+        align: 'center',
       }
       header.push(c)
 
@@ -527,7 +525,7 @@ getHoursJorney(){
       let e = {
         text: 'Total',
         value: 'total',
-        width: '60',
+        width: '80',
         align: 'center',
       }
       header.push(e)
@@ -625,7 +623,7 @@ getHoursJorney(){
   }
 }
 </script>
-<style scoped>
+<style>
   .Pendiente {
     background-color: #AED6F1;
   }
@@ -662,22 +660,22 @@ getHoursJorney(){
   .fluid-table table thead tr th:nth-of-type(2) {
     background-color: white;
     position: sticky;
-    left: 150px;
+    left: 100px;
   }
   .fluid-table table thead tr th:nth-of-type(3) {
     background-color: white;
     position: sticky;
-    left: 370px;
+    left: 320px;
   }
   .fluid-table table thead tr th:nth-of-type(4) {
     background-color: white;
     position: sticky;
-    left: 590px;
+    left: 540px;
   }
   .fluid-table table thead tr th:nth-of-type(5) {
     background-color: white;
     position: sticky;
-    left: 810px;
+    left: 760px;
   }
   td.headcol:nth-of-type(1) {
     background-color: white;
@@ -687,23 +685,31 @@ getHoursJorney(){
   td.headcol:nth-of-type(2) {
     background-color: white;
     position: sticky;
-    left: 150px;
+    left: 100px;
   }
   td.headcol:nth-of-type(3) {
     background-color: white;
     position: sticky;
-    left: 370px;
+    left: 320px;
   }
   td.headcol:nth-of-type(4) {
     background-color: white;
     position: sticky;
-    left: 590px;
+    left: 540px;
   }
   td.headcol:nth-of-type(5) {
     background-color: white;
     position: sticky;
-    left: 810px;
+    left: 760px;
   }
-  
-
-  </style>
+  tr.totalcol td:nth-of-type(1) {
+    background-color: white;
+    position: sticky;
+    left: 0px;
+  }
+  tr.totalcol td:nth-of-type(2) {
+    background-color: white;
+    position: sticky;
+    left: 760px;
+  }
+</style>

@@ -230,12 +230,6 @@
         <!-- Leyendas de tipos de estado de imputaciones -->
         <v-row>
           <v-col class="text-center">
-            {{ $t("lDifferentCalculatedHours") }}
-            <span
-              style="background-color:#C44437; padding-left:19px; margin-left:5px"
-            ></span>
-          </v-col>
-          <v-col class="text-center">
             {{ $t("lPending") }}
             <span
               style="background-color:#cfd8dc; padding-left:19px; margin-left:5px"
@@ -552,35 +546,35 @@ export default {
       let p = {
         text: "Cód. Proy.",
         value: "idProyecto",
-        width: "150",
-        align: "left",
+        width: "100",
+        align: "center",
       }
       header.push(p)
       let q = {
         text: "Empleado",
         value: "empleados",
         width: "220",
-        align: "left",
+        align: "center",
       }
       header.push(q)
       let r = {
         text: "Unidad de Ejecución",
         value: "unidadEjecucion",
         width: "220",
-        align: "left",
+        align: "center",
       }
       header.push(r)
       let a = {
         text: "Actividad",
         value: "actividad",
         width: "220",
-        align: "left",
+        align: "center",
       }
       header.push(a)
       let s = {
         text: "Total",
         value: "total",
-        width: "60",
+        width: "80",
         align: "center",
       }
       header.push(s)
@@ -620,22 +614,22 @@ export default {
 .fluid-table table thead tr th:nth-of-type(2) {
   background-color: white;
   position: sticky;
-  left: 150px;
+  left: 100px;
 }
 .fluid-table table thead tr th:nth-of-type(3) {
   background-color: white;
   position: sticky;
-  left: 370px;
+  left: 320px;
 }
 .fluid-table table thead tr th:nth-of-type(4) {
   background-color: white;
   position: sticky;
-  left: 590px;
+  left: 540px;
 }
 .fluid-table table thead tr th:nth-of-type(5) {
   background-color: white;
   position: sticky;
-  left: 810px;
+  left: 760px;
 }
 td.headcol:nth-of-type(1) {
   background-color: white;
@@ -645,22 +639,22 @@ td.headcol:nth-of-type(1) {
 td.headcol:nth-of-type(2) {
   background-color: white;
   position: sticky;
-  left: 150px;
+  left: 100px;
 }
 td.headcol:nth-of-type(3) {
   background-color: white;
   position: sticky;
-  left: 370px;
+  left: 320px;
 }
 td.headcol:nth-of-type(4) {
   background-color: white;
   position: sticky;
-  left: 590px;
+  left: 540px;
 }
 td.headcol:nth-of-type(5) {
   background-color: white;
   position: sticky;
-  left: 810px;
+  left: 760px;
 }
 tr.totalcol td:nth-of-type(1) {
   background-color: white;
@@ -670,6 +664,6 @@ tr.totalcol td:nth-of-type(1) {
 tr.totalcol td:nth-of-type(2) {
   background-color: white;
   position: sticky;
-  left: 810px;
+  left: 760px;
 }
 </style>
