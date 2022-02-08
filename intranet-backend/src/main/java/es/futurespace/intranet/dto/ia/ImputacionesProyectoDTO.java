@@ -17,6 +17,8 @@ public class ImputacionesProyectoDTO {
 
     private List<Float> horasJornada;
 
+    private Integer idEstadoImputacion;
+
     public ImputacionesProyectoDTO() {
     }
 
@@ -69,6 +71,13 @@ public class ImputacionesProyectoDTO {
         this.empleados = empleados;
     }
 
+    public Integer getIdEstadoImputacion() {
+        return idEstadoImputacion;
+    }
+
+    public void setIdEstadoImputacion(Integer idEstadoImputacion) {
+        this.idEstadoImputacion = idEstadoImputacion;
+    }
 
     public List<Float> getHorasJornada() {
         return horasJornada;

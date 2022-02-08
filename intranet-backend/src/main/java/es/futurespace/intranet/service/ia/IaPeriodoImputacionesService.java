@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.ia;
 
+import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -16,5 +17,7 @@ public interface IaPeriodoImputacionesService {
     List<IaPeriodoImputaciones> getAll();
 
     List<IaPeriodoImputaciones> getDataWithOutDates(Integer idCiaEmpleado, List<Integer> estadosIAs);
+
+    List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion);
 
 }
