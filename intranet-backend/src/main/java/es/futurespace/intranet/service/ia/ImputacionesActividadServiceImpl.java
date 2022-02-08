@@ -1104,8 +1104,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null){
-            log.error("[{}] - User has not manager role",userLoggedIn);
+                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
