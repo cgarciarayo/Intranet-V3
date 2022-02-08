@@ -276,9 +276,10 @@
         <v-data-table
             :headers=headersFinal
             :items="this.empleadosImputaciones"
+            class="fluid-table"
         >
           <template v-slot:body="{ items }" :estadosColor="this.estadosColor">
-            <tr v-for="(item) in items" :key="items.indexOf(item)">
+            <tr v-for="(item) in items" :key="items.indexOf(item)" class="totalcol">
               <td  v-for="header in headersFinal" class="text-center" :key="headersFinal.indexOf(header)" >
                 <div v-if="header.value==='idEmpleadoCia'">
                   {{ item.empleado.idEmpleadoCia }}
@@ -582,14 +583,14 @@ export default{
       let p = {
         text: 'Cód. Emp.',
         value: 'idEmpleadoCia',
-        width: '50',
+        width: '100',
         align: 'center',
       }
       header.push(p)
       let q = {
         text: 'Empleado',
         value: 'empleados',
-        width: '150',
+        width: '220',
         align: 'center',
       }
       header.push(q)
@@ -687,5 +688,32 @@ export default{
 }
 .Desconocido {
   background-color: #fff176;
+}
+.fluid-table table thead tr th {
+  background-color: grey !important;
+  position: relative !important;
+  left: 0 !important;
+}
+.fluid-table table thead tr th:nth-of-type(1) {
+  background-color: green !important;
+  position: sticky !important;
+  left: 0 !important;
+  z-index: 5 !important;
+}
+.fluid-table table thead tr th:nth-of-type(2) {
+  background-color: orange !important;
+  position: sticky !important;
+  left: 100px !important;
+  z-index: 5 !important;
+}
+tr.totalcol td:nth-of-type(1) {
+  background-color: red;
+  position: sticky;
+  left: 0;
+}
+tr.totalcol td:nth-of-type(2) {
+  background-color: orange;
+  position: sticky;
+  left: 100px;
 }
 </style>

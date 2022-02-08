@@ -623,7 +623,7 @@ getHoursJorney(){
   }
 }
 </script>
-<style>
+<style scoped>
   .Pendiente {
     background-color: #AED6F1;
   }

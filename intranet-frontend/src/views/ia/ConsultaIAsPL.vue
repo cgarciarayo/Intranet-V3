@@ -228,10 +228,11 @@
             v-if="dateSelected"
             :headers=headersFinal
             :items="value"
+            class="fluid-table"
         >
           <template v-slot:body="{ items }">
             <tr v-for="(item) in items" :key="item.index">
-              <td  v-for="header in headersFinal" class="text-center" :key="header.index" >
+              <td  v-for="header in headersFinal" class="text-center headcol" :key="header.index" >
                 <div v-if="header.value==='idProyecto'">
                   {{ item.idProyecto }}
                 </div>
@@ -255,7 +256,7 @@
                 </div>
               </td>
             </tr>
-            <tr class="text-center header">
+            <tr class="text-center header totalcol">
               <td colspan="4">
                 <h3>Total Horas calculadas</h3>
               </td>
@@ -522,7 +523,7 @@ export default {
       let p = {
         text: 'Cód. Proy.',
         value: 'idProyecto',
-        width: '50',
+        width: '100',
         align: 'left',
       }
       header.push(p)
@@ -550,7 +551,7 @@ export default {
       let s = {
         text: 'Total',
         value: 'total',
-        width: '60',
+        width: '80',
         align: 'center',
       }
       header.push(s)
@@ -624,4 +625,65 @@ export default {
   }
 }
 </script>
-
+<style scoped>
+.fluid-table table thead tr th:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+.fluid-table table thead tr th:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
+}
+.fluid-table table thead tr th:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
+}
+.fluid-table table thead tr th:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
+}
+.fluid-table table thead tr th:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+td.headcol:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+td.headcol:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
+}
+td.headcol:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
+}
+td.headcol:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
+}
+td.headcol:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+tr.totalcol td:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0px;
+}
+tr.totalcol td:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+</style>
