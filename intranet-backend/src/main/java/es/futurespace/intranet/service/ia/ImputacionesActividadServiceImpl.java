@@ -41,8 +41,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
 
     private static final String LUNES = "MONDAY";
     private static final String MARTES = "TUESDAY";
@@ -78,7 +76,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ImputacionesDiaRepository imputacionesDiaRepository;
     private final EmpleadosRepository empleadosRepository;
     private final ProyectoRepository proyectosRepository;
-    private final TiposActividadRepository tiposActividadRepository;
     private final CalendarioRepository calendarioRepository;
     private final ProyectoServiceImpl proyectoService;
 
@@ -91,7 +88,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.imputacionesDiaRepository = imputacionesDiaRepository;
         this.empleadosRepository = empleadosRepository;
         this.proyectosRepository = proyectosRepository;
-        this.tiposActividadRepository = tiposActividadRepository;
         this.calendarioRepository = calendarioRepository;
         this.proyectoService = proyectoService;
     }
@@ -1073,7 +1069,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                                                Date fechaFin,
                                                                                                List<Integer> idProyectoList,
                                                                                                List<Integer> idUnidadEjecucionList)
-            throws IntranetException, ParseException {
+            throws IntranetException {
 
         //Se comprueba que se tienen los roles necesarios
         this.checkRTPermissions();
@@ -1086,14 +1082,17 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 
-            List<Integer> listIdsProyectos = new ArrayList<>();
+            List<Integer> listIdsProyectos;
+
             Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
 
             listIdsProyectos = proyectoService.getProjectsIdsByIdRT(idCiaRT);
 
             idEmpleadoList = proyectoService.getAllEmployeesIdsByProjectsIds(listIdsProyectos);
+
         }
 
+        // Distintas peticiones en función de los filtros seleccionados
         if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()){
             ias = imputacionesActividadRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
         }
@@ -1160,6 +1159,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    /**
+     * Método para comprobar si el empleado tiene rol de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
 
     /**
      * Método para comprobar si el empleado tiene rol de manager
