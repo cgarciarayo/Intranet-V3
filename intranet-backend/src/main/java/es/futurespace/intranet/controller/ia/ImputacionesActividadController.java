@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.ia;
 
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import es.futurespace.intranet.dto.ia.ValidadorDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -354,37 +355,6 @@ public class ImputacionesActividadController {
         }
     }
 
-    /** Consulta IAs empleado **/
-    @GetMapping(value = "/ia/informes-empleado",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<IaImputacionesActividad>> getIaEmployee(@RequestParam Integer idCiaEmpleado,
-                                                @RequestParam Date fechaInicio,
-                                                @RequestParam Date fechaFin,
-                                                @RequestParam (required=false)
-                                                        List<Integer> idsProyectos,
-                                                @RequestParam (required=false)
-                                                        List<Integer> idsUnidadesEjecucion) throws IntranetException{
-
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try{
-            List<IaImputacionesActividad> ias = imputacionesActividadService.getIaEmployee(idCiaEmpleado,fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion);
-           return new ResponseEntity<>(ias,httpStatus);
-        }catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
-
-
 
     /** Consulta Estado IAs **/
     @GetMapping(value = "/ia/getEstados",produces = MediaType.APPLICATION_JSON_VALUE)
@@ -468,10 +438,10 @@ public class ImputacionesActividadController {
 
     /** Método para devolver los estados de las ias en un rango de fechas**/
     @GetMapping(value = "/ia/status-validations",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<IaPeriodoImputaciones>> getSatus(@RequestParam Date fechaInicio,
-                                         @RequestParam Date fechaFin,
-                                         @RequestParam(required = false) List<Integer> idManager,
-                                         @RequestParam(required = false) List<Integer> idRT) throws IntranetException {
+    ResponseEntity<List<ValidadorDTO>> getSatus(@RequestParam Date fechaInicio,
+                                                @RequestParam Date fechaFin,
+                                                @RequestParam(required = false) List<Integer> idManager,
+                                                @RequestParam(required = false) List<Integer> idRT) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -481,7 +451,7 @@ public class ImputacionesActividadController {
         }
 
         try{
-           List<IaPeriodoImputaciones> ias = imputacionesActividadService.getValidations(fechaInicio,fechaFin, idManager, idRT);
+           List<ValidadorDTO> ias = imputacionesActividadService.getValidations(fechaInicio,fechaFin, idManager, idRT);
            return new ResponseEntity<>(ias,httpStatus);
         }catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

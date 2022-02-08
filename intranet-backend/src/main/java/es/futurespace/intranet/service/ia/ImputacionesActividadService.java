@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import es.futurespace.intranet.dto.ia.ValidadorDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -29,9 +30,6 @@ public interface ImputacionesActividadService {
                    List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
                    List<BigDecimal> J, List<BigDecimal> V);
 
-    List<IaImputacionesActividad> getIaEmployee(Integer idCiaEmpleado, Date fechaInicio,
-                                                Date fechaFin, List<Integer> idsProyectos,
-                                                List<Integer> idsUnidadesEjecucion);
 
     Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
                                                                                          Date fechaInicio,
@@ -52,10 +50,7 @@ public interface ImputacionesActividadService {
                                                                                        List<Integer> idRTList,
                                                                                        List<Integer> idUnidadEjecucionList) throws IntranetException;
 
-    List<IaPeriodoImputaciones> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT );
-
-
-
+    List<ValidadorDTO> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT );
 
 
 
