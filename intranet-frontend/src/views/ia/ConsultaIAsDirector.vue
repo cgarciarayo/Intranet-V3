@@ -103,7 +103,7 @@
                   readonly
                   append-icon="mdi-magnify"
                   @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedEmpleadosIds=[]; manDisabled=false, rTDisabled=false, uEDisabled=false"
+                  @click:clear="selectedEmpleados=[], selectedEmpleadosIds=[], manDisabled=false, rTDisabled=false, uEDisabled=false"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -128,7 +128,7 @@
                   :label="$t('tSelectManagers')"
                   :disabled="manDisabled"
                   @click="openDialogManager()"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
+                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false, rTDisabled=false, uEDisabled=false"
               >
               </v-text-field>
               <empleado-selector
@@ -137,7 +137,6 @@
                   :empleadosList.sync="managerList"
                   :page-title="this.$t('tSelectManagers')"
                   :singleSelection="false"
-                  :disabled="!selectedEmpleadosIds"
                   @cancel="dialogManagerSelector = false;"
                   @save="saveManagerSelector"
               >
@@ -154,7 +153,7 @@
                   :label="$t('tSelectRT')"
                   :disabled="rTDisabled"
                   @click="dialogRTSelector = true"
-                  @click:clear="rTSelected=[]; rTSelectedIds=[]; rTDisabled=false"
+                  @click:clear="rTSelected=[]; rTSelectedIds=[]; empDisabled=false, manDisabled=false, uEDisabled=false"
               >
               </v-text-field>
               <empleado-selector
@@ -163,9 +162,8 @@
                   :empleadosList.sync="rTList"
                   :page-title="this.$t('tSelectRT')"
                   :singleSelection="false"
-                  :disabled="!selectedEmpleadosIds"
                   @cancel="dialogRTSelector = false;"
-                  @save="dialogRTSelector = false;"
+                  @save="saveResponsableTecnicosSelector"
               >
               </empleado-selector>
             </v-col>
@@ -179,17 +177,17 @@
                   type="text" clearable
                   append-icon="mdi-magnify"
                   :disabled="uEDisabled"
-                  @click="dialogEUSelector = true"
-                  @click:clear="unidadesEjecucionSelectedIds=[];unidadesEjecucionSelected=[]"
+                  @click="openDialogUnidadesEjecucion"
+                  @click:clear="unidadesEjecucionSelectedIds=[], unidadesEjecucionSelected=[], empDisabled=false, manDisabled=false, rTDisabled=false"
               >
               </v-text-field>
               <UnidadesEjecucionSelector
                   :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
                   :unidadesSelected.sync="unidadesEjecucionSelected"
-                  :unidades-ejecucion-list.sync="unidadesEjecucionList"
+                  :unidadesEjecucionList.sync="unidadesEjecucionList"
                   :singleSelection="false"
                   @cancel="dialogEUSelector=false"
-                  @save="dialogEUSelector=false"
+                  @save="saveUnidadesEjecucionSelector"
               >
               </UnidadesEjecucionSelector>
             </v-col>
@@ -221,20 +219,56 @@
       </v-card>
     </v-form>
 
-    <v-card class="ma-5 card-consultas" tile elevation="4" v-for="(value, key) in this.empleadosImputaciones" :key="key">
+    <v-card class="ma-5 card-consultas" tile elevation="4" v-for="(value, key, index) in this.empleadosImputaciones" :key="key">
       <v-card-title>
-        {{key}}
+        {{key}} - {{ value[0].nombreProyecto }} - Cliente: {{ value[0].cliente }}
       </v-card-title>
-
+      <v-card-subtitle>
+        <!-- Leyendas de tipos de estado de imputaciones -->
+        <v-row>
+          <v-col class="text-center">
+            {{ $t("lPending") }}
+            <span
+              style="background-color:#cfd8dc; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t("lCompletada") }}
+            <span
+              style="background-color:#0d47a1; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t("lValidated") }}
+            <span
+              style="background-color:#69f0ae;  padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t("lRejected") }}
+            <span
+              style="background-color:#ffcdd2; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+          <v-col class="text-center">
+            {{ $t("lModificada") }}
+            <span
+              style="background-color:#ffee58; padding-left:19px; margin-left:5px"
+            ></span>
+          </v-col>
+        </v-row>
+      </v-card-subtitle>
       <v-card-text>
         <v-data-table
+            id="table"
             v-if="employeesSelected"
             :headers=headersFinal
             :items="value"
+            class="fluid-table"
         >
           <template v-slot:body="{ items }">
-            <tr v-for="(item, index) in items" :key="item.index">
-              <td  v-for="header in headersFinal" class="text-center" :key="header.index" >
+            <tr v-for="(item) in items" :key="item.index">
+              <td  v-for="header in headersFinal" class="text-center headcol" :key="header.index" >
                 <div v-if="header.value==='idProyecto'">
                   {{ item.idProyecto }}
                 </div>
@@ -248,16 +282,32 @@
                   {{ item.empleados.actividad }}
                 </div>
                 <div v-else-if="header.value==='total'">
-                  {{total[index]}}
+                  {{item.empleados.horasTotales}}
                 </div>
-                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.idEstadoImputacion-1]">
-                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)]}}
+                <div v-else-if="item.empleados.fechaImputacion.includes(header.value)" :class="estadoImputaciones[item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].value]">
+                   {{item.empleados.horasImputadas[item.empleados.fechaImputacion.indexOf(header.value)].key}}
                 </div>
                 <div v-else>
                   0
                 </div>
               </td>
             </tr>
+            <tr class="text-center header totalcol">
+              <td colspan="4">
+                {{ $t('lTotalTime') }}
+              </td>
+              <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="Diferencia">
+                <div v-if="header.value==='total'" >
+                  {{total[index]['total']}}
+                </div>
+                <div v-else-if="Object.keys(total[index]).includes(header.value)">
+                  {{total[index][header.value]}}
+                </div>
+                <div v-else>
+                  0
+                </div>
+              </td>
+            </tr> <!-- Para horas calculadas-->
           </template>
         </v-data-table>
 
@@ -274,7 +324,8 @@ import LoadSpinner from "@/components/LoadSpinner"
 import validations from "@/mixins/validations";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
-import {gestionarAvisos} from "@/mixins/gestionAvisos";
+import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 
 export default {
   name: "ConsultaAdmin",
@@ -290,7 +341,7 @@ export default {
       fechaInicio: '',
       fechaFin: '',
 
-      total: [],
+      total: {},
 
       // Modales de tiempo
       modalInit: false,
@@ -368,11 +419,14 @@ export default {
       }
       this.dialogEmpleadoSelector = false
       this.manDisabled = empleados.length !== 0;
+      this.rTDisabled = empleados.length !== 0;
+      this.uEDisabled = empleados.length !== 0;
     },
 
     openDialogEmpleados() {
       this.dialogEmpleadoSelector = true
     },
+
 
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
@@ -387,9 +441,15 @@ export default {
       }
       this.dialogManagerSelector = false
       this.empDisabled = managers.length !== 0;
+      this.rTDisabled = managers.length !== 0;
+      this.uEDisabled = managers.length !== 0;
     },
 
-    getResponsablesTecnicos() {
+    openDialogManager() {
+      this.dialogManagerSelector = true
+    },
+
+    getManagers() {
       this.managerList = []
       empleadosService.getAllManagers(true)
           .then((response) => {
@@ -401,9 +461,71 @@ export default {
           })
     },
 
-    openDialogManager() {
-      this.getResponsablesTecnicos()
-      this.dialogManagerSelector = true
+
+    /**
+     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
+     * Mete la lista en una variable y sus ids en otra
+     * @param responsablesTecnicos los RTs seleccionados
+     */
+    saveResponsableTecnicosSelector(responsablesTecnicos) {
+      this.rTSelectedIds = []
+      this.rTSelected = responsablesTecnicos
+      for (let rt of responsablesTecnicos) {
+        this.rTSelectedIds.push(rt.idCiaEmpleado)
+      }
+      this.dialogRTSelector = false
+      this.empDisabled = responsablesTecnicos.length !== 0;
+      this.manDisabled = responsablesTecnicos.length !== 0;
+      this.uEDisabled = responsablesTecnicos.length !== 0;
+    },
+
+    openDialogResponsablesTecnicos() {
+      this.dialogRTSelector = true
+    },
+
+    getResponsablesTecnicos() {
+      let idRolResponsableTecnico = 5
+      empleadosService.getEmployeesByIdRol(idRolResponsableTecnico)
+          .then((response) => {
+            this.rTList = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
+
+    /**
+     * Mét0do que es llamado cuando el selector de unidades de ejecucion devuelve una lista de UEs.
+     * Mete la lista en una variable y sus ids en otra
+     * @param unidadesEjecucion los empleados seleccionados
+     */
+    saveUnidadesEjecucionSelector(unidadesEjecucion) {
+      this.unidadesEjecucionSelectedIds = []
+      this.unidadesEjecucionSelected = unidadesEjecucion
+      for (let ue of unidadesEjecucion) {
+        this.unidadesEjecucionSelectedIds.push(ue.idUnidadEjecucion)
+      }
+      this.dialogEUSelector = false
+      this.empDisabled = unidadesEjecucion.length !== 0;
+      this.manDisabled = unidadesEjecucion.length !== 0;
+      this.rTDisabled = unidadesEjecucion.length !== 0;
+    },
+
+    openDialogUnidadesEjecucion() {
+      this.dialogEUSelector = true
+    },
+
+    getUnidadesEjecucion(){
+      unidadesEjecucionService.getAllUnits()
+        .then((response) => {
+          this.unidadesEjecucionList = response.data
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error', this.$t('lErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
     },
 
 
@@ -414,35 +536,43 @@ export default {
         imputacionesActividadService.getActivityAllocationRequestQueryAdmin(this.selectedEmpleadosIds.toString(), this.fechaInicio, this.fechaFin, this.managerSelectedIds.toString(), this.rTSelectedIds.toString(), this.unidadesEjecucionSelectedIds.toString())
             .then((response) => {
               this.empleadosImputaciones = response.data
-              if (this.empleadosImputaciones.length === 0) {
+              if (Object.values(this.empleadosImputaciones).length === 0) {
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
                 this.employeesSelected = true
-                this.calcularTotal()
+                this.horasTotales()
               }
               this.loading = false
             })
       }
     },
 
-    calcularTotal() {
-      this.empleadosImputaciones.length
-      let horasEmpleado = []
-      Object.values(this.empleadosImputaciones).forEach(function (emp) {
-        if (emp.length !== 0) {
+    horasTotales(){
+      let pro = {}
+      Object.values(this.empleadosImputaciones).forEach(function (emp, index){
+        if(emp.length !== 0) {
+          let suma = []
           emp.forEach(function (imp) {
-            let suma = 0
-            imp.empleados.horasImputadas.forEach(function (horas) {
-              suma += horas
+            imp.empleados.fechaImputacion.forEach(function (fecha, indexFecha) {
+              suma[fecha] = isNaN(suma[fecha]) ? imp.empleados.horasImputadas[indexFecha].key : suma[fecha] + imp.empleados.horasImputadas[indexFecha].key
             })
-            horasEmpleado.push(suma)
+            suma['total'] = isNaN(suma['total']) ? imp.empleados.horasTotales : suma['total'] + imp.empleados.horasTotales
           })
+          pro[index] = suma
         }
       })
-      this.total = horasEmpleado
+      this.total = pro
+      console.log(pro)
+      console.log(this.total)
     },
+
   },
 
+  created() {
+    this.getManagers()
+    this.getUnidadesEjecucion()
+    this.getResponsablesTecnicos()
+  },
 
   computed: {
     pageTitle() {
@@ -454,7 +584,7 @@ export default {
       let p = {
         text: 'Cód. Proy.',
         value: 'idProyecto',
-        width: '50',
+        width: '100',
         align: 'left',
       }
       header.push(p)
@@ -462,37 +592,36 @@ export default {
         text: 'Empleado',
         value: 'empleados',
         width: '220',
-        align: 'left'
+        align: 'center'
       }
       header.push(q)
       let r = {
         text: 'Unidad de Ejecución',
         value: 'unidadEjecucion',
         width: '220',
-        align: 'left',
+        align: 'center',
       }
       header.push(r)
       let a = {
         text: 'Actividad',
         value: 'actividad',
         width: '220',
-        align: 'left',
+        align: 'center',
       }
       header.push(a)
       let s = {
         text: 'Total',
         value: 'total',
-        width: '60',
+        width: '80',
         align: 'center',
       }
       header.push(s)
       let inicio = new Date(this.fechaInicio)
       let fin = new Date(this.fechaFin)
       while(fin.getTime() >= inicio.getTime()){
-        let currentMonth = inicio.getMonth() + 1
-        if (currentMonth < 10) { currentMonth = '0' + currentMonth}
-        let currenDate = inicio.getDate()
-        if (currenDate < 10) { currenDate = '0' + currenDate}
+
+        let currentMonth = inicio.getMonth()<9 ? '0' + (inicio.getMonth() + 1) : (inicio.getMonth() + 1)
+        let currenDate = inicio.getDate()<10 ? '0' + inicio.getDate() : inicio.getDate()
         let o = {
           text:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
           value:  currenDate + '/' +  currentMonth + '/' + inicio.getFullYear(),
@@ -505,76 +634,68 @@ export default {
 
       return header;
     },
-
-    listaFinal(){
-      let lista = []
-      let fInicio = new Date(this.fechaInicio)
-      let fFin = new Date(this.fechaFin)
-      this.empleadosImputaciones.length
-
-      Object.values(this.empleadosImputaciones).forEach(function (emp){
-        if(emp.length !== 0) {
-          emp.forEach(function (imp) {
-            let ob = {
-              idProyecto: imp.idProyecto,
-              empleado: imp.empleados.idCiaEmpleado + '-' + imp.empleados.nombre + ' ' + imp.empleados.primerApellido + ' ' + imp.empleados.segundoApellido,
-              unidadEjecucion: imp.unidadEjecucion,
-              actividad: imp.empleados.actividad,
-            };
-
-            let fechaPuntero = new Date(fInicio)
-            while (fFin.getTime() > fechaPuntero.getTime()) {
-              ob[fechaPuntero.getFullYear() + '-' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
-                value: 0,
-                color: "Ninguno",
-              }
-              fechaPuntero.setDate(fechaPuntero.getDate() + 1)
-            }
-
-          let contadorTotal = 0
-          imp.empleados.fechaImputacion.forEach(function (fecha) {
-            let fechaPuntero2 = new Date(fecha.substring(0,10))
-            if(fechaPuntero2 >= fInicio && fechaPuntero2 <= fFin)
-              ob[fechaPuntero2.getFullYear() + '-' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                value: imp.empleados.horasImputadas[imp.empleados.fechaImputacion.indexOf(fecha)],
-                color: "Ninguno"
-              }
-          })
-
-
-            lista.push(ob)
-          })
-        }
-      })
-
-      return lista;
-    },
   }
 }
 </script>
-
-<style scoped>
-.Pendiente {
-  background-color: #cfd8dc;
+<style>
+.fluid-table table thead tr th:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
 }
-
-.Cancelada {
-  background-color: #C44437;
+.fluid-table table thead tr th:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
 }
-
-.Validada {
-  background-color: #7DCEA0;
+.fluid-table table thead tr th:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
 }
-
-.Rechazada {
-  background-color: #F5B7B1;
+.fluid-table table thead tr th:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
 }
-
-.Completada {
-  background-color: #2874A6;
+.fluid-table table thead tr th:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
 }
-.Desconocido {
-  background-color: #fff176;
+td.headcol:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
 }
-
+td.headcol:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
+}
+td.headcol:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
+}
+td.headcol:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
+}
+td.headcol:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+tr.totalcol td:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0px;
+}
+tr.totalcol td:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
 </style>

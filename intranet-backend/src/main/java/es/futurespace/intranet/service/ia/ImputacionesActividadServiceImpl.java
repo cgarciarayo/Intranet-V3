@@ -864,8 +864,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                                   List<Integer> idRTList,
                                                                                   List<Integer> idUnidadEjecucionList) throws IntranetException {
 
-        //Se comprueba que se tienen los roles necesarios
-        this.checkAdminPermissions();
+        //Se comprueba que se tienen los roles necesarios de director o administrador
+        this.checkDirectorOrAdminPermissions();
 
         List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
 
@@ -938,8 +938,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
 
     }
-
-
 
     /**
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
@@ -1099,20 +1097,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     * Método para comprobar si el empleado tiene rol de administrador
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkAdminPermissions()throws IntranetException{
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
-            log.error("[{}] - User has not admin role",userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
      * Método para comprobar si el empleado tiene rol de manager
      * @throws IntranetException cuando no tiene permisos de manager
      */
@@ -1135,6 +1119,21 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
+                && empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+    /**
+     * Método para comprobar si el empleado tiene rol de director o de administrador
+     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
+     */
+    private void checkDirectorOrAdminPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
             log.error("[{}] - User has not manager role or admin role",userLoggedIn);
