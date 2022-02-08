@@ -240,7 +240,7 @@
             </tr>
             <tr class="text-center totalcol">
               <td colspan="4">
-                {{ $t('lTotalTime') }}
+                <span><b>Total Horas imputadas</b></span>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length-1)" :key="i" class="Diferencia ">
                 {{totalImputado[header.value]}}
@@ -248,7 +248,7 @@
             </tr> <!-- Para horas calculadas-->
             <tr class="text-center header totalcol">
               <td colspan="4">
-                <h3>Total Horas esperadas</h3>
+                <span><b>Total Horas esperadas</b></span>
               </td>
               <td v-for="(header,i) in headersFinal.slice(4,headersFinal.length)" :key="i">
                 {{horasJornada[header.value] ? horasJornada[header.value] : 0}}
