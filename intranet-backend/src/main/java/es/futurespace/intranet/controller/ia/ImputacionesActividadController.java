@@ -322,7 +322,7 @@ public class ImputacionesActividadController {
         HttpStatus httpStatus= HttpStatus.OK;
 
         try{
-            log.info("[{}] {} - Get activity allocation request query manager", userLoggedIn, RequestMethod.GET);
+            log.info("[{}] {} - Get activity allocation request query RT", userLoggedIn, RequestMethod.GET);
 
             checkCurrentUser(userLoggedIn);
 
