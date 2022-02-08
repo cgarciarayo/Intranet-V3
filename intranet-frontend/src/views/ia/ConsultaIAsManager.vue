@@ -500,7 +500,7 @@ export default {
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
-            if (this.empleadosImputaciones.length === 0) {
+            if (Object.values(this.empleadosImputaciones).length === 0) {
               gestionarAvisos(
                 "warning",
                 this.$t("tInfoAlert"),
