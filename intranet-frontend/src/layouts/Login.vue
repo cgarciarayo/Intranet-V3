@@ -101,7 +101,7 @@
         // execute the login
         this.$store.dispatch(AUTH_REQUEST, {
           username: this.username,
-          password: this.password
+           password: this.password
         }).catch(() => {
           // NOTE: then function is not required because the redirection to the home is done on store auth
           // remove the loading flag, and check if the error is a take over
