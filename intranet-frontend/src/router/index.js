@@ -62,6 +62,7 @@ import ConsultaVacacionesManager from "@/views/vacaciones/ConsultaVacacionesMana
 import ConsultaVacacionesPasadas from "@/views/vacaciones/ConsultaVacacionesPasadas";
 import ConsultaVacacionesRT from "@/views/vacaciones/ConsultaVacacionesRT";
 import SolicitudSobreesfuerzo from "@/views/solicitudes/SolicitudSobreesfuerzo";
+import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobreesfuerzo";
 
 Vue.use(VueRouter)
 
@@ -257,16 +258,16 @@ const routes = [
         meta: { requiresAuth: true }
       },
       {
-        path: '/intranet/solicitudes/sobreesfuerzo/solicitudDiasSobresfurzo',
-        name: 'solicitudDiasSobresfurzo',
+        path: '/intranet/solicitudes/sobreesfuerzo/solicitudDiasSobreesfuerzo',
+        name: 'solicitudDiasSobreesfurzo',
         component: SolicitudSobreesfuerzo,
         meta: { requiresAuth: true }
       },
       {
-        path: '/intranet/solicitudes/sobreesfuerzo/validacionDiasSobresfurzo',
-        name: 'validacionDiasSobresfurzo',
-        component: SolicitudSobreesfuerzo,
-        meta: { requiresAuth: true }
+        path: '/intranet/solicitudes/sobreesfuerzo/validacionDiasSobreesfuerzo',
+        name: 'validacionSobreesfurzo',
+        component: ValidacionDiasSobreesfuerzo,
+        meta: { requiresAuth: true, title: i18n.t('tOverexertionDaysValidation') }
       },
       {
         path: '/intranet/gestionProyectos/proyectos',

@@ -118,8 +118,8 @@ public class NavBarController {
 
     /*Solicitud sobresfuerzo*/
     private final SubMenu sobreesfuerzo = new SubMenu("sobreesfuerzo", "Sobreesfuerzo", true, "#", "dropdown-submenu");
-    private final SubMenu solicitudSobreesfuerzo = new SubMenu("solicitudSobreesfurzo", "Solicitud Sobreesfurzo", false, "sobreesfuerzo.solicitudSobreesfurzo");
-    private final SubMenu validacionSobreesfuerzo = new SubMenu("validacionSobreesfurzo", "Validacion Sobreesfurzo", false, "validacion.Sobreesfurzo");
+    private final SubMenu solicitudSobreesfuerzo = new SubMenu("solicitudSobreesfurzo", "Solicitud Sobreesfuerzo", false, "sobreesfuerzo.solicitudSobreesfurzo");
+    private final SubMenu validacionSobreesfuerzo = new SubMenu("validacionSobreesfurzo", "Validacion Sobreesfuerzo", false, "validacion.Sobreesfurzo");
 
     /////////////////////////////////////////////////// Gestión de Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

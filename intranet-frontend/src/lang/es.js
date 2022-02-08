@@ -436,6 +436,7 @@ const messages = {
     tOffers:'Ofertas',
     tOrders:'Pedidos',
     tOkAlert: 'Ok',
+    tOverexertionDaysValidation: 'Validacion de Días de Sobreesfuerzo',
     tProductivityReport: 'Informe de Productividad',
     tProvisionalAddress: 'Domicilio Provisional',
     tProyectCostEffectiveness:'RENTABILIDAD',
