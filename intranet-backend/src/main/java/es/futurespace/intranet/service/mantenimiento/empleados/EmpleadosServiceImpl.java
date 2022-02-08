@@ -766,19 +766,22 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @param idCiaEmpleado idCia del empleado a modificar dias de vacaciones
      * @param consumedPastDays dias pasado que se quieren RESTAR del contador de dias a pasad
      * @param consumedPresentDays dias presente que se quieren RESTAR del contador de dias presente
+     * @param consumedOverexertionDays dias de sobreesfuerzo que se quieren RESTAR del contador de dias de sobreesfuerzo
      * @param idCiaUsuarioModi idCia del usuarioQ que va a modificar los registros
      * @return EmEmpleado empleado con los campos actualizados si la operacion es correcta
      * @throws IntranetException Si fallan las validaciones
      */
     @Transactional
     @Override
-    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, Integer idCiaUsuarioModi) throws IntranetException {
+    public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays,
+                                                  int consumedOverexertionDays,Integer idCiaUsuarioModi) throws IntranetException {
         String userLoggedIn = idCiaUsuarioModi == 0 ?
                 empleadosRepository.findByIdCiaEmpleado(idCiaUsuarioModi).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {}",
-                userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays);
+        log.info("[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" +
+                        " consumedOverexertionDays: {}",
+                userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays,consumedOverexertionDays);
 
         try {
             /* Validate input params */
@@ -793,19 +796,24 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                     .orElse(0);
             Integer pendingPresentDays = Optional.ofNullable(empleadosRepository.findPresentVacationDaysEmployee(idCiaEmpleado))
                     .orElse(0);
+            Integer pendingOverexertionDays = Optional.ofNullable(empleadosRepository.findOverexertionVacationDaysEmployee(idCiaEmpleado))
+                    .orElse(0);
             Integer totalDays = Optional.ofNullable(employee.getDiasVacacionesTotal()).orElse(0);
 
             /* Check the update calling is valid */
             validateVacationDaysUpdate(consumedPastDays, pendingPastDays,
-                    consumedPresentDays, pendingPresentDays, totalDays);
+                    consumedPresentDays, pendingPresentDays,consumedOverexertionDays,pendingOverexertionDays, totalDays);
 
             /* Calculate new value for past and present vacation days */
             Integer updatedPastDays = pendingPastDays - consumedPastDays;
             Integer updatedPresentDays = pendingPresentDays - consumedPresentDays;
+            Integer updatedOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
 
             /* Saving new values in the employee*/
             empleadosRepository.updatePastVacationDaysEmployee(idCiaEmpleado, updatedPastDays, idCiaUsuarioModi);
             empleadosRepository.updatePresentVacationDaysEmployee(idCiaEmpleado, updatedPresentDays, idCiaUsuarioModi);
+            empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado,updatedOverexertionDays,idCiaUsuarioModi);
+
 
             return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
         }
@@ -955,20 +963,25 @@ public class EmpleadosServiceImpl implements EmpleadosService{
      * @param pendingPastDays entero con los días de vacaciones pendientes antes de la nueva petición
      * @param consumedPresentDays entero con los días de vacaciones consumidos después de la nueva petición
      * @param pendingPresentDays entero con los días de vacaciones pendientes antes de la nueva petición
+     * @param consumedOverexertionDays entero con los dias de sobreesfuerzo consumidos antes de la nueva petición
+     * @param pendingOverexertionDays entero con los días de sobreesfuerzo pendientes antes de la nueva petición
      * @param totalDays entero con el número total de días de vacaciones disponibles
      * @throws IntranetException excepción lanzada cuando el número de días solicitado excede el disponible
      */
     private void validateVacationDaysUpdate(int consumedPastDays, Integer pendingPastDays,
                                             int consumedPresentDays, Integer pendingPresentDays,
+                                            int consumedOverexertionDays, Integer pendingOverexertionDays,
                                             Integer totalDays) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         int newPastDays = pendingPastDays - consumedPastDays;
         int newPresentDays = pendingPresentDays - consumedPresentDays;
+        int newOverexertionDays = pendingOverexertionDays -consumedOverexertionDays;
 
         if(newPastDays < 0 || newPastDays > totalDays ||
             newPresentDays < 0 || newPresentDays > totalDays ||
-            (newPastDays + newPresentDays) > totalDays){
+                newOverexertionDays<0 || newOverexertionDays > totalDays ||
+            (newPastDays + newPresentDays + newOverexertionDays) > totalDays){
             log.error("[{}] Error calculatign vacacation days. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED);

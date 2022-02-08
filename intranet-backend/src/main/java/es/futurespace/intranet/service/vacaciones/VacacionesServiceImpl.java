@@ -36,6 +36,7 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
 
 import javafx.util.Pair;
+import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -249,6 +250,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         idCiaEmpleado,
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPasadoConsumidos()).orElse(0),
                         Optional.ofNullable(vcSolicitudesVacaciones.getDiasPresenteConsumidos()).orElse(0),
+                        Optional.ofNullable(vcSolicitudesVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
                         userUidCia);
 
                 /* Save projects of employee */
@@ -323,6 +325,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                      cancelledVacationRequest.getIdCiaEmpleado(),
                     - Optional.ofNullable(cancelledVacationRequest.getDiasPasadoConsumidos()).orElse(0),
                     - Optional.ofNullable(cancelledVacationRequest.getDiasPresenteConsumidos()).orElse(0),
+                     - Optional.ofNullable(cancelledVacationRequest.getDiasSobreEsfuerzoConsumidos()).orElse(0),
                     userUidCia);
 
             solicitudesVacacionesRepository.updateEstadoVacaciones(
@@ -805,8 +808,10 @@ public class VacacionesServiceImpl implements VacacionesService {
         boolean isPrevDateToday;
         int diasPresenteEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPresente()).orElse(0);
         int diasPasadoEmpleado =  Optional.ofNullable(empleadoSolicitante.getDiasVacacionesPasado()).orElse(0);
+        int diasSobreEsfuerzoEmpleado = Optional.ofNullable(empleadoSolicitante.getDiasSobreesfuerzo()).orElse(0);
         int contadorPresente = 0;
         int contadorPasado = 0;
+        int contadorSobreEsfuerzo =0;
 
         for (int i=0; i<diasSolicitados.size(); i++) {
             if(i==0){
@@ -837,11 +842,11 @@ public class VacacionesServiceImpl implements VacacionesService {
             log.debug("[{}] Dates corresponding to the vacation request {}",
                     userLoggedIn, fechasList.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
-            Optional<Pair<Integer,Integer>> contadoresPresentePasado = calculateVacationCounters(
+            Optional<Triple<Integer,Integer,Integer>> contadoresDias = calculateVacationCounters(
                     fechasList, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
-                    diasPasadoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
+                    diasPasadoEmpleado,diasSobreEsfuerzoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
 
-            if(!contadoresPresentePasado.isPresent()){
+            if(!contadoresDias.isPresent()){
                 log.error("[{}] Consumed days and requested days do not match. Throwing {}",
                         userLoggedIn, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.VACATION_DAYS_DATES_MISMATCH);
@@ -859,8 +864,9 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             result.add(periodosVacaciones);
 
-            contadorPresente = diasPresenteEmpleado - contadoresPresentePasado.get().getKey() + contadorPresente;
-            contadorPasado = diasPasadoEmpleado - contadoresPresentePasado.get().getValue() + contadorPasado;
+            contadorPresente = diasPresenteEmpleado - contadoresDias.get().getLeft();
+            contadorPasado = diasPasadoEmpleado - contadoresDias.get().getMiddle();
+            contadorSobreEsfuerzo = diasSobreEsfuerzoEmpleado - contadoresDias.get().getRight();
 
             //Ejecuto esta parte del código sólo en la última iteración del bucle
             if(++i == fechasSolicitudes.size()){
@@ -874,9 +880,10 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 solicitudVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
                 solicitudVacaciones.setIdCiaUsuarioAlta(userUidCia);
+                solicitudVacaciones.setIdEstadoVacaciones(PENDIENTE_PL.getIdEstadoVacaciones());
                 solicitudVacaciones.setDiasPresenteConsumidos(contadorPresente);
                 solicitudVacaciones.setDiasPasadoConsumidos(contadorPasado);
-                solicitudVacaciones.setFechaAlta(new Date(System.currentTimeMillis()));
+                solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(contadorSobreEsfuerzo);
 
 
                 //Guardo la solicitud en base de datos para que se genere su ID y después lo recupero
@@ -1202,7 +1209,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
                 empleadosService.updateVacationDaysEmployee(solicitudVacaciones.getIdCiaEmpleado(),
                         -solicitudVacaciones.getDiasPasadoConsumidos(),-solicitudVacaciones.getDiasPresenteConsumidos(),
-                        empleadoLogged.getIdEmpleado());
+                        -solicitudVacaciones.getDiasSobreEsfuerzoConsumidos(), empleadoLogged.getIdEmpleado());
                 solicitudesVacacionesRepository.updateVacationStateAndDescription(
                         idSolicitud,RECHAZADA_MANAGER.getIdEstadoVacaciones(),comentario,
                         empleadoLogged.getIdCiaEmpleado());
@@ -1502,6 +1509,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         validacionesVacacionesDTO.getSolicitudesVacaciones().getIdCiaEmpleado(),
                         - Optional.ofNullable(validacionesVacacionesDTO.getSolicitudesVacaciones().getDiasPasadoConsumidos()).orElse(0),
                         - Optional.ofNullable(validacionesVacacionesDTO.getSolicitudesVacaciones().getDiasPresenteConsumidos()).orElse(0),
+                        - Optional.ofNullable(validacionesVacacionesDTO.getSolicitudesVacaciones().getDiasSobreEsfuerzoConsumidos()).orElse(0),
                         validacionesVacacionesDTO.getSolicitudesVacaciones().getIdCiaEmpleado());
 
                 log.info("[{}] - RRHH rejects holidays request with id {}",userLoggedIn,
@@ -1665,7 +1673,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
                 empleadosService.updateVacationDaysEmployee(solicitudVacaciones.getIdCiaEmpleado(),
                         -solicitudVacaciones.getDiasPasadoConsumidos(),-solicitudVacaciones.getDiasPresenteConsumidos(),
-                        empleadoLogged.getIdEmpleado());
+                        -solicitudVacaciones.getDiasSobreEsfuerzoConsumidos(), empleadoLogged.getIdEmpleado());
                 solicitudesVacacionesRepository.updateVacationStateAndDescription(
                         idSolicitud,RECHAZADA_PL.getIdEstadoVacaciones(),comentario,
                         empleadoLogged.getIdCiaEmpleado());
@@ -2100,27 +2108,33 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     /**
      * Dados los parámetros de entrada, calcula como quedaría los contadores de vacaciones del empleado tras solicitar
-     * las fechas de la lista fechasSolicitadas. Devuelve el estado final de los contadores en un optional de Pair<diasPresente,diasPAsado>
+     * las fechas de la lista fechasSolicitadas. La prioridad a la hora de descontar de los contadores es, de mayor a
+     * menor: dias a pasado, dias de sobreesfuerzo y dias a presente. Devuelve el estado final de los contadores en
+     * un optional de Triple<diasPresente,diasPasado,diasSobreEsfuerzo>
      * En caso de haber algun error de calculo, devuelve un Optional vacío
      * @param fechasSolicitadas lista de fechas que el empleado solicita (DEBEN ESTAR ORDENADAS)
      * @param caducidad fecha de caducidad de los dias pasadoEmpleado
      * @param diasPresenteEmpleado dias de vacaciones para el año en curso de los que dispone el empleado
      * @param diasPasadoEmpleado dias de vacaciones pendientes del año anterior de los que dispone el empleado
+     * @param diasSobreEsfuerzoEmpleado dias de sobreesfuerzo disponibles del empleado para gastar en vacaciones
      * @param caducanDiasPasado flag que indica si los diasPasadoEmpleado caducan en la fecha caducidad
-     * @return Optional<Pair<Integer,Integer>> (En caso de haber error retorna Optional<Void>)
+     * @return Optional<Triple<Integer,Integer,Integer>> (En caso de haber error retorna Optional<Void>)
      */
-    private Optional<Pair<Integer,Integer>> calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
-                                                            Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
-                                                            boolean caducanDiasPasado){
+    private Optional<Triple<Integer,Integer,Integer>> calculateVacationCounters(List<Date> fechasSolicitadas, @NonNull Date caducidad,
+                                                                        Integer diasPresenteEmpleado, Integer diasPasadoEmpleado,
+                                                                        Integer diasSobreEsfuerzoEmpleado, boolean caducanDiasPasado){
         int diasPresente = Optional.ofNullable(diasPresenteEmpleado).orElse(0);
         int diasPasado = Optional.ofNullable(diasPasadoEmpleado).orElse(0);
+        int diasSobreEsfuerzo = Optional.ofNullable(diasSobreEsfuerzoEmpleado).orElse(0);
         LocalDate fechaCaducidad = caducidad.toLocalDate();
 
         for (Date fecha : fechasSolicitadas) {
             LocalDate fechaSolicitada = fecha.toLocalDate();
             /* Caso especial en el que se solicita fecha posterior a la caducidad y los dias a pasado caducan */
             if (fechaSolicitada.isAfter(fechaCaducidad) && caducanDiasPasado) {
-                if (diasPresente > 0) {
+                if(diasSobreEsfuerzo >0){         // Quedan dias de sobreesfuerzo
+                    diasSobreEsfuerzo--;
+                }else if (diasPresente > 0) {     // NO quedan dias de sobreesfuerzo pero si a presente
                     diasPresente--;
                 } else {
                     return Optional.empty();
@@ -2130,6 +2144,8 @@ public class VacacionesServiceImpl implements VacacionesService {
             else {
                 if (diasPasado > 0) {                     // Quedan dias PASADO
                     diasPasado--;
+                } else if(diasSobreEsfuerzo >0){         // NO quedan dias a pasado pero si de sobreesfuerzo
+                    diasSobreEsfuerzo--;
                 } else if (diasPresente > 0) {             // NO quedan dias PASADO pero SI dias PRESENTE
                     diasPresente--;
                 } else {                                           // NO quedan dias
@@ -2138,7 +2154,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         }
 
-        return Optional.of(new Pair<>(diasPresente,diasPasado));
+        return Optional.of(Triple.of(diasPresente,diasPasado,diasSobreEsfuerzo));
     }
 
     /**
@@ -2214,6 +2230,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         if(!calculateVacationCounters(diasSolicitados,fechaCaducidad,
                 empleadoSolicitante.getDiasVacacionesPresente(), empleadoSolicitante.getDiasVacacionesPasado(),
+                empleadoSolicitante.getDiasSobreesfuerzo(),
                 !empleadoSolicitante.isVacacionesPasadoNoCaducan()).isPresent()){
             log.error("[{}] Consumed days and requested days do not match. Throwing {}",
                     userLoggedIn, IntranetException.class.getSimpleName());

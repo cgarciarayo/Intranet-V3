@@ -187,6 +187,7 @@ const messages = {
     lPauseTime: 'Pause Time',
     lPending: 'Pending',
     lPendingDays: 'Pending days',
+    lPendingOverexertionDays:'Overexertion days',
     lPeriod: 'Period',
     lPeriods: 'Periods',
     lNumPeriod:'Nº of Periods',

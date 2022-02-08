@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
-import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.web.servlet.ModelAndView;
@@ -8,7 +7,6 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.List;
-import java.util.Map;
 
 public interface EmpleadosService {
 
@@ -57,7 +55,7 @@ public interface EmpleadosService {
     EmEmpleados getManagerUser();
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, Integer idCiaUsuarioModi) throws IntranetException;
+    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays,Integer idCiaUsuarioModi) throws IntranetException;
 
     List<EmEmpleados> getRtsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 

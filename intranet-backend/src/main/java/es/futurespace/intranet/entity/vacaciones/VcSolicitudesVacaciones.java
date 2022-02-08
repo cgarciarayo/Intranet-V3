@@ -45,6 +45,9 @@ public class VcSolicitudesVacaciones implements Serializable {
     @Column(name = "diasPresenteConsumidos")
     private Integer diasPresenteConsumidos;
 
+    @Column(name = "diasSobreEsfuerzoConsumidos")
+    private Integer diasSobreEsfuerzoConsumidos;
+
     @Column(name = "fechaAlta")
     private java.util.Date fechaAlta;
 
@@ -60,6 +63,8 @@ public class VcSolicitudesVacaciones implements Serializable {
     private Integer idCiaUsuarioModi;
 
 
+    public VcSolicitudesVacaciones() {
+    }
 
     public Integer getIdSolicitudVacaciones() {
         return idSolicitudVacaciones;
@@ -125,6 +130,14 @@ public class VcSolicitudesVacaciones implements Serializable {
         this.diasPresenteConsumidos = diasPresenteConsumidos;
     }
 
+    public Integer getDiasSobreEsfuerzoConsumidos() {
+        return diasSobreEsfuerzoConsumidos;
+    }
+
+    public void setDiasSobreEsfuerzoConsumidos(Integer diasSobreEsfuerzoConsumidos) {
+        this.diasSobreEsfuerzoConsumidos = diasSobreEsfuerzoConsumidos;
+    }
+
     public Date getFechaAlta() {
         return fechaAlta;
     }
@@ -162,12 +175,12 @@ public class VcSolicitudesVacaciones implements Serializable {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         VcSolicitudesVacaciones that = (VcSolicitudesVacaciones) o;
-        return Objects.equals(idSolicitudVacaciones, that.idSolicitudVacaciones) && Objects.equals(idEstadoVacaciones, that.idEstadoVacaciones) && Objects.equals(estadoVacaciones, that.estadoVacaciones) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(empleado, that.empleado) && Objects.equals(descripcion, that.descripcion) && Objects.equals(diasPasadoConsumidos, that.diasPasadoConsumidos) && Objects.equals(diasPresenteConsumidos, that.diasPresenteConsumidos) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+        return Objects.equals(getIdSolicitudVacaciones(), that.getIdSolicitudVacaciones()) && Objects.equals(getIdEstadoVacaciones(), that.getIdEstadoVacaciones()) && Objects.equals(getEstadoVacaciones(), that.getEstadoVacaciones()) && Objects.equals(getIdCiaEmpleado(), that.getIdCiaEmpleado()) && Objects.equals(getEmpleado(), that.getEmpleado()) && Objects.equals(getDescripcion(), that.getDescripcion()) && Objects.equals(getDiasPasadoConsumidos(), that.getDiasPasadoConsumidos()) && Objects.equals(getDiasPresenteConsumidos(), that.getDiasPresenteConsumidos()) && Objects.equals(getDiasSobreEsfuerzoConsumidos(), that.getDiasSobreEsfuerzoConsumidos()) && Objects.equals(getFechaAlta(), that.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), that.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), that.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudVacaciones, idEstadoVacaciones, estadoVacaciones, idCiaEmpleado, empleado, descripcion, diasPasadoConsumidos, diasPresenteConsumidos, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
+        return Objects.hash(getIdSolicitudVacaciones(), getIdEstadoVacaciones(), getEstadoVacaciones(), getIdCiaEmpleado(), getEmpleado(), getDescripcion(), getDiasPasadoConsumidos(), getDiasPresenteConsumidos(), getDiasSobreEsfuerzoConsumidos(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi());
     }
 
     @Override
@@ -181,6 +194,7 @@ public class VcSolicitudesVacaciones implements Serializable {
                 ", descripcion='" + descripcion + '\'' +
                 ", diasPasadoConsumidos=" + diasPasadoConsumidos +
                 ", diasPresenteConsumidos=" + diasPresenteConsumidos +
+                ", diasSobreEsfuerzoConsumidos=" + diasSobreEsfuerzoConsumidos +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaModi=" + fechaModi +

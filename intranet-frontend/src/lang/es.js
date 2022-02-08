@@ -207,6 +207,7 @@ const messages = {
     lPeriodicity: 'Periodicidad',
     lPending: 'Pendiente',
     lPendingDays: 'Dias pendientes',
+    lPendingOverexertionDays:'Dias de sobreesfuerzo',
     lPlace:'Lugar',
     lPosition: 'Puesto',
     lPostalCode:'Codigo Postal',
