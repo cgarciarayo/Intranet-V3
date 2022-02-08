@@ -106,7 +106,7 @@
               <v-text-field
                 :value="selectedIds.join(', ')"
                 :label="$t('tSelectEmployee')"
-                :disabled="empDisabled"
+                :disabled="false"
                 type="text"
                 clearable
                 readonly
@@ -115,7 +115,6 @@
                 @click:clear="
                   selectedEmpleados = [];
                   selectedIds = [];
-                  empDisabled = false;
                 "
               >
               </v-text-field>
@@ -138,12 +137,11 @@
                 clearable
                 append-icon="mdi-magnify"
                 :label="$t('tSelectProject')"
-                :disabled="projectDisabled"
+                :disabled="false"
                 @click="dialogProyectoSelector = true"
                 @click:clear="
                   selectedProjects = [];
                   selectedProjectsIds = [];
-                  projectDisabled = false;
                 "
               >
               </v-text-field>
@@ -160,32 +158,27 @@
             <!-- Campo de texto para buscar unidad de ejecución -->
             <v-col cols="6" md="2">
               <v-text-field
-                :value="executionUnitSelectedIds"
+                :value="unidadesEjecucionSelectedIds"
                 type="text"
                 clearable
                 append-icon="mdi-magnify"
                 :label="$t('tSelectExecutionUnit')"
-                :disabled="executionUnitDisabled"
-                @click="dialogUnidadEjecucionSelector = true"
+                @click="dialogEUSelector = true"
                 @click:clear="
-                  executionUnitSelected = [];
-                  executionUnitSelectedIds = [];
-                  executionUnitDisabled = false;
+                  unidadesEjecucionSelected = [];
+                  unidadesEjecucionSelectedIds = [];
                 "
               >
               </v-text-field>
-              <unidades-ejecucion-selector
-                :dialogUnidadesEjecucionSelector.sync="
-                  dialogUnidadEjecucionSelector
-                "
-                :unidadesSelected.sync="executionUnitSelected"
-                :unidadesEjecucionList.sync="executionUnitList"
-                :page-title="this.$t('tSelectExecutionUnit')"
-                :singleSelection="false"
-                @cancel="dialogUnidadEjecucionSelector = false"
-                @save="saveUnidadEjecucionSelector"
+              <UnidadesEjecucionSelector
+                  :dialogUnidadesEjecucionSelector.sync="dialogEUSelector"
+                  :unidadesSelected.sync="unidadesEjecucionSelected"
+                  :unidadesEjecucionList.sync="unidadesEjecucionList"
+                  :singleSelection="false"
+                  @cancel="dialogEUSelector=false"
+                  @save="saveUnidadesEjecucionSelector"
               >
-              </unidades-ejecucion-selector>
+              </UnidadesEjecucionSelector>
             </v-col>
           </v-row>
           <!-- Botones de buscar y exportar -->
@@ -368,21 +361,18 @@ export default {
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedIds: [],
-      empDisabled: false,
 
       // Variables para el selector de proyecto
       dialogProyectoSelector: false,
       selectedProjects: [],
       selectedProjectsIds: [],
       projectsList: [],
-      projectDisabled: false,
 
       // Variables para el selector de Unidad de Ejecución
-      dialogUnidadEjecucionSelector: false,
-      executionUnitSelected: [],
-      executionUnitSelectedIds: [],
-      executionUnitList: [],
-      executionUnitDisabled: false,
+      dialogEUSelector: false,
+      unidadesEjecucionSelected: [],
+      unidadesEjecucionSelectedIds: [],
+      unidadesEjecucionList: [],
 
       // Array que guarda la información con los empleados y sus imputaciones
       empleadosImputaciones: [],
@@ -456,13 +446,26 @@ export default {
       this.dialogProyectoSelector = false
     },
     /**
+     * Mét0do que es llamado cuando el selector de unidades de ejecucion devuelve una lista de UEs.
+     * Mete la lista en una variable y sus ids en otra
+     * @param unidadesEjecucion los empleados seleccionados
+     */
+    saveUnidadesEjecucionSelector(unidadesEjecucion) {
+      this.unidadesEjecucionSelectedIds = []
+      this.unidadesEjecucionSelected = unidadesEjecucion
+      for (let ue of unidadesEjecucion) {
+        this.unidadesEjecucionSelectedIds.push(ue.idUnidadEjecucion)
+      }
+      this.dialogEUSelector = false
+    },
+    /**
      * Mét0do que devuelve todas las unidades de ejecución.
      */
     getUnidadesEjecucion() {
       unidadesEjecucionService
         .getAllUnits()
         .then((response) => {
-          this.executionUnitList = response.data
+          this.unidadesEjecucionList = response.data
         })
         .catch((error) => {
           gestionarErrores(
@@ -473,19 +476,7 @@ export default {
           )
         })
     },
-    /**
-     * Mét0do que es llamado cuando el selector de unidades de ejecución devuelve una lista.
-     * Mete la lista en una variable y sus ids en otra
-     * @param unidadesEjecucion las unidades de ejecución seleccionadas
-     */
-    saveUnidadEjecucionSelector(unidadesEjecucion) {
-      this.executionUnitSelectedIds = []
-      this.executionUnitSelected = unidadesEjecucion
-      for (let ue of unidadesEjecucion) {
-        this.executionUnitSelectedIds.push(ue.idUnidadEjecucion)
-      }
-      this.dialogUnidadEjecucionSelector = false
-    },
+  
     searchIAs() {
       if (this.$refs.form.validate()) {
         this.loading = true
@@ -496,7 +487,7 @@ export default {
             this.fechaInicio,
             this.fechaFin,
             this.selectedProjectsIds.toString(),
-            this.executionUnitSelectedIds.toString()
+            this.unidadesEjecucionSelectedIds.toString()
           )
           .then((response) => {
             this.empleadosImputaciones = response.data
@@ -532,9 +523,10 @@ export default {
       this.total = pro
     },
 
-    created() {
-      this.getUnidadesEjecucion();
-    },
+  },
+
+  created() {
+    this.getUnidadesEjecucion();
   },
 
   computed: {
