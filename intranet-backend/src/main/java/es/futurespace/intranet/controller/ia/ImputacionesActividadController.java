@@ -9,6 +9,7 @@ import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.CtEstadosImputacionesService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
@@ -43,7 +44,13 @@ public class ImputacionesActividadController {
 
     @Autowired
     private ImputacionesActividadService imputacionesActividadService;
+    @Autowired
     private EmpleadosService empleadosService;
+    @Autowired
+    private CtEstadosImputacionesService ctEstadosImputacionesService;
+    @Autowired
+    private IaPeriodoImputacionesService iaPeriodoImputacionesService;
+
 
     /**
      * GET /api/ia/ia-por-semana
@@ -156,12 +163,6 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
-
-    @Autowired
-    private CtEstadosImputacionesService ctEstadosImputacionesService;
-
-    @Autowired
-    private IaPeriodoImputacionesService iaPeriodoImputacionesService;
 
 
     @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
@@ -460,6 +461,27 @@ public class ImputacionesActividadController {
     }
 
 
+    /** Consulta IAs empleado con estado **/
+    @GetMapping(value = "/ia/AllIAsEmployeesStateAdmin",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<ImputacionesProyectoDTO>> AllIAsEmployeesStateAdmin(
+            @RequestParam java.sql.Date fechaInicio,
+            @RequestParam java.sql.Date fechaFin,
+            @RequestParam (required = false) List<Integer> estadosIAs) throws IntranetException{
 
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        HttpStatus httpStatus = HttpStatus.OK;
 
+        if (empleadoLogeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            List<ImputacionesProyectoDTO> ias = iaPeriodoImputacionesService.getIaAdmin(fechaInicio,fechaFin,estadosIAs);
+            return new ResponseEntity<>(ias,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+    }
 }

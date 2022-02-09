@@ -17,13 +17,12 @@
                 cols="6"
                 md="2">
               <v-menu
-                  class="px-4 ma-4"
-                  ref="menuFechaInicio"
                   v-model="modalInit"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
+                  :nudge-right="40"
                   transition="scale-transition"
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -37,17 +36,14 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalInit"
+                    @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
+                 </v-date-picker>
               </v-menu>
             </v-col>
 
@@ -56,13 +52,12 @@
                 cols="6"
                 md="2">
               <v-menu
-                  ref="menuFechaFin"
                   v-model="modalFin"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
-                  :disabled="!fechaInicio"
+                  :nudge-right="40"
                   transition="scale-transition"
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -77,17 +72,14 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFin"
+                    @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
+                  </v-date-picker>
               </v-menu>
             </v-col>
 
@@ -228,10 +220,11 @@
             v-if="dateSelected"
             :headers=headersFinal
             :items="value"
+            class="fluid-table"
         >
           <template v-slot:body="{ items }">
             <tr v-for="(item) in items" :key="item.index">
-              <td  v-for="header in headersFinal" class="text-center" :key="header.index" >
+              <td  v-for="header in headersFinal" class="text-center headcol" :key="header.index" >
                 <div v-if="header.value==='idProyecto'">
                   {{ item.idProyecto }}
                 </div>
@@ -255,7 +248,7 @@
                 </div>
               </td>
             </tr>
-            <tr class="text-center header">
+            <tr class="text-center header totalcol">
               <td colspan="4">
                 <h3>Total Horas calculadas</h3>
               </td>
@@ -477,7 +470,7 @@ export default {
             .then((response) => {
               this.empleadosImputaciones = [];
               this.empleadosImputaciones = response.data
-              if(this.empleadosImputaciones.length === 0){
+              if(Object.values(this.empleadosImputaciones).length === 0){
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
                 this.dateSelected = true
@@ -522,7 +515,7 @@ export default {
       let p = {
         text: 'Cód. Proy.',
         value: 'idProyecto',
-        width: '50',
+        width: '100',
         align: 'left',
       }
       header.push(p)
@@ -550,7 +543,7 @@ export default {
       let s = {
         text: 'Total',
         value: 'total',
-        width: '60',
+        width: '80',
         align: 'center',
       }
       header.push(s)
@@ -624,4 +617,65 @@ export default {
   }
 }
 </script>
-
+<style scoped>
+.fluid-table table thead tr th:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+.fluid-table table thead tr th:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
+}
+.fluid-table table thead tr th:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
+}
+.fluid-table table thead tr th:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
+}
+.fluid-table table thead tr th:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+td.headcol:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0;
+}
+td.headcol:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 100px;
+}
+td.headcol:nth-of-type(3) {
+  background-color: white;
+  position: sticky;
+  left: 320px;
+}
+td.headcol:nth-of-type(4) {
+  background-color: white;
+  position: sticky;
+  left: 540px;
+}
+td.headcol:nth-of-type(5) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+tr.totalcol td:nth-of-type(1) {
+  background-color: white;
+  position: sticky;
+  left: 0px;
+}
+tr.totalcol td:nth-of-type(2) {
+  background-color: white;
+  position: sticky;
+  left: 760px;
+}
+</style>

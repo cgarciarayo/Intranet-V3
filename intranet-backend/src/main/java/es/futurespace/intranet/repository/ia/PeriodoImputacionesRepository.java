@@ -76,4 +76,45 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                                     @Param("fechaFin") Date fechaFin,
                                                                     @Param("idManager") List<Integer> idManager,
                                                                     @Param("idRT") List<Integer> idRT);
+
+    /**
+     * Queery para traer todas las imputaciones de Ia periodo imputaciones
+     * para la vista de IAs Administracion
+     * @param fechaInicio fecha inicio del intervalo
+     * @param fechaFin fecha fin del intervalo>
+     * @return lista con los registros obtenidos**/
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin")
+    List<IaPeriodoImputaciones> getAllIaPeriodoImputacionesFromAdmin(
+            @Param("fechaInicio") Date fechaInicio,
+            @Param("fechaFin") Date fechaFin);
+
+
+    /**
+     * Queery para traer todas las imputaciones de Ia periodo imputaciones, igual que el anterior pero con el estado
+     * para la vista de IAs Administracion
+     * @param fechaInicio fecha inicio del intervalo
+     * @param fechaFin fecha fin del intervalo>
+     * @param idEstadoImputacion estado de la imputación
+     * @return lista con los registros obtenidos**/
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin AND " +
+            "ia.idEstadoImputacion = :idEstadoImputacion")
+    List<IaPeriodoImputaciones> getAllIaPeriodoImputacionesEstadosFromAdmin(
+            @Param("fechaInicio") Date fechaInicio,
+            @Param("fechaFin") Date fechaFin,
+            @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
+    /**
+     * Queery para traer todas las imputaciones de Ia periodo imputaciones, igual que el anterior pero con el estado
+     * para la vista de IAs Administracion
+     * @param fechaInicio fecha inicio del intervalo
+     * @param fechaFin fecha fin del intervalo>
+     * @param idEstadoImputacion estado de la imputación
+     * @return lista con los registros obtenidos**/
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin AND " +
+            "ia.idEstadoImputacion = :idEstadoImputacion AND ia.idCiaEmpleado = :idCiaEmpleado")
+    IaPeriodoImputaciones getImputacionesByDateIdImputacionIdCia(
+            @Param("fechaInicio") Date fechaInicio,
+            @Param("fechaFin") Date fechaFin,
+            @Param("idEstadoImputacion") Integer idEstadoImputacion,
+            @Param("idCiaEmpleado") Integer idCiaEmpleado);
 }

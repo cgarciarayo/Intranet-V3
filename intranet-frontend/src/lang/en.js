@@ -29,6 +29,7 @@ const messages = {
     lClient:'Client',
     lCode: 'Code',
     lCodeManager:'Manager Code',
+    lCodeEmployee: 'Code Employee',
     lCodeFather: 'Father Code',
     lCodeRequest: 'Request code',
     lCommitment: 'Commitment',

@@ -16,7 +16,8 @@ export const imputacionesActividadService = {
     getActivityAllocationRequestQueryRT,
     getEstadosImputacionesEmpleados,
     getEstadosImputacionesEmpleadosManager,
-    getEstadosImputacionesEmpleadosRT
+    getEstadosImputacionesEmpleadosRT,
+    AllIAsEmployeesStateAdmin
 }
 
 function getStatusValidations(fechaInicio, fechaFin, idManagerList, idRTList){
@@ -227,6 +228,22 @@ function getIAsEmpleadosEstados(params){
         }
     })
 }
+function AllIAsEmployeesStateAdmin(params){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/AllIAsEmployeesStateAdmin',
+        params: {
+            fechaInicio: params.fechaInicio,
+            fechaFin: params.fechaFin,
+            estadosIAs: params.estadosIAs,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
 
 function getAllIAsEmpleadosEstados(params){
     return AXIOS({

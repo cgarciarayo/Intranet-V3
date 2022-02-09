@@ -119,7 +119,12 @@ public interface ImputacionesActividadRepository extends JpaRepository<IaImputac
             "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +
             "AND ih.imputacionProyecto.periodoImputacion.idCiaEmpleado = :idCiaEmpleado " +
             "AND ih.imputacionProyecto.idProyecto = :idProyecto ")
-    List<IaImputacionesHoras> getHorasImputadasByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idTipoActividad") Integer idTipoActividad, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+    List<IaImputacionesHoras> getHorasImputadas(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idTipoActividad") Integer idTipoActividad, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
+
+
+    @Query(value = "SELECT ih.horasImputadas FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
+            "AND ih.imputacionProyecto.idImputacionProyecto = :idImputacionProyecto ")
+    List<Float> getHorasImputadasByIdImputacionProyecto(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")Date fechaFin, @Param("idImputacionProyecto") Integer idImputacionProyecto);
 
     @Query(value = "SELECT function('date_format', ih.fechaImputacion, '%d/%m/%Y') FROM IaImputacionesHoras ih WHERE ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin " +
             "AND ih.imputacionProyecto.idTipoActividad = :idTipoActividad " +

@@ -597,7 +597,7 @@ export default {
   },
 };
 </script>
-<style>
+<style scoped>
 .fluid-table table thead tr th:nth-of-type(1) {
   background-color: white;
   position: sticky;
