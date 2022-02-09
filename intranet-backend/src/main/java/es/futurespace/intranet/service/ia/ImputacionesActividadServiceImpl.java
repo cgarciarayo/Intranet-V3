@@ -868,6 +868,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     List<PeriodoDTO> listaFechas = new ArrayList<>();
                     validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
                     validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
+                    validador.setRol(periodo.getValidador().getRoles());
                     for(IaPeriodoImputaciones fecha : ias){
                         //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
                         if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
@@ -916,6 +917,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     List<PeriodoDTO> listaFechas = new ArrayList<>();
                     validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
                     validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
+                    validador.setRol(periodo.getValidador().getRoles());
                     for(IaPeriodoImputaciones fecha : ias){
                         //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
                         if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
@@ -947,6 +949,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     List<PeriodoDTO> listaFechas = new ArrayList<>();
                     validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
                     validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
+                    validador.setRol(periodo.getValidador().getRoles());
                     for(IaPeriodoImputaciones fecha : ias){
                         //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
                         if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
@@ -976,6 +979,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     List<PeriodoDTO> listaFechas = new ArrayList<>();
                     validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
                     validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
+                    validador.setRol(periodo.getValidador().getRoles());
                     for(IaPeriodoImputaciones fecha : ias){
                         //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
                         if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
