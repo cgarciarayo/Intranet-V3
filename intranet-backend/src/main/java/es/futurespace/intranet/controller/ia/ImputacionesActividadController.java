@@ -437,7 +437,7 @@ public class ImputacionesActividadController {
     }
 
     /** Método para devolver los estados de las ias en un rango de fechas**/
-    @GetMapping(value = "/ia/status-validations",produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/ia/status/validations",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<ValidadorDTO>> getSatus(@RequestParam Date fechaInicio,
                                                 @RequestParam Date fechaFin,
                                                 @RequestParam(required = false) List<Integer> idManager,

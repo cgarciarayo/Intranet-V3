@@ -6,6 +6,7 @@ export const imputacionesActividadService = {
     getIARechazada,
     saveIA,
     getEmployeeIas,
+    getStatusValidations,
     getActivityAllocationRequestQueryAdmin,
     getActivityAllocationRequestQueryManager,
     exportActivityAllocationConsultaManager,
@@ -16,6 +17,23 @@ export const imputacionesActividadService = {
     getEstadosImputacionesEmpleados,
     getEstadosImputacionesEmpleadosManager,
     getEstadosImputacionesEmpleadosRT
+}
+
+function getStatusValidations(fechaInicio, fechaFin, idManagerList, idRTList){
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/status/validations',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idManager: idManagerList.toString(),
+      idRT: idRTList.toString()
+    },
+    headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado){
