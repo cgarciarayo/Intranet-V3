@@ -333,26 +333,32 @@ public class VacacionesServiceImpl implements VacacionesService {
                     userUidCia,
                     userUidCia != 0 ? EstadoVacacionesEnum.CANCELADA.getDescripcion() : "Cancelada por FUTURE SPACE");
 
-            //Meter codigo aquí respecto al borrado de filas en IAS
+
             /*Comprobación inicial a tabla ias horas, posteriormente a ias proyecto y finalmente a ias periodo*/
 
-            VcPeriodosVacaciones periodoVacacionesSolicitadoValidadoRRHH = periodosVacacionesRepository.findByIdSolicitudVacacionesEntity(idSolicitudVacaciones);
-            VcSolicitudesVacaciones solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
-            //Si se encuentra validada se procede al borrado de las imputaciones
-            if (solicitudVacaciones.getIdEstadoVacaciones() == 16) {
+            List<VcPeriodosVacaciones> periodoVacacionesSolicitadoValidadoRRHHList = periodosVacacionesRepository.findByIdSolicitudVacacionesEntityList(idSolicitudVacaciones);
 
-                Date fechaInicio = periodoVacacionesSolicitadoValidadoRRHH.getFechaInicio();
-                Date fechaFin = periodoVacacionesSolicitadoValidadoRRHH.getFechaFin();
+            //VcPeriodosVacaciones periodoVacacionesSolicitadoValidadoRRHH = periodosVacacionesRepository.findByIdSolicitudVacacionesEntity(idSolicitudVacaciones);
+            //VcSolicitudesVacaciones solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
 
-                Integer idPeriodoImputacion = periodoImputacionesRepository.getIdPeriodoImputacion(periodoVacacionesSolicitadoValidadoRRHH.getIdCiaEmpleado(),
-                        fechaInicio, fechaFin, HOLIDAYS);
-                Integer idImputacionProyecto = imputacionesProyectosRepository.getIdImputacionProyecto(idPeriodoImputacion,
-                        0, 1, 3);
+            for(int i = 0; i<periodoVacacionesSolicitadoValidadoRRHHList.size(); i++){
+                VcSolicitudesVacaciones solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
+                //Si se encuentra validada se procede al borrado de las imputaciones
+                if (solicitudVacaciones.getIdEstadoVacaciones() == 16) {
 
-                //Borrado de filas en IAs de la solicitud de vacaciones rechazada
-                imputacionesHorasRepository.deleteIaImputacionHorasByIdImputacionProyecto(idImputacionProyecto);
-                imputacionesProyectosRepository.deleteIaImputacionProyectoByIdImputacionProyecto(idImputacionProyecto);
-                periodoImputacionesRepository.deleteById(idPeriodoImputacion);
+                    Date fechaInicio = periodoVacacionesSolicitadoValidadoRRHHList.get(i).getFechaInicio();
+                    Date fechaFin = periodoVacacionesSolicitadoValidadoRRHHList.get(i).getFechaFin();
+
+                    Integer idPeriodoImputacion = periodoImputacionesRepository.getIdPeriodoImputacion(periodoVacacionesSolicitadoValidadoRRHHList.get(i).getIdCiaEmpleado(),
+                            fechaInicio, fechaFin, HOLIDAYS);
+                    Integer idImputacionProyecto = imputacionesProyectosRepository.getIdImputacionProyecto(idPeriodoImputacion,
+                            0, 1, 3);
+
+                    //Borrado de filas en IAs de la solicitud de vacaciones rechazada
+                    imputacionesHorasRepository.deleteIaImputacionHorasByIdImputacionProyecto(idImputacionProyecto);
+                    imputacionesProyectosRepository.deleteIaImputacionProyectoByIdImputacionProyecto(idImputacionProyecto);
+                    periodoImputacionesRepository.deleteById(idPeriodoImputacion);
+                }
             }
 
                 /* Sending mails only if the user is not FUTURE SPACE */
@@ -1374,134 +1380,136 @@ public class VacacionesServiceImpl implements VacacionesService {
 
 
                 List<VcPeriodosVacaciones> periodo = validacionesVacacionesDTO.getPeriodosVacaciones();
-                VcPeriodosVacaciones periodoVacaciones = periodo.get(0);
-                Date fechaInicio = periodoVacaciones.getFechaInicio();
-                Date fechaFin = periodoVacaciones.getFechaFin();
 
-                int idCiaEmpleado = validacionesVacacionesDTO.getSolicitudesVacaciones().getIdCiaEmpleado();
+                for(int j=0; j<periodo.size(); j++){
+                    VcPeriodosVacaciones periodoVacaciones = periodo.get(j);
+                    Date fechaInicio = periodoVacaciones.getFechaInicio();
+                    Date fechaFin = periodoVacaciones.getFechaFin();
 
-                //Objeto empleado
-                EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+                    int idCiaEmpleado = validacionesVacacionesDTO.getSolicitudesVacaciones().getIdCiaEmpleado();
 
-                /** Una vez validada las vacaciones se completan las filas de IAs imputadas al proyecto 0
-                 * con el periodo de tiempo indicado en la solicitud
-                 * Para empezar se insertan los dat**/
+                    //Objeto empleado
+                    EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
 
-                IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
-                iaPeriodoImputaciones.setIdCiaEmpleado(idCiaEmpleado);
-                iaPeriodoImputaciones.setFechaInicio(fechaInicio);
-                iaPeriodoImputaciones.setFechaFin(fechaFin);
-                iaPeriodoImputaciones.setIdEstadoImputacion(3);
-                iaPeriodoImputaciones.setObservaciones(HOLIDAYS);
-                iaPeriodoImputaciones.setIdCiaValidador(userUidCia);
-                iaPeriodoImputaciones.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                iaPeriodoImputaciones.setFechaAlta(empleado.getFechaAlta());
-                iaPeriodoImputaciones.setIdCiaUsuarioModi(null);
-                iaPeriodoImputaciones.setFechaModi(null);
+                    /** Una vez validada las vacaciones se completan las filas de IAs imputadas al proyecto 0
+                     * con el periodo de tiempo indicado en la solicitud
+                     * Para empezar se insertan los dat**/
 
-
-
-                try {
-                    periodoImputacionesRepository.save(iaPeriodoImputaciones);
-
-                    /**Una vez se han insertado los datos a la tabla periodo imputaciones, se hace un get
-                     * para obtener el parámetro idPeriodoImputación, que se genera automaticamente y será un dato
-                     * de la siguiente tabla ia imputaciones proyecto**/
-
-                    //Obtengo elidPeriodoImputacion para pasar todos los datos posteriormente a la siguiente tabla:
-                    Integer idPeriodoImputacion = periodoImputacionesRepository.getIdPeriodoImputacion(
-                            idCiaEmpleado,
-                            fechaInicio,
-                            fechaFin,
-                            HOLIDAYS);
-
-                    /**Post en la tabla de imputacion proyectos**/
-                    IaImputacionesProyectos iaImputacionesProyectos = new IaImputacionesProyectos();
-                    iaImputacionesProyectos.setIdPeriodoImputacion(idPeriodoImputacion);
-                    iaImputacionesProyectos.setIdProyecto(0);
-                    iaImputacionesProyectos.setIdTipoActividad(1);
-                    iaImputacionesProyectos.setIdEstadoImputacion(3);
-                    iaImputacionesProyectos.setObservaciones(HOLIDAYS);
-                    iaImputacionesProyectos.setIdCiaValidador(userUidCia);
-                    iaImputacionesProyectos.setFechaAlta(empleado.getFechaAlta());
-                    iaImputacionesProyectos.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                    iaImputacionesProyectos.setFechaModi(null);
-                    iaImputacionesProyectos.setIdCiaUsuarioModi(null);
-                    imputacionesProyectosRepository.save(iaImputacionesProyectos);
-
-                    //Obtengo elidPeriodoImputacion para pasar todos los datos posteriormente a la siguiente tabla:
-                    Integer idImputacionProyecto = imputacionesProyectosRepository.getIdImputacionProyecto(
-                            idPeriodoImputacion,
-                            0,
-                            1,
-                            3
-                    );
+                    IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
+                    iaPeriodoImputaciones.setIdCiaEmpleado(idCiaEmpleado);
+                    iaPeriodoImputaciones.setFechaInicio(fechaInicio);
+                    iaPeriodoImputaciones.setFechaFin(fechaFin);
+                    iaPeriodoImputaciones.setIdEstadoImputacion(3);
+                    iaPeriodoImputaciones.setObservaciones(HOLIDAYS);
+                    iaPeriodoImputaciones.setIdCiaValidador(userUidCia);
+                    iaPeriodoImputaciones.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                    iaPeriodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
+                    iaPeriodoImputaciones.setIdCiaUsuarioModi(null);
+                    iaPeriodoImputaciones.setFechaModi(null);
 
 
-                    /**
-                     * A continuación habría que hacer un último post múltiple a la tabla de Imputación horas
-                     * Pero antes, hay que revisar que jornada tiene el empleado a la hora de seleccionar
-                     * las horas**/
 
-                    //Jornada que tiene el empleado
-                    BigDecimal jornadaEmpleado = empleado.getHorasSemanales();
-                    int jornada = jornadaEmpleado.intValue();
-                    int horasImputadas = jornada/5;
+                    try {
+                        periodoImputacionesRepository.save(iaPeriodoImputaciones);
 
-                    //Diferencia de tiempo
+                        /**Una vez se han insertado los datos a la tabla periodo imputaciones, se hace un get
+                         * para obtener el parámetro idPeriodoImputación, que se genera automaticamente y será un dato
+                         * de la siguiente tabla ia imputaciones proyecto**/
 
-                    LocalDate fIni = LocalDate.parse(fechaInicio.toString());
-                    LocalDate fFin = LocalDate.parse(fechaFin.toString());
+                        //Obtengo elidPeriodoImputacion para pasar todos los datos posteriormente a la siguiente tabla:
+                        Integer idPeriodoImputacion = periodoImputacionesRepository.getIdPeriodoImputacion(
+                                idCiaEmpleado,
+                                fechaInicio,
+                                fechaFin,
+                                HOLIDAYS);
 
-                    long diffDays = DAYS.between(fIni, fFin);
+                        /**Post en la tabla de imputacion proyectos**/
+                        IaImputacionesProyectos iaImputacionesProyectos = new IaImputacionesProyectos();
+                        iaImputacionesProyectos.setIdPeriodoImputacion(idPeriodoImputacion);
+                        iaImputacionesProyectos.setIdProyecto(0);
+                        iaImputacionesProyectos.setIdTipoActividad(1);
+                        iaImputacionesProyectos.setIdEstadoImputacion(3);
+                        iaImputacionesProyectos.setObservaciones(HOLIDAYS);
+                        iaImputacionesProyectos.setIdCiaValidador(userUidCia);
+                        iaImputacionesProyectos.setFechaAlta(empleado.getFechaAlta());
+                        iaImputacionesProyectos.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                        iaImputacionesProyectos.setFechaModi(null);
+                        iaImputacionesProyectos.setIdCiaUsuarioModi(null);
+                        imputacionesProyectosRepository.save(iaImputacionesProyectos);
 
-                    IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
-                    iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
-                    iaImputacionesHoras.setHorasImputadas(BigDecimal.valueOf(horasImputadas));
-                    iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
-                    iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                    iaImputacionesHoras.setFechaModi(null);
-                    iaImputacionesHoras.setIdCiaUsuarioModi(null);
-
-                    //Uso de variables LocalDate para poder sumar días, previamente al envío a BBDD se cambian a sql.date
-                    LocalDate date = LocalDate.parse(fechaInicio.toString());
-
-                    //Bucle para el rellenado de las tablas de IAs
-                    for(int i = 0; i<= diffDays; i++){
-                        if(i == 0){ //Guardo el dia inicial
-                        iaImputacionesHoras.setFechaImputacion(fechaInicio);
-                        imputacionesHorasRepository.save(iaImputacionesHoras);
-                        }else if(i != 0){ //Guardo los demás días
-                            //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
-                            IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
-                            iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
-                            iaImputacionesHoras2.setHorasImputadas(BigDecimal.valueOf(horasImputadas));
-                            iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
-                            iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
-                            iaImputacionesHoras2.setFechaModi(null);
-                            iaImputacionesHoras2.setIdCiaUsuarioModi(null);
+                        //Obtengo elidPeriodoImputacion para pasar todos los datos posteriormente a la siguiente tabla:
+                        Integer idImputacionProyecto = imputacionesProyectosRepository.getIdImputacionProyecto(
+                                idPeriodoImputacion,
+                                0,
+                                1,
+                                3
+                        );
 
 
-                            LocalDate localdateFechaImputacion = date.plusDays(i); //Añado 1 dia
-                            Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
-                            iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
-                            int idImputacion = iaImputacionesHoras.getIdImputacion();
-                            idImputacion = idImputacion + i;
-                            iaImputacionesHoras2.setIdImputacion(idImputacion);
-                            imputacionesHorasRepository.save(iaImputacionesHoras2);
+                        /**
+                         * A continuación habría que hacer un último post múltiple a la tabla de Imputación horas
+                         * Pero antes, hay que revisar que jornada tiene el empleado a la hora de seleccionar
+                         * las horas**/
+
+                        //Jornada que tiene el empleado
+                        BigDecimal jornadaEmpleado = empleado.getHorasSemanales();
+                        int jornada = jornadaEmpleado.intValue();
+                        float horasImputadas = jornada/5;
+
+                        //Diferencia de tiempo
+
+                        LocalDate fIni = LocalDate.parse(fechaInicio.toString());
+                        LocalDate fFin = LocalDate.parse(fechaFin.toString());
+
+                        long diffDays = DAYS.between(fIni, fFin);
+
+                        IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
+                        iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
+                        iaImputacionesHoras.setHorasImputadas(BigDecimal.valueOf(horasImputadas));
+                        iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
+                        iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                        iaImputacionesHoras.setFechaModi(null);
+                        iaImputacionesHoras.setIdCiaUsuarioModi(null);
+
+                        //Uso de variables LocalDate para poder sumar días, previamente al envío a BBDD se cambian a sql.date
+                        LocalDate date = LocalDate.parse(fechaInicio.toString());
+
+                        //Bucle para el rellenado de las tablas de IAs
+                        for(int i = 0; i<= diffDays; i++){
+                            if(i == 0){ //Guardo el dia inicial
+                                iaImputacionesHoras.setFechaImputacion(fechaInicio);
+                                imputacionesHorasRepository.save(iaImputacionesHoras);
+                            }else if(i != 0){ //Guardo los demás días
+                                //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
+                                IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
+                                iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
+                                iaImputacionesHoras2.setHorasImputadas(BigDecimal.valueOf(horasImputadas));
+                                iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
+                                iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
+                                iaImputacionesHoras2.setFechaModi(null);
+                                iaImputacionesHoras2.setIdCiaUsuarioModi(null);
+
+
+                                LocalDate localdateFechaImputacion = date.plusDays(i); //Añado 1 dia
+                                Date fechaImputacion = Date.valueOf(localdateFechaImputacion); //Convierto a Date sql para posterarlo
+                                iaImputacionesHoras2.setFechaImputacion(fechaImputacion);
+                                int idImputacion = iaImputacionesHoras.getIdImputacion();
+                                idImputacion = idImputacion + i;
+                                iaImputacionesHoras2.setIdImputacion(idImputacion);
+                                imputacionesHorasRepository.save(iaImputacionesHoras2);
+                            }
                         }
+
+                        log.info("[{}] - RRHH validate holidays request with id {}",userLoggedIn,
+                                validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
+                        vacationPeriodMailSender(validacionesVacacionesDTO.getSolicitudesVacaciones(), MAIL_OPTION_VALIDATION, userUidCia);
+
+                    } catch (Exception e){
+                        log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                        errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                        throw e;
                     }
-
-                    log.info("[{}] - RRHH validate holidays request with id {}",userLoggedIn,
-                            validacionesVacacionesDTO.getSolicitudesVacaciones().getIdSolicitudVacaciones());
-                    vacationPeriodMailSender(validacionesVacacionesDTO.getSolicitudesVacaciones(), MAIL_OPTION_VALIDATION, userUidCia);
-
-                } catch (Exception e){
-                    log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                    errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-                    throw e;
                 }
-
             }
             //Solicitud Rechazada por RRHH
             if(validacionesVacacionesDTO.getSolicitudesVacaciones().getIdEstadoVacaciones().equals(15)){
