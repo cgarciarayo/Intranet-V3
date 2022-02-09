@@ -513,7 +513,7 @@ export default {
       }
       let i = 0
       rows.forEach(row => {
-        if (row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad ||
+        if ((row.actividad !== null && rows2[i].actividad !== null && row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad) ||
             row.L !== rows2[i].L ||
             row.M !== rows2[i].M ||
             row.X !== rows2[i].X ||
@@ -1016,6 +1016,7 @@ export default {
       proyectoService.retrieveProjectInfo(0).then((result) => {
         this.proyecto0 = result.data.proyecto
         this.proyecto0.idEstado = 2
+        this.proyecto0.actividad = null
         tipoActividadService.retrieveActivities(true).then((resultActivities) => {
           result.data.proyecto.activities = resultActivities.data
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
@@ -1082,7 +1083,9 @@ export default {
             }).catch((error) => {
               console.log(error)
               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+              this.rowsBeginning.push({...this.proyecto0},true,true)
               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+              this.rowsRechazadaBeginning.push({...this.proyecto0},true,false)
             })
           })
         })
