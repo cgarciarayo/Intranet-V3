@@ -28,7 +28,7 @@ public class EmDiasSobreesfuerzo implements Serializable {
     private Integer idCiaSolicitor;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaSolicitor", referencedColumnName = "idCiaSolicitor", insertable = false, updatable = false)
+    @JoinColumn(name = "idCiaSolicitor", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados emSolicitor;
 
     @Column(name = "numeroDias", nullable = false)
@@ -54,7 +54,7 @@ public class EmDiasSobreesfuerzo implements Serializable {
     private Integer idCiaUsuarioModi;
 
     @ManyToOne
-    @JoinColumn(name = "idCiaUsuarioModi", referencedColumnName = "idCiaUsuarioModi", insertable = false, updatable = false)
+    @JoinColumn(name = "idCiaUsuarioModi", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados usuarioModi;
 
     public EmDiasSobreesfuerzo() {}
