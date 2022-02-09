@@ -1083,9 +1083,9 @@ export default {
             }).catch((error) => {
               console.log(error)
               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
-              this.rowsBeginning.push({...this.proyecto0},true,true)
+              this.rowsBeginning.push({...this.proyecto0})
               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
-              this.rowsRechazadaBeginning.push({...this.proyecto0},true,false)
+              this.rowsRechazadaBeginning.push({...this.proyecto0})
             })
           })
         })
