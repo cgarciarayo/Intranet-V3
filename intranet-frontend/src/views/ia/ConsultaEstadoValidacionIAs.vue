@@ -176,8 +176,36 @@
         >
           <template v-slot:body="{ items }" >
             <tr v-for="(item,i) in items" :key="i">
-              <td v-for="header in headersFinal" :key="header.codEmp">
-                <div v-if="header.value==='codEmp'">
+              <td v-for="header in headersFinal" :key="header.codEmp" class="text-center">
+                <div v-if="header.value==='codEmp'" >
+                  {{ item.codEmp }}
+                </div>
+                <div v-else-if="header.value==='nombre'">
+                  {{ item.nombre }}
+                </div>
+                
+                <div v-else :class="item[header.value] !== undefined ? item[header.value].color : 'Ninguno'">
+                  {{ item[header.value] !== undefined ? item[header.value].value : ' '}}
+                </div>
+              </td>
+            </tr>
+            
+          </template>
+        </v-data-table>
+        <!-- tabla con los datos de los estados de managers -->
+         <v-data-table
+            v-if="finalManagers"
+            :headers=headersFinal
+            :items=listaFinalManagers
+            sort-by=key
+            :footer-props="footerProps"
+            class="fluid-table"
+        >
+        <h2>Managers</h2>
+          <template v-slot:body="{ items }" >
+            <tr v-for="(item,i) in items" :key="i">
+              <td v-for="header in headersFinal" :key="header.codEmp" class="text-center">
+                <div v-if="header.value==='codEmp'" >
                   {{ item.codEmp }}
                 </div>
                 <div v-else-if="header.value==='nombre'">
@@ -240,6 +268,8 @@ export default{
       //Donde se guardan los estados de las validaciones
       statusValidations: [],
       dateSelected : false,
+      finalManagers : false,
+      finalRTs : false,
       // String para filtro de búsqueda
       search: '',
       
@@ -277,7 +307,7 @@ export default{
       let q = {
         text: 'Empleado',
         value: 'nombre',
-        width: '150',
+        width: '100',
         align: 'center',
       }
       header.push(q)
@@ -312,9 +342,8 @@ export default{
           validation.periodo.forEach(function(fecha){
             ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
 
-              value: fecha.estado,
-              color: fecha.estado,
-              align: 'center',
+              value: fecha.estado !== 'Validada' ? 'Pendiente de validar' : fecha.estado,
+              color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
             }
           })
 
@@ -323,7 +352,65 @@ export default{
       })
       console.log(lista)
       return lista
-    }
+    },
+
+    listaFinalManagers(){
+      let lista =  []
+      this.statusValidations.forEach(function(validation){
+        validation.rol.forEach(function(rol){
+          if(rol.nombre == "ROLE_MANAGER"){ //si tiene rol de manager lo agrega a la vista
+          this.finalManagers = true
+              let ob = {
+                codEmp: validation.codEmp,
+                nombre: validation.nombre
+                 }
+
+          validation.periodo.forEach(function(fecha){
+            ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
+
+              value: fecha.estado !== 'Validada' ? 'Pendiente de validar' : fecha.estado,
+              color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
+            }
+          })
+
+          lista.push(ob)
+            
+
+          }
+        })
+       
+      })
+       
+      return lista
+    },
+    listaFinalRTs(){
+      let lista =  []
+      this.statusValidations.forEach(function(validation){
+        validation.rol.forEach(function(rol){
+          if(rol.nombre == "ROLE_JEFE_PROYECTO"){ // si tiene rol de RT lo agrega a la lista
+              let ob = {
+                codEmp: validation.codEmp,
+                nombre: validation.nombre
+                 }
+
+          validation.periodo.forEach(function(fecha){
+            ob[('Del '+fecha.fechaInicio+' al '+ fecha.fechaFin)] = {
+
+              value: fecha.estado !== 'Validada' ? 'Pendiente de validar' : fecha.estado,
+              color: fecha.estado !== 'Validada' ? 'Pendiente' : fecha.estado,
+            }
+          })
+
+          lista.push(ob)
+            
+
+          }
+        })
+       
+      })
+       console.log(lista)
+      return lista
+    },
   },
 
   methods: {
@@ -338,7 +425,7 @@ export default{
         imputacionesActividadService.getStatusValidations(this.fechaInicio,this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
           .then((response) => {
             this.statusValidations = response.data
-            console.log(this.headersFinal)
+            console.log(this.statusValidations)
             if(this.statusValidations.length === 0){
                 gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
               } else {
@@ -413,3 +500,18 @@ export default{
     
 }
 </script>
+<style scoped>
+  .Pendiente {
+    background-color: #FFC300;
+  }
+
+  .Validada {
+    background-color: #7DCEA0;
+  }
+
+  .Ninguno {
+    background-color: #E0DBD7;
+  }
+
+
+</style>
