@@ -290,7 +290,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     public VcSolicitudesVacaciones cancelVacationRequest(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException, MessagingException {
-        String userLoggedIn = userUidCia == 0?
+        String userLoggedIn = userUidCia == 0 ?
                 empleadosService.findEmpleadoByIdCia(0).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
@@ -302,7 +302,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             VcSolicitudesVacaciones cancelledVacationRequest;
 
             /* Validations */
-            if(idSolicitudVacaciones == null){
+            if (idSolicitudVacaciones == null) {
                 log.error("[{}] Id vacation request must not be null. Throwing {}",
                         userLoggedIn, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NULL_ID);
@@ -310,61 +310,63 @@ public class VacacionesServiceImpl implements VacacionesService {
 
             Optional<VcSolicitudesVacaciones> response = solicitudesVacacionesRepository.findById(idSolicitudVacaciones);
 
-            if(!response.isPresent()){
+            if (!response.isPresent()) {
                 log.error("[{}] Vacation request with id: {} not found. Throwing {}",
                         userLoggedIn, idSolicitudVacaciones, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NULL_ID);
-            }
-            else{
+            } else {
                 cancelledVacationRequest = response.get();
                 validateCancelVacationRequest(cancelledVacationRequest, userUidCia);
             }
 
             /* Updating vacation state to cancel */
-             empleadosService.updateVacationDaysEmployee(
-                     cancelledVacationRequest.getIdCiaEmpleado(),
-                    - Optional.ofNullable(cancelledVacationRequest.getDiasPasadoConsumidos()).orElse(0),
-                    - Optional.ofNullable(cancelledVacationRequest.getDiasPresenteConsumidos()).orElse(0),
-                     - Optional.ofNullable(cancelledVacationRequest.getDiasSobreEsfuerzoConsumidos()).orElse(0),
+            empleadosService.updateVacationDaysEmployee(
+                    cancelledVacationRequest.getIdCiaEmpleado(),
+                    -Optional.ofNullable(cancelledVacationRequest.getDiasPasadoConsumidos()).orElse(0),
+                    -Optional.ofNullable(cancelledVacationRequest.getDiasPresenteConsumidos()).orElse(0),
+                    -Optional.ofNullable(cancelledVacationRequest.getDiasSobreEsfuerzoConsumidos()).orElse(0),
                     userUidCia);
 
             solicitudesVacacionesRepository.updateEstadoVacaciones(
                     idSolicitudVacaciones,
                     EstadoVacacionesEnum.CANCELADA.getIdEstadoVacaciones(),
                     userUidCia,
-                    userUidCia !=0 ? EstadoVacacionesEnum.CANCELADA.getDescripcion() : "Cancelada por FUTURE SPACE");
+                    userUidCia != 0 ? EstadoVacacionesEnum.CANCELADA.getDescripcion() : "Cancelada por FUTURE SPACE");
 
             //Meter codigo aquí respecto al borrado de filas en IAS
             /*Comprobación inicial a tabla ias horas, posteriormente a ias proyecto y finalmente a ias periodo*/
 
-            VcPeriodosVacaciones periodoVacacionesSolicitadoValidadoRRHH =  periodosVacacionesRepository.findByIdSolicitudVacacionesEntity(idSolicitudVacaciones);
-            Date fechaInicio = periodoVacacionesSolicitadoValidadoRRHH.getFechaInicio();
-            Date fechaFin = periodoVacacionesSolicitadoValidadoRRHH.getFechaFin();
+            VcPeriodosVacaciones periodoVacacionesSolicitadoValidadoRRHH = periodosVacacionesRepository.findByIdSolicitudVacacionesEntity(idSolicitudVacaciones);
+            VcSolicitudesVacaciones solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(idSolicitudVacaciones);
+            //Si se encuentra validada se procede al borrado de las imputaciones
+            if (solicitudVacaciones.getIdEstadoVacaciones() == 16) {
 
-            Integer idPeriodoImputacion =  periodoImputacionesRepository.getIdPeriodoImputacion(periodoVacacionesSolicitadoValidadoRRHH.getIdCiaEmpleado(),
-                    fechaInicio, fechaFin, HOLIDAYS);
-            Integer idImputacionProyecto = imputacionesProyectosRepository.getIdImputacionProyecto(idPeriodoImputacion,
-                    0,1, 3);
+                Date fechaInicio = periodoVacacionesSolicitadoValidadoRRHH.getFechaInicio();
+                Date fechaFin = periodoVacacionesSolicitadoValidadoRRHH.getFechaFin();
 
-            //Borrado de filas en IAs de la solicitud de vacaciones rechazada
-            imputacionesHorasRepository.deleteIaImputacionHorasByIdImputacionProyecto(idImputacionProyecto);
-            imputacionesProyectosRepository.deleteIaImputacionProyectoByIdImputacionProyecto(idImputacionProyecto);
-            periodoImputacionesRepository.deleteById(idPeriodoImputacion);
+                Integer idPeriodoImputacion = periodoImputacionesRepository.getIdPeriodoImputacion(periodoVacacionesSolicitadoValidadoRRHH.getIdCiaEmpleado(),
+                        fechaInicio, fechaFin, HOLIDAYS);
+                Integer idImputacionProyecto = imputacionesProyectosRepository.getIdImputacionProyecto(idPeriodoImputacion,
+                        0, 1, 3);
 
-
-            /* Sending mails only if the user is not FUTURE SPACE */
-            if(userUidCia != 0) {
-                vacationPeriodMailSender(cancelledVacationRequest, MAIL_OPTION_CANCEL, userUidCia);
+                //Borrado de filas en IAs de la solicitud de vacaciones rechazada
+                imputacionesHorasRepository.deleteIaImputacionHorasByIdImputacionProyecto(idImputacionProyecto);
+                imputacionesProyectosRepository.deleteIaImputacionProyectoByIdImputacionProyecto(idImputacionProyecto);
+                periodoImputacionesRepository.deleteById(idPeriodoImputacion);
             }
 
-            return cancelledVacationRequest;
+                /* Sending mails only if the user is not FUTURE SPACE */
+                if (userUidCia != 0) {
+                    vacationPeriodMailSender(cancelledVacationRequest, MAIL_OPTION_CANCEL, userUidCia);
+                }
+                return cancelledVacationRequest;
+            }catch(Exception e){
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                throw e;
+            }
         }
-        catch (Exception e){
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
+
 
     /**
      * Actualiza el estado de una solicitud de vacaciones a disfrutada
