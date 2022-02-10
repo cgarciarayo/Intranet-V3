@@ -117,4 +117,31 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             @Param("fechaFin") Date fechaFin,
             @Param("idEstadoImputacion") Integer idEstadoImputacion,
             @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
+     * Query para obtener las imputaciones de un periodo, estado y empleados determinados
+     * @param idEmpleados id de los empleados a obtener
+     * @param fechaInicio fecha con la que se determina el primer día
+     * @param fechaFin fecha con la que se determina el último día
+     * @param estado id del estado
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado IN :idEmpleados" +
+            " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion IN :estado" +
+            " ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC")
+    List<IaPeriodoImputaciones> getEstadosImputacionesEmpleados(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")
+            Date fechaFin, @Param("estado") List<Integer> estado, List<Integer> idEmpleados);
+
+    /**
+     * Query para obtener las imputaciones de un periodo y estado
+     * @param fechaInicio fecha con la que se determina el primer día
+     * @param fechaFin fecha con la que se determina el último día
+     * @param estado id del estado
+     * @return lista con los registros obtenidos.
+     */
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE " +
+            " ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion IN :estado" +
+            " ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC")
+    List<IaPeriodoImputaciones> getEstadosImputacionesAllEmpleados(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")
+            Date fechaFin, @Param("estado") List<Integer> estado);
 }

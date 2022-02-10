@@ -108,8 +108,8 @@
                   type="text" clearable
                   readonly
                   append-icon="mdi-magnify"
-                  @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedEmpleadosIds=[]; manDisabled=false, rTDisabled=false, uEDisabled=false"
+                  @click="openDialogEmpleados();managerSelected=[]; managerSelectedIds=[];rTSelected=[]; rTSelectedIds=[]"
+                  @click:clear="selectedEmpleados=[]; selectedEmpleadosIds=[];"
               >
               </v-text-field>
               <!-- Dialog de seleccion de empleado-->
@@ -133,8 +133,8 @@
                   append-icon="mdi-magnify"
                   :label="$t('tSelectManagers')"
                   :disabled="manDisabled"
-                  @click="openDialogManager()"
-                  @click:clear="managerSelected=[]; managerSelectedIds=[]; empDisabled=false"
+                  @click="openDialogManager();rTSelected=[]; rTSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
+                  @click:clear="managerSelected=[]; managerSelectedIds=[];"
               >
               </v-text-field>
               <empleado-selector
@@ -143,7 +143,6 @@
                   :empleadosList.sync="managerList"
                   :page-title="this.$t('tSelectManagers')"
                   :singleSelection="false"
-                  :disabled="!selectedEmpleadosIds"
                   @cancel="dialogManagerSelector = false;"
                   @save="saveManagerSelector"
               >
@@ -159,8 +158,8 @@
                   append-icon="mdi-magnify"
                   :label="$t('tSelectRT')"
                   :disabled="rTDisabled"
-                  @click="openDialogResponsablesTecnicos"
-                  @click:clear="rTSelected=[]; rTSelectedIds=[]; empDisabled=false, manDisabled=false"
+                  @click="openDialogResponsablesTecnicos(); managerSelected=[]; managerSelectedIds=[];selectedEmpleados=[]; selectedEmpleadosIds=[]"
+                  @click:clear="rTSelected=[]; rTSelectedIds=[];"
               >
               </v-text-field>
               <empleado-selector
@@ -179,8 +178,9 @@
                 cols="6"
                 md="2">
               <v-select
-                  :items="this.estadosImputaciones"
-                  v-model="this.estadoSelected"
+                  :items="estadosImputaciones"
+                  :disabled="manDisabled"
+                  v-model="estadoSelected"
                   label="Estado"
               ></v-select>
             </v-col>
@@ -276,19 +276,20 @@
         <v-data-table
             :headers=headersFinal
             :items="this.empleadosImputaciones"
-            class="fluid-table"
         >
-          <template v-slot:body="{ items }" :estadosColor="this.estadosColor">
-            <tr v-for="(item) in items" :key="items.indexOf(item)" class="totalcol">
+          <template v-slot:body="{ items }" :estadosColor="this.estadosColor" :estadosImputaciones="this.estadosImputaciones">
+            <tr v-for="(item) in items" :key="items.indexOf(item)">
               <td  v-for="header in headersFinal" class="text-center" :key="headersFinal.indexOf(header)" >
-                <div v-if="header.value==='idEmpleadoCia'">
-                  {{ item.empleado.idEmpleadoCia }}
+                <div v-if="header.value==='idCiaEmpleado'">
+                  {{ item.idCiaEmpleado }}
                 </div>
                 <div v-else-if="header.value==='empleados'">
-                  {{ item.empleado.nombre }} {{ item.empleado.primerApellido }} {{ item.empleado.segundoApellido }}
+                  {{ item.nombre }} {{ item.primerApellido }} {{ item.segundoApellido }}
                 </div>
-                <div v-else-if="item.estados[headersFinal.indexOf(header)-2] != null" :class="estadosColor[item.estados[headersFinal.indexOf(header)-2].idEstadoImputacion-1]">
-                  {{item.estados[headersFinal.indexOf(header)-2].nombre}}
+                <div v-else-if="item.idEstadoImputacion[headersFinal.indexOf(header)-2] != null &&
+                                item.fechaInicio[headersFinal.indexOf(header)-2] === header.value"
+                                :class="estadosColor[item.idEstadoImputacion[headersFinal.indexOf(header)-2]-1]">
+                  {{ estadosImputaciones[item.idEstadoImputacion[headersFinal.indexOf(header)-2]] }}
                 </div>
                 <div v-else >
                   -
@@ -329,26 +330,26 @@ export default{
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedEmpleadosIds: [],
-      empDisabled: false,
+      empDisabled: true,
 
       // Variables para el selector de Manager
       dialogManagerSelector: false,
       managerSelected: [],
       managerSelectedIds: [],
       managerList: [],
-      manDisabled: false,
+      manDisabled: true,
 
       // Variables para el selector de Responsable Técnico
       dialogRTSelector: false,
       rTSelected: [],
       rTSelectedIds: [],
       rTList: [],
-      rTDisabled: false,
+      rTDisabled: true,
 
       estadoImputaciones: ["blue-grey lighten-4","blue darken-4","green accent-2","red lighten-4","yellow lighten-1","white"],
 
       // Array de imputaciones
-      empleadosImputaciones: [[{idEmpleadoCia: 1, empleados:{nombre:"Mario", primerApellido:"González", segundoApellido: "Pérez"}}]],
+      empleadosImputaciones: [[{idCiaEmpleado: 1, empleados:{nombre:"Mario", primerApellido:"González", segundoApellido: "Pérez"}}]],
 
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
@@ -402,7 +403,6 @@ export default{
         this.selectedEmpleadosIds.push(emp.idCiaEmpleado)
       }
       this.dialogEmpleadoSelector = false
-      this.manDisabled = empleados.length !== 0;
     },
 
     openDialogEmpleados() {
@@ -421,7 +421,6 @@ export default{
         this.managerSelectedIds.push(mng.idCiaEmpleado)
       }
       this.dialogManagerSelector = false
-      this.empDisabled = managers.length !== 0;
     },
 
     /**
@@ -436,9 +435,6 @@ export default{
         this.rTSelectedIds.push(rt.idCiaEmpleado)
       }
       this.dialogRTSelector = false
-      this.empDisabled = responsablesTecnicos.length !== 0;
-      this.manDisabled = responsablesTecnicos.length !== 0;
-      this.uEDisabled = responsablesTecnicos.length !== 0;
     },
 
     openDialogResponsablesTecnicos() {
@@ -479,72 +475,81 @@ export default{
       if (this.$refs.form.validate()) {
         this.loading = true
         this.message = 'Realizando busqueda'
+        let idEmpleados = []
         if (this.selectedEmpleados.length > 0) {
-          imputacionesActividadService.getEstadosImputacionesEmpleados(this.selectedEmpleados,
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadoSelected)
+          this.selectedEmpleados.forEach(empleado => {
+            idEmpleados.push(empleado.idCiaEmpleado)
+          })
+          imputacionesActividadService.getEstadosImputacionesEmpleados(idEmpleados,
+              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6],
+              this.estadosImputaciones.indexOf(this.estadoSelected))
               .then((response) => {
+                console.log(response.data)
                 this.empleadosImputaciones = response.data
                 if (this.empleadosImputaciones.length === 0) {
                   gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+                  this.employeesSelected = false
                 } else {
                   this.employeesSelected = true
                 }
                 this.loading = false
               }).catch(error => {
             console.log(error)
-            this.empleadosImputaciones = [{empleado:{idEmpleadoCia: 1, nombre:"Mario", primerApellido:"González", segundoApellido: "Pérez"},estados:[{nombre: "Completada", idEstadoImputacion: 2},{nombre: "Validada", idEstadoImputacion: 3},{nombre: "Rechazada", idEstadoImputacion: 4}]}]
-            this.employeesSelected = true
           })
         }
         else if (this.managerSelected.length > 0) {
-          imputacionesActividadService.getEstadosImputacionesEmpleadosManager(this.managerSelected,
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadoSelected)
+          this.managerSelected.forEach(empleado => {
+            idEmpleados.push(empleado.idCiaEmpleado)
+          })
+          imputacionesActividadService.getEstadosImputacionesEmpleadosManager(idEmpleados,
+              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadosImputaciones.indexOf(this.estadoSelected))
               .then((response) => {
                 this.empleadosImputaciones = response.data
                 if (this.empleadosImputaciones.length === 0) {
                   gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+                  this.employeesSelected = false
                 } else {
                   this.employeesSelected = true
                 }
                 this.loading = false
               }).catch(error => {
             console.log(error)
-            this.empleadosImputaciones = [{empleado:{idEmpleadoCia: 1, nombre:"Mario", primerApellido:"González", segundoApellido: "Pérez"},estados:[{nombre: "Completada", idEstadoImputacion: 2},{nombre: "Validada", idEstadoImputacion: 3},{nombre: "Rechazada", idEstadoImputacion: 4}]}]
-            this.employeesSelected = true
           })
         }
-        else if (this.rTSelected > 0) {
-          imputacionesActividadService.getEstadosImputacionesEmpleadosRT(this.rTSelected,
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadoSelected)
+        else if (this.rTSelected.length > 0) {
+          this.rTSelected.forEach(empleado => {
+            idEmpleados.push(empleado.idCiaEmpleado)
+          })
+          imputacionesActividadService.getEstadosImputacionesEmpleadosRT(idEmpleados,
+              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadosImputaciones.indexOf(this.estadoSelected))
               .then((response) => {
                 this.empleadosImputaciones = response.data
                 if (this.empleadosImputaciones.length === 0) {
                   gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+                  this.employeesSelected = false
                 } else {
                   this.employeesSelected = true
                 }
                 this.loading = false
               }).catch(error => {
             console.log(error)
-            this.empleadosImputaciones = [{empleado:{idEmpleadoCia: 1, nombre:"Mario", primerApellido:"González", segundoApellido: "Pérez"},estados:[{nombre: "Completada", idEstadoImputacion: 2},{nombre: "Validada", idEstadoImputacion: 3},{nombre: "Rechazada", idEstadoImputacion: 4}]}]
-            this.employeesSelected = true
           })
         }
         else {
           imputacionesActividadService.getEstadosImputacionesEmpleados([],
-              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6], this.estadoSelected)
+              this.getPeriodoByDate(this.fechaInicio)[0], this.getPeriodoByDate(this.fechaFin)[6],
+              this.estadosImputaciones.indexOf(this.estadoSelected))
               .then((response) => {
                 this.empleadosImputaciones = response.data
                 if (this.empleadosImputaciones.length === 0) {
                   gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoIAs'))
+                  this.employeesSelected = false
                 } else {
                   this.employeesSelected = true
                 }
                 this.loading = false
               }).catch(error => {
             console.log(error)
-            this.empleadosImputaciones = [{empleado:{idEmpleadoCia: 1, nombre:"Mario", primerApellido:"González", segundoApellido: "Pérez"},estados:[{nombre: "Completada", idEstadoImputacion: 2},{nombre: "Validada", idEstadoImputacion: 3},{nombre: "Rechazada", idEstadoImputacion: 4}]}]
-            this.employeesSelected = true
           })
         }
       }
@@ -582,7 +587,7 @@ export default{
       let header = []
       let p = {
         text: 'Cód. Emp.',
-        value: 'idEmpleadoCia',
+        value: 'idCiaEmpleado',
         width: '100',
         align: 'center',
       }
@@ -603,8 +608,7 @@ export default{
         let o = {
           text:  lunes.getDate() + "/" + (lunes.getMonth() + 1) + "/" + lunes.getFullYear() + " - " +
               domingo.getDate() + "/" + (domingo.getMonth() + 1) + "/" + domingo.getFullYear(),
-          value:  lunes.getDate() + "/" + (lunes.getMonth() + 1) + "/" + lunes.getFullYear() + " - " +
-              domingo.getDate() + "/" + (domingo.getMonth() + 1) + "/" + domingo.getFullYear(),
+          value:  dates[0],
           width: '100',
           align: 'center',
           fixed: false
@@ -662,6 +666,9 @@ export default{
     },
     fechaFin: function() {
       this.mostrarFechaFin = true
+      this.empDisabled = false
+      this.manDisabled = false
+      this.rTDisabled = false
     },
   }
 }
@@ -688,32 +695,5 @@ export default{
 }
 .Desconocido {
   background-color: #fff176;
-}
-.fluid-table table thead tr th {
-  background-color: grey !important;
-  position: relative !important;
-  left: 0 !important;
-}
-.fluid-table table thead tr th:nth-of-type(1) {
-  background-color: green !important;
-  position: sticky !important;
-  left: 0 !important;
-  z-index: 5 !important;
-}
-.fluid-table table thead tr th:nth-of-type(2) {
-  background-color: orange !important;
-  position: sticky !important;
-  left: 100px !important;
-  z-index: 5 !important;
-}
-tr.totalcol td:nth-of-type(1) {
-  background-color: red;
-  position: sticky;
-  left: 0;
-}
-tr.totalcol td:nth-of-type(2) {
-  background-color: orange;
-  position: sticky;
-  left: 100px;
 }
 </style>

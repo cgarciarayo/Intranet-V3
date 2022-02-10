@@ -28,6 +28,7 @@ import javax.persistence.Query;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -333,6 +334,113 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         c.add(Calendar.DATE, 1);
         date = new Date(c.getTime().getTime());
         return date;
+    }
+
+    private String getNextDate(String  curDate) {
+        try {
+            final SimpleDateFormat format = new SimpleDateFormat("yyyy/MM/dd");
+            final Date date = (Date) format.parse(curDate);
+            final Calendar calendar = Calendar.getInstance();
+            calendar.setTime(date);
+            calendar.add(Calendar.DAY_OF_YEAR, 1);
+            return format.format(calendar.getTime());
+        }
+        catch (ParseException e) {
+            log.error(e);
+            return null;
+        }
+    }
+
+    public List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> idEmpleados) {
+        try {
+            List<Integer> idEstados = new ArrayList<>();
+            if (estado == 0) {
+                idEstados.add(1);
+                idEstados.add(2);
+                idEstados.add(3);
+                idEstados.add(4);
+                idEstados.add(5);
+                idEstados.add(6);
+            } else {
+                idEstados.add(estado);
+            }
+            List<IaPeriodoImputaciones> periodoImputaciones;
+            if (idEmpleados.isEmpty()) {
+                periodoImputaciones = periodoImputacionesRepository.getEstadosImputacionesAllEmpleados(fechaInicio, fechaFin, idEstados);
+            } else {
+                periodoImputaciones =
+                        periodoImputacionesRepository.getEstadosImputacionesEmpleados(fechaInicio, fechaFin, idEstados, idEmpleados);
+            }
+
+            List<ConsultaEstadoDTO> consultaEstado = new ArrayList<>();
+            List<Integer> estados = new ArrayList<>();
+            List<Integer> estadosFullSize = new ArrayList<>();
+            List<Date> fechasInicio = new ArrayList<>();
+            List<Date> fechasInicioFullSize = new ArrayList<>();
+
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(fechaInicio);
+            int semanaInicio = cal.get(Calendar.WEEK_OF_YEAR);
+            cal.setTime(fechaFin);
+            int semanaFin = cal.get(Calendar.WEEK_OF_YEAR);
+            int semanas = semanaFin - semanaInicio;
+            int j = 0;
+
+            EmEmpleados empleado0 = periodoImputaciones.get(0).getEmpleado();
+            for (IaPeriodoImputaciones periodoImputacion : periodoImputaciones) {
+                if (periodoImputacion.getIdCiaEmpleado().equals(empleado0.getIdCiaEmpleado())) {
+                    estados.add(periodoImputacion.getIdEstadoImputacion());
+                    fechasInicio.add(periodoImputacion.getFechaInicio());
+                } else {
+                    j = 0;
+                    for (int i = semanaInicio - 1; i < semanas + semanaInicio - 1; i++) {
+                        cal.set(Calendar.WEEK_OF_YEAR, i);
+                        if (j < fechasInicio.size() && fechasInicio.get(j).equals(this.addOneDay(new Date(cal.getTime().getTime())))) {
+                            fechasInicioFullSize.add(fechasInicio.get(j));
+                            estadosFullSize.add(estados.get(j));
+                            j++;
+                        } else {
+                            fechasInicioFullSize.add(null);
+                            estadosFullSize.add(null);
+                        }
+                    }
+                    consultaEstado.add(new ConsultaEstadoDTO(empleado0.getIdCiaEmpleado(),
+                            empleado0.getNombre(),
+                            empleado0.getPrimerApellido(),
+                            empleado0.getSegundoApellido(),
+                            fechasInicioFullSize,
+                            estadosFullSize));
+                    empleado0 = periodoImputacion.getEmpleado();
+                    estados = new ArrayList<>();
+                    fechasInicio = new ArrayList<>();
+                    fechasInicioFullSize = new ArrayList<>();
+                }
+            }
+            j = 0;
+            for (int i = semanaInicio - 1; i < semanas + semanaInicio - 1; i++) {
+                cal.set(Calendar.WEEK_OF_YEAR, i);
+                if (j < fechasInicio.size() && fechasInicio.get(j).equals(this.addOneDay(new Date(cal.getTime().getTime())))) {
+                    fechasInicioFullSize.add(fechasInicio.get(j));
+                    estadosFullSize.add(estados.get(j));
+                    j++;
+                } else {
+                    fechasInicioFullSize.add(null);
+                    estadosFullSize.add(null);
+                }
+            }
+            consultaEstado.add(new ConsultaEstadoDTO(empleado0.getIdCiaEmpleado(),
+                    empleado0.getNombre(),
+                    empleado0.getPrimerApellido(),
+                    empleado0.getSegundoApellido(),
+                    fechasInicioFullSize,
+                    estadosFullSize));
+            return consultaEstado;
+        } catch(IndexOutOfBoundsException e) {
+            return Collections.emptyList();
+        } catch(Exception e) {
+            log.error(e.toString());
+            throw e;
+        }
     }
 
     private void createAndAddInformToList(InformesProductividadDTO informe, List<Object> informes,

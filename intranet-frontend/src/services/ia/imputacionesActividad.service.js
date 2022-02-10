@@ -259,15 +259,16 @@ function getAllIAsEmpleadosEstados(params){
     })
 }
 
-function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin){
+function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin, estado){
     return AXIOS({
-        method: 'get',
+        method: 'post',
         url: '/api/ia/estadosImputacionesEmpleados',
         params: {
-            empleados: empleados,
             fechaInicio: fechaInicio,
-            fechaFin: fechaFin
+            fechaFin: fechaFin,
+            estado: estado,
         },
+        data: empleados,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -275,15 +276,16 @@ function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin){
     })
 }
 
-function getEstadosImputacionesEmpleadosManager(manager, fechaInicio, fechaFin){
+function getEstadosImputacionesEmpleadosManager(managers, fechaInicio, fechaFin, estado){
     return AXIOS({
-        method: 'get',
+        method: 'post',
         url: '/api/ia/estadosImputacionesManager',
         params: {
-            manager: manager,
             fechaInicio: fechaInicio,
-            fechaFin: fechaFin
+            fechaFin: fechaFin,
+            estado: estado
         },
+        data: managers,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -291,15 +293,16 @@ function getEstadosImputacionesEmpleadosManager(manager, fechaInicio, fechaFin){
     })
 }
 
-function getEstadosImputacionesEmpleadosRT(rt, fechaInicio, fechaFin){
+function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado){
     return AXIOS({
-        method: 'get',
-        url: '/api/ia/estadosImputacionesRT',
+        method: 'post',
+        url: '/api/ia/estadosImputacionesRt',
         params: {
-            rt: rt,
             fechaInicio: fechaInicio,
-            fechaFin: fechaFin
+            fechaFin: fechaFin,
+            estado: estado
         },
+        data: rts,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
