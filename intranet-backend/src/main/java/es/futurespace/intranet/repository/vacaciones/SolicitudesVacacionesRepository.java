@@ -139,9 +139,10 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "(vsv.idSolicitudVacaciones <> :idSolicitudVacaciones) AND vsv.idSolicitudVacaciones IN (" +
             "SELECT DISTINCT vsp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto as vsp WHERE vsp.idProyecto " +
             "IN (SELECT DISTINCT vsp2.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp2 WHERE " +
-            "vsp2.idSolicitudVacaciones = :idSolicitudVacaciones)) " +
+            "vsp2.idSolicitudVacaciones = :idSolicitudVacaciones) AND vsp.idProyecto IN (:idsProyectoRt)) " +
             "AND vsv.idEstadoVacaciones NOT IN (13,14,15,17,18,19)")
     List<VcSolicitudesVacaciones> findSolicitudesWithSameProjects(
-            @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+            @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @Param("idsProyectoRt") List<Integer> idsProyectoRt);
 
 }

@@ -97,6 +97,11 @@
         <v-card-text>
           <v-row>
             <v-card-title>
+              <h3>{{tituloRevisionSolicitud}}</h3>
+            </v-card-title>
+          </v-row>
+          <v-row>
+            <v-card-title>
               <h4>{{this.$t('lOverlap')}}</h4>
             </v-card-title>
           </v-row>
@@ -202,7 +207,7 @@
           </v-row>
           <v-row>
             <v-card-title style="padding-bottom: 0; padding-top: 0">
-              <h5>{{this.$t('lDaysEmployee')}}</h5>
+              <h5>{{ this.$t('lDaysPartner') }}</h5>
             </v-card-title>
           </v-row>
           <v-row>
@@ -305,6 +310,7 @@ export default {
       currentIdSolicitud: -1,
       dialogLoadSpinner: false,
       progressColor: 'blue',
+      currentSolicitud: null,
 
       // Calendario
       calendarKey: 0,
@@ -422,6 +428,7 @@ export default {
       this.loadVacationCalendar()
       this.getSolicitudesTeamWork()
       this.currentIdSolicitud = item.solicitudesVacaciones.idSolicitudVacaciones
+      this.currentSolicitud = item.solicitudesVacaciones
       this.getSolape(this.currentIdSolicitud)
 
       for(let periodo of item.periodosVacaciones) {
@@ -742,7 +749,16 @@ export default {
     },
     message: function (){
       return this.$t('tProcessingValidationResponse')
-    }
+    },
+    tituloRevisionSolicitud: function () {
+      if (this.currentSolicitud!=null){
+        return this.$t("lRequest") + " " + this.currentSolicitud.idSolicitudVacaciones + " " + this.$t("lOfEmployee").toLowerCase() +
+            " " +this.currentSolicitud.empleado.nombre + " " + this.currentSolicitud.empleado.primerApellido + " " +
+            this.currentSolicitud.empleado.segundoApellido
+      }else{
+        return ""
+      }
+    },
   },
   mounted () {
       this.getValidations()

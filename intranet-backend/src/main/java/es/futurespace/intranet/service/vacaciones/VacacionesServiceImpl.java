@@ -1015,12 +1015,15 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     public List<ValidacionesVacacionesConflictoDTO> findConflictos(@NotNull Integer idSolicitud) {
         String userLoggedIn =  SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         log.info("[{}] - Beginning of the vacation overlap detection process for the request {}",
                 userLoggedIn,idSolicitud);
         List<ValidacionesVacacionesConflictoDTO> validacionesVacacionesConflictoDTOList = new ArrayList<>();
         List<VcPeriodosVacaciones> periodosUsuario = periodosVacacionesRepository.findByIdSolicitudVacaciones(idSolicitud);
+        List<Integer> proyectosListForRt = proyectoRepository.findIdProyectosWhereEmployeeIsRTOrValidator(
+                empleadoLogged.getIdCiaEmpleado());
         List<VcSolicitudesVacaciones> solicitudesARevisar = solicitudesVacacionesRepository.
-                findSolicitudesWithSameProjects(idSolicitud);
+                findSolicitudesWithSameProjects(idSolicitud,proyectosListForRt);
 
         if (solicitudesARevisar.isEmpty()){
             log.info("[{}] - There is not holidays request than can has overlap with request {}",
@@ -1045,8 +1048,12 @@ public class VacacionesServiceImpl implements VacacionesService {
                     vacacionesConflictoDTO.setEmpleado(solicitudARevisar.getEmpleado());
                     vacacionesConflictoDTO.setIdSolicitudVacaciones(solicitudARevisar.getIdSolicitudVacaciones());
                     vacacionesConflictoDTO.setEstadoVacaciones(solicitudARevisar.getEstadoVacaciones());
-                    vacacionesConflictoDTO.setIdProyectos(solicitudesVacacionesProyectoRepository.
-                            findIdProyectosComunEntre2Solicitudes(idSolicitud,solicitudARevisar.getIdSolicitudVacaciones()));
+
+                    List<Integer> proyectosConConflicto = solicitudesVacacionesProyectoRepository.
+                            findIdProyectosComunEntre2Solicitudes(idSolicitud,solicitudARevisar.getIdSolicitudVacaciones());
+                    proyectosConConflicto.retainAll(proyectosListForRt);
+
+                    vacacionesConflictoDTO.setIdProyectos(proyectosConConflicto);
                     vacacionesConflictoDTO.setPeriodosVacaciones(periodosVacacionesRepository.
                             findByIdSolicitudVacaciones(solicitudARevisar.getIdSolicitudVacaciones()));
                     validacionesVacacionesConflictoDTOList.add(vacacionesConflictoDTO);
@@ -1213,11 +1220,24 @@ public class VacacionesServiceImpl implements VacacionesService {
                             idSolicitud);
                     throw new IntranetException(DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST);
                 }
+                //Como las solicitudes antiguas tienen los campos de dias a null, si los tienen a null, se ponen a 0 para
+                //evitar conflictos con las antiguas solicitudes
+                if (solicitudVacaciones.getDiasPasadoConsumidos()==null){
+                    solicitudVacaciones.setDiasPasadoConsumidos(0);
+                }
+                if (solicitudVacaciones.getDiasPresenteConsumidos()==null){
+                    solicitudVacaciones.setDiasPresenteConsumidos(0);
+                }
+                if (solicitudVacaciones.getDiasSobreEsfuerzoConsumidos()==null){
+                    solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(0);
+                }
                 //Hay que devolver los dias consumidos, los dias que se indican a la función son los dias que se restan
                 //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
                 empleadosService.updateVacationDaysEmployee(solicitudVacaciones.getIdCiaEmpleado(),
-                        -solicitudVacaciones.getDiasPasadoConsumidos(),-solicitudVacaciones.getDiasPresenteConsumidos(),
-                        -solicitudVacaciones.getDiasSobreEsfuerzoConsumidos(), empleadoLogged.getIdEmpleado());
+                        -Optional.ofNullable(solicitudVacaciones.getDiasPasadoConsumidos()).orElse(0),
+                        -Optional.ofNullable(solicitudVacaciones.getDiasPresenteConsumidos()).orElse(0),
+                        -Optional.ofNullable(solicitudVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
+                        empleadoLogged.getIdEmpleado());
                 solicitudesVacacionesRepository.updateVacationStateAndDescription(
                         idSolicitud,RECHAZADA_MANAGER.getIdEstadoVacaciones(),comentario,
                         empleadoLogged.getIdCiaEmpleado());
@@ -1679,11 +1699,26 @@ public class VacacionesServiceImpl implements VacacionesService {
                             idSolicitud);
                     throw new IntranetException(DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST);
                 }
+                //Como las solicitudes antiguas tienen los campos de dias a null, si los tienen a null, se ponen a 0 para
+                //evitar conflictos con las antiguas solicitudes
+                if (solicitudVacaciones.getDiasPasadoConsumidos()==null){
+                    solicitudVacaciones.setDiasPasadoConsumidos(0);
+                }
+                if (solicitudVacaciones.getDiasPresenteConsumidos()==null){
+                    solicitudVacaciones.setDiasPresenteConsumidos(0);
+                }
+                if (solicitudVacaciones.getDiasSobreEsfuerzoConsumidos()==null){
+                    solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(0);
+                }
+
+
                 //Hay que devolver los dias consumidos, los dias que se indican a la función son los dias que se restan
                 //al contador del empleado, por lo que si queremos sumarle dias hay que poner un - delante del número
                 empleadosService.updateVacationDaysEmployee(solicitudVacaciones.getIdCiaEmpleado(),
-                        -solicitudVacaciones.getDiasPasadoConsumidos(),-solicitudVacaciones.getDiasPresenteConsumidos(),
-                        -solicitudVacaciones.getDiasSobreEsfuerzoConsumidos(), empleadoLogged.getIdEmpleado());
+                        -Optional.ofNullable(solicitudVacaciones.getDiasPasadoConsumidos()).orElse(0),
+                        -Optional.ofNullable(solicitudVacaciones.getDiasPresenteConsumidos()).orElse(0),
+                        -Optional.ofNullable(solicitudVacaciones.getDiasSobreEsfuerzoConsumidos()).orElse(0),
+                        empleadoLogged.getIdEmpleado());
                 solicitudesVacacionesRepository.updateVacationStateAndDescription(
                         idSolicitud,RECHAZADA_PL.getIdEstadoVacaciones(),comentario,
                         empleadoLogged.getIdCiaEmpleado());
