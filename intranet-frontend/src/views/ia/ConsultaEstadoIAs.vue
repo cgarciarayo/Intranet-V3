@@ -616,6 +616,20 @@ export default{
         inicio.setDate(inicio.getDate() + 7);
         header.push(o)
       }
+      if (inicio.getDay() > fin.getDay()) {
+        let dates = this.getPeriodoByDate(inicio)
+        let lunes = new Date(dates[0])
+        let domingo = new Date(dates[6])
+        let o = {
+          text:  lunes.getDate() + "/" + (lunes.getMonth() + 1) + "/" + lunes.getFullYear() + " - " +
+              domingo.getDate() + "/" + (domingo.getMonth() + 1) + "/" + domingo.getFullYear(),
+          value:  dates[0],
+          width: '100',
+          align: 'center',
+          fixed: false
+        }
+        header.push(o)
+      }
       return header;
     },
 
