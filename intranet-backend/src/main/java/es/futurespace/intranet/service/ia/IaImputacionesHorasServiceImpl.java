@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.ia;
 
+
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.util.List;
+
+
 
 
 @Service
@@ -24,19 +27,20 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
                                     //////////////////// CONSULTA DINÁMICA ///////////////
 
     /** Método que devolvera una consulta u otra dependiendo de los parámetros que se le provean **/
+
     @Override
     public List<IaImputacionesHoras> searchIasEmployee(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> idProyecto, List<Integer> idUnidadEjecucion) {
 
         List<IaImputacionesHoras> ias;
 
-        if(idUnidadEjecucion == null && idProyecto == null){
+        if(idUnidadEjecucion.isEmpty() && idProyecto.isEmpty()){
             try{
                 ias = IaImputacionesHorasRepository.getIAsEmployeeDate(idCiaEmpleado,fechaInicio,fechaFin);
                 return ias;
             }catch (Exception e){
                 throw e;
             }
-        }else if(idUnidadEjecucion == null){
+        }else if(idUnidadEjecucion.isEmpty()){
 
             try{
                 ias = IaImputacionesHorasRepository.getIAsEmployeeDateAndProjects(idCiaEmpleado,fechaInicio,fechaFin, idProyecto);
@@ -44,7 +48,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
             }catch (Exception e){
                 throw e;
             }
-        }else if(idProyecto == null){
+        }else if(idProyecto.isEmpty()){
             try{
                 ias = IaImputacionesHorasRepository.getIAsDateAndUnit(idCiaEmpleado,fechaInicio,fechaFin,idUnidadEjecucion);
                 return ias;
@@ -62,4 +66,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
 
     }
+
+
+
 }

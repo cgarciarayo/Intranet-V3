@@ -1,50 +1,82 @@
 package es.futurespace.intranet.dto.ia;
 
-import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
-import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
-
 import java.util.List;
 import java.util.Objects;
 
 public class ImputacionesProyectoDTO {
 
-    private IaImputacionesProyectos imputacionesProyecto;
+    private Integer idProyecto;
 
-    private List<Integer> idUnidadEjecucion;
+    private String cliente;
 
-    private List<IaImputacionesHoras> imputacionesHoras;
+    private String nombreProyecto;
+
+    private String unidadEjecucion;
+
+    private EmpleadosIaDTO empleados;
 
     private List<Float> horasJornada;
 
-    public ImputacionesProyectoDTO(IaImputacionesProyectos imputacionesProyecto, List<Integer> idUnidadEjecucion, List<IaImputacionesHoras> imputacionesHoras, List<Float> horasJornada) {
-        this.imputacionesProyecto = imputacionesProyecto;
-        this.idUnidadEjecucion = idUnidadEjecucion;
-        this.imputacionesHoras = imputacionesHoras;
+    private Integer idEstadoImputacion;
+
+    public ImputacionesProyectoDTO() {
+    }
+
+    public ImputacionesProyectoDTO(Integer idProyecto, String cliente, String nombreProyecto, String unidadEjecucion, EmpleadosIaDTO empleados, List<Float> horasJornada) {
+        this.idProyecto = idProyecto;
+        this.cliente = cliente;
+        this.nombreProyecto = nombreProyecto;
+        this.unidadEjecucion = unidadEjecucion;
+        this.empleados = empleados;
         this.horasJornada = horasJornada;
     }
 
-    public IaImputacionesProyectos getImputacionesProyecto() {
-        return imputacionesProyecto;
+    public Integer getIdProyecto() {
+        return idProyecto;
     }
 
-    public void setImputacionesProyecto(IaImputacionesProyectos imputacionesProyecto) {
-        this.imputacionesProyecto = imputacionesProyecto;
+    public void setIdProyecto(Integer idProyecto) {
+        this.idProyecto = idProyecto;
     }
 
-    public List<Integer> getIdUnidadEjecucion() {
-        return idUnidadEjecucion;
+    public String getCliente() {
+        return cliente;
     }
 
-    public void setIdUnidadEjecucion(List<Integer> idUnidadEjecucion) {
-        this.idUnidadEjecucion = idUnidadEjecucion;
+    public void setCliente(String cliente) {
+        this.cliente = cliente;
     }
 
-    public List<IaImputacionesHoras> getImputacionesHoras() {
-        return imputacionesHoras;
+    public String getNombreProyecto() {
+        return nombreProyecto;
     }
 
-    public void setImputacionesHoras(List<IaImputacionesHoras> imputacionesHoras) {
-        this.imputacionesHoras = imputacionesHoras;
+    public void setNombreProyecto(String nombreProyecto) {
+        this.nombreProyecto = nombreProyecto;
+    }
+
+    public String getUnidadEjecucion() {
+        return unidadEjecucion;
+    }
+
+    public void setUnidadEjecucion(String unidadEjecucion) {
+        this.unidadEjecucion = unidadEjecucion;
+    }
+
+    public EmpleadosIaDTO getEmpleados() {
+        return empleados;
+    }
+
+    public void setEmpleados(EmpleadosIaDTO empleados) {
+        this.empleados = empleados;
+    }
+
+    public Integer getIdEstadoImputacion() {
+        return idEstadoImputacion;
+    }
+
+    public void setIdEstadoImputacion(Integer idEstadoImputacion) {
+        this.idEstadoImputacion = idEstadoImputacion;
     }
 
     public List<Float> getHorasJornada() {
@@ -60,20 +92,22 @@ public class ImputacionesProyectoDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         ImputacionesProyectoDTO that = (ImputacionesProyectoDTO) o;
-        return Objects.equals(imputacionesProyecto, that.imputacionesProyecto) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(imputacionesHoras, that.imputacionesHoras) && Objects.equals(horasJornada, that.horasJornada);
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(empleados.getActividad(), that.empleados.getActividad()) && Objects.equals(empleados.getNombre(), that.empleados.getNombre())  && Objects.equals(empleados.getPrimerApellido(), that.empleados.getPrimerApellido())  && Objects.equals(empleados.getSegundoApellido(), that.empleados.getSegundoApellido()) ;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(imputacionesProyecto, idUnidadEjecucion, imputacionesHoras, horasJornada);
+        return Objects.hash(idProyecto, cliente, nombreProyecto, unidadEjecucion, empleados, horasJornada);
     }
 
     @Override
     public String toString() {
         return "ImputacionesProyectoDTO{" +
-                "imputacionesProyecto=" + imputacionesProyecto +
-                ", idUnidadEjecucion=" + idUnidadEjecucion +
-                ", imputacionesHoras=" + imputacionesHoras +
+                "idProyecto=" + idProyecto +
+                ", cliente='" + cliente + '\'' +
+                ", nombreProyecto='" + nombreProyecto + '\'' +
+                ", unidadEjecucion='" + unidadEjecucion + '\'' +
+                ", empleados=" + empleados +
                 ", horasJornada=" + horasJornada +
                 '}';
     }

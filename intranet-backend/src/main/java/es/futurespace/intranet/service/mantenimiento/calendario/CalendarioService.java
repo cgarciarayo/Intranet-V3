@@ -34,4 +34,6 @@ public interface CalendarioService {
     java.sql.Date getActiveExpirationDate();
     // Devuelve el bojeto calendario asociado a la fecha de entrada
     CaCalendarios getCalendarByDate(@NonNull Date fecha, Integer idOficina);
+    //Devuelve los datos de la tabla con la fecha y el valor de las horas de la jornada
+    List<CaCalendarios> getHoursJounery(Date fechaInicio, Date fechaFin);
 }

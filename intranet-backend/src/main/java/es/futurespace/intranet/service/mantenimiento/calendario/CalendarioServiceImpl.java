@@ -463,6 +463,11 @@ public class CalendarioServiceImpl implements CalendarioService{
         return calendarioCache.findCalendarByOfficeAndDate(idOficina, fecha);
     }
 
+    @Override
+    public List<CaCalendarios> getHoursJounery(Date fechaInicio, Date fechaFin) {
+        return calendarioRepository.getHoursByJourney(fechaInicio,fechaFin);
+    }
+
     /**
      * Devuelve los dias laborales (dias que son jornada laboral) entre dos fechas y de una oficina concreta
      * @param fechaInicio fecha donde empezar a contar los dias (puede ser o no ser jornada)

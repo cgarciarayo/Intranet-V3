@@ -12,12 +12,14 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
+import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -55,18 +57,21 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
+    private final ProyectoService proyectoService;
+
     @Autowired
     public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService,
                                 EmpleadosPorManagerExcelView empleadosDeManagerExcelView,
                                 GestionTarjetasRepository gestionTarjetasRepository,
                                 GestionTarjetasService gestionTarjetasService,
-                                RolesEmpleadoRepository rolesEmpleadoRepository){
+                                RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService){
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
         this.gestionTarjetasRepository = gestionTarjetasRepository;
         this.gestionTarjetasService = gestionTarjetasService;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
+        this.proyectoService = proyectoService;
     }
 
     /**
@@ -668,6 +673,36 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 aux= new ArrayList<>();
             }
             return mapEmpleados;
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    /**
+     * devuelve todos los empleados de los rts seleccionados
+     * @param idCiaRts lista de los ids de los rts, si está vacio devuelve las listas para todos los rts,
+     *                      si el parámetro es null, salta una excepcion
+     * @return lista de todos los empleados de esos rts
+     * @throws IntranetException cuando el id de alguno de los rts no coincide con ningún rts existente
+     */
+    @Override
+    public List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException {
+        try {
+            List<List<Integer>> idProyectos = new ArrayList<>();
+            List<List<EmEmpleados>> empleados = new ArrayList<>();
+            List<EmEmpleados> empleadosFinal = new ArrayList<>();
+            for (Integer idCiaRt: idCiaRts) {
+                idProyectos.add(proyectoService.getProjectsIdsByIdRT(idCiaRt));
+            }
+            for (List<Integer> idProyecto: idProyectos) {
+                empleados.add(proyectoService.getAllEmployeesByProjectsIds(idProyecto));
+            }
+            for (List<EmEmpleados> empleadosList: empleados) {
+                empleadosFinal.addAll(empleadosList);
+            }
+            return empleadosFinal;
         }catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));

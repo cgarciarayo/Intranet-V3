@@ -13,6 +13,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.sql.Date;
 import java.util.List;
 
 /**
@@ -429,6 +431,26 @@ public class CalendarioController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
+    }
+
+    /**
+     * Obtiene la cantidad de horas que se debe trabajar por día dependiendo de la jornada
+     *
+     * **/
+    @GetMapping(value = "/calendario/horasJornada", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<CaCalendarios>> getHoursByJorney(@RequestParam("fechaInicio") Date fechaInicio,
+                                         @RequestParam("fechaFin") Date fechaFin) throws IntranetException {
+
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try{
+            List<CaCalendarios> horasJornada =  calendarioService.getHoursJounery(fechaInicio,fechaFin);
+            return new ResponseEntity<>(horasJornada,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+
     }
 
 }

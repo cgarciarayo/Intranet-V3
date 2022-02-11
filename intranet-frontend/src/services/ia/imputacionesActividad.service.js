@@ -6,11 +6,35 @@ export const imputacionesActividadService = {
     getIARechazada,
     saveIA,
     getEmployeeIas,
+    getStatusValidations,
+    getActivityAllocationRequestQueryAdmin,
     getActivityAllocationRequestQueryManager,
     exportActivityAllocationConsultaManager,
     getEstadoIas,
     getIAsEmpleadosEstados,
-    getAllIAsEmpleadosEstados
+    getAllIAsEmpleadosEstados,
+    getActivityAllocationRequestQueryRT,
+    getEstadosImputacionesEmpleados,
+    getEstadosImputacionesEmpleadosManager,
+    getEstadosImputacionesEmpleadosRT,
+    AllIAsEmployeesStateAdmin
+}
+
+function getStatusValidations(fechaInicio, fechaFin, idManagerList, idRTList){
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/status/validations',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idManager: idManagerList.toString(),
+      idRT: idRTList.toString()
+    },
+    headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 function getIAPorSemana(fechaInicio, fechaFin, idCiaEmpleado){
@@ -83,10 +107,50 @@ function getProductivityReports (consult){
   })
 }
 
+
+function getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList){
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/consultas/admin',
+    params: {
+      idEmpleadoList: idEmpleadoList,
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idManagerList: idManagerList,
+      idRTList: idRTList,
+      idUnidadEjecucionList: idUnidadEjecucionList,
+    },
+
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
     return AXIOS({
         method: 'get',
         url: '/api/ia/consultas/manager',
+        params: {
+            idEmpleadoList: idEmpleadoList,
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            idProyectoList: idProyectoList,
+            idUnidadEjecucionList: idUnidadEjecucionList,
+        },
+
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/consultas/RT',
         params: {
             idEmpleadoList: idEmpleadoList,
             fechaInicio: fechaInicio,
@@ -130,13 +194,15 @@ function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsU
       idCiaEmpleado: idCiaEmpleado,
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      idProyecto: idsProyectos,
-      idUnidadEjecucion: idsUnidadesEjecucion
+      idProyecto: idsProyectos.toString(),
+      idUnidadEjecucion: idsUnidadesEjecucion.toString()
     },
     'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
   })
 }
+
+
 
 function getEstadoIas(){
     return AXIOS({
@@ -162,6 +228,21 @@ function getIAsEmpleadosEstados(params){
         }
     })
 }
+function AllIAsEmployeesStateAdmin(params){
+    return AXIOS({
+        method: 'get',
+        url: '/api/ia/AllIAsEmployeesStateAdmin',
+        params: {
+            fechaInicio: params.fechaInicio,
+            fechaFin: params.fechaFin,
+            estadosIAs: params.estadosIAs,
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
 
 
 function getAllIAsEmpleadosEstados(params){
@@ -171,6 +252,57 @@ function getAllIAsEmpleadosEstados(params){
         params: {
             estadosIAs: params.estadosIAs.toString(),
         },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEstadosImputacionesEmpleados(empleados, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/estadosImputacionesEmpleados',
+        params: {
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado,
+        },
+        data: empleados,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEstadosImputacionesEmpleadosManager(managers, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/estadosImputacionesManager',
+        params: {
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado
+        },
+        data: managers,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado){
+    return AXIOS({
+        method: 'post',
+        url: '/api/ia/estadosImputacionesRt',
+        params: {
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin,
+            estado: estado
+        },
+        data: rts,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

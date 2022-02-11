@@ -9,6 +9,23 @@ export const calendarioService = {
     updateCalendar,
     deleteCalendar,
     updateWorkdayHoursAndVacationDays,
+    getHoursByJorney
+}
+
+function getHoursByJorney(fechaInicio, fechaFin){
+      return AXIOS({
+        method: 'get',
+        url: 'api/calendario/horasJornada',
+        params: {
+          fechaInicio: fechaInicio,
+          fechaFin: fechaFin
+        },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: sessionStorage.getItem('token')
+      }
+      })
+
 }
 
 function getCalendarByOfficeAndYear (idOficina, periodo) {

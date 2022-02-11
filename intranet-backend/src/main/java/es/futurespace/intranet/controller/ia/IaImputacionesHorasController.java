@@ -1,10 +1,10 @@
 package es.futurespace.intranet.controller.ia;
 
 
+
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import org.apache.logging.log4j.LogManager;
@@ -58,7 +58,5 @@ public class IaImputacionesHorasController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
-
 
 }

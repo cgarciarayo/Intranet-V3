@@ -80,6 +80,22 @@ function getAllManagers (activeManagers) {
   })
 }
 
+// executes the request to get all RT, if activeRT is true, then only the non terminated managers are gotten
+// if withRole is true, then only managers with RT role are gotten
+function getAllRT (activeRT) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/rt',
+    params:{
+      activeRT: activeRT,
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
 // executes the request to get all employees with indicated idPuesto
 function getEmployeesByIdPuesto (idPuesto) {
   return AXIOS({

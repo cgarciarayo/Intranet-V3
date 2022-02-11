@@ -33,6 +33,8 @@ public interface EmpleadosService {
 
     List<List<EmEmpleados>> getAllEmpleadoPorManager(List<Integer> manager) throws IntranetException;
 
+    List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException;
+
     List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager) throws IntranetException;
 
     List<EmEmpleados> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;

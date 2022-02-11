@@ -2,7 +2,6 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -71,6 +70,27 @@ public class UnidadesEjecucionController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /** método que devuelve la lista con todas las unidades de ejecucion **/
+    @GetMapping(value = "/lista/unidadesEjecucion",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws  IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+            List<CtUnidadesEjecucion> unidades = unidadesEjecucionService.getAllUnits();
+            return new ResponseEntity<>(unidades,httpStatus);
+
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
         }
     }
 

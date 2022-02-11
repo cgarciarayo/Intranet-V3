@@ -1,5 +1,10 @@
 package es.futurespace.intranet.controller.ia;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsonorg.JSONArrayDeserializer;
+import es.futurespace.intranet.dto.ia.ConsultaEstadoDTO;
+import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
+import es.futurespace.intranet.dto.ia.ValidadorDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -7,6 +12,7 @@ import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.CtEstadosImputacionesService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
@@ -24,13 +30,16 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import javax.persistence.criteria.CriteriaBuilder;
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
-@Controller
+@RestController
 @RequestMapping("/api")
 public class ImputacionesActividadController {
 
@@ -40,7 +49,13 @@ public class ImputacionesActividadController {
 
     @Autowired
     private ImputacionesActividadService imputacionesActividadService;
+    @Autowired
     private EmpleadosService empleadosService;
+    @Autowired
+    private CtEstadosImputacionesService ctEstadosImputacionesService;
+    @Autowired
+    private IaPeriodoImputacionesService iaPeriodoImputacionesService;
+
 
     /**
      * GET /api/ia/ia-por-semana
@@ -154,12 +169,140 @@ public class ImputacionesActividadController {
         }
     }
 
-    @Autowired
-    private CtEstadosImputacionesService ctEstadosImputacionesService;
+    /**
+     * POST /api/ia/estadosImputacionesEmpleados
+     * Devuelve los estados de las imputaciones
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado a consultar
+     * @param data id del empleado a consultar
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Array con proyectos y horas imputadas,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PostMapping(value = "/ia/estadosImputacionesEmpleados",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesEmpleados (@RequestParam Date fechaInicio,
+                                                                              @RequestParam Date fechaFin,
+                                                                              @RequestParam Integer estado,
+                                                                              @RequestBody List<Integer> data)
+            throws IntranetException {
 
-    @Autowired
-    private IaPeriodoImputacionesService iaPeriodoImputacionesService;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
 
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get weekly ia on date range: {}/{}. With Status:{} ",
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
+
+        try{
+            List<ConsultaEstadoDTO> consultaEstado = imputacionesActividadService.getEstadosImputacionesEmpleados
+                    (fechaInicio, fechaFin, estado, data);
+            return new ResponseEntity<>(consultaEstado, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * POST /api/ia/estadosImputacionesManager
+     * Devuelve los estados de las imputaciones de los empleados de un mánager determinado
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado a consultar
+     * @param data id del manager consultar
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Array con proyectos y horas imputadas,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PostMapping(value = "/ia/estadosImputacionesManager",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesManager (@RequestParam Date fechaInicio,
+                                                                                    @RequestParam Date fechaFin,
+                                                                                    @RequestParam Integer estado,
+                                                                                    @RequestBody List<Integer> data)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get weekly ia on date range: {}/{}. With Status:{} ",
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
+
+        try{
+            List<Integer> idEmpleadosPorManager = new ArrayList<>();
+            List<List<EmEmpleados>> empleadosPorManager = empleadosService.getAllEmpleadoPorManager(data);
+            for (List<EmEmpleados> empleados: empleadosPorManager) {
+                for (EmEmpleados empleado: empleados) {
+                    idEmpleadosPorManager.add(empleado.getIdCiaEmpleado());
+                }
+            }
+            List<ConsultaEstadoDTO> consultaEstado = imputacionesActividadService.getEstadosImputacionesEmpleados
+                    (fechaInicio, fechaFin, estado, idEmpleadosPorManager);
+            return new ResponseEntity<>(consultaEstado, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * POST /api/ia/estadosImputacionesRt
+     * Devuelve los estados de las imputaciones de los empleados de un rt determinado
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param estado estado a consultar
+     * @param data id del rt consultar
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Array con proyectos y horas imputadas,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @PostMapping(value = "/ia/estadosImputacionesRt",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesRt (@RequestParam Date fechaInicio,
+                                                                                  @RequestParam Date fechaFin,
+                                                                                  @RequestParam Integer estado,
+                                                                                  @RequestBody List<Integer> data)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get weekly ia on date range: {}/{}. With Status:{} ",
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
+
+        try{
+            List<Integer> idEmpleadosPorRt = new ArrayList<>();
+            List<EmEmpleados> empleadosPorRt = empleadosService.getAllEmpleadoPorRt(data);
+            for (EmEmpleados empleado: empleadosPorRt) {
+                idEmpleadosPorRt.add(empleado.getIdCiaEmpleado());
+            }
+            List<ConsultaEstadoDTO> consultaEstado = imputacionesActividadService.getEstadosImputacionesEmpleados
+                    (fechaInicio, fechaFin, estado, idEmpleadosPorRt);
+            return new ResponseEntity<>(consultaEstado, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
 
     @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Object>> prueba (@RequestParam Date fechaInicio,
@@ -198,6 +341,57 @@ public class ImputacionesActividadController {
         }
     }
 
+
+    /**
+     * GET  /ia/consultas/manager
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param idManagerList lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return
+     *  - ResponseEntity con status 200 (OK) y body List<IaImputacionesActividad>
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/ia/consultas/admin",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryAdmin(@RequestParam List<Integer> idEmpleadoList,
+                                                                                                              @RequestParam java.sql.Date fechaInicio,
+                                                                                                              @RequestParam java.sql.Date fechaFin,
+                                                                                                              @RequestParam List<Integer> idManagerList,
+                                                                                                              @RequestParam List<Integer> idRTList,
+                                                                                                              @RequestParam List<Integer> idUnidadEjecucionList){
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get activity allocation request query admin", userLoggedIn, RequestMethod.GET);
+
+            checkCurrentUser(userLoggedIn);
+
+            Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+
     /**
      * GET  /ia/consultas/manager
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
@@ -207,13 +401,13 @@ public class ImputacionesActividadController {
      * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
      * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      * @return
-     *  - ResponseEntity con status 200 (OK) y body List<IaImputacionesActividad>
+     *  - ResponseEntity con status 200 (OK) y body Map<Integer, List<ImputacionesProyectoDTO>>
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/ia/consultas/manager",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<IaImputacionesProyectos>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
+    public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryManager(@RequestParam (required=false) List<Integer> idEmpleadoList,
                                                                                                   @RequestParam java.sql.Date fechaInicio,
                                                                                                   @RequestParam java.sql.Date fechaFin,
                                                                                                   @RequestParam (required=false) List<Integer> idProyectoList,
@@ -226,7 +420,7 @@ public class ImputacionesActividadController {
 
             checkCurrentUser(userLoggedIn);
 
-            List<IaImputacionesProyectos> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+            Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
         }
@@ -234,6 +428,53 @@ public class ImputacionesActividadController {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                             e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * GET  /ia/consultas/RT
+     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
+     * @param idEmpleadoList lista con los empleados de los que se desea obtener información
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param idProyectoList lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @return
+     *  - ResponseEntity con status 200 (OK) y body Map<Integer, List<ImputacionesProyectoDTO>>
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/ia/consultas/RT",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQueryRT(@RequestParam (required=false) List<Integer> idEmpleadoList,
+                                                                                                               @RequestParam java.sql.Date fechaInicio,
+                                                                                                               @RequestParam java.sql.Date fechaFin,
+                                                                                                               @RequestParam (required=false) List<Integer> idProyectoList,
+                                                                                                               @RequestParam (required=false) List<Integer> idUnidadEjecucionList){
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus= HttpStatus.OK;
+
+        try{
+            log.info("[{}] {} - Get activity allocation request query RT", userLoggedIn, RequestMethod.GET);
+
+            checkCurrentUser(userLoggedIn);
+
+            Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
+        }
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
+                    e.getDefaultMessage()))
                     .body(null);
         }
         catch (Exception e){
@@ -253,37 +494,6 @@ public class ImputacionesActividadController {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
     }
-
-    /** Consulta IAs empleado **/
-    @GetMapping(value = "/ia/informes-empleado",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<IaImputacionesActividad>> getIaEmployee(@RequestParam Integer idCiaEmpleado,
-                                                @RequestParam Date fechaInicio,
-                                                @RequestParam Date fechaFin,
-                                                @RequestParam (required=false)
-                                                        List<Integer> idsProyectos,
-                                                @RequestParam (required=false)
-                                                        List<Integer> idsUnidadesEjecucion) throws IntranetException{
-
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try{
-            List<IaImputacionesActividad> ias = imputacionesActividadService.getIaEmployee(idCiaEmpleado,fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion);
-           return new ResponseEntity<>(ias,httpStatus);
-        }catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
-
 
 
     /** Consulta Estado IAs **/
@@ -366,9 +576,51 @@ public class ImputacionesActividadController {
 
     }
 
+    /** Método para devolver los estados de las ias en un rango de fechas**/
+    @GetMapping(value = "/ia/status/validations",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<ValidadorDTO>> getSatus(@RequestParam Date fechaInicio,
+                                                @RequestParam Date fechaFin,
+                                                @RequestParam(required = false) List<Integer> idManager,
+                                                @RequestParam(required = false) List<Integer> idRT) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+           List<ValidadorDTO> ias = imputacionesActividadService.getValidations(fechaInicio,fechaFin, idManager, idRT);
+           return new ResponseEntity<>(ias,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+    }
 
 
+    /** Consulta IAs empleado con estado **/
+    @GetMapping(value = "/ia/AllIAsEmployeesStateAdmin",produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<ImputacionesProyectoDTO>> AllIAsEmployeesStateAdmin(
+            @RequestParam java.sql.Date fechaInicio,
+            @RequestParam java.sql.Date fechaFin,
+            @RequestParam (required = false) List<Integer> estadosIAs) throws IntranetException{
 
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        HttpStatus httpStatus = HttpStatus.OK;
 
-
+        if (empleadoLogeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try{
+            List<ImputacionesProyectoDTO> ias = iaPeriodoImputacionesService.getIaAdmin(fechaInicio,fechaFin,estadosIAs);
+            return new ResponseEntity<>(ias,httpStatus);
+        }catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+    }
 }

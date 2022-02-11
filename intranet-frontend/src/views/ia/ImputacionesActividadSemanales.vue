@@ -14,10 +14,10 @@
           </v-row>
           <v-row>
             <v-col cols="auto"><h3>Período: </h3></v-col>
-            <v-col cols="auto" class="pl-0"><label>{{ (this.fechas[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)] + " - " +
-            (this.fechas[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)]}}</label>
+            <v-col cols="auto" class="pl-0"><label>{{ (this.fechasAnterior[0]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)-1] + " - " +
+            (this.fechasAnterior[6]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasAnterior[6]).split('-')[1],10)-1]}}</label>
             </v-col>
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
@@ -127,6 +127,50 @@
             <template v-slot:[`item.total`]="{ item }">
               <v-chip id="sumTotal2" color="primary" dark>{{item.sumaFila}}</v-chip>
             </template>
+            <template v-slot:body.append="{headers, items}">
+              <tr style="text-align: center">
+                <td v-for="(header,i) in headers" :key="i">
+
+                  <div v-if="header.value == 'L'">
+                    <v-chip id="sumTotalL" color="primary" dark>{{sumaColumnaL(items)}}</v-chip>
+                  </div>
+
+                  <div v-if="header.value == 'M'">
+                    <v-chip id="sumTotalM" color="primary" dark>{{sumaColumnaM(items)}}</v-chip>
+                  </div>
+
+                  <div v-if="header.value == 'X'">
+                    <v-chip id="sumTotalX" color="primary" dark>{{sumaColumnaX(items)}}</v-chip>
+                  </div>
+
+                  <div v-if="header.value == 'J'">
+                    <v-chip id="sumTotalJ" color="primary" dark>{{sumaColumnaJ(items)}}</v-chip>
+                  </div>
+
+                  <div v-if="header.value == 'V'">
+                    <v-chip id="sumTotalV" color="primary" dark>{{sumaColumnaV(items)}}</v-chip>
+                  </div>
+
+                  <div v-if="header.value == 'S'">
+                    <!--<v-chip id="sumTotalS" color="primary" dark>3</v-chip>-->
+                  </div>
+
+                  <div v-if="header.value == 'D'">
+                    <!--<v-chip id="sumTotalD" color="primary" dark>3</v-chip>-->
+                  </div>
+
+                  <div v-if="header.value == 'total'">
+                    <v-chip id="sumTotalT" color="error" dark>{{sumaColumnaT(items)}}</v-chip>
+                  </div>
+
+                  <div v-else>
+                    <!-- empty table cells for columns that don't need a sum -->
+                  </div>
+
+                </td>
+              </tr>
+            </template>
+
           </v-data-table>
           <v-spacer></v-spacer>
           <v-row>
@@ -156,10 +200,10 @@
         </v-row>
         <v-row>
           <v-col cols="auto"><h3>Período: </h3></v-col>
-          <v-col cols="auto" class="pl-0"><label>{{ (this.fechas[0]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)] + " - " +
-            (this.fechas[6]).split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)]}}</label>
+          <v-col cols="auto" class="pl-0"><label>{{ (this.fechasActual[0]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)-1] + " - " +
+            (this.fechasActual[6]).split('-')[2] + " " +
+            this.monthNames[parseInt((this.fechasActual[6]).split('-')[1],10)-1]}}</label>
           </v-col>
           <div class="row">
             <v-col cols="auto" class="ml-4"><h3>Estado: </h3></v-col>
@@ -274,6 +318,51 @@
           <template v-slot:[`item.total`]="{ item }">
             <v-chip id="sumTotal"  color="primary" dark>{{ item.sumaFila }}</v-chip>
           </template>
+
+          <template v-slot:body.append="{headers, items}">
+            <tr style="text-align: center">
+              <td v-for="(header,i) in headers" :key="i">
+
+                <div v-if="header.value == 'L'">
+                  <v-chip color="primary" dark>{{sumaColumnaL(items)}}</v-chip>
+                </div>
+
+                <div v-if="header.value == 'M'">
+                  <v-chip color="primary" dark>{{sumaColumnaM(items)}}</v-chip>
+                </div>
+
+                <div v-if="header.value == 'X'">
+                  <v-chip color="primary" dark>{{sumaColumnaX(items)}}</v-chip>
+                </div>
+
+                <div v-if="header.value == 'J'">
+                  <v-chip color="primary" dark>{{sumaColumnaJ(items)}}</v-chip>
+                </div>
+
+                <div v-if="header.value == 'V'">
+                  <v-chip color="primary" dark>{{sumaColumnaV(items)}}</v-chip>
+                </div>
+
+                <div v-if="header.value == 'S'">
+                  <!--<v-chip id="sumTotalS" color="primary" dark>3</v-chip>-->
+                </div>
+
+                <div v-if="header.value == 'D'">
+                  <!--<v-chip id="sumTotalD" color="primary" dark>3</v-chip>-->
+                </div>
+
+                <div v-if="header.value == 'total'">
+                  <v-chip color="error" dark>{{sumaColumnaT(items)}}</v-chip>
+                </div>
+
+                <div v-else>
+                  <!-- empty table cells for columns that don't need a sum -->
+                </div>
+
+              </td>
+            </tr>
+          </template>
+
         </v-data-table>
       </template>
 
@@ -339,17 +428,22 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 export default {
   name: 'imputacionActividadSemanal',
   beforeRouteLeave (to, from, next) {
-    mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-        this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
-      if (result.isConfirmed) {
-        this.saveIA()
-        next()
-      } else if (result.isDenied) {
-        next()
-      } else if (result.isDismissed) {
-        next(false)
-      }
-    })
+    if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
+      mostrarSolicitudConfirmarOperacionDeny('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
+          this.$t('bCancel').toUpperCase(),this.$t('bYes').toUpperCase(),this.$t('bNo').toUpperCase()).then((result) => {
+        if (result.isConfirmed) {
+          this.saveIA()
+          next()
+        } else if (result.isDenied) {
+          next()
+        } else if (result.isDismissed) {
+          next(false)
+        }
+      })
+    }
+    else {
+      next()
+    }
   },
   components: {ProyectoSelector},
   data () {
@@ -370,7 +464,9 @@ export default {
         { text: '', value: 'actions', sortable: false, width: '6%', align: 'center' }
       ],
       rows: [],
+      rowsBeginning: [],
       rowsRechazada: [],
+      rowsRechazadaBeginning: [],
       user: [],
       dialogProyectoSelector: false,
       dialogProyectoSelectorRechazada: false,
@@ -384,9 +480,18 @@ export default {
       calendario: null,
       fechas: [],
       fechasAnterior: [],
+      fechasActual: [],
       pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
+      lTotal: 0,
+      mTotal: 0,
+      xTotal: 0,
+      jTotal: 0,
+      vTotal: 0,
+      sTotal: 0,
+      dTotal: 0,
+      tTotal: 0,
       monthNames: ["enero", "febrero", "marzo", "abril", "mayo", "junio",
         "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
       ]
@@ -401,6 +506,25 @@ export default {
     }
   },
   methods: {
+    rowsEquals (rows, rows2) {
+      let equals = true
+      if (Object.keys(rows).length !== Object.keys(rows2).length) {
+        equals = false
+      }
+      let i = 0
+      rows.forEach(row => {
+        if ((row.actividad !== null && rows2[i].actividad !== null && row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad) ||
+            row.L !== rows2[i].L ||
+            row.M !== rows2[i].M ||
+            row.X !== rows2[i].X ||
+            row.J !== rows2[i].J ||
+            row.V !== rows2[i].V) {
+          equals = false
+        }
+        i++
+      })
+      return equals
+    },
     setRowsList(rechazada) {
       if (rechazada) {
         this.filas = this.rowsRechazada
@@ -420,6 +544,9 @@ export default {
       this.filas.forEach(row => {
         this.idProyectoList.push(row.idProyecto)
         this.tipoActividadList.push(row.actividad.idTipoActividad)
+        if (row.idEstado != 3 && rechazada) {
+          row.idEstado = 5
+        }
         this.idEstadoList.push(row.idEstado)
         this.idImputacionProyectList.push(row.idImputacionProyecto)
         this.LList.push(row.L)
@@ -449,10 +576,19 @@ export default {
         var fechaInicio = this.fechasAnterior[0]
         var fechaFin = this.fechasAnterior[4]
       }
-      imputacionesActividadService.saveIA(fechaInicio, fechaFin, this.user[0].idCiaEmpleado, 2,
+      let idEstado = 2
+      if (this.sumaColumnaL(this.rows) === 0 || this.sumaColumnaM(this.rows) === 0 ||
+          this.sumaColumnaX(this.rows) === 0 ||this.sumaColumnaJ(this.rows) === 0 ||
+          this.sumaColumnaV(this.rows) === 0) {
+        idEstado = 1
+      }
+      imputacionesActividadService.saveIA(fechaInicio, fechaFin, this.user[0].idCiaEmpleado, idEstado,
           this.request).then(result => {
-        console.log(result)
         gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
+        this.rowsBeginning = []
+        this.rows.forEach(row => {
+          this.rowsBeginning.push(row)
+        })
       }).catch(error => {
         gestionarAvisos('error',this.$t('e1104'),this.$t('e1105'))
         console.log(error)
@@ -463,10 +599,8 @@ export default {
           this.$t('bCancel').toUpperCase(),this.$t('bSend').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList(true)
-          console.log(this.request)
           imputacionesActividadService.saveIA(this.fechasAnterior[0], this.fechasAnterior[4], this.user[0].idCiaEmpleado, 5,
               this.request).then(result => {
-            console.log(result)
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
             this.iaRechazada = false
           }).catch(error => {
@@ -483,6 +617,7 @@ export default {
       if (actual) {
         var fechaInicio = this.fechas[0]
         var fechaFin = this.fechas[4]
+        this.fechasActual = this.fechas
         this.pastWeekButton = true
         this.currentWeekButton = false
         this.currentWeek = true
@@ -490,6 +625,7 @@ export default {
       else {
         var fechaInicio = this.fechasAnterior[0]
         var fechaFin = this.fechasAnterior[4]
+        this.fechasActual = this.fechasAnterior
         this.pastWeekButton = false
         this.currentWeekButton = true
         this.currentWeek = false
@@ -497,7 +633,7 @@ export default {
       imputacionesActividadService.getIAPorSemana(fechaInicio,fechaFin,this.user[0].idCiaEmpleado).then((resultIA) => {
         resultIA.data.forEach(ia => {
           let proyecto = {...ia[0].imputacionProyecto.proyecto}
-          proyecto.actividad = ia[0].imputacionProyecto.actividad
+          proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
           if (proyecto.idProyecto == 0){
             proyecto.activities = this.proyecto0.activities
           }
@@ -505,17 +641,24 @@ export default {
             proyecto.activities = [this.proyecto0.activities[2]]
           }
           proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
-          proyecto = this.addDefaultDayTime(proyecto, true)
-          proyecto.L = ia[0].horasImputadas
-          proyecto.M = ia[1].horasImputadas
+          proyecto = this.addDefaultDayTime(proyecto, true, true)
+          proyecto.L = ia[4].horasImputadas
+          proyecto.M = ia[3].horasImputadas
           proyecto.X = ia[2].horasImputadas
-          proyecto.J = ia[3].horasImputadas
-          proyecto.V = ia[4].horasImputadas
+          proyecto.J = ia[1].horasImputadas
+          proyecto.V = ia[0].horasImputadas
           proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
           this.rows.push({...proyecto})
         })
+        if (this.rows.length >= 2) {
+          this.deleteEnabled = true
+        }
+        else {
+          this.deleteEnabled = false
+        }
       }).catch((error) => {
         console.log(error)
+        this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
       })
     },
     setIdProyectoInput(id) {
@@ -534,11 +677,11 @@ export default {
               result.data.proyecto.activities = [this.proyecto0.activities[2]]
               if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
                 result.data.proyecto.idEstado = 3
-                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
+                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
               } else if (result.data.proyecto.equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
               {
                 result.data.proyecto.idEstado = 2
-                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
+                this.rows.splice(this.rows.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, true))
               }
               else {
                 gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
@@ -571,11 +714,11 @@ export default {
               result.data.proyecto.activities = [this.proyecto0.activities[2]]
               if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
                 result.data.proyecto.idEstado = 3
-                this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
+                this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, false))
               } else if (result.data.proyecto.equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
               {
                 result.data.proyecto.idEstado = 2
-                this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, false))
+                this.rowsRechazada.splice(this.rowsRechazada.indexOf(item), 1, this.addDefaultDayTime(result.data.proyecto, true, false))
               }
               else {
                 gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
@@ -607,11 +750,18 @@ export default {
       this.proyectoSelected = item
       this.dialogProyectoSelectorRechazada = true
     },
-    addDefaultDayTime(item, horasDefault, rechazada) {
+    addDefaultDayTime(item, horasDefault, actual) {
       let horas = []
       let colores = []
+      let fechas = []
+      if (actual) {
+        fechas = this.fechasActual
+      }
+      else {
+        fechas = this.fechasAnterior
+      }
       this.calendario.data.forEach(element => {
-        let index = this.fechas.indexOf(element.fechaCalendario)
+        let index = fechas.indexOf(element.fechaCalendario)
         if (index != -1) {
           if (element.tipoJornada.nombre == 'Jornada Reducida') {
             colores[index] = "input-number rounded yellow"
@@ -681,11 +831,11 @@ export default {
           item[0].activities = [this.proyecto0.activities[2]]
           if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
             item[0].idEstado = 3
-            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0],false))
+            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0],true, true))
           } else if (item[0].equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
           {
             item[0].idEstado = 2
-            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], false))
+            this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, true))
           }
           else {
             gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
@@ -707,11 +857,11 @@ export default {
           item[0].activities = [this.proyecto0.activities[2]]
           if (result.data.proyecto.idCiaRT === this.user[0].idCiaEmpleado) {
             item[0].idEstado = 3
-            this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], false))
+            this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, false))
           } else if (item[0].equiposTrabajo.some(elem => {return JSON.stringify(elem) === JSON.stringify(this.user[0])}))
           {
             item[0].idEstado = 5
-            this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], false))
+            this.rowsRechazada.splice(this.rowsRechazada.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(item[0], true, false))
           }
           else {
             gestionarAvisos('error', this.$t('e1101'), this.$t('e1102'))
@@ -723,7 +873,7 @@ export default {
       }
     },
     addRow (item) {
-      this.rows.splice(this.rows.indexOf(item)+1,0,this.addDefaultDayTime({...this.proyecto0}, false))
+      this.rows.splice(this.rows.indexOf(item)+1,0,this.addDefaultDayTime({...this.proyecto0}, true, true))
       this.deleteEnabled = true
     },
     removeRow (item) {
@@ -740,7 +890,7 @@ export default {
       })
     },
     addRowRechazada (item) {
-      this.rowsRechazada.splice(this.rowsRechazada.indexOf(item)+1,0,this.addDefaultDayTime({...this.proyecto0}, false))
+      this.rowsRechazada.splice(this.rowsRechazada.indexOf(item)+1,0,this.addDefaultDayTime({...this.proyecto0}, true, false))
       this.deleteEnabledRechazada = true
     },
     removeRowRechazada (item) {
@@ -771,15 +921,12 @@ export default {
       this.$forceUpdate()
     },
     onlyForCurrency ($event,item) {
-      // console.log($event.keyCode); //keyCodes value
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 
-      // only allow number and one dot
       if ((keyCode < 48 || keyCode > 57) && (keyCode !== 46 || item.indexOf('.') != -1)) { // 46 is dot
         $event.preventDefault();
       }
 
-      // restrict to 2 decimal places
       if(item!=null && item.indexOf(".")>-1 && (item.split('.')[1].length > 1)){
         $event.preventDefault();
       }
@@ -789,12 +936,52 @@ export default {
       }
     },
     sumaFila (item) {
-      console.log(item)
-      console.log(item.lClass + item.textClass + item.M)
       item.sumaFila = (parseFloat(item.L) || 0) + (parseFloat(item.M) || 0) + (parseFloat(item.X) || 0) + (parseFloat(item.J) || 0) + (parseFloat(item.V) || 0) + (parseFloat(item.S) || 0) + (parseFloat(item.D) || 0)
       this.$forceUpdate();
       return item.sumaFila
     },
+    sumaColumnaL (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.L) || 0
+      })
+      return suma
+    },
+    sumaColumnaM (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.M) || 0
+      })
+      return suma
+    },
+    sumaColumnaX (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.X) || 0
+      })
+      return suma
+    },
+    sumaColumnaJ (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.J) || 0
+      })
+      return suma
+    },
+    sumaColumnaV (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.V) || 0
+      })
+      return suma
+    },
+    sumaColumnaT (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.sumaFila) || 0
+      })
+      return suma
+    }
   },
   mounted() {
     Date.prototype.GetDaysOfWeek = function(actual) {
@@ -821,24 +1008,28 @@ export default {
     }
     let fecha = new Date()
     this.fechas = fecha.GetDaysOfWeek(true)
+    this.fechasActual = fecha.GetDaysOfWeek(true)
     this.fechasAnterior = fecha.GetDaysOfWeek(false)
+    this.estadoIA = "Pendiente"
     empleadosService.getUserLoggedIn().then((user) => {
       this.user.push(user.data)
       proyectoService.retrieveProjectInfo(0).then((result) => {
         this.proyecto0 = result.data.proyecto
         this.proyecto0.idEstado = 2
+        this.proyecto0.actividad = null
         tipoActividadService.retrieveActivities(true).then((resultActivities) => {
           result.data.proyecto.activities = resultActivities.data
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
             this.calendario = resultCalendario
+            this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true)
             imputacionesActividadService.getIAPorSemana(this.fechas[0],this.fechas[4],user.data.idCiaEmpleado).then((resultIA) => {
               if (resultIA.data.len === 0) {
-                this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true))
+                this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
               }
               this.estadoIA = resultIA.data[0][0].imputacionProyecto.periodoImputacion.estadoImputacion.nombre
               resultIA.data.forEach(ia => {
                 let proyecto = {...ia[0].imputacionProyecto.proyecto}
-                proyecto.actividad = ia[0].imputacionProyecto.actividad
+                proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
                 if (proyecto.idProyecto === 0){
                   proyecto.activities = resultActivities.data
                 }
@@ -846,15 +1037,16 @@ export default {
                   proyecto.activities = [resultActivities.data[2]]
                 }
                 proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
-                proyecto = this.addDefaultDayTime(proyecto, true)
-                proyecto.L = ia[0].horasImputadas
-                proyecto.M = ia[1].horasImputadas
+                proyecto = this.addDefaultDayTime(proyecto, true, true)
+                proyecto.L = ia[4].horasImputadas
+                proyecto.M = ia[3].horasImputadas
                 proyecto.X = ia[2].horasImputadas
-                proyecto.J = ia[3].horasImputadas
-                proyecto.V = ia[4].horasImputadas
+                proyecto.J = ia[1].horasImputadas
+                proyecto.V = ia[0].horasImputadas
                 proyecto.sumaFila = this.sumaFila(proyecto)
                 proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
                 this.rows.push({...proyecto})
+                this.rowsBeginning.push({...proyecto})
                 if (this.rows.length >= 2) {
                   this.deleteEnabled = true;
                 }
@@ -863,7 +1055,7 @@ export default {
               imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[4], user.data.idCiaEmpleado).then(resultRechazada => {
                 resultRechazada.data.forEach(ia => {
                   let proyecto = {...ia[0].imputacionProyecto.proyecto}
-                  proyecto.actividad = ia[0].imputacionProyecto.actividad
+                  proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
                   if (proyecto.idProyecto === 0){
                     proyecto.activities = resultActivities.data
                   }
@@ -872,14 +1064,15 @@ export default {
                   }
                   proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
                   proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
-                  proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true))
-                  proyecto.L = ia[0].horasImputadas
-                  proyecto.M = ia[1].horasImputadas
+                  proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, false))
+                  proyecto.L = ia[4].horasImputadas
+                  proyecto.M = ia[3].horasImputadas
                   proyecto.X = ia[2].horasImputadas
-                  proyecto.J = ia[3].horasImputadas
-                  proyecto.V = ia[4].horasImputadas
+                  proyecto.J = ia[1].horasImputadas
+                  proyecto.V = ia[0].horasImputadas
                   proyecto.sumaFila = this.sumaFila(proyecto)
                   this.rowsRechazada.push({...proyecto})
+                  this.rowsRechazadaBeginning.push({...proyecto})
                   if (this.rowsRechazada.length >= 2) {
                     this.deleteEnabledRechazada = true
                   }
@@ -889,8 +1082,10 @@ export default {
               })
             }).catch((error) => {
               console.log(error)
-              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true))
-              this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true))
+              this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
+              this.rowsBeginning.push({...this.proyecto0})
+              this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
+              this.rowsRechazadaBeginning.push({...this.proyecto0})
             })
           })
         })

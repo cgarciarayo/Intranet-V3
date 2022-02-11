@@ -19,6 +19,7 @@ public class IaImputacionesProyectos implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idImputacionProyecto;
 
+
     @Column(name = "idPeriodoImputacion", nullable = false)
     private Integer idPeriodoImputacion;
 
@@ -73,7 +74,14 @@ public class IaImputacionesProyectos implements Serializable {
     @Column(name = "fechaModi")
     private java.util.Date fechaModi;
 
-    public IaImputacionesProyectos(Integer idImputacionProyecto, IaImputacionesHoras imputacionHoras, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
+
+    /** contructor por defecto **/
+    public IaImputacionesProyectos() {
+
+    }
+
+    /** contructor con parametros **/
+    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, EmEmpleados usuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
         this.idImputacionProyecto = idImputacionProyecto;
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.periodoImputacion = periodoImputacion;
@@ -93,10 +101,7 @@ public class IaImputacionesProyectos implements Serializable {
         this.fechaModi = fechaModi;
     }
 
-    public IaImputacionesProyectos() {
-
-    }
-
+    /** getters and Setters **/
     public Integer getIdImputacionProyecto() {
         return idImputacionProyecto;
     }
@@ -233,6 +238,7 @@ public class IaImputacionesProyectos implements Serializable {
         this.fechaModi = fechaModi;
     }
 
+    /** equals and hashCode **/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -246,6 +252,7 @@ public class IaImputacionesProyectos implements Serializable {
         return Objects.hash(idImputacionProyecto, idPeriodoImputacion, periodoImputacion, idProyecto, proyecto, idTipoActividad, tipoActividad, idEstadoImputacion, estadoImputacion, observaciones, idCiaValidador, validador, idCiaUsuarioAlta, usuarioAlta, fechaAlta, idCiaUsuarioModi, fechaModi);
     }
 
+    /** toString **/
     @Override
     public String toString() {
         return "IaImputacionesProyectos{" +

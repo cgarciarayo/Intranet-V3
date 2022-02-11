@@ -38,4 +38,9 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
     List<Float> findWorkingHoursBetweenDates (@Param("fechaInicio") java.sql.Date fechaInicio,
                                                @Param("fechaFin") java.sql.Date fechaFin);
 
+    /** Este método devuelve los datos de la tabla dentro de un rango de fechas **/
+    @Query(value="SELECT ca FROM CaCalendarios ca WHERE ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin")
+    List<CaCalendarios> getHoursByJourney(@Param("fechaInicio") Date fechaInicio,
+                                          @Param("fechaFin") Date fechaFin);
+
 }
