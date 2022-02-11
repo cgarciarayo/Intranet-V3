@@ -1,4 +1,4 @@
-package es.futurespace.intranet.controller.Solicitudes;
+package es.futurespace.intranet.controller.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;

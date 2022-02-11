@@ -411,6 +411,7 @@ const messages = {
     tOffers:'Offers',
     tOrders:'Orders',
     tOkAlert: 'Ok',
+    tOverexertionDaysValidation: 'Overexertion Days Validation',
     tProductivityReport: 'Productivity Report',
     tProvisionalAddress: 'Provisional Address',
     tProyectData: 'PROYECT DATA',
