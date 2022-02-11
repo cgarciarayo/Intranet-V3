@@ -4,7 +4,8 @@
       <v-navigation-drawer v-model="drawer" app temporary>
         <LateralMenu></LateralMenu>
       </v-navigation-drawer>
-      <v-app-bar-nav-icon class="hidden-sm-and-up" @click.stop="drawer = !drawer" style="color: white"></v-app-bar-nav-icon>
+      <v-app-bar-nav-icon class="hidden-sm-and-up" @click.stop="drawer = !drawer"
+                          style="color: white"></v-app-bar-nav-icon>
       <v-img
           id="go-home"
           :src="require('../assets/logo_fs_sinfondo_blanco.png')"
@@ -19,10 +20,12 @@
 
       <FichajesOnline></FichajesOnline>
 
-      <span class="text-username-main-page" style="color:white">{{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</span>
+      <span class="text-username-main-page" style="color:white">{{ this.user.nombre }} {{
+          this.user.primerApellido
+        }} {{ this.user.segundoApellido }} {{ this.ultimoInicio }}</span>
 
       <v-btn icon @click="logout()" style="color:white">
-      <v-icon>mdi-logout</v-icon>
+        <v-icon>mdi-logout</v-icon>
       </v-btn>
     </v-app-bar>
     <v-app-bar min-height="85px" class="pt-3" dark>
@@ -40,7 +43,7 @@ import LateralMenu from '@/components/LateralMenu.vue'
 import Menu from '@/components/Menu.vue'
 import Footer from '@/components/Footer.vue'
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
-import { empleadosService } from '@/services/mantenimiento/empleados.service'
+import {empleadosService} from '@/services/mantenimiento/empleados.service'
 import {gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default {
@@ -51,10 +54,11 @@ export default {
     Footer,
     FichajesOnline
   },
-  data () {
+  data() {
     return {
       drawer: false,
       user: [],
+      ultimoInicio: null,
     }
   },
   props: {
@@ -63,37 +67,57 @@ export default {
       default: ''
     },
   },
-  created () {
+  created() {
     empleadosService.getUserLoggedIn()
-      .then((response) => {
-        this.user = response.data
-      })
-      .catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-      })
+        .then((response) => {
+          this.user = response.data
+          this.lastSesion(this.user.idCiaEmpleado)
+
+        })
+        .catch((error) => {
+          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        })
   },
   methods: {
 
-    toHome () {
+    toHome() {
       this.$router.push('/intranet/inicio')
     },
-    logout () {
+    logout() {
       this.$router.push('/')
     },
+    lastSesion(id) {
+      var fecha;
+      empleadosService.getUltimoInicio(id)
+          .then((response) => {
+            fecha = new Date(response.data)
+            this.ultimoInicio=fecha.toLocaleDateString(this.$t('lDateStringFormat').toString()) +"  "+fecha.toLocaleTimeString(this.$t('lDateStringFormat').toString())
+            //this.ultimoInicio = fecha.getDay()+"/"+(fecha.getMonth() + 1 )+"/"+ fecha.getFullYear()+"  "+fecha.getHours() + ':' + fecha.getMinutes() + ':' + fecha.getSeconds();
+          })
+
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    }
   },
+
 }
 </script>
 <style>
 main {
   padding-bottom: 270px;
 }
-#go-home :hover{
+
+#go-home :hover {
   cursor: pointer;
 }
+
 .my-fixed-item {
   position: fixed;
 }
+
 #ftr {
   width: 100%;
   position: absolute;
