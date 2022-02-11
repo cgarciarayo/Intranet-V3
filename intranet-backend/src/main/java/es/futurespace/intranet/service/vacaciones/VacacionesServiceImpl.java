@@ -1485,7 +1485,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                         IaImputacionesHoras iaImputacionesHoras = new IaImputacionesHoras();
                         iaImputacionesHoras.setIdImputacionProyecto(idImputacionProyecto);
-                        iaImputacionesHoras.setHorasImputadas(BigDecimal.valueOf(horasImputadas));
+                        iaImputacionesHoras.setHorasImputadas(horasImputadas);
                         iaImputacionesHoras.setFechaAlta(empleado.getFechaAlta());
                         iaImputacionesHoras.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
                         iaImputacionesHoras.setFechaModi(null);
@@ -1503,7 +1503,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                 //Creo otro objeto de la entidad porque al hacerlo con el mismo da error al cambiarle parámetros y hacer el save a BBDD
                                 IaImputacionesHoras iaImputacionesHoras2 = new IaImputacionesHoras();
                                 iaImputacionesHoras2.setIdImputacionProyecto(idImputacionProyecto);
-                                iaImputacionesHoras2.setHorasImputadas(BigDecimal.valueOf(horasImputadas));
+                                iaImputacionesHoras2.setHorasImputadas(horasImputadas);
                                 iaImputacionesHoras2.setFechaAlta(empleado.getFechaAlta());
                                 iaImputacionesHoras2.setIdCiaUsuarioAlta(empleado.getIdCiaUsuarioAlta());
                                 iaImputacionesHoras2.setFechaModi(null);

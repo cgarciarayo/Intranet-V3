@@ -144,4 +144,12 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             " ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC")
     List<IaPeriodoImputaciones> getEstadosImputacionesAllEmpleados(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")
             Date fechaFin, @Param("estado") List<Integer> estado);
+
+    /**Consultar las imputaciones de un empleado dentro de un rango de fechas de un estado determinado con las observaciones en vacaciones**/
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.observaciones = :observaciones")
+    Integer getIdPeriodoImputacion(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                   @Param("fechaInicio") Date fechaInicio,
+                                   @Param("fechaFin") Date fechaFin,
+                                   @Param("observaciones") String observaciones);
 }
