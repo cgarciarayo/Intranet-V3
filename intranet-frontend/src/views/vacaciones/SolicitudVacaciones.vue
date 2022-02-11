@@ -87,7 +87,7 @@
 
                   <!-- template para mostrar fechaAlta con formato DD/MM/AAAA-->
                   <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                    {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
+                    {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())}}
                   </template>
 
                   <!-- template para mostrar el número de períodos que contiene la solicitud-->
@@ -121,7 +121,7 @@
                         <div class="col">
                           <h3>Periodos de Vacaciones</h3>
                           <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                            {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                            {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                           </div>
                         </div>
                         <div class="col m1">
@@ -516,7 +516,7 @@ export default {
               this.diasVacacionesPresente += count
               return true
             } else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString())
+              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()))
               return false
             }
           }

@@ -75,7 +75,7 @@
                       <div class="col m1">
                         <h3>{{ $t('lVacationPeriods') }}</h3>
                         <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                          {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                          {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                         </div>
                       </div>
                       <div class="col m1">
@@ -143,7 +143,7 @@
 
                   <h3>{{ $t('lVacationPeriods') }}</h3>
                   <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                    {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                    {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                   </div>
                 </td>
                 <td colspan="2">
