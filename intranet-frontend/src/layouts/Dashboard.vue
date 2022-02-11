@@ -92,7 +92,7 @@ export default {
       empleadosService.getUltimoInicio(id)
           .then((response) => {
             fecha = new Date(response.data)
-            this.ultimoInicio=fecha.toLocaleDateString() +"  "+fecha.toLocaleTimeString()
+            this.ultimoInicio=fecha.toLocaleDateString(this.$t('lDateStringFormat').toString()) +"  "+fecha.toLocaleTimeString(this.$t('lDateStringFormat').toString())
             //this.ultimoInicio = fecha.getDay()+"/"+(fecha.getMonth() + 1 )+"/"+ fecha.getFullYear()+"  "+fecha.getHours() + ':' + fecha.getMinutes() + ':' + fecha.getSeconds();
           })
 
