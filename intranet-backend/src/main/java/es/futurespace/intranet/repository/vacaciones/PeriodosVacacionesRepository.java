@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -58,6 +59,14 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
     List<VcPeriodosVacaciones> findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
     @Query("SELECT vc FROM VcPeriodosVacaciones vc  " +
+            "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
+    VcPeriodosVacaciones findByIdSolicitudVacacionesEntity(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+    @Query("SELECT vc FROM VcPeriodosVacaciones vc  " +
+            "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
+    List<VcPeriodosVacaciones> findByIdSolicitudVacacionesEntityList(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+    @Query("SELECT vc FROM VcPeriodosVacaciones vc  " +
             "WHERE vc.idPeriodoVacaciones = :idPeriodoVacaciones")
     VcPeriodosVacaciones findByIdPeriodoVacaciones(@Param("idPeriodoVacaciones") Integer idPeriodoVacaciones);
 
@@ -89,5 +98,18 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
                         "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
                         "WHERE pvp.idEstadoVacaciones = 10)")
     List<VcPeriodosVacaciones> findByIdSolicitudVacacionesAndPendienteValidarPL(Integer idSolicitudVacaciones);
+
+    /**
+     * Método para detectar si una solicitud tiene periodos de vacaciones comprendidos entre 2 fechas dadas.
+     * @param idSolicitudVacaciones el id de la solicitud a la que se le quieren revisar los periodos
+     * @param fechaInicio fecha inicio del rango de búsqueda
+     * @param fechaFin fecha fin del rango de búsqueda
+     * @return la lista de periodos que estan dentro del rango
+     */
+    @Query("SELECT pv FROM VcPeriodosVacaciones as pv WHERE pv.idSolicitudVacaciones=:idSolicitudVacaciones AND " +
+            "((pv.fechaInicio BETWEEN :fechaInicio AND :fechaFin) OR (pv.fechaFin BETWEEN :fechaInicio AND :fechaFin))")
+    List<VcPeriodosVacaciones> findPeriodosByDateRangeAndIdSolicitud(
+            @Param("idSolicitudVacaciones") Integer idSolicitudVacaciones,
+            @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin);
 }
 

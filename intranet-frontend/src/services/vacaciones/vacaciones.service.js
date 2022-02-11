@@ -3,7 +3,6 @@ import { AXIOS } from '@/plugins/axios'
 export const vacacionesService = {
     saveVacationRequests,
     cancelVacationRequest,
-    getAdminUser,
     getVacationRequest,
     getVacationCalendar,
     getValidateByPL,
@@ -26,6 +25,7 @@ export const vacacionesService = {
     exportConsultaDiasVacacionesPasadas,
     getVacationRequestQueryRT,
     exportConsultaRT,
+    getOverlaps,
 }
 function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
     return AXIOS({
@@ -388,6 +388,20 @@ function exportConsultaRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, e
         },
 
         responseType: 'blob',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+
+function getOverlaps(idSolicitud){
+    return AXIOS({
+        method: 'get',
+        url: '/api/vacaciones/findOverlaps',
+        params: {
+            idSolicitud:idSolicitud
+        },
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

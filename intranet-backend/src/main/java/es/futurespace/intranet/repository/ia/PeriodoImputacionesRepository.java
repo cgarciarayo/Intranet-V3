@@ -41,4 +41,40 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             " ia.idPeriodoImputacion = :idPeriodoImputaciones")
     Integer updateIdEstado(@Param("idPeriodoImputaciones") Integer idPeriodoImputaciones,
                                                             @Param("idEstadoImputacion") Integer idEstadoImputacion);
+
+
+    /**Consultar las imputaciones de un empleado dentro de un rango de fechas de un estado determinado**/
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion in (:idEstadoImputacion)")
+    List<IaPeriodoImputaciones> getIAsEmployeeDateState(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                        @Param("fechaInicio") Date fechaInicio,
+                                                        @Param("fechaFin") Date fechaFin,
+                                                        @Param("idEstadoImputacion") List<Integer> idEstadoImputacion);
+
+    /**Consultar las imputaciones de un empleado dentro de un rango de fechas de un estado determinado**/
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin")
+    List<IaPeriodoImputaciones> getIAsEmployeeBetween(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                      @Param("fechaInicio") Date fechaInicio,
+                                                      @Param("fechaFin") Date fechaFin);
+
+
+
+    /**Consultar las imputaciones de un empleado según el estado de la imputacion**/
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.idEstadoImputacion in (:idEstadoImputacion)")
+    List<IaPeriodoImputaciones> getDataWithOutDates(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                    @Param("idEstadoImputacion") List<Integer> idEstadoImputacion);
+
+
+    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado ")
+    List<IaPeriodoImputaciones> findAllIasEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**Consultar las imputaciones de un empleado dentro de un rango de fechas de un estado determinado con las observaciones en vacaciones**/
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = :idCiaEmpleado " +
+            "AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.observaciones = :observaciones")
+    Integer getIdPeriodoImputacion(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                   @Param("fechaInicio") Date fechaInicio,
+                                   @Param("fechaFin") Date fechaFin,
+                                   @Param("observaciones") String observaciones);
 }

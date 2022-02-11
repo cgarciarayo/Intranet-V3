@@ -59,6 +59,9 @@ public class EmEmpleados implements Serializable {
 	@Column(name = "diasVacacionesFuturo")
 	private Integer diasVacacionesFuturo;
 
+	@Column(name = "diasSobreesfuerzo")
+	private Integer diasSobreesfuerzo;
+
 	@Column(name = "diasVacacionesTotales")
 	private Integer diasVacacionesTotal;
 
@@ -242,8 +245,8 @@ public class EmEmpleados implements Serializable {
 		return diasVacacionesPresente;
 	}
 
-	public void setDiasVacacionesPresente(Integer diasVacaciones) {
-		this.diasVacacionesPresente = diasVacaciones;
+	public void setDiasVacacionesPresente(Integer diasVacacionesPresente) {
+		this.diasVacacionesPresente = diasVacacionesPresente;
 	}
 
 	public Integer getDiasVacacionesFuturo() {
@@ -252,6 +255,14 @@ public class EmEmpleados implements Serializable {
 
 	public void setDiasVacacionesFuturo(Integer diasVacacionesFuturo) {
 		this.diasVacacionesFuturo = diasVacacionesFuturo;
+	}
+
+	public Integer getDiasSobreesfuerzo() {
+		return diasSobreesfuerzo;
+	}
+
+	public void setDiasSobreesfuerzo(Integer diasSobreesfuerzo) {
+		this.diasSobreesfuerzo = diasSobreesfuerzo;
 	}
 
 	public Integer getDiasVacacionesTotal() {
@@ -314,6 +325,10 @@ public class EmEmpleados implements Serializable {
 		return fechaAlta;
 	}
 
+	public void setFechaAlta(java.util.Date fechaAlta) {
+		this.fechaAlta = fechaAlta;
+	}
+
 	public Integer getIdCiaUsuarioAlta() {
 		return idCiaUsuarioAlta;
 	}
@@ -326,6 +341,10 @@ public class EmEmpleados implements Serializable {
 		return fechaModi;
 	}
 
+	public void setFechaModi(java.util.Date fechaModi) {
+		this.fechaModi = fechaModi;
+	}
+
 	public Integer getIdCiaUsuarioModi() {
 		return idCiaUsuarioModi;
 	}
@@ -335,11 +354,7 @@ public class EmEmpleados implements Serializable {
 	}
 
 	public EmEmpleados getManager() {
-		if (manager != null){
-			return getEmpleadoLimited(manager);
-		} else {
-			return null;
-		}
+		return manager;
 	}
 
 	public void setManager(EmEmpleados manager) {
@@ -375,43 +390,12 @@ public class EmEmpleados implements Serializable {
 		if (this == o) return true;
 		if (o == null || getClass() != o.getClass()) return false;
 		EmEmpleados empleados = (EmEmpleados) o;
-		return vacacionesPasadoNoCaducan == empleados.vacacionesPasadoNoCaducan
-				&& excluidoNotificaciones == empleados.excluidoNotificaciones
-				&& Objects.equals(idEmpleado, empleados.idEmpleado)
-				&& Objects.equals(idCiaEmpleado, empleados.idCiaEmpleado)
-				&& Objects.equals(idCiaManager, empleados.idCiaManager)
-				&& Objects.equals(nombre, empleados.nombre)
-				&& Objects.equals(primerApellido, empleados.primerApellido)
-				&& Objects.equals(segundoApellido, empleados.segundoApellido)
-				&& Objects.equals(email, empleados.email)
-				&& Objects.equals(idPuesto, empleados.idPuesto)
-				&& Objects.equals(horasSemanales, empleados.horasSemanales)
-				&& Objects.equals(fechaAltaCia, empleados.fechaAltaCia)
-				&& Objects.equals(fechaBajaCia, empleados.fechaBajaCia)
-				&& Objects.equals(diasVacacionesPasado, empleados.diasVacacionesPasado)
-				&& Objects.equals(diasVacacionesPresente, empleados.diasVacacionesPresente)
-				&& Objects.equals(diasVacacionesFuturo, empleados.diasVacacionesFuturo)
-				&& Objects.equals(diasVacacionesTotal, empleados.diasVacacionesTotal)
-				&& Objects.equals(cuentaBancaria, empleados.cuentaBancaria)
-				&& Objects.equals(idOficina, empleados.idOficina)
-				&& Objects.equals(tarjeta, empleados.tarjeta)
-				&& Objects.equals(fechaAlta, empleados.fechaAlta)
-				&& Objects.equals(idCiaUsuarioAlta, empleados.idCiaUsuarioAlta)
-				&& Objects.equals(fechaModi, empleados.fechaModi)
-				&& Objects.equals(idCiaUsuarioModi, empleados.idCiaUsuarioModi)
-				&& Objects.equals(manager, empleados.manager)
-				&& Objects.equals(oficina, empleados.oficina)
-				&& Objects.equals(puesto, empleados.puesto)
-				&& Objects.equals(roles, empleados.roles);
+		return isVacacionesPasadoNoCaducan() == empleados.isVacacionesPasadoNoCaducan() && isAccesoCPD() == empleados.isAccesoCPD() && isAccesoAlmacen() == empleados.isAccesoAlmacen() && isExcluidoNotificaciones() == empleados.isExcluidoNotificaciones() && Objects.equals(getIdEmpleado(), empleados.getIdEmpleado()) && Objects.equals(getIdCiaEmpleado(), empleados.getIdCiaEmpleado()) && Objects.equals(getIdCiaManager(), empleados.getIdCiaManager()) && Objects.equals(getNombre(), empleados.getNombre()) && Objects.equals(getPrimerApellido(), empleados.getPrimerApellido()) && Objects.equals(getSegundoApellido(), empleados.getSegundoApellido()) && Objects.equals(getEmail(), empleados.getEmail()) && Objects.equals(getIdPuesto(), empleados.getIdPuesto()) && Objects.equals(getHorasSemanales(), empleados.getHorasSemanales()) && Objects.equals(getFechaAltaCia(), empleados.getFechaAltaCia()) && Objects.equals(getFechaBajaCia(), empleados.getFechaBajaCia()) && Objects.equals(getDiasVacacionesPasado(), empleados.getDiasVacacionesPasado()) && Objects.equals(getDiasVacacionesPresente(), empleados.getDiasVacacionesPresente()) && Objects.equals(getDiasVacacionesFuturo(), empleados.getDiasVacacionesFuturo()) && Objects.equals(getDiasSobreesfuerzo(), empleados.getDiasSobreesfuerzo()) && Objects.equals(getDiasVacacionesTotal(), empleados.getDiasVacacionesTotal()) && Objects.equals(getCuentaBancaria(), empleados.getCuentaBancaria()) && Objects.equals(getIdOficina(), empleados.getIdOficina()) && Objects.equals(getTarjeta(), empleados.getTarjeta()) && Objects.equals(getFechaAlta(), empleados.getFechaAlta()) && Objects.equals(getIdCiaUsuarioAlta(), empleados.getIdCiaUsuarioAlta()) && Objects.equals(getFechaModi(), empleados.getFechaModi()) && Objects.equals(getIdCiaUsuarioModi(), empleados.getIdCiaUsuarioModi()) && Objects.equals(getManager(), empleados.getManager()) && Objects.equals(getOficina(), empleados.getOficina()) && Objects.equals(getPuesto(), empleados.getPuesto()) && Objects.equals(getRoles(), empleados.getRoles());
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(idEmpleado, idCiaEmpleado, idCiaManager, nombre, primerApellido, segundoApellido, email,
-				idPuesto, horasSemanales, fechaAltaCia, fechaBajaCia, diasVacacionesPasado, vacacionesPasadoNoCaducan,
-				diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotal, cuentaBancaria, idOficina, tarjeta,
-				excluidoNotificaciones, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, manager, oficina,
-				puesto, roles);
+		return Objects.hash(getIdEmpleado(), getIdCiaEmpleado(), getIdCiaManager(), getNombre(), getPrimerApellido(), getSegundoApellido(), getEmail(), getIdPuesto(), getHorasSemanales(), getFechaAltaCia(), getFechaBajaCia(), getDiasVacacionesPasado(), isVacacionesPasadoNoCaducan(), getDiasVacacionesPresente(), getDiasVacacionesFuturo(), getDiasSobreesfuerzo(), getDiasVacacionesTotal(), getCuentaBancaria(), getIdOficina(), getTarjeta(), isAccesoCPD(), isAccesoAlmacen(), isExcluidoNotificaciones(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(), getManager(), getOficina(), getPuesto(), getRoles());
 	}
 
 	@Override
@@ -432,10 +416,13 @@ public class EmEmpleados implements Serializable {
 				", vacacionesPasadoNoCaducan=" + vacacionesPasadoNoCaducan +
 				", diasVacacionesPresente=" + diasVacacionesPresente +
 				", diasVacacionesFuturo=" + diasVacacionesFuturo +
+				", diasSobreesfuerzo=" + diasSobreesfuerzo +
 				", diasVacacionesTotal=" + diasVacacionesTotal +
 				", cuentaBancaria='" + cuentaBancaria + '\'' +
 				", idOficina=" + idOficina +
 				", tarjeta='" + tarjeta + '\'' +
+				", accesoCPD=" + accesoCPD +
+				", accesoAlmacen=" + accesoAlmacen +
 				", excluidoNotificaciones=" + excluidoNotificaciones +
 				", fechaAlta=" + fechaAlta +
 				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
@@ -444,7 +431,7 @@ public class EmEmpleados implements Serializable {
 				", manager=" + manager +
 				", oficina=" + oficina +
 				", puesto=" + puesto +
-				", authorities=" + roles +
+				", roles=" + roles +
 				'}';
 	}
 }

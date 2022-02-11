@@ -87,7 +87,7 @@
 
                   <!-- template para mostrar fechaAlta con formato DD/MM/AAAA-->
                   <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                    {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString()}}
+                    {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())}}
                   </template>
 
                   <!-- template para mostrar el número de períodos que contiene la solicitud-->
@@ -121,7 +121,7 @@
                         <div class="col">
                           <h3>Periodos de Vacaciones</h3>
                           <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                            {{new Date(periodo.fechaInicio).toLocaleDateString()}} -  {{new Date(periodo.fechaFin).toLocaleDateString()}}
+                            {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
                           </div>
                         </div>
                         <div class="col m1">
@@ -231,18 +231,18 @@
                 <template v-slot:activator="{ on, attrs }">
                   <v-card-text
                       style="color:black"
-                      v-show="diasVacacionesTotal>=0 && diasVacacionesTotal>=(diasVacacionesPresente + diasVacacionesPasado)"
+                      v-show="diasVacacionesTotal>=0 && diasVacacionesTotal>=(diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo)"
                       v-bind="attrs"
                       v-on="on"
                   >
-                    <span style="font-size:10ex">{{ diasVacacionesTotal - (diasVacacionesPresente + diasVacacionesPasado) }}</span>
+                    <span style="font-size:10ex">{{ diasVacacionesTotal - (diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo) }}</span>
                     <span style="font-size:5ex; color:gray">/{{ diasVacacionesTotal }}</span>
                   </v-card-text>
                 </template>
                 <span>{{ $t('lVacationDaysExplanation') }}</span>
               </v-tooltip>
               <v-progress-circular
-                  v-show="diasVacacionesTotal<0 || diasVacacionesTotal<(diasVacacionesPresente + diasVacacionesPasado)"
+                  v-show="diasVacacionesTotal<0 || diasVacacionesTotal<(diasVacacionesPresente + diasVacacionesPasado + diasVacacionesSobreEsfuerzo)"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -259,6 +259,22 @@
               </v-card-text>
               <v-progress-circular
                   v-show="diasVacacionesPasado<0"
+                  justify="center"
+                  :size="60"
+                  color="primary"
+                  indeterminate
+              >
+              </v-progress-circular>
+            </v-card>
+            <v-card class="text-center">
+              <v-card-title style="font-size:3ex" class="justify-center ma-3">
+                <span>{{ $t('lPendingOverexertionDays')}}</span>
+              </v-card-title>
+              <v-card-text style="color:black" v-show="diasVacacionesTotal>=0">
+                <span style="font-size:10ex">{{ diasVacacionesSobreEsfuerzo }}</span>
+              </v-card-text>
+              <v-progress-circular
+                  v-show="diasVacacionesSobreEsfuerzo<0"
                   justify="center"
                   :size="60"
                   color="primary"
@@ -340,7 +356,6 @@ const ESTADO_CANCELADA = "Cancelada"
 const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
-var isDaySelectedPast;
 
 export default {
   components: {
@@ -368,6 +383,8 @@ export default {
       diasVacacionesPasadoCaducan: true,
       diasVacacionesPresente: -1,
       diasVacacionesPresenteTotal: -1,
+      diasVacacionesSobreEsfuerzo:-1,
+      diasVacacionesSobreEsfuerzoTotal:-1,
       diasVacacionesTotal: -1,
       estadosVacaciones:{
         pendientePL:{
@@ -492,12 +509,14 @@ export default {
       if(count < 0) {
         if (selectedDate.setHours(0) > this.fechaCaducidad.setHours(0)) {   // Dia seleccionado es POSTERIOR a la fecha de caducidad
           if (this.diasVacacionesPasadoCaducan) {                          // Dias a pasado SI caducan
-            if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
+            if (this.diasVacacionesSobreEsfuerzo > 0) {                     // SI quedan dias de sobreesfuerzo
+              this.diasVacacionesSobreEsfuerzo +=count
+              return true
+            } else if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
               this.diasVacacionesPresente += count
               return true
-            }
-            else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString())
+            } else {                                                    // NO quedan dias pendientes PRESENTE
+              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1253') + ' ' + this.fechaCaducidad.toLocaleDateString(this.$t('lDateStringFormat').toString()))
               return false
             }
           }
@@ -505,50 +524,59 @@ export default {
             if (this.diasVacacionesPasado > 0) {                        // SI quedan dias pendientes PASADO
               this.diasVacacionesPasado += count
               return true
-            }
-            else {                                                  // NO quedan dias pendientes PASADO
-              if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
+            } else if (this.diasVacacionesSobreEsfuerzo > 0) {                     // SI quedan dias de sobreesfuerzo
+                this.diasVacacionesSobreEsfuerzo += count
+                return true
+            } else if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
                 this.diasVacacionesPresente += count
                 return true
-              }
-              else {                                                    // NO quedan dias pendientes PRESENTE
-                gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
-                return false
-              }
+            } else {                                                    // NO quedan dias pendientes PRESENTE
+              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+              return false
             }
+
           }
         }
         else {                                                // Dia seleccionado es ANTERIOR o IGUAL a la fecha de caducidad
           if (this.diasVacacionesPasado > 0) {                        // SI quedan dias pendientes PASADO
             this.diasVacacionesPasado += count
             return true
-          }
-          else {                                                  // NO quedan dias pendientes PASADO
-            if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
+          } else if (this.diasVacacionesSobreEsfuerzo > 0) {                     // SI quedan dias de sobreesfuerzo
+            this.diasVacacionesSobreEsfuerzo += count
+            return true
+          } else if (this.diasVacacionesPresente > 0) {                       // SI quedan dias pendientes PRESENTE
               this.diasVacacionesPresente += count
               return true
-            }
-            else {                                                    // NO quedan dias pendientes PRESENTE
-              gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
-              return false
-            }
           }
+          else {                                                    // NO quedan dias pendientes PRESENTE
+            gestionarAvisos('error', this.$t('tErrorAlert'), this.$t('e1249'))
+            return false
+          }
+
         }
       }
       /* OPERACION DE DESELECCION, SUMA DE CONTADORES*/
       else if(count > 0){
         if (selectedDate.setHours(0) > this.fechaCaducidad.setHours(0)) {   // Dia deseleccionado es POSTERIOR a la fecha de caducidad
           if (this.diasVacacionesPasadoCaducan) {                          // Dias a pasado SI caducan
-            this.diasVacacionesPresente += count
-            return true
+            if (this.diasVacacionesPresenteTotal > this.diasVacacionesPresente) { // NO se ha llegado al máximo de dias a PRESENTE
+              this.diasVacacionesPresente += count
+              return true
+            } else {
+              this.diasVacacionesSobreEsfuerzo += count
+              return true
+            }
           }
           else {                                                  // Dias a pasado NO caducan
             if(this.diasVacacionesPasadoTotal > this.diasVacacionesPasado){   // NO se ha llegado al maximo de dias a pasado
               this.diasVacacionesPasado += count
               return true
+            } else if (this.diasVacacionesPresenteTotal > this.diasVacacionesPresente) { // NO se ha llegado al máximo de dias a PRESENTE
+              this.diasVacacionesPresente += count
+              return true
             }
             else{                                                     // SI se ha llegado al maximo de dias a pasado
-              this.diasVacacionesPresente += count
+              this.diasVacacionesSobreEsfuerzo += count
               return true
             }
           }
@@ -558,8 +586,13 @@ export default {
             this.diasVacacionesPasado += count
             return true
           }
-          else{                                                             // SI se han consumido todos los dias PASADO que pueden usarse como PASADO
+          // SI se han consumido todos los dias PASADO que pueden usarse como PASADO
+          else if (this.diasVacacionesPresenteTotal > this.diasVacacionesPresente) { // NO se ha llegado al máximo de dias a PRESENTE
             this.diasVacacionesPresente += count
+            return true
+          }
+          else{
+            this.diasVacacionesSobreEsfuerzo += count
             return true
           }
         }
@@ -572,6 +605,7 @@ export default {
 
       this.diasVacacionesPasado = this.diasVacacionesPasadoTotal
       this.diasVacacionesPresente = this.diasVacacionesPresenteTotal
+      this.diasVacacionesSobreEsfuerzo = this.diasVacacionesSobreEsfuerzoTotal
     },
 
     getAdminUser(){
@@ -683,13 +717,16 @@ export default {
             .then((response) => {
               this.diasVacacionesPasado = response.data.diasVacacionesPasado
               this.diasVacacionesPresente = response.data.diasVacacionesPresente
+              this.diasVacacionesSobreEsfuerzo = response.data.diasSobreesfuerzo
               this.diasVacacionesTotal = response.data.diasVacacionesTotal
               this.diasVacacionesPasadoTotal = response.data.diasVacacionesPasado
               this.diasVacacionesPresenteTotal = response.data.diasVacacionesPresente
+              this.diasVacacionesSobreEsfuerzoTotal = response.data.diasSobreesfuerzo
               this.diasVacacionesPasadoCaducan = !response.data.vacacionesPasadoNoCaducan
 
-              if(this.diasVacacionesPasado + this.diasVacacionesPresente > this.diasVacacionesTotal ||
-                  this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesTotal < 0 ){
+              if(this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasVacacionesSobreEsfuerzo > this.diasVacacionesTotal ||
+                  this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo<0
+                  || this.diasVacacionesTotal < 0 ){
                 gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
               }
 
@@ -705,13 +742,16 @@ export default {
             .then((response) => {
               this.diasVacacionesPasado = response.data.diasVacacionesPasado
               this.diasVacacionesPresente = response.data.diasVacacionesPresente
+              this.diasVacacionesSobreEsfuerzo = response.data.diasSobreesfuerzo
               this.diasVacacionesTotal = response.data.diasVacacionesTotal
               this.diasVacacionesPasadoTotal = response.data.diasVacacionesPasado
               this.diasVacacionesPresenteTotal = response.data.diasVacacionesPresente
+              this.diasVacacionesSobreEsfuerzoTotal = response.data.diasSobreesfuerzo
               this.diasVacacionesPasadoCaducan = !response.data.vacacionesPasadoNoCaducan
 
-              if(this.diasVacacionesPasado + this.diasVacacionesPresente > this.diasVacacionesTotal ||
-                  this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesTotal < 0 ){
+              if(this.diasVacacionesPasado + this.diasVacacionesPresente + this.diasVacacionesSobreEsfuerzo > this.diasVacacionesTotal ||
+                  this.diasVacacionesPasado < 0 || this.diasVacacionesPresente < 0 || this.diasVacacionesSobreEsfuerzo<0
+                  || this.diasVacacionesTotal < 0 ){
                 gestionarAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'))
               }
 

@@ -140,6 +140,7 @@ public class VacacionesServiceImplTest {
         empleadoTest.setIdOficina(1);
         empleadoTest.setDiasVacacionesFuturo(22);
         empleadoTest.setDiasVacacionesPresente(12);
+        empleadoTest.setDiasSobreesfuerzo(3);
         empleadoTest.setDiasVacacionesPasado(5);
         empleadoTest.setDiasVacacionesTotal(17);
         empleadoTest.setVacacionesPasadoNoCaducan(false);
@@ -155,6 +156,7 @@ public class VacacionesServiceImplTest {
         managerTest.setDiasVacacionesFuturo(22);
         managerTest.setDiasVacacionesPresente(12);
         managerTest.setDiasVacacionesPasado(5);
+        managerTest.setDiasSobreesfuerzo(3);
         managerTest.setDiasVacacionesTotal(17);
         managerTest.setVacacionesPasadoNoCaducan(false);
         managerTest.setManager(empleadoManager);
@@ -169,7 +171,8 @@ public class VacacionesServiceImplTest {
         solicitudesVacaciones.setIdCiaEmpleado(9999);
         solicitudesVacaciones.setIdEstadoVacaciones(11);
         solicitudesVacaciones.setDiasPasadoConsumidos(0);
-        solicitudesVacaciones.setDiasPresenteConsumidos(4);
+        solicitudesVacaciones.setDiasPresenteConsumidos(3);
+        solicitudesVacaciones.setDiasSobreEsfuerzoConsumidos(1);
         solicitudesVacaciones.setEmpleado(empleadoTest);
 
         solicitudesVacacionesList= new ArrayList<>();
@@ -180,7 +183,8 @@ public class VacacionesServiceImplTest {
         solicitudesVacaciones.setIdCiaEmpleado(9999);
         solicitudesVacaciones.setIdEstadoVacaciones(11);
         solicitudesVacaciones.setDiasPasadoConsumidos(0);
-        solicitudesVacaciones.setDiasPresenteConsumidos(4);
+        solicitudesVacaciones.setDiasPresenteConsumidos(3);
+        solicitudesVacaciones.setDiasSobreEsfuerzoConsumidos(1);
 
         solicitudesVacacionesList.add(solicitudesVacaciones);
 
@@ -1186,7 +1190,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
             doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
                     anyString(),anyInt());
-            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
             doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
 
             vacacionesService.checkResponseValidationSolicitudByManager(1,true,"Hola");
@@ -1210,7 +1214,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
             doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
                     anyString(),anyInt());
-            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
             doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
 
             vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
@@ -1235,7 +1239,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
             doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
                     anyString(),anyInt());
-            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
             doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
 
             vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
@@ -1262,7 +1266,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
             doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
                     anyString(),anyInt());
-            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
             doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
 
             vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
@@ -1295,7 +1299,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
             doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
                     anyString(),anyInt());
-            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
             doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
 
             vacacionesService.checkResponseValidationSolicitudByManager(1,false,"Hola");
@@ -1320,7 +1324,7 @@ public class VacacionesServiceImplTest {
             when(periodosVacacionesRepository.findByIdSolicitudVacaciones(any())).thenReturn(periodosVacacionesList);
             doNothing().when(solicitudesVacacionesRepository).updateVacationStateAndDescription(anyInt(),anyInt(),
                     anyString(),anyInt());
-            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
+            when(empleadosService.updateVacationDaysEmployee(anyInt(),anyInt(),anyInt(),anyInt(),anyInt())).thenReturn(null);
             doNothing().when(mailSender).send(anyString(),anyString(),anyString(),anyString());
 
             vacacionesService.checkResponseValidationSolicitudByManager(1,false,null);

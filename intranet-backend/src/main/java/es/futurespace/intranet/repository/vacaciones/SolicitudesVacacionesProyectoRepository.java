@@ -100,4 +100,17 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
      */
     @Query(value = "SELECT vc.idEstadoVacaciones from VcSolicitudesVacacionesProyecto as vc WHERE vc.idSolicitudVacaciones=:idSolicitudVacaciones")
     List<Integer> findIdEstadosByIdSolicitud(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
+
+    /**
+     * Query para encontrar los proyectos coincidentes para 2 solicitudes de vacaciones
+     * @param idSolicitudVacaciones1 el id de la solicitud 1
+     * @param idSolicitudVacaciones2 el id de la solicitud 2
+     * @return los códigos de los proyectos que hay en común en las 2 solicitudes
+     */
+    @Query("SELECT DISTINCT vsp.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp WHERE " +
+            "vsp.idSolicitudVacaciones = :idSolicitudVacaciones1 AND (vsp.idProyecto IN (" +
+            "SELECT DISTINCT vsp2.idProyecto FROM VcSolicitudesVacacionesProyecto as vsp2 WHERE " +
+            "vsp2.idSolicitudVacaciones = :idSolicitudVacaciones2))")
+    List<Integer> findIdProyectosComunEntre2Solicitudes(@Param("idSolicitudVacaciones1") Integer idSolicitudVacaciones1,
+                                                        @Param("idSolicitudVacaciones2") Integer idSolicitudVacaciones2);
 }

@@ -57,4 +57,20 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
     Integer deleteImputaciones(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto,
                                @Param("idPeriodoImputacion") Integer idPeriodoImputacion);
 
+
+    /**Consultar el id de la imputacion de un empleado a un proyecto dentro de un rango de fechas de un estado determinado con las observaciones en vacaciones**/
+    @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
+            "AND ia.idProyecto >= :idProyecto AND ia.idTipoActividad <= :idTipoActividad AND ia.idEstadoImputacion = :idEstadoImputacion")
+    Integer getIdImputacionProyecto(@Param("idPeriodoImputacion") int idPeriodoImputacion,
+                                    @Param("idProyecto") int idProyecto,
+                                    @Param("idTipoActividad") int idTipoActividad,
+                                    @Param("idEstadoImputacion") int idEstadoImputacion);
+
+    /**
+     * Query para eliminar datos de la tabla de ia imputacion proyecto una vez se ha cancelado una solicitud ya validada
+     * por RRHH **/
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto = :idImputacionProyecto")
+    void deleteIaImputacionProyectoByIdImputacionProyecto (@Param("idImputacionProyecto") Integer idImputacionProyecto);
 }
