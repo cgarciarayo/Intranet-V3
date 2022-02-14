@@ -110,9 +110,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
   // Actualiza los dias de sobreesfuerzo del empleado
   @Modifying
-  @Query(value = "UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, " +
+  @Query(value = "UPDATE EmEmpleados em SET em.diasSobreesfuerzo = :diasSobreesfuerzo, em.diasVacacionesTotal = :diasVacacionesTotal, " +
             "em.idCiaUsuarioModi = :idCiaUsuarioModi WHERE em.idCiaEmpleado = :idCiaEmpleado")
-  Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+  Integer updateDiasSobreesfuerzoEmpleado(@Param("diasSobreesfuerzo") Integer diasSobreesfuerzo, @Param("diasVacacionesTotal") Integer diasVacacionesTotal, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
   ///////////////////////////////////////// Empleados por Manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   //Obtiene una lista con todos los empleados activos que son managers y los que están inactivos y siguen estando
