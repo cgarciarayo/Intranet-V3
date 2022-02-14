@@ -22,12 +22,12 @@
         <v-data-table
             :headers=headersFinal
             :items=validacion
-            :search="search"
             sort-by=key
         >
           <template v-slot:body="{ items }">
-            <tr v-for="item in items" :key="item.idCiaEmpleado">
-              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
+            <tr v-for="item in items" :key="item.idCiaEmpleado" >
+              <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado" >
+                <div v-if="searchFunction(item)">
                 <div v-if="header.value==='codigo'">
                   {{ item.idCiaEmpleado }}
                 </div>
@@ -78,6 +78,7 @@
                     </template>
                     <span>{{ $t('bReject') }}</span>
                   </v-tooltip>
+                </div>
                 </div>
               </td>
             </tr>
@@ -205,6 +206,13 @@ export default {
           this.fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, result.value)
         }
       })
+    },
+
+    searchFunction(item){
+      let field2Filter = item.idCiaEmpleado + ' - ' +
+          item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido
+
+      return (field2Filter + '').toLowerCase().includes(this.search !== null ? this.search.toLowerCase() : '')
     },
   },
 
