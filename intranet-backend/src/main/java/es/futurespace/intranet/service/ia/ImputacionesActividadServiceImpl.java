@@ -375,27 +375,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             List<ConsultaEstadoDTO> consultaEstado = new ArrayList<>();
             List<Integer> estados = new ArrayList<>();
             List<Integer> estadosFullSize = new ArrayList<>();
-            List<Date> fechasInicio = new ArrayList<>();
-            List<Date> fechasInicioFullSize = new ArrayList<>();
+            List<LocalDate> fechasInicio = new ArrayList<>();
+            List<LocalDate> fechasInicioFullSize = new ArrayList<>();
 
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(fechaInicio);
-            int semanaInicio = cal.get(Calendar.WEEK_OF_YEAR);
-            cal.setTime(fechaFin);
-            int semanaFin = cal.get(Calendar.WEEK_OF_YEAR);
-            int semanas = semanaFin - semanaInicio;
             int j = 0;
 
             EmEmpleados empleado0 = periodoImputaciones.get(0).getEmpleado();
             for (IaPeriodoImputaciones periodoImputacion : periodoImputaciones) {
                 if (periodoImputacion.getIdCiaEmpleado().equals(empleado0.getIdCiaEmpleado())) {
                     estados.add(periodoImputacion.getIdEstadoImputacion());
-                    fechasInicio.add(periodoImputacion.getFechaInicio());
+                    fechasInicio.add(periodoImputacion.getFechaInicio().toLocalDate());
                 } else {
                     j = 0;
-                    for (int i = semanaInicio - 1; i < semanas + semanaInicio - 1; i++) {
-                        cal.set(Calendar.WEEK_OF_YEAR, i);
-                        if (j < fechasInicio.size() && fechasInicio.get(j).equals(this.addOneDay(new Date(cal.getTime().getTime())))) {
+                    for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                        if (j < fechasInicio.size() && fechasInicio.get(j).equals(date)) {
                             fechasInicioFullSize.add(fechasInicio.get(j));
                             estadosFullSize.add(estados.get(j));
                             j++;
@@ -417,9 +410,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
             j = 0;
-            for (int i = semanaInicio - 1; i < semanas + semanaInicio - 1; i++) {
-                cal.set(Calendar.WEEK_OF_YEAR, i);
-                if (j < fechasInicio.size() && fechasInicio.get(j).equals(this.addOneDay(new Date(cal.getTime().getTime())))) {
+            for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                if (j < fechasInicio.size() && fechasInicio.get(j).equals(date)) {
                     fechasInicioFullSize.add(fechasInicio.get(j));
                     estadosFullSize.add(estados.get(j));
                     j++;

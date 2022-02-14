@@ -2,6 +2,7 @@ package es.futurespace.intranet.dto.ia;
 
 import java.io.Serializable;
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,7 +16,7 @@ public class ConsultaEstadoDTO implements Serializable {
 
     private String segundoApellido;
 
-    private List<Date> fechaInicio;
+    private List<LocalDate> fechaInicio;
 
     private List<Integer> idEstadoImputacion;
 
@@ -59,15 +60,15 @@ public class ConsultaEstadoDTO implements Serializable {
         this.idEstadoImputacion = idEstadoImputacion;
     }
 
-    public List<Date> getFechaInicio() {
+    public List<LocalDate> getFechaInicio() {
         return fechaInicio;
     }
 
-    public void setFechaInicio(List<Date> fechaInicio) {
+    public void setFechaInicio(List<LocalDate> fechaInicio) {
         this.fechaInicio = fechaInicio;
     }
 
-    public ConsultaEstadoDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, List<Date> fechaInicio, List<Integer> idEstadoImputacion) {
+    public ConsultaEstadoDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, List<LocalDate> fechaInicio, List<Integer> idEstadoImputacion) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
