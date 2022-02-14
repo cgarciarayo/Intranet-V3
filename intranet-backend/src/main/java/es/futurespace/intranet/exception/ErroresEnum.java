@@ -160,6 +160,9 @@ public enum ErroresEnum {
     ERROR_BANK_ACCOUNT_VALIDATION_EMPTY("1408","La cuenta bancaria introducida esta vacia"),
     ERROR_BANK_ACCOUNT_VALIDATION_GENERAL("1409","La cuenta bancaria no es valida"),
     ERROR_BANK_ACCOUNT_CIPHER("1410","Error al cifrar/descifrar la cuenta bancaria"),
+    ERROR_SOLICITUD_NOT_FOUND("1411", "La solicitud no existe en BBDD"),
+    ERROR_SOLICITUD_UPDATE_ESTADO("1412", "Error al actualizar el estado de la solicitud"),
+
 
     //Modulo comunicacion (1500 - 1599)
     DESCRIPTION_NULL("1501", "null description"),

@@ -3,16 +3,18 @@ package es.futurespace.intranet.service.solicitudes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzo;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.sql.Timestamp;
 import java.util.List;
 
-import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.exception.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 
 @Service
@@ -24,12 +26,34 @@ public class SolicitudesServiceImpl implements SolicitudesService{
 
 
     @Autowired
-    SolicitudesSobreesfuerzo solicitudesSobreesfuerzoRepository;
+    SolicitudesSobreesfuerzoRepository solicitudesSobreesfuerzoRepository;
+
+    @Autowired
+    EmpleadosRepository empleadosRepository;
 
     @Override
     public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException {
         this.checkAdminPermissions();
         return solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ID_ESTADO_PENDIENTE);
+    }
+
+    @Override
+    public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
+        this.checkAdminPermissions();
+
+        if(solicitudesSobreesfuerzoRepository.existsSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdSolicitudSE()) == null)
+            throw new IntranetException(ERROR_SOLICITUD_NOT_FOUND);
+
+        solicitudSobreesfuerzo.setFechaModi(new Timestamp(System.currentTimeMillis()));
+        solicitudSobreesfuerzo.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+        if(solicitudesSobreesfuerzoRepository.updateSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdEstado(), new Timestamp(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia(),solicitudSobreesfuerzo.getIdSolicitudSE()) != 1)
+            throw new IntranetException(ERROR_SOLICITUD_UPDATE_ESTADO);
+
+        EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado());
+        emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias());
+        empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
+
     }
 
 
