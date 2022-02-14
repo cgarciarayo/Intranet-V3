@@ -229,7 +229,7 @@ const routes = [
         path: '/intranet/vacaciones/consulta/consultasVacacionesPasadas',
         name: 'consultasVacacionesPasadas',
         component: ConsultaVacacionesPasadas,
-        meta: {requiresAuth: true},
+        meta: {requiresAuth: true, title: i18n.t('tConsultPastVacationDays')},
       },
       {
         path: '/intranet/vacaciones/consulta/consultaVacacionesRT',
@@ -265,7 +265,7 @@ const routes = [
         path: '/intranet/solicitudes/modificacionDomicilio',
         name: 'modificacionDomicilio',
         component: SolicitudCambioDomicilio,
-        meta: { requiresAuth: true }
+        meta: { requiresAuth: true, title: i18n.t('tAddressChange')  }
       },
       {
         path: '/intranet/solicitudes/sobreesfuerzo/solicitudDiasSobreesfuerzo',

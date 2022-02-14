@@ -13,17 +13,16 @@
         <v-card-title>
           <v-row>
             <!-- Fecha inicio -->
-            <v-col
-              cols="6"
-              md="2">
+            <v-col cols="6" md="2">
               <v-menu
                   class="px-4 ma-4"
                   ref="menuFechaInicio"
                   v-model="modalInit"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
+                  :nude-right="40"
                   transition="scale-transition"
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -37,32 +36,27 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalInit"
+                    @input="modalInit = false"
                     v-model="fechaInicio"
                     :max="fechaFin"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuFechaInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
 
             <!-- Fecha fin -->
-            <v-col
-                cols="6"
-                md="2">
+            <v-col cols="6" md="2">
               <v-menu
                   ref="menuFechaFin"
                   v-model="modalFin"
                   :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
                   :disabled="!fechaInicio"
                   transition="scale-transition"
                   offset-y
+                  min-width="auto"
               >
                 <template v-slot:activator="{ on, attrs }">
                   <v-text-field
@@ -77,16 +71,13 @@
                   ></v-text-field>
                 </template>
                 <v-date-picker
-                    v-if="modalFin"
+                    @input="modalFin = false"
                     v-model="fechaFin"
                     :min="fechaInicio"
                     width="300"
                     locale="es-ES"
                     :first-day-of-week="1"
                 >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuFechaFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
                 </v-date-picker>
               </v-menu>
             </v-col>
