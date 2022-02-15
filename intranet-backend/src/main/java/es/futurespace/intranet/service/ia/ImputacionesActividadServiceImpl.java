@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.ia;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -21,6 +22,7 @@ import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
 
 import javax.persistence.EntityManager;
@@ -948,7 +950,67 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
 
     }
-            //// CONSULTA DE ESTADOS DE VALIDACIONES ///////
+                            //// CONSULTA DE ESTADOS DE VALIDACIONES ///////
+    public List<ValidadorDTO> builderListValidators(List<IaPeriodoImputaciones> ias, Date fechaInicio, Date fechaFin){
+        List<ValidadorDTO> listaValidadores = new ArrayList<>();
+        for(IaPeriodoImputaciones periodo : ias){
+            ValidadorDTO validador = new ValidadorDTO();
+            List<PeriodoDTO> listaFechas = new ArrayList<>();
+            validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
+            validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
+            validador.setRol(periodo.getValidador().getRoles());
+            for(IaPeriodoImputaciones fecha : ias){
+                //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
+                if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
+                    PeriodoDTO fechaDto = new PeriodoDTO();
+                    fechaDto.setFechaInicio(fecha.getFechaInicio());
+                    fechaDto.setFechaFin(fecha.getFechaFin());
+                    fechaDto.setEstado(fecha.getEstadoImputacion().getNombre());
+                    listaFechas.add(fechaDto);
+                }
+                validador.setPeriodo(listaFechas);
+            }
+            // creamos el rol de RT para luego compararlo con los roles de validador y saber que es RT
+            CtRoles rt = new CtRoles();
+            rt.setIdRol(5);
+            rt.setNombre("ROLE_JEFE_PROYECTO");
+            if(validador.getRol().contains(rt)){
+                List<ProjectValidationStatusDTO> listProjectsDTO = new ArrayList<>();
+                //agrupamos las imputaciones por id de proyecto los cuales luego usaremos para obtener las fechas de sus periodos
+                List<IaImputacionesProyectos> imputacionGroup = imputacionesProyectosRepository.getStatusValidationProyectsGroup(validador.getCodEmp(),fechaInicio,fechaFin);
+                //recorremos cada id de proyecto
+                for(IaImputacionesProyectos impuPro : imputacionGroup){
+                    ProjectValidationStatusDTO projectDTO = new ProjectValidationStatusDTO();
+                    projectDTO.setCodigo(impuPro.getIdProyecto());
+                    projectDTO.setNombre(impuPro.getProyecto().getNombre());
+                    ///hacemos una consulta por cada id de proyecto para obetener los periodos
+                    List<IaImputacionesProyectos> periodosDeProyecto = imputacionesProyectosRepository.getStatusValidationPeriodos(impuPro.getIdCiaValidador(),fechaInicio,fechaFin, impuPro.getIdProyecto());
+                    List<PeriodoDTO> listaPeriodos = new ArrayList<>();
+                    //recorremos todas las fechas recibidas de la consulta
+                    for(IaImputacionesProyectos periodos : periodosDeProyecto){
+
+                        PeriodoDTO periodoDTO = new PeriodoDTO();
+                        periodoDTO.setFechaInicio(periodos.getPeriodoImputacion().getFechaInicio());
+                        periodoDTO.setFechaFin(periodos.getPeriodoImputacion().getFechaFin());
+                        periodoDTO.setEstado(periodos.getEstadoImputacion().getNombre());
+
+                        if(listaPeriodos.contains(periodoDTO) == false){
+                            listaPeriodos.add(periodoDTO);
+                        }
+                    }
+                    projectDTO.setPeriodos(listaPeriodos);
+                    listProjectsDTO.add(projectDTO);
+                }
+                validador.setProjectsStatus(listProjectsDTO);
+            }
+            //comprobamos si no existe el validador en la lista para no repetirlo
+            if(listaValidadores.contains(validador) == false) {
+                listaValidadores.add(validador);
+            }
+        }
+
+        return listaValidadores;
+    }
     /** Consulta el estado de las validaciones de las IAs
      * dependiendo de los parámetros que se le pasen realizará una consulta u otra
      * @Param fechaInicio desde donde empezamos a buscar
@@ -959,32 +1021,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     @Override
     public List<ValidadorDTO> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT) {
 
-        List<ValidadorDTO> listaValidadores = new ArrayList<>();
+
         if(idManager.isEmpty() && idRT.isEmpty()){
             try{
                 List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationsStatus(fechaInicio, fechaFin);
-                for(IaPeriodoImputaciones periodo : ias){
-                    ValidadorDTO validador = new ValidadorDTO();
-                    List<PeriodoDTO> listaFechas = new ArrayList<>();
-                    validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
-                    validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
-                    validador.setRol(periodo.getValidador().getRoles());
-                    for(IaPeriodoImputaciones fecha : ias){
-                        //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
-                        if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
-                            PeriodoDTO fechaDto = new PeriodoDTO();
-                            fechaDto.setFechaInicio(fecha.getFechaInicio());
-                            fechaDto.setFechaFin(fecha.getFechaFin());
-                            fechaDto.setEstado(fecha.getEstadoImputacion().getNombre());
-                            listaFechas.add(fechaDto);
-                        }
-                        validador.setPeriodo(listaFechas);
-                    }//comprobamos si no existe el validador en la lista para no repetirlo
-                    if(listaValidadores.contains(validador) == false) {
-                        listaValidadores.add(validador);
-                    }
-                }
-
+                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
                 return listaValidadores;
             }catch (Exception e){
                 throw e;
@@ -993,47 +1034,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             try{
                 List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithManager(fechaInicio, fechaFin,idManager);
-                /**
-                for(IaPeriodoImputaciones periodo : ias){
-                    ValidadorDTO validador = new ValidadorDTO();
-                    List<PeriodoDTO> listaFechas = new ArrayList<>();
-                    validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
-                    validador.setNombre(periodo.getValidador().getNombre() + periodo.getValidador().getPrimerApellido() + periodo.getValidador().getSegundoApellido());
-                    for(IaPeriodoImputaciones fecha : ias){
-                        //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
-                        if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
-                            PeriodoDTO fechaDto = new PeriodoDTO();
-                            fechaDto.setFechaInicio(fecha.getFechaInicio());
-                            fechaDto.setFechaFin(fecha.getFechaFin());
-                            fechaDto.setEstado(fecha.getEstadoImputacion().getNombre());
-                            listaFechas.add(fechaDto);
-                        }
-                        validador.setPeriodo(listaFechas);
-                    }
-                    listaValidadores.add(validador);
-                } **/
-                for(IaPeriodoImputaciones periodo : ias){
-                    ValidadorDTO validador = new ValidadorDTO();
-                    List<PeriodoDTO> listaFechas = new ArrayList<>();
-                    validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
-                    validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
-                    validador.setRol(periodo.getValidador().getRoles());
-                    for(IaPeriodoImputaciones fecha : ias){
-                        //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
-                        if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
-                            PeriodoDTO fechaDto = new PeriodoDTO();
-                            fechaDto.setFechaInicio(fecha.getFechaInicio());
-                            fechaDto.setFechaFin(fecha.getFechaFin());
-                            fechaDto.setEstado(fecha.getEstadoImputacion().getNombre());
-                            listaFechas.add(fechaDto);
-                        }
-                        validador.setPeriodo(listaFechas);
-                    }//comprobamos si no existe el validador en la lista para no repetirlo
-                    if(listaValidadores.contains(validador) == false) {
-                        listaValidadores.add(validador);
-                    }
-                }
-
+                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
                 return listaValidadores;
             }catch (Exception e){
                 throw e;
@@ -1043,29 +1044,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             try{
                 List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithRT(fechaInicio, fechaFin, idRT);
-
-                for(IaPeriodoImputaciones periodo : ias){
-                    ValidadorDTO validador = new ValidadorDTO();
-                    List<PeriodoDTO> listaFechas = new ArrayList<>();
-                    validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
-                    validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
-                    validador.setRol(periodo.getValidador().getRoles());
-                    for(IaPeriodoImputaciones fecha : ias){
-                        //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
-                        if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
-                            PeriodoDTO fechaDto = new PeriodoDTO();
-                            fechaDto.setFechaInicio(fecha.getFechaInicio());
-                            fechaDto.setFechaFin(fecha.getFechaFin());
-                            fechaDto.setEstado(fecha.getEstadoImputacion().getNombre());
-                            listaFechas.add(fechaDto);
-                        }
-                        validador.setPeriodo(listaFechas);
-                    }//comprobamos si no existe el validador en la lista para no repetirlo
-                    if(listaValidadores.contains(validador) == false) {
-                        listaValidadores.add(validador);
-                    }
-                }
-
+                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
                 return listaValidadores;
             }catch (Exception e){
                 throw e;
@@ -1074,28 +1053,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             try{
                 List<IaPeriodoImputaciones> ias = periodoImputacionesRepository.getValidationStatusWithRTAndManager(fechaInicio,fechaFin,idManager,idRT);
-                for(IaPeriodoImputaciones periodo : ias){
-                    ValidadorDTO validador = new ValidadorDTO();
-                    List<PeriodoDTO> listaFechas = new ArrayList<>();
-                    validador.setCodEmp(periodo.getValidador().getIdCiaEmpleado());
-                    validador.setNombre(periodo.getValidador().getNombre()+' '+ periodo.getValidador().getPrimerApellido()+' '+periodo.getValidador().getSegundoApellido());
-                    validador.setRol(periodo.getValidador().getRoles());
-                    for(IaPeriodoImputaciones fecha : ias){
-                        //recorremos los rangos de fechas, si tienen el mismo validador lo agregamos a la lista
-                        if(fecha.getValidador().getIdCiaEmpleado() == periodo.getValidador().getIdCiaEmpleado()){
-                            PeriodoDTO fechaDto = new PeriodoDTO();
-                            fechaDto.setFechaInicio(fecha.getFechaInicio());
-                            fechaDto.setFechaFin(fecha.getFechaFin());
-                            fechaDto.setEstado(fecha.getEstadoImputacion().getNombre());
-                            listaFechas.add(fechaDto);
-                        }
-                        validador.setPeriodo(listaFechas);
-                    }//comprobamos si no existe el validador en la lista para no repetirlo
-                    if(listaValidadores.contains(validador) == false) {
-                        listaValidadores.add(validador);
-                    }
-                }
-
+                List<ValidadorDTO> listaValidadores = this.builderListValidators(ias, fechaInicio, fechaFin);
                 return listaValidadores;
             }catch (Exception e){
                 throw e;

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.ia;
 
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -73,4 +74,37 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
     @Transactional
     @Query(value = "DELETE FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto = :idImputacionProyecto")
     void deleteIaImputacionProyectoByIdImputacionProyecto (@Param("idImputacionProyecto") Integer idImputacionProyecto);
+
+
+    ////////////////// CONSULTA ESTADO DE PERIODOS  /////////////////////
+    /**
+     * Query para periodo y estado de validacion de los proyectos de un responsable técnico
+     * @param idCiaValidador id del empleado validador
+     * @param fechaInicio
+     * @param  fechaFin
+     * **/
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE idCiaValidador = :idCiaValidador " +
+            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin")
+    List<IaImputacionesProyectos> getStatusValidationProyects(@Param("idCiaValidador") Integer idCiaValidador,
+                                                              @Param("fechaInicio") Date fechaInicio,
+                                                              @Param("fechaFin") Date fechaFin);
+
+    /**Consulta para obtener los idProyectos de las imputaciones proyectos cdentro de un rango de fechas
+     * agurpada por id de proyectos para que no se repitan **/
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE idCiaValidador = :idCiaValidador " +
+            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin " +
+            "GROUP BY idProyecto")
+    List<IaImputacionesProyectos> getStatusValidationProyectsGroup(@Param("idCiaValidador") Integer idCiaValidador,
+                                                                   @Param("fechaInicio") Date fechaInicio,
+                                                                   @Param("fechaFin") Date fechaFin);
+
+    /** Consulta para obtener las fechas de los periodos de imputacion por validador y el id de proyecto**/
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE idCiaValidador = :idCiaValidador " +
+            "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin " +
+            "AND idProyecto = :idProyecto")
+    List<IaImputacionesProyectos> getStatusValidationPeriodos(@Param("idCiaValidador") Integer idCiaValidador,
+                                                              @Param("fechaInicio") Date fechaInicio,
+                                                              @Param("fechaFin") Date fechaFin,
+                                                              @Param("idProyecto") Integer idProyecto);
+
 }
