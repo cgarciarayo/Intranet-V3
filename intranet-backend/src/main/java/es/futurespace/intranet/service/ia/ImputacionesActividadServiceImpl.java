@@ -330,6 +330,26 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    public Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
+                          List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
+                          List<BigDecimal> J, List<BigDecimal> V) {
+        try {
+            List<BigDecimal> idEstadoImputaciones = new ArrayList<>(tipoActividad.size());
+
+            for (int i=0; i<tipoActividad.size(); i++) {
+                idEstadoImputaciones.add(BigDecimal.valueOf(3));
+            }
+
+            for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                saveIA(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(4)), 3, idProyecto, tipoActividad, idEstadoImputaciones, idImputacionProyecto, L, M, X, J, V);
+            }
+            return true;
+        } catch(Exception e) {
+            log.error(e.toString() + " - " + e.getStackTrace()[0].getLineNumber());
+            throw e;
+        }
+    }
+
     private java.sql.Date addOneDay(Date date) {
         Calendar c = Calendar.getInstance();
         c.setTime(date);
