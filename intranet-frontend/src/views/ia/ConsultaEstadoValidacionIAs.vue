@@ -254,7 +254,7 @@ import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 
 export default{
 
-  name: 'ConsultaEstadoValidacionIAs',
+  name: 'consultaEstadoValidacion',
 
   components: {
     LoadSpinner,
@@ -314,6 +314,10 @@ export default{
     }
   },
   computed: {
+    
+    pageTitle () {
+      return this.$route.meta.title;
+    },
     headersManager() {
       let header = []
       let p = {
