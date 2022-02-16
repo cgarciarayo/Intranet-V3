@@ -337,8 +337,16 @@ export default{
       
       this.statusValidations.forEach(function(validation){
         validation.periodo.forEach(function(fecha) {
+          //creamos las fechas a mostrar y las formateamos
+            let dateInicio = Date.parse(fecha.fechaInicio)
+            let inicio = new Date(dateInicio)
+            let periodoInicio = inicio.getDate()+"/"+("0"+(inicio.getMonth()+1)).slice(-2)+"/"+inicio.getFullYear()
+            let dateFin = Date.parse(fecha.fechaFin)
+            let fin = new Date(dateFin)
+            let periodoFin = fin.getDate()+"/"+("0"+(fin.getMonth()+1)).slice(-2)+"/"+fin.getFullYear()
+            //creamos la cabecera
           let ob = {
-            text: 'Del '+fecha.fechaInicio+' al '+ fecha.fechaFin,
+            text: 'Del '+periodoInicio+' al '+ periodoFin,
             value: 'Del '+fecha.fechaInicio+' al '+ fecha.fechaFin,
             width: '90',
             align: 'center',
@@ -346,9 +354,7 @@ export default{
 
             header.push(ob)
         })
-
-        console.log(header)
-        
+        //console.log(header)
       })
       return header;
     },
@@ -367,8 +373,16 @@ export default{
       this.statusValidations.forEach(function(validations){
         validations.projectsStatus.forEach(function(projects) {
           projects.periodos.forEach(function(periodo){
+            //creamos las fechas a mostrar y las formateamos
+            let dateInicio = Date.parse(periodo.fechaInicio)
+            let inicio = new Date(dateInicio)
+            let periodoInicio = inicio.getDate()+"/"+("0"+(inicio.getMonth()+1)).slice(-2)+"/"+inicio.getFullYear()
+            let dateFin = Date.parse(periodo.fechaFin)
+            let fin = new Date(dateFin)
+            let periodoFin = fin.getDate()+"/"+("0"+(fin.getMonth()+1)).slice(-2)+"/"+fin.getFullYear()
+            //creamos la cabecera
             let ob = {
-              text: 'Del '+periodo.fechaInicio+' al '+ periodo.fechaFin,
+              text: 'Del '+periodoInicio+' al '+ periodoFin,
               value: 'Del '+periodo.fechaInicio+' al '+ periodo.fechaFin,
               width: '90',
               align: 'center',
@@ -380,8 +394,7 @@ export default{
 
           })
         })
-
-        console.log(header)
+        //console.log(header)
       })
       return header;
     },
