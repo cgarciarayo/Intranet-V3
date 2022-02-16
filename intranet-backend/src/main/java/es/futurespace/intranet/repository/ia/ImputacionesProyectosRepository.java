@@ -91,17 +91,17 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
 
     /**Consulta para obtener los idProyectos de las imputaciones proyectos cdentro de un rango de fechas
      * agurpada por id de proyectos para que no se repitan **/
-    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE idCiaValidador = :idCiaValidador " +
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
             "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin " +
-            "GROUP BY idProyecto")
+            "GROUP BY ia.idProyecto")
     List<IaImputacionesProyectos> getStatusValidationProyectsGroup(@Param("idCiaValidador") Integer idCiaValidador,
                                                                    @Param("fechaInicio") Date fechaInicio,
                                                                    @Param("fechaFin") Date fechaFin);
 
     /** Consulta para obtener las fechas de los periodos de imputacion por validador y el id de proyecto**/
-    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE idCiaValidador = :idCiaValidador " +
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
             "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND idProyecto = :idProyecto")
+            "AND ia.idProyecto = :idProyecto")
     List<IaImputacionesProyectos> getStatusValidationPeriodos(@Param("idCiaValidador") Integer idCiaValidador,
                                                               @Param("fechaInicio") Date fechaInicio,
                                                               @Param("fechaFin") Date fechaFin,
