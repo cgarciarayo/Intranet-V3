@@ -427,6 +427,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             estadosFullSize));
                     empleado0 = periodoImputacion.getEmpleado();
                     estados = new ArrayList<>();
+                    estadosFullSize = new ArrayList<>();
                     fechasInicio = new ArrayList<>();
                     fechasInicioFullSize = new ArrayList<>();
                 }

@@ -79,23 +79,23 @@
         </template>
 
         <template v-slot:[`item.L`]="{ item }">
-          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model.number="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
+          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.L)" @blur="valueOr0(item)" v-model="item.L" :class="item.lClass" min="0" hide-details dense value="0" align="center">
           </v-text-field>
         </template>
         <template v-slot:[`item.M`]="{ item }">
-          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model.number="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
+          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.M)" @blur="valueOr0(item)" v-model="item.M" :class="item.mClass" min="0" hide-details dense value="0" align="center">
           </v-text-field>
         </template>
         <template v-slot:[`item.X`]="{ item }">
-          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model.number="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
+          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.X)" @blur="valueOr0(item)" v-model="item.X" :class="item.xClass" min="0" hide-details dense value="0" align="center">
           </v-text-field>
         </template>
         <template v-slot:[`item.J`]="{ item }">
-          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model.number="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
+          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.J)" @blur="valueOr0(item)" v-model="item.J" :class="item.jClass" min="0" hide-details dense value="0" align="center">
           </v-text-field>
         </template>
         <template v-slot:[`item.V`]="{ item }">
-          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model.number="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
+          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.V)" @blur="valueOr0(item)" v-model="item.V" :class="item.vClass" min="0" hide-details dense value="0" align="center">
           </v-text-field>
         </template>
         <template v-slot:[`item.S`]="{ item }">
@@ -151,11 +151,9 @@
               </div>
 
               <div v-if="header.value == 'S'">
-                <!--<v-chip id="sumTotalS" color="primary" dark>3</v-chip>-->
               </div>
 
               <div v-if="header.value == 'D'">
-                <!--<v-chip id="sumTotalD" color="primary" dark>3</v-chip>-->
               </div>
 
               <div v-if="header.value == 'total'">
@@ -453,11 +451,11 @@ export default{
         }
       })
       if (!horasDefault) {
-        item.L = horas[0]
-        item.M = horas[1]
-        item.X = horas[2]
-        item.J = horas[3]
-        item.V = horas[4]
+        item.L = Number(horas[0]).toString().replace(".",",")
+        item.M = Number(horas[1]).toString().replace(".",",")
+        item.X = Number(horas[2]).toString().replace(".",",")
+        item.J = Number(horas[3]).toString().replace(".",",")
+        item.V = Number(horas[4]).toString().replace(".",",")
       }
       else {
         item.L = 0
@@ -495,11 +493,11 @@ export default{
     onlyForCurrency ($event,item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 
-      if ((keyCode < 48 || keyCode > 57) && (keyCode !== 46 || item.indexOf('.') != -1)) { // 46 is dot
+      if ((keyCode < 48 || keyCode > 57) && (keyCode !== 44 || item.indexOf(',') != -1)) { // 46 is dot
         $event.preventDefault();
       }
 
-      if(item!=null && item.indexOf(".")>-1 && (item.split('.')[1].length > 1)){
+      if(item!=null && item.indexOf(",")>-1 && (item.split(',')[1].length > 1)){
         $event.preventDefault();
       }
 
@@ -508,51 +506,52 @@ export default{
       }
     },
     sumaFila (item) {
-      item.sumaFila = (parseFloat(item.L) || 0) + (parseFloat(item.M) || 0) + (parseFloat(item.X) || 0) + (parseFloat(item.J) || 0) + (parseFloat(item.V) || 0) + (parseFloat(item.S) || 0) + (parseFloat(item.D) || 0)
+      item.sumaFila = (parseFloat(item.L.toString().replace(",",".")) || 0) + (parseFloat(item.M.toString().replace(",",".")) || 0) + (parseFloat(item.X.toString().replace(",",".")) || 0) + (parseFloat(item.J.toString().replace(",",".")) || 0) + (parseFloat(item.V.toString().replace(",",".")) || 0) + (parseFloat(item.S.toString().replace(",",".")) || 0) + (parseFloat(item.D.toString().replace(",",".")) || 0)
+      item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".",",")
       this.$forceUpdate();
       return item.sumaFila
     },
     sumaColumnaL (items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.L) || 0
+        suma += parseFloat(item.L.toString().replace(",",".")) || 0
       })
-      return suma
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaM (items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.M) || 0
+        suma += parseFloat(item.M.toString().replace(",",".")) || 0
       })
-      return suma
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaX (items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.X) || 0
+        suma += parseFloat(item.X.toString().replace(",",".")) || 0
       })
-      return suma
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaJ (items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.J) || 0
+        suma += parseFloat(item.J.toString().replace(",",".")) || 0
       })
-      return suma
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaV (items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.V) || 0
+        suma += parseFloat(item.V.toString().replace(",",".")) || 0
       })
-      return suma
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaT (items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.sumaFila) || 0
+        suma += parseFloat(item.sumaFila.toString().replace(",",".")) || 0
       })
-      return suma
+      return (+suma.toFixed(2)).toString().replace(".",",")
     },
   },
   computed: {
@@ -594,6 +593,7 @@ export default{
       proyectoService.retrieveProjectInfo(0).then((result) => {
         this.proyecto0 = result.data.proyecto
         this.proyecto0.idEstado = 2
+        this.proyecto0.actividad = null
         console.log("proyecto0")
         tipoActividadService.retrieveActivities(true).then((resultActivities) => {
           result.data.proyecto.activities = resultActivities.data
@@ -626,11 +626,11 @@ export default{
                   else {
                     proyecto = this.addDefaultDayTime(proyecto, true)
                   }
-                  proyecto.L = ia[4].horasImputadas
-                  proyecto.M = ia[3].horasImputadas
-                  proyecto.X = ia[2].horasImputadas
-                  proyecto.J = ia[1].horasImputadas
-                  proyecto.V = ia[0].horasImputadas
+                  proyecto.L = ia[4].horasImputadas.toString().replace(".",",")
+                  proyecto.M = ia[3].horasImputadas.toString().replace(".",",")
+                  proyecto.X = ia[2].horasImputadas.toString().replace(".",",")
+                  proyecto.J = ia[1].horasImputadas.toString().replace(".",",")
+                  proyecto.V = ia[0].horasImputadas.toString().replace(".",",")
                   proyecto.sumaFila = this.sumaFila(proyecto)
                   this.rows.push({...proyecto})
                   if (this.rows.length >= 2) {
