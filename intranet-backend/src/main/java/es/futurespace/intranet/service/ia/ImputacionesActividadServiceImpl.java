@@ -111,55 +111,55 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.proyectoService = proyectoService;
         this.imputacionesHorasRepository = imputacionesHorasRepository;
     }
-
-
-    public List<Object> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFin,
-                                                                    List<Integer> idsCiaEmpleados,
-                                                                    List<Integer> idsProyectos,
-                                                                    List<Integer> idsUnidadesEjecucion,
-                                                                    boolean conActividad,
-                                                                    List<Integer> idsTiposActividad){
-
-
-        InformesProductividadDTO informe = new InformesProductividadDTO();
-        List<Object> informes = new ArrayList<>();
-
-        List<IaImputacionesActividad> imputacionesEmpleado = new ArrayList<>();
-
-
-        List<ImputacionesSemanalesDTO> imputacionesSemanalesEmpleado = new ArrayList<>();
-
-        List<ImputacionesMesDTO> imputacionesMesEmpleado = new ArrayList<>();
-        ImputacionesMesDTO imputacionMes = new ImputacionesMesDTO();
-
-        // Calcula cuántos meses hay de diferencia entres las fechas de la consulta
-        calculateMonthsDifference(fechaInicio,fechaFin);
-
-        // Obtiene la fecha de inicio de los meses a calcular
-        calcularMesesConsultar(fechaInicio);
-
-        // TODO: cambiar a query dinámica ya que se puede filtrar por proyectos y por unidades de ejecución a la vez
-        if(!idsUnidadesEjecucion.isEmpty()){
-            idsProyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId
-                    (fechaInicio,fechaFin,idsUnidadesEjecucion);
-        }
-
-        // Obtiene los empleados que  han imputado en el rango de fechas de la consulta
-        getEmployeesOrCompanyIdsFromActivityReportsOnDateRange
-                (fechaInicio,fechaFin,idsCiaEmpleados,idsProyectos,idsTiposActividad,OBTENER_EMPLEADOS);
-
-        //
-        runCalculatedMonths(idsCiaEmpleados, idsProyectos, idsTiposActividad, imputacionesEmpleado,
-                            imputacionesSemanalesEmpleado, imputacionMes);
-
-        // Genera el informe por empleado con los datos recogidos y lo añade a lista
-        createAndAddInformToList(informe, informes, imputacionesMesEmpleado);
-
-        // Reinicializa las variables utilizadas en el proceso
-        resetVariables();
-
-        return informes;
-    }
+//
+//
+//    public List<Object> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFin,
+//                                                                    List<Integer> idsCiaEmpleados,
+//                                                                    List<Integer> idsProyectos,
+//                                                                    List<Integer> idsUnidadesEjecucion,
+//                                                                    boolean conActividad,
+//                                                                    List<Integer> idsTiposActividad){
+//
+//
+//        InformesProductividadDTO informe = new InformesProductividadDTO();
+//        List<Object> informes = new ArrayList<>();
+//
+//        List<IaImputacionesActividad> imputacionesEmpleado = new ArrayList<>();
+//
+//
+//        List<ImputacionesSemanalesDTO> imputacionesSemanalesEmpleado = new ArrayList<>();
+//
+//        List<ImputacionesMesDTO> imputacionesMesEmpleado = new ArrayList<>();
+//        ImputacionesMesDTO imputacionMes = new ImputacionesMesDTO();
+//
+//        // Calcula cuántos meses hay de diferencia entres las fechas de la consulta
+//        calculateMonthsDifference(fechaInicio,fechaFin);
+//
+//        // Obtiene la fecha de inicio de los meses a calcular
+//        calcularMesesConsultar(fechaInicio);
+//
+//        // TODO: cambiar a query dinámica ya que se puede filtrar por proyectos y por unidades de ejecución a la vez
+//        if(!idsUnidadesEjecucion.isEmpty()){
+//            idsProyectos = proyectosRepository.getActiveProjectsIdOnDateRangeByExecutionsUnitId
+//                    (fechaInicio,fechaFin,idsUnidadesEjecucion);
+//        }
+//
+//        // Obtiene los empleados que  han imputado en el rango de fechas de la consulta
+//        getEmployeesOrCompanyIdsFromActivityReportsOnDateRange
+//                (fechaInicio,fechaFin,idsCiaEmpleados,idsProyectos,idsTiposActividad,OBTENER_EMPLEADOS);
+//
+//        //
+//        runCalculatedMonths(idsCiaEmpleados, idsProyectos, idsTiposActividad, imputacionesEmpleado,
+//                            imputacionesSemanalesEmpleado, imputacionMes);
+//
+//        // Genera el informe por empleado con los datos recogidos y lo añade a lista
+//        createAndAddInformToList(informe, informes, imputacionesMesEmpleado);
+//
+//        // Reinicializa las variables utilizadas en el proceso
+//        resetVariables();
+//
+//        return informes;
+//    }
 
     @Override
     public List<List<IaImputacionesDia>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado) {
@@ -475,472 +475,472 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    private void createAndAddInformToList(InformesProductividadDTO informe, List<Object> informes,
-                                          List<ImputacionesMesDTO> imputacionesMesEmpleado) {
-        try{
-            for(EmEmpleados empleado: empleadosConImputacion){
-
-                for(ImputacionesMesDTO imputacionMesAux: imputacionesMes){
-
-                    if(empleado.getIdCiaEmpleado().equals(imputacionMesAux.getIdCiaEmpleado())){
-
-                        imputacionesMesEmpleado.add(imputacionMesAux);
-
-                    }
-                }
-
-
-                informe.setMesesImputados(imputacionesMesEmpleado);
-                informe.setEmpleado(empleado);
-
-                informes.add(informe);
-
-                imputacionesMesEmpleado = new ArrayList<>();
-                informe = new InformesProductividadDTO();
-            }
-        } catch (Exception e){
-            log.error("error on create or add inform to list", e);
-            throw e;
-        }
-    }
-
-    private void runCalculatedMonths(List<Integer> idsCiaEmpleados, List<Integer> idsProyectos,
-                                     List<Integer> idsTiposActividad, List<IaImputacionesActividad> imputacionesEmpleado,
-                                     List<ImputacionesSemanalesDTO> imputacionesSemanalesEmpleado,
-                                     ImputacionesMesDTO imputacionMes) {
-
-        // Recorre los meses a calcular
-        for(LocalDate mes: mesesConsultar){
-
-            // Almacena el nombre del mes en español
-            nombreMes = mes.getMonth().getDisplayName(TextStyle.FULL, new Locale("es","ES"));
-
-            // Calcula la semanas laborales dl mes que está calculando
-            calculateMonthWorkWeeks(Date.valueOf(mes));
-
-            // genera el id del mes
-            getMonthId(mes);
-
-            runCalculatedWeeks(idsCiaEmpleados, idsProyectos, idsTiposActividad, imputacionesEmpleado);
-            semanasConsultar = new ArrayList<>();
-
-            // Fecha de inicio y fin del mes que está calculando
-            Date fechaInicioMes = Date.valueOf(mes);
-            Date fechaFinMes = Date.valueOf(mes.plusMonths(1).minusDays(1));
-
-             // Obtiene los ids Cia de los empleados que han imputado en el mes que está calculando
-            getEmployeesOrCompanyIdsFromActivityReportsOnDateRange(fechaInicioMes,fechaFinMes, idsCiaEmpleados,
-                    idsProyectos, idsTiposActividad,OBTENER_IDS_CIA);
-
-            /* Recorre los ids de los empleados que han imputado para el mes que está calculando y les
-             asocia las imputaciones semanales de dicho mes
-             */
-            for(Integer idCiaEmpleado : idsCiaEmpleadosConImputacion){
-
-                for(ImputacionesSemanalesDTO imputacionSemanal: imputacionesSemanales){
-
-                    if (idCiaEmpleado.equals(imputacionSemanal.getIdCiaEmpleado())
-                            && imputacionSemanal.getIdMes().equals(idMes)){
-                        imputacionesSemanalesEmpleado.add(imputacionSemanal);
-                    }
-                }
-
-
-                imputacionMes.setIdMes(idMes);
-                imputacionMes.setNombre(nombreMes);
-                imputacionMes.setIdCiaEmpleado(idCiaEmpleado);
-                imputacionMes.setImputacionesMes(imputacionesSemanalesEmpleado);
-
-                // Añade las imputaciones del mes
-                imputacionesMes.add(imputacionMes);
-
-                // Resetea las variables de que almacenan los datos del empleado que había calculado
-                imputacionesSemanalesEmpleado = new ArrayList<>();
-                imputacionMes = new ImputacionesMesDTO();
-
-
-            }
-
-            // Resetea las variables del mes
-            idMes=0;
-            nombreMes="";
-        }
-    }
-
-    private void runCalculatedWeeks(List<Integer> idsCiaEmpleados, List<Integer> idsProyectos,
-                                    List<Integer> idsTiposActividad, List<IaImputacionesActividad> imputacionesEmpleado) {
-
-        List<IaImputacionesActividad> imputacionesActividad;
-        List<Integer> idsProyectosImputados;
-
-        try{
-            for(String semana: semanasConsultar){
-
-                idSemana++;
-                String[] fechas = semana.split("/");
-
-                // TODO: crear la excepción
-//                if (null == fechas[0] || null == fechas[1])
-//                    throw new IntranetException(ErroresEnum.InvalidDates);
-
-                Date fechaInicioSemana = Date.valueOf(fechas[0]);
-                Date fechaFinSemana = Date.valueOf(fechas[1]);
-
-
-
-                imputacionesActividad = getActivityReportsOnDateRange
-                        (fechaInicioSemana,fechaFinSemana, idsCiaEmpleados, idsProyectos, idsTiposActividad);
-
-
-                getEmployeesOrCompanyIdsFromActivityReportsOnDateRange
-                        (fechaInicioSemana,fechaFinSemana, idsCiaEmpleados, idsProyectos, idsTiposActividad,2);
-
-
-                for(Integer idCiaEmpleadoConImputacion: idsCiaEmpleadosConImputacion){
-
-                    for(IaImputacionesActividad imputaciones: imputacionesActividad){
-                        if (imputaciones.getIdCiaEmpleado().equals(idCiaEmpleadoConImputacion)) {
-                            imputacionesEmpleado.add(imputaciones);
-                        }
-                    }
-
-                    idsProyectosImputados = imputacionesActividadRepository.getImputedProjectsIdsOndateRangeByIdCiaEmpleado
-                            (idCiaEmpleadoConImputacion, fechaInicioSemana, fechaFinSemana);
-
-
-                    calculateTotalHoursPerWeekByProjectId(idCiaEmpleadoConImputacion, idsProyectosImputados,
-                                                            imputacionesEmpleado);
-                }
-
-                idsCiaEmpleadosConImputacion = new ArrayList<>();
-                idSemanaMes = 0;
-
-            }
-        } catch (Exception e){
-            log.error("error getting weekly calculations", e);
-            throw e;
-        }
-    }
-
-    private void calculateTotalHoursPerWeekByProjectId(Integer idCiaEmpleado,
-                                                       List<Integer> idsProyectosImputados,
-                                                       List<IaImputacionesActividad> imputacionesSemana){
-
-        ImputacionesSemanalesDTO imputacionSemanal = new ImputacionesSemanalesDTO();
-        BigDecimal horasTotales= new BigDecimal(0);
-        int contador = 0;
-
-        try{
-
-            for (Integer idProyecto: idsProyectosImputados){
-
-                for(IaImputacionesActividad imputacion: imputacionesSemana){
-
-                    if (imputacion.getIdProyecto().equals(idProyecto)
-                            && idCiaEmpleado.equals(imputacion.getIdCiaEmpleado())){
-
-                        horasTotales= horasTotales.add(imputacion.getNumeroHoras());
-
-                        if(contador<1){
-
-                            String nombreUnidadEjecucion="";
-                            if(imputacion.getIdProyecto() != 0){
-                                nombreUnidadEjecucion = imputacion.getProyecto().getUnidadEjecucion().getNombre();
-                            }
-
-                            String idProyectoPadre = "-";
-                            if(imputacion.getProyecto().getIdProyectoPadre() != null){
-                                idProyectoPadre = (imputacion.getProyecto().getIdProyectoPadre()).toString();
-                            }
-
-                            UUID uuid = UUID.randomUUID();
-
-                            imputacionSemanal.setUuid(uuid);
-                            imputacionSemanal.setIdSemana(idSemana);
-                            imputacionSemanal.setIdMes(idMes);
-                            imputacionSemanal.setIdCiaEmpleado(imputacion.getIdCiaEmpleado());
-                            imputacionSemanal.setUnidadEjecucion(nombreUnidadEjecucion);
-                            imputacionSemanal.setIdProyectoPadre(idProyectoPadre);
-                            imputacionSemanal.setIdProyecto(imputacion.getIdProyecto());
-                            imputacionSemanal.setProyecto(imputacion.getProyecto().getNombre());
-                            imputacionSemanal.setCliente(imputacion.getProyecto().getCliente().getNombre());
-                            imputacionSemanal.setActividad(imputacion.getActividad().getNombre());
-                            contador++;
-                        }
-                    }
-                }
-
-                imputacionSemanal.setHorasTotalSemana(horasTotales);
-                imputacionesSemanales.add(imputacionSemanal);
-                imputacionSemanal= new ImputacionesSemanalesDTO();
-                horasTotales = new BigDecimal(0);
-                contador = 0;
-            }
-        } catch (Exception e){
-            log.error("error calculating total hours per week",e);
-            throw e;
-        }
-
-    }
-
-
-    private void resetVariables() {
-        mesesDiferencia = 0;
-        mesesConsultar = new ArrayList<>();
-        semanasConsultar = new ArrayList<>();
-        imputacionesSemanales = new ArrayList<>();
-        imputacionesMes = new ArrayList<>();
-        empleadosConImputacion = new ArrayList<>();
-        idsCiaEmpleadosConImputacion = new ArrayList<>();
-        idSemana = 0;
-        idMes = 0;
-        idSemanaMes = 0;
-        nombreMes = "";
-    }
-
-    private void calculateMonthsDifference(Date fechaInicio, Date fechaFin){
-
-        try {
-            //Fecha inicio en objeto Calendar
-            Calendar startCalendar = Calendar.getInstance();
-            startCalendar.setTime(fechaInicio);
-
-            //Fecha finalización en objeto Calendar
-            Calendar endCalendar = Calendar.getInstance();
-            endCalendar.setTime(fechaFin);
-
-            //Cálculo de meses para las fechas de inicio y finalización
-            int startMes = (startCalendar.get(Calendar.YEAR) * 12) + startCalendar.get(Calendar.MONTH);
-            int endMes = (endCalendar.get(Calendar.YEAR) * 12) + endCalendar.get(Calendar.MONTH);
-
-            //Diferencia en meses entre las dos fechas
-            mesesDiferencia = endMes - startMes;
-            log.info("Número de meses de diferencia: {}",mesesDiferencia);
-        } catch (Exception e) {
-            log.error("",e);
-        }
-    }
-
-    private void calcularMesesConsultar(Date fechaInicio){
-
-        LocalDate mes = fechaInicio.toLocalDate();
-        LocalDate mesSiguiente;
-
-        mesesConsultar.add(mes);
-
-        for (int i=mesesDiferencia; i>0;i--){
-
-            mesSiguiente= mes.plusMonths(1);
-            mes = mesSiguiente;
-
-            mesesConsultar.add(mesSiguiente);
-        }
-
-        log.info("fechas de consulta: {}",mesesConsultar);
-    }
-
-    //TODO: Cambiar cálculo de semanas a 7 días
-    private void calculateMonthWorkWeeks(Date mesConsulta){
-
-        String periodoSemana;
-        LocalDate fechaInicioMesConsulta = mesConsulta.toLocalDate();
-        LocalDate fechaFinMesConsulta = fechaInicioMesConsulta.plusMonths(1).minusDays(1);
-
-        LocalDate fechaInicioMesLaborable;
-        LocalDate fechaFinMesLaborable;
-
-        if( fechaInicioMesConsulta.getDayOfWeek().toString().equals(SABADO)){
-            fechaInicioMesLaborable = fechaInicioMesConsulta.plusDays(2);
-        } else if(fechaInicioMesConsulta.getDayOfWeek().toString().equals(DOMINGO)){
-            fechaInicioMesLaborable = fechaInicioMesConsulta.plusDays(1);
-        } else {
-            fechaInicioMesLaborable = fechaInicioMesConsulta;
-        }
-
-        if(fechaFinMesConsulta.getDayOfWeek().toString().equals(SABADO)){
-            fechaFinMesLaborable = fechaFinMesConsulta.minusDays(1);
-        } else if( fechaFinMesConsulta.getDayOfWeek().toString().equals(DOMINGO)){
-            fechaFinMesLaborable = fechaFinMesConsulta.minusDays(2);
-        } else {
-            fechaFinMesLaborable = fechaFinMesConsulta;
-        }
-        int ultimoDiaLaborable = fechaFinMesLaborable.getDayOfMonth();
-
-        LocalDate fechaInicioSemanaLaborable = fechaInicioMesLaborable;
-        LocalDate fechaFinSemanaLaborable = fechaInicioSemanaLaborable;
-
-        String diaInicio = fechaInicioSemanaLaborable.getDayOfWeek().toString();
-
-        switch (diaInicio){
-            case LUNES:
-                fechaFinSemanaLaborable= fechaInicioSemanaLaborable.plusDays(4);
-                break;
-            case MARTES:
-                fechaFinSemanaLaborable = fechaInicioSemanaLaborable.plusDays(3);
-                break;
-            case MIERCOLES:
-                fechaFinSemanaLaborable = fechaInicioSemanaLaborable.plusDays(2);
-                break;
-            case JUEVES:
-                fechaFinSemanaLaborable = fechaInicioSemanaLaborable.plusDays(1);
-                break;
-            case VIERNES:
-                break;
-            default:
-                log.error("invalid start week day: {}",diaInicio);
-                //TODO: lanzar excepción
-                break;
-
-        }
-
-        periodoSemana = fechaInicioSemanaLaborable.toString()+"/"+fechaFinSemanaLaborable;
-        semanasConsultar.add(periodoSemana);
-
-        LocalDate fechaInicioSiguienteSemana;
-        LocalDate fechaFinSiguienteSemana;
-
-        for(int i= 0; i< ultimoDiaLaborable;i++){
-
-            fechaInicioSiguienteSemana = fechaFinSemanaLaborable.plusDays(3);
-
-            if(fechaInicioSiguienteSemana.isAfter(fechaFinMesLaborable)){
-                fechaInicioSiguienteSemana = fechaFinMesLaborable;
-            }
-
-            fechaFinSiguienteSemana = fechaInicioSiguienteSemana.plusDays(4);
-
-            if (fechaFinSiguienteSemana.isAfter(fechaFinMesLaborable)){
-                fechaFinSiguienteSemana = fechaFinMesLaborable;
-            }
-
-            periodoSemana = fechaInicioSiguienteSemana.toString()+"/"+fechaFinSiguienteSemana.toString();
-            semanasConsultar.add(periodoSemana);
-
-            fechaFinSemanaLaborable = fechaFinSiguienteSemana;
-
-            if (fechaFinSiguienteSemana.isEqual(fechaFinMesLaborable)){
-                break;
-            }
-        }
-
-        log.info(" calculated weeks per month: {}",semanasConsultar);
-
-    }
-
-    private void getMonthId(LocalDate fechaConsultada){
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern("yyyyMM");
-        idMes = Integer.parseInt(fechaConsultada.format(formato));
-    }
-
-    //////////////////////////////////////////// Consultas Dinámicas \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-
-    private List<IaImputacionesActividad> getActivityReportsOnDateRange(Date fechaInicio, Date fechaFin,
-                                                                        List<Integer> idsCiaEmpleados,
-                                                                        List<Integer> idsProyectos,
-                                                                        List<Integer> idsTiposActividad){
-
-        List<IaImputacionesActividad> imputacionesActividad;
-
-        try {
-
-            StringBuilder queryBuilder = new StringBuilder();
-
-            queryBuilder.append("SELECT * FROM IA_IMPUTACIONES_ACTIVIDAD")
-                    .append(" WHERE  fechaActividad  BETWEEN '")
-                    .append(fechaInicio)
-                    .append("' AND '").append(fechaFin)
-                    .append("'");
-
-
-            if (!idsCiaEmpleados.isEmpty()){
-
-                queryBuilder.append(" AND idCiaEmpleado IN  ").append(idsCiaEmpleados.toString()
-                        .replace("[", "(").replace("]", ")"));
-            }
-
-            // TODO: Cambiar esta comprobación a '!isEmpty' cuando esté listo el filtro de proyectos
-            if (idsProyectos != null)  {
-
-                queryBuilder.append(" AND idProyecto IN  ").append(idsProyectos.toString()
-                        .replace("[", "(").replace("]", ")"));
-            }
-
-            if (!idsTiposActividad.isEmpty()) {
-
-                queryBuilder.append(" AND idTipoActividad IN  ").append(idsTiposActividad.toString()
-                        .replace("[", "(").replace("]", ")"));
-            }
-
-            Query query = entityManager.createNativeQuery(queryBuilder.toString(), IaImputacionesActividad.class);
-            imputacionesActividad = query.getResultList();
-
-        } catch (Exception e) {
-            log.error("CAMBIAR LOG DE ERROR", e);
-            throw e;
-        }
-        return imputacionesActividad;
-
-    }
-
-    private void getEmployeesOrCompanyIdsFromActivityReportsOnDateRange(Date fechaInicio, Date fechaFin,
-                                                         List<Integer> idsCiaEmpleados,
-                                                         List<Integer> idsProyectos,
-                                                         List<Integer> idsTiposActividad,
-                                                         Integer tipoQuery){
-
-        StringBuilder queryBuilder = new StringBuilder();
-
-        String obtenerEmpleados = "NEW EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)";
-        String obtenerIdsCia = "e.idCiaEmpleado";
-        String datosQuery;
-
-        if(tipoQuery== 1){
-            datosQuery = obtenerEmpleados;
-        } else{
-            datosQuery = obtenerIdsCia;
-        }
-
-        try {
-
-            queryBuilder.append("SELECT ").append(datosQuery)
-                    .append(" FROM EmEmpleados e WHERE e.idCiaEmpleado IN (")
-                    .append("SELECT DISTINCT ia.idCiaEmpleado FROM IaImputacionesActividad ia")
-                    .append(" WHERE  ia.fechaActividad  BETWEEN '")
-                    .append(fechaInicio).append("' AND '").append(fechaFin).append("'");
-
-            if (!idsCiaEmpleados.isEmpty()){
-                queryBuilder.append(" AND ia.idCiaEmpleado IN  ").append(idsCiaEmpleados.toString()
-                        .replace("[", "(").replace("]", ")"));
-            }
-            // TODO: Cambiar esta comprobación a '!isEmpty' cuando esté listo el filtro de proyectos
-            if (idsProyectos != null){
-
-                queryBuilder.append(" AND ia.idProyecto IN  ").append(idsProyectos.toString()
-                        .replace("[", "(").replace("]", ")"));
-            }
-
-            if (!idsTiposActividad.isEmpty()){
-
-                queryBuilder.append(" AND ia.idTipoActividad IN  ").append(idsTiposActividad.toString()
-                        .replace("[", "(").replace("]", ")"));
-            }
-
-            queryBuilder.append(")");
-
-            Query query = entityManager.createQuery(queryBuilder.toString());
-
-            if(tipoQuery == 1){
-                empleadosConImputacion = query.getResultList();
-            } else {
-                idsCiaEmpleadosConImputacion = query.getResultList();
-            }
-
-        } catch (Exception e){
-            log.error("CAMBIAR LOG DE ERROR 2",e);
-            throw e;
-        }
-    }
+//    private void createAndAddInformToList(InformesProductividadDTO informe, List<Object> informes,
+//                                          List<ImputacionesMesDTO> imputacionesMesEmpleado) {
+//        try{
+//            for(EmEmpleados empleado: empleadosConImputacion){
+//
+//                for(ImputacionesMesDTO imputacionMesAux: imputacionesMes){
+//
+//                    if(empleado.getIdCiaEmpleado().equals(imputacionMesAux.getIdCiaEmpleado())){
+//
+//                        imputacionesMesEmpleado.add(imputacionMesAux);
+//
+//                    }
+//                }
+//
+//
+//                informe.setMesesImputados(imputacionesMesEmpleado);
+//                informe.setEmpleado(empleado);
+//
+//                informes.add(informe);
+//
+//                imputacionesMesEmpleado = new ArrayList<>();
+//                informe = new InformesProductividadDTO();
+//            }
+//        } catch (Exception e){
+//            log.error("error on create or add inform to list", e);
+//            throw e;
+//        }
+//    }
+//
+//    private void runCalculatedMonths(List<Integer> idsCiaEmpleados, List<Integer> idsProyectos,
+//                                     List<Integer> idsTiposActividad, List<IaImputacionesActividad> imputacionesEmpleado,
+//                                     List<ImputacionesSemanalesDTO> imputacionesSemanalesEmpleado,
+//                                     ImputacionesMesDTO imputacionMes) {
+//
+//        // Recorre los meses a calcular
+//        for(LocalDate mes: mesesConsultar){
+//
+//            // Almacena el nombre del mes en español
+//            nombreMes = mes.getMonth().getDisplayName(TextStyle.FULL, new Locale("es","ES"));
+//
+//            // Calcula la semanas laborales dl mes que está calculando
+//            calculateMonthWorkWeeks(Date.valueOf(mes));
+//
+//            // genera el id del mes
+//            getMonthId(mes);
+//
+//            runCalculatedWeeks(idsCiaEmpleados, idsProyectos, idsTiposActividad, imputacionesEmpleado);
+//            semanasConsultar = new ArrayList<>();
+//
+//            // Fecha de inicio y fin del mes que está calculando
+//            Date fechaInicioMes = Date.valueOf(mes);
+//            Date fechaFinMes = Date.valueOf(mes.plusMonths(1).minusDays(1));
+//
+//             // Obtiene los ids Cia de los empleados que han imputado en el mes que está calculando
+//            getEmployeesOrCompanyIdsFromActivityReportsOnDateRange(fechaInicioMes,fechaFinMes, idsCiaEmpleados,
+//                    idsProyectos, idsTiposActividad,OBTENER_IDS_CIA);
+//
+//            /* Recorre los ids de los empleados que han imputado para el mes que está calculando y les
+//             asocia las imputaciones semanales de dicho mes
+//             */
+//            for(Integer idCiaEmpleado : idsCiaEmpleadosConImputacion){
+//
+//                for(ImputacionesSemanalesDTO imputacionSemanal: imputacionesSemanales){
+//
+//                    if (idCiaEmpleado.equals(imputacionSemanal.getIdCiaEmpleado())
+//                            && imputacionSemanal.getIdMes().equals(idMes)){
+//                        imputacionesSemanalesEmpleado.add(imputacionSemanal);
+//                    }
+//                }
+//
+//
+//                imputacionMes.setIdMes(idMes);
+//                imputacionMes.setNombre(nombreMes);
+//                imputacionMes.setIdCiaEmpleado(idCiaEmpleado);
+//                imputacionMes.setImputacionesMes(imputacionesSemanalesEmpleado);
+//
+//                // Añade las imputaciones del mes
+//                imputacionesMes.add(imputacionMes);
+//
+//                // Resetea las variables de que almacenan los datos del empleado que había calculado
+//                imputacionesSemanalesEmpleado = new ArrayList<>();
+//                imputacionMes = new ImputacionesMesDTO();
+//
+//
+//            }
+//
+//            // Resetea las variables del mes
+//            idMes=0;
+//            nombreMes="";
+//        }
+//    }
+//
+//    private void runCalculatedWeeks(List<Integer> idsCiaEmpleados, List<Integer> idsProyectos,
+//                                    List<Integer> idsTiposActividad, List<IaImputacionesActividad> imputacionesEmpleado) {
+//
+//        List<IaImputacionesActividad> imputacionesActividad;
+//        List<Integer> idsProyectosImputados;
+//
+//        try{
+//            for(String semana: semanasConsultar){
+//
+//                idSemana++;
+//                String[] fechas = semana.split("/");
+//
+//                // TODO: crear la excepción
+////                if (null == fechas[0] || null == fechas[1])
+////                    throw new IntranetException(ErroresEnum.InvalidDates);
+//
+//                Date fechaInicioSemana = Date.valueOf(fechas[0]);
+//                Date fechaFinSemana = Date.valueOf(fechas[1]);
+//
+//
+//
+//                imputacionesActividad = getActivityReportsOnDateRange
+//                        (fechaInicioSemana,fechaFinSemana, idsCiaEmpleados, idsProyectos, idsTiposActividad);
+//
+//
+//                getEmployeesOrCompanyIdsFromActivityReportsOnDateRange
+//                        (fechaInicioSemana,fechaFinSemana, idsCiaEmpleados, idsProyectos, idsTiposActividad,2);
+//
+//
+//                for(Integer idCiaEmpleadoConImputacion: idsCiaEmpleadosConImputacion){
+//
+//                    for(IaImputacionesActividad imputaciones: imputacionesActividad){
+//                        if (imputaciones.getIdCiaEmpleado().equals(idCiaEmpleadoConImputacion)) {
+//                            imputacionesEmpleado.add(imputaciones);
+//                        }
+//                    }
+//
+//                    idsProyectosImputados = imputacionesActividadRepository.getImputedProjectsIdsOndateRangeByIdCiaEmpleado
+//                            (idCiaEmpleadoConImputacion, fechaInicioSemana, fechaFinSemana);
+//
+//
+//                    calculateTotalHoursPerWeekByProjectId(idCiaEmpleadoConImputacion, idsProyectosImputados,
+//                                                            imputacionesEmpleado);
+//                }
+//
+//                idsCiaEmpleadosConImputacion = new ArrayList<>();
+//                idSemanaMes = 0;
+//
+//            }
+//        } catch (Exception e){
+//            log.error("error getting weekly calculations", e);
+//            throw e;
+//        }
+//    }
+//
+//    private void calculateTotalHoursPerWeekByProjectId(Integer idCiaEmpleado,
+//                                                       List<Integer> idsProyectosImputados,
+//                                                       List<IaImputacionesActividad> imputacionesSemana){
+//
+//        ImputacionesSemanalesDTO imputacionSemanal = new ImputacionesSemanalesDTO();
+//        BigDecimal horasTotales= new BigDecimal(0);
+//        int contador = 0;
+//
+//        try{
+//
+//            for (Integer idProyecto: idsProyectosImputados){
+//
+//                for(IaImputacionesActividad imputacion: imputacionesSemana){
+//
+//                    if (imputacion.getIdProyecto().equals(idProyecto)
+//                            && idCiaEmpleado.equals(imputacion.getIdCiaEmpleado())){
+//
+//                        horasTotales= horasTotales.add(imputacion.getNumeroHoras());
+//
+//                        if(contador<1){
+//
+//                            String nombreUnidadEjecucion="";
+//                            if(imputacion.getIdProyecto() != 0){
+//                                nombreUnidadEjecucion = imputacion.getProyecto().getUnidadEjecucion().getNombre();
+//                            }
+//
+//                            String idProyectoPadre = "-";
+//                            if(imputacion.getProyecto().getIdProyectoPadre() != null){
+//                                idProyectoPadre = (imputacion.getProyecto().getIdProyectoPadre()).toString();
+//                            }
+//
+//                            UUID uuid = UUID.randomUUID();
+//
+//                            imputacionSemanal.setUuid(uuid);
+//                            imputacionSemanal.setIdSemana(idSemana);
+//                            imputacionSemanal.setIdMes(idMes);
+//                            imputacionSemanal.setIdCiaEmpleado(imputacion.getIdCiaEmpleado());
+//                            imputacionSemanal.setUnidadEjecucion(nombreUnidadEjecucion);
+//                            imputacionSemanal.setIdProyectoPadre(idProyectoPadre);
+//                            imputacionSemanal.setIdProyecto(imputacion.getIdProyecto());
+//                            imputacionSemanal.setProyecto(imputacion.getProyecto().getNombre());
+//                            imputacionSemanal.setCliente(imputacion.getProyecto().getCliente().getNombre());
+//                            imputacionSemanal.setActividad(imputacion.getActividad().getNombre());
+//                            contador++;
+//                        }
+//                    }
+//                }
+//
+//                imputacionSemanal.setHorasTotalSemana(horasTotales);
+//                imputacionesSemanales.add(imputacionSemanal);
+//                imputacionSemanal= new ImputacionesSemanalesDTO();
+//                horasTotales = new BigDecimal(0);
+//                contador = 0;
+//            }
+//        } catch (Exception e){
+//            log.error("error calculating total hours per week",e);
+//            throw e;
+//        }
+//
+//    }
+//
+//
+//    private void resetVariables() {
+//        mesesDiferencia = 0;
+//        mesesConsultar = new ArrayList<>();
+//        semanasConsultar = new ArrayList<>();
+//        imputacionesSemanales = new ArrayList<>();
+//        imputacionesMes = new ArrayList<>();
+//        empleadosConImputacion = new ArrayList<>();
+//        idsCiaEmpleadosConImputacion = new ArrayList<>();
+//        idSemana = 0;
+//        idMes = 0;
+//        idSemanaMes = 0;
+//        nombreMes = "";
+//    }
+//
+//    private void calculateMonthsDifference(Date fechaInicio, Date fechaFin){
+//
+//        try {
+//            //Fecha inicio en objeto Calendar
+//            Calendar startCalendar = Calendar.getInstance();
+//            startCalendar.setTime(fechaInicio);
+//
+//            //Fecha finalización en objeto Calendar
+//            Calendar endCalendar = Calendar.getInstance();
+//            endCalendar.setTime(fechaFin);
+//
+//            //Cálculo de meses para las fechas de inicio y finalización
+//            int startMes = (startCalendar.get(Calendar.YEAR) * 12) + startCalendar.get(Calendar.MONTH);
+//            int endMes = (endCalendar.get(Calendar.YEAR) * 12) + endCalendar.get(Calendar.MONTH);
+//
+//            //Diferencia en meses entre las dos fechas
+//            mesesDiferencia = endMes - startMes;
+//            log.info("Número de meses de diferencia: {}",mesesDiferencia);
+//        } catch (Exception e) {
+//            log.error("",e);
+//        }
+//    }
+//
+//    private void calcularMesesConsultar(Date fechaInicio){
+//
+//        LocalDate mes = fechaInicio.toLocalDate();
+//        LocalDate mesSiguiente;
+//
+//        mesesConsultar.add(mes);
+//
+//        for (int i=mesesDiferencia; i>0;i--){
+//
+//            mesSiguiente= mes.plusMonths(1);
+//            mes = mesSiguiente;
+//
+//            mesesConsultar.add(mesSiguiente);
+//        }
+//
+//        log.info("fechas de consulta: {}",mesesConsultar);
+//    }
+//
+//    //TODO: Cambiar cálculo de semanas a 7 días
+//    private void calculateMonthWorkWeeks(Date mesConsulta){
+//
+//        String periodoSemana;
+//        LocalDate fechaInicioMesConsulta = mesConsulta.toLocalDate();
+//        LocalDate fechaFinMesConsulta = fechaInicioMesConsulta.plusMonths(1).minusDays(1);
+//
+//        LocalDate fechaInicioMesLaborable;
+//        LocalDate fechaFinMesLaborable;
+//
+//        if( fechaInicioMesConsulta.getDayOfWeek().toString().equals(SABADO)){
+//            fechaInicioMesLaborable = fechaInicioMesConsulta.plusDays(2);
+//        } else if(fechaInicioMesConsulta.getDayOfWeek().toString().equals(DOMINGO)){
+//            fechaInicioMesLaborable = fechaInicioMesConsulta.plusDays(1);
+//        } else {
+//            fechaInicioMesLaborable = fechaInicioMesConsulta;
+//        }
+//
+//        if(fechaFinMesConsulta.getDayOfWeek().toString().equals(SABADO)){
+//            fechaFinMesLaborable = fechaFinMesConsulta.minusDays(1);
+//        } else if( fechaFinMesConsulta.getDayOfWeek().toString().equals(DOMINGO)){
+//            fechaFinMesLaborable = fechaFinMesConsulta.minusDays(2);
+//        } else {
+//            fechaFinMesLaborable = fechaFinMesConsulta;
+//        }
+//        int ultimoDiaLaborable = fechaFinMesLaborable.getDayOfMonth();
+//
+//        LocalDate fechaInicioSemanaLaborable = fechaInicioMesLaborable;
+//        LocalDate fechaFinSemanaLaborable = fechaInicioSemanaLaborable;
+//
+//        String diaInicio = fechaInicioSemanaLaborable.getDayOfWeek().toString();
+//
+//        switch (diaInicio){
+//            case LUNES:
+//                fechaFinSemanaLaborable= fechaInicioSemanaLaborable.plusDays(4);
+//                break;
+//            case MARTES:
+//                fechaFinSemanaLaborable = fechaInicioSemanaLaborable.plusDays(3);
+//                break;
+//            case MIERCOLES:
+//                fechaFinSemanaLaborable = fechaInicioSemanaLaborable.plusDays(2);
+//                break;
+//            case JUEVES:
+//                fechaFinSemanaLaborable = fechaInicioSemanaLaborable.plusDays(1);
+//                break;
+//            case VIERNES:
+//                break;
+//            default:
+//                log.error("invalid start week day: {}",diaInicio);
+//                //TODO: lanzar excepción
+//                break;
+//
+//        }
+//
+//        periodoSemana = fechaInicioSemanaLaborable.toString()+"/"+fechaFinSemanaLaborable;
+//        semanasConsultar.add(periodoSemana);
+//
+//        LocalDate fechaInicioSiguienteSemana;
+//        LocalDate fechaFinSiguienteSemana;
+//
+//        for(int i= 0; i< ultimoDiaLaborable;i++){
+//
+//            fechaInicioSiguienteSemana = fechaFinSemanaLaborable.plusDays(3);
+//
+//            if(fechaInicioSiguienteSemana.isAfter(fechaFinMesLaborable)){
+//                fechaInicioSiguienteSemana = fechaFinMesLaborable;
+//            }
+//
+//            fechaFinSiguienteSemana = fechaInicioSiguienteSemana.plusDays(4);
+//
+//            if (fechaFinSiguienteSemana.isAfter(fechaFinMesLaborable)){
+//                fechaFinSiguienteSemana = fechaFinMesLaborable;
+//            }
+//
+//            periodoSemana = fechaInicioSiguienteSemana.toString()+"/"+fechaFinSiguienteSemana.toString();
+//            semanasConsultar.add(periodoSemana);
+//
+//            fechaFinSemanaLaborable = fechaFinSiguienteSemana;
+//
+//            if (fechaFinSiguienteSemana.isEqual(fechaFinMesLaborable)){
+//                break;
+//            }
+//        }
+//
+//        log.info(" calculated weeks per month: {}",semanasConsultar);
+//
+//    }
+//
+//    private void getMonthId(LocalDate fechaConsultada){
+//        DateTimeFormatter formato = DateTimeFormatter.ofPattern("yyyyMM");
+//        idMes = Integer.parseInt(fechaConsultada.format(formato));
+//    }
+//
+//    //////////////////////////////////////////// Consultas Dinámicas \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+//
+//
+//    private List<IaImputacionesActividad> getActivityReportsOnDateRange(Date fechaInicio, Date fechaFin,
+//                                                                        List<Integer> idsCiaEmpleados,
+//                                                                        List<Integer> idsProyectos,
+//                                                                        List<Integer> idsTiposActividad){
+//
+//        List<IaImputacionesActividad> imputacionesActividad;
+//
+//        try {
+//
+//            StringBuilder queryBuilder = new StringBuilder();
+//
+//            queryBuilder.append("SELECT * FROM IA_IMPUTACIONES_ACTIVIDAD")
+//                    .append(" WHERE  fechaActividad  BETWEEN '")
+//                    .append(fechaInicio)
+//                    .append("' AND '").append(fechaFin)
+//                    .append("'");
+//
+//
+//            if (!idsCiaEmpleados.isEmpty()){
+//
+//                queryBuilder.append(" AND idCiaEmpleado IN  ").append(idsCiaEmpleados.toString()
+//                        .replace("[", "(").replace("]", ")"));
+//            }
+//
+//            // TODO: Cambiar esta comprobación a '!isEmpty' cuando esté listo el filtro de proyectos
+//            if (idsProyectos != null)  {
+//
+//                queryBuilder.append(" AND idProyecto IN  ").append(idsProyectos.toString()
+//                        .replace("[", "(").replace("]", ")"));
+//            }
+//
+//            if (!idsTiposActividad.isEmpty()) {
+//
+//                queryBuilder.append(" AND idTipoActividad IN  ").append(idsTiposActividad.toString()
+//                        .replace("[", "(").replace("]", ")"));
+//            }
+//
+//            Query query = entityManager.createNativeQuery(queryBuilder.toString(), IaImputacionesActividad.class);
+//            imputacionesActividad = query.getResultList();
+//
+//        } catch (Exception e) {
+//            log.error("CAMBIAR LOG DE ERROR", e);
+//            throw e;
+//        }
+//        return imputacionesActividad;
+//
+//    }
+//
+//    private void getEmployeesOrCompanyIdsFromActivityReportsOnDateRange(Date fechaInicio, Date fechaFin,
+//                                                         List<Integer> idsCiaEmpleados,
+//                                                         List<Integer> idsProyectos,
+//                                                         List<Integer> idsTiposActividad,
+//                                                         Integer tipoQuery){
+//
+//        StringBuilder queryBuilder = new StringBuilder();
+//
+//        String obtenerEmpleados = "NEW EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)";
+//        String obtenerIdsCia = "e.idCiaEmpleado";
+//        String datosQuery;
+//
+//        if(tipoQuery== 1){
+//            datosQuery = obtenerEmpleados;
+//        } else{
+//            datosQuery = obtenerIdsCia;
+//        }
+//
+//        try {
+//
+//            queryBuilder.append("SELECT ").append(datosQuery)
+//                    .append(" FROM EmEmpleados e WHERE e.idCiaEmpleado IN (")
+//                    .append("SELECT DISTINCT ia.idCiaEmpleado FROM IaImputacionesActividad ia")
+//                    .append(" WHERE  ia.fechaActividad  BETWEEN '")
+//                    .append(fechaInicio).append("' AND '").append(fechaFin).append("'");
+//
+//            if (!idsCiaEmpleados.isEmpty()){
+//                queryBuilder.append(" AND ia.idCiaEmpleado IN  ").append(idsCiaEmpleados.toString()
+//                        .replace("[", "(").replace("]", ")"));
+//            }
+//            // TODO: Cambiar esta comprobación a '!isEmpty' cuando esté listo el filtro de proyectos
+//            if (idsProyectos != null){
+//
+//                queryBuilder.append(" AND ia.idProyecto IN  ").append(idsProyectos.toString()
+//                        .replace("[", "(").replace("]", ")"));
+//            }
+//
+//            if (!idsTiposActividad.isEmpty()){
+//
+//                queryBuilder.append(" AND ia.idTipoActividad IN  ").append(idsTiposActividad.toString()
+//                        .replace("[", "(").replace("]", ")"));
+//            }
+//
+//            queryBuilder.append(")");
+//
+//            Query query = entityManager.createQuery(queryBuilder.toString());
+//
+//            if(tipoQuery == 1){
+//                empleadosConImputacion = query.getResultList();
+//            } else {
+//                idsCiaEmpleadosConImputacion = query.getResultList();
+//            }
+//
+//        } catch (Exception e){
+//            log.error("CAMBIAR LOG DE ERROR 2",e);
+//            throw e;
+//        }
+//    }
 
     /**
      * Devuelve las imputaciones de los empleados para que sean consultadas por un manager

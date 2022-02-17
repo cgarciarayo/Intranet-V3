@@ -17,12 +17,12 @@ import java.util.Map;
 
 public interface ImputacionesActividadService {
 
-    List<Object> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFina,
-                                                             List<Integer> idsCiaEmpleados,
-                                                             List<Integer> idsProyectos,
-                                                             List<Integer> idsUnidadesEjecucion,
-                                                             boolean conActividad,
-                                                             List<Integer> idsTiposActividad);
+//    List<Object> getProductivityReportOnDateRange(Date fechaInicio, Date fechaFina,
+//                                                             List<Integer> idsCiaEmpleados,
+//                                                             List<Integer> idsProyectos,
+//                                                             List<Integer> idsUnidadesEjecucion,
+//                                                             boolean conActividad,
+//                                                             List<Integer> idsTiposActividad);
 
     List<List<IaImputacionesDia>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
 

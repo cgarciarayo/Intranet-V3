@@ -343,43 +343,43 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
-    @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Object>> prueba (@RequestParam Date fechaInicio,
-                                                                              @RequestParam Date fechaFin,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsCiaEmpleados,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsProyectos,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsUnidadesEjecucion,
-                                                                              @RequestParam boolean conActividad,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsTiposActividad)
-            throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
-                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
-
-        try{
-            List<Object> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                    (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion,conActividad,
-                    idsTiposActividad);
-            return new ResponseEntity<>(informes, httpStatus);
-
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
+//
+//    @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<List<Object>> prueba (@RequestParam Date fechaInicio,
+//                                                                              @RequestParam Date fechaFin,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsCiaEmpleados,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsProyectos,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsUnidadesEjecucion,
+//                                                                              @RequestParam boolean conActividad,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsTiposActividad)
+//            throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
+//                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
+//
+//        try{
+//            List<Object> informes = imputacionesActividadService.getProductivityReportOnDateRange
+//                    (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion,conActividad,
+//                    idsTiposActividad);
+//            return new ResponseEntity<>(informes, httpStatus);
+//
+//        } catch (Exception e){
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        } finally{
+//            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+//        }
+//    }
 
 
     /**
