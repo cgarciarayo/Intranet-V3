@@ -83,7 +83,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      * @param fechaInicio
      * @param  fechaFin
      * **/
-    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE idCiaValidador = :idCiaValidador " +
+    @Query(value="SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idCiaValidador = :idCiaValidador " +
             "AND ia.periodoImputacion.fechaInicio >= :fechaInicio AND ia.periodoImputacion.fechaFin <= :fechaFin")
     List<IaImputacionesProyectos> getStatusValidationProyects(@Param("idCiaValidador") Integer idCiaValidador,
                                                               @Param("fechaInicio") Date fechaInicio,
@@ -106,5 +106,19 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                                               @Param("fechaInicio") Date fechaInicio,
                                                               @Param("fechaFin") Date fechaFin,
                                                               @Param("idProyecto") Integer idProyecto);
+
+
+    /**
+     * Consulta para obtener la imputación de un periodo para un determinado proyecto y tipo de actividad
+     * @param idPeriodoImputacion el periodo de la imputación
+     * @param idProyecto el id del proyecto
+     * @param idTipoActividad el id del tipo de actividad
+     * @return un objeto con el proyecto imputado
+     */
+    @Query("SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion AND " +
+            "ia.idProyecto = :idProyecto AND ia.idTipoActividad = :idTipoActividad")
+    IaImputacionesProyectos findIdPeriodoProyectoActividad(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                                           @Param("idProyecto") Integer idProyecto,
+                                                           @Param("idTipoActividad") Integer idTipoActividad);
 
 }

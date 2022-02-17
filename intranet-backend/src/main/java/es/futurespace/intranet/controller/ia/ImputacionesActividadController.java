@@ -640,6 +640,43 @@ public class ImputacionesActividadController {
     }
 
 
+    ///////////////////////////////////////Migración///////////////////////////////////////////
+
+    /**
+     * GET  /ia/migracion
+     * Activa el proceso de migracion de los datos de ia
+     * @return
+     */
+    @GetMapping(value = "/ia/migracion",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> migracionV2(){
+        HttpStatus httpStatus= HttpStatus.OK;
+//        String userLogin = SecurityUtils.getCurrentUserLogin();
+//        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        String userLogin = "prueba migracion";
+
+        try{
+            log.info("[{}] {} - V2 IA migration called", userLogin, RequestMethod.GET);
+            Integer result = imputacionesActividadService.migrarDatosV2();
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
     /** Consulta IAs empleado con estado **/
     @GetMapping(value = "/ia/AllIAsEmployeesStateAdmin",produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<ImputacionesProyectoDTO>> AllIAsEmployeesStateAdmin(

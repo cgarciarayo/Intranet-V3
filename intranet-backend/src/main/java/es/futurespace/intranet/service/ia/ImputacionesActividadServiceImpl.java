@@ -3,31 +3,33 @@ package es.futurespace.intranet.service.ia;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.*;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
+import es.futurespace.intranet.entity.iaMigracion.EmImputacionesHoras;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
+import es.futurespace.intranet.entity.iaMigracion.EmPeriodoImputaciones;
+import es.futurespace.intranet.entity.iaMigracion.EmProyectosImputados;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.ImputacionesActividadRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesDiaRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
-import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
+import es.futurespace.intranet.repository.ia.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import es.futurespace.intranet.utils.logging.Utilities;
 import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
+import javax.persistence.TypedQuery;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.sql.Date;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -37,6 +39,8 @@ import java.time.format.TextStyle;
 import java.util.*;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -55,6 +59,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     private static final Integer OBTENER_EMPLEADOS = 1;
     private static final Integer OBTENER_IDS_CIA = 2;
+
+    private static final Integer FUTURE_SPACE_ID_CIA = 0;
 
 
 
@@ -77,13 +83,23 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final ImputacionesProyectosRepository imputacionesProyectosRepository;
     private final ImputacionesDiaRepository imputacionesDiaRepository;
+    private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final EmpleadosRepository empleadosRepository;
     private final ProyectoRepository proyectosRepository;
     private final CalendarioRepository calendarioRepository;
     private final ProyectoServiceImpl proyectoService;
 
     @Autowired
-    public ImputacionesActividadServiceImpl(EntityManager entityManager, ImputacionesActividadRepository imputacionesActividadRepository, PeriodoImputacionesRepository periodoImputacionesRepository, ImputacionesProyectosRepository imputacionesProyectosRepository, ImputacionesDiaRepository imputacionesDiaRepository, EmpleadosRepository empleadosRepository, ProyectoRepository proyectosRepository, TiposActividadRepository tiposActividadRepository, CalendarioRepository calendarioRepository, ProyectoServiceImpl proyectoService) {
+    public ImputacionesActividadServiceImpl(EntityManager entityManager,
+                                            ImputacionesActividadRepository imputacionesActividadRepository,
+                                            PeriodoImputacionesRepository periodoImputacionesRepository,
+                                            ImputacionesProyectosRepository imputacionesProyectosRepository,
+                                            ImputacionesDiaRepository imputacionesDiaRepository,
+                                            IaImputacionesHorasRepository imputacionesHorasRepository,
+                                            EmpleadosRepository empleadosRepository,
+                                            ProyectoRepository proyectosRepository,
+                                            CalendarioRepository calendarioRepository,
+                                            ProyectoServiceImpl proyectoService) {
         this.entityManager = entityManager;
         this.imputacionesActividadRepository = imputacionesActividadRepository;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
@@ -93,6 +109,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.proyectosRepository = proyectosRepository;
         this.calendarioRepository = calendarioRepository;
         this.proyectoService = proyectoService;
+        this.imputacionesHorasRepository = imputacionesHorasRepository;
     }
 
 
@@ -1304,4 +1321,223 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    /////////////////////////////////////////Migración////////////////////////////////////////////////////////
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Integer migrarDatosV2() throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
+            log.info("[{}] - Employee has not admin role, can not start ias migration",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+
+        log.info("[{}] - Started migration of ias from V2",userLoggedIn);
+
+        userLoggedIn = "FUTURE SPACE";
+
+        long numeroPeriodos;
+        try{
+
+            Query query = entityManager.createNativeQuery("SELECT COUNT(*) FROM EM_PERIODO_IMPUTACIONES");
+
+            numeroPeriodos = ((BigInteger)query.getSingleResult()).longValue();
+
+
+        }catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+
+        log.info("[{}] - {} Regiters of ia periods",userLoggedIn,numeroPeriodos);
+
+        TypedQuery<EmPeriodoImputaciones> queryPeriodos = entityManager.createQuery("" +
+                        "SELECT e FROM EmPeriodoImputaciones e ORDER BY e.fechaAlta",
+                EmPeriodoImputaciones.class);
+
+        //Revisar periodo a periodo
+        for (int indexPeriodo=0; indexPeriodo<10; indexPeriodo++){
+
+            log.info("[{}] - Started IA {} of {}",userLoggedIn,indexPeriodo,numeroPeriodos);
+
+            queryPeriodos.setMaxResults(1);
+            queryPeriodos.setFirstResult(indexPeriodo);
+            EmPeriodoImputaciones periodo;
+            EmEmpleados empleadoImputacion;
+            IaPeriodoImputaciones nuevoPeriodoImputacion = new IaPeriodoImputaciones();
+
+            //Obtener un periodo, los datos del empleado y rellenar la tabla de IA_PERIODO_IMPUTACION
+            try{
+                periodo = queryPeriodos.getSingleResult();
+                log.info("[{}] - Started migration for Ia period {} - {} for employee {}",userLoggedIn,
+                        periodo.getId().getFechaInicio(),periodo.getId().getFechaFin(), periodo.getId().getIdEmpleado());
+
+                empleadoImputacion = empleadosRepository.findByIdEmpleado(periodo.getId().getIdEmpleado());
+
+                if(empleadoImputacion == null){
+                    log.error("[{}] - Empleado with id {} is not found",userLoggedIn, periodo.getId().getIdEmpleado());
+                    continue;
+                }
+
+                nuevoPeriodoImputacion.setIdCiaEmpleado(empleadoImputacion.getIdCiaEmpleado());
+                nuevoPeriodoImputacion.setFechaInicio(periodo.getId().getFechaInicio());
+                nuevoPeriodoImputacion.setFechaFin(periodo.getId().getFechaFin());
+                nuevoPeriodoImputacion.setFechaAlta(periodo.getFechaAlta());
+                nuevoPeriodoImputacion.setFechaModi(new Date(System.currentTimeMillis()));
+                nuevoPeriodoImputacion.setIdCiaUsuarioAlta(Integer.parseInt(periodo.getUsuarioAlta()));
+                nuevoPeriodoImputacion.setIdCiaUsuarioModi(FUTURE_SPACE_ID_CIA);
+                nuevoPeriodoImputacion.setIdEstadoImputacion(this.getIdEstadoIa(periodo.getEstado()));
+
+                //Se guardan los datos y se espera a obtener el resultado de los datos guardados
+                nuevoPeriodoImputacion = periodoImputacionesRepository.saveAndFlush(nuevoPeriodoImputacion);
+
+                log.info("[{}] - Migration for Ia period {} - {} for employee {}. New period id is {}",userLoggedIn,
+                        periodo.getId().getFechaInicio(),periodo.getId().getFechaFin(), periodo.getId().getIdEmpleado(),
+                        nuevoPeriodoImputacion.getIdPeriodoImputacion());
+
+                //Migrar los proyectos imputados
+                this.migrarProyectosImputados(periodo,nuevoPeriodoImputacion,userLoggedIn);
+
+                //Migrar las horas imputadas
+                this.migrarHorasImputadas(periodo, nuevoPeriodoImputacion,userLoggedIn);
+
+
+
+            }catch (Exception e){
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            }
+
+        }
+
+
+        return 0;
+    }
+
+    private void migrarProyectosImputados(EmPeriodoImputaciones periodo, IaPeriodoImputaciones nuevoPeriodoImputacion,
+                                          String userLoggedIn){
+
+        TypedQuery<EmProyectosImputados> queryProyectos = entityManager.createQuery(
+                "SELECT e FROM EmProyectosImputados AS e WHERE e.id.idEmpleado = '" + periodo.getId().getIdEmpleado().toString()
+                        + "' AND e.id.fechaInicio ='" + periodo.getId().getFechaInicio().toString() + "' AND e.id.fechaFin =' " +
+                        periodo.getId().getFechaFin().toString() + "'",EmProyectosImputados.class);
+
+        List<EmProyectosImputados> proyectosImputados;
+
+        proyectosImputados = queryProyectos.getResultList();
+        log.info("[{}] - {} imputed projects",userLoggedIn, proyectosImputados.size());
+
+
+
+        for (EmProyectosImputados proyectoImputado: proyectosImputados) {
+            log.info("[{}] - Migrating imputed project {}",userLoggedIn,proyectoImputado.getId().getIdProyecto());
+
+            List<Integer> tiposActividad;
+
+            TypedQuery<Integer> queryImputacionesHoras = entityManager.createQuery(
+                    "SELECT DISTINCT e.id.idTipoActividad FROM EmImputacionesHoras AS e WHERE e.id.idEmpleado = '" +
+                            proyectoImputado.getId().getIdEmpleado().toString() + "' AND e.id.fechaInicio ='" +
+                            proyectoImputado.getId().getFechaInicio().toString() + "' AND e.id.fechaFin =' " +
+                            proyectoImputado.getId().getFechaFin().toString() + "' AND e.id.idProyecto = '" +
+                            proyectoImputado.getId().getIdProyecto()+ " '",Integer.class);
+
+            tiposActividad = queryImputacionesHoras.getResultList();
+
+            for (Integer tipoActividad: tiposActividad){
+                IaImputacionesProyectos imputacionProyecto = new IaImputacionesProyectos();
+
+                imputacionProyecto.setIdProyecto(proyectoImputado.getId().getIdProyecto());
+                imputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputacion.getIdPeriodoImputacion());
+                imputacionProyecto.setIdCiaValidador(proyectoImputado.getIdEmpleadoValidador());
+                imputacionProyecto.setObservaciones(proyectoImputado.getObservaciones());
+                imputacionProyecto.setIdEstadoImputacion(this.getIdEstadoIa(proyectoImputado.getEstado()));
+                imputacionProyecto.setFechaAlta(proyectoImputado.getFechaAlta());
+                imputacionProyecto.setIdCiaUsuarioAlta(Integer.parseInt(proyectoImputado.getUsuarioAlta()));
+                imputacionProyecto.setIdCiaUsuarioModi(FUTURE_SPACE_ID_CIA);
+                imputacionProyecto.setIdTipoActividad(tipoActividad);
+                imputacionesProyectosRepository.save(imputacionProyecto);
+
+                log.info("[{}] - Saved imputed project {} with activity type {}",userLoggedIn,
+                        proyectoImputado.getId().getIdProyecto(),tipoActividad);
+            }
+            imputacionesProyectosRepository.flush();
+        }
+    }
+
+    private void migrarHorasImputadas(EmPeriodoImputaciones periodo, IaPeriodoImputaciones nuevoPeriodoImputacion,
+                                      String userLoggedIn){
+        TypedQuery<EmImputacionesHoras> queryHoras = entityManager.createQuery(
+                "SELECT e FROM EmImputacionesHoras AS e WHERE e.id.idEmpleado = '" + periodo.getId().getIdEmpleado().toString()
+                        + "' AND e.id.fechaInicio ='" + periodo.getId().getFechaInicio().toString() + "' AND e.id.fechaFin =' " +
+                        periodo.getId().getFechaFin().toString() + "'",EmImputacionesHoras.class);
+
+        List<EmImputacionesHoras> horasImputadas;
+
+        horasImputadas = queryHoras.getResultList();
+        log.info("[{}] - {} imputed hours",userLoggedIn, horasImputadas.size());
+
+        for (EmImputacionesHoras imputacionHora: horasImputadas) {
+            IaImputacionesHoras nuevaImputacionHora = new IaImputacionesHoras();
+
+            nuevaImputacionHora.setHorasImputadas(imputacionHora.getNumeroHoras());
+            nuevaImputacionHora.setFechaImputacion(imputacionHora.getId().getFechaActividad());
+            nuevaImputacionHora.setIdCiaUsuarioAlta(Integer.parseInt(imputacionHora.getUsuarioAlta()));
+            nuevaImputacionHora.setFechaAlta(imputacionHora.getFechaAlta());
+            nuevaImputacionHora.setIdCiaUsuarioModi(FUTURE_SPACE_ID_CIA);
+
+            try {
+
+                IaImputacionesProyectos proyectoImputado = imputacionesProyectosRepository.findIdPeriodoProyectoActividad(
+                        nuevoPeriodoImputacion.getIdPeriodoImputacion(),
+                        imputacionHora.getId().getIdProyecto(),
+                        imputacionHora.getId().getIdTipoActividad());
+
+                if (proyectoImputado == null){
+                    log.error("[{}] - Imputed hours can not be migrated, imputed project not found." +
+                                    " Date {}, project {}, activity {} ", userLoggedIn,
+                            imputacionHora.getId().getFechaActividad(), imputacionHora.getId().getIdProyecto(),
+                            imputacionHora.getId().getIdTipoActividad());
+                    continue;
+                }
+
+                nuevaImputacionHora.setIdImputacionProyecto(proyectoImputado.getIdImputacionProyecto());
+
+            }catch (Exception e){
+                log.error("[{}] - Imputed hours can not be migrated. Date {}, project {}, activity {} ", userLoggedIn,
+                        imputacionHora.getId().getFechaActividad(), imputacionHora.getId().getIdProyecto(),
+                        imputacionHora.getId().getIdTipoActividad());
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                continue;
+            }
+
+            imputacionesHorasRepository.save(nuevaImputacionHora);
+            log.info("[{}] - Migrated imputed hours." +
+                            " Date {}, project {}, activity {} ", userLoggedIn,
+                    imputacionHora.getId().getFechaActividad(), imputacionHora.getId().getIdProyecto(),
+                    imputacionHora.getId().getIdTipoActividad());
+        }
+        imputacionesHorasRepository.flush();
+    }
+
+    private Integer getIdEstadoIa(String estado){
+        switch (estado) {
+            case "C":
+                return 2;
+            case "V":
+                return 3;
+            case "P":
+                return 1;
+            case "R":
+                return 4;
+            case "M":
+                return 5;
+            default:
+                return 6;
+        }
+    }
 }

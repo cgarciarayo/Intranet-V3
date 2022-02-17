@@ -57,6 +57,7 @@ public interface ImputacionesActividadService {
 
     List<ValidadorDTO> getValidations(Date fechaInicio, Date fechaFin, List<Integer> idManager, List<Integer> idRT );
 
+    Integer migrarDatosV2() throws IntranetException;
 
 List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> empleados);
 }
