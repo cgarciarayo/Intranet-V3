@@ -682,6 +682,7 @@ import {ProyectoService} from '@/services/proyectos/proyecto.service'
 import proyectoSelector from "@/components/ProyectoSelector"
 import clienteSelector from "@/components/ClientsSelector"
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
+import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 
 export default {
   name: 'consultaRentabilidad',
@@ -856,6 +857,17 @@ export default {
           })
     },
 
+    fetchRentabilidadProyectos() {
+      consultasRentabilidadService.getRentabilidadProyectos(Date.parse(this.fechaInicio + '-01'), Date.parse(this.fechaFin + '-01'))
+          .then((response) => {
+            this.element = response.data
+          })
+          .catch((error) => {
+            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+    },
+
     exportFichajes() {
       if (this.$refs.form.validate()) {
         this.loadingExcel = true
@@ -888,6 +900,9 @@ export default {
     this.getEU()
     this.getResponsableComercial()
     this.getResponsableTecnico()
+  },
+  created() {
+    this.fetchRentabilidadProyectos()
   }
 }
 </script>
