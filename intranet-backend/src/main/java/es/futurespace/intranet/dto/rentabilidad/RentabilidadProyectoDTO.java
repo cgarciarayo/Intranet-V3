@@ -1,5 +1,6 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.Objects;
 
@@ -13,6 +14,7 @@ public class RentabilidadProyectoDTO {
     private Integer codigoPadre;
     private String cliente;
     private Float valorOferta;
+    private Float rentabilidadMinimaObjetivo;
     private Float rentabilidadInicial;
     private Float rentabilidadActualFinal;
     private String estado;
@@ -23,7 +25,8 @@ public class RentabilidadProyectoDTO {
     /** Coonstructor con parámetros**/
     public RentabilidadProyectoDTO(Integer codigo, String nombre, String unidadEjecucion, Date fechaInicio,
                                    Date fechaFin, Integer codigoPadre, String cliente, Float valorOferta,
-                                   Float rentabilidadInicial, Float rentabilidadActualFinal, String estado) {
+                                   Float rentabilidadMinimaObjetivo, Float rentabilidadInicial,
+                                   Float rentabilidadActualFinal, String estado) {
         this.codigo = codigo;
         this.nombre = nombre;
         this.unidadEjecucion = unidadEjecucion;
@@ -32,6 +35,7 @@ public class RentabilidadProyectoDTO {
         this.codigoPadre = codigoPadre;
         this.cliente = cliente;
         this.valorOferta = valorOferta;
+        this.rentabilidadMinimaObjetivo = rentabilidadMinimaObjetivo;
         this.rentabilidadInicial = rentabilidadInicial;
         this.rentabilidadActualFinal = rentabilidadActualFinal;
         this.estado = estado;
@@ -101,6 +105,14 @@ public class RentabilidadProyectoDTO {
         this.valorOferta = valorOferta;
     }
 
+    public Float getRentabilidadMinimaObjetivo() {
+        return rentabilidadMinimaObjetivo;
+    }
+
+    public void setRentabilidadMinimaObjetivo(Float rentabilidadMinimaObjetivo) {
+        this.rentabilidadMinimaObjetivo = rentabilidadMinimaObjetivo;
+    }
+
     public Float getRentabilidadInicial() {
         return rentabilidadInicial;
     }
@@ -130,12 +142,12 @@ public class RentabilidadProyectoDTO {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RentabilidadProyectoDTO that = (RentabilidadProyectoDTO) o;
-        return Objects.equals(codigo, that.codigo) && Objects.equals(nombre, that.nombre) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(codigoPadre, that.codigoPadre) && Objects.equals(cliente, that.cliente) && Objects.equals(valorOferta, that.valorOferta) && Objects.equals(rentabilidadInicial, that.rentabilidadInicial) && Objects.equals(rentabilidadActualFinal, that.rentabilidadActualFinal) && Objects.equals(estado, that.estado);
+        return Objects.equals(codigo, that.codigo) && Objects.equals(nombre, that.nombre) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(codigoPadre, that.codigoPadre) && Objects.equals(cliente, that.cliente) && Objects.equals(valorOferta, that.valorOferta) && Objects.equals(rentabilidadMinimaObjetivo, that.rentabilidadMinimaObjetivo) && Objects.equals(rentabilidadInicial, that.rentabilidadInicial) && Objects.equals(rentabilidadActualFinal, that.rentabilidadActualFinal) && Objects.equals(estado, that.estado);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(codigo, nombre, unidadEjecucion, fechaInicio, fechaFin, codigoPadre, cliente, valorOferta, rentabilidadInicial, rentabilidadActualFinal, estado);
+        return Objects.hash(codigo, nombre, unidadEjecucion, fechaInicio, fechaFin, codigoPadre, cliente, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, estado);
     }
     /**toString **/
     @Override
@@ -149,6 +161,7 @@ public class RentabilidadProyectoDTO {
                 ", codigoPadre=" + codigoPadre +
                 ", cliente='" + cliente + '\'' +
                 ", valorOferta=" + valorOferta +
+                ", rentabilidadMinimaObjetivo=" + rentabilidadMinimaObjetivo +
                 ", rentabilidadInicial=" + rentabilidadInicial +
                 ", rentabilidadActualFinal=" + rentabilidadActualFinal +
                 ", estado='" + estado + '\'' +

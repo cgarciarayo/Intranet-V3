@@ -1,28 +1,22 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.Mail;
-import es.futurespace.intranet.utils.definitions.MailConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
+import javax.persistence.EntityManager;
+import javax.persistence.Query;
+import javax.persistence.TemporalType;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,37 +45,30 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     @Autowired
     private Environment env;
 
+    @Autowired
+    EntityManager em;
+
     //////////////////////////////////MÉTODOS PARA LA CONSULTA DE RENTABILIDAD ////////////////////////
 
+    /**Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository **/
     @Override
-    public List<RentabilidadProyectoDTO> getRentProjects(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                         List<Integer> idsUnits,List<Integer> idsRT,
-                                                         List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+    public List<RentabilidadProyectoDTO> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin,
+                                                                    List<Integer> idsProjects,
+                                                                    List<Integer> idsUnits,List<Integer> idsRT,
+                                                                    List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
 
-        if(idsProjects.isEmpty() && idsUnits.isEmpty() && idsRT.isEmpty() && idsRC.isEmpty() && idsCliente.isEmpty()){
+        try{
+            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio,fechaFin, idsProjects,
+                    idsUnits, idsRT, idsRC, idsCliente);
+            List<RentabilidadProyectoDTO> results = this.builderRentList(lista);
+            return results;
 
-            try{
-                List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentabilidadByRangeDate(fechaInicio,fechaFin);
-                List<RentabilidadProyectoDTO> listaRentabilidad = this.builderRentList(lista);
-                return listaRentabilidad;
-            }catch (Exception e){
-                throw e;
-            }
-        }else if(idsUnits.isEmpty() && idsRT.isEmpty() && idsRC.isEmpty() && idsCliente.isEmpty()){
-
-            try{
-                List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDateAndIdProject(fechaInicio,fechaFin,idsProjects);
-                List<RentabilidadProyectoDTO> listaRentabilidad = this.builderRentList(lista);
-                return listaRentabilidad;
-            }catch (Exception e){
-                throw e;
-            }
-        }else{
-            return null;
+        }catch (Exception e){
+            throw e;
         }
-
     }
-    /**Método para calcular el estado de rentabilñidad del proyecto **/
+
+    /**Método para calcular el estado de rentabilidad del proyecto **/
     public String stateRent(Float ri, Float raf){
         String estado = "";
         if(raf <= (ri -(ri*0.2))){
@@ -127,23 +114,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
             project.setCliente(element.getProyecto().getCliente().getNombre());
 
-            Float valorOferta = element.getValorOferta() != null ? element.getValorOferta().floatValue() : 0;
-            project.setValorOferta(valorOferta);
+            project.setValorOferta(element.getValorOferta() != null ? element.getValorOferta().floatValue() : 0);
+            project.setRentabilidadMinimaObjetivo(element.getRentabilidadMinimaObjetivo() != null ? element.getRentabilidadMinimaObjetivo().floatValue() : 0);
+            project.setRentabilidadInicial(element.getRentabilidadInicial() != null ? element.getRentabilidadInicial().floatValue() : 0);
+            project.setRentabilidadActualFinal(element.getRentabilidadActualFinal() != null ? element.getRentabilidadActualFinal().floatValue() : 0);
 
-            Float rentabilidadInicial = element.getRentabilidadInicial() != null ? element.getRentabilidadInicial().floatValue() : 0;
-            project.setRentabilidadInicial(rentabilidadInicial);
-
-            Float rentabilidadActualFinal = element.getRentabilidadActualFinal() != null ? element.getRentabilidadActualFinal().floatValue() : 0;
-            project.setRentabilidadActualFinal(rentabilidadActualFinal);
-
-            String estado = this.stateRent(project.getRentabilidadInicial(), project.getRentabilidadActualFinal());
-            project.setEstado(estado);
+            project.setEstado(this.stateRent(project.getRentabilidadInicial(), project.getRentabilidadActualFinal()));
             listaRentabilidad.add(project);
         }
 
         return listaRentabilidad;
     }
-
 
 //    /**
 //     * Metodo para obtener los datos de la estados de rentabilidad de todos los proyectos

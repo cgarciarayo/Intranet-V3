@@ -12,10 +12,10 @@ import java.util.List;
 public interface EstadosRentabilidadService {
 
 
+    List<RentabilidadProyectoDTO> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+                                                      List<Integer> idsUnits,List<Integer> idsRT,
+                                                      List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
-    List<RentabilidadProyectoDTO> getRentProjects(Date fechaInicio,Date fechaFin, List<Integer> idsProjects,
-                                                  List<Integer> idsUnits,List<Integer> idsRT,
-                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo

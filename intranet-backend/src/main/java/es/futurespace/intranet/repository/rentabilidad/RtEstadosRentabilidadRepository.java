@@ -66,49 +66,22 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     BigDecimal getRentabilidadInicialByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
                                        /////////////// CONSULTAS DE RENTABILIDAD ///////////////////
-    /**Consulta entre rango de fechas
-     * @param fechaInicio la fecha igual o mayor del proyecto de inicio
-     * @param  fechaFin la fecha menor o igual del proyecto de finalización
-     * @return devuelve un lista de los datos de rentabilidad con los proyectos dentro del rango de fechas
-     * **/
-    @Query(value = "SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin")
-    List<RtEstadosRentabilidad> getRentabilidadByRangeDate(@Param("fechaInicio") Date fechaInicio,
-                                                           @Param("fechaFin") Date fechaFin);
 
-    /**Consulta entre rango de fechas y unidad de ejecución **/
+    /**Consulta dinamica, dependiendo si estan presentes los parámetros los utlizará o no en la consulta al repositorio **/
     @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
-            "AND rt.proyecto.idUnidadEjecucion IN (:idsUnidad)")
-    List<RtEstadosRentabilidad> getRentByDateAndUnit(@Param("fechaInicio") Date fechaInicio,
-                                                     @Param("fechaFin") Date fechaFin,
-                                                     @Param("idsUnidad") List<Integer> idsUnidad);
+            "AND ( :#{#idProyectos.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idProyectos)) " +
+            "AND ( :#{#idUnidades.isEmpty()} = true OR rt.proyecto.idUnidadEjecucion IN (:idUnidades)) " +
+            "AND ( :#{#idRTs.isEmpty()} = true OR rt.proyecto.idCiaRT IN (:idRTs)) " +
+            "AND ( :#{#idRCs.isEmpty()} = true OR rt.proyecto.idCiaRC IN (:idRCs)) " +
+            "AND ( :#{#idClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idClientes)) ")
+    List<RtEstadosRentabilidad> getRentByDinamicQuery(@Param("fechaInicio") Date fechaInicio,
+                                                                @Param("fechaFin") Date fechaFin,
+                                                                @Param("idProyectos") List<Integer> idProyecto,
+                                                                @Param("idUnidades") List<Integer> idsUnits,
+                                                                @Param("idRTs") List<Integer> idsRT,
+                                                                @Param("idRCs") List<Integer> idsRC,
+                                                                @Param("idClientes") List<Integer> idsCliente);
 
-    /**Consulta entre rango de fechas e id de proyecto**/
-    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
-            "AND rt.proyecto.idProyecto IN (:idProyecto)")
-    List<RtEstadosRentabilidad> getRentByDateAndIdProject(@Param("fechaInicio") Date fechaInicio,
-                                                     @Param("fechaFin") Date fechaFin,
-                                                     @Param("idProyecto") List<Integer> idProyecto);
-
-    /**Consulta entre rango de fechas y responsable técnico**/
-    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
-            "AND rt.proyecto.responsableTecnico.idCiaEmpleado IN (:idsEmpleados)")
-    List<RtEstadosRentabilidad> getRentByDateAndRT(@Param("fechaInicio") Date fechaInicio,
-                                                   @Param("fechaFin") Date fechaFin,
-                                                   @Param("idsEmpleados") List<Integer> idsEmpleados);
-
-    /**Consulta entre rango de fechas y responsable comercial**/
-    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
-            "AND rt.proyecto.responsableComercial.idCiaEmpleado IN (:idsEmpleados)")
-    List<RtEstadosRentabilidad> getRentByDateAndRC(@Param("fechaInicio") Date fechaInicio,
-                                                   @Param("fechaFin") Date fechaFin,
-                                                   @Param("idsEmpleados") List<Integer> idsEmpleados);
-
-    /**Consulta entre rango de fechas y cliente**/
-    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
-            "AND rt.proyecto.cliente.idCliente IN (:idsClientes)")
-    List<RtEstadosRentabilidad> getRentByDateAndCliente(@Param("fechaInicio") Date fechaInicio,
-                                                   @Param("fechaFin") Date fechaFin,
-                                                   @Param("idsClientes") List<Integer> idsClientes);
 
 /*
     //Comentario

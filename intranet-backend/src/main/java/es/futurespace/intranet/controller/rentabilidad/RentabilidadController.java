@@ -36,15 +36,15 @@ public class RentabilidadController {
     private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
 
 
-
-    @GetMapping(value = "/rentabilidad/proyectos", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<RentabilidadProyectoDTO>> getRentByDates(@RequestParam Date fechaInicio,
-                                                                 @RequestParam Date fechaFin,
-                                                                 @RequestParam(required = false) List<Integer> idsProjects,
-                                                                 @RequestParam(required = false) List<Integer> idsUnits,
-                                                                 @RequestParam(required = false) List<Integer> idsRT,
-                                                                 @RequestParam(required = false) List<Integer> idsRC,
-                                                                 @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException{
+    /** Consulta Rentabilidad Administracion**/
+    @GetMapping(value = "/rentabilidad/proyectos/admin", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<RentabilidadProyectoDTO>> getByDinamicQuery(@RequestParam Date fechaInicio,
+                                                   @RequestParam Date fechaFin,
+                                                   @RequestParam(required = false) List<Integer> idsProjects,
+                                                   @RequestParam(required = false) List<Integer> idsUnits,
+                                                   @RequestParam(required = false) List<Integer> idsRT,
+                                                   @RequestParam(required = false) List<Integer> idsRC,
+                                                   @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -54,14 +54,15 @@ public class RentabilidadController {
         }
 
         try{
-            List<RentabilidadProyectoDTO> list = estadosRentabilidadService.getRentProjects(fechaInicio,fechaFin, idsProjects,
-                                                                                            idsUnits, idsRT, idsRC, idsCliente);
+            List<RentabilidadProyectoDTO> list = estadosRentabilidadService.getRentProjectQueryBuilder(fechaInicio,fechaFin, idsProjects,
+                    idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list,httpStatus);
 
         }catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
+
     }
 //////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
 //    @GetMapping(value = "/rentabilidad/getValorOferta",
