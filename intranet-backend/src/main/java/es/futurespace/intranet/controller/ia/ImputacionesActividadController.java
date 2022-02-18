@@ -169,15 +169,55 @@ public class ImputacionesActividadController {
         }
     }
 
+
     /**
      * POST  /ia/save-iaLargoPlazo
-     * Guarda las IA Semanales de Largo Plazo según plantilla semanal
+     * Guarda las imputaciones de Largo Plazo en un periodo de tiempo sin incluir los fines de semana
+     * @param fechaInicio fecha de inicio del periodo de largo plazo en el que se va a imputar
+     * @param fechaFin fecha de fin del periodo de largo plazo en el que se va a imputar
+     * @param idCiaEmpleado id del empleado para el que se va a imputar
      * @return
-     *  - ResponseEntity con status 201 (Created) Si se pudieron guardar las IA,
+     *  - ResponseEntity con status 201 (Created) si se pudieron guardar las IA,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
     @PostMapping(value = "/ia/save-iaLargoPlazo",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Boolean> saveIALargoPlazo(@RequestParam Date fechaInicio,
+                                                    @RequestParam Date fechaFin,
+                                                    @RequestParam Integer idCiaEmpleado,
+                                                    @RequestBody List<List<BigDecimal>> data) throws IntranetException {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin;
+        userLogin = SecurityUtils.getCurrentUserLogin();
+
+        log.info("[{}] {} - Save IA Largo Plazo", userLogin, RequestMethod.POST);
+
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+            boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(idCiaEmpleado, fechaInicio, fechaFin, data.get(0),
+                    data.get(1), data.get(2), data.get(3), data.get(4), data.get(5), data.get(6), data.get(7)/*, data.get(8)*/);
+            return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * POST  /ia/save-iaLargoPlazo
+     * Guarda las IA Semanales de Largo Plazo según plantilla semanal
+     * @return
+     *  - ResponseEntity con status 201 (Created) si se pudieron guardar las IA,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
+     */
+/*    @PostMapping(value = "/ia/save-iaLargoPlazo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> saveIALargoPlazo(@RequestParam Date fechaInicio,
                                           @RequestParam Date fechaFin,
@@ -207,7 +247,7 @@ public class ImputacionesActividadController {
         } finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
-    }
+    }*/
 
     /**
      * POST /api/ia/estadosImputacionesEmpleados
