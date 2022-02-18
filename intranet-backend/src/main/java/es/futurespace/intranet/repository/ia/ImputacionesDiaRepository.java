@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 
+@Deprecated
 @Repository
 @Transactional
 public interface ImputacionesDiaRepository extends JpaRepository<IaImputacionesDia, Integer> {

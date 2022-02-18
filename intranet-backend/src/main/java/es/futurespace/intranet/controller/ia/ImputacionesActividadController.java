@@ -169,15 +169,55 @@ public class ImputacionesActividadController {
         }
     }
 
+
     /**
      * POST  /ia/save-iaLargoPlazo
-     * Guarda las IA Semanales de Largo Plazo según plantilla semanal
+     * Guarda las imputaciones de Largo Plazo en un periodo de tiempo sin incluir los fines de semana
+     * @param fechaInicio fecha de inicio del periodo de largo plazo en el que se va a imputar
+     * @param fechaFin fecha de fin del periodo de largo plazo en el que se va a imputar
+     * @param idCiaEmpleado id del empleado para el que se va a imputar
      * @return
-     *  - ResponseEntity con status 201 (Created) Si se pudieron guardar las IA,
+     *  - ResponseEntity con status 201 (Created) si se pudieron guardar las IA,
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
     @PostMapping(value = "/ia/save-iaLargoPlazo",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Boolean> saveIALargoPlazo(@RequestParam Date fechaInicio,
+                                                    @RequestParam Date fechaFin,
+                                                    @RequestParam Integer idCiaEmpleado,
+                                                    @RequestBody List<List<BigDecimal>> data) throws IntranetException {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin;
+        userLogin = SecurityUtils.getCurrentUserLogin();
+
+        log.info("[{}] {} - Save IA Largo Plazo", userLogin, RequestMethod.POST);
+
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+            boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(idCiaEmpleado, fechaInicio, fechaFin, data.get(0),
+                    data.get(1), data.get(2), data.get(3), data.get(4), data.get(5), data.get(6), data.get(7)/*, data.get(8)*/);
+            return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * POST  /ia/save-iaLargoPlazo
+     * Guarda las IA Semanales de Largo Plazo según plantilla semanal
+     * @return
+     *  - ResponseEntity con status 201 (Created) si se pudieron guardar las IA,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
+     */
+/*    @PostMapping(value = "/ia/save-iaLargoPlazo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> saveIALargoPlazo(@RequestParam Date fechaInicio,
                                           @RequestParam Date fechaFin,
@@ -207,7 +247,7 @@ public class ImputacionesActividadController {
         } finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
-    }
+    }*/
 
     /**
      * POST /api/ia/estadosImputacionesEmpleados
@@ -343,43 +383,43 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
-    @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Object>> prueba (@RequestParam Date fechaInicio,
-                                                                              @RequestParam Date fechaFin,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsCiaEmpleados,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsProyectos,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsUnidadesEjecucion,
-                                                                              @RequestParam boolean conActividad,
-                                                                              @RequestParam (required=false)
-                                                                                          List<Integer> idsTiposActividad)
-            throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
-                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
-
-        try{
-            List<Object> informes = imputacionesActividadService.getProductivityReportOnDateRange
-                    (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion,conActividad,
-                    idsTiposActividad);
-            return new ResponseEntity<>(informes, httpStatus);
-
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
+//
+//    @GetMapping(value = "/ia/informes-productividad",produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<List<Object>> prueba (@RequestParam Date fechaInicio,
+//                                                                              @RequestParam Date fechaFin,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsCiaEmpleados,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsProyectos,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsUnidadesEjecucion,
+//                                                                              @RequestParam boolean conActividad,
+//                                                                              @RequestParam (required=false)
+//                                                                                          List<Integer> idsTiposActividad)
+//            throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
+//                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
+//
+//        try{
+//            List<Object> informes = imputacionesActividadService.getProductivityReportOnDateRange
+//                    (fechaInicio, fechaFin, idsCiaEmpleados, idsProyectos, idsUnidadesEjecucion,conActividad,
+//                    idsTiposActividad);
+//            return new ResponseEntity<>(informes, httpStatus);
+//
+//        } catch (Exception e){
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        } finally{
+//            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+//        }
+//    }
 
 
     /**
@@ -639,6 +679,43 @@ public class ImputacionesActividadController {
         }
     }
 
+
+    ///////////////////////////////////////Migración///////////////////////////////////////////
+
+    /**
+     * GET  /ia/migracion
+     * Activa el proceso de migracion de los datos de ia
+     * @return
+     */
+    @GetMapping(value = "/ia/migracion",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> migracionV2(){
+        HttpStatus httpStatus= HttpStatus.OK;
+//        String userLogin = SecurityUtils.getCurrentUserLogin();
+//        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        String userLogin = "prueba migracion";
+
+        try{
+            log.info("[{}] {} - V2 IA migration called", userLogin, RequestMethod.GET);
+            Integer result = imputacionesActividadService.migrarDatosV2();
+            return new ResponseEntity<>(HttpStatus.OK);
+        }
+
+        catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
+        }
+        catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+        finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
 
     /** Consulta IAs empleado con estado **/
     @GetMapping(value = "/ia/AllIAsEmployeesStateAdmin",produces = MediaType.APPLICATION_JSON_VALUE)
