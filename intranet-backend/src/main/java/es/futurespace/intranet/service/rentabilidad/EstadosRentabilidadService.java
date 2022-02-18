@@ -1,12 +1,21 @@
 package es.futurespace.intranet.service.rentabilidad;
 
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
 
+import java.sql.Date;
 import java.util.List;
 
 public interface EstadosRentabilidadService {
+
+
+
+    List<RentabilidadProyectoDTO> getRentProjects(Date fechaInicio,Date fechaFin, List<Integer> idsProjects,
+                                                  List<Integer> idsUnits,List<Integer> idsRT,
+                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
     /**
      * Metodo para obtener el valor oferta disponible  en proyectos padre- hijo cuando se asigna un nuevo padre. Tambien devuelve si es padre o hijo
