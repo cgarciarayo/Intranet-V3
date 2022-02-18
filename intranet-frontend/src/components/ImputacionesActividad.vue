@@ -299,11 +299,11 @@ export default{
         }
         this.idEstadoList.push(row.idEstado)
         this.idImputacionProyectList.push(row.idImputacionProyecto)
-        this.LList.push(row.L)
-        this.MList.push(row.M)
-        this.XList.push(row.X)
-        this.JList.push(row.J)
-        this.VList.push(row.V)
+        this.LList.push(parseFloat(row.L.toString().replace(",",".")))
+        this.MList.push(parseFloat(row.M.toString().replace(",",".")))
+        this.XList.push(parseFloat(row.X.toString().replace(",",".")))
+        this.JList.push(parseFloat(row.J.toString().replace(",",".")))
+        this.VList.push(parseFloat(row.V.toString().replace(",",".")))
       })
       this.request = []
       this.request.push(this.idProyectoList)
