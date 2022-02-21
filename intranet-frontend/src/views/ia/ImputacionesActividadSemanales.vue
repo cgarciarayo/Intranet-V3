@@ -651,13 +651,14 @@ export default {
           }
           proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
           proyecto = this.addDefaultDayTime(proyecto, true, true)
-          proyecto.L = ia[6].horasImputadas
-          proyecto.M = ia[5].horasImputadas
-          proyecto.X = ia[4].horasImputadas
-          proyecto.J = ia[3].horasImputadas
-          proyecto.V = ia[2].horasImputadas
-          proyecto.S = ia[1].horasImputadas
-          proyecto.D = ia[0].horasImputadas
+          proyecto.L = ia[6].horasImputadas.toString().replace(".",",")
+          proyecto.M = ia[5].horasImputadas.toString().replace(".",",")
+          proyecto.X = ia[4].horasImputadas.toString().replace(".",",")
+          proyecto.J = ia[3].horasImputadas.toString().replace(".",",")
+          proyecto.V = ia[2].horasImputadas.toString().replace(".",",")
+          proyecto.S = ia[1].horasImputadas.toString().replace(".",",")
+          proyecto.D = ia[0].horasImputadas.toString().replace(".",",")
+          proyecto.sumaFila = this.sumaFila(proyecto)
           proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
           this.rows.push({...proyecto})
         })
@@ -1054,7 +1055,7 @@ export default {
           calendarioService.getCalendarByOfficeAndYear(user.data.idOficina, fecha.getFullYear()).then((resultCalendario) => {
             this.calendario = resultCalendario
             this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true)
-            imputacionesActividadService.getIAPorSemana(this.fechas[0],this.fechas[4],user.data.idCiaEmpleado).then((resultIA) => {
+            imputacionesActividadService.getIAPorSemana(this.fechas[0],this.fechas[6],user.data.idCiaEmpleado).then((resultIA) => {
               if (resultIA.data.len === 0) {
                 this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
               }
