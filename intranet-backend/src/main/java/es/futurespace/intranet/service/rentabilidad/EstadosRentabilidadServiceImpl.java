@@ -102,11 +102,11 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             RentabilidadProyectoDTO project = new RentabilidadProyectoDTO();
             project.setCodigo(element.getIdProyecto());
             project.setNombre(element.getProyecto().getNombre());
-
             project.setUnidadEjecucion( element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
 
             project.setFechaInicio(element.getProyecto().getFechaInicio());
             project.setFechaFin(element.getProyecto().getFechaFin());
+            project.setFechaGarantia(element.getProyecto().getFechaGarantia());
             project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
             project.setCliente(element.getProyecto().getCliente().getNombre());
 

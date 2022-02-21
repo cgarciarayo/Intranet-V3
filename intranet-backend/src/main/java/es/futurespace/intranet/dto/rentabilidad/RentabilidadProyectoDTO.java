@@ -11,6 +11,7 @@ public class RentabilidadProyectoDTO {
     private String unidadEjecucion;
     private Date fechaInicio;
     private Date fechaFin;
+    private Date fechaGarantia;
     private Integer codigoPadre;
     private String cliente;
     private Float valorOferta;
@@ -24,7 +25,7 @@ public class RentabilidadProyectoDTO {
     }
     /** Coonstructor con parámetros**/
     public RentabilidadProyectoDTO(Integer codigo, String nombre, String unidadEjecucion, Date fechaInicio,
-                                   Date fechaFin, Integer codigoPadre, String cliente, Float valorOferta,
+                                   Date fechaFin, Date fechaGarantia, Integer codigoPadre, String cliente, Float valorOferta,
                                    Float rentabilidadMinimaObjetivo, Float rentabilidadInicial,
                                    Float rentabilidadActualFinal, String estado) {
         this.codigo = codigo;
@@ -32,6 +33,7 @@ public class RentabilidadProyectoDTO {
         this.unidadEjecucion = unidadEjecucion;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
+        this.fechaGarantia = fechaGarantia;
         this.codigoPadre = codigoPadre;
         this.cliente = cliente;
         this.valorOferta = valorOferta;
@@ -79,6 +81,14 @@ public class RentabilidadProyectoDTO {
 
     public void setFechaFin(Date fechaFin) {
         this.fechaFin = fechaFin;
+    }
+
+    public Date getFechaGarantia() {
+        return fechaGarantia;
+    }
+
+    public void setFechaGarantia(Date fechaGarantia) {
+        this.fechaGarantia = fechaGarantia;
     }
 
     public Integer getCodigoPadre() {
@@ -136,19 +146,21 @@ public class RentabilidadProyectoDTO {
     public void setEstado(String estado) {
         this.estado = estado;
     }
+
     /** Equeals and HashCode**/
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         RentabilidadProyectoDTO that = (RentabilidadProyectoDTO) o;
-        return Objects.equals(codigo, that.codigo) && Objects.equals(nombre, that.nombre) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(codigoPadre, that.codigoPadre) && Objects.equals(cliente, that.cliente) && Objects.equals(valorOferta, that.valorOferta) && Objects.equals(rentabilidadMinimaObjetivo, that.rentabilidadMinimaObjetivo) && Objects.equals(rentabilidadInicial, that.rentabilidadInicial) && Objects.equals(rentabilidadActualFinal, that.rentabilidadActualFinal) && Objects.equals(estado, that.estado);
+        return Objects.equals(codigo, that.codigo) && Objects.equals(nombre, that.nombre) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(codigoPadre, that.codigoPadre) && Objects.equals(cliente, that.cliente) && Objects.equals(valorOferta, that.valorOferta) && Objects.equals(rentabilidadMinimaObjetivo, that.rentabilidadMinimaObjetivo) && Objects.equals(rentabilidadInicial, that.rentabilidadInicial) && Objects.equals(rentabilidadActualFinal, that.rentabilidadActualFinal) && Objects.equals(estado, that.estado);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(codigo, nombre, unidadEjecucion, fechaInicio, fechaFin, codigoPadre, cliente, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, estado);
+        return Objects.hash(codigo, nombre, unidadEjecucion, fechaInicio, fechaFin, fechaGarantia, codigoPadre, cliente, valorOferta, rentabilidadMinimaObjetivo, rentabilidadInicial, rentabilidadActualFinal, estado);
     }
+
     /**toString **/
     @Override
     public String toString() {
@@ -158,6 +170,7 @@ public class RentabilidadProyectoDTO {
                 ", unidadEjecucion='" + unidadEjecucion + '\'' +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
+                ", fechaGarantia=" + fechaGarantia +
                 ", codigoPadre=" + codigoPadre +
                 ", cliente='" + cliente + '\'' +
                 ", valorOferta=" + valorOferta +
