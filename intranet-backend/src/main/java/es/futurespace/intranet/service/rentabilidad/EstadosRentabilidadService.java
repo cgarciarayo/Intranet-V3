@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.Mail;
+import javafx.util.Pair;
 
 import java.sql.Date;
 import java.util.List;
@@ -12,9 +13,9 @@ import java.util.List;
 public interface EstadosRentabilidadService {
 
 
-    List<RentabilidadProyectoDTO> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                      List<Integer> idsUnits,List<Integer> idsRT,
-                                                      List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+                                                                                                  List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
 
     /**

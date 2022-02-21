@@ -8,15 +8,13 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadoRepositoryNOVALE
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import javafx.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
-import javax.persistence.EntityManager;
-import javax.persistence.Query;
-import javax.persistence.TemporalType;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
@@ -45,23 +43,22 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     @Autowired
     private Environment env;
 
-    @Autowired
-    EntityManager em;
 
     //////////////////////////////////MÉTODOS PARA LA CONSULTA DE RENTABILIDAD ////////////////////////
 
     /**Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository **/
     @Override
-    public List<RentabilidadProyectoDTO> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin,
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin,
                                                                     List<Integer> idsProjects,
                                                                     List<Integer> idsUnits,List<Integer> idsRT,
                                                                     List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+        //comprobamos si tiene rol de admin o director
+        this.checkDirectorOrAdminPermissions();
 
         try{
             List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio,fechaFin, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
-            List<RentabilidadProyectoDTO> results = this.builderRentList(lista);
-            return results;
+            return this.builderRentList(lista);
 
         }catch (Exception e){
             throw e;
@@ -69,7 +66,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     }
 
     /**Método para calcular el estado de rentabilidad del proyecto **/
-    public String stateRent(Float ri, Float raf){
+    private String stateRent(Float ri, Float raf){
         String estado = "";
         if(raf <= (ri -(ri*0.2))){
             estado = "Baja";
@@ -96,18 +93,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     }
 
     /**Método para construir la lista de rentabilidad de proyectos **/
-    List<RentabilidadProyectoDTO> builderRentList(List<RtEstadosRentabilidad> listaRent) throws IntranetException {
-        //comprobamos si tiene rol de admin o director
-        this.checkDirectorOrAdminPermissions();
+    private Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentList(List<RtEstadosRentabilidad> listaRent) {
+
         List<RentabilidadProyectoDTO> listaRentabilidad = new ArrayList<>();
+        List<RentabilidadProyectoDTO> listSinRentabilidad = new ArrayList<>();
 
         for(RtEstadosRentabilidad element : listaRent){
             RentabilidadProyectoDTO project = new RentabilidadProyectoDTO();
             project.setCodigo(element.getIdProyecto());
             project.setNombre(element.getProyecto().getNombre());
 
-            String unidadEjecucion =  element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null;
-            project.setUnidadEjecucion(unidadEjecucion);
+            project.setUnidadEjecucion( element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
 
             project.setFechaInicio(element.getProyecto().getFechaInicio());
             project.setFechaFin(element.getProyecto().getFechaFin());
@@ -120,10 +116,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setRentabilidadActualFinal(element.getRentabilidadActualFinal() != null ? element.getRentabilidadActualFinal().floatValue() : 0);
 
             project.setEstado(this.stateRent(project.getRentabilidadInicial(), project.getRentabilidadActualFinal()));
-            listaRentabilidad.add(project);
+
+            if(project.getValorOferta() == 0 && project.getRentabilidadInicial() == 0 && project.getRentabilidadActualFinal() == 0 && project.getRentabilidadMinimaObjetivo() == 0){
+                listSinRentabilidad.add(project);
+
+            }else{
+                listaRentabilidad.add(project);
+            }
+
         }
 
-        return listaRentabilidad;
+        return new Pair<>(listaRentabilidad, listSinRentabilidad);
     }
 
 //    /**
