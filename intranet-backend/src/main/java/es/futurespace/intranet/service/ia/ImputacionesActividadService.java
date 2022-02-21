@@ -30,12 +30,12 @@ public interface ImputacionesActividadService {
 
     Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
                    List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
-                   List<BigDecimal> J, List<BigDecimal> V);
+                   List<BigDecimal> J, List<BigDecimal> V, List<BigDecimal> S, List<BigDecimal> D);
 
 
-    Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<BigDecimal> idProyecto,
-                             List<BigDecimal> tipoActividad, /*List<BigDecimal> idEstadoImputacion,*/ List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
-                             List<BigDecimal> J, List<BigDecimal> V);
+/*    Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<BigDecimal> idProyecto,
+                             List<BigDecimal> tipoActividad, *//*List<BigDecimal> idEstadoImputacion,*//* List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
+                             List<BigDecimal> J, List<BigDecimal> V);*/
 
 /*    Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
                    List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,

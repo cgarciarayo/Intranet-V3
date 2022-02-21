@@ -33,6 +33,7 @@ import java.math.BigInteger;
 import java.sql.Date;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
@@ -205,8 +206,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     public Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
-                          List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
-                          List<BigDecimal> J, List<BigDecimal> V) {
+                          List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto,
+                          List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X, List<BigDecimal> J, List<BigDecimal> V, List<BigDecimal> S, List<BigDecimal> D) {
         try {
             // Si no hay registros inserta uno nuevo
             List<IaPeriodoImputaciones> periodosImputaciones = periodoImputacionesRepository.getImputedProjectsIdsOnDateRangeByIdCiaEmpleado(idCiaEmpleado, fechaInicio, fechaFin);
@@ -314,6 +315,26 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesDia.setFechaImputacion(fecha);
                     imputacionesDia.setHorasImputadas(V.get(i));
                     imputacionesDiaRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesDia();
+                    fecha = addOneDay(fecha);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(S.get(i));
+                    imputacionesDiaRepository.save(imputacionesDia);
+
+                    imputacionesDia = new IaImputacionesDia();
+                    fecha = addOneDay(fecha);
+                    imputacionesDia.setImputacionProyecto(imputacionesProyectos);
+                    imputacionesDia.setIdImputacionProyecto(idImputacionesProyecto);
+                    imputacionesDia.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    imputacionesDia.setFechaAlta(new Date(System.currentTimeMillis()));
+                    imputacionesDia.setFechaImputacion(fecha);
+                    imputacionesDia.setHorasImputadas(D.get(i));
+                    imputacionesDiaRepository.save(imputacionesDia);
                 }
                 else {
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
@@ -323,19 +344,25 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                     List<IaImputacionesDia> idsImputacion = imputacionesDiaRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(4).getIdImputacion(), L.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(6).getIdImputacion(), L.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(3).getIdImputacion(), M.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(5).getIdImputacion(), M.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(2).getIdImputacion(), X.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(4).getIdImputacion(), X.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(1).getIdImputacion(), J.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(3).getIdImputacion(), J.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
 
-                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(0).getIdImputacion(), V.get(i),
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(2).getIdImputacion(), V.get(i),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(1).getIdImputacion(), S.get(i),
+                            new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
+
+                    imputacionesDiaRepository.updateHorasImputadas(idsImputacion.get(0).getIdImputacion(), D.get(i),
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
                 }
             }
@@ -347,9 +374,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    public Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<BigDecimal> idProyecto,
-                                    List<BigDecimal> tipoActividad, /*List<BigDecimal> idEstadoImputacion,*/ List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
-                                    List<BigDecimal> J, List<BigDecimal> V) {
+/*    public Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<BigDecimal> idProyecto,
+                                    List<BigDecimal> tipoActividad, *//*List<BigDecimal> idEstadoImputacion,*//* List<BigDecimal> idImputacionProyecto,
+                                    List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X, List<BigDecimal> J, List<BigDecimal> V) {
         try {
             List<BigDecimal> idEstadoImputaciones = new ArrayList<>(tipoActividad.size());
 
@@ -357,15 +384,43 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 idEstadoImputaciones.add(BigDecimal.valueOf(3));
             }
 
-            for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
-                saveIA(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(4)), 3, idProyecto, tipoActividad, idEstadoImputaciones, idImputacionProyecto, L, M, X, J, V);
+            DayOfWeek initialDayOfWeek = fechaInicio.toLocalDate().getDayOfWeek();
+            DayOfWeek finalDayOfWeek = fechaFin.toLocalDate().getDayOfWeek();
+            switch(initialDayOfWeek) {
+                case MONDAY:
+                    for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                        saveIA(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(1)), 3, idProyecto, tipoActividad, idEstadoImputaciones, idImputacionProyecto, L, M, X, J, V);
+                    }
+                    break;
+                case TUESDAY:
+                    for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                        saveIA(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(3)), 3, idProyecto, tipoActividad, idEstadoImputaciones, idImputacionProyecto, L, M, X, J, V);
+
+                    }
+                    break;
+                case WEDNESDAY:
+                    for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                        saveIA(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(4)), 3, idProyecto, tipoActividad, idEstadoImputaciones, idImputacionProyecto, L, M, X, J, V);
+                    }
+                    break;
+                case THURSDAY:
+                    for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                        saveIA(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(4)), 3, idProyecto, tipoActividad, idEstadoImputaciones, idImputacionProyecto, L, M, X, J, V);
+                    }
+                    break;
+                case FRIDAY:
+                    for (LocalDate date = fechaInicio.toLocalDate(); date.isBefore(fechaFin.toLocalDate()); date = date.plusDays(7)) {
+                        saveIA(idCiaEmpleado, Date.valueOf(date), Date.valueOf(date.plusDays(4)), 3, idProyecto, tipoActividad, idEstadoImputaciones, idImputacionProyecto, L, M, X, J, V);
+                    }
+                    break;
             }
+
             return true;
         } catch(Exception e) {
             log.error(e.toString() + " - " + e.getStackTrace()[0].getLineNumber());
             throw e;
         }
-    }
+    }*/
 
 /*    public Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
                           List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,

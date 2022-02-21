@@ -102,11 +102,11 @@
               </v-text-field>
             </template>
             <template v-slot:[`item.S`]="{ item }">
-              <v-text-field @input="sumaFila(item)" v-model="item.S" :class="item.sClass" min="0"  disabled hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.S)" @blur="valueOr0(item)" v-model="item.S" :class="item.sClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
             <template v-slot:[`item.D`]="{ item }">
-              <v-text-field @input="sumaFila(item)" v-model="item.D" :class="item.dClass" min="0"  disabled hide-details dense value="0" align="center">
+              <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.D)" @blur="valueOr0(item)" v-model="item.D" :class="item.dClass" min="0" hide-details dense value="0" align="center">
               </v-text-field>
             </template>
 
@@ -152,9 +152,11 @@
                   </div>
 
                   <div v-if="header.value == 'S'">
+                    <v-chip id="sumTotalS" color="primary" dark>{{sumaColumnaS(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'D'">
+                    <v-chip id="sumTotalD" color="primary" dark>{{sumaColumnaD(items)}}</v-chip>
                   </div>
 
                   <div v-if="header.value == 'total'">
@@ -290,11 +292,11 @@
             </v-text-field>
           </template>
           <template v-slot:[`item.S`]="{ item }">
-            <v-text-field @input="sumaFila(item)" v-model="item.S" :class="item.sClass" min="0"  disabled hide-details dense value="0" align="center">
+            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.S)" @blur="valueOr0(item)" v-model="item.S" :class="item.sClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
           <template v-slot:[`item.D`]="{ item }">
-            <v-text-field @input="sumaFila(item)" v-model="item.D" :class="item.dClass" min="0"  disabled hide-details dense value="0" align="center">
+            <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.D)" @blur="valueOr0(item)" v-model="item.D" :class="item.dClass" min="0" hide-details dense value="0" align="center">
             </v-text-field>
           </template>
 
@@ -342,9 +344,11 @@
                 </div>
 
                 <div v-if="header.value == 'S'">
+                  <v-chip color="primary" dark>{{sumaColumnaS(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'D'">
+                  <v-chip color="primary" dark>{{sumaColumnaD(items)}}</v-chip>
                 </div>
 
                 <div v-if="header.value == 'total'">
@@ -514,7 +518,9 @@ export default {
             row.M !== rows2[i].M ||
             row.X !== rows2[i].X ||
             row.J !== rows2[i].J ||
-            row.V !== rows2[i].V) {
+            row.V !== rows2[i].V ||
+            row.S !== rows2[i].S ||
+            row.D !== rows2[i].D) {
           equals = false
         }
         i++
@@ -536,6 +542,8 @@ export default {
       this.XList = []
       this.JList = []
       this.VList = []
+      this.SList = []
+      this.DList = []
       this.idImputacionProyectList = []
       this.filas.forEach(row => {
         this.idProyectoList.push(row.idProyecto)
@@ -550,6 +558,8 @@ export default {
         this.XList.push(parseFloat(row.X.toString().replace(",",".")))
         this.JList.push(parseFloat(row.J.toString().replace(",",".")))
         this.VList.push(parseFloat(row.V.toString().replace(",",".")))
+        this.SList.push(parseFloat(row.S.toString().replace(",",".")))
+        this.DList.push(parseFloat(row.D.toString().replace(",",".")))
       })
       this.request = []
       this.request.push(this.idProyectoList)
@@ -561,21 +571,24 @@ export default {
       this.request.push(this.XList)
       this.request.push(this.JList)
       this.request.push(this.VList)
+      this.request.push(this.SList)
+      this.request.push(this.DList)
     },
     saveIA() {
       this.setRowsList(false)
       if (this.currentWeek) {
         var fechaInicio = this.fechas[0]
-        var fechaFin = this.fechas[4]
+        var fechaFin = this.fechas[6]
       }
       else {
         var fechaInicio = this.fechasAnterior[0]
-        var fechaFin = this.fechasAnterior[4]
+        var fechaFin = this.fechasAnterior[6]
       }
       let idEstado = 2
       if (this.sumaColumnaL(this.rows) === 0 || this.sumaColumnaM(this.rows) === 0 ||
-          this.sumaColumnaX(this.rows) === 0 ||this.sumaColumnaJ(this.rows) === 0 ||
-          this.sumaColumnaV(this.rows) === 0) {
+          this.sumaColumnaX(this.rows) === 0 || this.sumaColumnaJ(this.rows) === 0 ||
+          this.sumaColumnaV(this.rows) === 0 || this.sumaColumnaS(this.rows) === 0 ||
+          this.sumaColumnaD(this.rows) === 0) {
         idEstado = 1
       }
       imputacionesActividadService.saveIA(fechaInicio, fechaFin, this.user[0].idCiaEmpleado, idEstado,
@@ -595,7 +608,7 @@ export default {
           this.$t('bCancel').toUpperCase(),this.$t('bSend').toUpperCase()).then((result) => {
         if (result.isConfirmed) {
           this.setRowsList(true)
-          imputacionesActividadService.saveIA(this.fechasAnterior[0], this.fechasAnterior[4], this.user[0].idCiaEmpleado, 5,
+          imputacionesActividadService.saveIA(this.fechasAnterior[0], this.fechasAnterior[6], this.user[0].idCiaEmpleado, 5,
               this.request).then(result => {
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
             this.iaRechazada = false
@@ -612,7 +625,7 @@ export default {
       this.rows = []
       if (actual) {
         var fechaInicio = this.fechas[0]
-        var fechaFin = this.fechas[4]
+        var fechaFin = this.fechas[6]
         this.fechasActual = this.fechas
         this.pastWeekButton = true
         this.currentWeekButton = false
@@ -620,7 +633,7 @@ export default {
       }
       else {
         var fechaInicio = this.fechasAnterior[0]
-        var fechaFin = this.fechasAnterior[4]
+        var fechaFin = this.fechasAnterior[6]
         this.fechasActual = this.fechasAnterior
         this.pastWeekButton = false
         this.currentWeekButton = true
@@ -638,11 +651,13 @@ export default {
           }
           proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
           proyecto = this.addDefaultDayTime(proyecto, true, true)
-          proyecto.L = ia[4].horasImputadas
-          proyecto.M = ia[3].horasImputadas
-          proyecto.X = ia[2].horasImputadas
-          proyecto.J = ia[1].horasImputadas
-          proyecto.V = ia[0].horasImputadas
+          proyecto.L = ia[6].horasImputadas
+          proyecto.M = ia[5].horasImputadas
+          proyecto.X = ia[4].horasImputadas
+          proyecto.J = ia[3].horasImputadas
+          proyecto.V = ia[2].horasImputadas
+          proyecto.S = ia[1].horasImputadas
+          proyecto.D = ia[0].horasImputadas
           proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
           this.rows.push({...proyecto})
         })
@@ -787,6 +802,8 @@ export default {
         item.X = Number(horas[2]).toString().replace(".",",")
         item.J = Number(horas[3]).toString().replace(".",",")
         item.V = Number(horas[4]).toString().replace(".",",")
+        item.S = Number(horas[5]).toString().replace(".",",")
+        item.D = Number(horas[6]).toString().replace(".",",")
       }
       else {
         item.L = 0
@@ -794,16 +811,16 @@ export default {
         item.X = 0
         item.J = 0
         item.V = 0
+        item.S = 0
+        item.D = 0
       }
       item.lClass=colores[0] || "input-number rounded"
       item.mClass=colores[1] || "input-number rounded"
       item.xClass=colores[2] || "input-number rounded"
       item.jClass=colores[3] || "input-number rounded"
       item.vClass=colores[4] || "input-number rounded"
-      item.sClass="input-number rounded"
-      item.S = 0
-      item.dClass="input-number rounded"
-      item.D = 0
+      item.sClass=colores[5] || "input-number rounded"
+      item.dClass=colores[6] || "input-number rounded"
       this.sumaFila(item)
       return item
     },
@@ -913,6 +930,10 @@ export default {
       if (item.J > 24) item.J=24
       item.V = item.V || 0
       if (item.V > 24) item.V=24
+      item.S = item.S || 0
+      if (item.S > 24) item.S=24
+      item.D = item.D || 0
+      if (item.D > 24) item.D=24
       this.sumaFila(item)
       this.$forceUpdate()
     },
@@ -969,6 +990,20 @@ export default {
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.V.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaS (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.S.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaD (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.D.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
@@ -1035,11 +1070,13 @@ export default {
                 }
                 proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
                 proyecto = this.addDefaultDayTime(proyecto, true, true)
-                proyecto.L = ia[4].horasImputadas.toString().replace(".",",")
-                proyecto.M = ia[3].horasImputadas.toString().replace(".",",")
-                proyecto.X = ia[2].horasImputadas.toString().replace(".",",")
-                proyecto.J = ia[1].horasImputadas.toString().replace(".",",")
-                proyecto.V = ia[0].horasImputadas.toString().replace(".",",")
+                proyecto.L = ia[6].horasImputadas.toString().replace(".",",")
+                proyecto.M = ia[5].horasImputadas.toString().replace(".",",")
+                proyecto.X = ia[4].horasImputadas.toString().replace(".",",")
+                proyecto.J = ia[3].horasImputadas.toString().replace(".",",")
+                proyecto.V = ia[2].horasImputadas.toString().replace(".",",")
+                proyecto.S = ia[1].horasImputadas.toString().replace(".",",")
+                proyecto.D = ia[0].horasImputadas.toString().replace(".",",")
                 proyecto.sumaFila = this.sumaFila(proyecto)
                 proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
                 this.rows.push({...proyecto})
@@ -1062,11 +1099,13 @@ export default {
                   proyecto.idImputacionProyecto = ia[0].idImputacionProyecto
                   proyecto.idEstado = ia[0].imputacionProyecto.idEstadoImputacion
                   proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, false))
-                  proyecto.L = ia[4].horasImputadas.toString().replace(".",",")
-                  proyecto.M = ia[3].horasImputadas.toString().replace(".",",")
-                  proyecto.X = ia[2].horasImputadas.toString().replace(".",",")
-                  proyecto.J = ia[1].horasImputadas.toString().replace(".",",")
-                  proyecto.V = ia[0].horasImputadas.toString().replace(".",",")
+                  proyecto.L = ia[6].horasImputadas.toString().replace(".",",")
+                  proyecto.M = ia[5].horasImputadas.toString().replace(".",",")
+                  proyecto.X = ia[4].horasImputadas.toString().replace(".",",")
+                  proyecto.J = ia[3].horasImputadas.toString().replace(".",",")
+                  proyecto.V = ia[2].horasImputadas.toString().replace(".",",")
+                  proyecto.S = ia[1].horasImputadas.toString().replace(".",",")
+                  proyecto.D = ia[0].horasImputadas.toString().replace(".",",")
                   proyecto.sumaFila = this.sumaFila(proyecto)
                   this.rowsRechazada.push({...proyecto})
                   this.rowsRechazadaBeginning.push({...proyecto})

@@ -159,7 +159,7 @@ public class ImputacionesActividadController {
             //Date fechaInicioDate = (Date) df.parse(String.valueOf(fechaInicio));
             //Date fechaFinDate = (Date) df.parse(String.valueOf(fechaFin));
             boolean saveIA = imputacionesActividadService.saveIA(idCiaEmpleado, fechaInicio, fechaFin, idEstado, data.get(0),
-                    data.get(1), data.get(2), data.get(3), data.get(4), data.get(5), data.get(6), data.get(7), data.get(8));
+                    data.get(1), data.get(2), data.get(3), data.get(4), data.get(5), data.get(6), data.get(7), data.get(8), data.get(9), data.get(10));
             return new ResponseEntity<>(saveIA, httpStatus);
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -181,7 +181,7 @@ public class ImputacionesActividadController {
      * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
-    @PostMapping(value = "/ia/save-iaLargoPlazo",
+/*    @PostMapping(value = "/ia/save-iaLargoPlazo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> saveIALargoPlazo(@RequestParam Date fechaInicio,
                                                     @RequestParam Date fechaFin,
@@ -199,7 +199,7 @@ public class ImputacionesActividadController {
 
         try{
             boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(idCiaEmpleado, fechaInicio, fechaFin, data.get(0),
-                    data.get(1), data.get(2), data.get(3), data.get(4), data.get(5), data.get(6), data.get(7)/*, data.get(8)*/);
+                    data.get(1), data.get(2), data.get(3), data.get(4), data.get(5), data.get(6), data.get(7)*//*, data.get(8)*//*);
             return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -207,7 +207,7 @@ public class ImputacionesActividadController {
         } finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
-    }
+    }*/
 
     /**
      * POST  /ia/save-iaLargoPlazo

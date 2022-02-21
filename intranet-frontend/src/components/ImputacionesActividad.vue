@@ -99,11 +99,11 @@
           </v-text-field>
         </template>
         <template v-slot:[`item.S`]="{ item }">
-          <v-text-field @input="sumaFila(item)" v-model="item.S" :class="item.sClass" min="0"  disabled hide-details dense value="0" align="center">
+          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.S)" @blur="valueOr0(item)" v-model="item.S" :class="item.sClass" min="0" hide-details dense value="0" align="center">
           </v-text-field>
         </template>
         <template v-slot:[`item.D`]="{ item }">
-          <v-text-field @input="sumaFila(item)" v-model="item.D" :class="item.dClass" min="0"  disabled hide-details dense value="0" align="center">
+          <v-text-field @input="sumaFila(item)" @keypress="onlyForCurrency($event,item.D)" @blur="valueOr0(item)" v-model="item.D" :class="item.dClass" min="0" hide-details dense value="0" align="center">
           </v-text-field>
         </template>
 
@@ -151,9 +151,11 @@
               </div>
 
               <div v-if="header.value == 'S'">
+                <v-chip color="primary" dark>{{sumaColumnaS(items)}}</v-chip>
               </div>
 
               <div v-if="header.value == 'D'">
+                <v-chip color="primary" dark>{{sumaColumnaD(items)}}</v-chip>
               </div>
 
               <div v-if="header.value == 'total'">
@@ -290,6 +292,8 @@ export default{
       this.XList = []
       this.JList = []
       this.VList = []
+      this.SList = []
+      this.DList = []
       this.idImputacionProyectList = []
       this.filas.forEach(row => {
         this.idProyectoList.push(row.idProyecto)
@@ -304,6 +308,8 @@ export default{
         this.XList.push(parseFloat(row.X.toString().replace(",",".")))
         this.JList.push(parseFloat(row.J.toString().replace(",",".")))
         this.VList.push(parseFloat(row.V.toString().replace(",",".")))
+        this.SList.push(parseFloat(row.S.toString().replace(",",".")))
+        this.DList.push(parseFloat(row.D.toString().replace(",",".")))
       })
       this.request = []
       this.request.push(this.idProyectoList)
@@ -315,6 +321,8 @@ export default{
       this.request.push(this.XList)
       this.request.push(this.JList)
       this.request.push(this.VList)
+      this.request.push(this.SList)
+      this.request.push(this.DList)
     },
     saveIA() {
       mostrarSolicitudConfirmarOperacion('warning',this.$t('tSendIA'),this.$t('lSendIA'),
@@ -325,7 +333,7 @@ export default{
           if (this.iaRechazada) {
             idEstado = 5
           }
-          imputacionesActividadService.saveIA(this.fechas[0], this.fechas[4], this.user[0].idCiaEmpleado, idEstado,
+          imputacionesActividadService.saveIA(this.fechas[0], this.fechas[6], this.user[0].idCiaEmpleado, idEstado,
               this.request).then(result => {
             console.log(result)
             gestionarAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'))
@@ -456,6 +464,8 @@ export default{
         item.X = Number(horas[2]).toString().replace(".",",")
         item.J = Number(horas[3]).toString().replace(".",",")
         item.V = Number(horas[4]).toString().replace(".",",")
+        item.S = Number(horas[5]).toString().replace(".",",")
+        item.D = Number(horas[6]).toString().replace(".",",")
       }
       else {
         item.L = 0
@@ -463,16 +473,16 @@ export default{
         item.X = 0
         item.J = 0
         item.V = 0
+        item.S = 0
+        item.D = 0
       }
       item.lClass=colores[0] || "input-number rounded"
       item.mClass=colores[1] || "input-number rounded"
       item.xClass=colores[2] || "input-number rounded"
       item.jClass=colores[3] || "input-number rounded"
       item.vClass=colores[4] || "input-number rounded"
-      item.sClass="input-number rounded"
-      item.S = 0
-      item.dClass="input-number rounded"
-      item.D = 0
+      item.sClass=colores[5] || "input-number rounded"
+      item.dClass=colores[6] || "input-number rounded"
       this.sumaFila(item)
       return item
     },
@@ -487,6 +497,10 @@ export default{
       if (item.J > 24) item.J=24
       item.V = item.V || 0
       if (item.V > 24) item.V=24
+      item.S = item.S || 0
+      if (item.S > 24) item.S=24
+      item.D = item.D || 0
+      if (item.D > 24) item.D=24
       this.sumaFila(item)
       this.$forceUpdate()
     },
@@ -543,6 +557,20 @@ export default{
       let suma = 0
       items.forEach(item => {
         suma += parseFloat(item.V.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaS (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.S.toString().replace(",",".")) || 0
+      })
+      return (+suma.toFixed(2)).toString().replace(".",",")
+    },
+    sumaColumnaD (items) {
+      let suma = 0
+      items.forEach(item => {
+        suma += parseFloat(item.D.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
@@ -626,11 +654,13 @@ export default{
                   else {
                     proyecto = this.addDefaultDayTime(proyecto, true)
                   }
-                  proyecto.L = ia[4].horasImputadas.toString().replace(".",",")
-                  proyecto.M = ia[3].horasImputadas.toString().replace(".",",")
-                  proyecto.X = ia[2].horasImputadas.toString().replace(".",",")
-                  proyecto.J = ia[1].horasImputadas.toString().replace(".",",")
-                  proyecto.V = ia[0].horasImputadas.toString().replace(".",",")
+                  proyecto.L = ia[6].horasImputadas.toString().replace(".",",")
+                  proyecto.M = ia[5].horasImputadas.toString().replace(".",",")
+                  proyecto.X = ia[4].horasImputadas.toString().replace(".",",")
+                  proyecto.J = ia[3].horasImputadas.toString().replace(".",",")
+                  proyecto.V = ia[2].horasImputadas.toString().replace(".",",")
+                  proyecto.S = ia[1].horasImputadas.toString().replace(".",",")
+                  proyecto.D = ia[0].horasImputadas.toString().replace(".",",")
                   proyecto.sumaFila = this.sumaFila(proyecto)
                   this.rows.push({...proyecto})
                   if (this.rows.length >= 2) {
