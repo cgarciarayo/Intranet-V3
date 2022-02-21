@@ -11,6 +11,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.Mail;
 import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -38,13 +39,13 @@ public class RentabilidadController {
 
     /** Consulta Rentabilidad Administracion**/
     @GetMapping(value = "/rentabilidad/proyectos/admin", produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<RentabilidadProyectoDTO>> getByDinamicQuery(@RequestParam Date fechaInicio,
-                                                   @RequestParam Date fechaFin,
-                                                   @RequestParam(required = false) List<Integer> idsProjects,
-                                                   @RequestParam(required = false) List<Integer> idsUnits,
-                                                   @RequestParam(required = false) List<Integer> idsRT,
-                                                   @RequestParam(required = false) List<Integer> idsRC,
-                                                   @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
+    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
+                                                                                                         @RequestParam Date fechaFin,
+                                                                                                         @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                         @RequestParam(required = false) List<Integer> idsUnits,
+                                                                                                         @RequestParam(required = false) List<Integer> idsRT,
+                                                                                                         @RequestParam(required = false) List<Integer> idsRC,
+                                                                                                         @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -54,7 +55,7 @@ public class RentabilidadController {
         }
 
         try{
-            List<RentabilidadProyectoDTO> list = estadosRentabilidadService.getRentProjectQueryBuilder(fechaInicio,fechaFin, idsProjects,
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectQueryBuilder(fechaInicio,fechaFin, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list,httpStatus);
 
