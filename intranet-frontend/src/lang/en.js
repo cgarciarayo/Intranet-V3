@@ -431,6 +431,8 @@ const messages = {
     tOverexertionReject: 'Overexertion Rejection',
     tProductivityReport: 'Productivity Report',
     tProjects:'Projects',
+    tProjectsWithProfitabilityData: 'Projects with profitability data',
+    tProjectsWithoutProfitabilityData: 'Projects without profitability data',
     tProvisionalAddress: 'Provisional Address',
     tProyectData: 'PROYECT DATA',
     tProyectCostEffectiveness:'Cost Effectiveness',

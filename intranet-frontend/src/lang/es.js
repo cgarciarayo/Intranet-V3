@@ -460,6 +460,8 @@ const messages = {
     tProvisionalAddress: 'Domicilio Provisional',
     tProjects:'Proyectos',
     tProyectCostEffectiveness:'RENTABILIDAD',
+    tProjectsWithProfitabilityData: 'Proyectos con datos de rentabilidad',
+    tProjectsWithoutProfitabilityData: 'Proyectos sin datos de rentabilidad',
     tProyectData: 'DATOS DEL PROYECTO',
     tProyectDocumentation: 'DOCUMENTACIÓN',
     tProyectWorkTeam: 'EQUIPO DE TRABAJO',

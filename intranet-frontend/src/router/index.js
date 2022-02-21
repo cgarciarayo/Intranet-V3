@@ -53,7 +53,7 @@ import Proyecto from "@/views/proyectos/Proyecto";
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
-import ConsultaRentabilidad from "@/views/proyectos/consultaRentabilidad";
+import ConsultaRentabilidad from "@/views/proyectos/ConsultaRentabilidadAdmin";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
