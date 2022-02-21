@@ -820,8 +820,8 @@ export default {
       item.xClass=colores[2] || "input-number rounded"
       item.jClass=colores[3] || "input-number rounded"
       item.vClass=colores[4] || "input-number rounded"
-      item.sClass=colores[5] || "input-number rounded"
-      item.dClass=colores[6] || "input-number rounded"
+      item.sClass=colores[5] || "input-number rounded grey"
+      item.dClass=colores[6] || "input-number rounded grey"
       this.sumaFila(item)
       return item
     },
@@ -1087,7 +1087,7 @@ export default {
                 }
                 this.$forceUpdate()
               })
-              imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[4], user.data.idCiaEmpleado).then(resultRechazada => {
+              imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], user.data.idCiaEmpleado).then(resultRechazada => {
                 resultRechazada.data.forEach(ia => {
                   let proyecto = {...ia[0].imputacionProyecto.proyecto}
                   proyecto.actividad = ia[0].imputacionProyecto.tipoActividad
