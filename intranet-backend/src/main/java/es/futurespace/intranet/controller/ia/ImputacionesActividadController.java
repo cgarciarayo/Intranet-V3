@@ -38,6 +38,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
@@ -56,7 +57,6 @@ public class ImputacionesActividadController {
     @Autowired
     private IaPeriodoImputacionesService iaPeriodoImputacionesService;
 
-
     /**
      * GET /api/ia/ia-por-semana
      * Devuelve los proyectos y las horas imputadas por día de un empleado en una semana concreta
@@ -69,6 +69,45 @@ public class ImputacionesActividadController {
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/ia/ia-por-semana",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<List<IaImputacionesHoras>>> getIAPorSemana (@RequestParam Date fechaInicio,
+                                                                         @RequestParam Date fechaFin,
+                                                                         @RequestParam Integer idCiaEmpleado)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        log.info("[{}] {} - get weekly ia on date range: {}/{}. With Employee:{} ",
+                userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
+
+        try{
+            List<List<IaImputacionesHoras>> iaSemanal = imputacionesActividadService.getIAPorSemana
+                    (fechaInicio, fechaFin, idCiaEmpleado);
+            return new ResponseEntity<>(iaSemanal, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            log.error(e.toString() + e.getStackTrace()[0].getLineNumber());
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * GET /api/ia/ia-por-semana
+     * Devuelve los proyectos y las horas imputadas por día de un empleado en una semana concreta
+     * @param fechaInicio fecha de inicio de la consulta
+     * @param fechaFin fecha de fin de la consulta
+     * @param idCiaEmpleado id del empleado a consultar
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Array con proyectos y horas imputadas,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+/*    @GetMapping(value = "/ia/ia-por-semana",produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<List<IaImputacionesDia>>> getIAPorSemana (@RequestParam Date fechaInicio,
                                                         @RequestParam Date fechaFin,
                                                         @RequestParam Integer idCiaEmpleado)
@@ -94,7 +133,7 @@ public class ImputacionesActividadController {
         } finally{
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
-    }
+    }*/
 
     /**
      * GET /api/ia/ia-rechazada.
@@ -106,6 +145,39 @@ public class ImputacionesActividadController {
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/ia/ia-rechazada",produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<List<IaImputacionesHoras>>> getIARechazada (@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        //log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
+        //        userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
+
+        try{
+            List<List<IaImputacionesHoras>> iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado,fechaInicio ,fechaFin);
+            return new ResponseEntity<>(iaRechazada, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * GET /api/ia/ia-rechazada.
+     * Devuelve las ias rechazadas de un empleado
+     * @param idCiaEmpleado id del empleado a consultar
+     * @return
+     *  - ResponseEntity con status 201 (Created) y body Array con proyectos y horas imputadas,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+/*    @GetMapping(value = "/ia/ia-rechazada",produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<List<IaImputacionesDia>>> getIARechazada (@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
             throws IntranetException {
 
@@ -127,7 +199,7 @@ public class ImputacionesActividadController {
         } finally{
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
-    }
+    }*/
 
     /**
      * POST  /ia/save-ia
@@ -138,6 +210,46 @@ public class ImputacionesActividadController {
      * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
     @PostMapping(value = "/ia/save-ia",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Boolean> saveIA(@RequestParam Date fechaInicio,
+                                          @RequestParam Date fechaFin,
+                                          @RequestParam Integer idCiaEmpleado,
+                                          @RequestParam Integer idEstado,
+                                          @RequestBody List<List<Float>> data) throws IntranetException {
+        HttpStatus httpStatus= HttpStatus.OK;
+        String userLogin;
+        userLogin = SecurityUtils.getCurrentUserLogin();
+
+        log.info("[{}] {} - Save IA", userLogin, RequestMethod.POST);
+
+        if (userLogin == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+        try{
+            DateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+            //Date fechaInicioDate = (Date) df.parse(String.valueOf(fechaInicio));
+            //Date fechaFinDate = (Date) df.parse(String.valueOf(fechaFin));
+            boolean saveIA = imputacionesActividadService.saveIA(idCiaEmpleado, fechaInicio, fechaFin, idEstado, data.get(0).stream().map(Float::intValue).collect(Collectors.toList()),
+                    data.get(1).stream().map(Float::intValue).collect(Collectors.toList()), data.get(2).stream().map(Float::intValue).collect(Collectors.toList()), data.get(3).stream().map(Float::intValue).collect(Collectors.toList()), data.get(4), data.get(5), data.get(6), data.get(7), data.get(8), data.get(9), data.get(10));
+            return new ResponseEntity<>(saveIA, httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * POST  /ia/save-ia
+     * Guarda las IA Semanales
+     * @return
+     *  - ResponseEntity con status 201 (Created) Si se pudieron guardar las IA,
+     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
+     */
+/*    @PostMapping(value = "/ia/save-ia",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> saveIA(@RequestParam Date fechaInicio,
                                           @RequestParam Date fechaFin,
@@ -167,7 +279,7 @@ public class ImputacionesActividadController {
         } finally{
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
-    }
+    }*/
 
 
     /**

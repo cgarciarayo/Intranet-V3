@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
 import es.futurespace.intranet.dto.ia.ValidadorDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
 import es.futurespace.intranet.entity.ia.IaImputacionesDia;
+import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -24,13 +25,21 @@ public interface ImputacionesActividadService {
 //                                                             boolean conActividad,
 //                                                             List<Integer> idsTiposActividad);
 
-    List<List<IaImputacionesDia>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
+    List<List<IaImputacionesHoras>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);
 
-    List<List<IaImputacionesDia>> getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);
+    /*List<List<IaImputacionesDia>> getIAPorSemana(Date fechaInicio, Date fechaFin, Integer idsCiaEmpleado);*/
 
-    Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
+    List<List<IaImputacionesHoras>> getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);
+
+/*    List<List<IaImputacionesDia>> getIARechazada(Integer idsCiaEmpleado, Date fechaFin, Date fechaInicio);*/
+
+    Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<Integer> idProyecto,
+                   List<Integer> tipoActividad, List<Integer> idEstadoImputacion, List<Integer> idImputacionProyecto, List<Float> L, List<Float> M, List<Float> X,
+                   List<Float> J, List<Float> V, List<Float> S, List<Float> D);
+
+/*    Boolean saveIA(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, Integer idEstado, List<BigDecimal> idProyecto,
                    List<BigDecimal> tipoActividad, List<BigDecimal> idEstadoImputacion, List<BigDecimal> idImputacionProyecto, List<BigDecimal> L, List<BigDecimal> M, List<BigDecimal> X,
-                   List<BigDecimal> J, List<BigDecimal> V, List<BigDecimal> S, List<BigDecimal> D);
+                   List<BigDecimal> J, List<BigDecimal> V, List<BigDecimal> S, List<BigDecimal> D);*/
 
 
 /*    Boolean saveIALargoPlazo(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<BigDecimal> idProyecto,
