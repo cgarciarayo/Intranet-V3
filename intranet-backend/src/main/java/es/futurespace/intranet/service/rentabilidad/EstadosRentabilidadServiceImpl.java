@@ -16,6 +16,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -92,6 +93,16 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
     }
 
+    /**Método para comparar fecha de garantía y fecha actual**/
+    private Boolean compareDates(Date fechaGarantia){
+        Date today = new Date(System.currentTimeMillis());
+        if(fechaGarantia.equals(today) || fechaGarantia.after(today)){
+            return true;
+        }else{
+            return false;
+        }
+    }
+
     /**Método para construir la lista de rentabilidad de proyectos **/
     private Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentList(List<RtEstadosRentabilidad> listaRent) {
 
@@ -103,10 +114,9 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setCodigo(element.getIdProyecto());
             project.setNombre(element.getProyecto().getNombre());
             project.setUnidadEjecucion( element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
-
             project.setFechaInicio(element.getProyecto().getFechaInicio());
             project.setFechaFin(element.getProyecto().getFechaFin());
-            project.setFechaGarantia(element.getProyecto().getFechaGarantia());
+            project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));
             project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
             project.setCliente(element.getProyecto().getCliente().getNombre());
 
