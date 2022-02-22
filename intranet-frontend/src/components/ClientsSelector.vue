@@ -3,11 +3,11 @@
       v-model="dialogListaClientes"
       persistent
       max-width="1000px"
-      hide-overlay
+      overlay-opacity="0"
       transition="dialog-bottom-transition">
     <div>
       <v-card>
-        <div class="pt-5 pl-5" v-if=this.pageTitle>
+        <div class="mt-5 pl-5" v-if=this.pageTitle>
           <h1>{{this.pageTitle}}</h1>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->

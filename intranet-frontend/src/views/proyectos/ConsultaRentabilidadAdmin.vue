@@ -311,7 +311,7 @@
     <v-dialog
         v-model="dialogInfoLeyendaEstado"
         max-width="1000px"
-        hide-overlay
+        overlay-opacity="0"
         transition="dialog-bottom-transition">
       <div>
         <v-card>
