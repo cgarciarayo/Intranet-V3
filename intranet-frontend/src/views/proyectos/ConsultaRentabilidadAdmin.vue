@@ -211,17 +211,23 @@
         </v-card-actions>
       </v-card>
 
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="itemsProyectoRentabilidad.isEmpty">
+      <v-card class="mx-5 mt-10" tile elevation="4" >
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithProfitabilityData') }} </span>
+          <v-select :items="['TME','CASER']"
+                    v-model="projectsFilterValue"
+                    label="Cliente"
+                                ></v-select>
         </v-card-title>
+        
         <v-data-table
             class="tabla"
             :headers="headersProyectoRentabilidad"
-            :items="itemsProyectoRentabilidad"
+            :items="filteredProjects"
             sort-by="proyecto.idProyecto"
             :footer-props="footerProps"
         >
+        
           <template v-slot:[`item.actions`]>
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
@@ -240,7 +246,7 @@
         </v-data-table>
       </v-card>
 
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="itemsProyectoSinRentabilidad.isEmpty">
+      <v-card class="mx-5 mt-10" tile elevation="4" >
         <v-card-title style="font-size:3ex">
           <span> {{ $t('tProjectsWithoutProfitabilityData') }} </span>
         </v-card-title>
@@ -346,9 +352,8 @@ export default {
       unidadesEjecucion: [],
       responsableComercial: [],
       responsableTecnico: [],
-
-      //Map of the relations between the clocks of an employee and its id
-      empleadosFichajesMap: null,
+      //PRUEBAS
+      projectsFilterValue: null,
 
       // Boolean to model the v-card
       employeesSelected: false,
@@ -493,8 +498,37 @@ export default {
     toggleFilterCheckbox() {
 
     },
+//PRUEBAS
+    setListActives(){
+      let listaConRentbalidad = []
+      let listaSinRentabilidad = []
+      let hoy = new Date()
+
+      this.itemsProyectoRentabilidad.forEach(function(listCR){
+        
+        if(listCR.fechaGarantia != null && listCR.fechaGarantia <= hoy){
+            listaConRentbalidad.push(listCR)
+        }
+      })
+
+      this.rentabilidadActivo =  listaConRentbalidad
+
+      this.itemsProyectoSinRentabilidad.forEach(function(listSR){
+        if(listSR.fechaGarantia != null && listSR.fechaGarantia <= hoy){
+            listaSinRentabilidad.push(listSR)
+        }
+      })
+      
+      this.sinRentabilidadActivo = listaSinRentabilidad
+    }
   },
   computed: {
+
+    filteredProjects(){
+      return this.itemsProyectoRentabilidad.filter((i) => {
+        return !this.projectsFilterValue || (i.cliente === this.projectsFilterValue);
+      })
+    },
     pageTitle() {
       return this.$route.meta.title
     },
