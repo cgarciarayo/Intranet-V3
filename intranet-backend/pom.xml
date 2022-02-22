@@ -186,6 +186,8 @@
             <resource>
                 <directory>src/main/resources</directory>
                 <includes>
+                    <include>**/Future_Space_logo.png</include>
+                    <include>**/mailtemplates/**</include>
                     <include>**/log4j2.xml</include>
                     <include>**/banner.txt</include>
                     <include>**/public/**</include>

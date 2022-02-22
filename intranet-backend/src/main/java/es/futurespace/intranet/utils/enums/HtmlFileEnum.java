@@ -1,0 +1,9 @@
+package es.futurespace.intranet.utils.enums;
+
+public enum HtmlFileEnum {
+    CANCELA_VACACIONES,
+    SOLICITUD_VACACIONES,
+    RECORDATORIO_VALDIACION_VACACIONES,
+    SOLICITUD_VACACIONES_VALIDADA,
+    SOLICITUD_VACACIONES_RECHAZADA,
+}
