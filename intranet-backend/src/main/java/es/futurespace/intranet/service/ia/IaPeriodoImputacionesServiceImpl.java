@@ -26,8 +26,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     @Autowired
     EmpleadosRepository empleadosRepository;
     @Autowired
-    ImputacionesActividadRepository imputacionesActividadRepository;
-    @Autowired
     IaImputacionesHorasRepository imputacionesHorasRepository;
     @Autowired
     ImputacionesProyectosRepository imputacionesProyectosRepository;
@@ -112,7 +110,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(ias.get(i).getIdPeriodoImputacion());
                     List<Float> arrayList = new ArrayList<Float>();
                     for (int j = 0; j < imputacionesProyectos.size(); j++) {
-                        List<Float> horasProyecto = imputacionesActividadRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imputacionesProyectos.get(j).getIdImputacionProyecto());
+                        List<Float> horasProyecto = imputacionesHorasRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imputacionesProyectos.get(j).getIdImputacionProyecto());
                         arrayList.addAll(horasProyecto);
                     }
 
