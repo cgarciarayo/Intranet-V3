@@ -96,7 +96,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     /**Método para comparar fecha de garantía y fecha actual**/
     private Boolean compareDates(Date fechaGarantia){
         Date today = new Date(System.currentTimeMillis());
-        if(fechaGarantia.equals(today) || fechaGarantia.after(today)){
+        if(fechaGarantia == null || fechaGarantia.equals(today) || fechaGarantia.after(today)){
             return true;
         }else{
             return false;
