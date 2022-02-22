@@ -175,7 +175,6 @@ export default {
         this.usserLoggedIn=response.data
         this.rolesEmployee=response.data.roles
         this.idCiaUsserLoggedIn=response.data.idCiaEmpleado
-        console.log(this.idCiaUsserLoggedIn)
         this.checkRolUser()
         this.checkView()
       })
