@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Date;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -132,6 +133,13 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         }
     }
 
+    /**Méotod para formatear las fechas **/
+    private String formatDate(Date fecha){
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        String result = formato.format(fecha);
+        return result;
+    }
+
     /**Método para construir la lista de rentabilidad de proyectos **/
     private Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentList(List<RtEstadosRentabilidad> listaRent) {
 
@@ -143,8 +151,8 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             project.setCodigo(element.getIdProyecto());
             project.setNombre(element.getProyecto().getNombre());
             project.setUnidadEjecucion( element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : null);
-            project.setFechaInicio(element.getProyecto().getFechaInicio());
-            project.setFechaFin(element.getProyecto().getFechaFin());
+            project.setFechaInicio(this.formatDate(element.getProyecto().getFechaInicio()));
+            project.setFechaFin(this.formatDate(element.getProyecto().getFechaFin()));
             project.setActivo(this.compareDates(element.getProyecto().getFechaGarantia()));
             project.setCodigoPadre(element.getProyecto().getIdProyectoPadre());
             project.setCliente(element.getProyecto().getCliente().getNombre());

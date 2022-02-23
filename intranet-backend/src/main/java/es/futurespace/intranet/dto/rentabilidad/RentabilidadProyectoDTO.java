@@ -9,8 +9,8 @@ public class RentabilidadProyectoDTO {
     private Integer codigo;
     private String nombre;
     private String unidadEjecucion;
-    private Date fechaInicio;
-    private Date fechaFin;
+    private String fechaInicio;
+    private String fechaFin;
     private Boolean activo;
     private Integer codigoPadre;
     private String cliente;
@@ -24,8 +24,8 @@ public class RentabilidadProyectoDTO {
     public RentabilidadProyectoDTO() {
     }
     /** Coonstructor con parámetros**/
-    public RentabilidadProyectoDTO(Integer codigo, String nombre, String unidadEjecucion, Date fechaInicio,
-                                   Date fechaFin, Boolean activo, Integer codigoPadre, String cliente, Float valorOferta,
+    public RentabilidadProyectoDTO(Integer codigo, String nombre, String unidadEjecucion, String fechaInicio,
+                                   String fechaFin, Boolean activo, Integer codigoPadre, String cliente, Float valorOferta,
                                    Float rentabilidadMinimaObjetivo, Float rentabilidadInicial,
                                    Float rentabilidadActualFinal, String estado) {
         this.codigo = codigo;
@@ -67,19 +67,19 @@ public class RentabilidadProyectoDTO {
         this.unidadEjecucion = unidadEjecucion;
     }
 
-    public Date getFechaInicio() {
+    public String getFechaInicio() {
         return fechaInicio;
     }
 
-    public void setFechaInicio(Date fechaInicio) {
+    public void setFechaInicio(String fechaInicio) {
         this.fechaInicio = fechaInicio;
     }
 
-    public Date getFechaFin() {
+    public String getFechaFin() {
         return fechaFin;
     }
 
-    public void setFechaFin(Date fechaFin) {
+    public void setFechaFin(String fechaFin) {
         this.fechaFin = fechaFin;
     }
 
@@ -168,8 +168,8 @@ public class RentabilidadProyectoDTO {
                 "codigo=" + codigo +
                 ", nombre='" + nombre + '\'' +
                 ", unidadEjecucion='" + unidadEjecucion + '\'' +
-                ", fechaInicio=" + fechaInicio +
-                ", fechaFin=" + fechaFin +
+                ", fechaInicio='" + fechaInicio + '\'' +
+                ", fechaFin='" + fechaFin + '\'' +
                 ", activo=" + activo +
                 ", codigoPadre=" + codigoPadre +
                 ", cliente='" + cliente + '\'' +
