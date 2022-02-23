@@ -1,15 +1,10 @@
 package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
-import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.Mail;
-import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
@@ -19,7 +14,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 
@@ -55,7 +49,7 @@ public class RentabilidadController {
         }
 
         try{
-            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectQueryBuilder(fechaInicio,fechaFin, idsProjects,
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectAdmin(fechaInicio,fechaFin, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list,httpStatus);
 
@@ -65,6 +59,31 @@ public class RentabilidadController {
         }
 
     }
+
+    /** Consulta Rentabilidad Responsable Comercial**/
+    @GetMapping(value = "/rentabilidad/proyectos/rc", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
+                                                                                                 @RequestParam Date fechaFin,
+                                                                                                 @RequestParam Integer idCiaEmpleado,
+                                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
+                                                                                                 @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+
+            try{
+                Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRC(fechaInicio,fechaFin, idCiaEmpleado,idsProjects,idsClientes);
+                return new ResponseEntity<>(list,httpStatus);
+            }catch (Exception e){
+                httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+                return new ResponseEntity<>(httpStatus);
+            }
+        }
+
 //////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////////////
 //    @GetMapping(value = "/rentabilidad/getValorOferta",
 //            produces = MediaType.APPLICATION_JSON_VALUE)

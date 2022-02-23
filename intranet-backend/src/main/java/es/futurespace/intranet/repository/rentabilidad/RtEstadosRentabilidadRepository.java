@@ -67,7 +67,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
 
                                        /////////////// CONSULTAS DE RENTABILIDAD ///////////////////
 
-    /**Consulta dinamica, dependiendo si estan presentes los parámetros los utlizará o no en la consulta al repositorio **/
+    /**Consulta dinamica para ADMIN, dependiendo si estan presentes los parámetros los utlizará o no en la consulta al repositorio **/
     @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
             "AND ( :#{#idProyectos.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idProyectos)) " +
             "AND ( :#{#idUnidades.isEmpty()} = true OR rt.proyecto.idUnidadEjecucion IN (:idUnidades)) " +
@@ -81,6 +81,17 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                                                 @Param("idRTs") List<Integer> idsRT,
                                                                 @Param("idRCs") List<Integer> idsRC,
                                                                 @Param("idClientes") List<Integer> idsCliente);
+
+    /**Consulta dinámica para Responsable Comercial **/
+    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
+            "AND rt.proyecto.idCiaRC = :idCiaEmpleado " +
+            "AND ( :#{#idsProjects.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idsProjects)) " +
+            "AND ( :#{#idsClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idsClientes)) ")
+    List<RtEstadosRentabilidad> getRentByRC(@Param("fechaInicio") Date fechaInicio,
+                                            @Param("fechaFin") Date fechaFin,
+                                            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                            @Param("idsProjects") List<Integer> idsProjects,
+                                            @Param("idsClientes") List<Integer> idsClientes);
 
 
 /*

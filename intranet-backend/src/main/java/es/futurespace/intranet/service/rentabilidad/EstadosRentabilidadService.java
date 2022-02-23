@@ -13,9 +13,13 @@ import java.util.List;
 public interface EstadosRentabilidadService {
 
 
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                                                                  List<Integer> idsUnits, List<Integer> idsRT,
-                                                                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+                                                                                           List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                           List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                  List<Integer> idsClientes) throws IntranetException;
 
 
     /**

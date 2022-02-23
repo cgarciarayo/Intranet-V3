@@ -21,8 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_DIRECTOR;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
 public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadService {
@@ -49,16 +48,35 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
     /**Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository **/
     @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectQueryBuilder(Date fechaInicio, Date fechaFin,
-                                                                    List<Integer> idsProjects,
-                                                                    List<Integer> idsUnits,List<Integer> idsRT,
-                                                                    List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin,
+                                                                                                  List<Integer> idsProjects,
+                                                                                                  List<Integer> idsUnits, List<Integer> idsRT,
+                                                                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
         //comprobamos si tiene rol de admin o director
         this.checkDirectorOrAdminPermissions();
 
         try{
             List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio,fechaFin, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
+            return this.builderRentList(lista);
+
+        }catch (Exception e){
+            throw e;
+        }
+    }
+
+    /**Método de consulta Responsable Comercial **/
+    @Override
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
+                                                                                        List<Integer> idsClientes) throws IntranetException {
+        //comprobamos si tiene rol de RC
+        this.checkRCPermissions();
+
+        try{
+            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio,fechaFin, idCiaEmpleado,
+                                                                                                idsProjects, idsClientes);
+            lista.size();
             return this.builderRentList(lista);
 
         }catch (Exception e){
@@ -89,6 +107,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null){
             log.error("[{}] - User has not manager role or admin role",userLoggedIn);
+            throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /** *Método para comprobar si el usuario tiene rol de responsable comercial **/
+    private void checkRCPermissions()throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if (empleadoLogged.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null){
+            log.error("[{}] - User has not RC role",userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
