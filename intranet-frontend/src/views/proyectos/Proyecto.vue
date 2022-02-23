@@ -1637,7 +1637,7 @@ export default {
       }
     },
     cancel() {
-      this.$router.push('/intranet/gestionProyectos/proyectos')
+      this.$router.go(-1)
       this.clearValidations()
     },
 
@@ -1698,6 +1698,9 @@ export default {
     },
   },
   mounted() {
+    if(this.$route.params.rent === 'rentabilidad')
+      this.tabs = 3
+
     if (this.$route.params.id !== undefined){
       this.getProjectInfo(this.$route.params.id)
     }
