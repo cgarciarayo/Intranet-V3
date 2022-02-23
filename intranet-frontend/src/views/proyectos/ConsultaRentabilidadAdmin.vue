@@ -250,7 +250,7 @@
             </v-chip>
           </template>
 
-          <template v-slot:[`item.actions`]>
+          <template v-slot:[`item.actions`]="{item}">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
@@ -258,6 +258,7 @@
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
+                    @click="editItem(item)"
                 >
                   mdi-pencil
                 </v-icon>
@@ -288,7 +289,7 @@
             :footer-props="footerProps"
         >
 
-          <template v-slot:[`item.actions`]>
+          <template v-slot:[`item.actions`]="{item}">
             <v-tooltip top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
@@ -296,6 +297,7 @@
                     class="mr-2"
                     v-bind="attrs"
                     v-on="on"
+                    @click="editItem(item)"
                 >
                   mdi-pencil
                 </v-icon>
@@ -358,7 +360,7 @@ import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 
 export default {
-  name: 'consultaRentabilidad',
+  name: 'consultaRentabilidadAdmin',
   components: {
     empleadoSelector,
     UnidadesEjecucionSelector,
@@ -456,16 +458,16 @@ export default {
         { text: this.$t('lCode'), value: 'codigo', align: 'left', sortable: true, filterable: true, width: '8%'  },
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '9%' },
         { text: this.$t('lEU'), value: 'unidadEjecucion', align: 'left', sortable: true, filterable: true, width: '10%'},
-        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'left', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lStartDate'), value: 'fechaInicio', align: 'center', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lEndDate'), value: 'fechaFin', align: 'center', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lCodeFather'), value: 'codigoPadre', align: 'center', sortable: true, filterable: true, width: '7%' },
         { text: this.$t('lClient'), value: 'cliente', align: 'left', sortable: true, filterable: true, width: '8%' },
-        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'left', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'left', sortable: true, filterable: true, width: '9%' },
-        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'left', sortable: true, filterable: true, width: '11%' },
-        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'left', sortable: true, filterable: true, width: '7%' },
-        { text: this.$t('lState'), value: 'estado', align: 'left', sortable: false, filterable: true, width: '3%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'left', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lOfferValue'), value: 'valorOferta', align: 'center', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo', align: 'center', sortable: true, filterable: true, width: '9%' },
+        { text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal', align: 'center', sortable: true, filterable: true, width: '11%' },
+        { text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial', align: 'center', sortable: true, filterable: true, width: '7%' },
+        { text: this.$t('lState'), value: 'estado', align: 'center', sortable: false, filterable: true, width: '3%' },
+        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
       ],
 
       headersProyectoSinRentabilidad: [
@@ -490,6 +492,11 @@ export default {
     }
   },
   methods: {
+
+    editItem(item) {
+      let idProyectoEdit = item.codigo.toString();
+      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
+    },
 
     searchConsultaAdmin() {
       this.buscar = true

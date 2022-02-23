@@ -53,7 +53,7 @@ import Proyecto from "@/views/proyectos/Proyecto";
 import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
-import ConsultaRentabilidad from "@/views/proyectos/ConsultaRentabilidadAdmin";
+import ConsultaRentabilidadAdmin from "@/views/proyectos/ConsultaRentabilidadAdmin";
 import ConsultaRentabilidadRC from "../views/proyectos/ConsultaRentabilidadRC";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
@@ -65,6 +65,8 @@ import ConsultaVacacionesPasadas from "@/views/vacaciones/ConsultaVacacionesPasa
 import ConsultaVacacionesRT from "@/views/vacaciones/ConsultaVacacionesRT";
 import SolicitudSobreesfuerzo from "@/views/solicitudes/SolicitudSobreesfuerzo";
 import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobreesfuerzo";
+import ConsultaRentabilidadDirector from "@/views/proyectos/ConsultaRentabilidadDirector";
+import ConsultaRentabilidadRT from "@/views/proyectos/ConsultaRentabilidadRT";
 
 Vue.use(VueRouter)
 
@@ -287,6 +289,12 @@ const routes = [
         meta: { requiresAuth: true, title: i18n.t('tGestionProyectos')  }
       },
       {
+        path: '/intranet/gestionProyectos/proyecto/:id/:rent',
+        name: 'proyecto',
+        component: Proyecto,
+        meta: { requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')  }
+      },
+      {
         path: '/intranet/gestionProyectos/proyecto/:id',
         name: 'proyecto',
         component: Proyecto,
@@ -301,13 +309,13 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
         name: 'consultasProyectosAdminRentabilidad',
-        component: ConsultaRentabilidad,
+        component: ConsultaRentabilidadAdmin,
         meta: { requiresAuth: true, title: i18n.t('tConsultAdminCostEffectiveness') }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosDirectorRentabilidad',
         name: 'consultasProyectosDirectorRentabilidad',
-        component: ConsultaRentabilidad,
+        component: ConsultaRentabilidadDirector,
         meta: { requiresAuth: true, title:i18n.t('tConsultDirectorCostEffectiveness') }
       },
       {
@@ -319,25 +327,25 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableTecnicoRentabilidad',
         name: 'consultasProyectosResponsableTecnicoRentabilidad',
-        component: ConsultaRentabilidad,
+        component: ConsultaRentabilidadRT,
         meta: { requiresAuth: true, title:i18n.t('tConsultRtCostEffectiveness')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosPmTamRentabilidad',
         name: 'consultasProyectosPmTamRentabilidad',
-        component: ConsultaRentabilidad,
+        component: PaginaEnDesarrollo,
         meta: { requiresAuth: true, title:i18n.t('')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
         name: 'consultaRentabilidad',
-        component: ConsultaRentabilidad,
+        component: PaginaEnDesarrollo,
         meta: { requiresAuth: true, title:i18n.t('tMonthlyIncomeDistribution')  }
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosCalidad',
         name: 'consultasProyectosCalidad',
-        component: ConsultaRentabilidad,
+        component: PaginaEnDesarrollo,
         meta: { requiresAuth: true, title: i18n.t('tQuality') }
       },
       {
