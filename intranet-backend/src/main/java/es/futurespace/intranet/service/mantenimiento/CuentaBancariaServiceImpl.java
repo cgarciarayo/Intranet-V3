@@ -5,8 +5,8 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.CryptographyUtils;
-import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -45,8 +45,14 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
     @Autowired
     private MailSender mailSender;
 
+    private final EmailService emailService;
+
     @Autowired
     private Environment env;
+
+    public CuentaBancariaServiceImpl(EmailService emailService) {
+        this.emailService = emailService;
+    }
 
     /**
      * Metodo para actualizar el numero de cuenta de un empleado.
@@ -89,9 +95,9 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try{
-            String textoSubject=String.format(MailConstants.EMPLEADO_SUBJECT,empleado.getNombre(),empleado.getPrimerApellido(),empleado.getSegundoApellido());
+
             String textoBody=String.format(MailConstants.EMPLEADO_BODY,empleado.getNombre(),empleado.getPrimerApellido(),empleado.getSegundoApellido());
-            mailSender.send(env.getProperty("mail.rrhh"),"",textoSubject,textoBody);
+            emailService.solicitudCambioCuentaBancaria(userLoggedIn, env.getProperty("mail.rrhh"), textoBody);
 
             log.info(LOG_INFO + " CuentaBancariaServiceImpl-updateCuentaBancaria - " +
                             "REST request to update an employees nCuenta : ",

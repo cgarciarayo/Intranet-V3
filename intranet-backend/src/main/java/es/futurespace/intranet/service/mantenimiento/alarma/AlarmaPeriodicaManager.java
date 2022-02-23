@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -47,6 +48,8 @@ public class AlarmaPeriodicaManager {
     @Qualifier("smtpMailSender") // Indicar cual de los beans es el que nos interesa
     private MailSender mailSender;
 
+    private final EmailService emailService;
+
     @Autowired
     private CalendarioService calendarioService;
 
@@ -66,6 +69,12 @@ public class AlarmaPeriodicaManager {
     private static final String ERROR_IN_ALARM = "Error en alarma: ";
     private static final String ERROR_IN_MAIL = "Error al enviar email a: ";
     private static final String EMPTY_EMAIL_COLUMN = "Columna del email vacia, posible pérdida de email: ";
+
+    private String userLoggedin = SecurityUtils.getCurrentUserLogin();
+
+    public AlarmaPeriodicaManager(EmailService emailService) {
+        this.emailService = emailService;
+    }
 
     /**
      * Metodo que cada vez que se crea una instancia de esta clase rearranca todos los hilos
@@ -245,11 +254,14 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replaceAll("&lt;PROYECTO&gt;", nombreProyecto);
                 mensaje = mensaje.replaceAll("&lt;DIAS&gt;", dias);
                 try {
-                    mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
+                    //mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
+                    emailService.alarmaProyecto(userLoggedin,row[columnaMail].toString(), alarma.getAsunto(), mensaje );
                 }catch(MessagingException messagingException){
                     log.error( ERROR_IN_ALARM + "Finalizacion de Proyecto");
                     log.error(ERROR_IN_MAIL + "<" + row[columnaMail] + "> Lanzando RuntimeException");
                     throw new RuntimeException(messagingException);
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             } else{
                 log.info(EMPTY_EMAIL_COLUMN + "row:<" + row.toString() + "> ColumnaEmail: <" + columnaMail + ">");
@@ -402,12 +414,15 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replaceAll("&lt;EMPLEADO&gt;", nombreEmpleado);
                 mensaje = mensaje.replaceAll("&lt;PERIODO&gt;", sFechaFinal);
                 try {
-                    mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
+                    //mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
+                    emailService.alarmaProyecto(userLoggedin,row[columnaMail].toString(), alarma.getAsunto(), mensaje );
                 }catch(MessagingException messagingException){
                 log.error( ERROR_IN_ALARM + alarma.getNombre());
                 log.error(ERROR_IN_MAIL + "<" + row[columnaMail] + "> Lanzando RuntimeException");
                 throw new RuntimeException(messagingException);
-            }
+            } catch (Exception e) {
+                    e.printStackTrace();
+                }
 
             }else{
                 log.info(EMPTY_EMAIL_COLUMN + "row:<" + row.toString() + "> ColumnaEmail: <" + columnaMail + ">");
@@ -449,11 +464,14 @@ public class AlarmaPeriodicaManager {
                     mensaje = mensaje.replaceAll("&lt;EMPLEADO&gt;", nombreEmpleado);
                     mensaje = mensaje.replaceAll("&lt;PERIODO&gt;", sFechaInicio + " al " + sFechaFinal);
                     try {
-                        mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
+                        //mailSender.send(row[columnaMail].toString(), "", alarma.getAsunto(), mensaje);
+                        emailService.alarmaProyecto(userLoggedin,row[columnaMail].toString(), alarma.getAsunto(), mensaje );
                     }catch(MessagingException messagingException){
                         log.error( ERROR_IN_ALARM + alarma.getNombre());
                         log.error(ERROR_IN_MAIL + "<" + row[columnaMail] + "> Lanzando RuntimeException");
                         throw new RuntimeException(messagingException);
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
                 }
             }
@@ -551,21 +569,31 @@ public class AlarmaPeriodicaManager {
                 emails.add(row[columnaMail].toString());
                 if(emails.size() == MAX_RECIPIENTS_GMAIL_LIMIT){
                     try{
-                        mailSender.sendMassEmail(emails, "", alarma.getAsunto(), alarma.getPlantilla());
+                       //mailSender.sendMassEmail(emails, "", alarma.getAsunto(), alarma.getPlantilla());
+                        for (String email : emails) {
+                            emailService.alarmaProyecto("sendMass", email, alarma.getAsunto(), alarma.getPlantilla());
+                        }
                         log.info("Enviado correctamente mail recordatorio rellenar IA a :" + emails);
                         emails = new ArrayList<>(); //Let the garbage collector take care of this memory leak
                         // We dont reset count
                     }catch(MessagingException messagingException){
                         log.error( ERROR_IN_ALARM + alarma.getNombre());
                         throw new RuntimeException(messagingException);
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
                 }
                 if(count == resultList.size() && !emails.isEmpty()){
                     try{
-                    mailSender.sendMassEmail(emails, "", alarma.getAsunto(), alarma.getPlantilla());
+                    //mailSender.sendMassEmail(emails, "", alarma.getAsunto(), alarma.getPlantilla());
+                        for (String email : emails) {
+                            emailService.alarmaProyecto("sendMass", email, alarma.getAsunto(), alarma.getPlantilla());
+                        }
                     }catch(MessagingException messagingException){
                         log.error( ERROR_IN_ALARM + alarma.getNombre());
                         throw new RuntimeException(messagingException);
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     }
                     log.info("Enviado correctamente mail recordatorio rellenar IA a :" + emails);
                     log.info("numero de mails enviados: " + count);
@@ -590,11 +618,14 @@ public class AlarmaPeriodicaManager {
         for(Map.Entry<String, String> entry: map.entrySet()){
             mensajeAEnviar = entry.getValue().replaceAll("&lt;PROYECTOS&gt;", " ");
             try{
-                mailSender.send(entry.getKey(),"" , alarma.getAsunto(), mensajeAEnviar);
+                //mailSender.send(entry.getKey(),"" , alarma.getAsunto(), mensajeAEnviar);
+                emailService.alarmaProyecto(userLoggedin, entry.getKey(), alarma.getAsunto(), mensajeAEnviar);
             }catch(MessagingException messagingException){
                 log.error( ERROR_IN_ALARM + alarma.getNombre());
                 log.error(ERROR_IN_MAIL + "<" + entry.getKey() + "> Lanzando RuntimeException");
                 throw new RuntimeException(messagingException);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }// End of loop creating the template and sending emails
 

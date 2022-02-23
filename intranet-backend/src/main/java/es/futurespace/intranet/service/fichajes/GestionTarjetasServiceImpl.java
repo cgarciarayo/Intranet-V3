@@ -11,6 +11,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -67,6 +68,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private final Environment env;
     private final RestTemplate restTemplate;
     private final MailSender mailSender;
+    private final EmailService emailService;
     private final AcFichajesRepository fichajesRepository;
     private final AcFichajesErroneosRepository fichajesErroneosRepository;
     private final AcFichajesExternosRepository fichajesExternosRepository;
@@ -77,7 +79,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                       EmpleadosRepository empleadosRepository,
                                       Environment env, RestTemplate restTemplate,
                                       @Qualifier("smtpMailSender") MailSender mailSender,
-                                      AcFichajesRepository fichajesRepository,
+                                      EmailService emailService, AcFichajesRepository fichajesRepository,
                                       AcFichajesErroneosRepository fichajesErroneosRepository,
                                       AcFichajesExternosRepository fichajesExternosRepository){
         this.gestionTarjetasRepository = gestionTarjetasRepository;
@@ -86,6 +88,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         this.env = env;
         this.restTemplate = restTemplate;
         this.mailSender = mailSender;
+        this.emailService = emailService;
         this.fichajesRepository = fichajesRepository;
         this.fichajesErroneosRepository = fichajesErroneosRepository;
         this.fichajesExternosRepository = fichajesExternosRepository;
@@ -1073,10 +1076,19 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     private void sendRRHHEmailErrorDeleteCard(int idCiaUsuario, String moduloAcceso){
         try {
+            /*
             mailSender.send(env.getProperty("mail.rrhh"), "",
                     "Tarjetas temporales: ERROR al Borrar",
                     "No se ha podido borrar la Tarjeta temporal del usuario con código: ["+ idCiaUsuario+
                     "] en el modulo de control de acceso de [" + moduloAcceso + "].");
+
+             */
+
+            emailService.avisoTarjetas("cardNoticeEmail", env.getProperty("mail.rrhh"),
+                    "Tarjetas temporales: ERROR al Borrar",
+                    "No se ha podido borrar la Tarjeta temporal del usuario con código: ["+ idCiaUsuario+
+                            "] en el modulo de control de acceso de [" + moduloAcceso + "].");
+
             log.info("Sending the email to rrhh about the temporary business cards that could not be deleted");
         } catch (Exception e) {
             log.info("Error sending email to rrhh in en GestionTarjetasResource.java: {}", e.getMessage());
@@ -1226,12 +1238,20 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     private void sendRRHHEmailCardsDoNotMatch(String listaErrores){
         try {
-            mailSender.send(env.getProperty("mail.rrhh"), "",
+            /*mailSender.send(env.getProperty("mail.rrhh"), "",
                     "Error en los registros de las tarjetas",
                     "Se han detectado discordancias entre los datos de las tarjetas asignadas y las tarjetas"+
                             " almacenadas en los módulos de control de acceso. A continuación se listan los usuarios"+
                             " a los que los códigos de las tarjetas no les coinciden: <br/>" + listaErrores + "<br/>"
             );
+
+             */
+            emailService.avisoTarjetas("cardNoticeEmail", env.getProperty("mail.rrhh"),
+                    "Error en los registros de las tarjetas",
+                    "Se han detectado discordancias entre los datos de las tarjetas asignadas y las tarjetas"+
+                            " almacenadas en los módulos de control de acceso. A continuación se listan los usuarios"+
+                            " a los que los códigos de las tarjetas no les coinciden: <br/>" + listaErrores + "<br/>"
+                    );
             log.info("Sending the email to rrhh about the cards that not match with data in raspberrys.");
         } catch (Exception e) {
             log.info("Error sending email to rrhh in GestionTarjetasResource.java: {}", e.getMessage());
@@ -1476,11 +1496,20 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     private void sendRRHHEmailGetSignsFromRaspberriesFailed(String listaFallosRasp){
         try {
+            /*
             mailSender.send(env.getProperty("mail.rrhh"), "",
                     "Error al volcar los fichajes de las raspberries",
                     "Se ha producido un error al volcar los datos de las siguientes raspberries: <br/>" +
                             listaFallosRasp + "<br/>"
             );
+
+             */
+            emailService.avisoTarjetas("cardNoticeEmail", env.getProperty("mail.rrhh"),
+                    "Error al volcar los fichajes de las raspberries",
+                    "Se ha producido un error al volcar los datos de las siguientes raspberries: <br/>" +
+                            listaFallosRasp + "<br/>"
+            );
+
             log.info("Sending the email to rrhh about the error getting signs from raspberries");
         } catch (Exception e) {
             log.info("Error sending email to rrhh in GestionTarjetasResource.java: {}", e.getMessage());

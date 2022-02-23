@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.LogManager;
@@ -21,6 +22,8 @@ public class AlarmaEventoManager {
     @Qualifier("smtpMailSender")
     private MailSender mailSender;
 
+    private final EmailService emailService;
+
     @Autowired
     private EmpleadosService empleadosService;
 
@@ -30,6 +33,10 @@ public class AlarmaEventoManager {
     private static final Logger log = LogManager.getLogger(AlarmaEventoManager.class);
 
     private static final String MAIL_NOT_SENT = "Mail no enviado: ";
+
+    public AlarmaEventoManager(EmailService emailService) {
+        this.emailService = emailService;
+    }
 
     /**
      * Metodo que sera llamado por lo que antes fue el super service, que cuando este detecte que se ha trigereado un evento, llamara este metodo
@@ -71,11 +78,15 @@ public class AlarmaEventoManager {
                         cuerpo = alarma.getPlantilla() + "\n  Proyecto: " + proyecto.getIdProyecto()
                                 + "-" + proyecto.getNombre()
                                 + "\n  Empleado: " + user;
-                        mailSender.send(email, "", asunto, cuerpo);
+                        //Borrar
+                        //mailSender.send(email, "", asunto, cuerpo);
+                        emailService.alarmaProyecto(userLoggedIn, email, asunto, cuerpo);
                         log.debug("Mail enviado, proyecto modificado");
                     }
                 }catch(MessagingException messagingException){
                     log.error(MAIL_NOT_SENT + messagingException);
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             }
         }
@@ -107,11 +118,14 @@ public class AlarmaEventoManager {
                     cuerpo = cuerpo.replaceAll("&lt;PERIODO&gt;", fechaInicioPeriodo + " - " +
                             fechaFinPeriodo);
                     for (String email : emails) {
-                        mailSender.send(email, empleado.getEmail(), asunto, cuerpo);
+                        //mailSender.send(email, empleado.getEmail(), asunto, cuerpo);
+                        emailService.alarmaProyecto(userLoggedIn, empleado.getEmail(), asunto, cuerpo);
                     }
 
                 } catch (MessagingException m) {
                     log.debug(MAIL_NOT_SENT + m);
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             }
         }

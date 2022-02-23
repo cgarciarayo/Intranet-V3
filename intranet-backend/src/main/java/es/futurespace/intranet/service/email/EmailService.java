@@ -13,28 +13,16 @@ import org.springframework.stereotype.Service;
 
 
 @Service
-public class MailService {
+public class EmailService {
 
     private static final Logger log = FsLogManager.getLogger(PuestosOnStartupCache.class);
-/*
-    public void sendAltaEmail(String trId, String email, String empresaNombre)
-            throws Exception {
-        log.debug("[{}] Preparing to send alta mail for email [{}] and nombreEmpresa [{}]", trId, email, empresaNombre);
 
-        TagEmpresaAlta tagEmpresaAlta = new TagEmpresaAlta(empresaNombre, "qqqqqq",
-                "kakakaka", "16/02/2022");
-        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagEmpresaAlta);
-        log.debug("[{}] Mail body generated", trId);
-        EmailSenderWrapper.send(trId, email, mailBean.getSubject(), mailBean.getBody());
-        log.debug("[{}] Mail sent", trId);
-    }
-*/
-    public void cancelaVacaciones(String trId, String email, String Body)
+    public void cancelaVacaciones(String trId, String email, String body)
             throws Exception {
         log.debug("[{}] Preparing to send email to cancel vacation [{}]", trId, email);
 
         TagCancelacionVacaciones tagCancelacionVacaciones = new TagCancelacionVacaciones(
-                Body
+                body
         );
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagCancelacionVacaciones);
         log.debug("[{}] Mail body generated", trId);
@@ -42,12 +30,12 @@ public class MailService {
         log.debug("[{}] Mail sent", trId);
     }
 
-    public void solicitudVacaciones(String trId, String email, String Body)
+    public void solicitudVacaciones(String trId, String email, String body)
           throws Exception {
             log.debug("[{}] Preparing to send vacation request email [{}]", trId, email);
 
             TagSolicitudVacaciones tagSolicitudVacaciones  = new TagSolicitudVacaciones(
-                    Body
+                    body
             );
             MailBean mailBean = MailTemplateLoader.generateBody(trId, tagSolicitudVacaciones);
             log.debug("[{}] Mail body generated", trId);
@@ -55,11 +43,11 @@ public class MailService {
             log.debug("[{}] Mail sent", trId);
     }
 
-    public void recordatorioValidacion(String trId, String email, String Body)
+    public void recordatorioValidacion(String trId, String email, String body)
             throws Exception {
         log.debug("[{}] Preparing to send vacation reminder email [{}]", trId, email);
 
-        TagValidacionVacaciones tagValidacionVacaciones = new TagValidacionVacaciones(Body);
+        TagValidacionVacaciones tagValidacionVacaciones = new TagValidacionVacaciones(body);
 
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagValidacionVacaciones);
         log.debug("[{}] Mail body generated", trId);
@@ -67,26 +55,75 @@ public class MailService {
         log.debug("[{}] Mail sent", trId);
     }
 
-    public void solicitudVacacionesValidada(String trId, String email, String Body)
+    public void solicitudVacacionesValidada(String trId, String email, String body)
             throws Exception {
         log.debug("[{}] Preparing to send validated vacation email [{}]", trId, email);
-        TagSolicitudVacacionesValidada tagSolicitudVacacionesValidada = new TagSolicitudVacacionesValidada(Body);
+        TagSolicitudVacacionesValidada tagSolicitudVacacionesValidada = new TagSolicitudVacacionesValidada(body);
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagSolicitudVacacionesValidada);
         log.debug("[{}] Mail body generated", trId);
         EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
         log.debug("[{}] Mail sent", trId);
     }
 
-    public void solicitudVacacionesRechazada(String trId, String email, String Body)
+    public void solicitudVacacionesRechazada(String trId, String email, String body)
             throws Exception {
         log.debug("[{}] Preparing to send rejected holidays email [{}]", trId, email);
-        TagSolicitudVacacionesRechazada tagSolicitudVacacionesRechazada = new TagSolicitudVacacionesRechazada(Body);
+        TagSolicitudVacacionesRechazada tagSolicitudVacacionesRechazada = new TagSolicitudVacacionesRechazada(body);
         MailBean mailBean = MailTemplateLoader.generateBody(trId, tagSolicitudVacacionesRechazada);
         log.debug("[{}] Mail body generated", trId);
         EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
         log.debug("[{}] Mail sent", trId);
     }
 
+    public void solicitudCambioCuentaBancaria(String trId, String email, String body)
+            throws Exception {
+        log.debug("[{}] Preparing to send rejected holidays email [{}]", trId, email);
+        TagSolicitudCambioCuentaBancaria solicitudCambioCuentaBancaria = new TagSolicitudCambioCuentaBancaria(body);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, solicitudCambioCuentaBancaria);
+        log.debug("[{}] Mail body generated", trId);
+        EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
+        log.debug("[{}] Mail sent", trId);
+    }
+
+    public void alarmaProyecto(String trId, String email,String subject, String body)
+            throws Exception {
+        log.debug("[{}] Preparing to send proejct alarm [{}]", trId, email);
+        TagAlarmaProyecto alarmaProyecto = new TagAlarmaProyecto(body, subject);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, alarmaProyecto);
+        log.debug("[{}] Mail body generated", trId);
+        EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
+        log.debug("[{}] Mail sent", trId);
+    }
+
+    public void cronFichajes(String trId, String email,String subject, String body)
+            throws Exception {
+        log.debug("[{}] Preparing to send cron notice[{}]", trId, email);
+        TagCronFichajes cronFichajes = new TagCronFichajes(body, subject);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, cronFichajes);
+        log.debug("[{}] Mail body generated", trId);
+        EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
+        log.debug("[{}] Mail sent", trId);
+    }
+
+    public void cronVacaciones(String trId, String email,String subject, String body)
+            throws Exception {
+        log.debug("[{}] Preparing to send cron notice[{}]", trId, email);
+        TagCronVacaciones tagCronVacaciones = new TagCronVacaciones(body, subject);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagCronVacaciones);
+        log.debug("[{}] Mail body generated", trId);
+        EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
+        log.debug("[{}] Mail sent", trId);
+    }
+
+    public void avisoTarjetas(String trId, String email,String subject, String body)
+            throws Exception {
+        log.debug("[{}] Preparing to send card notice[{}]", trId, email);
+        TagAvisoTarjetas tagAvisoTarjetas = new TagAvisoTarjetas(body, subject);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, tagAvisoTarjetas);
+        log.debug("[{}] Mail body generated", trId);
+        EmailSenderWrapper.send( trId, email, mailBean.getSubject(), mailBean.getBody());
+        log.debug("[{}] Mail sent", trId);
+    }
 
     /*
     public void sendAltaEmail(String trId, AgrTCredenciales credenciales, String email, String empresaNombre)

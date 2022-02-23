@@ -8,6 +8,7 @@ import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesReposi
 import es.futurespace.intranet.repository.fichajes.GestionTarjetasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -18,12 +19,8 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.GetMapping;
 
 import javax.mail.MessagingException;
 import javax.validation.constraints.NotNull;
@@ -72,6 +69,8 @@ public class FichajesCron {
 
     private final MailSender mailSender;
 
+    private final EmailService emailService;
+
 
     @Autowired
     public FichajesCron(EmpleadosService empleadosService,
@@ -83,7 +82,7 @@ public class FichajesCron {
                         Environment env,
                         ValoresRepository valoresRepository,
                         AcMantenimientoFichajesRepository acMantenimientoFichajesRepository,
-                        @Qualifier("smtpMailSender") MailSender mailSender){
+                        @Qualifier("smtpMailSender") MailSender mailSender, EmailService emailService){
         this.acFichajesRepository = acFichajesRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
         this.empleadosService = empleadosService;
@@ -94,6 +93,7 @@ public class FichajesCron {
         this.valoresRepository = valoresRepository;
         this.acMantenimientoFichajesRepository = acMantenimientoFichajesRepository;
         this.mailSender = mailSender;
+        this.emailService = emailService;
     }
 
     private final static Integer ESTADO_CONECTADO = 0;
@@ -683,14 +683,18 @@ public class FichajesCron {
      */
     private void sendSignNotificationEmail(String emailEmpleado, String subject, String body){
         try {
-            mailSender.send(emailEmpleado, "",
-                    subject, body);
+
+            //mailSender.send(emailEmpleado, "", subject, body);
+
+            emailService.cronFichajes("CronNotice", emailEmpleado, subject, body);
 
         } catch (MessagingException messagingException) {
             log.error(ERROR_SENDING_EMAIL, USER_LOGGED, emailEmpleado);
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED,messagingException.getClass().getSimpleName(),
                     messagingException.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED,Utilities.printStackTrace(messagingException));
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }

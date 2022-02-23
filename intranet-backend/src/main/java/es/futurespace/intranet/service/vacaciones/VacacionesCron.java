@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.definitions.MailConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
@@ -38,6 +39,7 @@ class VacacionesCron {
     private static final Integer USER_UIDCIA = 0;
 
     private final MailSender mailSender;
+    private final EmailService emailService;
     private final Environment env;
     private final CalendarioService calendarioService;
     private final EmpleadosRepository empleadosRepository;
@@ -45,10 +47,11 @@ class VacacionesCron {
     private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
     private final VacacionesService vacacionesService;
 
-    public VacacionesCron(@Qualifier("smtpMailSender") MailSender mailSender, Environment env,
+    public VacacionesCron(@Qualifier("smtpMailSender") MailSender mailSender, EmailService emailService, Environment env,
                           CalendarioService calendarioService, EmpleadosRepository empleadosRepository,
-                          PeriodosVacacionesRepository periodosVacacionesRepository, es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository solicitudesVacacionesRepository, VacacionesService vacacionesService){
+                          PeriodosVacacionesRepository periodosVacacionesRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository, VacacionesService vacacionesService){
         this.mailSender = mailSender;
+        this.emailService = emailService;
         this.env = env;
         this.calendarioService = calendarioService;
         this.empleadosRepository = empleadosRepository;
@@ -121,10 +124,16 @@ class VacacionesCron {
         try{
             log.info("[{}] Sending mail to RRHH on {} to remind setting the vacation days and expiration date for the next year",
                     USER_LOGGED, LocalDate.now());
-
+/*
             mailSender.send(
                     env.getProperty(ENV_MAIL_RRHH),
                     "",
+                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
+                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY);
+
+ */
+
+            emailService.cronVacaciones("VacationCronEmail", env.getProperty(ENV_MAIL_RRHH),
                     MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
                     MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY);
 
@@ -148,12 +157,18 @@ class VacacionesCron {
                     USER_LOGGED, LocalDate.now());
 
             empleadosRepository.updateVacationDaysCountersNewYear(USER_UIDCIA);
-
+/*
             mailSender.send(
                     env.getProperty(ENV_MAIL_RRHH),
                     "",
                     MailConstants.UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_SUBJECT,
                     MailConstants.UPDATE_SUCCESS_NEW_YEAR_VACATION_DATA_BODY);
+
+ */
+
+            emailService.cronVacaciones("VacationCronEmail", env.getProperty(ENV_MAIL_RRHH),
+                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
+                    MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY);
 
         }
         catch (MessagingException e){
@@ -167,16 +182,23 @@ class VacacionesCron {
             errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
 
             try {
+                /*
                 mailSender.send(
                         env.getProperty(ENV_MAIL_RRHH),
                         "",
                         MailConstants.UPDATE_ERROR_NEW_YEAR_VACATION_DATA_SUBJECT,
                         MailConstants.UPDATE_ERROR_NEW_YEAR_VACATION_DATA_BODY);
+                 */
+                emailService.cronVacaciones("VacationCronEmail", env.getProperty(ENV_MAIL_RRHH),
+                        MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_SUBJECT,
+                        MailConstants.REMINDER_RRHH_SET_NEXT_YEAR_VACATION_DATA_BODY);
 
             } catch (MessagingException messagingException) {
                 log.error("[{}] Unable to send error mail to RRHH", USER_LOGGED);
                 log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
                 errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
+            } catch (Exception ex) {
+                ex.printStackTrace();
             }
         }
     }
