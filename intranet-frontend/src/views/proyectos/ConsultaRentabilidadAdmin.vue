@@ -402,7 +402,7 @@ export default {
       // Info tabla leyenda estado
       headersLeyenda:[
         { text: this.$t('lColour'), value: 'estado', align: 'left', width: '10%'  },
-        { text: this.$t('lName'), value: 'significado', align: 'left', width: '40%' },
+        { text: this.$t('lMeaning'), value: 'significado', align: 'left', width: '40%' },
       ],
       itemsLeyenda:[
         {estado: 'Buena', significado: 'Rentabilidad Actual-Final >= %Rentabilidad Inicial Oferta - %Rentabilidad Inicial Oferta*10%'},
