@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const consultasRentabilidadService = {
   getRentabilidadProyectos,
+  getRentabilidadRC
 }
 
 function getRentabilidadProyectos(fechaInicio, fechaFin,  idsProjects, idsUnits, idsRT, idsRC, idsCliente){
@@ -16,6 +17,24 @@ function getRentabilidadProyectos(fechaInicio, fechaFin,  idsProjects, idsUnits,
       idsRT: idsRT.toString(),
       idsRC: idsRC.toString(),
       idsCliente: idsCliente.toString(),
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function getRentabilidadRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes){
+  return AXIOS({
+    method: 'get',
+    url: '/api/rentabilidad/proyectos/rc',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      idCiaEmpleado: idCiaEmpleado,
+      idsProjects:  idsProjects.toString(),
+      idsClientes: idsClientes.toString(),
     },
     headers: {
       'Content-Type': 'application/json',

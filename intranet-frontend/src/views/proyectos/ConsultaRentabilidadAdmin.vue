@@ -384,7 +384,6 @@ export default {
       modalFechaFin: false,
 
       buscar: false,
-      element: [],
       idRol: null,
       roles: [
         { id: 1, nombre: this.$t('lRoleFilter5') },
@@ -446,9 +445,6 @@ export default {
       // Boolean para mostrar tablas
       showProyectosRentabilidad: false,
       showProyectosSinRentabilidad: false,
-
-      // Boolean to model the v-card
-      employeesSelected: false,
 
       // String for searching
       search: '',

@@ -54,6 +54,7 @@ import FichajesOnline from "@/views/fichaje/FichajesOnline";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
 import ConsultaRentabilidad from "@/views/proyectos/ConsultaRentabilidadAdmin";
+import ConsultaRentabilidadRC from "../views/proyectos/ConsultaRentabilidadRC";
 import GestionTarjetas from "@/views/fichaje/GestionTarjetas";
 import DesgloseMensual from "@/views/fichaje/DesgloseMensual";
 import ValidacionVacacionesRRHH from "@/views/vacaciones/ValidacionVacacionesRRHH";
@@ -312,7 +313,7 @@ const routes = [
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableComercialRentabilidad',
         name: 'consultasProyectosResponsableComercialRentabilidad',
-        component: ConsultaRentabilidad,
+        component: ConsultaRentabilidadRC,
         meta: { requiresAuth: true, title:i18n.t('tConsultRcCostEffectiveness')  }
       },
       {
