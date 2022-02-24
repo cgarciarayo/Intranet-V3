@@ -10,6 +10,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.mail.MailSender;
@@ -47,15 +48,18 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     private final MailSender mailSender;
 
+    private final EmailService emailService;
+
     @Autowired
-    public EquiposTrabajoServiceImpl (EquiposTrabajoRepository equiposTrabajoRepository,
-                                      ProyectoRepository proyectoRepository,
-                                      EmpleadosRepository empleadosRepository,
-                                      @Qualifier("smtpMailSender") MailSender mailSender){
+    public EquiposTrabajoServiceImpl(EquiposTrabajoRepository equiposTrabajoRepository,
+                                     ProyectoRepository proyectoRepository,
+                                     EmpleadosRepository empleadosRepository,
+                                     @Qualifier("smtpMailSender") MailSender mailSender, EmailService emailService){
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.proyectoRepository = proyectoRepository;
         this.empleadosRepository = empleadosRepository;
         this.mailSender = mailSender;
+        this.emailService = emailService;
     }
 
     /**
@@ -178,12 +182,18 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             mailSender.send(empleado.getEmail(), "",
                     subject, body);
 
+            emailService.avisoAsignacion(userLogged, "jcano@futurespace.com", subject, body);
+
+
+
         } catch (MessagingException messagingException) {
             log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
             log.error(LOG_ERROR_RESPONSE, userLogged,messagingException.getClass().getSimpleName(),
                     messagingException.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
             throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

@@ -10,6 +10,7 @@ import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -53,16 +54,19 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 
 	private final MailSender mailSender;
 
+	private final EmailService emailService;
+
 	@Autowired
 	public ValidadoresServiceImpl(ValidadoresRepository validadoresRepository, ProyectoRepository proyectoRepository,
 								  EmpleadosRepository empleadosRepository,
 								  RolesEmpleadoRepository rolesEmpleadoRepository,
-								  @Qualifier("smtpMailSender") MailSender mailSender) {
+								  @Qualifier("smtpMailSender") MailSender mailSender, EmailService emailService) {
 		this.validadoresRepository = validadoresRepository;
 		this.proyectoRepository = proyectoRepository;
 		this.empleadosRepository = empleadosRepository;
 		this.rolesEmpleadoRepository = rolesEmpleadoRepository;
 		this.mailSender = mailSender;
+		this.emailService = emailService;
 	}
 
 
@@ -296,8 +300,13 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 		try {
 			log.info("[{}] - Sending notification email, employee {} assigned as validator for project {}",userLogged,
 					empleado.getIdCiaEmpleado(),idProyecto);
+
+			//Nuevo correo
 			mailSender.send(empleado.getEmail(), "",
 					subject, body);
+
+			emailService.avisoAsignacionValidador(userLogged, "jcano@futurespace.com", subject, body);
+
 
 		} catch (MessagingException messagingException) {
 			log.error(ERROR_SENDING_EMAIL, userLogged, empleado.getEmail());
@@ -305,6 +314,8 @@ public class ValidadoresServiceImpl implements ValidadoresService{
 					messagingException.getMessage());
 			errorLog.error(ERROR_LOG_RESPONSE, userLogged,Utilities.printStackTrace(messagingException));
 			throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 	}
 
